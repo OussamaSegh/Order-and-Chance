@@ -4,7 +4,7 @@ Fresh agents continue from this file alone. The book sources live in `volume8-an
 
 Round 1 reviewed `8f149efcbe0e4f6ad85fc3a7ae4447116c938dfa`. That SHA is `origin/main` at review time. Volume 8 at that SHA is the text scored in round 1.
 
-- Tracker PR: this pull request (draft), branch `review/v8-loop-tracker`. The head is the tip of that branch.
+- Tracker PR: https://github.com/OussamaSegh/Order-and-Chance/pull/362 (draft), branch `review/v8-loop-tracker`. The head is the tip of that branch.
 - Round-1 review PR: https://github.com/OussamaSegh/Order-and-Chance/pull/361 (draft), head `c13ceeab9030fa2d68c090121afb7a44d39ce6b7`, branch `review/v8-round1`, file `docs/review/volume8-round1-review.md`.
 
 ## Goal
