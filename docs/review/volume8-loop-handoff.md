@@ -37,7 +37,7 @@ Score reason, short. No numbered theorem is false. The Hilbert–Schmidt example
 
 ## Open issues
 
-All ten are open. None is merged. Line numbers are on `8f149efcbe0e4f6ad85fc3a7ae4447116c938dfa`.
+All ten were confirmed against the sources. None is a false positive. A fix PR is open for each. None is merged. Line numbers below are on `8f149efcbe0e4f6ad85fc3a7ae4447116c938dfa`. Volume 8 is unchanged between that SHA and `48d34714f540f2337c6d68a65a2b3ed3ce1a730d`, the base of the fix branches.
 
 | Issue | Severity | File:line | Problem |
 | --- | --- | --- | --- |
@@ -54,12 +54,29 @@ All ten are open. None is merged. Line numbers are on `8f149efcbe0e4f6ad85fc3a7a
 
 Counts: 0 critical, 1 major, 9 minor.
 
+## Fix PRs
+
+Each branch was cut from `48d34714f540f2337c6d68a65a2b3ed3ce1a730d`. Only `volume8-analysis/` was edited. Theorem numbers were not moved. `./build.sh` was not run. No CI result is recorded here.
+
+| Issue | PR | Head | What was checked |
+| --- | --- | --- | --- |
+| V8-R1-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/363 | `e147dda5de598a6b5e623ec39b2b2b7f6cb7ba1a` | Theorem 9.4 is the product measure. The example now proves approximation by finite disjoint unions of finite-measure rectangles, via Dynkin (Volume 7, Theorem 7.4) and Proposition 10.6. `ch04-spectral.tex:309` still follows from that density and was not edited. |
+| V8-R1-002 | https://github.com/OussamaSegh/Order-and-Chance/pull/364 | `ccc19824de0727e463ff6f4a4bb29cdfd433547b` | Caption wording only. The inequality is \(\le 0\), so the angle is right or obtuse when both vectors are nonzero. The figure is unchanged. |
+| V8-R1-003 | https://github.com/OussamaSegh/Order-and-Chance/pull/365 | `d66a85e1f553213c3c7391402caa99190375abf3` | The exercise already assumes \(\lambda<d\). Connectedness and trace zero are used only for \(d>0\) and \(\lambda>0\). |
+| V8-R1-004 | https://github.com/OussamaSegh/Order-and-Chance/pull/366 | `328d7dec9e16602ebfba47664e54fd4e62971382` | Proposition 10.9 is the endpoints. Exercise 10.1 is general Young. The sentence now cites only Proposition 10.9. |
+| V8-R1-005 | https://github.com/OussamaSegh/Order-and-Chance/pull/367 | `fedfb27683b5f1a57f4fe9d637ad28ba976f716d` | Theorem 10.10(b) is uniform convergence. Theorem 10.11 supplies the smooth compactly supported approximants. |
+| V8-R1-006 | https://github.com/OussamaSegh/Order-and-Chance/pull/368 | `5d8ce8a06cb687a267c65878b015fecd7b8b5752` | Modulo 2, the only nonzero square is \(1\) and \(1+1\equiv 0\). Both directions of the prime criterion are now checked. |
+| V8-R1-007 | https://github.com/OussamaSegh/Order-and-Chance/pull/369 | `4991dbe450e013b5fdfad3f68cb5f8d0fdfea075` | Lemma 6.5 bounds derivatives. The coefficient bound in its proof gives \(\lvert h\rvert\le 6A_R\) on \(\lvert z\rvert\le 3R/2\). The later Cauchy estimate is unchanged. |
+| V8-R1-008 | https://github.com/OussamaSegh/Order-and-Chance/pull/370 | `084fa079499d68893fbbe8b7d60b71e66a804d6b` | Theorem 9.36 is in Volume 5 (`thm:gammac`). Part (c), the functional equation, and conjugation give \(\lvert\Gamma(iy)\rvert^2\). The rational certificate was not recomputed. |
+| V8-R1-009 | https://github.com/OussamaSegh/Order-and-Chance/pull/371 | `51ccfe08cbd56d6f1bf18682d2e76e8558b349db` | The same Theorem 9.36(c) applies on \(0<\operatorname{Re}s<1\). Theorem 5.13 does not. |
+| V8-R1-010 | https://github.com/OussamaSegh/Order-and-Chance/pull/372 | `30ae97f5bb0aba7134df1cdb8c330b2ae3756246` | With the chapter counter at \(-1\), linear algebra is Chapter 7. The Gram matrix is there. Chapter 8 is calculus. |
+
 ## CI runs
 
-No fix has been opened. This handoff does not record a CI result. Do not treat an unread log as a pass.
+Fix PRs are open. This handoff does not record a CI result. Do not treat an unread log as a pass.
 
 ## Exact next step
 
-Round 1 is 8/10. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/361, head `c13ceeab9030fa2d68c090121afb7a44d39ce6b7`, file `docs/review/volume8-round1-review.md`. No book source is changed. `./build.sh` was not run.
+Round 1 is 8/10. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/361, head `c13ceeab9030fa2d68c090121afb7a44d39ce6b7`, file `docs/review/volume8-round1-review.md`. The ten fix PRs above are open and unmerged. `./build.sh` was not run on the fixes.
 
-Next: fixer opens one PR per issue, starting with V8-R1-001 only. Branch from `8f149efcbe0e4f6ad85fc3a7ae4447116c938dfa`. A different reviewer writes `docs/review/volume8-r1-001-review.md` on that fix branch. Do not merge until CI is green on the reviewed head. Do not edit other volumes, and do not change theorem numbers.
+Next: distinct second reviewer reviews each fix PR, then coordinator polls CI and squash-merges with SHA guard.
