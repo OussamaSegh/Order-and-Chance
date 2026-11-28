@@ -76,6 +76,16 @@ One, from round 2. The nineteen round-1 issues are merged.
 
 Counts: 0 critical, 0 major, 1 minor.
 
+## R2 fix
+
+Cut from `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`. Not merged. The fixer did not run `./build.sh`.
+
+| Issue | PR | Head | Status |
+| --- | --- | --- | --- |
+| V7-R2-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/356 | `f8fc7b489aa840ace0b555341ff202f766c6b324` | awaiting second review |
+
 ## Exact next step
 
-From `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`, open one PR that fixes only V7-R2-001, by rewriting the Volume 5, Chapter 5 cell in `volume7-spaces/chapters/preface.tex` so that it records the deferred quarter-plane proof of the beta identity and the Lebesgue form of the slice formula. A different reviewer then writes `docs/review/volume7-r2-001-review.md` on that fix branch. Do not merge until CI is green on the reviewed head, and do not touch the Volume 6 branches.
+V7-R2-001 is open at https://github.com/OussamaSegh/Order-and-Chance/pull/356, head `f8fc7b489aa840ace0b555341ff202f766c6b324` on `fix/v7-r2-001`.
+
+Next: distinct second reviewer reviews this fix PR, then coordinator polls CI and squash-merges with SHA guard. The review note is `docs/review/volume7-r2-001-review.md` on the fix branch. Do not touch the Volume 6 branches.
