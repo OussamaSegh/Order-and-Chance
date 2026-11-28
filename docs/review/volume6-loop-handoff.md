@@ -4,7 +4,7 @@ Fresh agents continue from this file alone. The book sources live in `volume6-cr
 
 Round 1 reviewed `1ccf4e181833cf50bb569e31f0e986124ed579b0`. Round 2 reviewed `614400b0061f715658cee0266f0b5b07640a7c77`, the book text after the seven round-1 fix merges. Volume 6 at that SHA is the text scored in round 2. The round-1 review then merged as `24ef1a84c134be92500e6704775cdc074298ae3f` and did not change `volume6-crossroads/`. The round-2 fix branches start from that main.
 
-R1 8/10 #315 (merged `24ef1a84`). R2 9/10 #323. R3 9/10 #332. R4 9/10 #353. Round 4 found no regression in #316–#322, #324–#329, or #342. One minor remains. The fix PR is https://github.com/OussamaSegh/Order-and-Chance/pull/354, head `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda`.
+R1 8/10 #315 (merged `24ef1a84`). R2 9/10 #323. R3 9/10 #332. R4 9/10 #353. Round 4 found no regression in #316–#322, #324–#329, or #342. One minor remains. The fix PR is https://github.com/OussamaSegh/Order-and-Chance/pull/354. Second review approves head `2cf768b479e0ec1d6ff2b23f979f56672e13cd6a`. Not merged.
 
 - Tracker PR: https://github.com/OussamaSegh/Order-and-Chance/pull/314 (draft), branch `review/v6-loop-tracker`. The head is the tip of that branch.
 - Round-1 review PR: https://github.com/OussamaSegh/Order-and-Chance/pull/315 (draft), head `797e63664cc972e362af575ec143f3464475e752`, branch `review/v6-round1`, file `docs/review/volume6-round1-review.md`.
@@ -12,7 +12,7 @@ R1 8/10 #315 (merged `24ef1a84`). R2 9/10 #323. R3 9/10 #332. R4 9/10 #353. Roun
 - Round-3 review PR: https://github.com/OussamaSegh/Order-and-Chance/pull/332 (draft), head `f3bc865bd29984234da38fff751669a67300e817`, branch `review/v6-round3`, file `docs/review/volume6-round3-review.md`. Score 9/10. Regression count 0.
 - Round-3 fix PR: https://github.com/OussamaSegh/Order-and-Chance/pull/342, head `a802f8cb3bec11b445a82e92deca2c2f6033ac62`, CI run `46178754680` green, merged as `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0`.
 - Round-4 review PR: https://github.com/OussamaSegh/Order-and-Chance/pull/353 (draft), head `5381814c7b3ab5099120dda0437ad4a5e5514097`, branch `review/v6-round4`, file `docs/review/volume6-round4-review.md`. Score 9/10. Regression count 0.
-- Round-4 fix PR: https://github.com/OussamaSegh/Order-and-Chance/pull/354, head `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda`, branch `fix/v6-r4-001`. Not merged. Branched from `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`.
+- Round-4 fix PR: https://github.com/OussamaSegh/Order-and-Chance/pull/354, head `2cf768b479e0ec1d6ff2b23f979f56672e13cd6a`, branch `fix/v6-r4-001`. Second review approves; not merged. Branched from `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`.
 
 ## Goal
 
@@ -35,9 +35,9 @@ Bring Volume 6 to 10/10. The loop is: review, then small fix PRs, then a distinc
 | 1 | `1ccf4e181833cf50bb569e31f0e986124ed579b0` | 8/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/315 head `797e63664cc972e362af575ec143f3464475e752`, merged as `24ef1a84c134be92500e6704775cdc074298ae3f` | first posting 8/10; the merged note corrects the score to 9/10 |
 | 2 | `614400b0061f715658cee0266f0b5b07640a7c77` | 9/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/323 head `6f6d501532670cd3c6e2ee1ac185fd5084678dd7` | six minors merged in #324–#329; 0 regressions; the first posting said 10/10 |
 | 3 | `ddf23cd89103582fc5879cd3351dfb5b22053df0` | 9/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/332 head `f3bc865bd29984234da38fff751669a67300e817` | one minor; #342 merged `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0`; 0 regressions in #316–#322 and #324–#329 |
-| 4 | `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0` | 9/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/353 head `5381814c7b3ab5099120dda0437ad4a5e5514097` | one minor; fix PR #354 head `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda`; 0 regressions in #316–#322, #324–#329, and #342 |
+| 4 | `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0` | 9/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/353 head `5381814c7b3ab5099120dda0437ad4a5e5514097` | one minor; #354 second review approves `2cf768b479e0ec1d6ff2b23f979f56672e13cd6a`, not merged; 0 regressions in #316–#322, #324–#329, and #342 |
 
-Score reason, short. R1 8/10 (#315, merged as `24ef1a84`). That posting named five majors and six minors. Four majors were a chapter-count error: Volume 1 starts at Chapter 0, and those citations were already right. They were withdrawn. The corrected note on #315 scores the volume 9/10: one major, the wrong factor of \(\xi\) in a solution, and six minors. No broken main theorem was found. Those seven fixes are merged. R2 9/10 (#323), with six minor issues and 0 regressions. The first posting said 10/10. A correction then recorded two closing-problem slips, and four further local slips are in the same list. No numbered theorem is among them. Round 2 did not run `./build.sh`. R3 9/10 (#332), on the book text after those six merges. One minor was open, in a remark: with the book’s \(\operatorname{Li}\), the sign of \(\operatorname{Li}(x)-\pi(x)\) changes at \(7\). Regression count 0. Round 3 did not run `./build.sh`. The second review approves #342 at `a802f8cb3bec11b445a82e92deca2c2f6033ac62`. CI run `46178754680` is green: `build (volume6-crossroads)` succeeded and `publish` was skipped. The squash merge is `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0`. R4 9/10 (#353), on that text. One minor remains: `pb:shifted` cites Theorem `thm:mertens3` for the constant \(M\), which is defined in Theorem `thm:mertens2`. Regression count 0. Round 4 did not run `./build.sh`. The fix PR is #354, head `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda`. It is not merged. This update did not read its CI log.
+Score reason, short. R1 8/10 (#315, merged as `24ef1a84`). That posting named five majors and six minors. Four majors were a chapter-count error: Volume 1 starts at Chapter 0, and those citations were already right. They were withdrawn. The corrected note on #315 scores the volume 9/10: one major, the wrong factor of \(\xi\) in a solution, and six minors. No broken main theorem was found. Those seven fixes are merged. R2 9/10 (#323), with six minor issues and 0 regressions. The first posting said 10/10. A correction then recorded two closing-problem slips, and four further local slips are in the same list. No numbered theorem is among them. Round 2 did not run `./build.sh`. R3 9/10 (#332), on the book text after those six merges. One minor was open, in a remark: with the book’s \(\operatorname{Li}\), the sign of \(\operatorname{Li}(x)-\pi(x)\) changes at \(7\). Regression count 0. Round 3 did not run `./build.sh`. The second review approves #342 at `a802f8cb3bec11b445a82e92deca2c2f6033ac62`. CI run `46178754680` is green: `build (volume6-crossroads)` succeeded and `publish` was skipped. The squash merge is `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0`. R4 9/10 (#353), on that text. One minor remains: `pb:shifted` cites Theorem `thm:mertens3` for the constant \(M\), which is defined in Theorem `thm:mertens2`. Regression count 0. Round 4 did not run `./build.sh`. The second review approves #354 at `2cf768b479e0ec1d6ff2b23f979f56672e13cd6a` and does not change the book line. It is not merged. This update did not read its CI log.
 
 ## Fix PRs
 
@@ -76,11 +76,11 @@ Round-3 fix, branched from `ddf23cd89103582fc5879cd3351dfb5b22053df0`. The head 
 | --- | --- | --- | --- |
 | V6-R3-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/342 | `a802f8cb3bec11b445a82e92deca2c2f6033ac62` | merged `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0`; CI `46178754680` green |
 
-Round-4 fix, branched from `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`. Not merged. This update did not read its CI log.
+Round-4 fix, branched from `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`. The head below is the second-review commit. Its parent is `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda`, the three-citation book fix. The second reviewer did not change the book line. Not merged. This update did not read its CI log.
 
 | Issue | PR | Head SHA | Status |
 | --- | --- | --- | --- |
-| V6-R4-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/354 | `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda` | open |
+| V6-R4-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/354 | `2cf768b479e0ec1d6ff2b23f979f56672e13cd6a` | approve |
 
 V6-R1-001 through V6-R1-004 were checked against Volume 1 and not edited. The second reviewer counted the same shared counter in `main.tex` order and confirms those four identifications. Volume 1 was not edited. `volume1-first-principles/main.tex` sets the chapter counter to \(-1\) before the language chapter, so that chapter is Chapter 0. Theorem, proposition, lemma, corollary, definition, and example share one counter. In `main.tex` order: the extreme-value theorem is item 3.8 of the sequences chapter (a continuous function on a segment attains its supremum and its infimum); AM–GM is Theorem 9.3 and Cauchy–Schwarz is Theorem 9.4 of the inequalities chapter; the Vandermonde determinant is Proposition 7.4 of the linear-algebra chapter. The same numbers are already cited elsewhere: Volume 7 cites Theorem 9.4 for the case \(p=2\) and Theorem 9.6 for Hölder; Volume 11 cites Theorem 3.10 for Rolle; Volumes 9 and 10 cite Proposition 7.4 for Vandermonde; Volume 3 cites Theorem 6.4 for d'Alembert–Gauss. The round-1 numbers are that count with every chapter shifted up by one.
 
@@ -96,7 +96,7 @@ One, minor, in `volume6-crossroads/` at `04f6ac3f9d61bae4c69aae8346242a0dd4306fd
 
 | Id | Severity | Location | Problem | Status |
 | --- | --- | --- | --- | --- |
-| V6-R4-001 | minor | `volume6-crossroads/chapters/ch12-modular.tex:971` | `pb:shifted` says \(M=0.26149\ldots\) is the constant in Mertens’s theorem and cites Theorem `thm:mertens3`. That constant is defined in Theorem `thm:mertens2`. The product theorem’s constant is \(e^{-\gamma}\). The solution at line 2509 and the tools line at 2528 repeat the citation. The identity is right. | fix PR #354, head `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda` |
+| V6-R4-001 | minor | `volume6-crossroads/chapters/ch12-modular.tex:971` | `pb:shifted` says \(M=0.26149\ldots\) is the constant in Mertens’s theorem and cites Theorem `thm:mertens3`. That constant is defined in Theorem `thm:mertens2`. The product theorem’s constant is \(e^{-\gamma}\). The solution at line 2509 and the tools line at 2528 repeat the citation. The identity is right. | approve, not merged (#354) |
 
 V6-R3-001 is closed. The fix is on `main` at `04f6ac3f9d61bae4c69aae8346242a0dd4306fd0`.
 
@@ -135,4 +135,4 @@ Round 1 first counted 0 critical, 5 major, 6 minor, and the note then withdrew 0
 
 ## Exact next step
 
-A distinct second reviewer reviews the fix PR https://github.com/OussamaSegh/Order-and-Chance/pull/354 (head `1a4db2f9d467bc0cfcc8c530d2d4101ffe2d1bda`) and adds `docs/review/volume6-r4-001-review.md`. That reviewer does not edit the book line. Squash-merge on green CI of that reviewed head. Then round 5 re-reviews. Do not reopen V6-R1-001–004. Do not merge #323, #332, #353, or #314. Do not edit book source on this tracker branch.
+Coordinator polls CI on the final head `2cf768b479e0ec1d6ff2b23f979f56672e13cd6a` and squash-merges with SHA guard, then round 5 re-reviews. Do not reopen V6-R1-001–004. Do not merge #323, #332, #353, or #314. Do not edit book source on this tracker branch.
