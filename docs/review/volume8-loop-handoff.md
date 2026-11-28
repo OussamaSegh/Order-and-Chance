@@ -60,7 +60,7 @@ Each branch was cut from `48d34714f540f2337c6d68a65a2b3ed3ce1a730d`. Only `volum
 
 | Issue | PR | Head | What was checked |
 | --- | --- | --- | --- |
-| V8-R1-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/363 | `e147dda5de598a6b5e623ec39b2b2b7f6cb7ba1a` | Theorem 9.4 is the product measure. The example now proves approximation by finite disjoint unions of finite-measure rectangles, via Dynkin (Volume 7, Theorem 7.4) and Proposition 10.6. `ch04-spectral.tex:309` still follows from that density and was not edited. |
+| V8-R1-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/363 | `2a07841e9dc4933ce13f6ab737e532580a235322` | Theorem 9.4 is the product measure. The example now proves approximation by finite disjoint unions of finite-measure rectangles, via Dynkin (Volume 7, Theorem 7.4) and Proposition 10.6. `ch04-spectral.tex:309` still follows from that density and was not edited. Second review approves at this head. The fix was not changed. |
 | V8-R1-002 | https://github.com/OussamaSegh/Order-and-Chance/pull/364 | `a7bb261f5dd113de8ef5d83b92b4a478a784f4ef` | Caption wording only. The inequality is \(\le 0\), so the angle is right or obtuse when both vectors are nonzero. The figure is unchanged. Second review approves at this head. The fix was not changed. |
 | V8-R1-003 | https://github.com/OussamaSegh/Order-and-Chance/pull/365 | `1f3aa30866dce90b03592ea89a7e743247191e44` | The exercise already assumes \(\lambda<d\). Connectedness and trace zero are used only for \(d>0\) and \(\lambda>0\). Second review approves at this head. The fix was not changed. |
 | V8-R1-004 | https://github.com/OussamaSegh/Order-and-Chance/pull/366 | `49fe871063c403579d195810689791a844875b8e` | Proposition 10.9 is the endpoints. Exercise 10.1 is general Young. The sentence now cites only Proposition 10.9. Second review approves at this head. The fix was not changed. |
@@ -79,8 +79,6 @@ Fix PRs are open. This handoff does not record a CI result. Do not treat an unre
 
 Round 1 is 8/10. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/361, head `c13ceeab9030fa2d68c090121afb7a44d39ce6b7`, file `docs/review/volume8-round1-review.md`. All ten fix PRs are open and unmerged. `./build.sh` was not run. This handoff does not record a CI result.
 
-V8-R1-002 through V8-R1-010 are second-reviewed and approved at the heads in the table above. The book text of those fixes was not changed. Do not open another review of those nine. Notes: `docs/review/volume8-r1-002-review.md` through `docs/review/volume8-r1-010-review.md` on the fix branches.
+V8-R1-001 through V8-R1-010 are second-reviewed and approved at the heads in the table above. The book text of those fixes was not changed. Do not open another review of those ten. Notes: `docs/review/volume8-r1-001-review.md` through `docs/review/volume8-r1-010-review.md` on the fix branches. Do not merge a later commit the reviewer did not read.
 
-V8-R1-001 is not second-reviewed. Its head is still `e147dda5de598a6b5e623ec39b2b2b7f6cb7ba1a` on https://github.com/OussamaSegh/Order-and-Chance/pull/363. A distinct second reviewer writes `docs/review/volume8-r1-001-review.md` on that branch. Do not merge it before that review, and do not merge a later commit the reviewer did not read.
-
-Next: coordinator polls CI on the nine approved heads and squash-merges each with a SHA guard. Separately, a distinct second reviewer takes V8-R1-001. Round 2 waits until the merged fixes are on `main`.
+Next: coordinator polls CI on the ten approved heads and squash-merges each with a SHA guard. Round 2 waits until the merged fixes are on `main`.
