@@ -4,9 +4,12 @@ Fresh agents continue from this file alone. The book sources live in `volume7-sp
 
 Round 2 reviewed `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`. That SHA is `origin/main` after the squash merge of #352. Volume 7 at that SHA is the text scored in round 2.
 
+Round 3 reviewed `a52c5f278babcfc8f543e83f7e49277293b9c6bf`. That SHA is `origin/main` after the squash merge of #356. Volume 7 at that SHA is the text scored in round 3.
+
 - Tracker PR: https://github.com/OussamaSegh/Order-and-Chance/pull/331 (draft), branch `review/v7-loop-tracker`. The head is the tip of that branch.
 - Round-1 review PR: https://github.com/OussamaSegh/Order-and-Chance/pull/330 (draft), head `7d021f907c2d2948f0a9ec5fe80974645dc2204a`, branch `review/v7-round1`, file `docs/review/volume7-round1-review.md`.
 - Round-2 review PR: https://github.com/OussamaSegh/Order-and-Chance/pull/355 (draft), head `6799f92bcc3cbc5463e9faccb21bde759e665638`, branch `review/v7-round2`, file `docs/review/volume7-round2-review.md`.
+- Round-3 review PR: https://github.com/OussamaSegh/Order-and-Chance/pull/357 (draft), head `1174f15e3bfaac6563fca008e32421e2699bea2d`, branch `review/v7-round3`, file `docs/review/volume7-round3-review.md`.
 
 ## Goal
 
@@ -31,8 +34,9 @@ Bring Volume 7 to 10/10. The loop is: review, then one small fix PR per issue, t
 | --- | --- | --- | --- | --- |
 | 1 | `af3f9afbaee7b76237f8b9ad085420fda82d328f` | 8/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/330 head `7d021f907c2d2948f0a9ec5fe80974645dc2204a` | open, not merged |
 | 2 | `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db` | 9/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/355 head `6799f92bcc3cbc5463e9faccb21bde759e665638` | open, not merged |
+| 3 | `a52c5f278babcfc8f543e83f7e49277293b9c6bf` | 10/10 | https://github.com/OussamaSegh/Order-and-Chance/pull/357 head `1174f15e3bfaac6563fca008e32421e2699bea2d` | open, not merged |
 
-Score reason, short. Round 1 is unchanged: one false numbered statement and eighteen local sentences, score 8/10. Round 2 found those nineteen fixes in place and no regression. One minor citation remains: the preface debt table says Volume 5, Chapter 5 named Fubini and the change of variables, and that chapter does not. The round-2 reviewer did not run `./build.sh`.
+Score reason, short. Round 1 is unchanged: one false numbered statement and eighteen local sentences, score 8/10. Round 2 found those nineteen fixes in place and no regression. One minor citation remains: the preface debt table says Volume 5, Chapter 5 named Fubini and the change of variables, and that chapter does not. The round-2 reviewer did not run `./build.sh`. Round 3 found that citation corrected, re-read every round-1 and round-2 passage, and re-derived the Jordan chain, the later steps of the change of variables, and Tychonoff's maximality argument. No remaining issue. Regression count: 0. The round-3 reviewer did not run `./build.sh`.
 
 ## R1 fix merges
 
@@ -64,28 +68,26 @@ Round 2 re-read every changed passage. Regression count: 0.
 
 ## CI runs
 
-The two tracker comments above record CI green on every round-1 fix PR. This round did not re-open those logs and did not run `./build.sh`. Do not treat an unread log as a pass by this reviewer.
+The two tracker comments above record CI green on every round-1 fix PR. Rounds 2 and 3 did not re-open those logs and did not run `./build.sh`. Do not treat an unread log as a pass by this reviewer.
 
 ## Open issues
 
-One, from round 2. The nineteen round-1 issues are merged.
+None. The nineteen round-1 issues and the one round-2 issue are merged.
 
-| Id | Severity | Location | Problem |
-| --- | --- | --- | --- |
-| V7-R2-001 | minor | `volume7-spaces/chapters/preface.tex:19` | The debt table says Volume 5, Chapter 5 named Fubini and the change of variables. That chapter does not use those names. It defers a quarter-plane proof of the beta identity and takes the slice formula for the ball as a definition. |
-
-Counts: 0 critical, 0 major, 1 minor.
+Counts: 0 critical, 0 major, 0 minor.
 
 ## R2 fix
 
-Cut from `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`. Not merged. The fixer did not run `./build.sh`.
+Squash-merged. The reviewed head was `13af898de45d67ebe5e39f257d6ea50cacd742d0`. The merge SHA is `a52c5f278babcfc8f543e83f7e49277293b9c6bf`, recorded in tracker comment [issuecomment-7245587212](https://github.com/OussamaSegh/Order-and-Chance/pull/331#issuecomment-7245587212). That comment records CI green on the reviewed head. This handoff does not re-open that Actions log. The fixer did not run `./build.sh`.
 
-| Issue | PR | Head | Status |
+| Issue | PR | Reviewed head | Merge SHA |
 | --- | --- | --- | --- |
-| V7-R2-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/356 | `13af898de45d67ebe5e39f257d6ea50cacd742d0` | approve; fix unchanged |
+| V7-R2-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/356 | `13af898de45d67ebe5e39f257d6ea50cacd742d0` | `a52c5f278babcfc8f543e83f7e49277293b9c6bf` |
+
+Round 3 re-read this passage with the nineteen round-1 passages. Regression count: 0.
 
 ## Exact next step
 
-V7-R2-001 is open at https://github.com/OussamaSegh/Order-and-Chance/pull/356, head `13af898de45d67ebe5e39f257d6ea50cacd742d0` on `fix/v7-r2-001`. The second review approves the fix and does not change the book line. The note is `docs/review/volume7-r2-001-review.md` on that head. `./build.sh` was not run.
+Round 3 is 10/10. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/357, head `1174f15e3bfaac6563fca008e32421e2699bea2d`, file `docs/review/volume7-round3-review.md`. No book source is changed. `./build.sh` was not run.
 
-Next: coordinator polls CI on the final head and squash-merges with SHA guard, then round 3 re-review. Do not touch the Volume 6 branches.
+Next: coordinator merges review-only PRs and tracker.
