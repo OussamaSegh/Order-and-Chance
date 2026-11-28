@@ -82,10 +82,10 @@ Cut from `b8f3437d9bb38a4d1ada58ab04ba6890962fd9db`. Not merged. The fixer did n
 
 | Issue | PR | Head | Status |
 | --- | --- | --- | --- |
-| V7-R2-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/356 | `f8fc7b489aa840ace0b555341ff202f766c6b324` | awaiting second review |
+| V7-R2-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/356 | `13af898de45d67ebe5e39f257d6ea50cacd742d0` | approve; fix unchanged |
 
 ## Exact next step
 
-V7-R2-001 is open at https://github.com/OussamaSegh/Order-and-Chance/pull/356, head `f8fc7b489aa840ace0b555341ff202f766c6b324` on `fix/v7-r2-001`.
+V7-R2-001 is open at https://github.com/OussamaSegh/Order-and-Chance/pull/356, head `13af898de45d67ebe5e39f257d6ea50cacd742d0` on `fix/v7-r2-001`. The second review approves the fix and does not change the book line. The note is `docs/review/volume7-r2-001-review.md` on that head. `./build.sh` was not run.
 
-Next: distinct second reviewer reviews this fix PR, then coordinator polls CI and squash-merges with SHA guard. The review note is `docs/review/volume7-r2-001-review.md` on the fix branch. Do not touch the Volume 6 branches.
+Next: coordinator polls CI on the final head and squash-merges with SHA guard, then round 3 re-review. Do not touch the Volume 6 branches.
