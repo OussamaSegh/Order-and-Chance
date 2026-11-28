@@ -77,6 +77,10 @@ Fix PRs are open. This handoff does not record a CI result. Do not treat an unre
 
 ## Exact next step
 
-Round 1 is 8/10. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/361, head `c13ceeab9030fa2d68c090121afb7a44d39ce6b7`, file `docs/review/volume8-round1-review.md`. The ten fix PRs above are open and unmerged. `./build.sh` was not run on the fixes.
+Round 1 is 8/10. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/361, head `c13ceeab9030fa2d68c090121afb7a44d39ce6b7`, file `docs/review/volume8-round1-review.md`. All ten fix PRs are open and unmerged. `./build.sh` was not run. This handoff does not record a CI result.
 
-Next: distinct second reviewer reviews each fix PR, then coordinator polls CI and squash-merges with SHA guard.
+V8-R1-002 through V8-R1-010 are second-reviewed and approved at the heads in the table above. The book text of those fixes was not changed. Do not open another review of those nine. Notes: `docs/review/volume8-r1-002-review.md` through `docs/review/volume8-r1-010-review.md` on the fix branches.
+
+V8-R1-001 is not second-reviewed. Its head is still `e147dda5de598a6b5e623ec39b2b2b7f6cb7ba1a` on https://github.com/OussamaSegh/Order-and-Chance/pull/363. A distinct second reviewer writes `docs/review/volume8-r1-001-review.md` on that branch. Do not merge it before that review, and do not merge a later commit the reviewer did not read.
+
+Next: coordinator polls CI on the nine approved heads and squash-merges each with a SHA guard. Separately, a distinct second reviewer takes V8-R1-001. Round 2 waits until the merged fixes are on `main`.
