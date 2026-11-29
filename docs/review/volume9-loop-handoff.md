@@ -28,6 +28,7 @@ Bring Volume 9 to 10/10. The loop is: independent review, then one small fix pul
 - Loop base: `00c1695fe63887d81af681e2c11d33ab0520c63b`
 - That SHA was `origin/main` when this handoff was opened.
 - Tracker branch: `review/v9-loop-tracker`
+- Tracker pull request: https://github.com/OussamaSegh/Order-and-Chance/pull/391 (draft). Do not merge.
 - Sources: `volume9-shapes`
 - Intent: `docs/plan/book-09.md`
 
