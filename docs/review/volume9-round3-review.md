@@ -4,17 +4,19 @@ Reviewed `a9e30d1f777aacb9f6a6e60a5c91ac9bb410e43d`. Sources: `volume9-shapes/`.
 
 The `volume9-shapes/` tree at this HEAD is the tree at that SHA. After `git fetch origin main`, `origin/main` is the same commit. The review did not move onto any later main.
 
-**Score: 10/10.**
+**Score: 9/10.**
 
-Regression count: **0**. The six round-1 repairs and the five round-2 repairs are still in the text, and each one still says the fact the cited source proves. No numbered theorem that was re-read on this pass was false, and no new local slip turned up in the passages read below.
+Regression count: **0**. The six round-1 repairs and the five round-2 repairs are still in the text, and each one still says the fact the cited source proves. No numbered theorem that was re-read on this pass was false. Two sentences in the spin and torus arguments name a nearby result that does not state the fact they use.
 
 Volume 1 sets the chapter counter to `-1`, so its language chapter is Chapter 0. Theorem, proposition, lemma, corollary, definition, and example share one counter. Integral geometry is Chapter 11; the file is still `ch10-integral.tex`. The citations of that chapter that were opened say Chapter 11.
 
 ## Issues
 
-None.
+V9-R3-001 | minor | `volume9-shapes/chapters/ch07-liegroups.tex:428` | The spin proof says a nullhomotopic loop would have a closed lift, by Proposition `prop:fibre`. That proposition states that the monodromy action on a fibre is transitive, that the stabilizer of the basepoint is \(p_*\pi_1\), and that the fibre matches the right cosets. It does not state the closed-lift fact. The fact is the preceding Corollary `cor:liftendpoints`: lifts from the same starting point of homotopic paths have the same endpoint. A nullhomotopic loop is homotopic to a constant path, whose lift is constant, so the lifted path closes. The proof of the lifting criterion in the same chapter already cites that corollary for a closed lift. The full turn still ends at \(-I\), and the two-turn contraction is unchanged. | Cite Corollary `cor:liftendpoints` for this sentence. Leave Proposition `prop:fibre` for the coset description already used in the covering argument.
 
-Counts: 0 critical, 0 major, 0 minor.
+V9-R3-002 | minor | `volume9-shapes/chapters/ch07-liegroups.tex:492` | The maximal-torus proof says Volume 8, Theorem 3.2 writes a unitary matrix as \(g=U\operatorname{diag}(e^{i\theta_j})U^*\). Theorem 3.2 (`linear:thm:spectral` in `volume8-analysis/chapters/linear-ch05-spectral.tex`) says a complex matrix is normal if and only if \(A=UDU^*\) with \(U\) unitary and \(D\) diagonal. It does not put the eigenvalues on the circle. That is the next result, Corollary 3.3 (`linear:cor:hermitian`): unitary eigenvalues have modulus \(1\), because \(A^*A=I\) gives \(\overline{D}D=I\). Without that, \(X=U\operatorname{diag}(i\theta_j)U^*\) is not yet known to lie in \(\mathfrak u(n)\). The rest of the torus argument is unchanged. | Keep Theorem 3.2 for the orthonormal diagonalization. Cite Corollary 3.3, or record the one-line consequence of \(g^*g=I\), before writing \(e^{i\theta_j}\).
+
+Counts: 0 critical, 0 major, 2 minor.
 
 ## Regression check
 
@@ -63,7 +65,7 @@ Opened and matched:
 - Volume 5, Theorem 6.17 is Hurwitz’s isoperimetric inequality \(4\pi A\le L^2\). Exercise 6.4 is Wirtinger’s inequality on the \(2\pi\)-periodic line. Corollary 9.12 is Cauchy’s estimates. Theorem 9.15 is Weierstrass’s theorem on locally uniform limits of holomorphic functions, including convergence of the derivatives. Theorems 9.18, 9.19, 9.20, and 9.38 are the identity theorem, the maximum principle, Riemann’s removable singularity theorem, and Rouché.
 - Volume 6, Proposition 12.1 says \(S\) and \(T\) generate \(\mathrm{SL}_2(\mathbb Z)\). Theorem 12.2 is the domain \(\lvert\operatorname{Re}\tau\rvert\le 1/2\), \(\lvert\tau\rvert\ge 1\), with every orbit meeting it and with interior points inequivalent.
 - Volume 7, Theorem 1.19 is Zorn’s lemma. Theorem 4.9 is Heine’s uniform continuity, in the strict form \(d(x,y)<\delta\). Theorem 4.19 is Stone–Weierstrass. Theorem 6.1 is Jordan’s theorem for polygons. Lemma 6.4 is the continuous argument. Definition 6.5 is the winding number. Proposition 6.6 is the leash and homotopy comparison. Theorem 6.7 is the disc case of Brouwer. Theorem 6.10 is the Jordan curve theorem. Theorem 7.5 is uniqueness of measures that agree on a \(\pi\)-system and are finite on an exhaustion from that system. Proposition 7.12 is inner and outer regularity of Lebesgue measure. Theorems 9.6, 9.7, and 9.8 are Fubini, linear images of Lebesgue measure, and change of variables. Rotation invariance is the case \(\lvert\det T\rvert=1\) of Theorem 9.7.
-- Volume 8, Theorem 13.3 is abelian Haar uniqueness. Dominated convergence handles compact sets. The Borel step is Theorem 7.5. Corollary 14.3 gives holomorphic logarithms and \(n\)th roots on a connected homologically simply connected domain. Proposition 14.4 puts the interior of a Jordan curve in that class. Proposition C.13 is the matrix exponential, including \(e^{A+B}=e^Ae^B\) for commuting matrices, \(\det e^A=e^{\operatorname{tr}A}\), and \(\frac{\mathrm d}{\mathrm dt}e^{tA}=Ae^{tA}\).
+- Volume 8, Theorem 3.2 is the spectral theorem for normal matrices: \(A=UDU^*\) with \(U\) unitary and \(D\) diagonal. Corollary 3.3 adds that unitary eigenvalues have modulus \(1\). Theorem 13.3 is abelian Haar uniqueness. Dominated convergence handles compact sets. The Borel step is Theorem 7.5. Corollary 14.3 gives holomorphic logarithms and \(n\)th roots on a connected homologically simply connected domain. Proposition 14.4 puts the interior of a Jordan curve in that class. Proposition C.13 is the matrix exponential, including \(e^{A+B}=e^Ae^B\) for commuting matrices, \(\det e^A=e^{\operatorname{tr}A}\), and \(\frac{\mathrm d}{\mathrm dt}e^{tA}=Ae^{tA}\).
 
 ## Recomputed and left as correct
 
@@ -99,4 +101,4 @@ Opened and matched:
 
 ## Exact next step
 
-Round 3 at `a9e30d1f777aacb9f6a6e60a5c91ac9bb410e43d` is 10/10. Regression count: 0. There is no open issue. Do not open a fix pull request. The loop stops. Nori merges the review drafts and the tracker. Do not edit book source, and do not change theorem numbers.
+From `a9e30d1f777aacb9f6a6e60a5c91ac9bb410e43d`, open one pull request that fixes only V9-R3-001, by citing Corollary `cor:liftendpoints` for the closed lift in the proof of `thm:spin`. Leave Proposition `prop:fibre`, the lift formula, and the two-turn contraction. A different reviewer then writes `docs/review/volume9-r3-001-review.md` on that fix branch. Do not merge until CI is green on the reviewed head. Do not edit other volumes, and do not change theorem numbers.
