@@ -2,17 +2,23 @@
 
 Reviewed `00c1695fe63887d81af681e2c11d33ab0520c63b` (`origin/main` at review time). Sources: `volume9-shapes/`. Intent: `docs/plan/book-09.md`. No book file was edited.
 
-**Score: 10/10.**
+**Score: 9/10.**
 
-The pillars stand. The inverse and implicit function theorems, equal-dimensional Sard, Picard–Lindelöf and the hairy-ball parity, Stokes with the outward half-space orientation, Brouwer’s approximation and the ray, Gauss–Bonnet for surfaces, van Kampen, Nielsen–Schreier, the sphere and projective-space homology used for invariance of domain and Borsuk–Ulam, the closed-subgroup chart, the spin double cover, Weyl’s formula with the constant \(1/(n!(2\pi)^n)\), Andréief’s factor \(1/n!\), Dyson’s limit, the hyperbolic distance and the angle defect, the Riemann mapping theorem under the square-root hypothesis, Crofton’s formula, and the appendix counts that were recomputed were read against their proofs and hold. The four items from the November sequential review are not open on this text. The six-line torus paragraph added after that fix is correct. Nothing is left open.
+The pillars stand. The inverse and implicit function theorems, equal-dimensional Sard’s conclusion, Picard–Lindelöf and the hairy-ball parity, Stokes with the outward half-space orientation, Brouwer’s approximation and the ray, Gauss–Bonnet for surfaces, van Kampen, Nielsen–Schreier, the sphere and projective-space homology used for invariance of domain and Borsuk–Ulam, the closed-subgroup chart, the spin double cover, Weyl’s formula with the constant \(1/(n!(2\pi)^n)\), Andréief’s factor \(1/n!\), Dyson’s limit, the hyperbolic distance and the angle defect, the Riemann mapping theorem under the square-root hypothesis, and Crofton’s formula were read against their proofs and hold. The four items from the November sequential review are not open on this text. Four local sentences are. None is a false numbered statement.
 
 Volume 1 sets the chapter counter to \(-1\), so its language chapter is Chapter 0. Theorem, proposition, lemma, corollary, definition, and example share one counter. Integral geometry is Chapter 11; the file is still `ch10-integral.tex`. The citations of that chapter that were opened say Chapter 11.
 
 ## Issues
 
-None.
+V9-R1-001 | minor | `volume9-shapes/chapters/geometry-ch10-noneuclid.tex:75` | Girard’s theorem is the right formula, and the lune areas \(2\theta\) are right. The integral count needs \(T\) and \(-T\) covered three times and each of the other six triangles once. The proof shows the first of those. It asserts the second. That multiplicity is what turns the total lune area \(4(\alpha+\beta+\gamma)\) into \(4\pi+4\operatorname{area}(T)\). On the coordinate octant the six non-octant regions do lie in exactly one of the six right-angled lunes, so the formula is not the defect. | In the existing proof, say that the lune of angle \(\alpha\) containing \(T\) is \(T\) together with the triangle across the edge opposite that vertex, and that the antipodal lune does the same for \(-T\). Those six neighbours are disjoint and exhaust the complement, so each lies in one chosen lune. Leave the statement and the number.
 
-Counts: 0 critical, 0 major, 0 minor.
+V9-R1-002 | minor | `volume9-shapes/chapters/ch01-manifolds.tex:464` | Equal-dimensional Sard cites Volume 7, Theorem 4.9 for a distance \(\delta\) on which derivative differences have norm at most \(\varepsilon\), then subdivides into cubes of diameter \(d\le\delta\). Theorem 4.9 (`thm:heine` in `volume7-spaces/chapters/ch04-compact.tex`) says that \(d(x,y)<\delta\) implies \(d(f(x),f(y))<\varepsilon\). A pair at distance exactly \(\delta\) is not covered, so the bound \(\|Df(x)-Df(c)\|\le\varepsilon\) on a subcube of diameter \(\delta\) is not justified, and neither is the mean-value estimate that follows. The null conclusion is the right one once the diameter is strictly smaller than \(\delta\). | Choose the subdivision so that every subcube has diameter strictly less than \(\delta\). Derivative differences are then strictly less than \(\varepsilon\), which is enough for the existing box of volume proportional to \(\varepsilon\).
+
+V9-R1-003 | minor | `volume9-shapes/chapters/ch03-forms.tex:468` | On the segment from \(p\) to \(q\), the pullback of \(x\,\mathrm dy-y\,\mathrm dx\) integrates to \(\det(p,q)=p_1q_2-p_2q_1\). The shoelace formula in the exercise, line 359, is \(\tfrac12\sum_i(x_iy_{i+1}-x_{i+1}y_i)\). The sum of those edge integrals is twice that formula. Part (a) of the solution already has the factor \(\tfrac12\), and the next sentence correctly calls \(\det(p,q)/2\) the signed area of triangle \(0pq\). The unit square’s four edge integrals of \(x\,\mathrm dy-y\,\mathrm dx\) sum to \(2\), while its area is \(1\). | Say that the pullback of \((x\,\mathrm dy-y\,\mathrm dx)/2\) integrates to \(\det(p,q)/2\), so the sum of the edge integrals is the stated formula.
+
+V9-R1-004 | minor | `volume9-shapes/chapters/ch01-manifolds.tex:224` | The caption says that below the critical value \(0\), each level is two ovals around the minima at \((\pm1,0)\). For this \(f\), two ovals occur only when \(-1<c<0\). The level \(c=-1\) is the two points \((\pm1,0)\), and \(c<-1\) is empty. The example in the same file, lines 202–204, has that range, and the plate labels the charcoal curves \(-1<f<0\). | In the caption, replace the range by \(-1<c<0\). Leave the two-oval description, the single oval for \(c>0\), the lemniscate at \(c=0\), and the figure’s typography.
+
+Counts: 0 critical, 0 major, 4 minor.
 
 ## Citations checked, and not issues
 
@@ -26,14 +32,14 @@ Opened and matched:
 - Volume 2, Theorem 9.8 is Lagrange’s theorem on \(x^2-dy^2=1\). Continued fractions are Chapter 9 of that volume.
 - Volume 3, Theorem 7.4 is the Smith normal form. Lemma 7.5 is freeness of submodules of \(R^n\) over a PID. Lemma 12.3 is Euler’s rotation lemma. Chapter 10 is Galois theory.
 - Volume 4, Theorem 5.11 is Bertrand’s three chord models. Theorem 5.12 is Buffon’s needle. Both sit in the geometric section of the continuous chapter.
-- Volume 5, Corollary 6.14 is the irrational rotation. Theorem 6.17 is Hurwitz’s isoperimetric inequality. Corollary 9.12 is Cauchy’s estimates, with \(|f^{(n)}(a)|\le n!\,M_r/r^n\). Theorems 9.15, 9.18, 9.19, 9.20, and 9.38 are Weierstrass convergence, the identity theorem, the maximum principle, Riemann’s removable singularity theorem, and Rouché.
+- Volume 5, Corollary 6.14 is equidistribution of \(n\alpha\) for irrational \(\alpha\). Theorem 6.17 is Hurwitz’s isoperimetric inequality. Corollary 9.12 is Cauchy’s estimates, with \(|f^{(n)}(a)|\le n!\,M_r/r^n\). Theorems 9.15, 9.18, 9.19, 9.20, and 9.38 are Weierstrass convergence, the identity theorem, the maximum principle, Riemann’s removable singularity theorem, and Rouché.
 - Volume 6, Proposition 12.1 is generation of \(\mathrm{SL}_2(\mathbb Z)\) by \(S\) and \(T\). Theorem 12.2 is the fundamental domain \(|\operatorname{Re}\tau|\le 1/2\), \(|\tau|\ge 1\).
-- Volume 7, Theorem 1.19 is Zorn’s lemma. Theorem 2.12 is Banach’s fixed-point theorem. Theorem 4.8 states the Lebesgue number inside the compact-metric theorem. Theorem 4.9 is Heine’s uniform continuity. Theorem 4.15 is Arzelà–Ascoli. Theorem 4.19 is Stone–Weierstrass. Theorem 6.1 is Jordan’s theorem for polygons. Lemma 6.4 is the continuous argument. Definition 6.5 is the winding number. Proposition 6.6 is its homotopy comparison. Theorem 6.7 is the disc case of Brouwer. Theorem 6.10 is the Jordan curve theorem. Theorem 7.5 is uniqueness of measures that agree on a \(\pi\)-system and are finite on an exhaustion from that system. Proposition 7.12 is inner and outer regularity. Theorems 9.6, 9.7, and 9.8 are Fubini, linear images of Lebesgue measure, and change of variables. Chapter 3, after separating \(\mathbb R\) from \(\mathbb R^2\), says that deleting a point leaves both \(\mathbb R^2\) and \(\mathbb R^3\) path-connected and leaves the comparison to this volume.
+- Volume 7, Theorem 1.19 is Zorn’s lemma. Theorem 2.12 is Banach’s fixed-point theorem. Theorem 4.8 states the Lebesgue number inside the compact-metric theorem. Theorem 4.9 is Heine’s uniform continuity, in the strict form used in V9-R1-002. Theorem 4.15 is Arzelà–Ascoli. Theorem 4.19 is Stone–Weierstrass. Theorem 6.1 is Jordan’s theorem for polygons. Lemma 6.4 is the continuous argument. Definition 6.5 is the winding number. Proposition 6.6 is its homotopy comparison. Theorem 6.7 is the disc case of Brouwer. Theorem 6.10 is the Jordan curve theorem. Theorem 7.5 is uniqueness of measures that agree on a \(\pi\)-system and are finite on an exhaustion from that system. Proposition 7.12 is inner and outer regularity. Theorems 9.6, 9.7, and 9.8 are Fubini, linear images of Lebesgue measure, and change of variables. Chapter 3, after separating \(\mathbb R\) from \(\mathbb R^2\), says that deleting a point leaves both \(\mathbb R^2\) and \(\mathbb R^3\) path-connected and leaves the comparison to this volume.
 - Volume 8, Theorem 3.2 is the spectral theorem for normal matrices. Theorem 4.3 is the polar decomposition. Proposition C.13 is the matrix exponential. Theorem 13.3 is uniqueness of Haar measure. Exercise 13.1 is the affine group, with densities \(a^{-2}\,\mathrm da\,\mathrm db\) and \(a^{-1}\,\mathrm da\,\mathrm db\), and modular factor \(a^{-1}\) under \(\mu(Eh)=\Delta(h)\mu(E)\). Corollary 14.3 gives holomorphic logarithms and \(n\)th roots on a connected homologically simply connected domain. Proposition 14.4 puts the interior of a Jordan curve in that class.
 
 ## Recomputed and left as correct
 
-- Cassini gradient \(4x(x^2+y^2-1)\), \(4y(x^2+y^2+1)\), critical points \((0,0)\) and \((\pm 1,0)\), values \(0,-1,-1\).
+- Cassini gradient \(4x(x^2+y^2-1)\), \(4y(x^2+y^2+1)\), critical points \((0,0)\) and \((\pm 1,0)\), values \(0,-1,-1\). Two ovals only for \(-1<c<0\).
 - Brouwer: a strict polynomial error \(\|P-f\|_\infty<m/4\) gives \(|g|<1\) and \(|g-f|<m/2\).
 - For \(G=g^2\) with \(g=x^4+y^4-1\), \(\partial^2G/\partial x^2=32\) at \((1,0)\). The solution uses vanishing of \(DG\) on the fibre.
 - Sphere and ball volumes through dimension 5, the comparison \(8\pi^2/15>\pi^3/6\) from \(\pi<16/5\), the Leibniz partial sum through order 18 (about \(0.7985\), under \(4/5\)), and the dimension-10 fraction about \(0.00249\).
@@ -55,6 +61,7 @@ Opened and matched:
 - \(|\mathrm{PGL}_3(\mathbb F_4)|=60480\), and the collineation group with the Frobenius involution has order \(120960\). The Fano frame count is \(168\).
 - Bachet identity \(66234835^2=164323^3-2\cdot 171^6\).
 - Finite subgroups of \(SO(3)\): the orbit equation forces orders \(n\), \(2n\), \(12\), \(24\), and \(60\).
+- Girard on the octant: angles \(\pi/2,\pi/2,\pi/2\), area \(\pi/2\).
 
 ## Prior issues
 
@@ -75,4 +82,4 @@ Since the squash merge `c4ae7e17587709a0b8d3883cc3de6959791ded3f`, the only chan
 
 ## Exact next step
 
-No fix is opened. The score is 10/10 and the issue list is empty. Nori may merge this review-only draft. Do not edit book source, do not renumber, and do not open a fix for V9-001.
+From `00c1695fe63887d81af681e2c11d33ab0520c63b`, open one pull request that fixes only V9-R1-001, by supplying the missing lune count in the proof of Girard’s theorem in `volume9-shapes/chapters/geometry-ch10-noneuclid.tex`. Do not change the statement or its number. A different reviewer then writes `docs/review/volume9-r1-001-review.md` on that fix branch. Do not edit other volumes, and do not open a fix for V9-001.
