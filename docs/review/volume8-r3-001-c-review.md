@@ -14,7 +14,7 @@ The earlier history is not an approval of the current line. `666658ad5497d74b835
 
 The file `volume8-analysis/chapters/ch01-banach.tex` is the same blob at the book-text commit and at the head read (`59f37273fc38c2e604624d74ca61e7770ffe9998`). Line 39 at those two commits is the same line. `d520873d1f079ed1dd8811db90f20578e77106da` adds `docs/review/volume8-r3-001-b-review.md`. `5fc210fcf85df6949b0f511f532dd0a048ae8a6d` records that note's hash. Neither commit changes the book.
 
-This file is new. The commit that adds it has parent `5fc210fcf85df6949b0f511f532dd0a048ae8a6d`. A commit cannot contain its own hash. The pushed head is the child of that commit. The child only records the hash. It does not change line 39 or this verdict.
+The review note was committed as `007ea4f76bbd5f76b15b73dbebdd0baa5bf0a9a1`, whose parent is `5fc210fcf85df6949b0f511f532dd0a048ae8a6d`. That commit adds this file and does not change the book. The following commit only records that hash. It does not change line 39 or this verdict. A commit cannot contain its own hash, so the branch tip is not written in this file. The tip is the child of `007ea4f76bbd5f76b15b73dbebdd0baa5bf0a9a1`.
 
 ## Line 39 reviewed
 
