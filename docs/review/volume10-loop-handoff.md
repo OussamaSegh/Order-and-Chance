@@ -8,6 +8,8 @@ A Volume 9 review loop is running in parallel. Do not edit `volume9-shapes`. Do 
 
 Do not touch the Volume 7 or Volume 8 loop branches listed in the rules.
 
+- Tracker pull request: https://github.com/OussamaSegh/Order-and-Chance/pull/392 (draft), branch `review/v10-loop-tracker`. The head is the tip of that branch.
+
 ## Goal
 
 Bring Volume 10 to 10/10. The loop is: independent review, then one small fix pull request per issue (do not bundle), then a distinct second reviewer per fix who writes a note under `docs/review/` on the fix branch, then a SHA-guarded squash merge only when every non-skipped CI job is green on the exact reviewed head, then a fresh re-review that also checks every earlier-changed passage for regressions. Stop at 10/10 or after round 6, whichever comes first. At the end, Nori merges the review-only draft PRs and the tracker. Agents do not merge.
