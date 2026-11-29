@@ -57,3 +57,27 @@ for \(f,g\in L^2(\mu)\), by Tonelli on \(|f(x)|^2|g(y)|^2\). Products of those p
 | Problem | Resolution |
 | --- | --- |
 | None. | The argument stands. The book text was not edited. |
+
+## Addendum for `2216b307`
+
+Verdict: **approve**. This pass did not edit the book.
+
+The head approved above is `2a07841e9dc4933ce13f6ab737e532580a235322`. The tracker records that Actions run 46200390629 failed `build (volume8-analysis)` with `Package orderchance Error: Box exceeds the 7x10 text height` at `chapters/ch03-operators.tex:100`, the old `\end{example}`. This pass did not re-open that log.
+
+Commit `2216b3076125a17b34550d88a1e0c767774fa3d1` changes only `volume8-analysis/chapters/ch03-operators.tex`. `git diff --check 2a07841e 2216b307` is clean. The diff closes the example at the end of the claim and leaves the approximation argument as the following paragraphs. In `common/interior-boxes.tex`, `example` is one of the formal environments, and `oc formal` is an unbreakable `tcolorbox`. Those paragraphs are outside that environment. The error macro in `common/preamble.tex` measures an unbroken box, so ordinary paragraphs are not subject to it. This pass did not run XeLaTeX and did not measure the shortened box.
+
+The sentences from "Exhaust \(X\)" through Proposition 10.6 are the same text as on `2a07841e`. The finite-rank sentence, the appeal to the displayed bound, and the appeal to Proposition `prop:compactops` moved into the example without a change of wording. The example now says that the argument below proves the density. The first paragraph after the box says that the density in Example `ex:hilbertschmidt` follows from Volume 7, Theorem 9.4, and from Dynkin's theorem. The argument still ends by proving that density, and the Fredholm section begins on the next line.
+
+The example still states the claim that was checked above: for \(\sigma\)-finite \(\mu\) and \(k\in L^2(\mu\otimes\mu)\), the integral operator is compact and \(\|T\|\le\|k\|_2\); finite sums of kernels \(c_i\mathbf1_{A_i}(x)\mathbf1_{B_i}(y)\) with both factors of finite measure are dense; each such sum has finite rank; norm convergence of kernels gives compactness. "The displayed bound" is the inequality inside the example.
+
+No `\begin` was added. The labels in the file are the same names in the same order. Lines after the example sit one line earlier because the example closes sooner. The shared counter therefore does not move. The diff contains no `\label`, `\caption`, `\fig`, font command, or macro definition. `ch04-spectral.tex` is absent from the diff. At line 309 it still says that finite linear combinations of finite-measure rectangle indicators are dense by this chapter's kernel approximation. Those paragraphs prove that density.
+
+## What was not checked in this addendum
+
+`./build.sh` was not run, and Volume 8 was not compiled, so the new box height was not measured. The Actions log for `2a07841e` was not re-opened. The other nine fixes were not re-reviewed.
+
+## Issue log for this addendum
+
+| Problem | Resolution |
+| --- | --- |
+| None. | The move stands. The book text was not edited. |
