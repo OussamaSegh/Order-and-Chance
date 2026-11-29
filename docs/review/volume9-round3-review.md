@@ -6,7 +6,7 @@ The `volume9-shapes/` tree at this HEAD is the tree at that SHA. After `git fetc
 
 **Score: 9/10.**
 
-Regression count: **0**. The six round-1 repairs and the five round-2 repairs are still in the text, and each one still says the fact the cited source proves. No numbered theorem that was re-read on this pass was false. Two sentences in the spin and torus arguments name a nearby result that does not state the fact they use.
+Regression count: **0**. The six round-1 repairs and the five round-2 repairs are still in the text, and each one still says the fact the cited source proves. No numbered statement that was re-read on this pass was false. Six local sentences cite the neighbouring result, or skip a one-line identity, in a proof or a solution whose conclusion is right.
 
 Volume 1 sets the chapter counter to `-1`, so its language chapter is Chapter 0. Theorem, proposition, lemma, corollary, definition, and example share one counter. Integral geometry is Chapter 11; the file is still `ch10-integral.tex`. The citations of that chapter that were opened say Chapter 11.
 
@@ -16,7 +16,15 @@ V9-R3-001 | minor | `volume9-shapes/chapters/ch07-liegroups.tex:428` | The spin 
 
 V9-R3-002 | minor | `volume9-shapes/chapters/ch07-liegroups.tex:492` | The maximal-torus proof says Volume 8, Theorem 3.2 writes a unitary matrix as \(g=U\operatorname{diag}(e^{i\theta_j})U^*\). Theorem 3.2 (`linear:thm:spectral` in `volume8-analysis/chapters/linear-ch05-spectral.tex`) says a complex matrix is normal if and only if \(A=UDU^*\) with \(U\) unitary and \(D\) diagonal. It does not put the eigenvalues on the circle. That is the next result, Corollary 3.3 (`linear:cor:hermitian`): unitary eigenvalues have modulus \(1\), because \(A^*A=I\) gives \(\overline{D}D=I\). Without that, \(X=U\operatorname{diag}(i\theta_j)U^*\) is not yet known to lie in \(\mathfrak u(n)\). The rest of the torus argument is unchanged. | Keep Theorem 3.2 for the orthonormal diagonalization. Cite Corollary 3.3, or record the one-line consequence of \(g^*g=I\), before writing \(e^{i\theta_j}\).
 
-Counts: 0 critical, 0 major, 2 minor.
+V9-R3-003 | minor | `volume9-shapes/chapters/ch04-curvature.tex:304` | The torus proof says that the integral of the product of two modes \(e_k(x)=e^{2\pi i\langle k,x\rangle}\) over the unit square is \(1\) when the frequencies agree and \(0\) otherwise. The pointwise product integrates to \(1\) when \(k=-m\), and to \(0\) when \(k=m\neq 0\). Orthonormality is the integral of \(e_k\overline{e_m}\). The eigenvalue formula \(\Delta e_k=-4\pi^2|k|^2 e_k\) is right, and the next paragraph already uses the conjugate mode for the coefficient. | Write the integral of \(e_k\overline{e_m}\). Leave the eigenvalue statement and the multiplicity count.
+
+V9-R3-004 | minor | `volume9-shapes/chapters/ch04-curvature.tex:294` | Green's formula is proved for real functions. For a complex eigenfunction \(f=u+iv\) with \(\Delta f=-\lambda f\) and \(\lambda=\alpha+i\beta\), applying that identity to the real and imaginary parts and adding gives \(\alpha\int|f|^2=\int|df|^2\). The cross terms in \(\beta\) cancel, so this does not force \(\beta=0\). The printed line calls the same calculation \(\lambda\int|f|^2=\int|df|^2\) and reads reality off the positive denominator. Symmetry of the real form gives the missing identity \(\int(u\Delta v-v\Delta u)=0\), which is \(-\beta\int|f|^2\). Nonnegativity of a real eigenvalue then follows from the displayed Rayleigh quotient. The zero-eigenfunction sentence is unchanged. | Insert that cross-term before calling \(\lambda\) real.
+
+V9-R3-005 | minor | `volume9-shapes/chapters/ch04-curvature.tex:451` | Part (b) of the Girard solution counts the triangle \(T\) and its antipode \(T'\) three times each, and every other region once. That coverage is \(4\pi+2(|T|+|T'|)\). Part (c) writes \(4(\alpha+\beta+\gamma)=4\pi+4|T|\). The second expression needs \(|T'|=|T|\). The antipodal map \(x\mapsto -x\) is orthogonal, so it preserves spherical area. The area formula \(\alpha+\beta+\gamma-\pi\) is right. The same identification is already in the proof of `geometry:thm:girard`; this solution does not use that sentence. | Write \(4\pi+2(|T|+|T'|)\) and record that the antipodal map preserves area. Leave the exercise and the excess formula.
+
+V9-R3-006 | minor | `volume9-shapes/chapters/ch04-curvature.tex:148` | After symmetry of \(dN\), the text says that a normal section has signed curvature equal to the corresponding eigenvalue of \(-dN\), and that these values are extreme in the principal directions. Differentiating \(\langle c',N\rangle=0\) along a unit-speed normal section gives \(\langle c'',N\rangle=\langle -dN(v),v\rangle\). The extrema are the Rayleigh quotient of that symmetric form on the unit circle. The identity \(K=\det(dN)\) is already proved and does not use this sentence. | Add that one differentiation, then the Rayleigh quotient. Leave the sphere and cylinder checks.
+
+Counts: 0 critical, 0 major, 6 minor.
 
 ## Regression check
 
@@ -91,6 +99,7 @@ Opened and matched:
 
 ## Considered and not issued
 
+- The Möbius sentence in `ch03-forms.tex`. The lift satisfies \(a(x+1,-y)=-a(x,y)\). On the core line this is \(a(x+1,0)=-a(x,0)\). A continuous nowhere-zero function on that connected line cannot take both a value and its negative, because a sign change would force a zero. The sentence is that intermediate-value step.
 - The shared-tangent paragraph after `geometry:lem:singularmult`. Admissibility forces \(g_z\ne 0\). Proportional chart gradients \((f_x,f_z)=\lambda(g_x,g_z)\) turn \(0=uf_z+vg_z\) into \((\lambda u+v)g_z=0\), hence \(r'=0\). Euler’s identity keeps a smooth branch from having a zero chart gradient. The sentence is compressed and the algebra closes.
 - The period-\(L\) Wirtinger inequality in `ch10-integral.tex`. Volume 5, Exercise 6.4 is the \(2\pi\)-periodic scalar form \(\int f^2\le\int(f')^2\) for mean zero. The substitution \(\varphi=2\pi s/L\), applied to each coordinate, produces the factor \((L/(2\pi))^2\) written in the text. The resulting \(4\pi A\le L^2\) agrees with Theorem 6.17. The convolution sentence is the passage from that \(C^1\) inequality to the piecewise smooth boundary.
 - The conditional angle at a rectangular window. Width \(a\lvert\cos\theta\rvert+b\lvert\sin\theta\rvert\) integrates to the perimeter \(2(a+b)\) over \([0,\pi]\). A square is not constant width, so the conditional angle is not uniform.
