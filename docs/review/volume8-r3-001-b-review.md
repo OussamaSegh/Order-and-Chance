@@ -12,7 +12,9 @@ The paragraph at `67b6d28ae6eed0377c1c4bdbd506a4cb4ee545fc` was not approved. Th
 - Head that carried that approval: `67b6d28ae6eed0377c1c4bdbd506a4cb4ee545fc`
 - Corrected book text: `c3bf5adda51faf782b2e3f11e0eb13bfe292e265`
 
-`c3bf5adda51faf782b2e3f11e0eb13bfe292e265` is the commit whose line 39 is quoted below. Its parent `ed68e08c7b5a70704fdc1173b3f83c2afdcf59e7` is an earlier wording of the same line; the later commit names absolute homogeneity and the scaling of the coordinate sum. This file is added on top of the corrected book text and does not change the book. A commit cannot contain its own hash. The branch head after the push is the commit that adds this file, parent `c3bf5adda51faf782b2e3f11e0eb13bfe292e265`, unless a later commit on this branch only records that head. Line 39 is the paragraph below at every such commit.
+`c3bf5adda51faf782b2e3f11e0eb13bfe292e265` is the corrected book text. Line 39 there is the paragraph quoted below. Its parent `ed68e08c7b5a70704fdc1173b3f83c2afdcf59e7` is an earlier wording of the same line; `c3bf5adda51faf782b2e3f11e0eb13bfe292e265` names absolute homogeneity and the scaling of the coordinate sum.
+
+The review note was committed as `d520873d1f079ed1dd8811db90f20578e77106da`, whose parent is the corrected book text. That commit adds this file and does not change the book. The following commit only records that hash. It does not change line 39. A commit cannot contain its own hash, so the branch tip is not written in this file. The tip is the child of `d520873d1f079ed1dd8811db90f20578e77106da`.
 
 ## Corrected line 39
 
