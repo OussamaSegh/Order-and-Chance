@@ -60,7 +60,7 @@ Each branch was cut from `48d34714f540f2337c6d68a65a2b3ed3ce1a730d`. Only `volum
 
 | Issue | PR | Head | What was checked |
 | --- | --- | --- | --- |
-| V8-R1-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/363 | `2a07841e9dc4933ce13f6ab737e532580a235322` | Theorem 9.4 is the product measure. The example now proves approximation by finite disjoint unions of finite-measure rectangles, via Dynkin (Volume 7, Theorem 7.4) and Proposition 10.6. `ch04-spectral.tex:309` still follows from that density and was not edited. Second review approves at this head. The fix was not changed. |
+| V8-R1-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/363 | `2216b3076125a17b34550d88a1e0c767774fa3d1` | The rectangle proof is unchanged and now sits in ordinary text immediately after the example. The example box keeps the claim, the norm bound, and the compactness conclusion. No numbered environment was added. Labels match the previous head. CI on `2a07841e9dc4933ce13f6ab737e532580a235322` failed the box-height check. This new head has not been second-reviewed. |
 | V8-R1-002 | https://github.com/OussamaSegh/Order-and-Chance/pull/364 | `a7bb261f5dd113de8ef5d83b92b4a478a784f4ef` | Squash-merged. Merge SHA `3fa25b05027477c37ea6fa0532aa6cdc0eac4e05`, which is the tip of `origin/main`. Reviewed head unchanged. Caption wording only. |
 | V8-R1-003 | https://github.com/OussamaSegh/Order-and-Chance/pull/365 | `1f3aa30866dce90b03592ea89a7e743247191e44` | Squash-merged. Merge SHA `97bb9d1b0f6daa75b0ee14cc1a64dc4a654bac10`, which is on `origin/main`. Reviewed head unchanged. |
 | V8-R1-004 | https://github.com/OussamaSegh/Order-and-Chance/pull/366 | `49fe871063c403579d195810689791a844875b8e` | Squash-merged. Merge SHA `a7e6fd736ff407799c55f6c3159055314f345edd`, the tip of `origin/main`. Reviewed head unchanged. |
@@ -79,6 +79,6 @@ V8-R1-001, reviewed head `2a07841e9dc4933ce13f6ab737e532580a235322`, run [462003
 
 ## Exact next step
 
-Round 1 is 8/10. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/361, head `c13ceeab9030fa2d68c090121afb7a44d39ce6b7`. V8-R1-002 through V8-R1-010 are merged. V8-R1-001 is second-reviewed at `2a07841e9dc4933ce13f6ab737e532580a235322` and still open. A merge of that head into `origin/main` `1251d5989cf9719eb53682493ee0b54f8069b0b6` is clean. Do not squash-merge it: the Volume 8 build on that head fails because the example box is taller than the text page.
+Round 1 is 8/10. V8-R1-002 through V8-R1-010 are merged. V8-R1-001 is open at head `2216b3076125a17b34550d88a1e0c767774fa3d1`. The failing head `2a07841e9dc4933ce13f6ab737e532580a235322` is the parent. One local XeLaTeX pass of `volume8-analysis/main.tex` exited 0, and the example box at `ch03-operators.tex:74` measured 248.0305 pt against a text height of 589.00008 pt. The full `./build.sh` pipeline was not run, and no Actions result is recorded for this head.
 
-Next: shorten or split the example in `volume8-analysis/chapters/ch03-operators.tex` so the box fits, without moving a theorem number. A distinct second reviewer reads the new head. Merge only after CI is green on that reviewed head. Round 2 waits until V8-R1-001 is on `main`.
+Next: second reviewer re-checks the new head, then CI and SHA-guarded merge.
