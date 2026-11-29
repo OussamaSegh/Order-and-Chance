@@ -6,7 +6,7 @@ The `volume9-shapes/` tree at this HEAD is the tree at that SHA. After `git fetc
 
 **Score: 9/10.**
 
-Regression count: **0**. The six round-1 repairs and the five round-2 repairs are still in the text, and each one still says the fact the cited source proves. No numbered statement that was re-read on this pass was false. Six local sentences cite the neighbouring result, or skip a one-line identity, in a proof or a solution whose conclusion is right.
+Regression count: **0**. The six round-1 repairs and the five round-2 repairs are still in the text, and each one still says the fact the cited source proves. No numbered statement that was re-read on this pass was false. Nine local sentences cite the neighbouring result, or skip a one-line identity, in a proof or a solution whose conclusion is right.
 
 Volume 1 sets the chapter counter to `-1`, so its language chapter is Chapter 0. Theorem, proposition, lemma, corollary, definition, and example share one counter. Integral geometry is Chapter 11; the file is still `ch10-integral.tex`. The citations of that chapter that were opened say Chapter 11.
 
@@ -24,7 +24,13 @@ V9-R3-005 | minor | `volume9-shapes/chapters/ch04-curvature.tex:451` | Part (b) 
 
 V9-R3-006 | minor | `volume9-shapes/chapters/ch04-curvature.tex:148` | After symmetry of \(dN\), the text says that a normal section has signed curvature equal to the corresponding eigenvalue of \(-dN\), and that these values are extreme in the principal directions. Differentiating \(\langle c',N\rangle=0\) along a unit-speed normal section gives \(\langle c'',N\rangle=\langle -dN(v),v\rangle\). The extrema are the Rayleigh quotient of that symmetric form on the unit circle. The identity \(K=\det(dN)\) is already proved and does not use this sentence. | Add that one differentiation, then the Rayleigh quotient. Leave the sphere and cylinder checks.
 
-Counts: 0 critical, 0 major, 6 minor.
+V9-R3-007 | minor | `volume9-shapes/chapters/ch01-manifolds.tex:216` | The crossing argument says the lemniscate is neither locally a single point nor open, so a submanifold chart would have to straighten it to a line. The two branches give independent velocities, so it is not a single point, and those velocities cannot both lie in a one-dimensional tangent line. They do not show that the level set fails to be a neighbourhood of the origin. For \(y\neq 0\), \(f(0,y)=y^4+2y^2>0\), so every neighbourhood of the origin meets the complement of \(f=0\). Only then is the remaining possibility dimension one. | Add that sign check before the straightening sentence. Leave the two velocities and the chart argument.
+
+V9-R3-008 | minor | `volume9-shapes/chapters/ch01-manifolds.tex:693` | The arm solution writes \(\cos\theta_2=(|w|^2-\ell_1^2-\ell_2^2)/(2\ell_1\ell_2)\) and then says there are two solutions in the open annulus, one on each boundary circle, and none elsewhere. That count is the comparison of the right-hand side with \(\pm 1\): it lies in \((-1,1)\) exactly when \((\ell_1-\ell_2)^2<|w|^2<(\ell_1+\ell_2)^2\), equals \(\pm 1\) on those circles, and lies outside \([-1,1]\) elsewhere. The later sentence that each such \(\theta_2\) determines \(\theta_1\) by \(e^{i\theta_1}=w/u\) is right. | Add that comparison immediately after the display.
+
+V9-R3-009 | minor | `volume9-shapes/chapters/ch02-flows.tex:316` | The hairy-ball proof shows that \(I+tDv\) is invertible on the ambient space, then says that \(g_t=f_t/\sqrt{1+t^2}\) has invertible tangent differential on the unit sphere. Differentiating the printed identity \(|f_t(x)|^2=(1+t^2)|x|^2\) shows that \(Df_t(x)\) sends \(x^\perp\) into \(f_t(x)^\perp\). Ambient injectivity then makes that restriction an isomorphism, and scaling does not change the conclusion for \(g_t\). The openness, closedness, connectedness, and homogeneity sentences do not supply this restriction. | Add that one differentiation after the ambient invertibility sentence. Leave the odd-multiplicity contradiction.
+
+Counts: 0 critical, 0 major, 9 minor.
 
 ## Regression check
 
