@@ -98,10 +98,29 @@ Round 2 at `257b78fae7f5d35fdfb6ba1686806424cfdcc8b7`. Line numbers are on that 
 | V8-R2-009 | minor | `volume8-analysis/chapters/linear-ch02-volume.tex:381` | Pick's theorem is not in Volume 9, Chapter 9, and it is not stated in the series. |
 | V8-R2-010 | minor | `volume8-analysis/chapters/linear-ch03-eigen.tex:155` | Volume 3, Chapter 7, proves rational canonical form. It does not prove transpose similarity. |
 
-Counts: 0 critical, 0 major, 10 minor.
+Counts: 0 critical, 0 major, 10 minor. Nine were confirmed in the cited sources. V8-R2-008 is a false positive; no pull request was opened.
+
+## Round 2 fix PRs
+
+Each branch was cut from `257b78fae7f5d35fdfb6ba1686806424cfdcc8b7`. Only `volume8-analysis/` was edited. Theorem numbers were not moved. None is merged. `./build.sh` was not run. `xelatex` is not installed in the environment that opened these pull requests. `python3 tools/cross_volume_citations.py` was run once, on a throwaway checkout that contained all nine wording changes together, and it exited 0: cross-volume citations match 5448 numbered statements. That run was not repeated on each branch alone. No CI result is recorded here.
+
+| Issue | PR | Head | What changed |
+| --- | --- | --- | --- |
+| V8-R2-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/375 | `3911594e18d293d0a5e056ddffa669fdb7f1c0aa` | Caption wording only. The angle lies in \([\pi/2,\pi]\). |
+| V8-R2-002 | https://github.com/OussamaSegh/Order-and-Chance/pull/376 | `643bb57b3cbe762df5aca6af515b7dba61fdd68b` | Chapter 8 is kept. The sentence names Schur's test and a Catalan lower bound. |
+| V8-R2-003 | https://github.com/OussamaSegh/Order-and-Chance/pull/377 | `ff991e0a847780d28e8f0222009b3285f275cd07` | Cites Volume 7, Corollary 4.20(a). |
+| V8-R2-004 | https://github.com/OussamaSegh/Order-and-Chance/pull/378 | `0e4330ed98c17c45d4adb2240a0a6571543c5cdc` | Cites Volume 7, Theorem 10.11, and keeps the support reason for the values 0 and 1. |
+| V8-R2-005 | https://github.com/OussamaSegh/Order-and-Chance/pull/382 | `043e88d1d2f9c2597b34089bf1be7d0a52513b20` | Irreducibility from the proof of Volume 3, Proposition 10.9; division from Proposition 8.5. |
+| V8-R2-006 | https://github.com/OussamaSegh/Order-and-Chance/pull/379 | `f0e61619ccc47c7d7eca4f27453a03aafd4025d1` | Names Dirichlet's evaluation in Volume 5, Theorem 8.14. |
+| V8-R2-007 | https://github.com/OussamaSegh/Order-and-Chance/pull/380 | `f1b93c5454a5386db89cef2d3881759a2b370a0f` | Cites Volume 7, Corollary 4.20(a). |
+| V8-R2-008 | false positive | — | No pull request. The printed heading is already Problem. See below. |
+| V8-R2-009 | https://github.com/OussamaSegh/Order-and-Chance/pull/381 | `e362146c83fdc4f19b9dc9d3c2cfc88dcb068643` | Deletes the Pick sentence. The determinant area stays. |
+| V8-R2-010 | https://github.com/OussamaSegh/Order-and-Chance/pull/383 | `b0b137c08048f365f147db7acd7635c1a3801172` | Keeps the pointer to Volume 3, Chapter 7. Drops the transpose-similarity claim. |
+
+V8-R2-008. The label `linear:ex:vandermondelgv` sits on an `exercise` environment in `linear-ch02-volume.tex`, and the cross-reference already says Problem. The printed name is Problem as well. `ch11-harder.tex` sets `\renewcommand{\ocExName}{Problem}` with no group and no later restoration. `volume8-analysis/main.tex` inputs that chapter before the appendix, and this exercise is in the appendix, so the heading macro is already Problem when the exercise is typeset. The exercise box prints `\ocExName`. For the EPUB, `\begin{exname}Problem\end{exname}` switches the name from that point on (`tools/epub.lua`); `tools/epub_prep.py` removes only the PDF renewcommand block. Changing the word to Exercise would disagree with the heading.
 
 ## Exact next step
 
-Round 2 is 8/10. Regression count: 1. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/374, head `4a7ce127e19fe63b6181e7fac4e702f58bb25fa1`, file `docs/review/volume8-round2-review.md`. No book source was changed. `./build.sh` was not run.
+Round 2 is 8/10. Regression count: 1. The review is https://github.com/OussamaSegh/Order-and-Chance/pull/374, head `4a7ce127e19fe63b6181e7fac4e702f58bb25fa1`, file `docs/review/volume8-round2-review.md`. Nine fix pull requests are open. V8-R2-008 is a false positive. `./build.sh` was not run.
 
-Next: from `257b78fae7f5d35fdfb6ba1686806424cfdcc8b7`, open one PR that fixes only V8-R2-001, by rewriting the angle sentence in `volume8-analysis/chapters/ch02-hilbert.tex` so that the angle lies in \([\pi/2,\pi]\). A different reviewer then writes `docs/review/volume8-r2-001-review.md` on that fix branch. Do not merge until CI is green on the reviewed head. Do not edit other volumes, and do not change theorem numbers.
+Next: a different reviewer writes `docs/review/volume8-r2-NNN-review.md` on each fix branch, for V8-R2-001, V8-R2-002, V8-R2-003, V8-R2-004, V8-R2-005, V8-R2-006, V8-R2-007, V8-R2-009, and V8-R2-010. Do not merge until CI is green on the reviewed head. Do not edit other volumes, and do not change theorem numbers. Leave V8-R2-008 as it stands.
