@@ -60,7 +60,7 @@ Each branch was cut from `48d34714f540f2337c6d68a65a2b3ed3ce1a730d`. Only `volum
 
 | Issue | PR | Head | What was checked |
 | --- | --- | --- | --- |
-| V8-R1-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/363 | `2216b3076125a17b34550d88a1e0c767774fa3d1` | The rectangle proof is unchanged and now sits in ordinary text immediately after the example. The example box keeps the claim, the norm bound, and the compactness conclusion. No numbered environment was added. Labels match the previous head. CI on `2a07841e9dc4933ce13f6ab737e532580a235322` failed the box-height check. This new head has not been second-reviewed. |
+| V8-R1-001 | https://github.com/OussamaSegh/Order-and-Chance/pull/363 | `b954ba263c51565b06d0047533e874cfbe436469` | Second review approves. The proof is unchanged in substance and sits in ordinary paragraphs after the example. The example keeps the claim, the norm bound, and the compactness conclusion. No numbered environment was added. `ch04-spectral.tex:309` still follows. The reviewer did not edit the book. Book text of the move is `2216b3076125a17b34550d88a1e0c767774fa3d1`. Note `docs/review/volume8-r1-001-review.md`. |
 | V8-R1-002 | https://github.com/OussamaSegh/Order-and-Chance/pull/364 | `a7bb261f5dd113de8ef5d83b92b4a478a784f4ef` | Squash-merged. Merge SHA `3fa25b05027477c37ea6fa0532aa6cdc0eac4e05`, which is the tip of `origin/main`. Reviewed head unchanged. Caption wording only. |
 | V8-R1-003 | https://github.com/OussamaSegh/Order-and-Chance/pull/365 | `1f3aa30866dce90b03592ea89a7e743247191e44` | Squash-merged. Merge SHA `97bb9d1b0f6daa75b0ee14cc1a64dc4a654bac10`, which is on `origin/main`. Reviewed head unchanged. |
 | V8-R1-004 | https://github.com/OussamaSegh/Order-and-Chance/pull/366 | `49fe871063c403579d195810689791a844875b8e` | Squash-merged. Merge SHA `a7e6fd736ff407799c55f6c3159055314f345edd`, the tip of `origin/main`. Reviewed head unchanged. |
@@ -79,6 +79,6 @@ V8-R1-001, reviewed head `2a07841e9dc4933ce13f6ab737e532580a235322`, run [462003
 
 ## Exact next step
 
-Round 1 is 8/10. V8-R1-002 through V8-R1-010 are merged. V8-R1-001 is open at head `2216b3076125a17b34550d88a1e0c767774fa3d1`. The failing head `2a07841e9dc4933ce13f6ab737e532580a235322` is the parent. One local XeLaTeX pass of `volume8-analysis/main.tex` exited 0, and the example box at `ch03-operators.tex:74` measured 248.0305 pt against a text height of 589.00008 pt. The full `./build.sh` pipeline was not run, and no Actions result is recorded for this head.
+Round 1 is 8/10. V8-R1-002 through V8-R1-010 are merged. V8-R1-001 is second-reviewed and approved at `b954ba263c51565b06d0047533e874cfbe436469`. The book text of the move is `2216b3076125a17b34550d88a1e0c767774fa3d1`; the reviewer did not edit it. The failing head `2a07841e9dc4933ce13f6ab737e532580a235322` remains red. The fixer recorded that one local XeLaTeX pass of `volume8-analysis/main.tex` exited 0, and that the example box at `ch03-operators.tex:74` measured 248.0305 pt against a text height of 589.00008 pt. This reviewer did not repeat that pass and did not run `./build.sh`. No Actions result is recorded for this head.
 
-Next: second reviewer re-checks the new head, then CI and SHA-guarded merge.
+Next: coordinator polls CI on the final head and squash-merges with SHA guard, then round 2 re-review.
