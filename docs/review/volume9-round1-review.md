@@ -4,7 +4,7 @@ Reviewed `00c1695fe63887d81af681e2c11d33ab0520c63b` (`origin/main` at review tim
 
 **Score: 9/10.**
 
-The pillars stand. The inverse and implicit function theorems, equal-dimensional Sard’s conclusion, Picard–Lindelöf and the hairy-ball parity, Stokes with the outward half-space orientation, Brouwer’s approximation and the ray, Gauss–Bonnet for surfaces, van Kampen, Nielsen–Schreier, the sphere and projective-space homology used for invariance of domain and Borsuk–Ulam, the closed-subgroup chart, the spin double cover, Weyl’s formula with the constant \(1/(n!(2\pi)^n)\), Andréief’s factor \(1/n!\), Dyson’s limit, the hyperbolic distance and the angle defect, the Riemann mapping theorem under the square-root hypothesis, and Crofton’s formula were read against their proofs and hold. The four items from the November sequential review are not open on this text. Four local sentences are. None is a false numbered statement.
+The pillars stand. The inverse and implicit function theorems, equal-dimensional Sard’s conclusion, Picard–Lindelöf and the hairy-ball parity, Stokes with the outward half-space orientation, Brouwer’s approximation and the ray, Gauss–Bonnet for surfaces, van Kampen, Nielsen–Schreier, the sphere and projective-space homology used for invariance of domain and Borsuk–Ulam, the closed-subgroup chart, the spin double cover, Weyl’s formula with the constant \(1/(n!(2\pi)^n)\), Andréief’s factor \(1/n!\), Dyson’s limit, the hyperbolic distance and the angle defect, the Riemann mapping theorem under the square-root hypothesis, and Crofton’s formula were read against their proofs and hold. The four items from the November sequential review are not open on this text. Six local sentences are. None is a false numbered statement.
 
 Volume 1 sets the chapter counter to \(-1\), so its language chapter is Chapter 0. Theorem, proposition, lemma, corollary, definition, and example share one counter. Integral geometry is Chapter 11; the file is still `ch10-integral.tex`. The citations of that chapter that were opened say Chapter 11.
 
@@ -18,7 +18,11 @@ V9-R1-003 | minor | `volume9-shapes/chapters/ch03-forms.tex:468` | On the segmen
 
 V9-R1-004 | minor | `volume9-shapes/chapters/ch01-manifolds.tex:224` | The caption says that below the critical value \(0\), each level is two ovals around the minima at \((\pm1,0)\). For this \(f\), two ovals occur only when \(-1<c<0\). The level \(c=-1\) is the two points \((\pm1,0)\), and \(c<-1\) is empty. The example in the same file, lines 202–204, has that range, and the plate labels the charcoal curves \(-1<f<0\). | In the caption, replace the range by \(-1<c<0\). Leave the two-oval description, the single oval for \(c>0\), the lemniscate at \(c=0\), and the figure’s typography.
 
-Counts: 0 critical, 0 major, 4 minor.
+V9-R1-005 | minor | `volume9-shapes/chapters/geometry-ch07-curves.tex:131` | In the multiplicity lemma, the case \(g_z=0\ne g_x\) is said to make \(G\) smooth with tangent \(x=0\), the line \(OP\). Smoothness follows from \(G_x\ne0\). The tangent equation is \(G_x x+G_y y+G_z z=0\). With \(G_z=0\), this is the line \(x=0\) only after \(G_y=0\). Euler’s identity, already proved at line 70, gives \(G_y+z_0 G_z=0\) at \(P=[0:1:z_0]\), so \(G_y=0\) and the tangent is \(OP\). Admissibility then excludes the case. The same omitted step is why line 133 says \(g_z\ne0\) by admissibility: \(G_z=0\) puts \(O\) on the tangent. The root order is still at least two. | Add that one use of Euler’s identity in the lemma and in the shared-tangent paragraph. Leave the statement and the number.
+
+V9-R1-006 | minor | `volume9-shapes/chapters/geometry-ch09-lattices.tex:788` | The Hermite solution says Volume 3, Theorem 7.6 makes \(\Lambda/\mathbb Z b_1\) free of rank \(n-1\). Theorem 7.6 (`thm:structure` in `volume3-symmetry/chapters/ch07-modules.tex`) says a finitely generated module over a PID is free of some rank plus torsion, and that the rank is unique. Torsion-freeness, already proved in the solution, gives freeness. The theorem does not evaluate the rank as \(n-1\). The next sentence indexes a quotient basis as \(b_2,\ldots,b_n\), and the induction uses that count. | After the citation, add that \(\Lambda\) is free of rank \(n\) and \(\mathbb Z b_1\) is saturated of rank 1, so the free quotient has rank \(n-1\). Keep the induction and the bound.
+
+Counts: 0 critical, 0 major, 6 minor.
 
 ## Citations checked, and not issues
 
@@ -30,7 +34,7 @@ Opened and matched:
 
 - Volume 1, Proposition 7.4 is the Vandermonde determinant, Theorem 7.9 is the spectral theorem for a real symmetric matrix, and Theorem 7.10 is the Gram determinant. Linear algebra is Chapter 7.
 - Volume 2, Theorem 9.8 is Lagrange’s theorem on \(x^2-dy^2=1\). Continued fractions are Chapter 9 of that volume.
-- Volume 3, Theorem 7.4 is the Smith normal form. Lemma 7.5 is freeness of submodules of \(R^n\) over a PID. Lemma 12.3 is Euler’s rotation lemma. Chapter 10 is Galois theory.
+- Volume 3, Theorem 7.4 is the Smith normal form. Lemma 7.5 is freeness of submodules of \(R^n\) over a PID. Theorem 7.6 is the structure theorem; it makes a torsion-free finitely generated abelian group free, and the rank \(n-1\) in V9-R1-006 is the extra line. Lemma 12.3 is Euler’s rotation lemma. Chapter 10 is Galois theory.
 - Volume 4, Theorem 5.11 is Bertrand’s three chord models. Theorem 5.12 is Buffon’s needle. Both sit in the geometric section of the continuous chapter.
 - Volume 5, Corollary 6.14 is equidistribution of \(n\alpha\) for irrational \(\alpha\). Theorem 6.17 is Hurwitz’s isoperimetric inequality. Corollary 9.12 is Cauchy’s estimates, with \(|f^{(n)}(a)|\le n!\,M_r/r^n\). Theorems 9.15, 9.18, 9.19, 9.20, and 9.38 are Weierstrass convergence, the identity theorem, the maximum principle, Riemann’s removable singularity theorem, and Rouché.
 - Volume 6, Proposition 12.1 is generation of \(\mathrm{SL}_2(\mathbb Z)\) by \(S\) and \(T\). Theorem 12.2 is the fundamental domain \(|\operatorname{Re}\tau|\le 1/2\), \(|\tau|\ge 1\).
