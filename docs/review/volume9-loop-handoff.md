@@ -20,7 +20,7 @@ release, or upload to KDP.
 | Round | Reviewed base | Score | Findings | Review PR | Result |
 | --- | --- | ---: | ---: | --- | --- |
 | 1 | `00c1695fe63887d81af681e2c11d33ab0520c63b` | 9/10 | 6 minor | #393 | merged as `f9a579182f71efb0cce77deee86fdb5f2ee8d181` |
-| 2 | `09721cfb` | 9/10 | 5 minor | #408 | merged as `b9c21f72f7b608ed9c0a278174a1e5bd0893d6a2` |
+| 2 | `09721cfbdfa09c10b3b314596982c7f82b00da1c` | 9/10 | 5 minor | #408 | merged as `b9c21f72f7b608ed9c0a278174a1e5bd0893d6a2` |
 | 3 | `a9e30d1f777aacb9f6a6e60a5c91ac9bb410e43d` | 9/10 | 9 minor | #417 | merged as `b73becac7aba98bf2387f04b0748a30766f7b7d5` |
 | 4 | `ebce1a60d5c4430103a5a3fafb40ae8056d4323b` | **10/10** | **0** | #428 | merged as `ca364fabdae5d22689f679e7243b05bce788a261` |
 
