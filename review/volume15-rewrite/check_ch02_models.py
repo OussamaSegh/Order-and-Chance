@@ -52,19 +52,31 @@ dots = re.findall(r"\\fill\[blue!70!black\] \(([\d.]+),([\d.]+)\)", fig)
 sc = 2.88
 lo, hi = 1000 * P, 2000 * P + 25000
 sp = primes_upto(int(hi ** 0.5) + 1)
-seg = np.ones(hi - lo, dtype=bool)
-for p in sp:
-    st = ((lo + p - 1) // p) * p
-    seg[st - lo::p] = False
-cs = np.concatenate([[0], np.cumsum(seg)])
+ys = [int(17 ** (1 + float(xs) / 3.0)) for xs, _ in rust]
+max_y = max(ys)
+
+# The 1,000 intervals are separated by P.  Sieving the whole enclosing
+# interval and then taking an int64 prefix sum needs more than 4 GB.  Sieve
+# each short interval instead and retain only the 51 prefix counts used by
+# the figure.  This computes the same quantities with O(max(y)) memory.
+row_counts = np.empty((1000, len(ys)), dtype=np.int32)
+for row, r in enumerate(range(1000, 2000)):
+    row_lo = r * P
+    segment = np.ones(max_y + 1, dtype=bool)
+    for p in sp:
+        st = max(p * p, ((row_lo + p - 1) // p) * p)
+        if st > row_lo + max_y:
+            continue
+        segment[st - row_lo::p] = False
+    prefix = np.cumsum(segment, dtype=np.int32)
+    row_counts[row] = [prefix[y] - prefix[0] for y in ys]
 bad = 0
-for (xs, ys), (xd, yd) in zip(rust, dots):
+for j, ((xs, y_plot), (xd, yd)) in enumerate(zip(rust, dots)):
     uu = 1 + float(xs) / 3.0
     y = int(17 ** uu)
     pred = P / phi * cop[1:y + 1].sum() / y
-    if abs(pred - (0.2 + float(ys) / 3.6)) > 0.01: bad += 1; print("   rust", uu, pred, 0.2 + float(ys) / 3.6)
-    rows = np.arange(1000, 2000) * P - lo
-    cnt = cs[rows + y + 1] - cs[rows + 1]
+    if abs(pred - (0.2 + float(y_plot) / 3.6)) > 0.01: bad += 1; print("   rust", uu, pred, 0.2 + float(y_plot) / 3.6)
+    cnt = row_counts[:, j]
     avg = np.mean(cnt / (y / np.log(np.arange(1000, 2000) * P)))
     if abs(avg - (0.2 + float(yd) / 3.6)) > 0.02: bad += 1; print("   dot mismatch", uu, avg, (0.2 + float(yd) / 3.6))
 check("Maier figure points that disagree with a recomputation", bad, 0, 0)
