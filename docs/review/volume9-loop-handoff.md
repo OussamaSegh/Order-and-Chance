@@ -1,62 +1,63 @@
-# Volume 9 review loop — handoff
+# Volume 9 review loop — closed at 10/10
 
-Fresh agents continue from this file and the tracking pull request alone. The book sources live in `volume9-shapes`. The intent note is `docs/plan/book-09.md`. Do not edit book source on the tracker branch. A Volume 10 review loop is running in parallel. Do not touch its branches or its book: `review/v10-loop-tracker`, `review/v10-round1`, any `fix/v10-*` branch, and `volume10-abstraction/`. Do not touch the Volume 7 or Volume 8 loop branches: `review/v7-loop-tracker`, `review/v7-round1`, `review/v7-round2`, `review/v7-round3`, `review/v8-loop-tracker`, `review/v8-round1` through `review/v8-round6`, and any `fix/v7-*` or `fix/v8-*` branch.
+## Outcome
 
-## Goal
+The Volume 9 review loop is complete. It stopped after round 4 under the
+terminal-score rule.
 
-Bring Volume 9 to 10/10. The loop is: independent review, then one small fix pull request per issue (do not bundle), then a distinct second reviewer per fix who writes a note under `docs/review/` on the fix branch, then a SHA-guarded squash merge only when every non-skipped CI job is green on the exact reviewed head, then a fresh re-review that also checks every earlier-changed passage for regressions. Stop at 10/10 or after round 6, whichever comes first. At the end, Nori merges the review-only draft PRs and the tracker. Agents do not merge.
+- Final score: **10/10**
+- Open findings: **0 critical, 0 major, 0 minor**
+- Regression findings: **0**
+- Terminal source-tree SHA: `ebce1a60d5c4430103a5a3fafb40ae8056d4323b`
+- Terminal review: PR #428, `docs/review/volume9-round4-review.md`
 
-## Rules
+The loop changed only `volume9-shapes` and its review records. It did not
+renumber statements, change figure commands, edit another volume, publish a
+release, or upload to KDP.
 
-- The author of a fix does not review it. Never call a self-review independent.
-- Do not merge a later commit that the reviewer did not read. Do not merge anything. Nori merges.
-- Never fabricate a check, a build, or a CI result. Say what was not checked. If you did not run `./build.sh`, say so.
-- Never weaken a proof silently. Do not ask to drop content.
-- Keep theorem numbering and labels stable. If a number must move, that is not this change; report it. Do not renumber.
-- Do not change caption or diagram typography. Wording and numbers in captions may be proposed as a fix, not made by the reviewer.
-- Keep numerical checks separate from proofs.
-- No releases, no KDP uploads, and no force-push to `main`.
-- Do not edit other volumes. Wrong numbers in another volume are fixed by correcting the citation in this volume, not by editing that volume.
-- Do not touch these branches: `review/v7-loop-tracker`, `review/v7-round1`, `review/v7-round2`, `review/v7-round3`, `review/v8-loop-tracker`, `review/v8-round1` through `review/v8-round6`, and any `fix/v7-*` or `fix/v8-*` branch.
-- A Volume 10 review loop is running in parallel. Do not touch `review/v10-loop-tracker`, `review/v10-round1`, or any `fix/v10-*` branch. Do not edit Volume 10.
-- Volume 1 sets the chapter counter to \(-1\), so its first chapter is Chapter 0. Theorem, proposition, lemma, corollary, definition, and example share one counter. Check a cross-volume citation against the source before flagging it. `python3 tools/cross_volume_citations.py` only checks that a number exists and has the cited kind. It does not check definitions, examples, or whether the existing statement is the fact the sentence names. If you run it, report the exit code and that limitation.
-- Do not edit book source on the tracker branch or on a review-round branch.
+## Review rounds
 
-## Repository
+| Round | Reviewed base | Score | Findings | Review PR | Result |
+| --- | --- | ---: | ---: | --- | --- |
+| 1 | `00c1695fe63887d81af681e2c11d33ab0520c63b` | 9/10 | 6 minor | #393 | merged as `f9a579182f71efb0cce77deee86fdb5f2ee8d181` |
+| 2 | `09721cfb` | 9/10 | 5 minor | #408 | merged as `b9c21f72f7b608ed9c0a278174a1e5bd0893d6a2` |
+| 3 | `a9e30d1f777aacb9f6a6e60a5c91ac9bb410e43d` | 9/10 | 9 minor | #417 | merged as `b73becac7aba98bf2387f04b0748a30766f7b7d5` |
+| 4 | `ebce1a60d5c4430103a5a3fafb40ae8056d4323b` | **10/10** | **0** | #428 | merged as `ca364fabdae5d22689f679e7243b05bce788a261` |
 
-- Repo: `github.com/OussamaSegh/Order-and-Chance`
-- Loop base: `00c1695fe63887d81af681e2c11d33ab0520c63b`
-- That SHA was `origin/main` when this handoff was opened.
-- Tracker branch: `review/v9-loop-tracker`
-- Tracker pull request: https://github.com/OussamaSegh/Order-and-Chance/pull/391 (draft). Do not merge.
-- Sources: `volume9-shapes`
-- Intent: `docs/plan/book-09.md`
+Round 4 read the combined loop delta, including every earlier changed passage,
+rather than treating the final fixes in isolation.
 
-This opening did not run `./build.sh`. No CI result is recorded here.
+## Round-3 fixes and exact-head CI
 
-## Rounds
+Each round-3 issue had its own pull request and an independent second-review
+note. Every non-skipped job in the cited exact-final-head `Build books` run
+succeeded; `publish` was skipped. Each merge was SHA guarded and squashed.
 
-| Round | Base SHA | Score | Review | Status |
-| --- | --- | --- | --- | --- |
-| 1 | `00c1695fe63887d81af681e2c11d33ab0520c63b` | unknown until the round-1 review lands | forthcoming on branch `review/v9-round1` as `docs/review/volume9-round1-review.md` | not scored |
+| Fix PR | Build run | Merge SHA |
+| --- | ---: | --- |
+| #418 | 46315088815 | `8065e312d473a0f8fcbcfa7a20b5cd7f6fde97e0` |
+| #419 | 46915565876 | `ebce1a60d5c4430103a5a3fafb40ae8056d4323b` |
+| #420 | 46915590310 | `a5de018a3ccc0ff565d0fd620149048d16768c4b` |
+| #421 | 46915582396 | `4fd05123585e06f374a0db7dae3a917d1c0172fd` |
+| #422 | 46915587909 | `c35f30b550cc73b5825e05c619a6b41019ff181d` |
+| #423 | 46915593678 | `4af9779f2235fb16ef3e48db9b03dbecb8f91e4b` |
+| #424 | 46915806617 | `0cb3c3c309c42921d417ab5b3e5c82b958346f06` |
+| #425 | 46915606710 | `3aa52bc6c0db55f048443d6a49016aec223246ff` |
+| #426 | 46915575995 | `afd45754c2eb94edeef24ac212301f9fb9501119` |
 
-## Already on main
+## Terminal verification
 
-Historical record only. These notes are not the score of this loop. Round 1 of this loop has not been scored yet.
+- All twelve `review/volume9-rewrite/check_*.py` audit scripts exited 0.
+- `python3 tools/cross_volume_citations.py` exited 0 and matched 5,448
+  numbered statements. That check proves number/kind existence, not semantic
+  suitability; relied-on citations were also read in context.
+- Duplicate-label, TODO/FIXME, and `git diff --check` scans were clean.
+- The combined local `./build.sh --pdf-only volume9-shapes` attempt did not
+  reach the manuscript because the selected local TeX installation lacked
+  `xelatex.fmt`. No local build success is claimed. The exact-head CI runs
+  above are the production build evidence for the merged source changes.
 
-| Item | Record |
-| --- | --- |
-| 13 November independent scored read, overall 8 | `docs/review/volume9-independent-scored-read-2026-11-13.md` |
-| Series sequential review, 9/10, V9-001 through V9-004 | `docs/review/series-sequential-review/volume9.md` |
-| Fix PR #262 | merge `c4ae7e17587709a0b8d3883cc3de6959791ded3f`. Second review: `docs/review/volume9-fix-second-review-2026-11-22.md` |
+## Status
 
-## Next step
-
-Wait for the round-1 independent review on `review/v9-round1`. Do not open a fix before that review exists. Nori launches fix authors and second reviewers. Agents do not merge.
-
-## Do not
-
-- Edit other volumes.
-- Close or reopen review logs already on `main`.
-- Upload to KDP or make a release.
-- Force-push `main`.
+Closed. No further Volume 9 fix or review round is required unless the source
+changes after the terminal SHA.
