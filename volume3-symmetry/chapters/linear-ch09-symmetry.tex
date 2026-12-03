@@ -5,13 +5,20 @@ Which eigenvectors can we find before the matrix entries are known?\\
 Start with a matrix whose rows are cyclic shifts of one row.
 \end{center}
 
-Take a row of numbers, move its last entry to the front, and use the shifted row as the next row of a matrix. Repeat until you have a square matrix. The result is \emph{circulant}. Because every row is a shifted copy of the first, this matrix has an exact symmetry.
+Eight children stand in a circle. Each holds a pile of counters. Every minute, each child replaces the size of the pile by the average of three numbers: their own pile and the piles of their two neighbours. Start with $24$ counters in the hands of child $0$ and none anywhere else. After one minute, children $7$, $0$ and $1$ hold $8$ each. After a few more minutes the counters have spread out, and in the long run everyone holds $3$.
 
-An eigenbasis of a circulant matrix can be written down before we know its entries: use the Fourier vectors made from roots of unity. Changing the entries changes the eigenvalues, but not this eigenvector basis. That is what it means for symmetry to diagonalise a whole family of matrices at once.
+How fast does the spreading happen, and which patterns die out last? The rule is a matrix: $x\mapsto Ax$ with $A=\frac13(I+S+S^{-1})$, where $S$ moves every entry one place round the circle. You could write down the characteristic polynomial of this $8\times8$ matrix and hunt for its roots. There is a faster way. Take a \emph{wave} round the circle, such as $\cos(2\pi j/8)$ at position $j$. Averaging each value with its two neighbours gives the same wave back, multiplied by the number $\frac{1+\sqrt2}3\approx0.80$. The wave with $a$ crests gives itself back times $\frac{1+2\cos(2\pi a/8)}3$. Figure~\ref{fig:linear-ch09-waves} shows five of these waves. They are eigenvectors, and we found them without looking at a single entry of $A$. We only used the fact that the rule looks the same from every seat.
 
-The same idea reappears in Cayley graphs and in the Hamming cube, where the right basis turns distances into simple sums. Once we have those sums, linear algebra yields bounds for codes and explains the factorisation of the group determinant.
+\begin{figure}[ht]
+\centering
+\fig{linear-ch09-waves}
+\caption{The waves $j\mapsto\cos(2\pi aj/8)$ round a circle of eight seats. Averaging each value with its two neighbours returns the same wave, multiplied by the number on the right. The flat wave $a=0$ survives unchanged. The alternating wave $a=4$ flips sign and shrinks by a factor of three every minute. The slowest to die is $a=1$ (and its mirror $a=7$), so the counters spread at the rate $0.80$ per minute. Charcoal stems point up, rust stems point down.}
+\label{fig:linear-ch09-waves}
+\end{figure}
 
-Keep the main example close: whenever you see a matrix built from translates of one pattern, try a Fourier vector before looking for a characteristic polynomial.
+That is the whole idea of this chapter. A symmetry fixes the eigenvectors in advance. The entries of the matrix only decide the eigenvalues. Chapter~11 proved this for every finite group in the language of representations, and Chapter~12 put a non-abelian group to work on rotations. Here the group is abelian, the blocks are $1\times1$, and the payoff is concrete: eigenvalues of graphs, a theorem of Gauss about square roots of primes, and upper bounds for error-correcting codes that hold for every code, however it was built.
+
+Keep the circle in mind. Whenever a matrix is built from translates of one pattern, try a wave before you look for a characteristic polynomial.
 
 \section{Circulant matrices}
 
@@ -31,6 +38,9 @@ C=\begin{pmatrix}c_0&c_1&\cdots&c_{n-1}\\c_{n-1}&c_0&\cdots&c_{n-2}\\\vdots&&\dd
 \qquad C_{jk}=c_{k-j},
 \]
 that is, $C=\sum_{k=0}^{n-1}c_kS^k=p(S)$ with $p(z)=c_0+c_1z+\dots+c_{n-1}z^{n-1}$, the \emph{representer polynomial}.
+The averaging matrix of the opening is the circulant with $c_0=c_1=c_{n-1}=\frac13$ and all other $c_k=0$.
+
+The waves of the opening were real parts of the vectors $(\omega^{aj})_j$. Those complex vectors are the cleaner object: shifting one of them multiplies it by a single number.
 
 \begin{theorem}[eigenvalues of circulants]\label{linear:thm:circulant}
 For $a\in\Z/n$ let $v_a=(\omega^{aj})_{j\in\Z/n}$. Then $Cv_a=p(\omega^a)v_a$ for every circulant $C=p(S)$. The vectors
@@ -40,34 +50,33 @@ $v_a/\sqrt n$ form an orthonormal basis of $\C^n$, so every circulant is normal,
 \]
 \end{theorem}
 \begin{proof}
-We begin with the simplest circulant: the cyclic shift $S$. Fix $a\in\{0,\ldots,n-1\}$ and write
+\emph{The shift.} Start with the simplest circulant, $S$ itself. Fix $a\in\{0,\ldots,n-1\}$ and write
 \[
 v_a=(1,\omega^a,\omega^{2a},\ldots,\omega^{(n-1)a})^{\mathsf T}.
 \]
 Shifting the coordinates once gives
 \[
-(Sv_a)_j=(v_a)_{j+1}=\omega^{a(j+1)}
-=\omega^a(v_a)_j
+(Sv_a)_j=(v_a)_{j+1}=\omega^{a(j+1)}=\omega^a(v_a)_j
 \]
-with indices taken modulo $n$; the last coordinate is consistent because $\omega^{an}=1$. Hence $Sv_a=\omega^av_a$. Repeated application gives $S^kv_a=\omega^{ak}v_a$.
+with indices taken modulo $n$. The last coordinate is consistent because $\omega^{an}=1$. Hence $Sv_a=\omega^av_a$, and repeating gives $S^kv_a=\omega^{ak}v_a$.
 
-Every circulant is a polynomial $C=p(S)$ in that shift, so
+\emph{Every circulant.} A circulant is a polynomial $C=p(S)$ in the shift, so
 \[
 Cv_a=\left(\sum_{k=0}^{n-1}c_kS^k\right)v_a
 =\left(\sum_{k=0}^{n-1}c_k\omega^{ak}\right)v_a
 =p(\omega^a)v_a.
 \]
-Thus the eigenvalue depends only on the representer polynomial evaluated at an $n$-th root of unity.
+The eigenvalue is the representer polynomial evaluated at an $n$-th root of unity.
 
-To show that these vectors form a basis, calculate their inner products using the standard Hermitian product on $\C^n$. For $a\ne b$ modulo $n$,
+\emph{A basis.} Compute inner products. For $a\ne b$ modulo $n$, the number $\omega^{a-b}$ is an $n$-th root of unity different from $1$, and the geometric sum gives
 \[
 \langle v_a,v_b\rangle
 =\sum_{j=0}^{n-1}\omega^{(a-b)j}
 =\frac{1-(\omega^{a-b})^n}{1-\omega^{a-b}}=0.
 \]
-For $a=b$, every entry has modulus $1$, so $\|v_a\|^2=n$. Therefore the $n$ vectors $v_a/\sqrt n$ form an orthonormal basis.
+For $a=b$, every entry has modulus $1$, so $\|v_a\|^2=n$. The $n$ vectors $v_a/\sqrt n$ are therefore orthonormal, hence a basis of $\C^n$.
 
-Let $U$ be the unitary matrix with these vectors as columns. The eigenvector identities say
+\emph{Normality and the determinant.} Let $U$ be the unitary matrix with these vectors as columns. The eigenvector identities say
 \[
 U^*CU=\operatorname{diag}\bigl(p(1),p(\omega),\ldots,p(\omega^{n-1})\bigr).
 \]
@@ -76,8 +85,28 @@ so $C$ is normal. Its determinant is the product of its eigenvalues:
 \[
 \det C=\prod_{a=0}^{n-1}p(\omega^a).
 \]
-This also explains why \emph{the same} Fourier basis diagonalises every circulant: the basis belongs to the shift $S$, not to the particular coefficients $c_k$.
+The basis belongs to the shift $S$, not to the coefficients $c_k$. That is why one basis serves every circulant.
 \end{proof}
+
+Here is the smallest case worth writing out by hand.
+
+\begin{examplex}[a $4\times4$ circulant]\label{linear-ch09:exa:circ4}
+Take the first row $(1,2,0,0)$. Then $C=I+2S$ and $p(z)=1+2z$. With $n=4$ we have $\omega=i$, and the four eigenvalues are
+\[
+p(1)=3,\qquad p(i)=1+2i,\qquad p(-1)=-1,\qquad p(-i)=1-2i.
+\]
+Check one of them directly. The eigenvector for $a=1$ is $v_1=(1,i,-1,-i)$. Row $j$ of $C$ sends $x$ to $x_j+2x_{j+1}$, so
+\[
+Cv_1=(1+2i,\ i-2,\ -1-2i,\ -i+2)=(1+2i)\,(1,i,-1,-i).
+\]
+The determinant is $3\cdot(1+2i)\cdot(-1)\cdot(1-2i)=-3\cdot5=-15$. Expanding the $4\times4$ determinant along its first row gives the same number, with more work.
+\end{examplex}
+
+\begin{think}
+For which $n$ is the $n\times n$ circulant with first row $(1,1,0,\ldots,0)$ invertible? Guess from $n=2$ and $n=3$, then use the theorem.
+\end{think}
+
+The representer polynomial is $p(z)=1+z$. It vanishes only at $z=-1$, and $-1$ is an $n$-th root of unity exactly when $n$ is even. So the matrix is invertible for odd $n$ and singular for even $n$. For $n=2$ both rows are $(1,1)$. For $n=3$ the determinant is $p(1)p(\omega)p(\omega^2)=2\cdot1=2$, because $(1+\omega)(1+\omega^2)=1+\omega+\omega^2+1=1$.
 
 \paragraph{Why this works.}
 A circulant matrix does not care which position we call the first. If $S$ shifts coordinates once, then a circulant $C$ is a polynomial in $S$; it therefore preserves every eigenspace of $S$. Roots of unity provide the eigenvectors of that shift. For example,
@@ -85,24 +114,22 @@ A circulant matrix does not care which position we call the first. If $S$ shifts
 C=\begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}
 =I+J
 \]
-has eigenvalue $4$ on the constant vector $(1,1,1)$, and eigenvalue $1$ on the plane where coordinates sum to zero. The Fourier vectors choose a distinguished basis inside that plane. The general circulant theorem is this observation with all $n$ roots of unity written out.
+has eigenvalue $4$ on the constant vector $(1,1,1)$, and eigenvalue $1$ on the plane where coordinates sum to zero. The Fourier vectors choose a distinguished basis inside that plane. The general theorem is this observation with all $n$ roots of unity written out.
 
 The matrix $F=\frac1{\sqrt n}(\omega^{jk})_{j,k}$ is the \emph{Fourier matrix}, and the theorem says that \emph{the discrete Fourier
 transform diagonalises every circulant at once}. Coordinates in this
 eigenbasis are given by $F^*x$. Figure~\ref{linear:fig:circulant} shows the eigenvalues as the values of $p$ along the
-unit circle. Three consequences are immediate: circulants commute with each other; the inverse of an invertible circulant is a
-circulant (it is $F\operatorname{diag}(1/p(\omega^a))F^*$, a polynomial in $S$ by Lagrange interpolation); and a circulant is
+unit circle. Three consequences follow at once. Circulants commute with each other. The inverse of an invertible circulant is a
+circulant: it is $F\operatorname{diag}(1/p(\omega^a))F^*$, a polynomial in $S$ by Lagrange interpolation. And a circulant is
 invertible exactly when $p$ has no $n$-th root of unity as a root.
-The coefficient row of a product is the cyclic convolution
-$e_j=\sum_{r+s\equiv j\bmod n}c_r d_s$. To compute it in $O(n\log n)$
+
+The theorem also multiplies circulants quickly. The coefficient row of a product is the cyclic convolution
+$e_j=\sum_{r+s\equiv j\bmod n}c_r d_s$. Computed directly it costs about $n^2$ multiplications. To compute it in $O(n\log n)$
 complex arithmetic operations, choose a power of two $m\ge2n-1$, with $m<4n$,
-and pad the two coefficient lists by zeros to length $m$. The radix-two
-algorithm proved in Chapter~11 computes their Fourier transforms in
-$O(m\log m)$ operations. Multiply corresponding values and use Fourier
-inversion. Since the ordinary product has degree at most $2n-2<m$, the result
-has no cyclic wrap at length $m$; combine coefficients whose indices differ
-by $n$ to recover $e_j$. The case $n=1$ is one multiplication. This is an
-arithmetic-operation count, without a claim about rounding or bit complexity.
+and pad the two coefficient lists with zeros to length $m$. The radix-two
+algorithm of Chapter~11 computes their Fourier transforms in
+$O(m\log m)$ operations. Multiply corresponding values and invert the transform. The ordinary product of $p$ and the representer of the second matrix has degree at most $2n-2<m$, so nothing wraps round at length $m$. Finally add the coefficients whose indices differ
+by $n$ to recover $e_j$. (The case $n=1$ is one multiplication.) This counts arithmetic operations only; rounding is a separate question.
 
 \begin{figure}[ht]
 \centering
@@ -121,7 +148,7 @@ The second and third factors are complex conjugate when $a,b,c$ are real, with p
 (b-c)^2+(c-a)^2\bigr)$. This factor is positive unless $a=b=c$.
 Thus for real $a,b,c$ not all equal, the cubic has the sign of $a+b+c$,
 including value zero when that sum is zero. When $a=b=c$, the cubic is zero
-regardless of the sum. Exercise~\ref{linear:ex:circ3} finds every integer
+whatever the sum. Exercise~\ref{linear:ex:circ3} finds every integer
 of this form.
 \end{example}
 
@@ -135,48 +162,39 @@ has the eigenvalues $\sum_{s\in D}\omega^{as}$, where $D$ is the set of allowed 
 the eigenvalues are $n-1$ and, for $a\ne0$, $\sum_{s\ne0}\omega^{as}=-1$.
 \end{example}
 
-Conversely, symmetry forces the shape:
+The averaging matrix of the opening is $\frac13(I+A)$, where $A$ is the adjacency matrix of $C_8$. Its eigenvalues are $\frac13(1+2\cos(2\pi a/8))$, the numbers in Figure~\ref{fig:linear-ch09-waves}.
+
+So far symmetry produced eigenvectors. It also works the other way: commuting with the shift forces the circulant shape.
 
 \begin{proposition}\label{linear:prop:commutant}
 A matrix commutes with $S$ if and only if it is a circulant.
 \end{proposition}
 \begin{proof}
-Index rows and columns by $\mathbb Z/n\mathbb Z$.
-By definition, a circulant matrix has the form
-$M_{jk}=c_{k-j}$ for a sequence $c_0,\ldots,c_{n-1}$.
-Equivalently $M$ is a polynomial in the cyclic
-shift $S$, so every circulant commutes with $S$.
+Index rows and columns by $\Z/n$. A circulant has entries
+$M_{jk}=c_{k-j}$; it is a polynomial in $S$, so it commutes with $S$.
 
-For the converse suppose $MS=SM$.
-Our shift convention is $(Sf)(j)=f(j+1)$,
-with indices taken modulo $n$.
-A direct multiplication of entries gives
+For the converse suppose $MS=SM$. With our convention $(Sf)(j)=f(j+1)$, multiplying entries gives
 \[
 (MS)_{jk}=M_{j,k-1},
 \qquad (SM)_{jk}=M_{j+1,k}.
 \]
-Equality of the two products therefore means
-$M_{j,k-1}=M_{j+1,k}$. Replace $k$ by $k+1$
-to obtain
+So $M_{j,k-1}=M_{j+1,k}$ for all $j,k$. Replace $k$ by $k+1$:
 \[
 M_{jk}=M_{j+1,k+1}.
 \]
-Repeating this identity around the cycle
-shows that the entry depends only on the
-difference $k-j\pmod n$. Indeed,
-$M_{jk}=M_{0,k-j}$ after $n-j$ simultaneous
-shifts. Set $c_t=M_{0t}$; then
+Moving both indices up by one never changes the entry. After $n-j$ such moves we reach row $0$, so
+$M_{jk}=M_{0,k-j}$. Set $c_t=M_{0t}$. Then
 $M_{jk}=c_{k-j}$, which is the circulant form.
-Thus the whole commutant of $S$ consists
-precisely of circulant matrices.
 \end{proof}
 
 \section{Characters of finite abelian groups}
 
-Circulants are the case $G=\Z/n$ of a construction that works for every finite abelian group $G$, written additively. Let $\C^G$
+The circle of eight seats is the group $\Z/8$. Nothing in the last section used more than this: the seats form a finite abelian group, and the matrix looks the same after every translation. So the same story should hold on any finite abelian group $G$, written additively. Let $\C^G$
 be the space of functions $G\to\C$ with the inner product $\langle f,h\rangle=\sum_{x\in G}f(x)\overline{h(x)}$. For $g\in G$, the
-\emph{translation} $T_g$ acts by $(T_gf)(x)=f(x+g)$. The translations commute, $T_gT_h=T_{g+h}$, and each one is unitary (it
-permutes the values).
+\emph{translation} $T_g$ acts by $(T_gf)(x)=f(x+g)$. The translations commute, $T_gT_h=T_{g+h}$, and each one is unitary, because it
+permutes the values.
+
+On $\Z/n$ the waves $v_a$ had one more property: $v_a(x+y)=v_a(x)v_a(y)$. That multiplicativity is what made a translation multiply them by a number. It deserves a name.
 
 \begin{definition}\label{linear:def:character}
 A \emph{character} of $G$ is a group homomorphism $\chi:G\to\C^\times$, that is, $\chi(x+y)=\chi(x)\chi(y)$. The characters form
@@ -185,48 +203,40 @@ the \emph{dual group} $\widehat G$ under pointwise multiplication. The trivial c
 
 If $N=|G|$, then $\chi(x)^N=\chi(Nx)=\chi(0)=1$, so the values of a character are $N$-th roots of unity, $|\chi(x)|=1$ and
 $\chi^{-1}=\bar\chi$. For $G=\Z/n$, a character is determined by $\chi(1)$, an $n$-th root of unity, so the characters are the
-$\chi_a(x)=\omega^{ax}$: the vectors $v_a$ of Theorem~\ref{linear:thm:circulant}.
+$\chi_a(x)=\omega^{ax}$: the vectors $v_a$ of Theorem~\ref{linear:thm:circulant}. For $G=(\Z/2)^2$ the four characters take the values $\pm1$; for instance $\chi(x_1,x_2)=(-1)^{x_1+x_2}$ is $1$ at $(0,0)$ and $(1,1)$ and $-1$ at the other two elements.
 
 Chapter~11 proved that there are $|G|$ characters and that they form an
-orthogonal basis. Here we will construct that basis by simultaneously
-diagonalising the translations, without using the abelian structure theorem.
+orthogonal basis. Here we rebuild that basis by diagonalising all the translations at once. This route does not need the structure theorem for abelian groups, and it shows where the characters come from: they are the only vectors that every translation multiplies by a number. The tool is a lemma about commuting operators.
 
 \begin{lemma}\label{linear:lem:commuting}
 A family of pairwise commuting diagonalisable operators on a finite-dimensional complex space has a common basis of eigenvectors.
 \end{lemma}
 \begin{proof}
-Induct on $d=\dim_{\mathbb C}V$. The case $d=0$
-is empty and the case $d=1$ is immediate.
+Induct on $d=\dim_{\C}V$. The cases $d=0$ and $d=1$ are immediate.
 If every operator in the family is scalar,
 any basis is a common eigenbasis.
-Otherwise choose a non-scalar diagonalizable
-operator $T$ from the family. It has at least
+Otherwise choose a non-scalar diagonalisable
+operator $T$ in the family. It has at least
 two distinct eigenvalues, so
 \[
-V=\bigoplus_{\lambda\in\operatorname{spec}T}
-E_\lambda(T)
+V=\bigoplus_{\lambda\in\operatorname{spec}T}E_\lambda(T)
 \]
 is a direct sum of non-zero proper subspaces.
 
-For every other operator $U$ in the family,
-commutativity with $T$ implies
-$T(Uv)=U(Tv)=\lambda Uv$ when $v\in E_\lambda(T)$.
-Thus each eigenspace of $T$ is $U$-invariant.
+Let $U$ be any other operator in the family. If $v\in E_\lambda(T)$, then
+$T(Uv)=U(Tv)=\lambda Uv$, so $Uv\in E_\lambda(T)$.
+Each eigenspace of $T$ is therefore $U$-invariant.
 The restricted operators still commute.
-They are also diagonalizable: the minimal
+They are still diagonalisable: the minimal
 polynomial of $U|_{E_\lambda(T)}$ divides
-that of $U$, and the latter is a product
-of distinct linear factors over $\mathbb C$.
+that of $U$, which is a product
+of distinct linear factors over $\C$.
 
 Each summand has dimension less than $d$,
 so the induction hypothesis gives a common
 eigenbasis for the restricted family on
-each $E_\lambda(T)$. Concatenating these
-bases gives a basis for $V$, and every
-vector in it is an eigenvector of $T$ and
-of every $U$. This also handles infinite
-commuting families: no enumeration or finite
-generating subset of the family was required.
+each $E_\lambda(T)$. Put these bases together. The result is a basis of $V$, and each of its vectors is an eigenvector of $T$ and
+of every $U$. The family may be infinite; the argument never listed its members.
 \end{proof}
 
 \begin{theorem}[characters of a finite abelian group]\label{linear:thm:characters}
@@ -239,21 +249,19 @@ Let $G$ be a finite abelian group.
 \end{theorem}
 \begin{proof}
 \emph{(i) Orthogonality.}
-A character takes its values among roots of unity,
-because $\chi(g)^{|G|}=\chi(|G|g)=1$.
-In particular $|\chi(g)|=1$. If $\chi\ne\psi$,
+Every character value has modulus $1$, as shown above. If $\chi\ne\psi$,
 then $\varphi(g)=\chi(g)\overline{\psi(g)}$
 is a non-trivial character. Choose $h$ with
 $\varphi(h)\ne1$. Translating the index
-of the finite sum gives
+of the finite sum by $h$ gives
 \[
 \sum_{g\in G}\varphi(g)
 =\sum_{g\in G}\varphi(g+h)
 =\varphi(h)\sum_{g\in G}\varphi(g),
 \]
-so the sum is zero. This is
-$\langle\chi,\psi\rangle=0$.
-When $\chi=\psi$ every summand equals one,
+so the sum is zero. This sum is
+$\langle\chi,\psi\rangle$.
+When $\chi=\psi$ every summand equals $|\chi(g)|^2=1$,
 hence $\langle\chi,\chi\rangle=|G|$.
 
 \emph{(iii) Common eigenvectors.}
@@ -263,56 +271,54 @@ For a character,
 \]
 Conversely, suppose $f\ne0$ satisfies
 $T_gf=c(g)f$ for every $g\in G$.
-Evaluating at $x=0$ yields
-$f(g)=c(g)f(0)$. If $f(0)=0$,
-this would give $f=0$, so $f(0)\ne0$.
-Scale $f$ to have $f(0)=1$; then $f(g)=c(g)$.
+Evaluating at $x=0$ gives
+$f(g)=c(g)f(0)$. If $f(0)$ were $0$,
+this would give $f=0$; so $f(0)\ne0$.
+Scale $f$ so that $f(0)=1$. Then $f(g)=c(g)$.
 Because $T_{g+h}=T_gT_h$,
 \[
 c(g+h)f=T_{g+h}f=c(g)c(h)f,
 \]
-and $c(0)=1$. Thus $c$ is a character
-and $f$ is a non-zero multiple of it.
+and $c(0)=1$. Thus $c$ is a character,
+and the original $f$ is a non-zero multiple of it.
 
 \emph{(ii) Completeness.}
 Each translation $T_g$ has finite order
-dividing $|G|$; its minimal polynomial
-divides $X^{|G|}-1$, whose roots over
-$\mathbb C$ are all distinct.
-Thus every $T_g$ is diagonalizable.
+dividing $|G|$, so its minimal polynomial
+divides $X^{|G|}-1$, whose complex roots are distinct.
+Thus every $T_g$ is diagonalisable.
 The translations commute, so
-Lemma~\ref{linear:lem:commuting} supplies
+Lemma~\ref{linear:lem:commuting} gives
 a common eigenbasis of the $|G|$-dimensional
-space $\mathbb C^G$. By (iii), each basis
+space $\C^G$. By (iii), each basis
 vector is a multiple of a character,
 and these characters are distinct because
-the vectors are independent. We have
+the vectors are independent. So there are
 at least $|G|$ characters. By (i),
 distinct characters are non-zero and
-mutually orthogonal, so there can be
-at most $|G|$ in $\mathbb C^G$.
+mutually orthogonal, so there are
+at most $|G|$ of them in $\C^G$.
 Hence there are exactly $|G|$, and they
-form the desired orthogonal basis.
+form an orthogonal basis.
 \end{proof}
 
-Arrange the normalized character columns in the square matrix
-$U=(\chi(x))_{x,\chi}/\sqrt{|G|}$. Orthogonality gives $U^*U=I$; a square
-matrix with a left inverse is invertible, so $UU^*=I$ too. Its row identities
-give \emph{dual orthogonality}:
+Arrange the normalised character columns in the square matrix
+$U=(\chi(x))_{x,\chi}/\sqrt{|G|}$. Orthogonality gives $U^*U=I$. A square
+matrix with a left inverse is invertible, so $UU^*=I$ too. Reading this identity row by row
+gives \emph{dual orthogonality}:
 $\sum_{\chi\in\widehat G}\chi(x)\overline{\chi(y)}=|G|\,[x=y]$.
-This appendix uses the \emph{unnormalized Fourier transform}
-$\hat f(\chi)=\langle f,\chi\rangle=\sum_xf(x)\overline{\chi(x)}$;
-Chapter~11 put $1/|G|$ in the forward transform instead. Here expansion in the
+This chapter uses the \emph{unnormalised Fourier transform}
+$\hat f(\chi)=\langle f,\chi\rangle=\sum_xf(x)\overline{\chi(x)}$.
+Chapter~11 put $1/|G|$ in the forward transform instead; only the bookkeeping changes. Expansion in the
 orthogonal basis is the \emph{Fourier inversion formula}
 \[
 f=\frac1{|G|}\sum_{\chi\in\widehat G}\hat f(\chi)\,\chi.
 \]
 
 Now the guiding principle. Call a matrix $M=(M_{x,y})_{x,y\in G}$ \emph{translation-invariant} if $M_{x+g,y+g}=M_{x,y}$ for all
-$x,y,g$, or equivalently $M_{x,y}=m(x-y)$ for a function $m$ on $G$; equivalently again, $M$ commutes with every $T_g$.
-Indeed, simultaneous translation by $-y$ gives $M_{x,y}=M_{x-y,0}$.
-Also $(MT_g)_{x,y}=M_{x,y-g}$ and $(T_gM)_{x,y}=M_{x+g,y}$, so equality
-of these entries is exactly simultaneous translation invariance.
+$x,y,g$. Simultaneous translation by $-y$ gives $M_{x,y}=M_{x-y,0}$, so equivalently $M_{x,y}=m(x-y)$ for a function $m$ on $G$. Equivalently again, $M$ commutes with every $T_g$:
+$(MT_g)_{x,y}=M_{x,y-g}$ and $(T_gM)_{x,y}=M_{x+g,y}$, and equality
+of these entries is exactly simultaneous translation invariance. A circulant is the case $G=\Z/n$.
 
 \begin{theorem}[symmetry diagonalises]\label{linear:thm:invariant}
 Every translation-invariant matrix $M_{x,y}=m(x-y)$ on a finite abelian group $G$ has every character as an eigenvector:
@@ -322,56 +328,38 @@ M\chi=\hat m(\chi)\,\chi,\qquad\hat m(\chi)=\sum_{u\in G}m(u)\overline{\chi(u)}.
 In particular $\det M=\prod_{\chi\in\widehat G}\hat m(\chi)$.
 \end{theorem}
 \begin{proof}
-Choose a character $\chi$ of $G$.
-By the translation-invariance hypothesis,
+Choose a character $\chi$ of $G$. Then
 \[
 (M\chi)(x)=\sum_{y\in G}m(x-y)\chi(y).
 \]
-Make the bijective substitution $u=x-y$.
-Since $\chi$ is multiplicative on the
-additive group,
-$\chi(x-u)=\chi(x)\chi(-u)$.
-Every character value has modulus one,
-so $\chi(-u)=\chi(u)^{-1}
-=\overline{\chi(u)}$. Therefore
+Substitute $u=x-y$; as $y$ runs over $G$, so does $u$.
+Since $\chi$ is multiplicative,
+$\chi(x-u)=\chi(x)\chi(-u)$, and since its values have modulus one,
+$\chi(-u)=\chi(u)^{-1}=\overline{\chi(u)}$. Therefore
 \[
-\begin{aligned}
 (M\chi)(x)
- &=\sum_{u\in G}m(u)\chi(x-u)\\
- &=\chi(x)\sum_{u\in G}m(u)
-          \overline{\chi(u)}
- =\widehat m(\chi)\chi(x).
-\end{aligned}
+=\sum_{u\in G}m(u)\chi(x-u)
+=\chi(x)\sum_{u\in G}m(u)\overline{\chi(u)}
+=\hat m(\chi)\chi(x).
 \]
-Thus $\chi$ is an eigenvector with
+So $\chi$ is an eigenvector with
 the claimed eigenvalue. By
 Theorem~\ref{linear:thm:characters}, the
 $|G|$ characters form a basis of
-$\mathbb C^G$. In this common basis,
-the matrix of $M$ is diagonal,
+$\C^G$. In this basis the matrix of $M$ is diagonal,
 with diagonal entries
-$\widehat m(\chi)$ as $\chi$
-ranges over the character group.
-Its determinant is the product of
-those entries, proving
-\[
-\det M=\prod_{\chi\in\widehat G}
-\widehat m(\chi).
-\]
-The character basis is independent
-of the particular function $m$:
-that is why all translation-invariant
-matrices can be diagonalised together.
+$\hat m(\chi)$. Its determinant is the product of
+those entries.
 \end{proof}
 
-For $G=\Z/n$ this is Theorem~\ref{linear:thm:circulant} again (with $m(u)=c_{-u}$). The chosen eigenbasis does not
+For $G=\Z/n$ this is Theorem~\ref{linear:thm:circulant} again (with $m(u)=c_{-u}$). The eigenbasis does not
 depend on $m$: all translation-invariant matrices are diagonalised by the same basis, and their eigenvalues are Fourier
 coefficients. For two such matrices, put $v=x-z$ in their product entry:
 \[
 (MM')_{x,y}=\sum_zm(x-z)m'(z-y)
 =\sum_vm(v)m'(x-y-v).
 \]
-Thus their kernel is the \emph{convolution} $(m*m')(u)=\sum_vm(v)m'(u-v)$.
+So the product is again translation-invariant, and its function is the \emph{convolution} $(m*m')(u)=\sum_vm(v)m'(u-v)$.
 On each character the eigenvalues multiply, giving
 $\widehat{m*m'}=\hat m\,\hat m'$. Exercise~\ref{linear:ex:convolution}
 also proves the corresponding norm identity.
@@ -379,15 +367,17 @@ also proves the corresponding norm identity.
 \begin{remark}
 For a non-abelian group, written multiplicatively, put $L_g e_x=e_{gx}$ and
 $R_h e_x=e_{xh^{-1}}$. Left and right translations commute, but if $ab\ne ba$,
-then $L_aL_b\ne L_bL_a$, as their values at $e_e$ show. Thus the matrices
+then $L_aL_b\ne L_bL_a$, as their values at $e_e$ show. So the matrices
 commuting with all right translations cannot all be diagonal in one basis.
 The regular-representation decomposition proved in Chapter~11 gives blocks
 of dimension $d$, each repeated $d$ times, for every irreducible of degree $d$.
-At the end of this appendix we use it to prove the corresponding determinant
-factorization, including irreducibility of its factors.
+At the end of this chapter we use it to prove the corresponding determinant
+factorisation, including irreducibility of its factors.
 \end{remark}
 
 \section{Cayley graphs and the Paley graphs}
+
+The circle of the opening is a graph: seats joined to their neighbours, the cycle $C_8$. Its adjacency matrix is translation-invariant because the rule ``join $x$ to $x\pm1$'' looks the same from every seat. Any group and any set of allowed steps give such a graph.
 
 Let $D\subseteq G\setminus\{0\}$ be \emph{symmetric}, $D=-D$. The \emph{Cayley graph} $\operatorname{Cay}(G,D)$ has vertex set $G$,
 with $x\sim y$ when $y-x\in D$. It is $|D|$-regular, and its adjacency matrix is translation-invariant with $m=\mathbf 1_D$. By
@@ -395,7 +385,7 @@ Theorem~\ref{linear:thm:invariant}, its eigenvalues are
 \[
 \lambda_\chi=\sum_{s\in D}\overline{\chi(s)}=\sum_{s\in D}\chi(s),
 \]
-real because $D=-D$ pairs $\chi(s)$ with $\chi(-s)=\overline{\chi(s)}$. Circulant graphs are the case $G=\Z/n$. The hypercube
+real because $D=-D$ pairs $\chi(s)$ with $\chi(-s)=\overline{\chi(s)}$. Circulant graphs are the case $G=\Z/n$; the cycle $C_8$ is $\operatorname{Cay}(\Z/8,\{\pm1\})$. The hypercube
 $Q_n$ is $\operatorname{Cay}((\Z/2)^n,\{e_1,\dots,e_n\})$, and its characters are $\chi_T(x)=(-1)^{\sum_{i\in T}x_i}$; we come back to
 it in the next section.
 
@@ -415,15 +405,17 @@ $\pm3$ rust, $\pm4$ ochre). It is strongly regular with parameters $(13,6,2,3)$ 
 \label{linear:fig:paley}
 \end{figure}
 
+Before the proof, count. The eigenvalue on the trivial character is the degree $\frac{p-1}2$. The other $p-1$ eigenvalues are sums of $\frac{p-1}2$ roots of unity, and there seems no reason for them to be simple numbers. They are. Each one is a Gauss sum in disguise.
+
 \begin{theorem}[Paley graphs]\label{linear:thm:paley}
 Let $p\equiv1\pmod4$ be prime and $\zeta=e^{2\pi i/p}$. The eigenvalues of $P_p$ are $\frac{p-1}2$ (once) and $\frac{-1\pm\sqrt p}2$,
 each with multiplicity $\frac{p-1}2$. Consequently $P_p$ is strongly regular with parameters $\bigl(p,\frac{p-1}2,\frac{p-5}4,
 \frac{p-1}4\bigr)$.
 \end{theorem}
 \begin{proof}
-Let $D$ be the set of non-zero quadratic residues
-modulo $p$, so the graph is the Cayley graph
-$\operatorname{Cay}(\mathbb Z/p,D)$.
+\emph{Eigenvalues as Gauss sums.}
+Let $D$ be the set of non-zero squares
+modulo $p$, so $P_p=\operatorname{Cay}(\Z/p,D)$.
 The additive characters $\chi_a(x)=\zeta^{ax}$
 diagonalise its adjacency matrix $A$, with
 eigenvalues
@@ -431,79 +423,77 @@ eigenvalues
 \lambda_a=\sum_{s\in D}\zeta^{as}.
 \]
 For $a=0$ this is $|D|=(p-1)/2$.
-
 For $a\ne0$ consider the Gauss sum
 $g(a)=\sum_{x\in\mathbb F_p}\zeta^{ax^2}$.
 Each non-zero square has two square roots,
 while zero has one; hence
 $g(a)=1+2\lambda_a$.
-To find its absolute value, use the
-bijective change of variables $x=y+t$:
+
+\emph{The size of a Gauss sum.}
+Expand $|g(a)|^2$ and use the
+change of variables $x=y+t$, which is a bijection for fixed $y$:
 \[
-\begin{aligned}
 |g(a)|^2
- &=\sum_{x,y\in\mathbb F_p}
-          \zeta^{a(x^2-y^2)}\\
- &=\sum_{t\in\mathbb F_p}\zeta^{at^2}
+=\sum_{x,y\in\mathbb F_p}\zeta^{a(x^2-y^2)}
+=\sum_{t\in\mathbb F_p}\zeta^{at^2}
        \sum_{y\in\mathbb F_p}\zeta^{2aty}=p.
-\end{aligned}
 \]
 Indeed, when $t=0$ the inner sum is $p$,
-and for $t\ne0$ it is the vanishing sum
+and for $t\ne0$ it is the sum
 of a non-trivial additive character,
-since $2at\ne0$. As $p\equiv1\pmod4$,
-$-1$ is a quadratic residue. Choose
+which vanishes since $2at\ne0$.
+
+\emph{The Gauss sum is real.}
+As $p\equiv1\pmod4$,
+$-1$ is a square. Choose
 $c$ with $c^2=-1$. Replacing $x$ by
-$cx$ proves
+$cx$ gives
 \[
 \overline{g(a)}
 =\sum_x\zeta^{-ax^2}
 =\sum_x\zeta^{a(cx)^2}=g(a).
 \]
-The Gauss sum is real, and its square
-is $p$, so $g(a)=\pm\sqrt p$. Therefore
+A real number whose square is $p$ is $\pm\sqrt p$. Therefore $g(a)=\pm\sqrt p$ and
 \[
 \lambda_a=\frac{-1\pm\sqrt p}{2}
 \qquad(a\ne0).
 \]
-The diagonal of $A$ is zero, hence
+
+\emph{How often each sign occurs.}
+The diagonal of $A$ is zero, so
 $\operatorname{tr}A=0$. Summing the
 eigenvalues and substituting
 $\lambda_a=(g(a)-1)/2$ gives
 $\sum_{a\ne0}g(a)=0$.
-All these sums equal $\sqrt p$
-or $-\sqrt p$; therefore each sign
+All these terms equal $\sqrt p$
+or $-\sqrt p$, so each sign
 occurs exactly $(p-1)/2$ times.
 
-It remains to read the common-neighbour
-counts from the spectrum. Set
+\emph{Common neighbours from the spectrum.} Set
 $k=(p-1)/2$ and
 $\theta,\tau=(-1\pm\sqrt p)/2$.
 They satisfy $\theta+\tau=-1$ and
-$\theta\tau=-(p-1)/4$. Since $A$ is
-real symmetric, its character eigenbasis
-is orthogonal, and
+$\theta\tau=-(p-1)/4$. Let $\mathbf1^\perp$ be the hyperplane of vectors whose coordinates sum to $0$; it is spanned by the non-trivial characters, which are orthogonal to $\mathbf 1$. Every vector there is a combination of eigenvectors for $\theta$ and $\tau$, so
 \[
 B=(A-\theta I)(A-\tau I)
   =A^2+A-\frac{p-1}{4}I
 \]
 vanishes on $\mathbf1^\perp$.
-Let $J$ be the $p\times p$ matrix with every entry equal to $1$. Then $J\mathbf1=p\mathbf1$, and $Jv=0$ whenever the coordinates of $v$ sum to $0$. The operator $B$ is zero on that complement, and so is $J$. Evaluating on $\mathbf1$, where $A\mathbf1=k\mathbf1$, gives
+Let $J$ be the $p\times p$ matrix with every entry equal to $1$. Then $J\mathbf1=p\mathbf1$, and $J$ also vanishes on $\mathbf1^\perp$. On $\mathbf1$, where $A\mathbf1=k\mathbf1$,
 \[
 B\mathbf1=\Bigl(k^2+k-\frac{p-1}{4}\Bigr)\mathbf1=\frac{p(p-1)}4\mathbf1=\frac{p-1}4\,J\mathbf1.
 \]
-Two linear operators that agree on a line and on a complementary hyperplane are equal, so $B=cJ$ with $c=\frac{p-1}4$.
+Two linear operators that agree on a line and on a complementary hyperplane are equal, so $B=\frac{p-1}4J$.
 Consequently
 \[
 A^2=\frac{p-1}4J-A+\frac{p-1}4I.
 \]
 For distinct vertices, $(A^2)_{xy}$
 counts common neighbours: it equals
-$(p-5)/4$ when $x\sim y$, and
-$(p-1)/4$ otherwise. On the diagonal
-it equals $k$, as required. These are
-exactly the asserted strongly regular
-parameters.
+$\frac{p-1}4-1=\frac{p-5}4$ when $x\sim y$, and
+$\frac{p-1}4$ otherwise. On the diagonal
+it equals $\frac{p-1}4+\frac{p-1}4=k$, as it must. These are
+the asserted strongly regular parameters.
 \end{proof}
 
 For $p=5$, $P_5$ is the pentagon, with eigenvalues $2$ and $\frac{-1\pm\sqrt5}2$. The golden ratio is $\varphi=(1+\sqrt5)/2$. The two smaller eigenvalues are $1/\varphi=(\sqrt5-1)/2$ and $-\varphi=(-1-\sqrt5)/2$. For $p=13$ we get
@@ -511,60 +501,64 @@ $\mathrm{srg}(13,6,2,3)$. Which sign goes with which $a$? Exercise~\ref{linear:e
 so the answer depends only on the sign of $g(1)$. Gauss conjectured in 1801 that $g(1)=+\sqrt p$, and it took him four more years
 to prove it; in his letter of 3 September 1805 to Olbers, he compared the solution to a flash of lightning.
 
-We can earn the needed spectral bound here. Let a real symmetric adjacency
+\portrait{gauss}{Carl Friedrich Gauss (1777--1855). Portrait by Christian Albrecht Jensen, 1840. Public domain, via Wikimedia Commons.}
+
+The spectrum also limits how large a set of pairwise non-adjacent vertices can be. Here is the argument, which needs only the real spectral theorem. Let a real symmetric adjacency
 matrix on $v$ vertices have constant degree $k$ and least eigenvalue $\tau<0$.
-For an independent set of size $s>0$, its indicator is
+Take an independent set of size $s>0$. Its indicator vector splits as
 $x=(s/v)\mathbf1+y$ with $y\perp\mathbf1$ and $\|y\|^2=s-s^2/v$.
 The real spectral theorem of Volume~1, Chapter~7 gives
-$y^{\mathsf T}Ay\ge\tau\|y\|^2$. No two selected vertices are adjacent, so
+$y^{\mathsf T}Ay\ge\tau\|y\|^2$. No two selected vertices are adjacent, so $x^{\mathsf T}Ax=0$, and the cross terms vanish because $A\mathbf 1=k\mathbf 1$ is orthogonal to $y$. Hence
 \[
 0=x^{\mathsf T}Ax\ge k\frac{s^2}{v}
-  +\tau\left(s-\frac{s^2}{v}\right).
-\]
-The displayed inequality is
-\[
-0\ge k\frac{s^2}{v}+\tau\Bigl(s-\frac{s^2}{v}\Bigr)
+  +\tau\Bigl(s-\frac{s^2}{v}\Bigr)
 =\tau s+\frac{k-\tau}v s^2.
 \]
-Here $\tau<0$, so $-\tau>0$, and $k-\tau>0$ because $k\ge0$. For $s>0$, move $\tau s$ across the inequality:
+Here $\tau<0$ and $k-\tau>0$. Move $\tau s$ across:
 $-\tau s\ge\frac{k-\tau}v s^2$.
-Divide by $s>0$ and by $k-\tau>0$. Both divisors are positive, so the inequality keeps its direction, and
-$s\le-v\tau/(k-\tau)$. An empty set satisfies it too.
+Divide by the positive numbers $s$ and $k-\tau$:
+$s\le-v\tau/(k-\tau)$. An empty set satisfies this too.
 This is \emph{Hoffman's ratio bound}. Write $\alpha(P_p)$ for the largest
-independent-set size. The eigenvalues just proved give
+independent-set size. The eigenvalues just found give
 \[
 \alpha(P_p)\le p\,\frac{-\tau}{k-\tau}=p\,\frac{(1+\sqrt p)/2}{(p+\sqrt p)/2}=\sqrt p.
 \]
-\emph{A set of residues in which no difference is a square has at most $\sqrt p$ elements.} Multiplying by a non-square maps
+\emph{A set of residues in which no difference is a square has at most $\sqrt p$ elements.}
+
+\begin{examplex}[the bound on $P_{13}$]\label{linear-ch09:exa:paley13}
+For $p=13$ the bound says $\alpha(P_{13})\le\sqrt{13}\approx3.61$, so at most $3$. The squares modulo $13$ are $1,3,4,9,10,12$. Try $\{0,2,7\}$. Its differences are $\pm2$, $\pm7$ and $\pm5$, that is, $2,11,7,6,5,8$ modulo $13$. None of them is a square, so $\{0,2,7\}$ is independent and $\alpha(P_{13})=3$. A search through all $\binom{13}4=715$ four-element sets would confirm that none is independent; the eigenvalues settle it without the search.
+\end{examplex}
+
+Multiplying by a non-square maps
 $P_p$ onto its complement: multiplication swaps the two cosets of squares
-and nonsquares among nonzero residues, and hence swaps edges and nonedges.
-Thus the same bound holds for sets in which every nonzero difference is a
+and non-squares among non-zero residues, and hence swaps edges and non-edges.
+So the same bound holds for sets in which every non-zero difference is a
 square. Exercise~\ref{linear:ex:paleyself} checks the isomorphism and its
 spectral consequence in detail.
 
 \begin{remark}
-\emph{Outlook.} The bound proved here is not the end of the subject.
-Hanson and Petridis's article in the 2021 journal volume obtains the stronger prime-field
-clique bound $\omega(P_p)(\omega(P_p)-1)\le(p-1)/2$ by an auxiliary-polynomial
-method. Their introduction records earlier small improvements for certain
-primes, so this was not the first improvement of any kind. That stronger
-research theorem is further reading; no argument here uses it.
+\emph{Outlook.} The bound $\sqrt p$ is not the end of the story.
+Hanson and Petridis (2021) proved the stronger clique bound
+$\omega(P_p)(\omega(P_p)-1)\le(p-1)/2$ by an auxiliary-polynomial
+method. For $p=17$ it gives $\omega\le3$, which Exercise~\ref{linear:ex:paleyramsey} confirms by hand.
 \end{remark}
 
 \section{The Hamming cube and Krawtchouk polynomials}
 
-Now let $n\ge0$ and $G=(\Z/2)^n$, the words of length $n$ over $\{0,1\}$ with addition modulo $2$, and write $|x|$ for the \emph{weight} of $x$
+A message is sent as a string of bits, and noise flips a few of them. The natural distance between two strings is the number of places where they differ. The strings of length $n$ form a group, and this distance is translation-invariant. So the theory of the last two sections applies, and it will turn out to know a great deal about codes.
+
+Now let $n\ge0$ and $G=(\Z/2)^n$, the words of length $n$ over $\{0,1\}$ with addition modulo $2$. Write $|x|$ for the \emph{weight} of $x$
 (its number of ones) and $d(x,y)=|x+y|$ for the \emph{Hamming distance}. The characters are the $2^n$ functions
 \[
 \chi_T(x)=(-1)^{\sum_{i\in T}x_i},\qquad T\subseteq\{1,\dots,n\}.
 \]
 They are characters, there are $2^n$ of them, so by Theorem~\ref{linear:thm:characters} there are no others. The matrix $H_n=(\chi_T(x))
-_{x,T}$ of size $2^n$ is the \emph{Walsh--Hadamard matrix}: its entries are $\pm1$ and $H_n^{\mathsf T}H_n=2^nI$. It is the
+_{x,T}$ of size $2^n$ is the \emph{Walsh--Hadamard matrix}: its entries are $\pm1$ and $H_n^{\mathsf T}H_n=2^nI$. (Chapter~9, Section~\ref{ch:paley}, builds $\pm1$ matrices with orthogonal rows in other sizes, from finite fields.) It is the
 Kronecker power $H_1^{\otimes n}$ of $H_1=\bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr)$:
 for $n\ge1$, in first-bit order, $\chi_{(t,T')}(b,x')=(-1)^{tb}\chi_{T'}(x')$ gives the
 block matrix $\bigl(\begin{smallmatrix}H_{n-1}&H_{n-1}\\H_{n-1}&-H_{n-1}\end{smallmatrix}\bigr)$.
 Here $\otimes$ means replacing each entry of the first matrix by that scalar
-times the second matrix, and $H_0=[1]$. Compute the two half-transforms and
+times the second matrix, and $H_0=[1]$. To apply $H_n$ to a vector, compute the two half-transforms and
 combine their outputs by sums and differences. The operation count satisfies
 $T(n)=2T(n-1)+2^n$, $T(0)=0$, so induction gives $T(n)=n2^n$ additions
 and subtractions. Exercise~\ref{linear:ex:walsh} writes out the recursion.
@@ -572,6 +566,25 @@ and subtractions. Exercise~\ref{linear:ex:walsh} writes out the recursion.
 The cube has more symmetry than translations: permuting coordinates preserves distances. The matrices invariant under both are
 the functions of the distance alone. For $0\le k\le n$, let $D_k$ be the \emph{distance-$k$ matrix}, $(D_k)_{x,y}=1$ if $d(x,y)=k$
 and $0$ otherwise. Thus $D_0=I$ and $\sum_kD_k=J$; for $n\ge1$, $D_1$ is the adjacency matrix of $Q_n$.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch09-cube}
+\caption{The cube $Q_3$ drawn in layers by distance from $000$: $1,3,3,1$ words. On the right, the characters $\chi_T$ grouped by $|T|=t$. Each group of $\binom3t$ characters shares the eigenvalue $3-2t$ of the adjacency matrix. The layer sizes on the left and the multiplicities on the right are the same binomial numbers, and that is no accident.}
+\label{fig:linear-ch09-cube}
+\end{figure}
+
+\begin{think}
+The cube $Q_3$ is bipartite: even-weight words are joined only to odd-weight words. Before computing anything, explain why $-3$ must be an eigenvalue of $D_1$ because $3$ is. Which vector should you try?
+\end{think}
+
+The vector with value $+1$ on even words and $-1$ on odd words is $\chi_T$ for $T=\{1,2,3\}$. Every neighbour of a vertex has the opposite sign, so $D_1$ multiplies this vector by $-3$. In general $D_1\chi_T=\sum_{i=1}^n\chi_T(e_i)\chi_T$, and $\chi_T(e_i)$ is $-1$ for $i\in T$ and $+1$ otherwise. So the eigenvalue is $n-2|T|$.
+
+\begin{examplex}[the spectrum of $Q_3$]\label{linear-ch09:exa:cube3}
+For $n=3$ this gives eigenvalue $3-2t$ for each of the $\binom3t$ characters of weight $t$: the eigenvalues $3,1,-1,-3$ with multiplicities $1,3,3,1$ (Figure~\ref{fig:linear-ch09-cube}). Check with traces. The trace of $D_1$ is $0$, and indeed $3+3\cdot1+3\cdot(-1)-3=0$. The trace of $D_1^2$ counts closed walks of length two, one for each of the $3$ edges at each of the $8$ vertices: $24$. The eigenvalues give $9+3+3+9=24$. One more check: a walk of two steps from $x$ ends at $x$ in $3$ ways and at each word of distance $2$ in $2$ ways, so $D_1^2=3I+2D_2$. Hence $D_2$ has eigenvalues $\frac12\bigl((3-2t)^2-3\bigr)=3,-1,-1,3$.
+\end{examplex}
+
+The general eigenvalue of $D_k$ needs one more family of polynomials.
 
 \begin{definition}\label{linear:def:krawtchouk}
 For a variable $t$, put $\binom tj=t(t-1)\cdots(t-j+1)/j!$, with
@@ -586,6 +599,7 @@ K_k(t)=\sum_{j=0}^k(-1)^j\binom tj\binom{n-t}{k-j},\qquad k=0,1,\dots,n.
 
 So $K_0=1$, and when the indices are available,
 $K_1(t)=n-2t$ and $K_2(t)=\binom{n-t}2-t(n-t)+\binom t2$.
+For $n=3$ these give $K_1=3,1,-1,-3$ and $K_2=3,-1,-1,3$ at $t=0,1,2,3$, the numbers of the example.
 Every summand defining $K_k$ has degree at most $k$. Its coefficient of $t^k$
 is $(-1)^k/(j!(k-j)!)$, so the total leading coefficient is
 $(-1)^k\sum_{j=0}^k1/(j!(k-j)!)=(-2)^k/k!\ne0$.
@@ -597,6 +611,14 @@ the coefficient of $z^k$ chooses $j$ of the $t$ negative factors and $k-j$
 of the $n-t$ positive factors. At $z=1$ this gives
 $\sum_k K_k(t)=2^n[t=0]$, treating the empty factor at $t=0$ as $1$.
 Exercise~\ref{linear:ex:krawgen} also extracts the reflection identity.
+Figure~\ref{fig:linear-ch09-krawtchouk} lists all the values for $n=7$.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch09-krawtchouk}
+\caption{The Krawtchouk values $K_k(t)$ for length $7$. Row $k$ is the list of eigenvalues of the distance-$k$ matrix $D_k$, one for each weight $t$ of a character; negative entries are tinted rust. Row $1$ is the straight line $7-2t$. Each row is symmetric or antisymmetric under $t\mapsto7-t$, as the reflection identity predicts. The shaded columns are used in the workshop at the end of the chapter.}
+\label{fig:linear-ch09-krawtchouk}
+\end{figure}
 
 \begin{theorem}[distances in the cube]\label{linear:thm:krawtchouk}
 \begin{enumerate}[label=(\roman*)]
@@ -612,55 +634,51 @@ coincide, their repetitions are combined to give the eigenvalue's multiplicity.
 \end{theorem}
 \begin{proof}
 \emph{(i) Distance-matrix eigenvalues.}
-View the cube as the additive group
-$(\mathbb Z/2\mathbb Z)^n$.
-The matrix $D_k$ has entries
-$1_{\{|x-y|=k\}}$ and is therefore
-translation-invariant. By
+The entry $(D_k)_{x,y}$ is $1$ exactly when $|x-y|=k$, so
+$D_k$ is translation-invariant. By
 Theorem~\ref{linear:thm:invariant},
-the character $\chi_T(x)=(-1)^{|T\cap x|}$
+the character $\chi_T$, which equals $(-1)^{|T\cap x|}$ when the word $x$ is read as the set of its ones,
 has eigenvalue
 \[
 \sum_{|u|=k}\chi_T(u)
 =\sum_{|u|=k}(-1)^{|T\cap u|}.
 \]
-Write $t=|T|$. A vector $u$ of weight
-$k$ whose support meets $T$ in $j$
+Write $t=|T|$. A word $u$ of weight
+$k$ whose ones meet $T$ in $j$
 positions can be chosen in
-$\binom tj\binom{n-t}{k-j}$ ways.
-Its contribution is $(-1)^j$, so
-the eigenvalue equals
+$\binom tj\binom{n-t}{k-j}$ ways,
+and it contributes $(-1)^j$. So
+the eigenvalue is
 \[
 \sum_j(-1)^j\binom tj\binom{n-t}{k-j}
 =K_k(t).
 \]
 Exactly $\binom nt$ characters have weight $t$. They account for the stated
-list of eigenvalues; equal values from different weights contribute to the
+list of eigenvalues; equal values from different weights belong to the
 same eigenspace and their multiplicities add.
 
 \emph{(ii) Character sum by weight.}
 Fix $z$ of weight $t$ instead, and
 sum $\chi_T(z)=(-1)^{|T\cap z|}$
 over sets $T$ of size $k$.
-The same intersection count yields
+The same count gives
 $\sum_{|T|=k}\chi_T(z)=K_k(t)$.
 
 \emph{(iii) Orthogonality.}
-Calculate $\operatorname{tr}(D_kD_l)$
-first in the standard basis:
+Compute $\operatorname{tr}(D_kD_l)$ twice.
+In the standard basis,
 \[
 \operatorname{tr}(D_kD_l)
 =\sum_{x,y}(D_k)_{xy}(D_l)_{yx}.
 \]
-The two entries are simultaneously
-one precisely when the same pair
+A term is $1$ exactly when the pair
 $(x,y)$ has distance both $k$ and
-$l$. For $k\ne l$ the sum is zero;
-for $k=l$, each of the $2^n$
-vertices has $\binom nk$ neighbours
-at distance $k$, so it is
+$l$. For $k\ne l$ the sum is zero.
+For $k=l$, each of the $2^n$
+words has $\binom nk$ words
+at distance $k$, so the sum is
 $2^n\binom nk$. On the other hand,
-the common character basis
+the character basis
 diagonalises both matrices, and
 the same trace is
 \[
@@ -668,45 +686,62 @@ the same trace is
 =\sum_{t=0}^n\binom ntK_k(t)K_l(t).
 \]
 Equating the two expressions proves
-the stated orthogonality identity.
+the identity.
 \end{proof}
+
+Check (iii) on $n=3$, $k=l=1$: the left side is $1\cdot9+3\cdot1+3\cdot1+1\cdot9=24=2^3\binom31$.
 
 The $n+1$ matrices $D_0,\dots,D_n$ span a commutative algebra of symmetric
 matrices. For closure, simultaneous translations and coordinate permutations
 preserve each $D_k$, hence preserve each product after reindexing its middle
-summation variable. These permutations take any pair of words of distance $i$
+summation variable. These permutations take any pair of words at distance $i$
 to any other such pair: translate the first word to zero and permute the
-support of the second. Thus a product's entries depend only on distance, so
-it is a linear combination of the $D_i$. They commute because the character
-basis diagonalises them all. This is called the \emph{Bose--Mesner algebra}
+ones of the second. So a product's entries depend only on distance, and
+it is a linear combination of the $D_i$. The identity $D_1^2=3I+2D_2$ for $n=3$ is one instance. The matrices commute because the character
+basis diagonalises them all. This algebra is called the \emph{Bose--Mesner algebra}
 of the Hamming distance partition. The Krawtchouk values are its eigenvalue table.
 
 \section{Delsarte's linear programming bound}
 
+How many words of length $n$ can we choose so that any two differ in at least $d$ places? Such a choice is a code that survives a few flipped bits: if fewer than $d/2$ bits flip, the received word is still closest to the word that was sent.
+
 A \emph{binary code} of length $n\ge0$ is a set $C\subseteq\{0,1\}^n$.
 For an integer $d\ge1$, say its minimum distance is \emph{at least} $d$
 when every distinct pair has distance at least $d$; this includes empty and
-one-word codes. A code with this property corrects
-$\lfloor(d-1)/2\rfloor$ errors: two balls of that radius cannot meet, since
+one-word codes. Such a code corrects
+$\lfloor(d-1)/2\rfloor$ errors: two balls of that radius around distinct codewords cannot meet, since
 the triangle inequality would make their centres less than $d$ apart.
-That triangle inequality holds coordinate by coordinate: a difference between
-two endpoint bits requires a difference on at least one step through a third bit.
+That triangle inequality holds coordinate by coordinate: if the two endpoint bits differ, at least one of them differs from the bit in between.
 Write $A(n,d)$ for the largest size of a length-$n$ code with minimum distance
 at least $d$. The maximum exists because the cube is finite. If $d>n$, it
 equals $1$; for $d=0$, separately, all $2^n$ words are allowed.
-Constructions give lower bounds; upper bounds need an argument that works for \emph{every} code, including
+Constructions give lower bounds. Upper bounds need an argument that works for \emph{every} code, including
 codes with no structure at all.
 
 In his 1973 thesis at the Universit\'e Catholique de Louvain, published as a
-Philips Research Reports supplement, Philippe Delsarte developed such an
-argument from the linear algebra of the previous section. Its starting point is the \emph{distance distribution} of a code,
+Philips Research Reports supplement, Philippe Delsarte found such an
+argument in the linear algebra of the previous section. It starts from the \emph{distance distribution} of a code,
 \[
 A_i=\frac1{|C|}\#\{(x,y)\in C^2:d(x,y)=i\},\qquad i=0,\dots,n,
 \]
 which we use only for $C\ne\varnothing$; an empty code satisfies all size bounds
-directly. It is the average number of codewords at distance $i$ from a codeword.
+directly. $A_i$ is the average number of codewords at distance $i$ from a codeword.
 Then $A_0=1$, $A_i\ge0$, $\sum_iA_i=|C|$, and $A_i=0$ for
 $1\le i<d$. Delsarte saw that the $A_i$ satisfy many more, hidden, inequalities.
+
+\begin{examplex}[four words of length three]\label{linear-ch09:exa:evencode}
+The even-weight code $C=\{000,011,101,110\}$ has minimum distance $2$. Every codeword is at distance $2$ from the other three, so $(A_0,A_1,A_2,A_3)=(1,0,3,0)$. Use the rows of the $n=3$ Krawtchouk table, $K_1=(3,1,-1,-3)$, $K_2=(3,-1,-1,3)$ and $K_3=(1,-1,1,-1)$:
+\[
+\sum_iA_iK_1(i)=3-3=0,\qquad \sum_iA_iK_2(i)=3-3=0,\qquad \sum_iA_iK_3(i)=1+3=4.
+\]
+None of these numbers is negative. Two are exactly zero.
+\end{examplex}
+
+\begin{think}
+Try to break the pattern. Write down any small code you like, of length $3$ or $4$, compute its distance distribution, and form the sums $\sum_iA_iK_k(i)$. Can you make one of them negative?
+\end{think}
+
+You cannot, and the next theorem says why. Each sum is a sum of squares in disguise.
 
 \begin{theorem}[Delsarte, 1973]\label{linear:thm:delsarte}
 For every nonempty code $C\subseteq\{0,1\}^n$, $n\ge0$, and every $k=0,1,\dots,n$,
@@ -715,11 +750,6 @@ For every nonempty code $C\subseteq\{0,1\}^n$, $n\ge0$, and every $k=0,1,\dots,n
 \]
 \end{theorem}
 \begin{proof}
-Recall that the distance distribution is
-\[
-A_i=\frac1{|C|}
-  |\{(x,y)\in C^2:d(x,y)=i\}|.
-\]
 In the binary cube, subtraction is addition
 and $d(x,y)=|x+y|$. By
 Theorem~\ref{linear:thm:krawtchouk}(ii),
@@ -727,11 +757,11 @@ Theorem~\ref{linear:thm:krawtchouk}(ii),
 K_k(|x+y|)
 =\sum_{|T|=k}\chi_T(x+y).
 \]
-Every cube character is real-valued
+Every cube character is real
 ($\chi_T=\pm1$) and multiplicative,
 so $\chi_T(x+y)=\chi_T(x)\chi_T(y)$.
 Substitute these identities and
-interchange finite sums:
+interchange the finite sums:
 \[
 \begin{aligned}
 \sum_{i=0}^nA_iK_k(i)
@@ -739,20 +769,21 @@ interchange finite sums:
 &=\frac1{|C|}\sum_{|T|=k}
    \sum_{x,y\in C}\chi_T(x)\chi_T(y)\\
 &=\frac1{|C|}\sum_{|T|=k}
-   \left(\sum_{x\in C}\chi_T(x)\right)^2.
+   \Bigl(\sum_{x\in C}\chi_T(x)\Bigr)^2.
 \end{aligned}
 \]
 Each square is a non-negative real
-number, and $|C|>0$. Therefore the
+number, and $|C|>0$. So the
 sum is non-negative for every $k$.
-The inequality comes from a
-sum-of-squares identity, not from
-an estimate or an asymptotic argument.
 \end{proof}
+
+In the example, $\sum_{x\in C}\chi_T(x)$ is $4$ when $T=\varnothing$ or $T=\{1,2,3\}$, because every word of $C$ has even weight, and $0$ for the other six sets $T$. That is why the sums came out $4,0,0,4$ for $k=0,1,2,3$.
 
 In matrix language: $K_k(d(x,y))$ is the matrix $E_k=\sum_{|T|=k}\chi_T\chi_T^{\mathsf T}$, a positive semidefinite matrix (a multiple of
 the orthogonal projection onto the span of the characters of weight $k$), and the inequality says $\mathbf 1_C^{\mathsf T}E_k\mathbf
-1_C\ge0$. Whatever the code, its indicator vector cannot have a negative ``energy'' in any eigenspace.
+1_C\ge0$. Whatever the code, its indicator vector cannot have negative ``energy'' in any eigenspace.
+
+Now turn the inequalities round. Forget the code and keep only the numbers $A_i$. Any code gives numbers that satisfy all the constraints, so the largest value of $\sum_iA_i$ allowed by the constraints bounds every code.
 
 \begin{corollary}[the linear programming bound]\label{linear:cor:lp}
 For integers $n\ge0$ and $d\ge1$, $A(n,d)$ is at most the maximum of
@@ -762,41 +793,33 @@ $1+\sum_{i=d}^na_i$ over all real $a_d,\dots,a_n\ge0$ satisfying
 \]
 \end{corollary}
 \begin{proof}
-The maximum in the statement exists. The choice $a_i=0$ is feasible.
-Sum all $n$ displayed inequalities. The generating identity just proved gives
-$\sum_{k=1}^nK_k(i)=-1$ for $i\ge d\ge1$, while
+\emph{The maximum exists.} If $d>n$ there are no variables and the maximum is $1$. Otherwise the choice $a_i=0$ is feasible.
+Sum all $n$ displayed inequalities. The generating identity gives
+$\sum_{k=1}^nK_k(i)=2^n[i=0]-1=-1$ for $i\ge d\ge1$, while
 $\sum_{k=1}^n\binom nk=2^n-1$. Hence $\sum_i a_i\le2^n-1$.
-The feasible coordinates are non-negative and bounded; any maximizing sequence
+The feasible points have non-negative, bounded coordinates. Take a sequence of feasible points whose objective values approach the supremum. It
 has a coordinatewise convergent subsequence by the finite compactness argument
-in Appendix~\ref{linear:ch:perron}. Its limit preserves the finite inequalities
-and attains the maximum. If $d>n$ there are no variables and the maximum is $1$.
+at the start of Appendix~\ref{linear:ch:perron} (it uses only Volume~1, Chapter~3). The limit satisfies the same finitely many non-strict inequalities
+and attains the supremum.
 
-Take any nonempty binary code $C$ of length $n$
+\emph{Every code is feasible.} Take a nonempty binary code $C$ of length $n$
 and minimum distance at least $d$.
 Its distance distribution satisfies
 $A_0=1$, $A_i=0$ for $1\le i<d$,
 and $A_i\ge0$ for every $i$.
-Moreover, the Delsarte inequalities
-(Theorem~\ref{linear:thm:delsarte}) state
+Since $K_k(0)=\binom nk$, Theorem~\ref{linear:thm:delsarte} reads
 \[
-\sum_{i=0}^n A_iK_k(i)\ge0
+\binom nk+\sum_{i=d}^n A_iK_k(i)\ge0
 \qquad (k=1,\ldots,n).
 \]
-Since $K_k(0)=\binom nk$, substituting
-$a_i=A_i$ for $i\ge d$ shows that the
-numbers arising from $C$ satisfy every
-constraint in the stated linear program.
-The sum of the distance-distribution
-coefficients is
+So $a_i=A_i$ for $i\ge d$ is a feasible point, and its objective value is
 \[
-1+\sum_{i=d}^n a_i
+1+\sum_{i=d}^n A_i
 =\sum_{i=0}^nA_i=|C|.
 \]
-Thus the objective value of \emph{every}
-code is bounded by the maximum feasible
-objective value. Taking the largest
-possible code size gives the claimed
-upper bound on $A(n,d)$.
+Thus the size of \emph{every}
+code is at most the maximum feasible
+objective value. This holds in particular for a largest code, which proves the bound on $A(n,d)$.
 \end{proof}
 
 The objective and constraints are linear in finitely many real variables:
@@ -808,9 +831,9 @@ For integers $n\ge0$, $d\ge1$ with $2d>n$, every code of length $n$ and
 minimum distance at least $d$ has $|C|\le\frac{2d}{2d-n}$.
 \end{corollary}
 \begin{proof}
-An empty code satisfies the bound directly. If $n=0$, there is only one word
+An empty code satisfies the bound. If $n=0$, there is only one word
 and the bound is $1$. Otherwise let $C$ be nonempty, of minimum distance
-at least $d$ and distance distribution
+at least $d$, with distance distribution
 $A_i$. The degree-one Krawtchouk
 polynomial is $K_1(i)=n-2i$.
 Delsarte's inequality for $k=1$ says
@@ -819,22 +842,18 @@ Delsarte's inequality for $k=1$ says
  =n+\sum_{i=d}^n A_i(n-2i),
 \]
 using $A_0=1$ and $A_i=0$ for
-$0<i<d$. Since $i\ge d>n/2$,
-each $n-2i$ is at most the
-strictly negative number $n-2d$.
+$0<i<d$. For $i\ge d$ we have $n-2i\le n-2d$, and $n-2d<0$ because $2d>n$.
 Therefore
 \[
 0\le n+\sum_{i=d}^n A_i(n-2i)
  \le n-(2d-n)\sum_{i=d}^n A_i.
 \]
-The denominator $2d-n$ is positive,
-so we may rearrange without reversing
-the inequality:
+Divide by the positive number $2d-n$:
 \[
 |C|-1=\sum_{i=d}^n A_i
 \le\frac{n}{2d-n},
 \qquad
-|C|\le\frac{2d}{2d-n}.
+|C|\le1+\frac n{2d-n}=\frac{2d}{2d-n}.
 \]
 \end{proof}
 
@@ -849,17 +868,15 @@ forces all non-zero distances to be equal to $d$ (Exercise~\ref{linear:ex:plotki
 
 \begin{remark}
 The sum-of-squares identity works for every code, whether or not its words
-form a subspace. It supplies an exact certificate: a non-negative combination
-of the inequalities, with coefficients we can check by hand, can bound every
-feasible distance distribution. The final exercise uses just the first two
-inequalities to settle $A(8,4)$. The papers listed below develop asymptotic code
-bounds and an analytic counterpart for sphere packings; those outlooks supply
-no premise for the finite bounds proved here.
+form a subspace. It also supplies certificates: a non-negative combination
+of the inequalities, with coefficients you can check by hand, bounds every
+feasible distance distribution at once. Exercise~\ref{linear:ex:lpthree} uses just the first two
+inequalities to settle $A(8,4)$. The same idea, with the cube replaced by Euclidean space, gives the best known bounds for packing spheres; the papers of Cohn--Elkies and Viazovska listed below are the place to start.
 \end{remark}
 
 \section{Group determinants}
 
-The determinant formula for circulants extends to every finite abelian group.
+The determinant formula for circulants extends to every finite abelian group. In 1896 Dedekind told Frobenius about this factorisation, and asked what happens for non-abelian groups. Frobenius's answer was the theory of characters of Chapter~11.
 
 \begin{theorem}[Dedekind]\label{linear:thm:groupdet}
 Let $G$ be a finite abelian group and $(x_g)_{g\in G}$ independent variables. Then
@@ -868,44 +885,43 @@ Let $G$ be a finite abelian group and $(x_g)_{g\in G}$ independent variables. Th
 \]
 \end{theorem}
 \begin{proof}
-First assign arbitrary complex numbers to the
-variables $x_g$. The resulting numerical
+\emph{Numbers first.} Give the
+variables $x_g$ arbitrary complex values. The resulting
 matrix $M_{g,h}=x_{g-h}$ is
 translation-invariant. Applying
 Theorem~\ref{linear:thm:invariant}
-to the function $m(u)=x_u$ gives
+to $m(u)=x_u$ gives
 \[
 \det M=
 \prod_{\chi\in\widehat G}
-\left(\sum_{u\in G}x_u\overline{\chi(u)}\right).
+\Bigl(\sum_{u\in G}x_u\overline{\chi(u)}\Bigr).
 \]
-This identity holds for \emph{every}
+
+\emph{Then polynomials.} This identity holds for \emph{every}
 complex assignment of the $x_g$.
 Both sides are polynomials in the
 finitely many variables $x_g$,
-so they are identical in
-$\mathbb C[(x_g)_{g\in G}]$.
-For justification, a one-variable polynomial vanishing at every complex
+so they are equal in
+$\C[(x_g)_{g\in G}]$.
+Indeed, a one-variable polynomial vanishing at every complex
 number is zero, by the root bound. Induct on the number of variables:
 fix all but the last, conclude that every coefficient polynomial vanishes
 at every assignment of the remaining variables, and apply induction.
 
-Finally, $\overline\chi$ is itself
-a character of $G$, since complex
-conjugation preserves multiplication
-of roots of unity. Conjugating twice
+\emph{Remove the bar.} The conjugate $\overline\chi$ is itself
+a character of $G$, and conjugating twice
 returns $\chi$, so
 $\chi\mapsto\overline\chi$ permutes
-the finite character group.
+the characters.
 Reindex the product by this bijection:
 \[
 \det(x_{g-h})_{g,h\in G}
 =\prod_{\chi\in\widehat G}
-\left(\sum_{u\in G}\chi(u)x_u\right).
+\Bigl(\sum_{u\in G}\chi(u)x_u\Bigr).
 \]
 No complex conjugation acts on the
-variables here; it merely relabels
-the factors indexed by characters.
+variables here; it only relabels
+the factors.
 \end{proof}
 
 For $G=\Z/3$ this is Example~\ref{linear:exa:circ3}; for $G=(\Z/2)^2$ it says that
@@ -913,10 +929,10 @@ For $G=\Z/3$ this is Example~\ref{linear:exa:circ3}; for $G=(\Z/2)^2$ it says th
 \det\begin{pmatrix}a&b&c&d\\b&a&d&c\\c&d&a&b\\d&c&b&a\end{pmatrix}=(a+b+c+d)(a+b-c-d)(a-b+c-d)(a-b-c+d).
 \]
 Each linear factor is the eigenvalue on one character; its coefficients are
-that character's row of the character table.
+that character's row of the character table. Put $a=b=c=d=1$: the matrix is $J$, of determinant $0$, and three of the four factors vanish.
 
-\paragraph{The non-abelian factorization.}
-We can also earn the block version mentioned earlier. Let $G$ now be any
+\paragraph{The non-abelian factorisation.}
+We can now prove the block version mentioned earlier. Let $G$ be any
 finite group, written multiplicatively, and take one representative $\rho$
 of each complex irreducible representation, of degree $d_\rho$.
 For independent variables $x_g$, put $A_\rho(x)=\sum_g x_g\rho(g)$. Then
@@ -927,66 +943,104 @@ For independent variables $x_g$, put $A_\rho(x)=\sum_g x_g\rho(g)$. Then
 and each factor $\det A_\rho(x)$ is irreducible of degree $d_\rho$ in
 $\C[(x_g)_{g\in G}]$. Here are proofs of both assertions.
 
-The space $\C[G]$ has basis $e_g$. Give it multiplication by
+\emph{The group algebra.} The space $\C[G]$ has basis $e_g$. Give it multiplication by
 $e_g e_h=e_{gh}$ and extend by distributivity and complex linearity.
 Associativity follows from associativity in $G$, and $e_e$ is the identity.
 Each representation extends linearly to this algebra, and
 \[
 \Phi:\C[G]\longrightarrow\bigoplus_\rho M_{d_\rho}(\C),\qquad
 \sum_g a_g e_g\longmapsto
-\left(\sum_g a_g\rho(g)\right)_\rho
+\Bigl(\sum_g a_g\rho(g)\Bigr)_\rho
 \]
 preserves products. If $\Phi(a)=0$, then $a$ acts as zero on every
 irreducible. The decomposition of the regular representation proved in
 Chapter~11 (Corollary~\ref{cor:mult}) makes left multiplication by $a$ zero
 on all of $\C[G]$. Applying it to $e_e$ gives $a=0$, so $\Phi$ is injective.
-The same corollary proves $|G|=\sum_\rho d_\rho^2$; domain and codomain
-therefore have equal dimension, and $\Phi$ is bijective.
+The same corollary gives $|G|=\sum_\rho d_\rho^2$, so domain and codomain
+have equal dimension, and $\Phi$ is bijective.
 
-For $a=\sum_g x_g e_g$, left multiplication has matrix
+\emph{The factorisation.} For $a=\sum_g x_g e_g$, left multiplication has matrix
 $(x_{gh^{-1}})_{g,h}$ in the group basis. Under $\Phi$, it acts on the
 $\rho$ block by $B\mapsto A_\rho(x)B$. Each of the $d_\rho$ columns of $B$
 is acted on separately by $A_\rho(x)$, giving determinant
-$\det A_\rho(x)^{d_\rho}$. Multiplication over the blocks proves the
+$\det A_\rho(x)^{d_\rho}$. Multiplying over the blocks proves the
 displayed identity for numerical assignments, and the polynomial argument
 above proves it identically.
 
-For irreducibility, first prove that the determinant of a generic $d\times d$
-matrix $Y=(y_{ij})$ is irreducible. The case $d=1$ is the variable $y_{11}$.
+\emph{A generic determinant is irreducible.} Let $Y=(y_{ij})$ be a $d\times d$ matrix of independent variables. The case $d=1$ is the variable $y_{11}$.
 For $d\ge2$, expand as
 $\det Y=D y_{dd}+E$ in the ring $R[y_{dd}]$, where $R$ contains all the
 other variables and $D$ is the leading $(d-1)\times(d-1)$ determinant.
-The rings involved are UFDs by repeated application of
-Theorem~\ref{thm:gaussufd}. By induction $D$ is irreducible, still so after
-adjoining unused variables: a factorization of a polynomial independent of
+These polynomial rings are UFDs by repeated application of
+Theorem~\ref{thm:gaussufd}. By induction $D$ is irreducible, and it stays so after
+adjoining unused variables: a factorisation of a polynomial independent of
 a variable must have both factors independent of that variable, since their
-degrees in it add in a domain. Also $D$ does not divide $E$. Set the first
-$d-2$ diagonal entries to $1$, all other entries to $0$ except
+degrees in it add in a domain. Also $D$ does not divide $E$: set the first
+$d-2$ diagonal entries to $1$ and all other entries to $0$ except
 $y_{d-1,d}=y_{d,d-1}=1$. Then $D=0$ while $E=-1$.
-Since $D$ is irreducible in the UFD $R$, this proves $\gcd(D,E)=1$.
+Since $D$ is irreducible in the UFD $R$, this gives $\gcd(D,E)=1$.
 The linear polynomial $D y_{dd}+E$ is irreducible over the fraction field
-of $R$ and primitive over $R$; Proposition~\ref{prop:gaussirr} therefore
+of $R$ and primitive over $R$; Proposition~\ref{prop:gaussirr}
 makes it irreducible over $R$ too.
 
-Finally $\Phi$ is an invertible linear change from the $x_g$ to all entries
-of all blocks $A_\rho(x)$. Those entries are consequently independent
+\emph{Each block factor is irreducible.} The map $\Phi$ is an invertible linear change from the $x_g$ to all entries
+of all blocks $A_\rho(x)$. Those entries are therefore independent
 coordinates. In these coordinates each factor is a generic determinant in
-its own block variables, hence irreducible by the preceding proof, even
-after adjoining the other block variables. An invertible change of variables
-preserves factorization and irreducibility. The factor has degree $d_\rho$,
+its own block variables, hence irreducible, even
+after adjoining the other block variables. An invertible linear change of variables
+preserves factorisation and irreducibility. The factor has degree $d_\rho$,
 and factors from different blocks are not scalar multiples because they
-depend on disjoint nonempty sets of independent variables. This earns the
-full non-abelian factorization. For $Q_8$, the degree-two factor is the
+depend on disjoint nonempty sets of independent variables. For $Q_8$, the degree-two factor is the
 determinant on its two-dimensional irreducible from Exercise~\ref{ex:centralchar}.
 
 \begin{beauty}
-The first row of a circulant determines its eigenvalues, while the shift
-determines their common eigenvectors. On the binary cube, the same separation
-turns distance counts into sums of squares. The eight words of length seven
-and the sixteen affine truth tables are concrete tests: both meet an upper
-bound obtained from those sums. In the next appendix, linear algebra bounds
-sets of objects even when no group action is given.
+The first row of a circulant decides its eigenvalues; the shift alone decides the eigenvectors. On the binary cube the same split turns distance counts into sums of squares. Eight words of length seven, and the sixteen affine truth tables of Exercise~\ref{linear:ex:lpthree}, each meet an upper bound that was proved without looking at any particular code.
 \end{beauty}
+
+\section{Workshop: how large can a binary code of length 7 with distance 3 be?}\label{linear-ch09:sec:workshop}
+
+A code with minimum distance $3$ corrects one flipped bit. Of all such codes of length $7$, how large can one be? In the notation of the chapter, what is $A(7,3)$?
+
+\paragraph{Small cases.} Start where you can see everything. For $n=3$, two words at distance $3$ must be complements, such as $000$ and $111$, and a third word is within distance $1$ of one of them. So $A(3,3)=2$. Patient search, or a short computer search, fills in the next few lengths:
+\[
+\begin{array}{c|cccc}
+n&3&4&5&6\\\hline
+A(n,3)&2&2&4&8
+\end{array}
+\]
+For $n=5$ one optimal code is $\{00000,11100,00111,11011\}$: check that its six distances are $3,3,4,4,3,3$. The numbers $2,4,8$ look like doubling. A pattern is a suspect, not a verdict. Does it continue with $16$ at $n=7$?
+
+\paragraph{A first attempt.} The Plotkin bound of Corollary~\ref{linear:cor:plotkin} needs $2d>n$. Here $2d=6<7$, so it says nothing. The single inequality with $k=1$ is too weak on its own.
+
+\paragraph{Change of view.} Stop looking at pairs of codewords and look at the space around each codeword. Put a ball of radius $1$ round every codeword: the word itself and the $7$ words one flip away, $8$ words in all. If two balls met in a word $y$, their centres would be within distance $2$ of each other through $y$. Minimum distance $3$ forbids that. So the balls are disjoint, and together they hold $8|C|$ distinct words of the $2^7=128$. Hence
+\[
+|C|\le\frac{128}8=16.
+\]
+This is the \emph{sphere-packing bound}.
+
+\paragraph{A code that fills the space.} Can $16$ be reached? The balls would have to cover the whole cube with no gaps. Here is a code that does it, built from the finite field arithmetic of Chapter~9. Let $H$ be the $3\times7$ matrix over $\mathbb F_2$ whose columns are the seven non-zero vectors of $\mathbb F_2^3$, and let $C=\{x\in\mathbb F_2^7:Hx=0\}$.
+\begin{itemize}
+\item $H$ contains the three unit columns, so it has rank $3$. Its kernel has dimension $7-3=4$, so $|C|=2^4=16$.
+\item $C$ is closed under addition, so $d(x,y)=|x+y|$ with $x+y\in C$. The minimum distance is the smallest weight of a non-zero codeword.
+\item A word of weight $1$ is not in $C$, because $H$ has no zero column. A word of weight $2$ is not in $C$, because no two columns are equal. So the minimum distance is at least $3$.
+\end{itemize}
+This is the \emph{Hamming code}. So $A(7,3)=16$, and the doubling pattern holds for one more step. The balls of radius $1$ tile the cube exactly: such a code is called \emph{perfect}.
+
+\paragraph{What Delsarte sees.} The distance distribution of the Hamming code is $(A_0,\dots,A_7)=(1,0,0,7,7,0,0,1)$ (Exercise~\ref{linear-ch09:ex:hamming}). Read the sums $\sum_iA_iK_k(i)$ off the shaded columns of Figure~\ref{fig:linear-ch09-krawtchouk}. For $k=1$: $7+7\cdot1+7\cdot(-1)+1\cdot(-7)=0$. For $k=4$: $35+7\cdot3+7\cdot3+35=112$. All eight values are $16,0,0,0,112,0,0,0$. Six of the seven inequalities with $k\ge1$ hold with equality. The code sits in a corner of Delsarte's feasible region, and solving the linear program of Corollary~\ref{linear:cor:lp} for $n=7$, $d=3$ gives exactly $16$ as well.
+
+\paragraph{Where ball counting stops.} Now push the pattern to $n=8$. The balls give $\lfloor256/9\rfloor=28$. Delsarte's linear program gives $25.6$, so at most $25$. The truth is $A(8,3)=20$: the doubling stopped. Figure~\ref{fig:linear-ch09-lpbound} shows the three numbers for lengths $3$ to $12$. The two bounds agree at $n=7$, where a perfect code exists. Elsewhere the linear program is usually the stronger of the two, but neither is exact. Exact values of $A(n,d)$ are known only for small lengths, and finding them is still active work.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch09-lpbound}
+\caption{Codes of minimum distance $3$, on a scale where each grid line doubles. Grey rings: the sphere-packing bound. Rust squares: Delsarte's linear program, rounded down. Charcoal dots: the true largest size $A(n,3)$. At $n=7$ all three equal $16$, the Hamming code. At $n=8$ the bounds say $28$ and $25$, while the truth is $20$.}
+\label{fig:linear-ch09-lpbound}
+\end{figure}
+
+\paragraph{The clean argument.} For the record, here is the proof that $A(7,3)=16$, in three lines. Balls of radius $1$ round the codewords are disjoint and each holds $8$ words, so $|C|\le128/8=16$. The kernel of the $3\times7$ matrix whose columns are the non-zero vectors of $\mathbb F_2^3$ has $16$ words and no non-zero word of weight below $3$. So $A(7,3)=16$. Exercise~\ref{linear-ch09:ex:parity} adds a parity bit and finds the same number again as $A(8,4)=16$.
+
+\medskip
+\noindent\emph{The next question.} This chapter took one idea from Chapter~11, that a symmetry decides the eigenvectors, and used it as a tool. On a circle it gave the Fourier basis and fast multiplication. On a Cayley graph it gave eigenvalues as character sums, and Gauss sums gave the spectrum of the Paley graphs. On the binary cube it gave the Krawtchouk polynomials, and with them Delsarte's sum-of-squares bound for every code. That ends Part~IV, and the main line of the book. The two appendices pick up threads left loose along the way. Appendix~\ref{linear:ch:perron} asks what is left when the symmetry is taken away and only positivity remains. The averaging rule of the opening settles on the flat vector because of its circle symmetry; a matrix with non-negative entries settles on one direction even with no symmetry at all. Appendix~\ref{combinatorial:ch:method} bounds families of sets by the dimension of a vector space, with no symmetry at all. One question waits beyond the book. The averaging rule of the opening is also a random walk: a counter that hops left, right, or stays put, each with probability $\frac13$. The eigenvalue $0.80$ said how fast the counters spread; it also says how fast the walk forgets where it started. Shuffling a deck of cards is a walk of the same kind on the symmetric group of Chapter~4. How many shuffles mix a deck? That question belongs to Volume~4, \emph{Chance: The Logic of Uncertainty}, and the characters of this chapter are among its first tools.
 
 \section{Exercises}
 
@@ -1052,6 +1106,23 @@ Plotkin's bound says nothing for $n=8$, $d=4$. Use Delsarte's inequalities for $
 a code of that size.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{linear-ch09:ex:cycle6}
+Use Example~\ref{linear:exa:cycle} to list the eigenvalues of the cycle $C_6$ with their multiplicities. Check that they add up to $\operatorname{tr}A=0$ and that their squares add up to $\operatorname{tr}A^2$, the number of closed walks of length two. Then show that for $n\ge3$ the number $-2$ is an eigenvalue of $C_n$ if and only if $n$ is even, and give an eigenvector.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{linear-ch09:ex:hamming}
+Let $H$ be the $3\times7$ matrix over $\mathbb F_2$ whose columns are the seven non-zero vectors of $\mathbb F_2^3$, and let $C=\{x\in\mathbb F_2^7:Hx=0\}$ be the Hamming code of the workshop.
+\begin{enumerate}[label=(\alph*)]
+\item Show that every word of $\mathbb F_2^7$ is within distance $1$ of exactly one codeword.
+\item Show that $C$ has one word of weight $0$, seven of weight $3$, seven of weight $4$ and one of weight $7$, and that its distance distribution is $(1,0,0,7,7,0,0,1)$.
+\item Show that $\sum_{x\in C}\chi_T(x)$ is $16$ when the vector of $T$ lies in the row space of $H$, and $0$ otherwise. Deduce from the proof of Theorem~\ref{linear:thm:delsarte} that the Delsarte sums $\sum_iA_iK_k(i)$ are $16,0,0,0,112,0,0,0$ for $k=0,\dots,7$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{linear-ch09:ex:parity}
+Let $d\ge1$ be odd and $n\ge1$. Show that $A(n,d)=A(n+1,d+1)$: add a parity bit in one direction, delete a coordinate in the other. Deduce $A(5,3)=4$ from the Plotkin bound, and check that $A(7,3)=16$ agrees with Exercise~\ref{linear:ex:lpthree}.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{linear:ex:circalg}
@@ -1091,6 +1162,15 @@ $\sum_{x,y\in C}d(x,y)$ coordinate by coordinate.
 \begin{hint}{linear:ex:lpthree}
 The unknowns are $a_4,\dots,a_8$, and $K_2(i)=-4,-2,4,14,28$ for $i=4,\dots,8$. Add a quarter of the $k=2$ inequality to the
 $k=1$ inequality. For the code, think of affine functions on $(\Z/2)^3$.
+\end{hint}
+\begin{hint}{linear-ch09:ex:cycle6}
+The eigenvalues are $2\cos(2\pi a/6)$ for $a=0,\dots,5$. For the second part, when is $\cos(2\pi a/n)=-1$?
+\end{hint}
+\begin{hint}{linear-ch09:ex:hamming}
+For (a), look at $Hy$: it is either $0$ or one of the columns. For (b), three columns add to zero exactly when they are $u,v,u+v$; and the all-ones word is a codeword. For (c), $C$ is a group and $\chi_T$ restricts to a character of it.
+\end{hint}
+\begin{hint}{linear-ch09:ex:parity}
+For words of even weight, $d(x,y)=|x|+|y|-2|x\cap y|$ is even. Deleting a coordinate lowers a distance by at most $1$.
 \end{hint}
 
 \section{Solutions}
@@ -1199,7 +1279,7 @@ Hence $\lambda^4=1$, so every eigenvalue lies in
 \[
 \{1,-1,i,-i\}.
 \]
-The result says that these four values are \emph{possible}; it does not assert that all four occur for every $n$. The case $n=1$ already shows why that distinction matters.
+This shows only that the eigenvalues lie in this set. For $n=1$, for instance, $F=[1]$ and only $1$ occurs.
 \end{solution}
 
 \begin{solution}{linear:ex:dualgroup}
@@ -1429,8 +1509,8 @@ In the Paley graph $P_p$, the non-constant character $\chi_a$ has adjacency eige
 For $p\equiv1\pmod4$, if $g(1)>0$, then $g(1)=\sqrt p$ and
 $\theta_a=(-1+\sqrt p)/2$ exactly when $(a/p)=1$, that is, when $a$ is a
 non-zero square. For non-squares the eigenvalue is $(-1-\sqrt p)/2$.
-With the fixed $\zeta=e^{2\pi i/p}$ the sign is determined, not a free choice;
-this conditional conclusion does not need its evaluation.
+Once $\zeta=e^{2\pi i/p}$ is fixed, the sign of $g(1)$ is fixed too; the
+argument above does not need to know which sign it is.
 \end{solution}
 
 \begin{solution}{linear:ex:paleyself}
@@ -1613,6 +1693,51 @@ The construction and upper bound agree:
 \]
 \end{solution}
 
+\begin{solution}{linear-ch09:ex:cycle6}
+\idea The cycle is a circulant graph, so its eigenvalues are $2\cos(2\pi a/n)$, one for each $a\in\Z/n$. Traces give two quick checks.
+
+\writeup For $n=6$ the angles $2\pi a/6$ are multiples of $60^\circ$, and $2\cos(2\pi a/6)$ for $a=0,1,2,3,4,5$ is
+\[
+2,\ 1,\ -1,\ -2,\ -1,\ 1.
+\]
+So the spectrum is $2$ and $-2$ once each, and $1$ and $-1$ twice each. Their sum is $2+2-2-2=0$, which is the trace of $A$, since a simple graph has no loops. Their squares add up to $4+1+1+4+1+1=12$. On the other side, $(A^2)_{xx}$ is the number of walks $x\to y\to x$, which is the degree $2$. The trace of $A^2$ is $6\cdot2=12$. Both checks pass.
+
+Now let $n\ge3$. The eigenvalue $2\cos(2\pi a/n)$ equals $-2$ exactly when $\cos(2\pi a/n)=-1$, that is, when $2\pi a/n$ is an odd multiple of $\pi$. For $0\le a<n$ this means $2a=n$. So $-2$ occurs if and only if $n$ is even, with $a=n/2$. The eigenvector is $v_{n/2}=(\omega^{(n/2)j})_j=((-1)^j)_j$, the alternating vector $(1,-1,1,\ldots,-1)$. Directly: each vertex has two neighbours, both of the opposite sign, so $Av=-2v$. For odd $n$ the alternating pattern cannot close up round the cycle, which is the same fact seen from the graph: an odd cycle is not bipartite.
+\end{solution}
+
+\begin{solution}{linear-ch09:ex:hamming}
+\idea The vector $Hy$, the \emph{syndrome}, names the column at which a single flip happened. Weights come from the Fano-plane structure of the columns. The character sums come from orthogonality on the group $C$.
+
+\writeup (a) Let $y\in\mathbb F_2^7$ and $s=Hy\in\mathbb F_2^3$. If $s=0$, then $y\in C$. If $s\ne0$, then $s$ is exactly one column of $H$, say column $j$, because the columns are the seven non-zero vectors, each once. Then $H(y+e_j)=s+s=0$, so $y+e_j$ is a codeword at distance $1$ from $y$. Two different codewords within distance $1$ of $y$ would be within distance $2$ of each other, which the minimum distance $3$ forbids. So the codeword is unique. As a count: $16$ balls of $8$ words cover all $128$ words.
+
+(b) A codeword of weight $3$ is a set of three distinct columns adding to $0$. If $u,v$ are distinct non-zero vectors, the only third column that works is $u+v$, which is non-zero and different from both. There are $\binom72=21$ pairs, and each triple $\{u,v,u+v\}$ contains $3$ pairs, so there are $21/3=7$ codewords of weight $3$. The all-ones word $\mathbf 1$ is a codeword: $H\mathbf 1$ is the sum of all non-zero vectors of $\mathbb F_2^3$, and each coordinate is $1$ in exactly four of them, an even number. Adding $\mathbf 1$ is a bijection of $C$ that sends weight $w$ to weight $7-w$. So there are $7$ words of weight $4$, one of weight $7$, and none of weight $5$ or $6$ (they would come from weights $2$ and $1$). The total is $1+7+7+1=16$, so nothing is missed.
+
+Since $C$ is closed under addition, the map $y\mapsto x+y$ is a bijection of $C$ for each $x\in C$, and $d(x,y)=|x+y|$. The number of codewords at distance $i$ from $x$ is therefore the number of codewords of weight $i$, for every $x$. The average is the same number: $(A_0,\dots,A_7)=(1,0,0,7,7,0,0,1)$.
+
+(c) Write $t\in\mathbb F_2^7$ for the indicator vector of $T$, so $\chi_T(x)=(-1)^{t\cdot x}$. Restricted to the group $C$, this is a character of $C$. If $t\cdot x=0$ for every $x\in C$, every term is $1$ and the sum is $16$. Otherwise the restriction is a non-trivial character of $C$, and the orthogonality argument of Theorem~\ref{linear:thm:characters}(i) makes the sum $0$. The vectors orthogonal to all of $C$ form a subspace $C^\perp$. Choose a basis of $C$ and put its four vectors in the rows of a $4\times7$ matrix $G$ of rank $4$; then $C^\perp=\ker G$, of dimension $7-4=3$ by rank--nullity. The three rows of $H$ lie in $C^\perp$, because $Hx=0$ says exactly that each row is orthogonal to $x$, and they are independent. So $C^\perp$ is the row space of $H$. Its $8$ words are $0$ and $7$ words of weight $4$: a non-zero combination of the rows takes the value $1$ on exactly the columns $c$ with $\lambda\cdot c=1$ for a non-zero $\lambda\in\mathbb F_2^3$, and exactly four non-zero vectors of $\mathbb F_2^3$ satisfy that.
+
+The proof of Delsarte's theorem gives
+\[
+\sum_iA_iK_k(i)=\frac1{|C|}\sum_{|T|=k}\Bigl(\sum_{x\in C}\chi_T(x)\Bigr)^2
+=\frac{16^2}{16}\cdot\#\{t\in C^\perp:|t|=k\}.
+\]
+This is $16\cdot1$ for $k=0$, $16\cdot7=112$ for $k=4$, and $0$ otherwise. A direct computation with the columns $t=3$ and $t=4$ of Figure~\ref{fig:linear-ch09-krawtchouk} agrees: for instance, for $k=2$, $21+7(-3)+7(-3)+21=0$.
+\end{solution}
+
+\begin{solution}{linear-ch09:ex:parity}
+\idea Adding a parity bit makes every weight even, and then every distance is even, so an odd minimum distance $d$ is pushed up to $d+1$ for free. Deleting a coordinate undoes it, losing at most $1$ in each distance.
+
+\writeup \emph{$A(n,d)\le A(n+1,d+1)$.} Let $C$ have length $n$ and minimum distance at least $d$. Append to each word one bit, chosen so that the new word has even weight. Distinct words stay distinct, so the new code $C'$ has $|C|$ words of length $n+1$. For words of even weight,
+\[
+d(x,y)=|x+y|=|x|+|y|-2|x\cap y|
+\]
+is even, where $x\cap y$ is the set of positions where both have a $1$. The new distance is at least the old one, hence at least $d$. It is even and $d$ is odd, so it is at least $d+1$.
+
+\emph{$A(n+1,d+1)\le A(n,d)$.} Let $C'$ have length $n+1$ and minimum distance at least $d+1$. Delete the last coordinate. Two words that differed in $m$ places now differ in $m$ or $m-1$ places, so at least $d\ge1$. In particular distinct words stay distinct, and the shortened code has $|C'|$ words with minimum distance at least $d$.
+
+\emph{Two values.} For $n=5$, $d=3$: $A(5,3)=A(6,4)$, and Plotkin with $n=6$, $d=4$ gives $2d/(2d-n)=8/2=4$. The code $\{00000,11100,00111,11011\}$ of the workshop reaches it, so $A(5,3)=4$. For $n=7$, $d=3$: $A(7,3)=A(8,4)$, and Exercise~\ref{linear:ex:lpthree} found $A(8,4)=16$, in agreement with the workshop. Adding a parity bit to the Hamming code gives a code with the same length, size and distance as the affine truth tables of that exercise; after reordering the coordinates it is the same code.
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{itemize}
@@ -1627,6 +1752,7 @@ A.~M.~Gleason, \emph{Combinatorial relations and chromatic graphs}, Canadian Jou
 G.~Petridis, \emph{Refined estimates concerning sumsets contained in the roots of unity}, Proceedings of the London Mathematical
 Society 122 (2021), 353--358.
 \item K.~Ireland and M.~Rosen, \emph{A Classical Introduction to Modern Number Theory}, 2nd ed., Springer, 1990, Chapter~6 (quadratic Gauss sums).
+\item R.~W.~Hamming, \emph{Error detecting and error correcting codes}, Bell System Technical Journal 29 (1950), 147--160.
 \item P.~Delsarte, \emph{An algebraic approach to the association schemes of coding theory}, Philips Research Reports Supplements 10
 (1973); F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, 1977;
 R.~J.~McEliece, E.~R.~Rodemich, H.~Rumsey and L.~R.~Welch, \emph{New upper bounds on the rate of a code via the Delsarte--MacWilliams

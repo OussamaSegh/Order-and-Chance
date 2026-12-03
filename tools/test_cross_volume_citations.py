@@ -179,7 +179,7 @@ class CrossVolumeCitations(unittest.TestCase):
         self.assertIn("Volume~3, Theorem~6.18", curves)
         self.assertIn("Volume~3, Proposition~6.17", curves)
         additive = (root / "volume14-primes/chapters/ch11-additive.tex").read_text(encoding="utf-8")
-        self.assertIn("Volume~3, Theorem~C.12", additive)
+        self.assertIn("Volume~3, Theorem~B.12", additive)
         lie = (root / "volume9-shapes/chapters/ch07-liegroups.tex").read_text(encoding="utf-8")
         self.assertIn("Volume~3, Lemma~12.3", lie)
         self.assertNotIn("as in Volume~3", lie)

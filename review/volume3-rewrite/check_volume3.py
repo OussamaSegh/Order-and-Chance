@@ -79,8 +79,12 @@ def check_labels_and_figures() -> tuple[int, int, int]:
     for ref, path in refs:
         assert ref in labels, f"Undefined reference {ref} in {path}"
     assert r"\input{chapters/afterword}" in main
-    assert main.index(r"\appendix") < main.index(r"\input{chapters/paley}")
-    assert main.index(r"\input{chapters/combinatorial}") < main.index(r"\input{chapters/paley}")
+    # Hadamard matrices are now the last section of Chapter 9; the appendices
+    # are Positive Matrices (A) and the Linear Algebra Method (B).
+    assert r"\input{chapters/paley}" not in main
+    assert main.index(r"\input{chapters/linear-ch09-symmetry}") < main.index(r"\appendix")
+    assert main.index(r"\appendix") < main.index(r"\input{chapters/linear-ch07-perron}")
+    assert main.index(r"\input{chapters/linear-ch07-perron}") < main.index(r"\input{chapters/combinatorial}")
     return len(labels), len(refs), figure_count
 
 
@@ -534,7 +538,7 @@ def check_nilpotent_kernel_growth() -> None:
 
 
 def check_rewritten_exercise_ledger() -> tuple[int, int]:
-    """All 163 solutions exist; only listed solutions count as full rewrites."""
+    """All 202 solutions exist; only listed solutions count as full rewrites."""
     ledger_path = ROOT / "review/volume3-rewrite/REWRITTEN_EXERCISES.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     rewritten = ledger["editorial_rewrites"]
@@ -556,9 +560,9 @@ def check_rewritten_exercise_ledger() -> tuple[int, int]:
             assert item not in rewritten_ids, f"Ledger repeats {item}"
             rewritten_ids.add(item)
     assert not set(rewritten) - set(included), "Ledger references non-included chapters"
-    assert len(all_exercises) == ledger["total_graded_exercises"] == 163
+    assert len(all_exercises) == ledger["total_graded_exercises"] == 202
     assert len(rewritten_ids) == sum(map(len, rewritten.values())), "Ledger list/count mismatch"
-    assert len(all_exercises - rewritten_ids) == 163 - len(rewritten_ids)
+    assert len(all_exercises - rewritten_ids) == 202 - len(rewritten_ids)
     return len(rewritten_ids), len(all_exercises - rewritten_ids)
 
 

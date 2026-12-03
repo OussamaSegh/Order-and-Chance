@@ -417,7 +417,7 @@ def check_earlier_printed_order(perron_source=None):
     assert v2['ch09-diophantine'] == 8 and v2['ch08-continued-fractions'] == 9
     assert v2['ch14-characters'] == 11
     perron = (ROOT/'volume3-symmetry/chapters/linear-ch07-perron.tex').read_text() if perron_source is None else perron_source
-    contexts = (r'sequence limits proved in Volume~1,\s*Chapter~(\d+)',
+    contexts = (r'sequence limits (?:proved in|of) Volume~1,\s*Chapter~(\d+)',
                 r'bounded-subsequence theorem of Volume~1, Chapter~(\d+)',
                 r'Cauchy, hence converges by Volume~1, Chapter~(\d+)')
     for context in contexts:

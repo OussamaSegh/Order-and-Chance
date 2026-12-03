@@ -358,7 +358,7 @@ def check_foundations():
     assert h(v, w) == h(w, v).conjugate()
     # The real theorem does not supply this complex argument; local construction does.
     source = SOURCE.read_text()
-    assert '$G$ is finite' in source and r'd\ge0' in source and r'$V\ne0$' in source
+    assert ('$G$ is finite' in source or '$G$ is a finite group' in source) and r'd\ge0' in source and r'$V\ne0$' in source
     assert 'spectral theorem, Volume~1' not in source
     assert 'conjugate-linear in the second' in source
     # 2 is an invertible real scalar, but it is not a sign value.

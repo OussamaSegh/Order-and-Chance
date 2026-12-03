@@ -49,6 +49,10 @@ class Volume3InternalReview(unittest.TestCase):
 
     def test_accepted_global_record_requires_explicit_domain_and_claim(self):
         entries = __import__('json').loads((REVIEW/'exposition.json').read_text())['entries']
+        # The Volume 3 rewrite retired the original record; its archived copy
+        # is still a complete accepted record and exercises the same check.
+        entries += __import__('json').loads(
+            (REVIEW/'retired-evidence-volume3-rewrite.json').read_text())['entries']
         record = next(row for row in entries if row['id'] == '1.reminder.1')
         volume3_registers.check_substantive_evidence(record, 'exposition')
         # This was the actual older failure: full A/B text and accepted status
@@ -98,8 +102,9 @@ class Volume3InternalReview(unittest.TestCase):
         # an earlier proof. Flags and unchanged first-use paragraphs cannot
         # transfer whole-book conceptual evidence to this different snapshot.
         concepts['reviewed_snapshot']['sources'][-1]['sha256'] = '0'*64
-        row = concepts['entries'][0]
-        row.update(status='accepted-internal', later_use_status='reviewed-internal',
+        row = next(r for r in concepts['entries'] if r.get('anchors'))
+        row.update(status='accepted-internal', first_use_status='reviewed-internal',
+                   later_use_status='reviewed-internal',
                    reviewed_snapshot_sha256=concepts['reviewed_snapshot']['sha256'])
         for key in check_global_ledgers.LATER:
             row[key] = row.get(key) or 'Adversarial stale-snapshot test fixture.'

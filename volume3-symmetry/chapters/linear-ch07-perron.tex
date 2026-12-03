@@ -1,5 +1,10 @@
 \chapter{Positive Matrices}\label{linear:ch:perron}
 
+\begin{center}\itshape
+Multiply a positive vector by a positive matrix again and again.\\
+Its length may explode, but its direction settles down.
+\end{center}
+
 Suppose each adult pair of rabbits produces one juvenile pair per month,
 juveniles become adults after one month, and adults survive. If $J_k,A_k$
 count juvenile and adult pairs, the rule is
@@ -7,22 +12,24 @@ count juvenile and adult pairs, the rule is
 \binom{J_{k+1}}{A_{k+1}}=
 \begin{pmatrix}0&1\\1&1\end{pmatrix}\binom{J_k}{A_k}.
 \]
-Will the ratio of juveniles to adults settle down? More generally, when we
-multiply a non-negative vector by a matrix repeatedly, does its direction
-approach a limit? An eigenvalue larger in absolute value than all the others
-would suggest an answer, but we must prove that such an eigenvalue exists.
+Start with one juvenile pair. The counts run
+\[
+(1,0),\ (0,1),\ (1,1),\ (1,2),\ (2,3),\ (3,5),\ (5,8),\ (8,13),\ \ldots
+\]
+and from the second month on, the ratio of juveniles to adults goes $0,\ 1,\ \frac12,\ \frac23,\ \frac35,\ \frac58,\ \frac8{13}$. These ratios swing above and below $0.618\ldots$ and close in on it. Figure~\ref{fig:linear-ch07-rabbits} draws the directions of the vectors: after three months they are hard to tell apart.
 
-Perron's theorem gives a positive eigenvalue whose modulus is strictly larger
-than that of every other eigenvalue, and a corresponding eigenvector with
-every coordinate positive. That eigenvalue is simple, so no Jordan block
-can add a competing term at the same growth rate.
+\begin{figure}[ht]
+\centering
+\fig{linear-ch07-rabbits}
+\caption{The rabbit vectors $(J_k,A_k)$, scaled to the same length. Their directions approach the line $A=\varphi J$, where $\varphi=\frac{1+\sqrt5}2$, from alternate sides: the second eigenvalue $-1/\varphi$ is negative, so its contribution changes sign every month while it shrinks.}
+\label{fig:linear-ch07-rabbits}
+\end{figure}
 
-Zeros make the situation subtler. For a non-negative matrix, the directed graph of the non-zero entries matters. Cycles in that graph can create several eigenvalues on the outer spectral circle; their positions are governed by the greatest common divisor of cycle lengths.
+Will the direction always settle down when we multiply a non-negative vector by a non-negative matrix again and again? An eigenvalue larger in absolute value than all the others would explain it, but we must prove that such an eigenvalue exists, and that its eigenvector points into the positive orthant. For a matrix with every entry positive, Perron's theorem gives exactly that: a positive eigenvalue, strictly larger in modulus than every other eigenvalue, with an eigenvector whose coordinates are all positive. That eigenvalue is simple, so no Jordan block can add a competing term at the same growth rate.
 
-This appendix develops the argument with small matrices, then connects it to
-Markov chains, PageRank and population models. It uses the Jordan form proved
-in Chapter~7 (Theorem~\ref{thm:jordan}) and the sequence limits proved in Volume~1,
-Chapter~3. The finite-dimensional compactness step is supplied below.
+Zeros make the story subtler. For a non-negative matrix, the directed graph of the non-zero entries decides what happens. Cycles in that graph can put several eigenvalues on the outer circle, and then the direction keeps cycling instead of settling. Their positions are governed by the greatest common divisor of the cycle lengths.
+
+This appendix can be read after Chapter~7. It uses the Jordan form (Theorem~\ref{thm:jordan}) and the sequence limits of Volume~1, Chapter~3; the finite-dimensional compactness step is written out below. The rabbits come back at the end, together with web pages and Markov chains.
 
 \section{Positive matrices: Perron's theorem}
 
@@ -338,8 +345,8 @@ and non-negative, with value zero exactly on one ray. For any positive $x,y,z$, 
 $M(x/z)\le M(x/y)M(y/z)$ and $m(x/z)\ge m(x/y)m(y/z)$ give its triangle
 inequality after taking logarithms. Thus it is a metric on positive rays,
 called Hilbert's projective metric. The elementary oscillation estimate above
-already provides every contraction bound used in this appendix; Birkhoff's
-paper is listed below for further reading.
+gives every contraction bound we need. Birkhoff's
+paper, listed below, uses this metric for positive maps in far greater generality.
 \end{remark}
 
 \section{Non-negative matrices: Frobenius's theorem}
@@ -357,6 +364,12 @@ matrix with at least one edge, its \emph{period} $h\ge1$ is the greatest common
 divisor of the \emph{positive} lengths of closed walks. It is \emph{primitive}
 if $A^k>0$ for some integer $k\ge1$.
 \end{definition}
+
+\begin{think}
+The rabbit matrix $\bigl(\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\bigr)$ and the swap $\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ are both irreducible. Which one is primitive? Square each of them, and look for closed walks of lengths $1$ and $2$ in their graphs.
+\end{think}
+
+The rabbit matrix has a loop at the adult vertex, a closed walk of length $1$, so its period is $1$; indeed its square $\bigl(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\bigr)$ is positive. Every closed walk of the swap has even length, its period is $2$, and its powers alternate between itself and $I$, never positive.
 
 The sole irreducible matrix without an edge is $[0]$: it has spectral radius
 $0$, a simple eigenvalue with eigenvector $[1]$, no positive closed-walk length
@@ -592,7 +605,7 @@ lengths is $h=1$, we have
 $\gcd S=1$.
 
 Choose finitely many lengths $s_1,\ldots,s_t\in S$ with gcd one.
-For justification, start with any length and adjoin another whenever the
+To find them, start with any length and adjoin another whenever the
 current gcd fails to divide some member of $S$. Each such step strictly
 decreases a positive integer, so the process terminates at $\gcd S=1$.
 Bezout's identity gives integers
@@ -778,8 +791,16 @@ distributions, as in the two-state alternating
 chain.
 \end{proof}
 
-Volume~4, Chapter~9 returns to convergence by coupling: it compares two chains
-directly. Here the relevant number is the largest modulus $r$ of an eigenvalue
+Figure~\ref{fig:linear-ch07-twostate} shows the difference that aperiodicity makes. Both chains have two states and are irreducible. The swap chain moves deterministically from one state to the other, so its distribution flips forever. The second chain also tends to switch, with probability $0.9$ from state $1$ and $0.6$ from state $2$, but it can stay put, and that is enough to make it settle. Its second eigenvalue is $1-0.9-0.6=-0.5$, so the distance to equilibrium halves at every step while changing sign (Exercise~\ref{linear:ex:twostate}).
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch07-twostate}
+\caption{The probability of being in state $1$ after $k$ steps, starting there. The grey swap chain has period $2$ and oscillates for ever. The charcoal chain $\bigl(\begin{smallmatrix}0.1&0.9\\0.6&0.4\end{smallmatrix}\bigr)$ is primitive. It overshoots like the rabbits, because its second eigenvalue $-\frac12$ is negative, and settles on the stationary value $\pi_1=0.4$.}
+\label{fig:linear-ch07-twostate}
+\end{figure}
+
+How fast is the convergence? The relevant number is the largest modulus $r$ of an eigenvalue
 other than $1$, or $r=0$ if none exists. The \emph{absolute spectral gap} is
 $1-r$. The Jordan-block calculation above gives error $O(q^k)$ for every
 $r<q<1$; a bound $O(r^k)$ needs further hypotheses, such as diagonalizability.
@@ -864,6 +885,9 @@ the left eigenvector instead: its coordinates record proportions rather than
 counts. In both examples the graph tells us whether repeated multiplication
 settles to one direction or keeps cycling between several classes.
 \end{beauty}
+
+\medskip
+\noindent\emph{Where the idea returns.} A stochastic matrix is a random process written as a matrix, and Corollary~\ref{linear:cor:markov} is a first theorem about its long-run behaviour. Volume~4, \emph{Chance: The Logic of Uncertainty}, takes Markov chains up again with probabilistic tools, such as coupling, which compares two copies of a chain directly, and asks how many steps a shuffle or a random walk needs to forget its start. The spectral gap $1-r$ of this appendix is one of the numbers that control the answer. The infinite-dimensional version of the Perron--Frobenius theorem, for positive integral operators, belongs to spectral theory in a later volume.
 
 \section{Exercises}
 
@@ -1499,7 +1523,7 @@ contradicting the displayed equation. Therefore no such closed walk exists, and
 \[
 \boxed{(W^{(n-1)^2})_{11}=0}.
 \]
-The graph is strongly connected and has cycles of lengths $n$ and $n-1$, which are coprime. Hence $W$ is primitive. Theorem~\ref{linear:thm:wielandt} proves that $W^{(n-1)^2+1}>0$. The zero entry one step earlier shows that its exponent is \emph{exactly} $(n-1)^2+1$, proving the bound sharp. No numerical computation is needed.
+The graph is strongly connected and has cycles of lengths $n$ and $n-1$, which are coprime. Hence $W$ is primitive. Theorem~\ref{linear:thm:wielandt} proves that $W^{(n-1)^2+1}>0$. The zero entry one step earlier shows that its exponent is \emph{exactly} $(n-1)^2+1$, proving the bound sharp.
 \end{solution}
 
 \section*{Sources and further reading}

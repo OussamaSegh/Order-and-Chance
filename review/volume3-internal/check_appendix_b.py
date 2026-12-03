@@ -252,9 +252,9 @@ def check_earlier_residue_contract(source=None):
 def check_local_contract(source=None):
     source = SOURCE.read_text() if source is None else source
     assert 'not all equal' in source
-    assert 'We can earn the needed spectral bound here' in source
+    assert 'Here is the argument, which needs only the real spectral theorem' in source
     assert 'For every nonempty code' in source
-    assert 'The maximum in the statement exists' in source
+    assert 'The maximum exists' in source
     assert 'when values' in source and 'multiplicities add' in source
     assert 'For $n=0$' in source and 'If $n\\ge1$' in source
     assert 'generic determinant' in source
