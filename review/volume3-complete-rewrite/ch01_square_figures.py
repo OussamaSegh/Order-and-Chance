@@ -52,15 +52,15 @@ start = rot(0)
 # row 1: start -> r -> s (gives sr)
 row = [(start,"start"),(rot(1),"after $r$"),(refl(1),"then $s$: $sr$")]
 for i,(p,t) in enumerate(row):
-    L += square(3.0*i, 0, p, t)
-    if i: L.append(f"\\draw[->,thick,BrickRed] ({3.0*i-1.95:.2f},0) -- ({3.0*i-1.05:.2f},0);")
+    L += square(3.4*i, 0, p, t)
+    if i: L.append(f"\\draw[->,thick,BrickRed] ({3.4*i-2.2:.2f},0) -- ({3.4*i-1.2:.2f},0) node[midway,above,font=\\scriptsize] {{{'$r$' if i==1 else '$s$'}}};")
 # rs: first s then r: v_k -> v_{1-k}
 s_only = refl(0)
 rs = {j:(1-(j-1))%4 for j in range(1,5)}
 row = [(start,"start"),(s_only,"after $s$"),(rs,"then $r$: $rs$")]
 for i,(p,t) in enumerate(row):
-    L += square(3.0*i, -2.5, p, t)
-    if i: L.append(f"\\draw[->,thick,MidnightBlue] ({3.0*i-1.95:.2f},-3.15) -- ({3.0*i-1.05:.2f},-3.15);")
+    L += square(3.4*i, -3.3, p, t)
+    if i: L.append(f"\\draw[->,thick,MidnightBlue] ({3.4*i-2.2:.2f},-3.3) -- ({3.4*i-1.2:.2f},-3.3) node[midway,above,font=\\scriptsize] {{{'$s$' if i==1 else '$r$'}}};")
 L.append("\\end{tikzpicture}")
 open(f"{OUT}/ch01-order-matters.tex","w").write("\n".join(L)+"\n")
 print("ok")

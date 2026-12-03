@@ -53,8 +53,9 @@ A few part names were adjusted so the part matches the chapters that actually si
 | 2 | Congruences | Congruences, primitive roots, quadratic reciprocity, arithmetic functions |
 | 2 | Equations and Characters | Sums of squares, continued fractions, Diophantine equations, the Gaussian and Eisenstein integers, one section on the failure of unique factorisation, and the characters chapter. |
 | 3 Symmetry | Groups | Groups through Sylow |
-| 3 | Rings and Polynomials | Rings, modules, extensions |
-| 3 | Fields and Galois Theory | Finite fields, Galois theory, characters, quaternions, then the linear-algebra and combinatorics appendices |
+| 3 | Rings and Modules | Rings and ideals, modules over a PID |
+| 3 | Fields and Galois Theory | Field extensions, finite fields (with Hadamard matrices), Galois theory |
+| 3 | Groups as Matrices | Representations and characters, quaternions, symmetry diagonalises (Chapter 13), then Appendix A positive matrices and Appendix B the linear algebra method |
 | 4 Chance | Discrete Probability | Counting, discrete laws, generating functions, inequalities |
 | 4 | Limit Theorems | Continuous distributions, the central limit theorem |
 | 4 | Random Structures | Walks through the probabilistic method, then the combinatorics appendices. Martingales and Brownian motion stay here because they follow the walks. |
