@@ -48,10 +48,10 @@ A few part names were adjusted so the part matches the chapters that actually si
 | 1 | Counting and Sums | Sums, counting |
 | 1 | Algebra, Limits and Functions | Sequences, orders, complex numbers, polynomials, linear algebra, integrals. The requested name was “Limits and Functions”; algebra is in this block. Orders sits between sequences and complex numbers. |
 | 1 | Chance and Inequality | Inequalities, probability |
-| 2 The Integers | Divisibility | Divisibility |
-| 2 | The Primes | Primes |
-| 2 | Congruences | Congruences, primitive roots, quadratic reciprocity, arithmetic functions |
-| 2 | Equations and Characters | Sums of squares, continued fractions, Diophantine equations, the Gaussian and Eisenstein integers, one section on the failure of unique factorisation, and the characters chapter. |
+| 2 The Integers | The Arithmetic of Integers | Divisibility, primes, congruences, arithmetic functions |
+| 2 | Patterns in Remainders | Primitive roots, quadratic reciprocity |
+| 2 | Equations in Integers | Sums of squares, Diophantine equations, continued fractions, the Gaussian and Eisenstein integers (with one section on the failure of unique factorisation) |
+| 2 | The Hidden Structure | Characters, Euler products and the sieve |
 | 3 Symmetry | Groups | Groups through Sylow |
 | 3 | Rings and Polynomials | Rings, modules, extensions |
 | 3 | Fields and Galois Theory | Finite fields, Galois theory, characters, quaternions, then the linear-algebra and combinatorics appendices |
