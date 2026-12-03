@@ -140,27 +140,27 @@ class TestVolume2Manuscript(unittest.TestCase):
                 r"\varphi(6)=6-3-2+1=2",
             ),
             "ch05-primitive-roots": (
-                "From Volume 1: roots of unity",
-                r"2^3\equiv3",
+                "Volume~1 met a cyclic group already",
+                r"$1,2,4,3$",
             ),
             "ch10-gaussian-eisenstein": (
-                "From Volume 1: complex numbers",
+                r"Volume~1 proved $|zw|=|z||w|$",
                 r"N(1+3i)=10",
             ),
             "ch14-characters": (
-                "From Volume 1 to Volume 3",
+                "Volume~1 isolated a residue class",
                 r"\mathbf 1_{n\equiv1\pmod4}",
             ),
             "ch02-primes": (
-                "First reading and deeper reading",
+                "On a first reading",
                 "proof by contradiction",
             ),
             "ch06-quadratic-reciprocity": (
-                "Three questions, in the right order",
-                "pair each nonzero class",
+                "Keep one distinction in view",
+                r"so $x\equiv y$ or",
             ),
             "ch09-diophantine": (
-                "Choose a first route",
+                "On a first reading",
                 "well-ordering principle",
             ),
         }

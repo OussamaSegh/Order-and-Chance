@@ -38,8 +38,13 @@ class DependencyReviewChecks(unittest.TestCase):
         # Round 3 cites thm:six four times from ex:zsqrt5, its hint and its
         # solution. Those point backward at the theorem already proved.
         # Forward uses stay 87.
-        self.assertEqual(result['references'], 353)
-        self.assertEqual(result['reviewed_forward_uses'], 87)
+        # The 2026-12-03 editorial pass trims the chapter openings. The preface
+        # names Chapter ch:divisibility (one new forward navigation pointer).
+        # The congruences and characters openings cite ch:divisibility and
+        # ch:functions, and the primitive-roots opening drops one citation.
+        # The counts are 355 references and 88 forward uses.
+        self.assertEqual(result['references'], 355)
+        self.assertEqual(result['reviewed_forward_uses'], 88)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):
