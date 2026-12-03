@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT/'volume3-symmetry/chapters/paley.tex'
+SOURCE = ROOT/'volume3-symmetry/chapters/ch09-finite-fields.tex'  # Paley material is now the last section of Chapter 9
 
 
 def finite_field(p, modulus):
@@ -138,10 +138,10 @@ def check_paley_border_transition(source=None):
     assert new_border == transpose(new_border)
     assert gram(new_border) == [[q*int(i == j) for j in range(q+1)] for i in range(q+1)]
     source = SOURCE.read_text() if source is None else source
-    transition = source.split('For $q=3$, this construction', 1)[1].split(r'\begin{theorem}', 1)[0]
+    transition = source.split('For $q=3$ the same construction', 1)[1].split(r'\begin{theorem}', 1)[0]
     assert 'the same bordered matrix becomes symmetric' not in transition
-    assert r'Replace the lower-left border $-\mathbf j$ by' in transition
-    assert r'$+\mathbf j$ to make the bordered matrix $S$ symmetric' in transition
+    assert r'replace the lower-left border $-\mathbf j$ by' in transition
+    assert r'$+\mathbf j$, so that the bordered matrix $S$ is symmetric' in transition
 
 
 def check_local_contract(source=None):
@@ -149,7 +149,7 @@ def check_local_contract(source=None):
     assert 'For a positive integer $n$' in source
     assert 'Then $S_{2^k}$ is Hadamard of order $2^k$' in source
     assert 'for every integer $k\\ge0$' in source
-    assert 'matrix products below are taken over $\\R$' in source
+    assert 'matrix products below are computed in $\\R$' in source
     assert 'independently verified in October' not in source
     assert 'arXiv:2610.27175v1' in source
     assert '\\sum_{j,s}a_{ij}b_{rs}c_{jk}d_{st}' in source

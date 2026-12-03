@@ -51,7 +51,7 @@ def check_actual_smith_and_table():
         minors=[determinant([[matrices[0][i][j] for j in cols] for i in rows]) for rows in itertools.combinations(range(3),k) for cols in itertools.combinations(range(3),k)]
         gcds.append(math.gcd(*minors))
     assert gcds==[2,12,144]
-    table=re.search(r'\\begin\{tabular\}\{ll\}(.*?)\\end\{tabular\}',SOURCE.read_text(),re.S)[1]
+    table=next(t for t in re.findall(r'\\begin\{tabular\}\{ll\}(.*?)\\end\{tabular\}',SOURCE.read_text(),re.S) if r'\Z/360' in t)
     signatures=[]
     for line in table.splitlines():
         if '&' not in line or not line.startswith('$'):continue

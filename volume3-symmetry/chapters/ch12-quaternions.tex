@@ -1,4 +1,4 @@
-\chapter{A Glimpse Beyond: Quaternions and Rotations}
+\chapter{Quaternions and Rotations}
 
 \begin{center}\itshape
 A full turn brings an object back to its original orientation.\\
@@ -6,29 +6,23 @@ Can that motion be continuously changed into no motion at all?\\
 The answer changes when we make two full turns.
 \end{center}
 
-Turn an object by a positive quarter-turn about the $z$-axis, then one about
-the $x$-axis. Its vector $(1,0,0)$ moves first to $(0,1,0)$, then to $(0,0,1)$.
-Reverse the order: that same vector ends at $(0,1,0)$. The two rotations do
-not commute. We want coordinates that preserve this order of composition.
+Turn an object a quarter turn about the $z$-axis, then a quarter turn about the $x$-axis, both counterclockwise as seen from the tip of the axis. The vector $(1,0,0)$ moves first to $(0,1,0)$, then to $(0,0,1)$. Do the same two turns in the other order and $(1,0,0)$ ends at $(0,1,0)$. Rotations of space do not commute. Any coordinates that describe them must remember the order.
 
-Complex multiplication describes rotations in a plane. Quaternions give a
-four-coordinate rule for composing rotations in space. They have the form
+In the plane there is a perfect description. The rotation by $\theta$ is multiplication by the complex number $e^{i\theta}$, and doing two rotations is multiplying two numbers. William Rowan Hamilton spent years looking for numbers with three coordinates that would do the same for space. Section~\ref{ch12:sec:foursquares} shows why no such numbers can exist. On 16 October 1843, walking along the Royal Canal in Dublin, he saw that four coordinates work if you give up commutativity, and he cut the rules into the stone of Broom Bridge:
 \[
-q=a+bi+cj+dk,\qquad i^2=j^2=k^2=ijk=-1,
+i^2=j^2=k^2=ijk=-1.
 \]
-with multiplication that satisfies $ij=k$ but $ji=-k$. We will derive those
-rules from matrices and check how their products act on spatial vectors.
+\portrait{hamilton}{William Rowan Hamilton (1805--1865). Portrait, artist unknown. Public domain, via Wikimedia Commons.}
 
-A vector in $\R^3$ can be written as the imaginary quaternion $v=xi+yj+zk$. If $q$ is a unit quaternion, the map $v\mapsto qvq^{-1}$ is a rotation. The same rotation comes from $-q$. This is the double cover of the rotation group by the unit quaternions.
+These are the \emph{quaternions} $a+bi+cj+dk$. Their multiplication has $ij=k$ but $ji=-k$. Instead of taking Hamilton's rules on trust, we build quaternions as $2\times2$ complex matrices, so that the rules and associativity come for free.
 
-The groups we studied earlier return in a visible form. After the classification, Proposition~\ref{prop:solids} identifies the rotations of the tetrahedron with $A_4$, those of the cube with $\mathfrak S_4$, and those of the icosahedron with $A_5$. In fact every finite subgroup of the three-dimensional rotation group belongs to one of five families.
+The payoff is a new coordinate system for rotations. Write a vector of $\R^3$ as $v=xi+yj+zk$. For a quaternion $q$ of length $1$, the map $v\mapsto qvq^{-1}$ is a rotation, every rotation arises this way, and exactly two quaternions, $q$ and $-q$, give each rotation. Composing rotations becomes multiplying quaternions.
 
-Multiplying quaternion norms will also recover the four-square identity.
-Then the arithmetic question is whether every prime can occur as a norm.
+Three things follow. The finite groups of rotations can be listed: apart from the cyclic and dihedral families, they are the rotation groups of the tetrahedron, the cube and the icosahedron, which are $A_4$, $\mathfrak S_4$ and $A_5$ (Proposition~\ref{prop:solids}). The sign $\pm q$ explains why a full turn cannot be undone continuously while a double turn can. And since lengths of quaternions multiply, a product of two sums of four squares is again a sum of four squares.
 
 \section{Quaternions}
 
-Instead of postulating Hamilton's rules and checking associativity by hand, we realise quaternions as complex matrices, for which associativity is automatic.
+Hamilton postulated his rules and then had to check by hand that multiplication is associative. Matrices give that for free, so we start there.
 
 \begin{definition}
 Let $\mathbb H$ be the set of complex matrices
@@ -42,29 +36,40 @@ i=\begin{pmatrix}i&0\\0&-i\end{pmatrix},\quad j=\begin{pmatrix}0&1\\-1&0\end{pma
 so $q=a+bi+cj+dk$ corresponds to $z=a+bi$, $w=c+di$ (here $i$ on the right is the complex number). Its elements are \emph{quaternions}. The \emph{conjugate} of $q$ is $\bar q=a-bi-cj-dk$, its \emph{norm} is $N(q)=a^2+b^2+c^2+d^2$, its length is $|q|=\sqrt{N(q)}$, its \emph{real part} is $a$, and $q$ is \emph{pure} if $a=0$; the pure quaternions form a copy of $\R^3$.
 \end{definition}
 
+Check one product now, so the definition has something in it. Multiplying the matrices,
+\[
+ij=\begin{pmatrix}i&0\\0&-i\end{pmatrix}\begin{pmatrix}0&1\\-1&0\end{pmatrix}
+=\begin{pmatrix}0&i\\i&0\end{pmatrix}=k,
+\qquad
+ji=\begin{pmatrix}0&-i\\-i&0\end{pmatrix}=-k.
+\]
+The other products follow the same pattern, which Figure~\ref{fig:ch12-ijk} draws as a cycle.
+
+\begin{figure}[ht]
+\centering
+\fig{ch12-ijk}
+\caption{Hamilton's rules as a cycle. Multiplying two of $i,j,k$ in the direction of the arrows gives the third; multiplying against the arrows gives minus the third. The same cycle orders the cross products $e_x\times e_y=e_z$, $e_y\times e_z=e_x$, $e_z\times e_x=e_y$.}
+\label{fig:ch12-ijk}
+\end{figure}
+
 \paragraph{The vector operations we need.}
-For $u,v\in\R^3$ put $u\cdot v=\sum_i u_iv_i$ and define the
-\emph{cross product}
+Pure quaternions are vectors, and their product will turn out to combine the two familiar products of vectors. For $u,v\in\R^3$ put $u\cdot v=\sum_i u_iv_i$, and define the \emph{cross product}
 \[
 u\times v=(u_2v_3-u_3v_2,\ u_3v_1-u_1v_3,\ u_1v_2-u_2v_1).
 \]
-It is bilinear and antisymmetric, perpendicular to $u$ and $v$, and
-$(u\times v)\cdot w=\det[u\ v\ w]$ by expanding the determinant.
-The three coordinates of $u\times v$ are $u_2v_3-u_3v_2$, $u_3v_1-u_1v_3$ and $u_1v_2-u_2v_1$. Their squares sum to $\sum_{i<j}(u_iv_j-u_jv_i)^2$. Expanding and collecting terms gives
+It is bilinear and antisymmetric, perpendicular to $u$ and to $v$, and $(u\times v)\cdot w=\det[u\ v\ w]$ by expanding the determinant along its last column. The squares of the three coordinates of $u\times v$ add up to $\sum_{i<j}(u_iv_j-u_jv_i)^2$, and expanding gives
 \[
 |u\times v|^2=\Bigl(\sum_iu_i^2\Bigr)\Bigl(\sum_jv_j^2\Bigr)-\Bigl(\sum_iu_iv_i\Bigr)^2=|u|^2|v|^2-(u\cdot v)^2.
 \]
-We will need the triple-product identity
+The triple-product identity will also be needed:
 \[
 (x\times y)\times z=y(x\cdot z)-x(y\cdot z).
 \]
-For its first coordinate, expansion gives
-$y_1(x_2z_2+x_3z_3)-x_1(y_2z_2+y_3z_3)$; the missing
-$x_1y_1z_1$ terms cancel. The other coordinates follow cyclically.
-In particular $(u\times w)\times u=w$ when $|u|=1$ and $u\perp w$.
-An orthogonal map $A$ of determinant $1$ preserves cross products:
-the dot products of $(Au)\times(Av)$ and $A(u\times v)$ with every $Aw$
-agree by the determinant identity, hence the two vectors agree.
+For its first coordinate, expansion gives $y_1(x_2z_2+x_3z_3)-x_1(y_2z_2+y_3z_3)$, since the terms $x_1y_1z_1$ cancel; the other coordinates follow by cycling the indices. In particular $(u\times w)\times u=w$ when $|u|=1$ and $u\perp w$. Finally, an orthogonal map $A$ of determinant $1$ preserves cross products: the dot products of $(Au)\times(Av)$ and $A(u\times v)$ with every vector $Aw$ agree by the determinant identity, so the two vectors agree.
+
+\begin{think}
+Expand $(i+j)^2=(i+j)(i+j)$ with the rules of Figure~\ref{fig:ch12-ijk}, keeping the order of every product. The middle terms are $ij$ and $ji$. Do they cancel or add? Compare your answer with the squared length of the vector $(1,1,0)$.
+\end{think}
 
 \begin{proposition}\label{prop:quat}
 \begin{enumerate}[label=(\alph*)]
@@ -78,17 +83,9 @@ agree by the determinant identity, hence the two vectors agree.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-We use the concrete matrix model
-\[
-q=\begin{pmatrix}z&w\\-\bar w&\bar z\end{pmatrix},
-\qquad z=a+bi,\quad w=c+di.
-\]
-It makes associativity and the norm
-visible without assuming quaternion
-multiplication is commutative.
+Write $q=\begin{pmatrix}z&w\\-\bar w&\bar z\end{pmatrix}$ with $z=a+bi$ and $w=c+di$.
 
-\emph{(a) Closure and multiplication rules.}
-Multiply two such matrices:
+\emph{(a) Closure and the rules.} Multiply two such matrices:
 \[
 \begin{pmatrix}z&w\\-\bar w&\bar z\end{pmatrix}
 \begin{pmatrix}z'&w'\\-\bar w'&\bar z'\end{pmatrix}
@@ -99,111 +96,53 @@ zz'-w\bar w'&zw'+w\bar z'\\
 -\bar ww'+\bar z\bar z'
 \end{pmatrix}.
 \]
-Writing the upper entries as $Z,W$,
-the lower entries are precisely
-$-\bar W,\bar Z$; hence the product
-belongs to $\mathbb H$.
-Matrix multiplication is associative
-and distributive, so these properties
-pass to the set of quaternion matrices.
-Direct multiplication of the
-three indicated basis matrices gives
-\[
-i^2=j^2=k^2=-1,\quad
-ij=k=-ji,\quad jk=i=-kj,\quad
-ki=j=-ik.
-\]
-For example $ij=k$ while $ji=-k$:
-the ring is genuinely non-commutative.
+Call the top entries $Z$ and $W$. The bottom entries are exactly $-\bar W$ and $\bar Z$, so the product is again in $\mathbb H$. Matrix multiplication is associative and distributive, so $\mathbb H$ inherits both. Multiplying the three basis matrices, as we did for $ij$ and $ji$, gives the table in (a).
 
-\emph{(b) Conjugation and norm.}
-The conjugate transpose of $q$ is
+\emph{(b) Conjugate and norm.} The conjugate transpose of $q$ is
 \[
-q^*=\begin{pmatrix}
-\bar z&-w\\\bar w&z
-\end{pmatrix},
+q^*=\begin{pmatrix}\bar z&-w\\\bar w&z\end{pmatrix},
 \]
-which represents $a-bi-cj-dk=\bar q$.
-The identity $(pq)^*=q^*p^*$
-for matrices therefore gives
-$\overline{pq}=\bar q\,\bar p$.
-Multiplication shows that
+which represents $a-bi-cj-dk=\bar q$. The rule $(pq)^*=q^*p^*$ for matrices gives $\overline{pq}=\bar q\,\bar p$. Multiplying out,
 \[
-q\bar q=\bar qq=
-(|z|^2+|w|^2)I
-=(a^2+b^2+c^2+d^2)I.
+q\bar q=\bar qq=(|z|^2+|w|^2)I=(a^2+b^2+c^2+d^2)I,
 \]
-Also $\det q=|z|^2+|w|^2=N(q)$.
-Taking determinants of a product
-then yields
+and $\det q=|z|^2+|w|^2=N(q)$. Determinants multiply, so
 \[
 N(pq)=\det(pq)=\det p\,\det q=N(p)N(q).
 \]
 
-\emph{(c) Inverses.}
-If $q\ne0$, at least one of its
-four real coordinates is non-zero,
-so $N(q)>0$. The identities in
-(b) imply
-\[
-q\frac{\bar q}{N(q)}
-=\frac{\bar q}{N(q)}q=1.
-\]
-Thus every non-zero quaternion
-is invertible, with
-$\boxed{q^{-1}=\bar q/N(q)}$.
+\emph{(c) Inverses.} If $q\ne0$, one of its four real coordinates is nonzero, so $N(q)>0$, and (b) gives $q\,\bar q/N(q)=\bar q/N(q)\,q=1$. Thus $\boxed{q^{-1}=\bar q/N(q)}$.
 
-\emph{(d) Pure quaternions as vectors.}
-Both the quaternion product and
-the expressions $-u\cdot v$ and
-$u\times v$ are bilinear in the
-coordinates of $u,v\in\R^3$.
-It is therefore enough to check
-the identity on pairs from the
-basis $i,j,k$.
-For equal basis vectors,
-$i^2=j^2=k^2=-1$ agrees with
-minus the dot product and
-zero cross product.
-For different basis vectors,
-$ij=k=i\times j$ and
-$ji=-k=j\times i$, with the
-same cyclic identities for
-$j,k$ and $k,i$.
-Bilinearity gives
+\emph{(d) Pure quaternions as vectors.} Both sides of $uv=-u\cdot v+u\times v$ are bilinear in $u$ and $v$, so it is enough to check basis pairs. For equal basis vectors, $i^2=j^2=k^2=-1$ is minus the dot product, and the cross product is zero. For different ones, $ij=k=i\times j$ and $ji=-k=j\times i$, and the same holds for the pairs $j,k$ and $k,i$ by Figure~\ref{fig:ch12-ijk}. Hence
 \[
 \boxed{uv=-u\cdot v+u\times v}.
 \]
-Putting $u=v$ gives $u^2=-|u|^2$.
-Also
-\[
-uv+vu=-2u\cdot v
-\]
-because the cross product is
-antisymmetric. Thus $uv=-vu$
-if and only if $u\cdot v=0$,
-which is orthogonality.
+Putting $u=v$ gives $u^2=-|u|^2$. Since the cross product is antisymmetric, $uv+vu=-2u\cdot v$, so $uv=-vu$ exactly when $u\cdot v=0$.
 \end{proof}
 
-Taking norms in $(a+bi+cj+dk)(a'+b'i+c'j+d'k)$ gives Euler's four-square identity (Exercise~\ref{ex:euler4}), used in Volume~2, Theorem~7.4, to reduce the four-square theorem to primes.
+The think box is the case $u=v=(1,1,0)$ of (d): $ij$ and $ji$ cancel, and $(i+j)^2=-2=-|(1,1,0)|^2$.
 
-For the following outlook, a \emph{real algebra} means a real vector space
-with an identity and a multiplication linear in each argument (bilinear).
-It is a \emph{division algebra}
-if it is nonzero and multiplication on either side by each nonzero element
-is bijective. Quaternion multiplication is bilinear by the matrix model;
-multiplication on the same side by $q^{-1}$ reverses multiplication by
-$q\ne0$. Thus $\mathbb H$ is a division algebra.
+\begin{examplex}[norms multiply]\label{ch12:ex:normsmultiply}
+Take $p=1+i$ and $q=1+j$, each of norm $2$. Then
+\[
+pq=(1+i)(1+j)=1+j+i+ij=1+i+j+k,
+\]
+of norm $1+1+1+1=4=2\cdot2$. In the other order, $qp=1+i+j+ji=1+i+j-k$, a different quaternion with the same norm. Both quaternions, divided by $2$, will reappear as rotations by a third of a turn about long diagonals of the cube, in Example~\ref{ch12:ex:diagonal} and in the workshop.
+\end{examplex}
 
-A classification result beyond our proofs is Frobenius's theorem: $\R$, $\C$ and $\mathbb H$ are the only finite-dimensional associative division algebras over $\R$. Dropping associativity alone does not give a comparable list. For nonzero finite-dimensional real algebras with an identity and a squared Euclidean length satisfying $N(xy)=N(x)N(y)$, Hurwitz's theorem gives $\R$, $\C$, $\mathbb H$ and the eight-dimensional octonions. Neither classification is a premise below.
+For the following outlook, a \emph{real algebra} means a real vector space with an identity and a multiplication linear in each argument (bilinear). It is a \emph{division algebra} if it is nonzero and multiplication on either side by each nonzero element is bijective. Quaternion multiplication is bilinear by the matrix model, and multiplication on the same side by $q^{-1}$ undoes multiplication by $q\ne0$. So $\mathbb H$ is a division algebra.
 
-A non-zero quaternion has an inverse, and its norm behaves multiplicatively. For a quaternion of norm one, conjugation preserves the lengths of imaginary quaternions. We can now ask which rotation of space this conjugation describes.
+Frobenius, whose characters filled Chapter~11, proved in 1878 that $\R$, $\C$ and $\mathbb H$ are the only finite-dimensional associative division algebras over $\R$. Dropping associativity alone does not give a comparable list. For nonzero finite-dimensional real algebras with an identity and a squared Euclidean length satisfying $N(xy)=N(x)N(y)$, Hurwitz's theorem gives $\R$, $\C$, $\mathbb H$ and the eight-dimensional octonions. These classifications are outlook; nothing below uses them.
+
+A nonzero quaternion has an inverse, and norms multiply. So for a quaternion $q$ of norm one, the map $v\mapsto qvq^{-1}$ keeps the length of every pure quaternion. A length-preserving map of space that fixes the origin is a rotation or a reflection, and the next section shows which rotation it is.
 
 \section{Unit quaternions and rotations}
 
 Write $SO(3)=\{A\in\operatorname{Mat}_3(\R):A^{\mathsf T}A=I,\ \det A=1\}$.
-These are the real linear maps preserving lengths and orientation. The name
-\emph{special orthogonal group} records the determinant-one condition.
+These are the real linear maps that preserve lengths and orientation. The name
+\emph{special orthogonal group} records the determinant-one condition. Euler's
+lemma below says that each of them is a turn about an axis, so this is the
+group of rotations of space.
 
 The unit quaternions form a group $S^3=\{q:N(q)=1\}$ under multiplication (by Proposition~\ref{prop:quat}(b)), geometrically the unit sphere of $\R^4$. As matrices they are exactly $SU(2)$, the unitary $2\times2$ matrices of determinant $1$: such a matrix $\begin{psmallmatrix}\alpha&\beta\\\gamma&\delta\end{psmallmatrix}$ has inverse $\begin{psmallmatrix}\delta&-\beta\\-\gamma&\alpha\end{psmallmatrix}$ (determinant $1$) equal to its conjugate transpose, so $\delta=\bar\alpha$ and $\gamma=-\bar\beta$.
 
@@ -319,7 +258,7 @@ Only $x=0$ has zero cross product with \emph{every} $w$. Thus $q=a$ is real, and
 \end{proof}
 
 \paragraph{Why this works.}
-A unit quaternion $q$ preserves the quaternion norm under conjugation, because $N(qvq^{-1})=N(v)$. It also preserves the imaginary quaternions and therefore gives an orthogonal map of $\R^3$. The axis--plane calculation proves directly that its determinant is $+1$. A quaternion of the form $\cos(\theta/2)+u\sin(\theta/2)$ produces rotation through angle $\theta$ around the unit vector $u$. Both $q$ and $-q$ produce the same map; there are no other duplicates. The \emph{half-angle} gives two representatives of each rotation. We next check the local continuity needed for the stronger name \emph{double cover}.
+Conjugating by a unit quaternion keeps pure quaternions pure and keeps their lengths, so it is an orthogonal map of space. The axis-and-plane computation shows more: it is the rotation by $\theta$ about $u$, so its determinant is $+1$. The angle enters the quaternion as $\theta/2$, the \emph{half-angle}. Adding a full turn to $\theta$ gives the same rotation but adds $\pi$ to $\theta/2$, which changes $q$ to $-q$. That is why every rotation has exactly two quaternions, $q$ and $-q$, and no more (Figure~\ref{fig:rotation}).
 
 \begin{figure}[ht]
 \centering
@@ -328,8 +267,39 @@ A unit quaternion $q$ preserves the quaternion norm under conjugation, because $
 \label{fig:rotation}
 \end{figure}
 
-Composing rotations is multiplying quaternions (Exercise~\ref{ex:compose}):
-four coordinates encode the orientation. A nonzero numerical approximation
+\begin{examplex}[a quarter turn]\label{ch12:ex:quarterturn}
+The quarter turn about the $z$-axis has $\theta=90^\circ$ and $u=k$, so it is given by
+\[
+q=\cos45^\circ+k\sin45^\circ=\frac{1+k}{\sqrt2},\qquad \bar q=\frac{1-k}{\sqrt2}.
+\]
+Rotate $i$, the vector $e_x$. First $(1+k)i=i+ki=i+j$. Then
+\[
+qi\bar q=\tfrac12(i+j)(1-k)=\tfrac12(i-ik+j-jk)=\tfrac12(i+j+j-i)=j.
+\]
+So $e_x\mapsto e_y$: counterclockwise, seen from the tip of the $z$-axis, as the theorem promised. Replacing $q$ by $-q$ changes the sign twice and gives $j$ again. The vector $k$ commutes with $q$ and stays where it is.
+\end{examplex}
+
+\begin{examplex}[a third of a turn about a long diagonal]\label{ch12:ex:diagonal}
+Take $h=\frac12(1+i+j+k)$. Its norm is $4\cdot\frac14=1$. Its real part is $\frac12=\cos60^\circ$, so $\theta/2=60^\circ$ and $\theta=120^\circ$. Its pure part is $\frac12(i+j+k)$, of length $\frac{\sqrt3}2=\sin60^\circ$, so the axis is the unit vector $u=\frac1{\sqrt3}(1,1,1)$, the long diagonal of the cube $[-1,1]^3$.
+
+Which way does it turn? By Theorem~\ref{thm:su2so3}, $R_h$ turns by $+120^\circ$ about $u$, which is counterclockwise as seen from the tip $(1,1,1)$. Check it on $i$. First $hi=\frac12(i-1+ji+ki)=\frac12(-1+i+j-k)$, then multiply by $\bar h=\frac12(1-i-j-k)$:
+\[
+hi\bar h=\tfrac14(-1+i+j-k)(1-i-j-k)=j.
+\]
+The same computation, cycled by Figure~\ref{fig:ch12-ijk}, gives $hj\bar h=k$ and $hk\bar h=i$. So $R_h$ carries $e_x\to e_y\to e_z\to e_x$. Looking down the diagonal from $(1,1,1)$, the three axes are $120^\circ$ apart and this cycle runs counterclockwise (Figure~\ref{fig:ch12-diagonal}). The rotation permutes the three faces of the cube that meet at the corner $(1,1,1)$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch12-diagonal}
+\caption{The cube seen straight down its long diagonal $(1,1,1)$. The quaternion $\frac12(1+i+j+k)$ turns this picture by a third of a turn, counterclockwise, and carries the face centre $e_x$ to $e_y$, $e_y$ to $e_z$ and $e_z$ back to $e_x$.}
+\label{fig:ch12-diagonal}
+\end{figure}
+
+You can check the cube's bookkeeping a second way. The matrix of $R_h$ has columns $e_y,e_z,e_x$, so its trace is $0$, and $1+2\cos120^\circ=0$. In Chapter~11 the cube's rotations gave the character $\chi_3'$ of $\mathfrak S_4$, whose value on a $3$-cycle is $0$; this rotation fixes the diagonal through $(1,1,1)$ and cycles the other three.
+
+
+Composing rotations is multiplying quaternions, in the order $R_p\circ R_q=R_{pq}$: the rotation done second is written on the left. The workshop at the end of the chapter and Exercise~\ref{ex:compose} put this to work. Four numbers record an orientation, and computer graphics often stores orientations exactly this way. A nonzero numerical approximation
 $r$ can be made unit again by replacing it with $r/|r|$, where
 $|r|=\sqrt{N(r)}$.
 There is also a direct smooth interpolation. For unit representatives
@@ -343,6 +313,21 @@ formulas give a smooth path of unit quaternions between the two orientations.
 Shoemake's source below develops quaternion interpolation for animation.
 
 \subsection*{Two representatives, and two kinds of loop}
+
+Here is the experiment behind the epigraph. Hold a plate flat on your palm and turn it one full turn about the vertical, keeping it flat and never letting go. Your arm ends up twisted. Keep turning the same way for a second full turn: the arm untwists, and plate and arm are back where they started. One full turn cannot be wiggled away; two full turns can. The sign of the quaternion measures the difference (Figure~\ref{fig:ch12-doublecover}).
+
+\begin{figure}[ht]
+\centering
+\fig{ch12-doublecover}
+\caption{The double cover on one circle of unit quaternions. The opposite points $q$ and $-q$ give the same rotation $R_q$. As $\theta$ goes from $0$ to $360^\circ$, the quaternion $\cos\frac\theta2+k\sin\frac\theta2$ travels only half way round, from $1$ to $-1$, along the thick arc. A full turn of space lifts to a path that does not close up; two full turns lift to the whole circle.}
+\label{fig:ch12-doublecover}
+\end{figure}
+
+\begin{think}
+The path $q(t)=\cos\pi t+k\sin\pi t$, for $0\le t\le1$, runs from $1$ to $-1$. What does the rotation $R_{q(t)}$ do as $t$ runs from $0$ to $1$? What happens if you let $t$ run on to $2$?
+\end{think}
+
+The rest of this subsection makes the plate trick precise. It is the most technical part of the chapter, and nothing after it depends on it except the remark on spin.
 
 The map just proved has two points in every fibre. A \emph{double cover}
 asserts more: near any rotation, its two representatives can be chosen
@@ -379,7 +364,7 @@ continuous inverse maps. Around another rotation $A_0=R_{q_0}$, translate:
 write $A=A_0B$ with $B\in U$, and use $q_0q_B$ and $-q_0q_B$.
 This proves the double-cover assertion.
 
-What does a full turn do to a path of representatives?
+The think box has its answer in this language. As $t$ runs from $0$ to $1$, $R_{q(t)}$ is the turn by $2\pi t$ about the $z$-axis: a full turn, a closed loop of rotations, whose quaternions do not close up. What does a full turn do to a path of representatives in general?
 A \emph{path} is a continuous map from $[0,1]$; a \emph{loop based at}
 $1$ or $I$ has that same value at both endpoints.
 A \emph{deformation} of a based loop is a continuous family of such loops,
@@ -498,11 +483,11 @@ This is the representation called spin $\tfrac12$ in physics.
 How many rotations map a regular icosahedron to itself? (Count where a given vertex can go, and how many rotations fix it.) Which group of Chapter~4 has that order and should be its rotation group?
 \end{think}
 
-Unit quaternions describe every rotation continuously. We now restrict attention to finite sets of rotations that are closed under composition. Their axes and angles can be counted, and the count leads back to the cyclic, dihedral and alternating groups.
+Unit quaternions describe every rotation. Now keep only finitely many rotations, closed under composition: a finite subgroup of $SO(3)$. Every non-identity rotation has an axis, and counting axes leads back to the cyclic, dihedral, symmetric and alternating groups of Part~I.
 
 \section{Finite groups of rotations}
 
-For each regular polyhedron (Figure~\ref{fig:solids}), the rotations preserving it form a finite subgroup of $SO(3)$. A rotation is determined by the image of a vertex and of an adjacent vertex: fixing their two independent vectors fixes their cross product as well. Thus the icosahedron has at most $12\cdot5=60$ rotations and the tetrahedron at most $4\cdot3=12$. We will exhibit rotations attaining these bounds, then classify finite rotation groups by their axes.
+Each regular polyhedron (Figure~\ref{fig:solids}) has a finite group of rotations that carry it onto itself. How big is it? A rotation is determined by where it sends one vertex and one neighbour of that vertex: those two independent vectors fix their cross product too, hence a basis. The icosahedron has $12$ vertices with $5$ neighbours each, so it has at most $12\cdot5=60$ rotations. The tetrahedron has at most $4\cdot3=12$. The first job is to show that these bounds are reached. The second is the converse question: is every finite group of rotations one of these, or cyclic or dihedral? Counting axes answers it.
 
 \paragraph{The counts are attained.}
 A vertex-and-neighbour count is an upper bound until the required rotations
@@ -604,7 +589,7 @@ already constructed act transitively on faces: move one vertex to another,
 then use its order-five stabiliser to move the incident face. Thus every
 centre has exactly three nearest neighbours. The dual's rotation count is at
 most $20\cdot3=60$, and all $60$ icosahedral rotations preserve its centres.
-This earns the octahedral and dodecahedral counts and proves that each dual
+This proves the octahedral and dodecahedral counts and proves that each dual
 pair has exactly the same rotation group.
 
 The tetrahedron with vertices $(1,1,1)$, $(1,-1,-1)$, $(-1,1,-1)$ and $(-1,-1,1)$ is self-dual in that same sense. The vertices are pairwise at squared distance $8$, so each is joined to the other three: there are $4\cdot3/2=6$ edges and $4\cdot3/3=4$ triangular faces. The centre of the face opposite $(1,1,1)$ is the average of the other three vertices,
@@ -928,10 +913,16 @@ Every non-identity rotation fixes exactly two points of the unit sphere, the pol
 \]
 where $n_i$ is the order of a pole stabiliser. That short equation permits only two or three pole orbits. With three, the stabiliser orders must be $(2,2,n)$, $(2,3,3)$, $(2,3,4)$, or $(2,3,5)$. The rest of the proof recognises the corresponding group by how it permutes its axes. The numerical restriction comes from counting; identifying the abstract group needs the extra action arguments.
 
+Check the equation on the cube. Its $24$ rotations have three pole orbits: the $6$ face centres, fixed by quarter turns (stabiliser of order $4$), the $8$ corners, fixed by thirds of a turn (order $3$), and the $12$ edge midpoints, fixed by half-turns (order $2$). Then
+\[
+2-\frac2{24}=\frac{23}{12}=\Bigl(1-\frac14\Bigr)+\Bigl(1-\frac13\Bigr)+\Bigl(1-\frac12\Bigr),
+\]
+and the orbit sizes $24/4$, $24/3$, $24/2$ are $6$, $8$, $12$, as they should be.
+
 All these cases occur: rotations about one axis by multiples of $2\pi/n$, the planar dihedral rotations and half-turns, and the tetrahedral, cube and icosahedral groups identified in Proposition~\ref{prop:solids}.
 
 \paragraph{Why changing axes gives the whole list.}
-We have identified the abstract groups. We can also earn the geometric
+We have identified the abstract groups. We can also prove the geometric
 uniqueness assertion: two isomorphic finite rotation subgroups are conjugate
 by an element of $SO(3)$.
 For a cyclic group, align its axis; its angles are exactly the multiples
@@ -942,7 +933,7 @@ axes: their pure unit lifts $u,v$ satisfy $uv=\pm vu$; the plus sign would
 make the axes parallel, and the minus sign makes them perpendicular by
 Proposition~\ref{prop:quat}(d). Align those axes instead.
 
-For $A_4$, $\mathfrak S_4$ and $A_5$, use the character tables earned in
+For $A_4$, $\mathfrak S_4$ and $A_5$, use the character tables of
 Chapter~11. Their faithful complex representations of dimension $3$ with
 determinant $1$ are respectively the tetrahedral row, the cube row
 $\chi_3'$, and the two degree-three rows of $A_5$.
@@ -975,54 +966,129 @@ the first and last of these groups. The signs retain real algebraic information.
 For instance a spatial half-turn has a pure unit lift $u$, so $u^2=-1$;
 its lift has order four even though the rotation has order two.
 
-The norm of a quaternion is a sum of four squares. Because norms multiply, multiplying two quaternions turns the product of two such sums into another sum of four squares. The resulting identity is a piece of number theory hidden in the algebra of rotations.
-
-\section{Quaternions and four squares}
-
-Volume~2, Theorem~7.4, proved that every non-negative integer is a sum of four squares, by
-Lagrange's descent. Here we will build a quaternion of norm $p$ for each prime
-$p$; multiplicativity will then handle every positive integer. The
-\emph{Hurwitz quaternions} $\mathcal H$ have coordinates $a,b,c,d$ either all
-in $\Z$ or all in $\Z+\frac12$.
-They form a ring in which division with remainder works on one side, and the proof that a prime is a norm follows the proof for $\Z[i]$; Exercise~\ref{ex:hurwitz} carries it out in full.
-For a possibly noncommutative ring $A$, a \emph{left ideal} is an additive
-subgroup $I$ such that $ax\in I$ for every $a\in A$ and $x\in I$.
-The left ideal generated by $b$ is $Ab=\{ab:a\in A\}$.
-
-\begin{remark}[a first look at categories]
-A homomorphism $f:G\to H$ sends $[x,y]$ to $[f(x),f(y)]$, hence sends
-$G'$ into $H'$ and induces $G/G'\to H/H'$. The identity induces the
-identity, and a composite induces the composite. This is an example of a
-\emph{functor}. A \emph{category} specifies objects, maps between them,
-identity maps and associative composition; groups with homomorphisms are
-one example. A functor assigns new objects and maps while preserving those
-two composition rules. Thus abelianization $G\mapsto G/G'$ is a functor.
-Likewise a homomorphism between commutative rings $R,S$ acts on polynomial coefficients, giving $R[X]\to S[X]$, and coefficientwise calculation checks the same rules.
-For finite abelian groups the dual reverses maps: $f:A\to B$ induces
-$\widehat B\to\widehat A$, $\chi\mapsto\chi\circ f$.
-For $h:B\to C$, associativity gives $(h\circ f)^*=f^*\circ h^*$; this reversed order is why it is called a \emph{contravariant functor}. These examples introduce the language;
-no category-theoretic theorem is used in our proofs.
-\end{remark}
-
 \begin{beauty}
-Take a fifth-turn rotation of the icosahedron. Its spatial trace is
-$1+2\cos(2\pi/5)=\varphi$, the golden ratio in the character table.
+Take a fifth of a turn of the icosahedron about an axis through two opposite vertices. Its spatial trace is
+$1+2\cos(2\pi/5)=\varphi$, the golden ratio in the character table of $A_5$ (Figure~\ref{fig:tables}).
 One unit-quaternion lift has real part $\cos(\pi/5)=\varphi/2$, so its
-complex $2\times2$ matrix also has trace $\varphi$.
-The other lift has trace $-\varphi$, while giving exactly the same spatial
+complex $2\times2$ matrix has trace $2\cdot\frac\varphi2=\varphi$ as well.
+The other lift has trace $-\varphi$ and gives exactly the same spatial
 rotation. The formula $4(\varphi/2)^2-1=\varphi$ checks both descriptions.
 
-The finite group behind these motions is $A_5$. Chapter~4 proves its simplicity, and Section~\ref{tool:smallest-simple} proves its minimal order.
-The final workshop returns to the same group with random turns: the numbers
-in its character table will measure how quickly the initial orientation
-is forgotten. The appendices then use linear algebra and symmetry to count
-and to control the signs of eigenvalues.
+The finite group behind these motions is $A_5$. Chapter~4 proves its simplicity, and Section~\ref{tool:smallest-simple} proves that no smaller non-abelian group is simple.
+Exercise~\ref{pb:dodecaturns} turns an icosahedron at random and uses the
+same character table to measure how quickly it forgets where it started.
 \end{beauty}
+
+The norm of a quaternion is a sum of four squares, and norms multiply. That small fact holds a piece of number theory.
+
+\section{Quaternions and four squares}\label{ch12:sec:foursquares}
+
+The norm of a quaternion is a sum of four squares, and norms multiply. So the product of two sums of four squares is again a sum of four squares, with the four new numbers read off from a quaternion product. This section makes that precise, explains why three squares cannot work, and connects it to Lagrange's theorem from Volume~2.
+
+\paragraph{Two squares first.}
+For complex numbers $|zw|^2=|z|^2|w|^2$. With $z=a+bi$ and $w=c+di$, the product is $zw=(ac-bd)+(ad+bc)i$, and the equation reads
+\[
+(a^2+b^2)(c^2+d^2)=(ac-bd)^2+(ad+bc)^2.
+\]
+For example $5\cdot13=65$ and $(2+i)(3+2i)=4+7i$, so $65=4^2+7^2$. Volume~2, Chapter~7, used this identity to pass from primes to all sums of two squares. Quaternions do the same with four.
+
+\begin{propositionx}[Euler's four-square identity]
+For all real (in particular all integer) numbers $a,b,c,d,a',b',c',d'$,
+\[
+\begin{aligned}
+&(a^2+b^2+c^2+d^2)(a'^2+b'^2+c'^2+d'^2)\\
+&\quad=(aa'-bb'-cc'-dd')^2+(ab'+ba'+cd'-dc')^2\\
+&\qquad+(ac'-bd'+ca'+db')^2+(ad'+bc'-cb'+da')^2.
+\end{aligned}
+\]
+\end{propositionx}
+\begin{proof}
+Put $p=a+bi+cj+dk$ and $q=a'+b'i+c'j+d'k$. Expand $pq$ term by term, using $i^2=j^2=k^2=-1$ and the cycle of Figure~\ref{fig:ch12-ijk}. The real part collects $aa'$ and the three squares of units: $aa'-bb'-cc'-dd'$. The coefficient of $i$ collects $ab'$, $ba'$, then $cd'\,jk=cd'\,i$ and $dc'\,kj=-dc'\,i$. The coefficient of $j$ collects $ac'$, $ca'$, $db'\,ki=db'\,j$ and $bd'\,ik=-bd'\,j$. The coefficient of $k$ collects $ad'$, $da'$, $bc'\,ij=bc'\,k$ and $cb'\,ji=-cb'\,k$. So
+\[
+\begin{aligned}
+pq={}&(aa'-bb'-cc'-dd')+(ab'+ba'+cd'-dc')\,i\\
+&+(ac'-bd'+ca'+db')\,j+(ad'+bc'-cb'+da')\,k.
+\end{aligned}
+\]
+By Proposition~\ref{prop:quat}(b), $N(pq)=N(p)N(q)$. The left side of the identity is $N(p)N(q)$, and the right side is $N(pq)$, the sum of the squares of the four coordinates just found.
+\end{proof}
+
+The identity is Euler's, from a letter to Goldbach in 1748, almost a century before quaternions, and Euler had no product to explain it. Here it is a single line, $N(pq)=N(p)N(q)$, and the quaternion product says where each sign comes from. Volume~2, Theorem~7.4, proved an identity of the same shape by checking that four rows of coefficients are orthogonal. Its four numbers are the coordinates of $q\bar p$ instead of $pq$; any of these products gives a valid identity.
+
+\begin{examplex}[$7\cdot15$ as a sum of four squares]\label{ch12:ex:sevenfifteen}
+We have $7=2^2+1^2+1^2+1^2=N(2+i+j+k)$ and $15=3^2+2^2+1^2+1^2=N(3+2i+j+k)$. The formula for $pq$ with $a=2$, $b=c=d=1$ and $a'=3$, $b'=2$, $c'=d'=1$ gives
+\[
+(2+i+j+k)(3+2i+j+k)=2+7i+6j+4k,
+\]
+and indeed $2^2+7^2+6^2+4^2=4+49+36+16=105=7\cdot15$. The product in the other order is $2+7i+4j+6k$, the same four squares in a new order. Using $\bar q$ in place of $q$ gives a genuinely different answer; Exercise~\ref{ex:euler4} finds it.
+\end{examplex}
+
+\begin{think}
+The numbers $3=1^2+1^2+1^2$ and $5=2^2+1^2+0^2$ are sums of three squares. Is their product $15$ a sum of three squares? Try the possible largest square $9$, $4$, $1$ in turn.
+\end{think}
+
+\paragraph{Why not three?}
+It is not. Squares leave remainder $0$, $1$ or $4$ when divided by $8$, so a sum of three squares leaves one of $0,1,2,3,4,5,6$, never $7$. And $15$ leaves $7$. So no formula can write a product of two sums of three squares as a sum of three squares, with the three new numbers given by integer polynomials in the old ones: put in the representations of $3$ and $5$, and it would produce one of $15$ (Exercise~\ref{ch12:ex:threesq}).
+
+Hamilton's lost decade has a short explanation too. Suppose a three-dimensional real algebra had an identity $1$ and bilinear multiplication, as $\mathbb H$ does. Take any $x$ that is not a real multiple of $1$. Left multiplication $y\mapsto xy$ is a linear map of a three-dimensional real space, so its characteristic polynomial has odd degree and a real root $\lambda$. For an eigenvector $y\ne0$, $(x-\lambda1)y=xy-\lambda y=0$, while $x-\lambda 1\ne0$. Two nonzero elements multiply to zero, so nothing can be divided by $x-\lambda1$: no three-dimensional number system allows division. Four dimensions is the first place after the plane where Hamilton's search could succeed.
+
+\paragraph{Lagrange's theorem.}
+Volume~2, Theorem~7.4, proved Lagrange's theorem of 1770: every nonnegative integer is a sum of four squares. The proof there has two halves. The four-square identity, read as multiplicativity of the norm, reduces the theorem to primes, because every integer greater than $1$ is a product of primes. A descent then writes each prime $p$ as a sum of four squares. Quaternions give the first half the one-line proof above. They can also do the second half. The \emph{Hurwitz quaternions} $\mathcal H$ have coordinates $a,b,c,d$ either all in $\Z$ or all in $\Z+\frac12$. They form a ring in which division with remainder works on one side, so every one-sided ideal is generated by one element, and a prime $p$ factors as $p=\gamma\delta$ with $N(\delta)=p$. This follows the proof for the Gaussian integers $\Z[i]$; Exercise~\ref{ex:hurwitz} carries it out in full. For a possibly noncommutative ring $A$, a \emph{left ideal} is an additive subgroup $I$ such that $ax\in I$ for every $a\in A$ and $x\in I$. The left ideal generated by $b$ is $Ab=\{ab:a\in A\}$.
+
+\section{Workshop: compose two quarter turns}
+
+Turn a cube a quarter turn about the $x$-axis, then a quarter turn about the $y$-axis, each counterclockwise seen from the tip of its axis. The result is a single rotation, by Euler's lemma. About which axis, and by what angle?
+
+\paragraph{Follow the corners.}
+Track the three basis vectors. The quarter turn about $x$ fixes $e_x$ and sends $e_y\mapsto e_z$, $e_z\mapsto-e_y$. The quarter turn about $y$ fixes $e_y$ and sends $e_z\mapsto e_x$, $e_x\mapsto-e_z$. Composing, first $x$ and then $y$:
+\[
+e_x\mapsto e_x\mapsto-e_z,\qquad
+e_y\mapsto e_z\mapsto e_x,\qquad
+e_z\mapsto-e_y\mapsto-e_y.
+\]
+Follow $e_x$: it goes to $-e_z$, which goes to $e_y$, which goes back to $e_x$. Three perpendicular unit vectors are cycled (Figure~\ref{fig:ch12-quarterturns}).
+
+\begin{figure}[ht]
+\centering
+\fig{ch12-quarterturns}
+\caption{A quarter turn about the $x$-axis followed by a quarter turn about the $y$-axis cycles $e_x\to-e_z\to e_y\to e_x$. The three tips form an equilateral triangle, and the composite is a third of a turn about the long diagonal $(1,1,-1)$ of the cube.}
+\label{fig:ch12-quarterturns}
+\end{figure}
+
+\begin{think}
+Before reading on, guess the angle of the composite. Two quarter turns make $180^\circ$. Is the composite a half-turn?
+\end{think}
+
+\paragraph{A guess that fails.}
+Angles add when the axes agree, so the tempting guess is a half-turn about some axis between the two, say the diagonal $(1,1,0)$. A half-turn has order $2$. But our composite cycles three vectors, so applying it three times, not twice, brings everything back. The guess is wrong. The trace says the same thing: the matrix of the composite has columns $-e_z$, $e_x$, $-e_y$, with zero diagonal, so $1+2\cos\theta=0$ and $\theta=120^\circ$. Angles of turns about different axes do not add.
+
+\paragraph{The change of view.}
+The bookkeeping worked, but it needed three vectors and a matrix. With quaternions it is one product. The two quarter turns are $q_x=\frac{1+i}{\sqrt2}$ and $q_y=\frac{1+j}{\sqrt2}$. Doing $q_x$ first and $q_y$ second is $R_{q_y}\circ R_{q_x}=R_{q_yq_x}$, so multiply in that order:
+\[
+q_yq_x=\tfrac12(1+j)(1+i)=\tfrac12(1+i+j+ji)=\tfrac12(1+i+j-k).
+\]
+The real part is $\frac12=\cos60^\circ$: a turn of $120^\circ$. The pure part $\frac12(1,1,-1)$ points along the axis, the long diagonal through the corner $(1,1,-1)$. That is Figure~\ref{fig:ch12-quarterturns}, read off without following a single vector.
+
+\paragraph{The clean argument.}
+Nothing here depended on $x$ and $y$. Let $u$ and $v$ be any perpendicular unit vectors, and turn a quarter turn about $u$, then about $v$. By Proposition~\ref{prop:quat}(d), $vu=-v\cdot u+v\times u=v\times u$, so
+\[
+\frac{1+v}{\sqrt2}\cdot\frac{1+u}{\sqrt2}=\frac12\bigl(1+u+v+v\times u\bigr).
+\]
+The three vectors $u$, $v$, $v\times u$ are perpendicular unit vectors, so the pure part has length $\frac{\sqrt3}2$ and the real part is always $\frac12$.
+
+\begin{propositionx}
+Two quarter turns about perpendicular axes always compose to a third of a turn. Its axis is the long diagonal $u+v+v\times u$ of the cube with edges along $u$, $v$ and $u\times v$.
+\end{propositionx}
+
+In the other order the product is $\frac12(1+u+v+u\times v)$: again a third of a turn, now about a different diagonal. For $u=i$ and $v=j$ this is $\frac12(1+i+j+k)$ of Example~\ref{ch12:ex:diagonal}. Exercise~\ref{ex:compose} works one more case, a quarter turn about $z$ followed by one about $x$.
+
+Seen in the cube's rotation group $\mathfrak S_4$, each quarter turn is a $4$-cycle of the four long diagonals, and the workshop shows that this product of two $4$-cycles is a $3$-cycle. The trace $0$ is the value $\chi_3'=0$ on $3$-cycles from Chapter~11.
+
+\noindent\emph{The next question.} Characters turned each group element into a single number, the trace of its matrix. Quaternions turned each rotation into a single number, and composition into multiplication. Both chapters chose coordinates that the symmetry itself prefers. Chapter~13 asks the same question about matrices: when a matrix commutes with a group of symmetries, as a circulant matrix commutes with cyclic shifts, can we diagonalise it before we know its entries? The characters of Chapter~11 are the answer, and the Fourier basis of Section~\ref{sec:fourierab} is the first example.
 
 \section{Exercises}
 
-The first seven problems develop quaternion geometry and arithmetic. The
-remaining workshop returns to counting, polynomial products and finite groups
+Exercises~\ref{ex:compose}--\ref{ex:hurwitz} and the last three exercises develop quaternion geometry and arithmetic. The ones in between return to counting, polynomial products and finite groups
 from earlier chapters. Problems involving limits include the estimates they
 need; their three-star grades include that work. For the logarithmic calculations,
 Exercise~\ref{ex:circulant} has proved the elementary derivatives and the
@@ -1034,7 +1100,7 @@ Use quaternions to find the axis and angle of the rotation obtained by turning b
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:euler4}
-Write Euler's identity expressing $(a^2+b^2+c^2+d^2)(a'^2+b'^2+c'^2+d'^2)$ as a sum of four squares of bilinear expressions, using $N(pq)=N(p)N(q)$.
+Let $p=2+i+j+k$ and $q=3+2i+j+k$, so that $N(p)=7$ and $N(q)=15$. Compute $p\bar q$ and $\bar pq$, and use them to write $105$ as a sum of four squares in a way different from Example~\ref{ch12:ex:sevenfifteen}. Then explain why $N(p\bar q)=N(p)N(q)$ gives Euler's identity again, with some signs changed.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:rotmatrix}
@@ -1099,7 +1165,7 @@ A bounded derivative gives the Lipschitz condition by the mean-value theorem.
 If $F'=f$, that theorem on each small interval also makes
 $F(t_j)-F(t_{j-1})=f(\eta_j)(t_j-t_{j-1})$ for some tag $\eta_j$.
 Summing and taking the limit proves $\int_A^B f=F(B)-F(A)$ in this setting.
-These finite estimates earn all the proper integrals used below.
+These finite estimates give all the proper integrals used below.
 
 \begin{exercise}[$\star\star\star$]\label{pb:jensen}
 \begin{enumerate}[label=(\alph*)]
@@ -1191,13 +1257,33 @@ axis through opposite vertices, and show that the law of the position converges 
 \end{enumerate}
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{ch12:ex:hcube}
+Let $h=\frac12(1+i+j+k)$, the third of a turn of Example~\ref{ch12:ex:diagonal}. Compute $h^2$ and $h^3$. Explain with rotations why $h^3$ is $-1$ and not $1$, and find the order of $h$ in $S^3$ and the order of $R_h$ in $SO(3)$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{ch12:ex:threesq}
+Show that $3$ and $5$ are sums of three integer squares but $15$ is not. Deduce that there are no polynomials $z_1,z_2,z_3$ with integer coefficients in six variables such that
+\[
+(x_1^2+x_2^2+x_3^2)(y_1^2+y_2^2+y_3^2)=z_1^2+z_2^2+z_3^2
+\]
+for all integers $x_1,\ldots,y_3$, with each $z_m$ evaluated at $(x_1,x_2,x_3,y_1,y_2,y_3)$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{ch12:ex:reflections}
+(Two reflections make a rotation.) Let $u$ be a pure unit quaternion.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $v\mapsto uvu$ maps pure quaternions to pure quaternions, and that it is the reflection in the plane perpendicular to $u$: it sends $u$ to $-u$ and fixes every vector perpendicular to $u$.
+\item Let $w$ be another pure unit quaternion, at angle $\alpha$ to $u$ with $0<\alpha<\pi$. Show that reflecting in the plane perpendicular to $u$ and then in the plane perpendicular to $w$ is the rotation by $2\alpha$ about the axis along $u\times w$, the line where the two planes meet.
+\end{enumerate}
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:compose}
 The quaternions are $\frac{1+k}{\sqrt2}$ and $\frac{1+i}{\sqrt2}$; the composite ``first $q_1$, then $q_2$'' is $R_{q_2q_1}$.
 \end{hint}
 \begin{hint}{ex:euler4}
-Multiply $p=a+bi+cj+dk$ by $q=a'+b'i+c'j+d'k$ with the rules of Proposition~\ref{prop:quat}.
+Use the formula for $pq$ in Section~\ref{ch12:sec:foursquares} with $(a',b',c',d')$ replaced by $(a',-b',-c',-d')$. Conjugation does not change the norm.
 \end{hint}
 \begin{hint}{ex:rotmatrix}
 Compute $qi\bar q$, $qj\bar q$, $qk\bar q$, or use Theorem~\ref{thm:su2so3}: the trace of a rotation by $\theta$ is $1+2\cos\theta$.
@@ -1249,6 +1335,18 @@ characters. (b) The ratios $\frac{\chi(g)}{\chi(1)}$ on a $3$-cycle are $1,0,0,\
 $-1$ and $0$.
 \end{hint}
 
+\begin{hint}{ch12:ex:hcube}
+Use $h=\cos60^\circ+\sin60^\circ\,u$ and the angle-doubling of Theorem~\ref{thm:su2so3}, or multiply directly.
+\end{hint}
+
+\begin{hint}{ch12:ex:threesq}
+Squares leave remainder $0$, $1$ or $4$ modulo $8$. For the second part, substitute the representations of $3$ and $5$.
+\end{hint}
+
+\begin{hint}{ch12:ex:reflections}
+(a) $\bar u=-u$, and $vu=-uv$ when $v\perp u$. (b) The composite is $v\mapsto(wu)v(uw)$, and $uw=\overline{wu}$.
+\end{hint}
+
 \section{Solutions}
 
 \begin{solution}{ex:compose}
@@ -1290,47 +1388,32 @@ It cycles these three vectors. Their sum $e_x-e_y+e_z$ is fixed, so it gives the
 \end{solution}
 
 \begin{solution}{ex:euler4}
-\idea Quaternion multiplication takes two sums of four squares into another sum of four squares. Write two general quaternions, multiply with $i^2=j^2=k^2=-1$ and $ij=k$, $jk=i$, $ki=j$, then apply multiplicativity of the norm.
+\idea Conjugating one factor changes some signs in the product but not the norm. So each of the products $pq$, $p\bar q$, $\bar pq$ gives a four-square representation of $N(p)N(q)$, and they need not be the same.
 
-\writeup Let
-\[
-p=a+bi+cj+dk,\qquad
-q=a'+b'i+c'j+d'k,
-\]
-where all eight coefficients are real, or integers if we want an arithmetic identity. Quaternion multiplication is not commutative, so the order of the factors matters. Collecting the real, $i$-, $j$-, and $k$-components gives
+\writeup The conjugate is $\bar q=3-2i-j-k$. The formula for the product in Section~\ref{ch12:sec:foursquares}, with $a=2$, $b=c=d=1$ and $(a',b',c',d')=(3,-2,-1,-1)$, gives
 \[
 \begin{aligned}
-pq={}&(aa'-bb'-cc'-dd')\\
-&+(ab'+ba'+cd'-dc')\,i\\
-&+(ac'-bd'+ca'+db')\,j\\
-&+(ad'+bc'-cb'+da')\,k.
+\text{real part}&=6+2+1+1=10,\\
+i\text{-part}&=2(-2)+1\cdot3+1(-1)-1(-1)=-1,\\
+j\text{-part}&=2(-1)-1(-1)+1\cdot3+1(-2)=0,\\
+k\text{-part}&=2(-1)+1(-1)-1(-2)+1\cdot3=2,
 \end{aligned}
 \]
-We can check one less familiar sign directly: the $j$-component contains $bd'(ik)=-bd'j$ because $ik=-j$, and $db'(ki)=db'j$ because $ki=j$.
+so $p\bar q=10-i+2k$. Similarly $\bar pq=10+i-2j$. Both give
+\[
+105=10^2+1^2+2^2+0^2,
+\]
+while Example~\ref{ch12:ex:sevenfifteen} gave $105=2^2+7^2+6^2+4^2$. These are genuinely different: the first uses a square larger than $49$.
 
-The conjugate of $p$ is $\bar p=a-bi-cj-dk$, so
-\[
-N(p)=p\bar p=a^2+b^2+c^2+d^2,
-\qquad
-N(q)=a'^2+b'^2+c'^2+d'^2.
-\]
-Conjugation reverses products: $\overline{pq}=\bar q\,\bar p$. By associativity,
-\[
-N(pq)=pq\,\overline{pq}
-=pq\bar q\,\bar p=p\,N(q)\,\bar p
-=N(q)N(p).
-\]
-Since the norm of a quaternion is the sum of the squares of its four coordinates, this proves Euler's four-square identity:
+In general, $N(\bar q)=N(q)$, because conjugation only changes the signs of three coordinates. So $N(p\bar q)=N(p)N(\bar q)=N(p)N(q)$. Writing out $p\bar q$ is the same as replacing $b',c',d'$ by $-b',-c',-d'$ in the formula for $pq$:
 \[
 \begin{aligned}
 &(a^2+b^2+c^2+d^2)(a'^2+b'^2+c'^2+d'^2)\\
-={}&(aa'-bb'-cc'-dd')^2
-+(ab'+ba'+cd'-dc')^2\\
-&+(ac'-bd'+ca'+db')^2
-+(ad'+bc'-cb'+da')^2.
+&\quad=(aa'+bb'+cc'+dd')^2+(-ab'+ba'-cd'+dc')^2\\
+&\qquad+(-ac'+bd'+ca'-db')^2+(-ad'-bc'+cb'+da')^2.
 \end{aligned}
 \]
-For integer inputs, every expression on the right is an integer. Thus a product of two integers each representable as a sum of four squares is again representable as a sum of four squares. This multiplicativity is a key ingredient in the proof of Lagrange's four-square theorem in Volume~2, Theorem~7.4; by itself, it reduces the question to constructing representations for primes rather than proving that step automatically.
+This is Euler's identity with some signs moved. Negate the last three numbers, which does not change their squares, and you get the identity that Volume~2, Theorem~7.4, proved by orthogonal rows. Each version says the same thing: a product of two sums of four squares is a sum of four squares.
 \end{solution}
 
 \begin{solution}{ex:rotmatrix}
@@ -1481,7 +1564,7 @@ has exactly
 \]
 elements.
 
-Let us now determine all unit quaternions of order $2$. Write a unit quaternion as $q=a+x$, where $a\in\R$ and $x$ is pure (a vector in $\R^3$). Since $x^2=-|x|^2$, we have
+Now find all unit quaternions of order $2$. Write a unit quaternion as $q=a+x$, where $a\in\R$ and $x$ is pure (a vector in $\R^3$). Since $x^2=-|x|^2$, we have
 \[
 q^2=(a+x)^2=a^2-|x|^2+2ax.
 \]
@@ -1639,7 +1722,7 @@ N(\delta\bar\varepsilon)=N(\delta)N(\varepsilon)=p.
 \]
 This converts the half-integral representation into an integer four-square representation.
 
-The integer $1$ is $1^2+0^2+0^2+0^2$, and $2=1^2+1^2+0^2+0^2$. The argument above handles every odd prime. Euler's four-square identity (Exercise~\ref{ex:euler4}) shows that a product of two integers represented by four squares is represented by four squares. Every integer greater than $1$ is a product of primes, and $1$ is the empty product, already represented. So every positive integer is a sum of four integer squares.
+The integer $1$ is $1^2+0^2+0^2+0^2$, and $2=1^2+1^2+0^2+0^2$. The argument above handles every odd prime. Euler's four-square identity (Section~\ref{ch12:sec:foursquares}) shows that a product of two integers represented by four squares is represented by four squares. Every integer greater than $1$ is a product of primes, and $1$ is the empty product, already represented. So every positive integer is a sum of four integer squares.
 
 \tools The pigeonhole step inside the proof of Volume~2, Theorem~7.4, which produces integers $x,y$ with $1+x^2+y^2\equiv0\pmod p$ for every odd prime, including those that are $3\pmod4$; Volume~2, Theorem~1.6 (unique prime factorisation); quaternion norm and Euler's identity. The descent half of the four-square theorem is not used.
 \end{solution}
@@ -1742,7 +1825,7 @@ $s_k+1/2$, proving
 The value is $E=1.2640847353\ldots$; existence and every rounding claim
 follow from the two bounding sequences, independently of this approximation.
 
-\tools Integer division and coprimality; Volume~1's adjacent-sequence criterion; the exponential and logarithm earned in Exercise~\ref{ex:circulant}.
+\tools Integer division and coprimality; Volume~1's adjacent-sequence criterion; the exponential and logarithm constructed in Exercise~\ref{ex:circulant}.
 \end{solution}
 
 \begin{solution}{pb:jensen}
@@ -1885,7 +1968,7 @@ integer zero-mean polynomials are exactly
 where $r,e_m$ are nonnegative integers and only finitely many $e_m$ are nonzero. Under part (c)'s original
 no-unit-circle-root restriction this reduces to $\pm X^r$.
 
-\tools Roots of unity; Volume~1's mean-value theorem and Cauchy completeness; the logarithm earned in Exercise~\ref{ex:circulant}; the finite-sum integral construction above; Problem~\ref{pb:kronecker} and cyclotomic irreducibility.
+\tools Roots of unity; Volume~1's mean-value theorem and Cauchy completeness; the logarithm constructed in Exercise~\ref{ex:circulant}; the finite-sum integral construction above; Problem~\ref{pb:kronecker} and cyclotomic irreducibility.
 \end{solution}
 
 \begin{solution}{pb:mersennediv}
@@ -2327,6 +2410,44 @@ This exponential base is sharp: at the identity, the difference from $1/60$ is
 So the uniform law is approached at the genuine rate $4^{-t}$, not merely at some unspecified geometric rate.
 
 \tools Chapter~11 (Schur's lemma, character orthogonality and $A_5$ table).
+\end{solution}
+
+\begin{solution}{ch12:ex:hcube}
+\idea Write $h$ in the form $\cos\frac\theta2+\sin\frac\theta2\,u$. Powers of such a quaternion multiply the half-angle, just as powers of $e^{i\alpha}$ multiply the angle.
+
+\writeup Here $u=\frac1{\sqrt3}(i+j+k)$ is a pure unit quaternion, so $u^2=-1$, and $h=\cos60^\circ+\sin60^\circ\,u$. Since $u^2=-1$, the numbers $\cos\alpha+\sin\alpha\,u$ multiply like complex numbers $\cos\alpha+i\sin\alpha$, by the angle-addition formulas. Hence
+\[
+h^m=\cos(60m)^\circ+\sin(60m)^\circ\,u.
+\]
+For $m=2$ this is $-\frac12+\frac{\sqrt3}2u=\frac12(-1+i+j+k)$. For $m=3$ it is $\cos180^\circ=-1$. A direct check agrees: $h^2=\frac14(1+i+j+k)^2$, and since $i+j+k$ is a pure quaternion of squared length $3$, $(i+j+k)^2=-3$, so $(1+i+j+k)^2=1+2(i+j+k)-3=2(-1+i+j+k)$.
+
+In rotations, $R_h$ is a third of a turn about the diagonal, so $R_{h^3}=R_h^3$ is a full turn, the identity. The quaternion keeps track of the half-angle: three thirds of a turn make $360^\circ$, and the half-angle has reached $180^\circ$. That is $-1$, the other quaternion of the identity rotation. So $h^3=-1$, $h^6=1$, and no smaller positive power of $h$ is $1$ because the half-angles $60^\circ,\ldots,300^\circ$ are not multiples of $360^\circ$. Thus $h$ has order $6$ in $S^3$, while $R_h$ has order $3$ in $SO(3)$.
+\end{solution}
+
+\begin{solution}{ch12:ex:threesq}
+\idea One impossible product is enough. Reduce modulo $8$ to show that $15$ is not a sum of three squares.
+
+\writeup First $3=1^2+1^2+1^2$ and $5=2^2+1^2+0^2$. An integer is even or odd. An even square $(2m)^2=4m^2$ leaves remainder $0$ or $4$ modulo $8$. An odd square $(2m+1)^2=4m(m+1)+1$ leaves remainder $1$, since $m(m+1)$ is even. So squares leave $0$, $1$ or $4$, and three of them add to one of
+\[
+0,1,2,3,4,5,6\pmod 8,
+\]
+as checking the ten choices with repetition shows; the largest, $4+4+4=12$, leaves $4$. The remainder $7$ never occurs. Since $15=8+7$, it is not a sum of three squares.
+
+Suppose polynomials $z_1,z_2,z_3$ with integer coefficients satisfied the identity. Put $(x_1,x_2,x_3)=(1,1,1)$ and $(y_1,y_2,y_3)=(2,1,0)$. The left side is $3\cdot5=15$. Each $z_m$ is an integer, because its coefficients and inputs are integers. So $15$ would be a sum of three integer squares, which it is not. No such identity exists. The quaternion identity in four squares escapes this argument because $15=3^2+2^2+1^2+1^2$.
+\end{solution}
+
+\begin{solution}{ch12:ex:reflections}
+\idea A reflection is determined by what it does to the normal vector and to the plane. Two reflections compose to a map of determinant $+1$, so it is a rotation, and quaternions name it.
+
+\writeup (a) For a pure quaternion $v$, $\overline{uvu}=\bar u\,\bar v\,\bar u=(-u)(-v)(-u)=-uvu$, so $uvu$ is pure. The map is linear. On $u$ itself it gives $u^3=u\cdot u^2=-u$. For $v\perp u$, Proposition~\ref{prop:quat}(d) gives $vu=-uv$, so $uvu=-u^2v=v$. A linear map that negates $u$ and fixes the plane $u^\perp$ is the reflection in that plane.
+
+(b) The composite sends $v$ to $w(uvu)w=(wu)\,v\,(uw)$, by associativity. Since $\bar u=-u$ and $\bar w=-w$, we have $\overline{wu}=\bar u\,\bar w=uw$. The quaternion $wu$ has norm $1$, so its conjugate is its inverse. The composite is therefore $v\mapsto(wu)v(wu)^{-1}=R_{wu}(v)$, a rotation.
+
+To find which one, use Proposition~\ref{prop:quat}(d): $wu=-w\cdot u+w\times u=-\cos\alpha+w\times u$, and $|w\times u|=\sin\alpha>0$. The same rotation is given by
+\[
+-wu=\cos\alpha+u\times w=\cos\alpha+\sin\alpha\,n,\qquad n=\frac{u\times w}{\sin\alpha}.
+\]
+By Theorem~\ref{thm:su2so3}, with $\theta/2=\alpha$, this is the rotation by $2\alpha$ about the unit vector $n$. The vector $u\times w$ is perpendicular to both $u$ and $w$, so it lies in both mirror planes: the axis is the line where they meet. For example, mirrors at $45^\circ$ to each other compose to a quarter turn.
 \end{solution}
 
 \section*{Sources and further reading}
