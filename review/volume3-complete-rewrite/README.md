@@ -64,3 +64,14 @@ the four citations to them in Volumes 8 and 14 and the citation test were update
 - Historical dates to spot-check: Lagrange 1770–71, Cayley 1854, Cauchy 1844, Hamilton 16 Oct 1843,
   Sylow 1872, Frobenius 1878 and 1896, Moore 1893, Burnside 1897, Euler's 1748 letter.
 - KDP: no upload was made; decide whether this is a second edition.
+
+## Follow-up (same day): more figures and examples
+
+At the author's request Volume 3 was filled out further, after comparing it with
+Volume 1 (119 figures, 63 worked examples). Writers followed `BRIEF-FIGURES.md`.
+
+- 41 new figures (3 in each of Chapters 1–13, 2 in Appendix A): 82 → 123.
+- 16 new unnamed worked examples (`examplex`): 68 → 84 worked examples in all.
+- PDF: 659 → 693 pages.
+- Numbered statements, sections, exercises and labels are unchanged (`check_unit.py`).
+- Review registers reconciled again; nothing newly approved.

@@ -337,6 +337,33 @@ This absorbs all polynomial factors attached to smaller eigenvalue moduli,
 and proves the stated $O(q^k)$ bound. When $r>0$, it also gives the sharper
 $O(k^{m-1}r^k)$ bound from the blocks at modulus $r\rho$.
 
+The lemma and the theorem are easier to believe once you have watched the numbers. Here the iteration traps the Perron root between two ratios you can compute by hand.
+
+\begin{examplex}[trapping the Perron root]\label{linear-ch07:exa:brackets}
+Take $A=\begin{pmatrix}1&2\\3&2\end{pmatrix}$. Its characteristic polynomial is $\lambda^2-3\lambda-4=(\lambda-4)(\lambda+1)$, so $\rho=4$, the other eigenvalue is $-1$, and the Perron vector is $z=(2,3)$. Pretend for a moment that you do not know any of this.
+
+\emph{The bracket.} For a positive vector $x$, every ratio $(Ax)_i/x_i$ is a candidate for $\rho$. The smallest one is $r(x)\le\rho$, by the Collatz--Wielandt formula. The largest one is at least $\rho$. Here that is quick to see, because both column sums of $A$ equal $4$: the left Perron vector is $w=(1,1)$. If $Ax\le Mx$, then $\rho\,w^{\mathsf T}x=w^{\mathsf T}Ax\le M\,w^{\mathsf T}x$, so $\rho\le M$. Exercise~\ref{linear:ex:minmaxcw} proves the same bracket for every positive matrix.
+
+\emph{The iteration.} Start from $x_0=(1,1)$ and put $x_{k+1}=Ax_k$:
+\[
+x_0=(1,1),\quad x_1=(3,5),\quad x_2=(13,19),\quad x_3=(51,77),\quad x_4=(205,307).
+\]
+The ratios $(x_{k+1})_i/(x_k)_i$ give the brackets
+\[
+[3,5],\qquad\Bigl[\tfrac{19}5,\tfrac{13}3\Bigr]=[3.8,\,4.33],\qquad\Bigl[\tfrac{51}{13},\tfrac{77}{19}\Bigr]=[3.92,\,4.05],\qquad\Bigl[\tfrac{307}{77},\tfrac{205}{51}\Bigr]=[3.987,\,4.020].
+\]
+Each bracket sits inside the one before. That is the first half of Lemma~\ref{linear:lem:oscillation}, applied to $x=x_k$ and $y=x_{k-1}$.
+
+\emph{The rate.} The lemma's constant is $c=\min a_{ij}/a_{kj}=\frac13$, from the first column, so it promises that each width is at most $\frac89$ of the one before. The widths are $2$, $0.53$, $0.13$, $0.033$: each is close to a quarter of the last. A quarter is $|-1|/4$, the ratio of the two eigenvalues. The lemma gives a guarantee; the spectrum gives the true rate. The negative second eigenvalue also makes the two coordinates take turns being the larger ratio, just as the rabbits overshoot. Figure~\ref{fig:linear-ch07-brackets} shows the brackets closing on $4$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch07-brackets}
+\caption{The brackets of the example, for $A=\bigl(\begin{smallmatrix}1&2\\3&2\end{smallmatrix}\bigr)$ and $x_0=(1,1)$. At step $k$ the two ratios $(x_{k+1})_i/(x_k)_i$ enclose $\rho=4$. Each bracket lies inside the one before and is about a quarter as wide. The dot and the square swap sides at every step, because the second eigenvalue $-1$ is negative.}
+\label{fig:linear-ch07-brackets}
+\end{figure}
+
 \begin{remark}
 The oscillation measures direction rather than length: it vanishes precisely
 when $x$ and $y$ lie on the same positive ray $\{tx:t>0\}$. Another measure is
@@ -544,6 +571,22 @@ There are no others on the spectral
 circle, completing the proof.
 \end{proof}
 
+Every step of that proof can be seen on a matrix of size three.
+
+\begin{examplex}[a path of three vertices]\label{linear-ch07:exa:path3}
+Take
+\[
+A=\begin{pmatrix}0&1&0\\1&0&1\\0&1&0\end{pmatrix},
+\]
+the adjacency matrix of the path $1-2-3$, each edge used in both directions. It is irreducible. Every closed walk alternates between the outer vertices $\{1,3\}$ and the middle vertex $2$, so its length is even, and $1\to2\to1$ has length $2$. The period is $h=2$, and Proposition~\ref{linear:prop:levels} puts $1$ and $3$ in one class and $2$ in the other.
+
+\emph{The spectrum.} The characteristic polynomial is $\det(\lambda I-A)=\lambda^3-2\lambda$, so the eigenvalues are $\sqrt2$, $0$ and $-\sqrt2$. Thus $\rho=\sqrt2$, and the two eigenvalues on the circle of radius $\rho$ are $\rho\,\omega^0$ and $\rho\,\omega^1$ with $\omega=-1$, as Frobenius predicts. The whole spectrum $\{\sqrt2,0,-\sqrt2\}$ is unchanged by multiplication by $-1$.
+
+\emph{The vectors.} The Perron vector is $z=(1,\sqrt2,1)$: indeed $Az=(\sqrt2,2,\sqrt2)=\sqrt2\,z$. The class labels give $D=\operatorname{diag}(1,-1,1)$, and $D^{-1}AD=-A$, because every non-zero entry joins the two classes and picks up one minus sign. So $Dz=(1,-\sqrt2,1)$ is an eigenvector for $-\sqrt2$. Check it: $A(1,-\sqrt2,1)=(-\sqrt2,2,-\sqrt2)$.
+
+\emph{No settling.} Start the power method at $e_1=(1,0,0)$. It produces $(0,1,0)$, $(1,0,1)$, $(0,2,0)$, $(2,0,2)$, and so on: the direction jumps between two lines for ever. The square $A^2=\bigl(\begin{smallmatrix}1&0&1\\0&2&0\\1&0&1\end{smallmatrix}\bigr)$ still has zeros, and so does every power. The matrix is irreducible but not primitive. The next section shows that this is exactly what period $h>1$ means.
+\end{examplex}
+
 \begin{figure}[ht]
 \centering
 \fig{linear-ch07-period}
@@ -737,6 +780,14 @@ $(n-1)^2+1$, as claimed.
 The bound is attained by the \emph{Wielandt matrix}, the graph
 $1\to2\to\dots\to n\to1$ with one extra edge $n\to2$.
 Exercise~\ref{linear:ex:wielandtsharp} proves sharpness for every $n\ge2$.
+Figure~\ref{fig:linear-ch07-wielandt} follows the zeros of its powers for $n=4$. Its cycles have lengths $4$ and $3$, coprime, so it is primitive. But the positive entries spread slowly, and the last zero disappears only at the tenth power, exactly $(4-1)^2+1$.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch07-wielandt}
+\caption{The Wielandt matrix $W$ for $n=4$: edges $1\to2\to3\to4\to1$ and the extra edge $4\to2$. Each grid is a power $W^k$, with entry $(i,j)$ shaded when it is positive; the number below counts the positive entries. The count never drops, and it reaches all $16$ only at $W^{10}$. A walk of length $9$ from $1$ to $1$ would need $9=4a+3b$ with $a\ge1$, and no such $a,b\ge0$ exist.}
+\label{fig:linear-ch07-wielandt}
+\end{figure}
 
 \section{Markov chains and PageRank}
 
