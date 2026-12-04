@@ -90,4 +90,74 @@ check("|mu^(1)|", abs(prod), 0.37143, 1e-5)
 # Problem similar (b)
 check("measure of A >= 1/3", 1 - sum(2 * 4.0 ** -n for n in range(1, 60)), 1 / 3, 1e-12)
 # Problem del: c_rho ; koksma lemma constants are symbolic
+
+# --- rewrite: opening, worked examples, workshop, new problems ---
+from fractions import Fraction as Fr
+from math import sin, factorial
+import mpmath
+mpmath.mp.dps = 50
+r2 = sqrt(2) - 1
+for (p, q), v in zip([(1, 2), (2, 5), (5, 12), (12, 29)], (0.343, 0.355, 0.353, 0.354)):
+    check(f"q^2|sqrt2-1 - {p}/{q}|", q * q * abs(r2 - p / q), v, 1e-3)
+check("1/(2 sqrt2)", 1 / (2 * sqrt(2)), 0.354, 1e-3)
+err = float(abs(mpmath.pi - mpmath.mpf(355) / 113))
+check("|pi-355/113|", err, 2.668e-7, 1e-10)
+check("113^2 |pi-355/113|", 113**2 * err, 0.0034, 1e-4)
+check("1/(294*113^2)", 1 / (294 * 113**2), 2.664e-7, 1e-10)
+check("1/(292*113^2)", 1 / (292 * 113**2), 2.682e-7, 1e-10)
+def cf(x, n):
+    d = []; x = x - mpmath.floor(x)
+    for _ in range(n):
+        x = 1 / x; a = int(mpmath.floor(x)); d.append(a); x = x - a
+    return d
+check_true("pi digits 7,15,1,292", cf(mpmath.pi, 4) == [7, 15, 1, 292])
+check("sum 2/q^2, q>=2", 2 * (pi**2 / 6 - 1), 1.29, 5e-3)
+def ivs(q, r):
+    return [(max(Fr(0), Fr(p, q) - r), min(Fr(1), Fr(p, q) + r)) for p in range(q + 1)]
+def meas(iv):
+    iv = sorted(iv); tot = Fr(0); cur = None
+    for a, b in iv:
+        if cur is None: cur = [a, b]
+        elif a <= cur[1]: cur[1] = max(cur[1], b)
+        else: tot += cur[1] - cur[0]; cur = [a, b]
+    return tot + cur[1] - cur[0]
+def inter(A, B):
+    return [(max(a, c), min(b, d)) for a, b in A for c, d in B if max(a, c) < min(b, d)]
+check_true("E_2 for psi=q^-3 has measure 1/2", meas(ivs(2, Fr(1, 8))) == Fr(1, 2))
+E = {q: ivs(q, Fr(1, 5 * q * q)) for q in (2, 3, 4, 6)}
+check_true("workshop measures 1/5, 2/15, 1/10", [meas(E[q]) for q in (2, 3, 4)] == [Fr(1, 5), Fr(2, 15), Fr(1, 10)])
+check_true("E2^E4 = 1/20, E3^E6 = 1/30, E2^E3 = 2/45", meas(inter(E[2], E[4])) == Fr(1, 20) and meas(inter(E[3], E[6])) == Fr(1, 30) and meas(inter(E[2], E[3])) == Fr(2, 45))
+check("E3^E6 ratio", float(Fr(1, 30) / (meas(E[3]) * meas(E[6]))), 3.75, 1e-12)
+la2ge3 = float(mpmath.nsum(lambda k: 1 / (k * (3 * k + 1)), [1, mpmath.inf]))
+both = float(mpmath.nsum(lambda k: 1 / (k * (3 * k + 1)), [3, mpmath.inf]))
+check("lambda(a2>=3)", la2ge3, 0.445, 1e-3)
+check("lambda(a1>=3,a2>=3)", both, 0.124, 1e-3)
+check("product", la2ge3 / 3, 0.148, 1e-3)
+check("ratio", both / (la2ge3 / 3), 0.83, 5e-3)
+check_true("I(2,3) = (3/7,4/9), length 1/63", Fr(1) / (2 + Fr(1, 3)) == Fr(3, 7) and Fr(1) / (2 + Fr(1, 4)) == Fr(4, 9) and Fr(4, 9) - Fr(3, 7) == Fr(1, 63))
+check_true("P(a2>=2 | a1=2) = 0.6", (Fr(1, 2) - Fr(2, 5)) / Fr(1, 6) == Fr(3, 5))
+check_true("Liouville: truncation after k=3 is 0.110001", sum(Fr(1, 10**factorial(k)) for k in range(1, 4)) == Fr(110001, 10**6))
+check("Weyl |S_20(sqrt2-1)|", abs(sin(pi * 20 * r2) / (20 * sin(pi * r2))), 0.040, 1e-3)
+import cmath
+check_true("int |S_3|^2 = 1/3 (a_n=n, numeric)", abs(sum(abs(sum(cmath.exp(2j * pi * n * x / 2000) for n in range(1, 4)) / 3)**2 for x in range(2000)) / 2000 - 1 / 3) < 1e-9)
+_R=[]
+for _q in range(1, 10):
+    for _p in range(_q + 1):
+        if Fr(_p, _q) not in _R: _R.append(Fr(_p, _q))
+check("first 14 rationals cover length", sum(min(1, float(r) + 0.1 * 2**-n) - max(0, float(r) - 0.1 * 2**-n) for n, r in enumerate(_R[:14], 1)), 0.125, 5e-4)
+mpmath.mp.dps = 3000
+D = cf(mpmath.e, 400); P = cf(mpmath.pi, 1200)
+mpmath.mp.dps = 30
+gm = lambda d, n: exp(sum(log(a) for a in d[:n]) / n)
+check("gm e n=30", gm(D, 30), 2.08, 5e-3); check("gm e n=300", gm(D, 300), 4.24, 5e-3)
+check("gm pi n=10", gm(P, 10), 3.36, 5e-3); check("gm pi n=100", gm(P, 100), 2.68, 5e-3); check("gm pi n=1000", gm(P, 1000), 2.66, 5e-3)
+check_true("e digits: product of first 3k is 2^k k!", all(prod_ == 2**k * factorial(k) for k, prod_ in [(k, __import__('math').prod(D[:3*k])) for k in range(1, 30)]))
+check("lambda(a2=1)=2log2-1", 2 * log(2) - 1, 0.386, 1e-3)
+check_true("lambda(a2=1) series", abs(sum(Fr(1, (2*j+1)*(j+1)) for j in range(1, 20000)) - (2*log(2)-1)) < 1e-4)
+check("Gauss log2(4/3)", log(4 / 3) / log(2), 0.415, 1e-3)
+check("int log a1", float(mpmath.nsum(lambda k: mpmath.log(k) / (k * (k + 1)), [1, mpmath.inf])), 0.788, 1e-3)
+check("mission lambda(a1=1,a2=1) = 1/6", 2/3 - 1/2, 1/6, 1e-12)
+check("mission product", 0.5 * (2 * log(2) - 1), 0.193, 1e-3)
+check("mission ratio", (1/6) / (0.5 * (2 * log(2) - 1)), 0.86, 5e-3)
+check("|mu^(3^m)| printed in bridge", abs(prod), 0.37143, 1e-5)
 finish()

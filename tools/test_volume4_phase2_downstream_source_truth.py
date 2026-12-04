@@ -28,7 +28,7 @@ class TestDownstreamSourceTruth(unittest.TestCase):
     def test_v4_measure_scope_does_not_import_tonelli(self):
         text = source("volume7-spaces/chapters/ch08-products.tex")
         self.assertNotIn("Volume~4 admitted Tonelli and Fubini", text)
-        self.assertIn("without importing general Tonelli or Fubini", text)
+        self.assertIn("Volume~4 proved the rectangular integral identities it needed for continuous functions.", text)
 
     def test_berry_esseen_theorem_referred_to_actual_proof(self):
         origin = source("volume11-randomness/chapters/ch04-clt.tex")
