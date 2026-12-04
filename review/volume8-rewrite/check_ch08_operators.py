@@ -64,4 +64,8 @@ J3 = np.diag(np.ones(2), 1); check_true("(1/2 - J3)^-1 = [[2,4,8],[0,2,4],[0,0,2
 E = np.zeros((3, 3)); E[2, 0] = 1/8; v = np.array([1, .5, .25]); check_true("(J+E)v = v/2", np.allclose((J3 + E) @ v, v/2))
 ring = re.findall(r"\\fill\[[^\]]*\] \(\{([\d.]+)\*cos", (root / "volume8-analysis/figures/ch03-operators-jordanring.tex").read_text())
 check_true("ring figure radii match 10^(-e/64)", [float(x) for x in ring] == [round(10**(-e/64), 4) for e in (2, 6, 10, 14)])
+# round 3: <Sx,y> = sum x_j conj(y_{j+1}) = <x,S*y> for complex vectors
+_rng = np.random.default_rng(3); _x = _rng.normal(size=6) + 1j*_rng.normal(size=6); _y = _rng.normal(size=7) + 1j*_rng.normal(size=7)
+_Sx = np.concatenate([[0], _x]); _Sy = _y[1:]
+check_true("<Sx,y> = sum_j x_j conj(y_{j+1}) = <x,S*y>", np.isclose(np.vdot(_y, _Sx), np.sum(_x*np.conj(_y[1:]))) and np.isclose(np.vdot(_Sy, _x), np.vdot(_y, _Sx)))
 finish()

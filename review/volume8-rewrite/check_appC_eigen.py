@@ -90,4 +90,9 @@ check_true("nilcount: 7 partitions of 6 with parts <= 3", sum(1 for p in sp.util
 check_true("v8cCb: squared block sizes", sorted(sum([[ -(-m//2), m//2] for m in (4, 3, 2, 1)], []), reverse=True)[:7] == [2, 2, 2, 1, 1, 1, 1])
 # --- round 2: x^2+y^2=0 over F_3 has one solution, not three
 check("solutions of x^2+y^2=0 over F_3", sum(1 for x in range(3) for y in range(3) if (x * x + y * y) % 3 == 0), 1, 0)
+# --- round 3: bridge eigenvectors
+_S = sp.Matrix([[1, 2], [2, -2]])
+check_true("(2,1) eigenvector with 2", _S*sp.Matrix([2, 1]) == 2*sp.Matrix([2, 1]))
+check_true("(1,-2) eigenvector with -3", _S*sp.Matrix([1, -2]) == -3*sp.Matrix([1, -2]))
+check("12th root of 1e-6", (1e-6)**(1/12), 0.316, 5e-4)
 finish()

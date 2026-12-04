@@ -117,4 +117,14 @@ _IN = lambda N: 2*N + 2 - float(_mp.harmonic(N + 1)) - 2*N*log(N + 1) + 2*float(
 check("I_N -> log(2 pi) - gamma", _IN(10**6), log(2*pi) - float(_mp.euler), 1e-5)
 check("arcsin(p^-sigma0) at p=2 is about 26 degrees", np.degrees(np.arcsin(2**-1.19234733718619)), 25.95, 0.01)
 
+# round 3: Hermite functions of Chapter 10 are He_n(2 sqrt(pi) x) e^{-pi x^2}, up to a constant
+import sympy as _sp
+_x = _sp.symbols('x', real=True)
+_g = _sp.exp(-_sp.pi*_x**2)
+for _n in range(1, 6):
+    _g = _sp.simplify(2*_sp.pi*_x*_g - _sp.diff(_g, _x))
+    _P = _sp.simplify(_g/_sp.exp(-_sp.pi*_x**2))
+    _He = _sp.hermite_prob(_n, 2*_sp.sqrt(_sp.pi)*_x)
+    _r = _sp.simplify(_P/_He)
+    check_true(f"Hermite: P_{_n}(x)/He_{_n}(2 sqrt(pi) x) is constant ({_r})", _r.free_symbols == set())
 finish()
