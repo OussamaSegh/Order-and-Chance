@@ -1,19 +1,65 @@
 \chapter{Cuts, Mixing and Expansion}\label{ch:cheeger}
 \begin{center}\itshape
-A bottleneck has a small boundary; a Laplacian eigenvector helps us find it.
+Two clusters of eleven vertices are joined by three edges.\\
+Can a matrix find those three edges without trying every cut?
 \end{center}
 
-Two busy networks joined by three cables are connected. They are also easy to separate: cut those three cables. Mere connectedness misses the bottleneck. To measure it, compare the number of edges leaving a set with the number of vertices inside it. A small ratio means a large piece can be detached cheaply.
+Look at the top of Figure~\ref{spectral:fig:fiedler}. It has $22$ vertices and $58$ edges. Two clusters of $11$ vertices are each densely connected, and three edges, drawn in rust, join them. The graph is connected. It is also easy to break: remove those three edges and it falls in two. Connectedness is a yes-or-no property, and it misses the bottleneck.
 
-The matrix detects this weakness through a vector that is nearly constant on each side of the cut. Its coordinates change little across most edges, so its energy is small. Minimising that energy under a zero-sum constraint produces the second Laplacian eigenvalue. Cheeger's inequality compares it with the cheapest cut, and its proof gives a way to find a cut by sorting the eigenvector's coordinates.
+To measure the bottleneck, compare the edges that leave a set with the vertices inside it. A cluster has $3$ edges leaving and $11$ vertices inside, a ratio of $3/11\approx0.27$. A single vertex of degree $3$ has ratio $3$. A small ratio means a large piece comes off cheaply. Finding the smallest ratio by brute force means checking every split of the $22$ vertices into two nonempty sides, and there are $2^{21}-1=2\,097\,151$ of them. Each extra vertex doubles the work.
 
-Unless specified otherwise, take a finite simple $d$-regular graph with $n\ge2$ vertices. For its adjacency matrix $A$, define the \emph{Laplacian} $L=dI-A$. More generally the Laplacian of a nonregular graph is $D-A$, where $D$ is the diagonal matrix of degrees; this convention is needed for the path exercise. In either case,
+The matrix does it differently. Put a number on each vertex, and charge each edge the square of the difference across it. A vector that is nearly constant on each cluster pays very little, because only three edges see a large difference. The cheapest such vector, among vectors with coordinate sum zero, is an eigenvector. The bottom of Figure~\ref{spectral:fig:fiedler} plots its coordinates: one cluster sits high and the other low. Sort the coordinates, cut at the gap, and the three bridges appear.
+
+\begin{figure}[ht]
+\centering
+\fig{spectral-ch09-fiedler}
+\caption{Top: a graph made of two dense clusters of $11$ vertices joined by three edges (rust). Bottom: the values of its Fiedler vector $\varphi_2$, one dot per vertex. The best
+sweep set (dashed threshold) is exactly one cluster (charcoal): the cut crosses only the three bridges.}
+\label{spectral:fig:fiedler}
+\end{figure}
+
+Miroslav Fiedler studied the eigenvalue behind this picture in 1973 and called it the algebraic connectivity. The inequality that ties it to the best cut came from geometry. In 1970 Jeff Cheeger bounded the lowest vibration frequency of a closed curved space, a compact Riemannian manifold, from below by the size of its narrowest neck. Dodziuk in 1984, and Alon and Milman in 1985, proved the version for graphs. It holds in both directions. A cheap cut forces a small eigenvalue. A small eigenvalue hands you a cheap cut, and the proof says how to find it.
+
+% PORTRAIT: Miroslav Fiedler — his 1973 paper named the algebraic connectivity that this chapter turns into cuts.
+
+The chapter needs three things. The first is the energy of a vector on the edges, and the Rayleigh quotient that minimises it. The second is Cheeger's inequality, proved from that energy with level sets and the Cauchy--Schwarz inequality. The third turns to graphs with a large gap, the expanders. For them we prove the expander mixing lemma, which says that edges spread out almost evenly, and the Alon--Boppana bound, which says how large the gap can possibly be.
+
+\section{The Laplacian and its energy}
+
+Unless we say otherwise, $G$ is a finite simple $d$-regular graph with $n\ge2$ vertices and adjacency matrix $A$. Its \emph{Laplacian} is $L=dI-A$. For a graph that is not regular, the Laplacian is $D-A$, where $D$ is the diagonal matrix of degrees; Exercise~\ref{spectral:ex:fiedlerpath} uses that form. In either case
 \[
-x^{\mathsf T}Lx=\sum_{uv\in E}(x_u-x_v)^2.
+x^{\mathsf T}Lx=\sum_{uv\in E}(x_u-x_v)^2,
 \]
-Each edge is counted once. Expanding its square gives the identity, since the coefficient of $x_u^2$ is the degree of $u$. Thus $L$ is positive semidefinite and $L\mathbf1=0$. For a regular graph its eigenvalues in increasing order are $\mu_i=d-\lambda_i$, where $\lambda_1\ge\cdots\ge\lambda_n$ are the adjacency eigenvalues.
+with each edge counted once. To check it, expand the square on the right. The term $x_u^2$ appears once for each edge at $u$, so its coefficient is the degree of $u$. The cross term $-2x_ux_v$ appears once for each edge. That is exactly $x^{\mathsf T}(D-A)x$. Call the right side the \emph{energy} of $x$.
 
-The Rayleigh argument from Theorem~\ref{linear:thm:courantfischer} has a particularly useful form here.
+\begin{examplex}[the path on three vertices]\label{spectral-expansion:exa:path3}
+The path $1-2-3$ has degrees $1,2,1$, so
+\[
+L=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}.
+\]
+Take $x=(1,0,-1)$. Its energy is $(1-0)^2+(0-(-1))^2=2$. The matrix gives the same: $Lx=(1,0,-1)$, so $x^{\mathsf T}Lx=1+0+1=2$. In fact $Lx=x$, so $x$ is an eigenvector with eigenvalue $1$. The vector $(1,-2,1)$ gives $L(1,-2,1)=(3,-6,3)$, eigenvalue $3$. The constant vector has energy $0$, eigenvalue $0$. So the eigenvalues are $0,1,3$.
+\end{examplex}
+
+The energy is a sum of squares, so $L$ is positive semidefinite. The constant vector has energy $0$, so $L\mathbf1=0$. For a regular graph, write the Laplacian eigenvalues in increasing order as $\mu_1\le\cdots\le\mu_n$ and the adjacency eigenvalues in decreasing order as $\lambda_1\ge\cdots\ge\lambda_n$. Then $\mu_i=d-\lambda_i$, and $\mu_1=0$. The number we care about is $\mu_2=d-\lambda_2$, the \emph{spectral gap}.
+
+\begin{think}
+On the cycle $C_8$, which vector with coordinate sum zero has the least energy per unit of squared length? Try a step that is $+1$ on half the cycle and $-1$ on the other half. Can a smoother vector do better?
+\end{think}
+
+\begin{examplex}[a step and a wave on $C_8$]\label{spectral-expansion:exa:c8}
+Number the vertices of $C_8$ from $1$ to $8$. The step $x=(1,1,1,1,-1,-1,-1,-1)$ has coordinate sum zero. Only two edges, $45$ and $81$, see a difference, and each contributes $2^2=4$. So $x^{\mathsf T}Lx=8$, and $\|x\|^2=8$. The quotient is $1$.
+
+Now take the wave $y_v=\cos(2\pi(v-\tfrac52)/8)$. Its coordinates are about $0.38,0.92,0.92,0.38,-0.38,-0.92,-0.92,-0.38$. It is a cosine of the kind in Example~\ref{linear:exa:spectra}(b), so $Ly=\mu y$ with $\mu=2-2\cos(2\pi/8)=2-\sqrt2\approx0.586$. Its quotient is $0.586$. Figure~\ref{fig:spectral-expansion-cycletest} draws both. The wave spreads the change over all eight edges. Squares punish one large jump more than several small ones, so the wave wins.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{spectral-expansion-cycletest}
+\caption{Two vectors on $C_8$ with coordinate sum zero, positive in charcoal and negative in rust. The step on the left changes in two big jumps and has energy quotient $1$. The wave on the right changes a little across every edge and has quotient $2-\sqrt2\approx0.586$, the least possible. Both are positive on the same four vertices.}
+\label{fig:spectral-expansion-cycletest}
+\end{figure}
+
+The wave is the best possible on $C_8$. That is the content of the Rayleigh argument from Theorem~\ref{linear:thm:courantfischer}, in the form we use for cuts.
 
 \begin{lemma}[Rayleigh]\label{expansion:lem:rayleigh}
 Let a real symmetric matrix $M$ have eigenvalues $\nu_1\le\cdots\le\nu_n$ with an orthonormal eigenbasis $\psi_1,\ldots,\psi_n$. If a non-zero vector $x$ is orthogonal to $\psi_1,\ldots,\psi_{k-1}$, then
@@ -25,17 +71,40 @@ Equality is attained by $x=\psi_k$. In particular, for a graph Laplacian with $0
 \end{lemma}
 \begin{proof}
 Write $x=\sum_ic_i\psi_i$. Orthogonality gives $c_i=0$ for $i<k$, so
-$x^{\mathsf T}Mx=\sum_{i\ge k}\nu_ic_i^2\ge\nu_k\sum_{i\ge k}c_i^2$.
-Taking $x=\psi_k$ attains equality. For the Laplacian, choose $\psi_1=\mathbf1/\sqrt n$ and complete it to an eigenbasis, including any further zero eigenvectors. The case $k=2$ gives the formula even when the graph is disconnected.
+$x^{\mathsf T}Mx=\sum_{i\ge k}\nu_ic_i^2\ge\nu_k\sum_{i\ge k}c_i^2=\nu_kx^{\mathsf T}x$.
+Taking $x=\psi_k$ attains equality. For the Laplacian, choose $\psi_1=\mathbf1/\sqrt n$ and complete it to an orthonormal eigenbasis, including any further eigenvectors for $0$. The case $k=2$ gives the formula. It holds even when the graph is disconnected; then $\mu_2=0$.
 \end{proof}
+
+Every test vector orthogonal to $\mathbf1$ gives an upper bound for $\mu_2$. The step on $C_8$ says $\mu_2\le1$. The wave says $\mu_2\le0.586$, and the lemma says that is the exact value.
 
 \section{Cutting a graph: Cheeger's inequality}\label{spectral:sec:cheeger}
 
-For a vertex set $S$, put $\bar S=V\setminus S$ and let $e(S,\bar S)$ count edges crossing its boundary. The \emph{Cheeger constant}, or \emph{edge expansion}, is
+For a vertex set $S$, write $\bar S=V\setminus S$ and let $e(S,\bar S)$ count the edges with one end in $S$ and the other in $\bar S$. The \emph{Cheeger constant}, or \emph{edge expansion}, is
 \[
 h(G)=\min_{\varnothing\ne S,\ |S|\le n/2}\frac{e(S,\bar S)}{|S|}.
 \]
-We always use the smaller side of a cut. Finding the exact minimum is NP-hard in general. The eigenvalue gives two bounds with no search through all subsets.
+We always measure the smaller side. Without that rule, $S=V$ would give ratio $0$. Computing $h(G)$ exactly is NP-hard in general, so no fast method for all graphs is expected. The eigenvalue $\mu_2$ costs one eigenvector computation, and it bounds $h(G)$ from both sides.
+
+\begin{examplex}[two blobs and two bridges]\label{spectral-expansion:exa:dumbbell}
+Take two copies of $K_4$ and remove one edge from each. In the first copy the vertices $0,1$ have lost an edge; in the second, $4,5$. Join $0$ to $4$ and $1$ to $5$. Every vertex now has degree $3$. Figure~\ref{fig:spectral-expansion-dumbbell} draws the graph.
+
+\emph{The cut.} The first blob $\{0,1,2,3\}$ has two edges leaving and four vertices, ratio $\tfrac12$. A search through all $8+28+56+70=162$ sets of at most four vertices finds nothing smaller, so $h=\tfrac12$.
+
+\emph{The eigenvalue.} Guess a vector that respects the symmetry: $1$ at $2,3$, the value $t$ at $0,1$, and the negatives on the other side. At vertex $2$, with neighbours $0,1,3$, the eigenvector equation $(Lx)_2=\mu x_2$ reads $3-(2t+1)=\mu$. At vertex $0$, with neighbours $2,3,4$, it reads $3t-(1+1-t)=\mu t$. The first gives $\mu=2-2t$. Put that into the second: $4t-2=2t-2t^2$, so $t^2+t-1=0$ and
+\[
+t=\frac{\sqrt5-1}2\approx0.618,\qquad\mu=2-2t=3-\sqrt5\approx0.764.
+\]
+The characteristic polynomial of $L$ is $x(x-4)^4(x-2)(x^2-6x+4)$, so the eigenvalues are $0$, $3-\sqrt5$, $2$, $4$ four times, and $3+\sqrt5$. Our guess found $\mu_2$.
+
+\emph{The comparison.} The theorem below says $\mu_2/2\le h\le\sqrt{2d\mu_2}$. Here that is $0.382\le0.5\le2.14$. Sorting the coordinates $1,1,0.618,0.618,-0.618,-0.618,-1,-1$ and cutting at the sign change gives back the blob.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{spectral-expansion-dumbbell}
+\caption{A $3$-regular graph on $8$ vertices: two copies of $K_4$ minus an edge, joined by two rust edges. Each vertex carries its coordinate in the eigenvector for $\mu_2=3-\sqrt5$. The coordinates change little inside each blob and jump across the bridges, and their sign picks out the best cut, ratio $2/4$.}
+\label{fig:spectral-expansion-dumbbell}
+\end{figure}
 
 \begin{theorem}[Cheeger's inequality: Dodziuk, 1984; Alon and Milman, 1985]\label{spectral:thm:cheeger}
 Every $d$-regular graph on at least two vertices satisfies
@@ -43,67 +112,93 @@ Every $d$-regular graph on at least two vertices satisfies
 \frac{\mu_2}{2}\le h(G)\le\sqrt{2d\mu_2}.
 \]
 \end{theorem}
+
+The two halves go in opposite directions. The lower bound turns the best cut into a test vector, a centred indicator, exactly as in the workshop of Chapter~\ref{linear:ch:graphs}. The upper bound goes from an eigenvector back to a cut. It keeps the positive part of the eigenvector, cuts it at every possible level, and shows that one of those cuts is cheap.
+
 \begin{proof}
-\emph{From a cut to a vector.} Choose a minimising set $S$, with $s=|S|\le n/2$, and centre its indicator:
+\emph{From a cut to a vector.} Choose a set $S$ that attains $h(G)$, with $s=|S|\le n/2$, and centre its indicator:
 $x=\mathbf1_S-(s/n)\mathbf1$.
-It is non-zero and orthogonal to $\mathbf1$. Its coordinate difference across an edge is zero unless that edge crosses the cut, when its square is $1$. Also
+It is non-zero and orthogonal to $\mathbf1$. Across an edge inside $S$ or inside $\bar S$, its coordinates agree. Across a crossing edge they differ by exactly $1$. So
 \[
 x^{\mathsf T}Lx=e(S,\bar S),\qquad
 \|x\|^2=s(1-s/n)^2+(n-s)(s/n)^2=\frac{s(n-s)}n.
 \]
-The Rayleigh lemma therefore gives
-$\mu_2\le ne(S,\bar S)/(s(n-s))\le2h(G)$.
-This proves the lower bound.
+The Rayleigh lemma gives
+\[
+\mu_2\le\frac{ne(S,\bar S)}{s(n-s)}\le2\,\frac{e(S,\bar S)}{s}=2h(G),
+\]
+because $n-s\ge n/2$. This proves the lower bound.
 
-\emph{From a vector to cuts.} Choose a $\mu_2$-eigenvector $x\perp\mathbf1$, $x\ne0$. Both positive and negative coordinates occur. Replace $x$ by $-x$ if needed so that its positive support has size at most $n/2$. Put $y_v=\max(x_v,0)$, a non-zero vector supported on that set.
-For $y_v>0$, we have $y_v=x_v$ and $y_u\ge x_u$ for every neighbour, whence
+\emph{From a vector to cuts: the positive part.} Choose an eigenvector $x\ne0$ for $\mu_2$ with $x\perp\mathbf1$. Its coordinates sum to zero, so both signs occur. Replace $x$ by $-x$ if needed, so that at most $n/2$ coordinates are positive. Put $y_v=\max(x_v,0)$. This is a non-zero vector supported on at most $n/2$ vertices. At a vertex with $y_v>0$ we have $y_v=x_v$, and $y_u\ge x_u$ for every neighbour $u$. So
 \[
 (Ly)_v=dy_v-\sum_{u\sim v}y_u\le dx_v-\sum_{u\sim v}x_u=\mu_2y_v.
 \]
-Multiplying by $y_v$ and summing proves $y^{\mathsf T}Ly\le\mu_2\|y\|^2$.
+Multiply by $y_v\ge0$ and sum over $v$; the terms with $y_v=0$ vanish. This gives $y^{\mathsf T}Ly\le\mu_2\|y\|^2$.
 
-For $t\ge0$, let $S_t=\{v:y_v^2>t\}$. Every nonempty such set has at most $n/2$ vertices. The values of $t$ for which an edge $uv$ crosses its boundary form an interval of length $|y_u^2-y_v^2|$. The values for which a vertex belongs to $S_t$ have total length $y_v^2$. Integrating these finite step functions gives
+\emph{Level sets.} For $t\ge0$, put $S_t=\{v:y_v^2>t\}$. Every nonempty such set has at most $n/2$ vertices, so $e(S_t,\bar S_t)\ge h(G)|S_t|$. Integrate over $t$. A vertex $v$ belongs to $S_t$ for $t$ in an interval of length $y_v^2$, so $\int_0^\infty|S_t|\dd t=\|y\|^2$. Figure~\ref{fig:v8c06levels} shows this count for squared values $9,4,1,0$. An edge $uv$ crosses the boundary of $S_t$ exactly when $t$ lies between $y_u^2$ and $y_v^2$, an interval of length $|y_u^2-y_v^2|$. Both integrands are step functions with finitely many steps, so
 \[
 h(G)\|y\|^2\le\int_0^\infty e(S_t,\bar S_t)\dd t
 =\sum_{uv\in E}|y_u^2-y_v^2|.
 \]
-Cauchy--Schwarz bounds the last sum by
+
+\emph{Cauchy--Schwarz.} Factor $|y_u^2-y_v^2|=|y_u-y_v|(y_u+y_v)$. Then
 \[
 \begin{aligned}
 \sum_{uv\in E}|y_u-y_v|(y_u+y_v)
-&\le\sqrt{y^{\mathsf T}Ly}\,
+&\le\sqrt{\sum_{uv\in E}(y_u-y_v)^2}\,
  \sqrt{\sum_{uv\in E}(y_u+y_v)^2}\\
 &\le\sqrt{\mu_2\|y\|^2}\,\sqrt{2d\|y\|^2}.
 \end{aligned}
 \]
-For the second bound use $(a+b)^2\le2a^2+2b^2$ and count each vertex in $d$ edges. Dividing by $\|y\|^2>0$ finishes the proof.
+For the second factor, use $(a+b)^2\le2a^2+2b^2$ and note that each vertex lies in $d$ edges. Combine the two displays and divide by $\|y\|^2>0$: $h(G)\le\sqrt{2d\mu_2}$.
 \end{proof}
 
-The proof supplies a finite procedure called \emph{spectral partitioning}. Between consecutive distinct positive values of $y_v^2$, the set $S_t$ is unchanged. At least one nonempty such set has boundary ratio at most $\sqrt{2d\mu_2}$: otherwise summing the strictly larger ratios with their positive interval lengths would contradict the proved integral inequality. Sorting the coordinates leaves at most $n$ different \emph{sweep sets} to inspect.
-
-The eigenvector is often called a \emph{Fiedler vector}. Fiedler studied $\mu_2$ as algebraic connectivity in 1973. Shi and Malik's 2000 image-segmentation work used a normalised cut problem on a graph of pixels. The shared idea is concrete: vertices with similar eigenvector coordinates can be grouped together.
-
-The cube attains the lower bound. Its second Laplacian eigenvalue is $2$, by Example~\ref{linear:exa:spectra}, so $h(Q_n)\ge1$. A coordinate half-cube has one outgoing edge per vertex, giving $h(Q_n)=1$. Cycles show why the upper bound needs a square root: their expansion is of order $1/n$, whereas $\mu_2$ is of order $1/n^2$. Exercise~\ref{spectral:ex:cheegercycle} computes the constants.
-
 \begin{figure}[ht]
-\centering
-\fig{spectral-ch09-fiedler}
-\caption{Top: a graph made of two dense clusters of $11$ vertices joined by three edges (rust). Bottom: the values of its Fiedler vector $\varphi_2$, one dot per vertex. The best
-sweep set (dashed threshold) is exactly one cluster (charcoal): the cut crosses only the three bridges.}
-\label{spectral:fig:fiedler}
+\centering\fig{ch06-rw-levels}
+\caption{For squared coordinates $9,4,1,0$, thresholding produces three nonempty level sets. The three sets have sizes $3,2,1$ and durations $1,3,5$, so the integral of set size is $3\cdot1+2\cdot3+1\cdot5=14=9+4+1$.}
+\label{fig:v8c06levels}
 \end{figure}
+
+The proof is also an algorithm, called \emph{spectral partitioning}. Between two consecutive distinct values of $y_v^2$, the set $S_t$ does not change. So there are at most $n$ different \emph{sweep sets}, and you get them by sorting the coordinates. At least one nonempty sweep set has ratio at most $\sqrt{2d\mu_2}$. If every one had a larger ratio, the integral inequality, with its positive interval lengths, would fail. Sort, sweep, and keep the best: after the eigenvector, that costs about $n\log n+|E|$ steps, instead of a search through $2^{n-1}$ sets.
+
+The eigenvector is often called a \emph{Fiedler vector}. In 2000 Shi and Malik used a normalised version of the same cut to split photographs into regions, with pixels as vertices and similar neighbouring pixels joined by heavy edges. The idea is the one in Figure~\ref{spectral:fig:fiedler}: vertices with similar coordinates go together.
+
+Both bounds can be tight in order of size. The cube attains the lower bound. Its second Laplacian eigenvalue is $n-(n-2)=2$, by Example~\ref{linear:exa:spectra}, so $h(Q_n)\ge1$. A face, the words with first coordinate $0$, has one outgoing edge per vertex, so $h(Q_n)=1$. Cycles show why the upper bound needs a square root. For $C_8$, Example~\ref{spectral-expansion:exa:c8} gives $\mu_2=2-\sqrt2$, while $h(C_8)=2/4$, so the bounds read $0.293\le0.5\le1.53$. As $n$ grows, $h(C_n)$ is about $4/n$ while $\mu_2$ is about $4\pi^2/n^2$. The ratio $h/\mu_2$ grows without bound, so no inequality $h\le c\mu_2$ can hold. Exercise~\ref{spectral:ex:cheegercycle} computes the constants.
 
 \section{Expanders}
 
-To control both positive and negative adjacency eigenvalues, put
+A graph with a large gap has no cheap cut. To control walks and edge counts as well, we need both ends of the spectrum. Put
 \[
-\lambda=\max(|\lambda_2|,|\lambda_n|).
+\lambda=\max(|\lambda_2|,|\lambda_n|),
 \]
-This means the operator norm on $\mathbf1^\perp$, including further copies of $d$ if the graph is disconnected. A graph with these parameters is an \emph{$(n,d,\lambda)$-graph}. Cheeger's lower bound says $h(G)\ge(d-\lambda_2)/2$. Thus a small $\lambda/d$ forces every small set to have many boundary edges.
+the largest absolute value of an adjacency eigenvalue on $\mathbf1^\perp$. It includes further copies of $d$ if the graph is disconnected. A $d$-regular graph on $n$ vertices with this $\lambda$ is called an \emph{$(n,d,\lambda)$-graph}. Cheeger's lower bound reads $h(G)\ge(d-\lambda_2)/2\ge(d-\lambda)/2$. So a small ratio $\lambda/d$ forces every set of at most half the vertices to have many boundary edges.
 
-For fixed $d$, a sequence with vertex counts tending to infinity and $\lambda\le(1-\varepsilon)d$, for some fixed $\varepsilon>0$, is a family of expanders with a two-sided spectral gap. Some authors use a one-sided gap $d-\lambda_2$ instead. The distinction matters for bipartite graphs: they have eigenvalue $-d$, so their non-lazy walks alternate between the two sides even when their cuts expand well.
+Fix $d$. A sequence of $d$-regular graphs with vertex counts tending to infinity is a family of \emph{expanders} with a two-sided spectral gap if $\lambda\le(1-\varepsilon)d$ for one fixed $\varepsilon>0$. Some authors ask only for the one-sided gap $d-\lambda_2\ge\varepsilon d$. The difference matters for bipartite graphs. A bipartite graph has eigenvalue $-d$, so its plain random walk alternates between the two sides forever, even when its cuts are expensive. Figure~\ref{fig:v8c06bipartite} shows this on the $4$-cycle, and a lazy walk that stays put half the time.
 
-The same centred indicators used for cuts also count edges between arbitrary sets.
+\begin{figure}[ht]
+\centering\fig{ch06-rw-bipartite}
+\caption{On $C_4$, the vector $(1,-1,1,-1)$ has adjacency eigenvalue $-2$. A usual walk reverses this component at every step; a lazy walk, staying put with probability $1/2$, removes it in one step.}
+\label{fig:v8c06bipartite}
+\end{figure}
+
+\begin{think}
+In a $d$-regular graph on $n$ vertices, take two sets $S$ and $T$. If the $dn/2$ edges were sprinkled evenly, how many ordered pairs $(s,t)$ with $s\in S$, $t\in T$ and $s\sim t$ would you expect?
+\end{think}
+
+Each vertex of $S$ has $d$ neighbours. If a fraction $|T|/n$ of them landed in $T$, the count would be $d|S||T|/n$. A random graph does roughly this. The mixing lemma says that $\lambda$ controls how far any graph can stray from that guess. The proof uses the centred indicators from Cheeger's lower bound.
+
+\begin{examplex}[the Petersen graph, outside and inside]\label{spectral-expansion:exa:mixing}
+The Petersen graph is a $(10,3,2)$-graph: its eigenvalues are $3,1,-2$, so $\lambda=\max(1,2)=2$. Let $S$ be the outer five-cycle and $T$ the inner five-cycle of Figure~\ref{fig:spectral-expansion-mixing}. Exactly five spokes join them, so $e(S,T)=5$. The even-spreading guess is $3\cdot5\cdot5/10=7.5$. The error is $2.5$.
+
+Now take $T=S$, the outer cycle against itself. Its $5$ edges give $10$ ordered pairs, so $e(S,S)=10$, against the same guess $7.5$. The error is again $2.5$. The lemma below bounds both errors by $\lambda\sqrt{|S||T|(1-|S|/n)(1-|T|/n)}=2\sqrt{25\cdot\tfrac14}=5$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{spectral-expansion-mixing}
+\caption{The Petersen graph split into the outer five-cycle $S$ (filled) and the inner five-cycle $T$ (open). Five rust spokes join them. An even spread of the $15$ edges would give $7.5$; the true count is $5$, within the error $\lambda\sqrt{|S||T|}/2=5$ that the mixing lemma allows.}
+\label{fig:spectral-expansion-mixing}
+\end{figure}
 
 \begin{lemma}[expander mixing lemma, Alon and Chung, 1988]\label{spectral:lem:mixing}
 Let $G$ be an $(n,d,\lambda)$-graph. For $S,T\subseteq V$, let $e(S,T)$ count ordered adjacent pairs $(s,t)\in S\times T$. Then
@@ -116,17 +211,35 @@ Let $G$ be an $(n,d,\lambda)$-graph. For $S,T\subseteq V$, let $e(S,T)$ count or
 \]
 \end{lemma}
 \begin{proof}
-Write $\mathbf1_S=(|S|/n)\mathbf1+x$ and $\mathbf1_T=(|T|/n)\mathbf1+y$. Both remainders are orthogonal to $\mathbf1$. Regularity cancels the cross terms, leaving
+Write $\mathbf1_S=(|S|/n)\mathbf1+x$ and $\mathbf1_T=(|T|/n)\mathbf1+y$. Both remainders are orthogonal to $\mathbf1$. Expand $e(S,T)=\mathbf1_S^{\mathsf T}A\mathbf1_T$. The constant parts give $(|S||T|/n^2)\,\mathbf1^{\mathsf T}A\mathbf1=d|S||T|/n$. The cross terms vanish, because $A\mathbf1=d\mathbf1$ is orthogonal to $x$ and to $y$. So
 \[
-e(S,T)=\mathbf1_S^{\mathsf T}A\mathbf1_T
-=\frac{d|S||T|}{n}+x^{\mathsf T}Ay.
+e(S,T)=\frac{d|S||T|}{n}+x^{\mathsf T}Ay.
 \]
-On $\mathbf1^\perp$, the eigenbasis gives $\|Ay\|\le\lambda\|y\|$. Cauchy--Schwarz bounds the error by $\lambda\|x\|\|y\|$. Finally $\|x\|^2=|S|(1-|S|/n)$ and the analogous identity holds for $y$. Dropping the two factors at most $1$ gives the second bound.
+On $\mathbf1^\perp$, expanding $y$ in the eigenbasis gives $\|Ay\|\le\lambda\|y\|$. Cauchy--Schwarz bounds the error by $|x^{\mathsf T}Ay|\le\|x\|\|Ay\|\le\lambda\|x\|\|y\|$. Finally $\|x\|^2=|S|(1-|S|/n)$, as in the proof of Cheeger's lower bound, and similarly for $y$. Dropping the two factors at most $1$ gives the second bound.
 \end{proof}
 
-For an independent nonempty $S$, the ordered count $e(S,S)$ is zero. The lemma yields $d|S|^2/n\le\lambda|S|(1-|S|/n)$ and hence $|S|\le n\lambda/(d+\lambda)$ when $d>0$. Compare the least-eigenvalue bound in Theorem~\ref{linear:thm:hoffman}. Powers of $A$ give further consequences: short paths between all pairs of vertices and convergence of random walks, proved in Exercises~\ref{spectral:ex:diameter} and~\ref{spectral:ex:walkmixing}.
+An independent set $S\ne\varnothing$ has $e(S,S)=0$. Take $T=S$ in the lemma: $d|S|^2/n\le\lambda|S|(1-|S|/n)$, and so $|S|\le n\lambda/(d+\lambda)$ when $d>0$. For the Petersen graph this is $10\cdot2/5=4$, the same as Hoffman's bound in Theorem~\ref{linear:thm:hoffman}, which used only the least eigenvalue. Powers of $A$ give more. Every two vertices are joined by short paths, and random walks forget their starting point quickly. Exercises~\ref{spectral:ex:diameter} and~\ref{spectral:ex:walkmixing} prove both.
 
-How small can the nonconstant eigenvalues be in a large regular graph? A pair of test vectors supported far apart gives a universal obstruction.
+\section{How large can the gap be?}
+
+A large gap is good. How large can it be? For the complete graph $K_n$, $\lambda=1$ while $d=n-1$, so the ratio $\lambda/d$ tends to zero. But $K_n$ has degree $n-1$. Networks in practice have a fixed number of links per node. So the question is: for fixed $d$ and large $n$, how small can $\lambda_2$ be?
+
+\begin{think}
+Can a $3$-regular graph with a million vertices have $\lambda_2\le\tfrac12$? Think about what a vertex sees within distance $5$: in a $3$-regular graph, at most $2+4+8+16+32+64=126$ vertices around a given edge.
+\end{think}
+
+It cannot. A million vertices leave room for two edges far apart, and two far-apart edges give a test vector with small energy. The proof builds that vector. Around an edge, put weights that decay by the factor $1/\sqrt{d-1}$ per layer, as in Figure~\ref{fig:spectral-expansion-layers}. The workshop explains where that factor comes from.
+
+\begin{figure}[ht]
+\centering
+\fig{spectral-expansion-layers}
+\caption{Nilli's test function around an edge of a $3$-regular graph, with $k=2$. The layers $V_0,V_1,V_2$ have at most $2,4,8$ vertices, and the function takes the values $1,1/\sqrt2,1/2$ on them. The layer masses $|V_i|f^2$ are then at most $2,2,2$. Dashed rust edges leave the support and carry the boundary energy.}
+\label{fig:spectral-expansion-layers}
+\end{figure}
+
+\begin{examplex}[the cube attains the bound]\label{spectral-expansion:exa:cube}
+Take $Q_3$, so $d=3$, and the two edges $\{000,001\}$ and $\{110,111\}$. Every endpoint of one is at distance at least $2$ from every endpoint of the other: the four distances are $2,3,3,2$. Let $f$ be $1$ on the first edge and $0$ elsewhere. Four edges leave its support, two at each end, so $f^{\mathsf T}Lf=4$ and $\|f\|^2=2$. Let $g$ be the same around the second edge. No edge joins the two supports. The vector $f-g$ has coordinate sum zero, energy $4+4=8$ and squared length $4$. Its quotient is $2$, so $\mu_2\le2$ and $\lambda_2=3-\mu_2\ge1$. The eigenvalues of $Q_3$ are $3,1,-1,-3$, so $\lambda_2=1$ exactly. The theorem below with $k=0$ gives the same number: $2\sqrt2-(2\sqrt2-1)/1=1$.
+\end{examplex}
 
 \begin{theorem}[Alon and Boppana, 1986; Nilli's proof, 1991]\label{spectral:thm:alonboppana}
 Let $d\ge2$ and let $k$ be a non-negative integer. Suppose a $d$-regular graph contains two edges such that every endpoint of one is at distance at least $2k+2$ from every endpoint of the other. Then
@@ -135,56 +248,98 @@ Let $d\ge2$ and let $k$ be a non-negative integer. Suppose a $d$-regular graph c
 \]
 \end{theorem}
 \begin{proof}
-Around the first edge $\{v_1,v_2\}$, let $V_i$ consist of vertices at distance $i$ from that edge. Set $a_i=(d-1)^{-i/2}$ and define $f$ to equal $a_i$ on $V_i$ for $0\le i\le k$, and zero elsewhere.
-Every vertex in a positive layer has a neighbour in the preceding layer; the two vertices in $V_0$ are neighbours of one another. Each vertex therefore has at most $d-1$ neighbours in the next layer. Consequently $|V_{i+1}|\le(d-1)|V_i|$.
-Only edges between successive layers contribute to the energy, including those leaving $V_k$. There are at most $(d-1)|V_i|$ edges from layer $i$ to layer $i+1$, so
+\emph{Layers.} Around the first edge $\{v_1,v_2\}$, let $V_i$ be the set of vertices at distance $i$ from that edge, so $V_0=\{v_1,v_2\}$. Every vertex in $V_{i+1}$ has a neighbour in $V_i$. Each vertex of $V_i$ with $i\ge1$ uses one of its $d$ edges to reach the layer before, and each vertex of $V_0$ uses one edge for the other vertex of $V_0$. So each vertex has at most $d-1$ neighbours in the next layer, and $|V_{i+1}|\le(d-1)|V_i|$.
+
+\emph{The test function.} Put $b=\sqrt{d-1}$ and $a_i=(d-1)^{-i/2}=b^{-i}$. Let $f$ equal $a_i$ on $V_i$ for $0\le i\le k$, and $0$ elsewhere. Only edges between successive layers have a non-zero difference, including the edges from $V_k$ to $V_{k+1}$, where the difference is $a_k$. There are at most $(d-1)|V_i|$ edges from layer $i$ to layer $i+1$. So
 \[
 f^{\mathsf T}Lf\le\sum_{i=0}^{k-1}(d-1)|V_i|(a_i-a_{i+1})^2
 +(d-1)|V_k|a_k^2.
 \]
-Put $b=\sqrt{d-1}$. Since $(d-1)(a_i-a_{i+1})^2=(d-2b)a_i^2$, this becomes
+
+\emph{The algebra.} Since $a_{i+1}=a_i/b$, we have $(d-1)(a_i-a_{i+1})^2=b^2a_i^2(1-1/b)^2=(b-1)^2a_i^2=(d-2b)a_i^2$. In the last term, write $(d-1)=(d-2b)+(2b-1)$. With $\|f\|^2=\sum_{i=0}^k|V_i|a_i^2$, this becomes
 \[
 f^{\mathsf T}Lf\le(d-2b)\|f\|^2+(2b-1)|V_k|a_k^2.
 \]
-The layer masses $|V_i|a_i^2$ are non-increasing. Their last value is at most their average, giving $|V_k|a_k^2\le\|f\|^2/(k+1)$. Thus
+The layer masses $|V_i|a_i^2$ do not increase with $i$, because $|V_{i+1}|a_{i+1}^2\le(d-1)|V_i|a_i^2/(d-1)$. So the last of the $k+1$ masses is at most their average: $|V_k|a_k^2\le\|f\|^2/(k+1)$. Hence
 $f^{\mathsf T}Lf\le\theta\|f\|^2$, where $\theta=d-2b+(2b-1)/(k+1)$.
 
-Construct $g$ around the other edge in exactly the same way. Its energy obeys the same bound. The distance hypothesis puts the two supports at distance at least $2$, so they are disjoint and no edge joins them. Choose $c=(\sum_v f_v)/(\sum_v g_v)>0$. Then $h=f-cg$ is non-zero and orthogonal to $\mathbf1$. Disjointness and the absence of joining edges give
+\emph{Two edges.} Build $g$ around the second edge in the same way. Its energy obeys the same bound. The supports of $f$ and $g$ lie within distance $k$ of their edges, and the edges are at distance at least $2k+2$. So the supports are at distance at least $2$: they are disjoint, and no edge joins them. Put $c=(\sum_vf_v)/(\sum_vg_v)>0$. Then $h=f-cg$ is non-zero and orthogonal to $\mathbf1$. No edge meets both supports, so
 \[
 h^{\mathsf T}Lh=f^{\mathsf T}Lf+c^2g^{\mathsf T}Lg
 \le\theta(\|f\|^2+c^2\|g\|^2)=\theta\|h\|^2.
 \]
-The Rayleigh lemma gives $\mu_2\le\theta$, or $\lambda_2=d-\mu_2\ge d-\theta$, which is the claimed estimate.
+The Rayleigh lemma gives $\mu_2\le\theta$, that is, $\lambda_2=d-\mu_2\ge d-\theta$, which is the claimed bound.
 \end{proof}
 
-At most $2\sum_{i=0}^r(d-1)^i$ vertices lie within distance $r$ of an edge. For fixed degree, sufficiently large connected graphs therefore contain edge pairs at arbitrarily large distances. If a regular graph is disconnected, its repeated top eigenvalue already gives $\lambda_2=d\ge2\sqrt{d-1}$. In either case the theorem implies $\lambda_2\ge2\sqrt{d-1}-o(1)$ as the vertex count tends to infinity. Exercise~\ref{spectral:ex:moorebound} makes the size estimate explicit.
+How far apart can two edges be? Within distance $r$ of an edge there are at most $2\sum_{i=0}^r(d-1)^i$ vertices. So a large connected graph of fixed degree has pairs of edges at large distance, and $k$ can grow with $n$. If a regular graph is disconnected, the eigenvalue $d$ is repeated, so $\lambda_2=d\ge2\sqrt{d-1}$ already. In both cases, $\lambda_2\ge2\sqrt{d-1}-o(1)$ as the number of vertices tends to infinity. Exercise~\ref{spectral:ex:moorebound} makes the size estimate explicit. Figure~\ref{fig:spectral-expansion-abbound} shows how the bound climbs with $k$ for $d=3$.
 
-The number $2\sqrt{d-1}$ is the adjacency spectral radius of the infinite $d$-regular tree, proved in the next chapter. A connected $d$-regular graph is called \emph{Ramanujan} when every eigenvalue other than the trivial values $d$ and, if present, $-d$, has absolute value at most $2\sqrt{d-1}$. For a nonbipartite graph this says $\lambda\le2\sqrt{d-1}$ in our notation. Bipartite Ramanujan graphs keep the additional trivial eigenvalue $-d$; they do not satisfy that two-sided bound with our present $\lambda$.
+\begin{figure}[ht]
+\centering
+\fig{spectral-expansion-abbound}
+\caption{The Alon--Boppana bound $2\sqrt2-(2\sqrt2-1)/(k+1)$ for $3$-regular graphs, for $k=0,1,\ldots,10$. At $k=0$ it is $1$, which the cube $Q_3$ attains. It rises towards the dashed line $2\sqrt2\approx2.83$ and never crosses it. One random $3$-regular graph on $2000$ vertices, drawn by computer, has $\lambda_2\approx2.827$, just below the line.}
+\label{fig:spectral-expansion-abbound}
+\end{figure}
 
-Lubotzky, Phillips and Sarnak, and independently Margulis, constructed Ramanujan families using number theory in 1988. Marcus, Spielman and Srivastava later proved the existence of bipartite Ramanujan families in every degree. Friedman's 2008 theorem says that, for fixed $d\ge3$ and each $\varepsilon>0$, a uniformly random simple $d$-regular graph has $\lambda\le2\sqrt{d-1}+\varepsilon$ with probability tending to $1$ along admissible vertex counts. These results are quoted here; the next chapter develops the tree, constructions and graph zeta function behind them.
+The number $2\sqrt{d-1}$ is the spectral radius of the infinite $d$-regular tree, as the next chapter proves. A connected $d$-regular graph is called \emph{Ramanujan} when every eigenvalue other than $d$, and other than $-d$ if it occurs, has absolute value at most $2\sqrt{d-1}$. For a nonbipartite graph this says $\lambda\le2\sqrt{d-1}$ in our notation. A bipartite Ramanujan graph keeps the eigenvalue $-d$, so it does not satisfy that two-sided bound with our $\lambda$. The Petersen graph is Ramanujan: $d=3$, $2\sqrt2\approx2.83$, and its other eigenvalues are $1$ and $-2$.
+
+In 1988 Lubotzky, Phillips and Sarnak, and independently Margulis, built infinite Ramanujan families using number theory. Marcus, Spielman and Srivastava proved in 2013 that bipartite Ramanujan families exist in every degree. Friedman's theorem, published in 2008, says that for fixed $d\ge3$ and each $\varepsilon>0$, a uniformly random simple $d$-regular graph has $\lambda\le2\sqrt{d-1}+\varepsilon$ with probability tending to $1$ along admissible vertex counts. We quote these results here. The next chapter develops the tree, the constructions and the graph zeta function behind them.
 
 \begin{beauty}
-A small cut gives a vector with little edge energy. An eigenvector with little energy gives a small cut. Cheeger's proof carries the information in both directions, using only coordinate differences, level sets and Cauchy--Schwarz. That is why an algebraic minimisation can return a useful partition of an actual network.
+A small cut gives a vector with little edge energy. An eigenvector with little energy gives a small cut. Cheeger's proof carries the information both ways, using only coordinate differences, level sets and Cauchy--Schwarz. That is why an algebraic minimisation can return a useful partition of an actual network.
 \end{beauty}
 
-\section{The tree sets the scale}
+\section{Workshop: why \texorpdfstring{$2\sqrt{d-1}$}{2 sqrt(d-1)}?}
 
-A spectral gap controls three different tasks: finding a cut, comparing edge counts with their uniform average, and estimating a walk's remaining dependence on its start. The sign of the bottom eigenvalue matters for the last task; bipartite alternation survives even when the upper gap is large.
+Nilli's proof chose the weights $a_i=(d-1)^{-i/2}$ without explanation. Where does that choice come from? Let us find it, taking $d=3$ for the numbers.
 
-The obstruction $2\sqrt{d-1}$ suggests a new goal. Can finite graphs match the tree's nontrivial spectral bound? Chapter~\ref{ch:expanders} studies those graphs and the zeta function that expresses their bound as a graph version of the Riemann hypothesis.
+Imagine a $3$-regular graph that looks like a tree for many layers around an edge. Then $|V_0|=2$, $|V_1|=4$, $|V_2|=8$, and $|V_i|=2\cdot2^i$. We want a test function, constant on each layer, with small energy for its size.
 
-\begin{figure}[ht]
-\centering\fig{ch06-rw-levels}
-\caption{For squared coordinates $9,4,1,0$, thresholding produces three nonempty level sets. The three sets have sizes $3,2,1$ and durations $1,3,5$, so the integral of set size is $3\cdot1+2\cdot3+1\cdot5=14=9+4+1$.}
-\label{fig:v8c06levels}
-\end{figure}
-\begin{figure}[ht]
-\centering\fig{ch06-rw-bipartite}
-\caption{On $C_4$, the vector $(1,-1,1,-1)$ has adjacency eigenvalue $-2$. A usual walk reverses this component at every step; a lazy walk, staying put with probability $1/2$, removes it in one step.}
-\label{fig:v8c06bipartite}
-\end{figure}
+\emph{First attempt: a constant.} Put $f=1$ on layers $0$ to $k$. The only energy sits on the edges leaving $V_k$, and there are $2|V_k|$ of them, so the energy is $2|V_k|=4\cdot2^k$. The mass is $\|f\|^2=2(1+2+\cdots+2^k)=2(2^{k+1}-1)$. The quotient tends to $1$ as $k$ grows. That gives $\mu_2\le1$, or $\lambda_2\ge2$. A constant is a bad choice because the last layer holds about half of the vertices, and all of them sit on the boundary. In a tree the boundary never becomes small.
+
+\emph{Second attempt: decay.} Put $f=r^i$ on $V_i$, for some $0<r<1$. Each edge from layer $i$ to $i+1$ costs $(r^i-r^{i+1})^2=r^{2i}(1-r)^2$. There are $2|V_i|$ such edges, so layer $i$ pays $2(1-r)^2$ times its own mass $|V_i|r^{2i}$. Ignore the last layer for a moment. The quotient is then
+\[
+2(1-r)^2.
+\]
+That suggests taking $r$ close to $1$. But look at the masses $|V_i|r^{2i}=2q^i$, where $q=2r^2$. If $q>1$ they grow geometrically, and the last layer holds a fixed fraction $1-1/q$ of the whole mass. Each vertex of the last layer has $2$ edges leaving the support, each costing its full squared value, so the boundary pays $2$ per unit of last-layer mass. As $k\to\infty$ the quotient tends to
+\[
+\frac{2(1-r)^2+2(q-1)}{q}.
+\]
+For $r=1$ this is $1$, the first attempt again. If $q<1$ the masses shrink, the last layer stops mattering, and the quotient tends to $2(1-r)^2$.
+
+\emph{The balance point.} The best choice is the largest $r$ whose masses do not grow: $2r^2=1$, or $r=1/\sqrt2$. Then every layer has the same mass, the last one is only a fraction $1/(k+1)$ of the total, and the quotient tends to
+\[
+2\Bigl(1-\frac1{\sqrt2}\Bigr)^2=2-2\sqrt2+1=3-2\sqrt2\approx0.172.
+\]
+So $\lambda_2\ge3-0.172=2\sqrt2\approx2.828$ in the limit. The table shows the limits for other choices of $r$. Both sides of the balance point do worse.
+\begin{center}
+\begin{tabular}{cccc}
+$r$ & masses & limit of quotient & bound for $\lambda_2$\\\hline
+$1$ & grow & $1$ & $2$\\
+$0.9$ & grow & $0.778$ & $2.222$\\
+$0.8$ & grow & $0.500$ & $2.500$\\
+$1/\sqrt2\approx0.707$ & equal & $0.172$ & $2.828$\\
+$0.6$ & shrink & $0.320$ & $2.680$\\
+$0.5$ & shrink & $0.500$ & $2.500$
+\end{tabular}
+\end{center}
+
+For general $d$, the layers grow by the factor $d-1$, and the balance point is $(d-1)r^2=1$. The quotient is $(d-1)(1-r)^2=(\sqrt{d-1}-1)^2=d-2\sqrt{d-1}$, and the bound is $\lambda_2\ge2\sqrt{d-1}$ in the limit. Nilli's proof is this argument with the boundary layer counted honestly: equal masses make it exactly $1/(k+1)$ of the total, which is the error term in Theorem~\ref{spectral:thm:alonboppana}. The number $2\sqrt{d-1}$ is where the growth of the tree and the decay of the test function cancel.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} The cycle $C_{10}$ is $2$-regular. Find two edges at distance at least $4$, and compute the bound of Theorem~\ref{spectral:thm:alonboppana} with $k=1$. Compare it with $\lambda_2(C_{10})$.
+
+\textbf{Hint 1.} For $d=2$, $2\sqrt{d-1}=2$ and every layer has at most two vertices. \textbf{Hint 2.} Take opposite edges $\{0,1\}$ and $\{5,6\}$.
+
+\textbf{Solution.} With vertices $0,\ldots,9$ in cyclic order, the distances between endpoints of $\{0,1\}$ and $\{5,6\}$ are $d(0,5)=5$, $d(0,6)=4$, $d(1,5)=4$ and $d(1,6)=5$, all at least $2k+2=4$. The theorem gives $\lambda_2\ge2-(2-1)/2=1.5$. The test function is $1$ on $0,1$, then $1$ on $9$ and $2$, because $a_1=(d-1)^{-1/2}=1$. Its energy is $2$, from the edges $98$ and $23$, and its squared length is $4$. With the same function around $\{5,6\}$, the difference has quotient $\tfrac12$, so $\mu_2\le\tfrac12$. The true value is $\lambda_2(C_{10})=2\cos(2\pi/10)=2\cos36^\circ\approx1.618$, above the bound, as it must be.
+
+\section*{What this chapter prepares}
+
+The energy $x^{\mathsf T}Lx$ turned cuts into vectors and vectors into cuts. Cheeger's inequality says that the second Laplacian eigenvalue and the edge expansion control each other, up to a square root, and its proof finds a good cut by sorting one eigenvector. The mixing lemma says that in a graph with small $\lambda$, edges between any two sets are close to the even-spreading guess $d|S||T|/n$. The Alon--Boppana bound says that, for fixed degree, $\lambda_2$ cannot stay much below $2\sqrt{d-1}$, and the workshop showed that this number is the balance point of a tree.
+
+The next question is whether finite graphs can reach that limit. For $d=3$ the limit is $2\sqrt2\approx2.83$. The Petersen graph, with $\lambda=2$, is below it, but the Petersen graph is one small graph. Is there an infinite family of $3$-regular graphs, or of $d$-regular graphs for each $d$, with every nontrivial eigenvalue at most $2\sqrt{d-1}$ in absolute value? Chapter~\ref{ch:expanders} computes the spectrum of the infinite tree, counts its closed walks, and meets the graph zeta function that turns the Ramanujan bound into a Riemann hypothesis.
 
 \section{Exercises}
+
 \begin{exercise}[$\star$]\label{spectral:ex:cheegercycle}
 Compute $h(C_n)$ and $\mu_2(C_n)$ exactly, obtaining $2/\lfloor n/2\rfloor$ and $2-2\cos(2\pi/n)$. Prove that no absolute constant $c$ can replace Cheeger's upper bound by $h(G)\le c\mu_2$ for all regular graphs.
 \end{exercise}
@@ -222,6 +377,16 @@ Suppose a $d$-regular graph with $d>0$ has $\lambda_2<d$. For the lazy transitio
 Explain why this bound applies to connected bipartite graphs as well as nonbipartite ones.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{spectral-expansion:ex:k33}
+Compute $h(K_{3,3})$ and the Laplacian eigenvalues of $K_{3,3}$, and check both sides of Cheeger's inequality. Which sets attain $h$?
+\end{exercise}
+\begin{exercise}[$\star\star$]\label{spectral-expansion:ex:petersencut}
+In the Petersen graph, let $S$ have $5$ vertices. (a) Apply the mixing lemma with $T=\bar S$ to get a lower bound for $e(S,\bar S)$. (b) Prove the sharper one-sided bound $e(S,\bar S)\ge(d-\lambda_2)|S||\bar S|/n$ for every $d$-regular graph, and evaluate it here. (c) Which bound is attained?
+\end{exercise}
+\begin{exercise}[$\star$]\label{spectral-expansion:ex:diameterbound}
+Evaluate the diameter bound of Exercise~\ref{spectral:ex:diameter} for the Petersen graph and for a Moore graph of degree $7$ on $50$ vertices, whose eigenvalues are $7$, $2$ and $-3$. Compare with their true diameter, $2$. Why is the bound still worth having?
+\end{exercise}
+
 \section{Hints}
 \begin{hint}{spectral:ex:cheegercycle}
 Each nonempty proper union of arcs has at least two boundary edges. For the eigenvalue, subtract the cycle's adjacency spectrum from $2$.
@@ -252,6 +417,15 @@ Use the intervals $[0,1)$, $[1,4)$ and $[4,9)$; endpoints have no effect on eith
 \end{hint}
 \begin{hint}{ex:v8c06d}
 An adjacency eigenvalue $\lambda_i$ becomes $(1+\lambda_i/d)/2$. All these numbers are non-negative.
+\end{hint}
+\begin{hint}{spectral-expansion:ex:k33}
+Sort sets by how many vertices they take from each side. For the eigenvalues, $L=3I-A$, and $A$ has eigenvalues $3,0,0,0,0,-3$.
+\end{hint}
+\begin{hint}{spectral-expansion:ex:petersencut}
+For (b), the centred indicators of $S$ and $\bar S$ are negatives of each other, so the error term in the proof of the mixing lemma is $-x^{\mathsf T}Ax$.
+\end{hint}
+\begin{hint}{spectral-expansion:ex:diameterbound}
+The Petersen graph has $(n,d,\lambda)=(10,3,2)$. Compute $\ln n/\ln(d/\lambda)$ and round down.
 \end{hint}
 
 \section{Solutions}
@@ -336,9 +510,29 @@ $\|P^t(p_0-u)\|\le\eta_2^t\|p_0-u\|$,
 which is the requested bound. Connectedness is equivalent to $\lambda_2<d$ here. If the graph is bipartite, the eigenvalue $-d$ becomes zero rather than $-1$, so it causes no alternation and the estimate still gives convergence.
 \end{solution}
 
+\begin{solution}{spectral-expansion:ex:k33}
+\idea Mix the sides: a set that takes vertices from both parts keeps some of its edges inside.
+\writeup Let $S$ take $a$ vertices from one part and $b$ from the other, with $1\le a+b\le3$. Each vertex has $3$ neighbours, all on the other side, and $ab$ edges lie inside $S$. So $e(S,\bar S)=3(a+b)-2ab$. The ratios are: $3$ for one vertex; $3$ for two on one side; $(6-2)/2=2$ for one on each side; $3$ for three on one side; $(9-4)/3=5/3$ for two and one. So $h(K_{3,3})=5/3$, attained by any two vertices of one part with one vertex of the other. The adjacency spectrum is $3,0,0,0,0,-3$ (Exercise~\ref{ex:v8c05a} with $a=b=3$), so the Laplacian eigenvalues are $0,3,3,3,3,6$ and $\mu_2=3$. Cheeger's inequality reads $1.5\le5/3\le\sqrt{18}\approx4.24$. The lower bound is close.
+\end{solution}
+\begin{solution}{spectral-expansion:ex:petersencut}
+\idea The mixing lemma pays for both ends of the spectrum; a cut needs only the top end.
+\writeup (a) Here $(n,d,\lambda)=(10,3,2)$ and $|S|=|\bar S|=5$. The lemma gives
+\[
+e(S,\bar S)\ge\frac{3\cdot25}{10}-2\sqrt{25\cdot\tfrac12\cdot\tfrac12}=7.5-5=2.5,
+\]
+so $e(S,\bar S)\ge3$.
+(b) In the proof of the mixing lemma take $T=\bar S$. Then $\mathbf1_{\bar S}=\mathbf1-\mathbf1_S$, so its centred part is $y=-x$, and $e(S,\bar S)=d|S||\bar S|/n-x^{\mathsf T}Ax$. Since $x\perp\mathbf1$, the Rayleigh lemma for $A$ gives $x^{\mathsf T}Ax\le\lambda_2\|x\|^2=\lambda_2|S||\bar S|/n$. Hence $e(S,\bar S)\ge(d-\lambda_2)|S||\bar S|/n$. This is the first half of the proof of Cheeger's inequality, without the step $n-s\ge n/2$. For the Petersen graph, $\lambda_2=1$, so $e(S,\bar S)\ge2\cdot25/10=5$.
+(c) The outer five-cycle has exactly $5$ edges leaving it, so the bound in (b) is attained. The bound in (a) is weaker because it uses $\lambda=2$, which comes from the eigenvalue $-2$; that eigenvalue says nothing about cuts.
+\end{solution}
+\begin{solution}{spectral-expansion:ex:diameterbound}
+\idea The bound is logarithmic in $n$, which is the right order for expander families, even if it is loose for small graphs.
+\writeup For the Petersen graph, $\ln10/\ln(3/2)\approx2.303/0.405\approx5.68$, so the bound is $\lfloor5.68\rfloor+1=6$. For the Moore graph of degree $7$, $\lambda=\max(2,3)=3$ and $\ln50/\ln(7/3)\approx3.912/0.847\approx4.62$, so the bound is $5$. Both graphs have diameter $2$, so the bound is loose by a factor of about $3$. Its value is in families: for a sequence of $(n,d,\lambda)$-graphs with $d/\lambda$ fixed and larger than $1$, the diameter grows at most like a constant times $\ln n$. A $d$-regular graph needs diameter at least about $\ln n/\ln(d-1)$ just to reach $n$ vertices, so expanders have the smallest possible diameter up to a constant factor.
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{itemize}
+\item J.~Cheeger, \emph{A lower bound for the smallest eigenvalue of the Laplacian}, in \emph{Problems in Analysis} (R.~C.~Gunning, ed.), Princeton University Press, 1970, 195--199.
 \item J.~Dodziuk, \emph{Difference equations, isoperimetric inequality and transience of certain random walks}, Transactions of the American Mathematical Society 284 (1984),
 787--794; N.~Alon and V.~D.~Milman, \emph{$\lambda_1$, isoperimetric inequalities for graphs, and superconcentrators}, Journal of Combinatorial Theory B 38 (1985), 73--88;
 N.~Alon, \emph{Eigenvalues and expanders}, Combinatorica 6 (1986), 83--96, where the bound $2\sqrt{d-1}$ is credited to Boppana.
