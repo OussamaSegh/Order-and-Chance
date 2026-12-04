@@ -35,3 +35,7 @@ Files added for the December 2026 rewrite. Each is a byte-for-byte copy of a por
 | --- | --- | --- | --- | --- | --- |
 | `riemann.jpg` | Bernhard Riemann (1826–1866). Photograph, 1863. | `volume1-first-principles/photos/` | Public domain | 824×900 | `46a0dca7a7dd957b44d8843517f464ba1e19a3ffd4b395a1c7f20f8c9765835e` |
 | `jacobi.jpg` | Carl Gustav Jacob Jacobi (1804–1851). Portrait, artist unknown. [File:Carl Jacobi.jpg](https://commons.wikimedia.org/wiki/File:Carl_Jacobi.jpg). | `volume6-crossroads/photos/` | Public domain | 879×1008 | `2095563d26b979ad2ef3662109f66dfa1e4a90ffb1e95722ed67ca5786eae68d` |
+| `banach.jpg` | Stefan Banach (1892–1945). Photograph, 1945, artist unknown. Published in *Warszawski Kalendarz Ilustrowany 1967*, Warszawa, 1966, p. 152. [File:Stefana Banach - ستيفان بناخ.jpg](https://commons.wikimedia.org/wiki/File:Stefana_Banach_-_%D8%B3%D8%AA%D9%8A%D9%81%D8%A7%D9%86_%D8%A8%D9%86%D8%A7%D8%AE.jpg). | `volume8-analysis/photos/` | Public domain | 348×467 | `0af592d0d4aca44774b230fddb580ce691b6fffaecbf32074ed4cbd1217e6243` |
+| `hilbert.jpg` | David Hilbert (1862–1943). Photograph, artist unknown, before 1912. [File:Hilbert.jpg](https://commons.wikimedia.org/wiki/File:Hilbert.jpg). | `volume8-analysis/photos/` | Public domain | 437×592 | `e0510813434980c4f93329694b0816770d388aacb27f0d83b88588cbc119a930` |
+
+Banach's print height is capped at 1.55 in (467 pixels at 300 ppi). The Banach file is the one Volume 8 uses, with the published 1966 source above; the earlier note that no Banach portrait had a clear right predates that source.
