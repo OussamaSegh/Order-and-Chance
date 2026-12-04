@@ -160,4 +160,28 @@ check("mission lambda(a1=1,a2=1) = 1/6", 2/3 - 1/2, 1/6, 1e-12)
 check("mission product", 0.5 * (2 * log(2) - 1), 0.193, 1e-3)
 check("mission ratio", (1/6) / (0.5 * (2 * log(2) - 1)), 0.86, 5e-3)
 check("|mu^(3^m)| printed in bridge", abs(prod), 0.37143, 1e-5)
+# --- review pass 2: workshop ratio for E_q, E_2q, and Problem econt(c) list ---
+def _E(q, rad):
+    return [(max(Fr(0), Fr(k, q) - rad), min(Fr(1), Fr(k, q) + rad)) for k in range(q + 1)]
+def _meas(iv):
+    iv = sorted(iv); tot = Fr(0); cur = None
+    for a, b in iv:
+        if cur is None or a > cur[1]:
+            if cur: tot += cur[1] - cur[0]
+            cur = [a, b]
+        else: cur[1] = max(cur[1], b)
+    return tot + cur[1] - cur[0]
+def _inter(A, B):
+    return [(max(a, c), min(b, d)) for a, b in A for c, d in B if max(a, c) < min(b, d)]
+_ok = True
+for q in range(2, 9):
+    A, B = _E(q, Fr(1, 5 * q * q)), _E(2 * q, Fr(1, 20 * q * q))
+    _ok &= _meas(_inter(A, B)) / (_meas(A) * _meas(B)) == Fr(5, 4) * q
+check_true("workshop: ratio for E_q, E_2q is 5q/4 (q=2..8)", _ok)
+mpmath.mp.dps = 40
+_sol = [(p_, q_) for q_ in range(2, 500000) for p_ in (int(mpmath.nint(mpmath.e * q_)),)
+        if abs(mpmath.e - mpmath.mpf(p_) / q_) < 1 / (q_ * q_ * mpmath.log(q_))]
+_sol += [(6, 2)] if abs(mpmath.e - 3) < 1 / (4 * mpmath.log(2)) else []
+check_true("e: nine solutions of |e-p/q|<1/(q^2 log q), last 1084483/398959", len(set(_sol)) == 9 and max(_sol, key=lambda t: t[1]) == (1084483, 398959))
+
 finish()

@@ -54,4 +54,9 @@ for n, v in ((1, 0.25), (10, 0.350), (100, 0.366)):
 check_true("max g_n increases to 1/e", all((n/(n+1))**(n+1) < ((n+1)/(n+2))**(n+2) < 1/math.e for n in range(1, 500)))
 check_true("max f_n <= 1/(n+1)", all((n/(n+1))**n/(n+1) <= 1/(n+1) for n in range(1, 200)))
 check("44 mod 2pi", 44 - 14 * math.pi, 0.0177, 5e-5)
+# Lebesgue number 1/24: the three ranges written out in the text
+d = F(1, 24)
+check_true("x<=5/12: x+1/24 <= 11/24 < 1/2", F(5,12) + d == F(11,24) and F(11,24) < F(1,2))
+check_true("5/12<=x<=17/24: in U_2", F(5,12) - d == F(9,24) and F(9,24) > F(1,3) and F(17,24) + d == F(3,4))
+check_true("x>=17/24: in U_3", F(17,24) - d == F(2,3))
 finish()

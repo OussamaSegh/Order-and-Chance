@@ -77,4 +77,8 @@ check_true("c(1/4)=1/3", abs(float(cantor(F(1, 4))) - 1 / 3) < 1e-9)
 check("(1/4)^s", 0.25**s_, 0.417, 1e-3)
 check_true("1/2 x^s <= c(x) <= 2 x^s", all(0.5 * x**s_ <= float(cantor(F(x).limit_denominator(10**6))) <= 2 * x**s_ for x in [i / 997 for i in range(1, 998)]))
 check_true("workshop lower bound (3/2)^n/8", all(F(1, 2**(n + 1)) / (4 * F(1, 3**n)) == F(3, 2)**n / 8 for n in range(10)))
+# ---- second review pass
+s_ = mp.log(2) / mp.log(3)
+check("mission 1/2 (1/4)^s", float((mp.mpf(1) / 4)**s_ / 2), 0.209, 1e-3)
+check("mission 2 (1/4)^s", float(2 * (mp.mpf(1) / 4)**s_), 0.834, 1e-3)
 finish()
