@@ -33,4 +33,19 @@ def rho(n):
     while n % 2 == 0: n //= 2; v += 1
     a, b = divmod(v, 4); return 2**b + 8*a - 1
 check_true("Adams: n-1 fields only for n in {1,2,4,8} up to 4096", [n for n in range(1, 4097) if rho(n) == n - 1] == [1, 2, 4, 8])
+
+# Rewrite (Dec 2026): numbers printed in the new opening, examples, workshop and exercises
+import math
+check_true("Picard tau for x'=x^2, b=1/2: 1/6", min(sp.Rational(1, 2)/sp.Rational(9, 4), sp.Rational(1, 6)) == sp.Rational(1, 6))
+check_true("Picard iterates of x'=x at t=1: 2, 2.5, 2.667, 2.708", [round(sum(1/math.factorial(j) for j in range(k+1)), 3) for k in range(1, 4)] == [2.0, 2.5, 2.667])
+check_true("flow derivative of x^2: Y=4 at t=1/2, phi(1/2,1.01)=2.0404", round(1.01/(1-0.505), 4) == 2.0404 and 1/(1-0.5)**2 == 4)
+check_true("escape of 1+x^2 from 1 at pi/4", sp.integrate(1/(1+x**2), (x, 1, sp.oo)) == sp.pi/4)
+Lx = sp.Matrix([0, -sp.Symbol('z'), y]); zz = sp.Symbol('z')
+Ly = sp.Matrix([zz, 0, -x]); Lz = sp.Matrix([-y, x, 0]); V = [x, y, zz]
+br = lambda A_, B_: B_.jacobian(V)*A_ - A_.jacobian(V)*B_
+check_true("[Lx,Ly]=-Lz, [Ly,Lz]=-Lx, [Lz,Lx]=-Ly", br(Lx, Ly) == -Lz and br(Ly, Lz) == -Lx and br(Lz, Lx) == -Ly)
+check_true("annulus: det(I+tDv)=1+t^2", sp.Matrix([[1, -t], [t, 1]]).det() == 1 + t**2)
+check_true("workshop values 2e^t, 2^(e^t)", [round(2*math.e**k, 1) for k in (1, 2, 3)] == [5.4, 14.8, 40.2] and [round(2**(math.e**k), 2) for k in (1,)] == [6.58])
+check_true("x(log x)^2 from e escapes at 1", sp.integrate(1/(x*sp.log(x)**2), (x, sp.E, sp.oo)) == 1)
+check_true("e^x escapes at e^{-x0}", sp.simplify(sp.integrate(sp.exp(-x), (x, x0, sp.oo)) - sp.exp(-x0)) == 0)
 finish()

@@ -49,4 +49,25 @@ check_true("arm: |E|^2", sp.simplify(sp.expand_complex(E*sp.conjugate(E)) - (l1*
 check_true("figure eight velocities (2,1) and (2,-1)", (2*sp.cos(0), sp.cos(0)) == (2, 1) and (2*sp.cos(2*sp.pi), sp.cos(sp.pi)) == (2, -1))
 # dim O(n)
 check_true("dim O(n) = n(n-1)/2 for n=2..6", all(k*k - k*(k+1)//2 == k*(k-1)//2 for k in range(2, 7)))
+
+# Rewrite (Dec 2026): numbers printed in the new opening, examples and exercises
+import math
+Ea = lambda a, b: complex(math.cos(a), math.sin(a)) + 0.6*complex(math.cos(a+b), math.sin(a+b))
+check_true("arm opening: E(0,pi/2)=1+0.6i, det DE=0.6", abs(Ea(0, math.pi/2) - (1+0.6j)) < 1e-12 and abs(0.6*math.sin(math.pi/2) - 0.6) < 1e-12)
+check_true("arm elbow-down angle 1.0808 reaches (1,0.6)", abs(Ea(1.0808390005411683, -math.pi/2) - (1+0.6j)) < 1e-12)
+xk = [0.0]
+for _ in range(6): xk.append(0.1 - xk[-1]**2)
+check_true("contraction iterates 0.1,0.09,0.0919,0.091554,0.091618,0.091606", [round(v, 6) for v in xk[1:]] == [0.1, 0.09, 0.0919, 0.091554, 0.091618, 0.091606])
+check_true("root (sqrt1.4-1)/2 = 0.0916080", round((math.sqrt(1.4)-1)/2, 7) == 0.0916080)
+r_, th_ = 2, math.pi/3
+Dp = np.array([[math.cos(th_), -r_*math.sin(th_)], [math.sin(th_), r_*math.cos(th_)]])
+check_true("polar DP^{-1} = [[1/2, sqrt3/2],[-sqrt3/4, 1/4]]", np.allclose(np.linalg.inv(Dp), [[0.5, math.sqrt(3)/2], [-math.sqrt(3)/4, 0.25]]))
+u_, v_ = sp.symbols('u v', positive=True); w_ = sp.sqrt(1-u_**2-v_**2)
+J_ = sp.Matrix([u_, w_]).jacobian([u_, v_]).subs({u_: sp.Rational(1, 3), v_: sp.Rational(2, 3)})
+check_true("sphere transition Jacobian at (1/3,2/3)", J_ == sp.Matrix([[1, 0], [-sp.Rational(1, 2), -1]]) and J_.det() == -1)
+ph, tt = sp.pi/3, sp.pi/4
+S_ = sp.Matrix([sp.sin(ph)*sp.cos(tt), sp.sin(ph)*sp.sin(tt), sp.cos(ph)])
+dphi = sp.Matrix([sp.cos(ph)*sp.cos(tt), sp.cos(ph)*sp.sin(tt), -sp.sin(ph)]); dth = sp.Matrix([-sp.sin(ph)*sp.sin(tt), sp.sin(ph)*sp.cos(tt), 0])
+check_true("spherical partials perpendicular to p", sp.simplify(S_.dot(dphi)) == 0 and sp.simplify(S_.dot(dth)) == 0)
+check_true("bump values e^-10, e^-2, e^-1", (round(math.exp(-10), 7), round(math.exp(-2), 3), round(math.exp(-1), 3)) == (0.0000454, 0.135, 0.368))
 finish()
