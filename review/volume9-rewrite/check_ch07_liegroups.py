@@ -81,4 +81,5 @@ check_true("trace diag(-2,-1/2) = -2.5 < -2", -2-0.5 == -2.5)
 # bridge numbers: U(2) gap below pi/4
 e = np.pi/4
 check_true("U(2) gap < pi/4: 2.5 percent; independent 25 percent", round((e-np.sin(e))/np.pi, 3) == 0.025 and e/np.pi == 0.25)
+check_true("winding caption: t=5 within 0.08 turns, t=12 within 0.03", abs(5*np.sqrt(2)-7) < 0.08 and abs(12*np.sqrt(2)-17) < 0.03)
 finish()

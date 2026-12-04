@@ -328,6 +328,17 @@ _a2 = 200/R_E; _g2 = math.acos(math.cos(_a2)/(1+math.cos(_a2)))
 check("200 km triangle excess printed 88.0 arcsec", (3*_g2-math.pi)*206264.806, 88.0, 0.05)
 check("one degree of excess: area printed 708000 km^2", R_E**2*math.pi/180, 708000, 500)
 check("side of that equilateral triangle printed 1279", math.sqrt(R_E**2*math.pi/180*4/math.sqrt(3)), 1279, 0.5)
+_lo, _hi = 1e-4, 1.0
+for _ in range(200):
+    _m = (_lo+_hi)/2; _gm = math.acos(math.cos(_m)/(1+math.cos(_m)))
+    if 3*_gm-math.pi < math.pi/180: _lo = _m
+    else: _hi = _m
+check("spherical equilateral triangle with excess 1 deg: side printed 1276 km", _lo*R_E, 1276, 0.5)
+_V = np.array([[math.cos(math.pi/2+2*math.pi*k/5), math.sin(math.pi/2+2*math.pi*k/5)] for k in range(5)])/(2*math.sin(math.radians(72)))
+_t0 = math.atan2(*(_V[2]-_V[0])[::-1]); _t1 = math.atan2(*(_V[3]-_V[0])[::-1])
+_arc = np.array([_V[0]+[math.cos(t), math.sin(t)] for t in np.linspace(min(_t0,_t1), max(_t0,_t1), 4001)])
+check_true("Reuleaux pentagon: arc centred at a corner lies within 1 of all five corners", max(np.linalg.norm(_arc-_v,axis=1).max() for _v in _V) <= 1+1e-12)
+check("Reuleaux pentagon: chord of 36 deg printed 2 sin 18 = 0.618", 2*math.sin(math.radians(18)), 0.618, 5e-4)
 check("d(i,2i) = log 2: cosh = 5/4", math.cosh(math.log(2)), 1.25, 1e-12)
 check("circumferences at r=1: sin 1 printed 0.841", math.sin(1), 0.841, 5e-4)
 check("circumferences at r=1: sinh 1 printed 1.175", math.sinh(1), 1.175, 5e-4)
