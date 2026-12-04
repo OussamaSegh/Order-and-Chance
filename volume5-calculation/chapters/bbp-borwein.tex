@@ -1,39 +1,55 @@
 \section{A series for the hexadecimal digits of $\pi$}
 
-A factor $16^k$ in the denominator is a shift by $k$ digits in base $16$. The series below is built so that one shift can be peeled off by itself.
+In base $16$ the digits run $0,\dots,9,\mathtt A,\dots,\mathtt F$, and
+\[
+\pi=3.\mathtt{243F6A8885A308D3}\ldots
+\]
+Multiplying by $16$ shifts every digit one place to the left. So $16^2\pi=804.2477\ldots$ has the hexadecimal digits of $\pi$ from position $3$ onward after its point. To read the digit at position $d+1$, it is enough to know the fractional part of $16^d\pi$. The integer part, which holds all the earlier digits, can be thrown away. Figure~\ref{fig:ch04-hexwindow} shows the window.
+
+\begin{figure}[ht]
+\centering
+\fig{ch04-hexwindow}
+\caption{The first sixteen hexadecimal digits of $\pi$. Multiplying by $16^2$ pushes the first two digits into the integer part of $16^2\pi=804.2477\ldots$, and the digit $\mathtt3$ at position $3$ becomes the first digit after the point. The BBP series computes that fractional part without ever writing the integer part down.}
+\label{fig:ch04-hexwindow}
+\end{figure}
+
+That is only useful if $\pi$ is a series whose terms carry a factor $16^{-k}$. Then $16^d$ times the term with $k\le d$ is a fraction with a whole-number numerator, and most of it can be thrown away too. In $1995$ Simon Plouffe, with David Bailey and Peter Borwein, found such a series by a computer search. The proof is an integral.
 
 \begin{theorem}[Bailey, Borwein and Plouffe, 1995]\label{thm:bbp}
 For $j\ge1$, let $S_j=\sum_{k\ge0}\frac1{16^k(8k+j)}$. Then $\pi=4S_1-2S_4-S_5-S_6$.
 \end{theorem}
 
 \begin{proof}
-\emph{The integral.}
-For $k\ge0$, $\int_0^{1/\sqrt2}x^{8k+j-1}\dd x=\frac{2^{-j/2}}{16^k(8k+j)}$. Sum over $k$: the geometric series $\sum_kx^{8k}$ converges uniformly on $[0,\frac1{\sqrt2}]$, so it can be integrated term by term (Lemma~\ref{lem:uniform}), and
+\emph{Each series is an integral.}
+For $k\ge0$, $\int_0^{1/\sqrt2}x^{8k+j-1}\dd x=\frac{2^{-j/2}}{16^k(8k+j)}$, because $(1/\sqrt2)^{8k}=16^{-k}$. Sum over $k$. The geometric series $\sum_kx^{8k}$ converges uniformly on $[0,\frac1{\sqrt2}]$, so it can be integrated term by term (Lemma~\ref{lem:uniform}), and
 \[
 S_j=2^{j/2}\int_0^{1/\sqrt2}\frac{x^{j-1}}{1-x^8}\dd x.
 \]
-So
+Combine the four:
 \[
-4S_1-2S_4-S_5-S_6=\int_0^{1/\sqrt2}\frac{4\sqrt2-8x^3-4\sqrt2x^4-8x^5}{1-x^8}\dd x,
+4S_1-2S_4-S_5-S_6=\int_0^{1/\sqrt2}\frac{4\sqrt2-8x^3-4\sqrt2x^4-8x^5}{1-x^8}\dd x.
 \]
+
 \emph{The substitution.}
-The substitution $x=y/\sqrt2$ turns this into
+Put $x=y/\sqrt2$. The numerator becomes $\sqrt2\,(4-2y^3-y^4-y^5)$, the denominator $\frac{16-y^8}{16}$, and $\dd x=\frac{\dd y}{\sqrt2}$. So the integral is
 \[
-\int_0^1\frac{16(4-2y^3-y^4-y^5)}{16-y^8}\dd y=\int_0^1\frac{16(y-1)}{(y^2-2)(y^2-2y+2)}\dd y,
+\int_0^1\frac{16(4-2y^3-y^4-y^5)}{16-y^8}\dd y=\int_0^1\frac{16(y-1)}{(y^2-2)(y^2-2y+2)}\dd y.
 \]
-since $16-y^8=(4-y^4)(4+y^4)$, $4-y^4=-(y^2-2)(y^2+2)$, $4+y^4=(y^2-2y+2)(y^2+2y+2)$, and $4-2y^3-y^4-y^5=(1-y)(y^2+2)(y^2+2y+2)$. One product is worth writing out. First $(y^2+2)(y^2+2y+2)=y^4+2y^3+4y^2+4y+4$, and then
+The second form comes from cancelling common factors. The denominator factors as $16-y^8=(4-y^4)(4+y^4)$, with $4-y^4=-(y^2-2)(y^2+2)$ and $4+y^4=(y^2-2y+2)(y^2+2y+2)$. The numerator has two of the same factors. First $(y^2+2)(y^2+2y+2)=y^4+2y^3+4y^2+4y+4$, and then
 \[
 (1-y)(y^4+2y^3+4y^2+4y+4)=4-2y^3-y^4-y^5.
 \]
+Cancel $(y^2+2)(y^2+2y+2)$ above and below, and the sign of $(1-y)$ against the sign in $4-y^4$.
+
 \emph{Partial fractions.}
-In partial fractions,
+Now
 \[
-\frac{16(y-1)}{(y^2-2)(y^2-2y+2)}=\frac{4y}{y^2-2}-\frac{4(y-1)}{(y-1)^2+1}+\frac4{(y-1)^2+1},
+\frac{16(y-1)}{(y^2-2)(y^2-2y+2)}=\frac{4y}{y^2-2}-\frac{4(y-1)}{(y-1)^2+1}+\frac4{(y-1)^2+1}.
 \]
-(multiply out: the numerator is $4y(y^2-2y+2)-(4y-8)(y^2-2)=16y-16$). The three integrals over $[0,1]$ are $2\ln\frac12$, $-2\ln\frac12$ and $4\bigl(\arctan0-\arctan(-1)\bigr)=\pi$. Their sum is $\pi$.
+To check, put the right side over the common denominator. Its numerator is $4y(y^2-2y+2)-(4y-8)(y^2-2)=16y-16$. The three integrals over $[0,1]$ are elementary. For the first, $w=y^2-2$ gives $2\int_{-2}^{-1}\frac{\mathrm dw}w=2\ln\frac12$. For the second, $u=y-1$ runs from $-1$ to $0$, and $-4\int_{-1}^0\frac{u\dd u}{u^2+1}=-2\ln\frac12$. For the third, $4\arctan(y-1)$ runs from $-\pi$ to $0$, which gives $\pi$. The sum is $\pi$.
 \end{proof}
 
-The three antiderivatives are short, so here they are. For the first, $w=y^2-2$ gives $2\int_{-2}^{-1}\frac{\mathrm dw}w=2\ln\frac12$. For the second, $u=y-1$ runs from $-1$ to $0$, and $-4\int\frac{u}{u^2+1}\dd u$ becomes $-2\ln\frac12$. For the third, $4\arctan(y-1)$ from $0$ to $1$ is $4\bigl(0-(-\frac\pi4)\bigr)=\pi$.
+Check the first terms. The term $k=0$ is $4-\frac24-\frac15-\frac16=\frac{47}{15}=3.1333\ldots$. Adding the term $k=1$ gives $3.14142\ldots$, already within $2\times10^{-4}$ of $\pi$ (Exercise~\ref{ex:rw04c}). Each new term divides the error by about $16$, so each term buys one more hexadecimal digit.
 
 \begin{proposition}[digit extraction]\label{prop:digits}
 For $d\ge0$ and $j\ge1$, let
@@ -45,34 +61,51 @@ computed with $O(d\log d)$ arithmetic operations on numbers of size $O(\log d)$ 
 \end{proposition}
 
 \begin{proof}
-\emph{The integer part.}
-For $k\le d$, $\frac{16^{d-k}}{8k+j}$ differs from $\frac{16^{d-k}\bmod(8k+j)}{8k+j}$ by an integer. So $16^dS_j-T_j(d)$ is an integer, and as the coefficients $4,-2,-1,-1$ are integers,
-$16^d\pi-(4T_1-2T_4-T_5-T_6)$ is an integer by Theorem~\ref{thm:bbp}.
+\emph{The integer part goes.}
+For $k\le d$, the number $16^{d-k}$ differs from its remainder modulo $8k+j$ by a multiple of $8k+j$. So $\frac{16^{d-k}}{8k+j}$ differs from $\frac{16^{d-k}\bmod(8k+j)}{8k+j}$ by an integer. Hence $16^dS_j-T_j(d)$ is an integer. The coefficients $4,-2,-1,-1$ are integers, so
+$16^d\pi-(4T_1-2T_4-T_5-T_6)$ is an integer, by Theorem~\ref{thm:bbp}. Two numbers that differ by an integer have the same fractional part.
+
 \emph{The cost.}
-Each residue $16^{d-k}\bmod(8k+j)$ is computed by repeated squaring modulo $8k+j$ with $O(\log d)$ multiplications of
-numbers below $8d+8$, and there are $O(d)$ of them; the tail is less than $\sum_{m\ge1}16^{-m}=\frac1{15}$ and a few terms give it to any fixed accuracy.
+Each remainder $16^{d-k}\bmod(8k+j)$ is computed by repeated squaring modulo $8k+j$. That takes $O(\log d)$ multiplications of
+numbers below $8d+8$, and there are $O(d)$ remainders. The tail is less than $\sum_{m\ge1}16^{-m}=\frac1{15}$, and a few terms give it to any fixed accuracy.
 \end{proof}
 
-In floating point, each $T_j(d)$ is a sum of $d$ numbers in $[0,1)$, computed with relative error about $10^{-16}$. The error in the final fractional part
-is then about $d\cdot10^{-16}$, so for $d=10^6$ one gets about eight correct hexadecimal digits. The proposition reads the digits from position $d+1$. Direct computation at $d=999999$ gives
-\texttt{26C65E52}\dots, the digits from position $10^6$. That is the string Bailey, Borwein and Plouffe printed in 1997: their count starts at the first digit, so position $10^6$ is $d=999999$. At $d=10^6$ the digits from position $10^6+1$ begin \texttt{6C65E52}\dots
+\begin{examplex}[the third hexadecimal digit, extracted]\label{ch04:exa:hexdigit}
+Take $d=2$. For $T_1(2)$ the three finite terms have denominators $1$, $9$ and $17$, and numerators $16^2\bmod1=0$, $16\bmod9=7$ and $1\bmod17=1$. So the finite part is $0+\frac79+\frac1{17}=\frac{128}{153}\approx0.836601$. The tail is $\frac1{16\cdot25}+\frac1{256\cdot33}+\cdots\approx0.002625$. So $T_1(2)\approx0.839226$. The same steps give
+\[
+T_4(2)\approx0.385680,\qquad T_5(2)\approx0.480655,\qquad T_6(2)\approx0.857170 .
+\]
+For instance, $T_4$ has finite part $\frac0{4}+\frac4{12}+\frac1{20}=\frac{23}{60}$, because $16\bmod12=4$. Combine:
+\[
+4(0.839226)-2(0.385680)-0.480655-0.857170\approx1.247719 .
+\]
+The fractional part is $0.247719$, and indeed $16^2\pi=804.247719\ldots$. Multiply by $16$: $0.247719\times16=3.96\ldots$, so the digit at position $3$ is $\mathtt3$. The next one comes from $0.96\ldots\times16=15.4\ldots$, the digit $\mathtt F$. Compare $\pi=3.\mathtt{243F}\ldots$. No digit before position $3$ was used.
+\end{examplex}
 
-
+In floating point, each $T_j(d)$ is a sum of about $d$ numbers in $[0,1)$, each computed with relative error about $10^{-16}$. The error in the final fractional part
+is then about $d\cdot10^{-16}$. For $d=10^6$ one still gets about eight correct hexadecimal digits. The count starts at the first digit after the point, so position $10^6$ is $d=999999$. Direct computation there gives
+\texttt{26C65E52}\dots. That is the string Bailey, Borwein and Plouffe printed in 1997 for position $10^6$. A laptop does the computation in seconds.
 
 \section{The Borwein integrals}
 
-In 2001 David and Jonathan Borwein published a string of integrals that has fooled many computer algebra systems, and the people using them. Write
-$\operatorname{sinc}x=\frac{\sin x}x$ (with $\operatorname{sinc}0=1$). Then
+Dirichlet's integral is $\frac\pi2$. Multiply the integrand by a second factor of the same kind, then a third, and watch. Write
+$\operatorname{sinc}x=\frac{\sin x}x$, with $\operatorname{sinc}0=1$. In 2001 David and Jonathan Borwein published this list:
 \[
 \int_0^\infty\operatorname{sinc}x\dd x=\frac\pi2,\qquad\int_0^\infty\operatorname{sinc}x\operatorname{sinc}\frac x3\dd x=\frac\pi2,\qquad
 \int_0^\infty\operatorname{sinc}x\operatorname{sinc}\frac x3\operatorname{sinc}\frac x5\dd x=\frac\pi2,
 \]
-and the pattern continues through the factor $\operatorname{sinc}\frac x{13}$. Seven integrals, each equal to $\frac\pi2$. The eighth,
+and the pattern continues through the factor $\operatorname{sinc}\frac x{13}$. Seven integrals, each equal to $\frac\pi2$. The eighth is
 \[
 \int_0^\infty\operatorname{sinc}x\operatorname{sinc}\frac x3\cdots\operatorname{sinc}\frac x{15}\dd x
-=\frac{467\,807\,924\,713\,440\,738\,696\,537\,864\,469}{935\,615\,849\,440\,640\,907\,310\,521\,750\,000}\,\pi,
+=\frac{467\,807\,924\,713\,440\,738\,696\,537\,864\,469}{935\,615\,849\,440\,640\,907\,310\,521\,750\,000}\,\pi .
 \]
-falls short of $\frac\pi2$ by about $2.31\times10^{-11}$. The reason is a probability.
+It falls short of $\frac\pi2$ by about $2.31\times10^{-11}$. Computer algebra systems have been blamed for that answer. The answer is right.
+
+\begin{think}
+Guess $\int_0^\infty\operatorname{sinc}x\operatorname{sinc}2x\dd x$. Is it $\frac\pi2$, like the first factor alone? Before you compute anything, notice what changed: the second factor is $\operatorname{sinc}(a x)$ with $a=2$, and in the list above $a$ was $\frac13$.
+\end{think}
+
+The theorem below turns each integral into a probability about a sum of uniform random variables. The factor $\operatorname{sinc}(ax)$ is the average of $\cos(axU)$ over a uniform $U$, and a product of averages is the average of a product when the variables are independent.
 
 \begin{theorem}\label{conjectures:thm:borwein}
 Let $a_1,\dots,a_n>0$, let $U_1,\dots,U_n$ be independent and uniform on $[-1,1]$, and let $S=a_1U_1+\dots+a_nU_n$. Then
@@ -83,25 +116,26 @@ In particular the integral equals $\frac\pi2$ if $a_1+\dots+a_n\le1$, and is str
 \end{theorem}
 \begin{proof}
 \emph{The cosine of the sum.}
-For a uniform $U$ on $[-1,1]$ and real $t$, $\mathbb E[\cos(tU)]=\frac12\int_{-1}^1\cos(tu)\dd u=\operatorname{sinc}t$. Since $S$ is symmetric,
-$\mathbb E[\sin(xS)]=0$, and by independence
+For a uniform $U$ on $[-1,1]$ and real $t$, $\mathbb E[\cos(tU)]=\frac12\int_{-1}^1\cos(tu)\dd u=\operatorname{sinc}t$. Since $S$ is symmetric about $0$,
+$\mathbb E[\sin(xS)]=0$. By independence,
 \[
 \mathbb E[\cos(xS)]=\operatorname{Re}\mathbb E[e^{ixS}]=\operatorname{Re}\prod_k\mathbb E[e^{ixa_kU_k}]=\prod_k\operatorname{sinc}(a_kx).
 \]
 Here $\mathbb E$ is an integral over the cube $[-1,1]^n$, divided by $2^n$.
+
 \emph{A finite horizon.}
-For $T>0$, the function $\frac{\sin x\cos(xS)}x$ is continuous on $[0,T]\times[-1,1]^n$, so
-Fubini's theorem (Theorem~\ref{thm:fubinirect}, one variable at a time) gives
+For $T>0$, the function $\frac{\sin x\cos(xS)}x$ is continuous on $[0,T]\times[-1,1]^n$. Fubini's theorem (Theorem~\ref{thm:fubinirect}, one variable at a time) gives
 \[
 \int_0^T\operatorname{sinc}x\prod_k\operatorname{sinc}(a_kx)\dd x=\mathbb E\int_0^T\frac{\sin x\cos(xS)}x\dd x=\frac12\,\mathbb E\bigl[D_T(1+S)+D_T(1-S)\bigr],
 \]
-where $D_T(c)=\int_0^T\frac{\sin(cx)}x\dd x$, by $2\sin x\cos(xS)=\sin((1+S)x)+\sin((1-S)x)$. Substituting $u=|c|x$, $D_T(c)=\operatorname{sgn}(c)\int_0^{|c|T}\frac{\sin u}u\dd u$.
+where $D_T(c)=\int_0^T\frac{\sin(cx)}x\dd x$, because $2\sin x\cos(xS)=\sin((1+S)x)+\sin((1-S)x)$. Substituting $u=|c|x$, $D_T(c)=\operatorname{sgn}(c)\int_0^{|c|T}\frac{\sin u}u\dd u$.
 The function $t\mapsto\int_0^t\frac{\sin u}u\dd u$ is continuous on $[0,\infty[$ and tends to $\frac\pi2$ (Theorem~\ref{thm:dirichletint}), so it is bounded, say by $B$.
-Hence $|D_T(c)|\le B$ for all $c$ and $T$, and $D_T(c)\to\frac\pi2\operatorname{sgn}(c)$ as $T\to\infty$, uniformly on $|c|\ge\eta$ for each $\eta>0$: there
+Hence $|D_T(c)|\le B$ for all $c$ and $T$. Also $D_T(c)\to\frac\pi2\operatorname{sgn}(c)$ as $T\to\infty$, uniformly on $|c|\ge\eta$ for each $\eta>0$. There
 $\bigl|D_T(c)-\frac\pi2\operatorname{sgn}(c)\bigr|\le r(\eta T)$, where $r(t)=\sup_{s\ge t}\bigl|\int_0^s\frac{\sin u}u\dd u-\frac\pi2\bigr|\to0$.
+
 \emph{Values near zero are rare.}
-Given $U_2,\dots,U_n$, the variable $S$ is uniform on an interval of length $2a_1$, so for every interval $J$,
-$\mathbb P(S\in J)\le\frac{|J|}{2a_1}$. In particular $\mathbb P(|1\pm S|<\eta)\le\frac\eta{a_1}$. Splitting the expectation according to whether $|1\pm S|<\eta$ or not,
+Given $U_2,\dots,U_n$, the variable $S$ is uniform on an interval of length $2a_1$. So for every interval $J$,
+$\mathbb P(S\in J)\le\frac{|J|}{2a_1}$. In particular $\mathbb P(|1\pm S|<\eta)\le\frac\eta{a_1}$. Split the expectation according to whether $|1\pm S|<\eta$ or not:
 \[
 \Bigl|\mathbb E\bigl[D_T(1\pm S)\bigr]-\frac\pi2\,\mathbb E\bigl[\operatorname{sgn}(1\pm S)\bigr]\Bigr|\le r(\eta T)+\Bigl(B+\frac\pi2\Bigr)\frac\eta{a_1}.
 \]
@@ -109,15 +143,24 @@ Let $T\to\infty$, then $\eta\to0$:
 \[
 \int_0^\infty\operatorname{sinc}x\prod_k\operatorname{sinc}(a_kx)\dd x=\frac\pi4\,\mathbb E\bigl[\operatorname{sgn}(1+S)+\operatorname{sgn}(1-S)\bigr].
 \]
+
 \emph{The event $|S|<1$.}
-The bracket equals $2$ if $|S|<1$, $1$ if $|S|=1$ and $0$ if $|S|>1$. By the bound on $\mathbb P(S\in J)$, $\mathbb P(|S|=1)=0$, and the value is
-$\frac\pi2\mathbb P(|S|<1)$. Finally $|S|\le a_1+\dots+a_n$, so $\mathbb P(|S|<1)=1$ when the sum is at most $1$. When the sum exceeds $1$, the event
+The bracket equals $2$ if $|S|<1$, $1$ if $|S|=1$, and $0$ if $|S|>1$. By the bound on $\mathbb P(S\in J)$, $\mathbb P(|S|=1)=0$, and the value is
+$\frac\pi2\mathbb P(|S|<1)$. Finally $|S|\le a_1+\dots+a_n$, so $\mathbb P(|S|<1)=1$ when that sum is at most $1$. When the sum exceeds $1$, the event
 $S>1$ contains a small box of positive volume around $(1,\dots,1)$, so $\mathbb P(|S|<1)<1$.
 \end{proof}
 
-For the Borwein integrals, $a_k=\frac1{2k+1}$. The sum $\frac13+\frac15+\dots+\frac1{13}=\frac{43\,024}{45\,045}=0.955\ldots$ is less than $1$, but adding $\frac1{15}$
+\begin{examplex}[one factor too wide]\label{ch04:exa:sinc2}
+For $\int_0^\infty\operatorname{sinc}x\operatorname{sinc}2x\dd x$, take $n=1$ and $a_1=2$. Then $S=2U_1$, and $|S|<1$ means $|U_1|<\frac12$, which has probability $\frac12$. The theorem gives
+\[
+\int_0^\infty\operatorname{sinc}x\operatorname{sinc}2x\dd x=\frac\pi2\cdot\frac12=\frac\pi4 .
+\]
+Check it another way. The product is $\frac{\sin x\sin2x}{2x^2}$, and $2\sin x\sin2x=\cos x-\cos3x$. So the integral is $\frac14\int_0^\infty\frac{\cos x-\cos3x}{x^2}\dd x$. Exercise~\ref{ex:rw04d}, with $a=1$ and $b=3$, says that last integral is $\frac\pi2(3-1)=\pi$. One quarter of $\pi$ is $\frac\pi4$. So the guess $\frac\pi2$ was wrong by a factor $2$, because $a_1=2>1$.
+\end{examplex}
+
+For the Borwein integrals, $a_k=\frac1{2k+1}$. The sum $\frac13+\frac15+\dots+\frac1{13}=\frac{43\,024}{45\,045}=0.955\ldots$ is less than $1$. Adding $\frac1{15}$
 gives $1.0218\ldots$ (Figure~\ref{conjectures:fig:borwein}). The pattern breaks at the first sum that crosses $1$. The deficit is tiny because $S$ can exceed $1$ only
-when all seven of the $U_k$ lie very close to $\pm1$, and all with the same sign.
+when all seven of the $U_k$ lie very close to $1$, or all very close to $-1$.
 
 \begin{corollary}\label{conjectures:cor:borweindeficit}
 Let $\varepsilon=\sum_{k=1}^7\frac1{2k+1}-1=\frac{982}{45\,045}$. Then
@@ -126,17 +169,16 @@ Let $\varepsilon=\sum_{k=1}^7\frac1{2k+1}-1=\frac{982}{45\,045}$. Then
 \]
 \end{corollary}
 \begin{proof}
-\emph{The half of the deficit.}
-By Theorem~\ref{conjectures:thm:borwein} and symmetry, the deficit is $\frac\pi2\mathbb P(|S|\ge1)=\pi\,\mathbb P(S\ge1)$.
+\emph{Half of the deficit.}
+By Theorem~\ref{conjectures:thm:borwein}, the deficit is $\frac\pi2\mathbb P(|S|\ge1)$. By symmetry $\mathbb P(S\le-1)=\mathbb P(S\ge1)$, so the deficit is $\pi\,\mathbb P(S\ge1)$.
+
 \emph{The simplex.}
 Put $V_k=1-U_k$, independent and uniform on $[0,2]$. Then
-$S=\sum a_k-\sum a_kV_k$, and $S\ge1$ means $\sum a_kV_k\le\varepsilon$. This forces $V_k\le\frac\varepsilon{a_k}\le15\varepsilon<2$ for every $k$, so the event is
+$S=\sum a_k-\sum a_kV_k$, and $S\ge1$ means $\sum a_kV_k\le\varepsilon$. This forces $V_k\le\frac\varepsilon{a_k}\le15\varepsilon<2$ for every $k$. So the event is
 the simplex $\{v_k\ge0,\ \sum a_kv_k\le\varepsilon\}$, which lies inside $[0,2]^7$. Its volume is $\frac{\varepsilon^7}{7!\,a_1\cdots a_7}$, and the density of
-$(V_1,\dots,V_7)$ is $2^{-7}$. Multiplying, $\mathbb P(S\ge1)=\frac{\varepsilon^7}{7!\,2^7a_1\cdots a_7}$, which is the formula. Computed in exact arithmetic, it
+$(V_1,\dots,V_7)$ is $2^{-7}$. Multiplying, $\mathbb P(S\ge1)=\frac{\varepsilon^7}{7!\,2^7a_1\cdots a_7}$. Since $\frac1{a_1\cdots a_7}=3\cdot5\cdots15$, that is the formula. In exact arithmetic it
 agrees with the Borweins' fraction above.
 \end{proof}
-
-A closed form that isolates one hexadecimal place is order. The seven equal integrals, and the eighth that misses $\frac\pi2$ by $2.31\times10^{-11}$, are the other half: a pattern that holds until a sum of lengths crosses $1$, and then fails by a probability.
 
 \begin{figure}[ht]
 \centering
@@ -146,3 +188,5 @@ Borwein integrals equal $\frac\pi2$. Right: the partial sums $\frac13+\dots+\fra
 can leave $[-1,1]$, with probability $7.4\times10^{-12}$ on each side for $n=7$.}
 \label{conjectures:fig:borwein}
 \end{figure}
+
+The two showcases pull in opposite directions. The BBP formula is exact order: a closed form so rigid that one digit can be cut out of it. The Borwein integrals look like the same kind of order for seven steps, and then a probability of $7.4\times10^{-12}$ shows through. A pattern checked seven times is still a pattern, not a proof.

@@ -25,3 +25,13 @@ Five files were downloaded from Wikimedia Commons on 13 November 2026. No scene 
 | `ramanujan.jpg` | Srinivasa Ramanujan, passport photograph, 1919. [File:Srinivasa Ramanujan - OPC - 1.jpg](https://commons.wikimedia.org/wiki/File:Srinivasa_Ramanujan_-_OPC_-_1.jpg). Unmodified. | Public domain | 960×1315 | `04c8b2515745736d0a51db729658c7e3d06f32e51f1caec671b9cf0585e40fce` |
 
 Legendre’s only authentic likeness, the 1820 Boilly caricature, is 320 pixels wide. It is not used: at the portrait width of this book it would print under 300 ppi. The portrait long mistaken for Legendre is of a different person and is not used either.
+
+Five files were added in the December 2026 rewrite. Each is a byte-for-byte copy of a public-domain portrait already in the series; the caption there is the provenance.
+
+| File | What it is | Copied from | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- | --- |
+| `demoivre.jpg` | Abraham de Moivre (1667–1754). Portrait, 1736, artist unknown. | `volume1-first-principles/photos/demoivre.jpg` | Public domain | 523×666 | `f23a3aa28f049baaea0fce7595f0168fd855100c0231fb9f720522ce91adfa7c` |
+| `dirichlet.jpg` | Peter Gustav Lejeune Dirichlet (1805–1859). Anonymous portrait, before 1859. | `volume1-first-principles/photos/dirichlet.jpg` | Public domain | 493×545 | `9166d6bd32b66bcc45797c135fa36fbfc8b575816f3da9f46324beb131a0351e` |
+| `gauss-biermann.jpg` | Carl Friedrich Gauss. Portrait by Gottlieb Biermann, after Jensen's of 1840. | `volume1-first-principles/photos/gauss-biermann.jpg` | Public domain | 699×900 | `28e1ac6890fb4215f753a3a8d34a059487ff4685e9482a84780a790a1e455e3c` |
+| `hadamard.jpg` | Jacques Hadamard (1865–1963). Photograph (Commons File:Hadamard2.jpg). | `volume6-crossroads/photos/hadamard.jpg` | Public domain | 300×513 | `f99713dfa119dfc00b73173b06cb96f98fe96fd492d448d294000a2a5104eda0` |
+| `weierstrass.jpg` | Karl Weierstrass (1815–1897). Portrait by Conrad Fehr, 1895. | `volume1-first-principles/photos/weierstrass.jpg` | Public domain | 854×900 | `83b6111d492acb7ed3dd1284d40c04da6c31d53f3f73c81c23dc1572b2b62481` |
