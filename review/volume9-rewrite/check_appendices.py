@@ -307,6 +307,24 @@ check("H: bcc density pi sqrt3/8 printed 0.680", math.pi*math.sqrt(3)/8, 0.680, 
 check("H: 7^2502 mod 10009 = 3303", pow(7, 2502, 10009), 3303, 0)
 check_true("H workshop: 1+3303^2 = 1090*10009, 10009 = 3^2+100^2, ratio 33",
            1+3303**2 == 1090*10009 and 9+10000 == 10009 and (-3+3303*100) == 33*10009)
+# H workshop (third review): the naive search is lucky for 10009; Gauss reduction needs at most 6 steps
+# for every prime p = 1 mod 4 with 9000 < p < 11000
+check_true("H workshop: naive search for 10009 stops at b = 3 (10009-9 = 100^2), not before",
+           10009-9 == 100**2 and all(math.isqrt(10009-b*b)**2 != 10009-b*b for b in (1, 2)))
+def _gauss_steps(p):
+    c = next(c for c in range(2, p) if pow(c, (p-1)//2, p) == p-1)
+    u, v, n = (1, pow(c, (p-1)//4, p)), (0, p), 0
+    dot = lambda x, y: x[0]*y[0]+x[1]*y[1]
+    while True:
+        k = round(Fr(dot(u, v), dot(u, u))); v = (v[0]-k*u[0], v[1]-k*u[1]); n += 1
+        if dot(v, v) >= dot(u, u): return n
+        u, v = v, u
+_pp = [p for p in range(9001, 11000, 4) if all(p % d for d in range(2, math.isqrt(p)+1))]
+check("H workshop: max Gauss steps for primes 1 mod 4 in (9000, 11000), printed six", max(_gauss_steps(p) for p in _pp), 6, 0)
+check("H workshop: Gauss steps for 10009, printed two", _gauss_steps(10009), 2, 0)
+# B steinerformula: (R^2+rho^2-d^2)/(2R rho) = 1+2tan^2(pi/n) <=> (R-rho)^2-4R rho tan^2(pi/n) = d^2
+_R, _r, _n = 3.0, 1.0, 8; _t = math.tan(math.pi/_n)**2; _d2 = (_R-_r)**2-4*_R*_r*_t
+check("B steinerformula: rearrangement", (_R*_R+_r*_r-_d2)/(2*_R*_r), 1+2*_t, 1e-12)
 check_true("H mission: 22^2 = -1 mod 97, (0,97)-4(1,22) = (-4,9), 97 = 4^2+9^2", (484+1) % 97 == 0 and 97-88 == 9 and 16+81 == 97)
 check("H: two-squares disc for 29: lattice points with a^2+b^2<58, nonzero",
       sum(1 for a in range(-8, 9) for b in range(-8, 9) if (a, b) != (0, 0) and a*a+b*b < 58 and (b-12*a) % 29 == 0), 4, 0)
@@ -384,7 +402,7 @@ _wr = 4/math.pi; _ar = (math.pi-math.sqrt(3))/2
 check("cord 4: Reuleaux area printed 1.142", _ar*_wr**2, 1.142, 1e-3)
 check("cord 4: (4/pi)^2 printed 1.621", _wr**2, 1.621, 5e-4)
 check("cord 4: disc area 4/pi printed 1.273", 4/math.pi, 1.273, 5e-4)
-check("4 pi A for square printed 12.57", 4*math.pi, 12.57, 5e-3)
+check("4 pi A for square 12.57 (now printed only in Chapter 11)", 4*math.pi, 12.57, 5e-3)
 check("4 pi A for Reuleaux of perimeter 4 printed 14.36", 4*math.pi*_ar*_wr**2, 14.36, 5e-3)
 check("two far squares: A+A area 3 squares of side 2 = 12", 3*4, 12, 0)
 check("hexagon side 1/2: across flats printed 0.866", math.sqrt(3)/2, 0.866, 5e-4)
