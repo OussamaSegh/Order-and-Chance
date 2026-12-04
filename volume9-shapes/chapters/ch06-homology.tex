@@ -1,18 +1,64 @@
 \chapter{Homology}
 
 \begin{center}\itshape
-A triangle's three directed edges form a loop. If the triangle is filled in, that loop is the boundary of a face; if only the edges remain, there is nothing inside the space for it to bound. Homology records that difference. It also explains why the boundary of a cube has $8-12+6=2$, while a triangulated torus gives zero. The face counts can change, but their alternating sum survives.
+A cube has $8$ vertices, $12$ edges and $6$ faces, and $8-12+6=2$.\\
+Cut its faces into smaller pieces however you like. Why is the answer still $2$?
 \end{center}
 
-Euler described his polyhedron formula in a letter to Goldbach dated 14 November 1750. Its simplicity concealed a question: which solids should count? A tunnel changes the answer, and a cavity introduces another boundary component. Lhuilier's examples in 1813 made such distinctions hard to ignore. Lakatos later used this history in \emph{Proofs and Refutations} to explore how counterexamples can improve both a theorem and its definitions.
+Take a cube and count. It has $V=8$ vertices, $E=12$ edges and $F=6$ square faces, so
+\[
+V-E+F=8-12+6=2.
+\]
+Now cut one face into four triangles from its centre, as in Figure~\ref{fig:ch06-cube}. The centre is a new vertex, so $V$ goes up by $1$. Four new edges run from the centre to the corners, so $E$ goes up by $4$. One square becomes four triangles, so $F$ goes up by $3$. The count is $9-16+9=2$ again. The changes $+1$, $-4$ and $+3$ cancel.
 
-Homology gives a precise way to count cycles that do not bound. Its ingredients are points, paths, triangles and their higher-dimensional counterparts, added with integer coefficients. A closed combination is a cycle. We identify two cycles when their difference bounds a combination one dimension higher. This keeps more information than a count: a cycle may fail to bound while twice that cycle does bound. The resulting element has order two.
+\begin{figure}[ht]\centering\fig{ch06-cube}
+\caption{Left: the cube, with $V-E+F=8-12+6=2$. Right: the front face is cut into four triangles from its centre. That adds one vertex, four edges and three faces, and the count is still $2$.}
+\label{fig:ch06-cube}
+\end{figure}
 
-Emmy Noether helped make this group viewpoint central in the 1920s. Poincar\'e's Betti numbers and torsion coefficients then became invariants of groups rather than separate lists of numbers. Hopf's 1928 algebraic proof of the Euler--Poincar\'e formula and Alexandroff and Hopf's 1935 \emph{Topologie} reflect that change. The sources at the end give the historical accounts.
+\begin{think}
+Cut a different way: add a new vertex in the middle of one edge of the cube. How do $V$, $E$ and $F$ change? Try a third cut of your own. Can you find any cut that changes $V-E+F$?
+\end{think}
 
-We start with finite boundary matrices, where the calculations are visible. Singular chains then let us define the same groups without choosing a triangulation. Subdivision will connect the two descriptions and let us compute by cutting spaces into overlapping pieces.
+A vertex in the middle of an edge adds one vertex and one edge, and leaves the faces alone: $+1-1=0$. Cutting a face along a diagonal adds one edge and one face: $-1+1=0$. Every cut you try leaves the alternating count alone. Other surfaces give other answers. A torus made from a $3\times3$ grid of squares, with opposite sides of the big square glued, has $9$ vertices, $18$ edges and $9$ squares: $9-18+9=0$. Cut each square along a diagonal and the count is $9-27+18=0$ (Figure~\ref{fig:torustriang}). A finer $4\times6$ grid gives $24-48+24=0$. A sphere gives $2$ however it is cut, and a torus gives $0$.
+
+So something survives subdivision, and it depends on the shape. This chapter finds out what. The answer is more than one number. A surface carries a group of one-dimensional ``holes'' that no cutting changes, and a group in every other dimension too. The alternating count is the alternating sum of their sizes.
+
+Leonhard Euler announced the formula $V-E+F=2$ in a letter to Christian Goldbach dated 14 November 1750. It was not clear which solids it covered. In 1813 Simon Lhuilier pointed to a picture frame, a solid with a tunnel, whose surface has $V-E+F=0$; Exercise~\ref{ex:lhuilier} counts one. Imre Lakatos later used this story in \emph{Proofs and Refutations} to show how a counterexample can sharpen both a theorem and its definitions.
+
+\portrait{euler}{Leonhard Euler (1707--1783). Portrait by Jakob Emanuel Handmann, 1753, Kunstmuseum Basel. Public domain.}
+
+Henri Poincar\'e turned the counting into a theory in the 1890s, with cycle counts now called Betti numbers. In the 1920s Emmy Noether persuaded Pavel Alexandroff and Heinz Hopf to see those numbers as the sizes of groups. Hopf's algebraic proof of the Euler--Poincar\'e formula, in 1928, is the proof given below.
+
+% PORTRAIT: Emmy Noether — showed topologists in the 1920s that Betti numbers are ranks of homology groups.
+
+Here is what the chapter needs, and why. A cycle is a sum of edges, or of triangles, whose boundary cancels. A hole is a cycle that is not the boundary of anything one dimension higher. Both ideas are linear algebra, so the first two sections compute with integer matrices. That computation depends on how the space was cut into triangles. To show that the answer does not depend on the cut, we need a definition that uses no cut at all: singular homology. Small chains and the Mayer--Vietoris sequence then let us compute it by gluing, and the two definitions are shown to agree. The reward is a list of theorems that have nothing to do with counting: spheres of different dimensions differ, Brouwer's fixed point theorem, invariance of domain, and the theorem of Borsuk and Ulam.
 
 \section{Chain complexes}
+
+Start with three vertices $0,1,2$ and three edges $[01]$, $[02]$, $[12]$, with no face: a hollow triangle. Give each edge a direction, from its smaller vertex to its larger one. The boundary of an edge is its end minus its start: $\partial[01]=[1]-[0]$. A sum of edges with integer coefficients is a \emph{chain}, and its boundary is the matching sum.
+
+\begin{examplex}[the hollow triangle as a matrix]\label{ch06:exm:hollow}
+List the edges in the order $[01],[02],[12]$ and the vertices in the order $[0],[1],[2]$. The boundary of each edge is a column:
+\[
+\partial_1=\begin{pmatrix}-1&-1&0\\1&0&-1\\0&1&1\end{pmatrix}.
+\]
+Which chains have zero boundary? Solve $\partial_1x=0$. The first row says $x_1=-x_2$, the second says $x_1=x_3$, and the third then holds. So the solutions are the multiples of
+\[
+z=[01]-[02]+[12],
+\]
+the loop $0\to1\to2\to0$ around the triangle. These solutions are the \emph{cycles}. With no faces, nothing has $z$ as its boundary. So the cycles form one copy of $\Z$: one hole.
+
+Fill in the face $[012]$. Its boundary is its three edges, with signs that make them go around:
+\[
+\partial_2[012]=[12]-[02]+[01]=z,\qquad\partial_2=\begin{pmatrix}1\\-1\\1\end{pmatrix}.
+\]
+Now the cycle $z$ is a boundary. The hole is filled. Figure~\ref{fig:v9-filled-cycle} shows both triangles.
+
+In degree zero, every vertex is a cycle, since a point has no boundary. The image of $\partial_1$ is the set of vertex sums whose coefficients add to $0$; it has rank $2$, because $\partial_1$ has rank $2$. Dividing $\Z^3$ by it leaves one copy of $\Z$, measured by the total coefficient. That copy counts the one connected piece. Check the matrix once: $\partial_1\partial_2=0$, because $(-1)(1)+(-1)(-1)+0=0$, $(1)(1)+0-1=0$ and $0-1+1=0$.
+\end{examplex}
+
+The last check is the rule that makes everything work. The boundary of a boundary is zero. A face's boundary is a closed loop, and a closed loop has no endpoints.
 
 \begin{definition}
 A \emph{chain complex} is a sequence of abelian groups $C_k$ and homomorphisms $\partial:C_k\to C_{k-1}$ with $\partial^2=0$; unless an augmentation is specified, $C_k=0$ for $k<0$. Its \emph{cycles} are $Z_k=\ker\partial$, its \emph{boundaries} are $B_k=\partial C_{k+1}$, and its \emph{homology} is
@@ -22,10 +68,14 @@ H_k(C)=Z_k/B_k.
 A \emph{chain map} $f:C\to C'$ commutes with $\partial$, and therefore induces $f_*:H_k(C)\to H_k(C')$. Maps $f,g$ are \emph{chain homotopic} if maps $P:C_k\to C'_{k+1}$ satisfy $\partial P+P\partial=g-f$.
 \end{definition}
 
-The equation $\partial^2=0$ says that every boundary is a cycle, so the quotient makes sense. A chain homotopy makes $f_*=g_*$: for a cycle $z$, the difference $g(z)-f(z)=\partial P(z)$ is a boundary. For example, in a triangular face the three edge endpoints cancel in pairs. The same cancellation in every dimension is the algebra behind our constructions.
+The equation $\partial^2=0$ says that every boundary is a cycle, so the quotient makes sense. A chain homotopy gives $f_*=g_*$: for a cycle $z$, the difference $g(z)-f(z)=\partial P(z)+P(\partial z)=\partial P(z)$ is a boundary. In Example~\ref{ch06:exm:hollow}, the hollow triangle has $H_0=\Z$ and $H_1=\Z$, and the filled one has $H_0=\Z$ and $H_1=0$.
 
-A sequence is \emph{exact} when each map's image is the next map's kernel. A \emph{short exact sequence of chain complexes}
-$0\to A\xrightarrow{i}B\xrightarrow{j}C\to0$ consists of chain maps and is exact in each degree. It lets a cycle in the quotient $C$ reveal a cycle one dimension lower in $A$.
+A sequence of homomorphisms is \emph{exact} when the image of each map is the kernel of the next. A \emph{short exact sequence of chain complexes}
+$0\to A\xrightarrow{i}B\xrightarrow{j}C\to0$ consists of chain maps and is exact in each degree. It lets a cycle in the quotient $C$ point to a cycle one dimension lower in $A$. Here is that move in the smallest case.
+
+\begin{examplex}[from a face to its edge loop]\label{ch06:exm:delta}
+Let $B$ be the chains of the filled triangle and $A$ the chains of its hollow boundary. Let $C=B/A$, the chains of the filled triangle with everything on the boundary set to zero. In $C$ the only nonzero group is $C_2=\Z$, spanned by the face, and the face is a cycle there, because its boundary lies in $A$. Now do three things. Lift the face to $B$: it is $[012]$. Take its boundary in $B$: it is $z=[12]-[02]+[01]$. That boundary lies in $A$, and it is a cycle there. So the face of the quotient points to the edge loop of the hollow triangle, one dimension down. This rule, lift, take the boundary, and land back in $A$, is the map $\delta$ of the next lemma.
+\end{examplex}
 
 \begin{lemma}[the zigzag lemma]\label{lem:zigzag}
 A short exact sequence of chain complexes $0\to A\xrightarrow{i}B\xrightarrow{j}C\to0$ induces the long exact sequence
@@ -37,14 +87,16 @@ For a cycle $c=j(b)$, the connecting map is $\delta[c]=[a]$, where $i(a)=\partia
 \end{lemma}
 
 \begin{proof}
-Lift the cycle $c$ to $b$. Since $j\partial b=\partial c=0$, exactness gives a unique $a$ with $i(a)=\partial b$. Also $i\partial a=\partial^2b=0$, so $a$ is a cycle. Changing $b$ by $i(a')$ changes $a$ by $\partial a'$. Changing $c$ by a boundary $\partial c'$ permits a change of $b$ by $\partial b'$ with $j(b')=c'$, which leaves $\partial b$ unchanged. These facts prove that $\delta$ is well defined and additive.
+\emph{The map $\delta$.} Lift the cycle $c$ to $b$. Since $j\partial b=\partial c=0$, exactness gives a unique $a$ with $i(a)=\partial b$. Also $i\partial a=\partial^2b=0$, and $i$ is injective, so $a$ is a cycle. Changing $b$ by $i(a')$ changes $a$ by $\partial a'$. Changing $c$ by a boundary $\partial c'$ lets us change $b$ by $\partial b'$ with $j(b')=c'$, which leaves $\partial b$ unchanged. So $\delta$ is well defined, and it is additive.
 
-At $H_k(B)$, $j_*i_*=0$. If $b$ is a cycle and $j(b)=\partial c'$, lift $c'$ to $b'$; then $b-\partial b'=i(a)$ and injectivity of $i$ makes $a$ a cycle. Thus $[b]=i_*[a]$.
+\emph{Exactness at $H_k(B)$.} First $j_*i_*=0$. If $b$ is a cycle and $j(b)=\partial c'$, lift $c'$ to $b'$; then $j(b-\partial b')=0$, so $b-\partial b'=i(a)$, and $a$ is a cycle because $i$ is injective. Thus $[b]=i_*[a]$.
 
-At $H_k(C)$, a projected cycle has zero connecting class. Conversely, if $\delta[c]=0$, write $a=\partial a'$; the lift $b-i(a')$ is a cycle projecting to $c$.
+\emph{Exactness at $H_k(C)$.} If $c=j(b)$ with $b$ a cycle, then $\partial b=0$ and $\delta[c]=0$. Conversely, if $\delta[c]=0$, write $a=\partial a'$; the lift $b-i(a')$ is a cycle mapping to $c$.
 
-At $H_{k-1}(A)$, $i_*\delta[c]=[\partial b]=0$. Conversely, if $i(a)=\partial b$, then $c=j(b)$ is a cycle and $\delta[c]=[a]$. These three verifications establish exactness at every position, including the end because the complexes vanish in negative degrees. Every choice in the construction can be pushed through a commutative chain diagram, giving naturality.
+\emph{Exactness at $H_{k-1}(A)$.} We have $i_*\delta[c]=[\partial b]=0$. Conversely, if $i(a)=\partial b$, then $c=j(b)$ is a cycle and $\delta[c]=[a]$. The sequence ends with $H_0(C)\to0$ because the complexes vanish in negative degrees. Every choice in the construction can be pushed through a commutative diagram of chain maps, which gives naturality.
 \end{proof}
+
+When two long exact sequences are joined by maps, it often happens that four of every five maps are known to be isomorphisms. The fifth then is too.
 
 \begin{lemma}[the five lemma]\label{lem:five}
 In a commutative diagram of abelian groups with exact rows,
@@ -59,24 +111,62 @@ if $\alpha_1,\alpha_2,\alpha_4,\alpha_5$ are isomorphisms, then $\alpha_3$ is an
 \end{lemma}
 
 \begin{proof}
-Call the horizontal maps $f_i:A_i\to A_{i+1}$ and $g_i:B_i\to B_{i+1}$. If $\alpha_3(x)=0$, injectivity of $\alpha_4$ gives $f_3(x)=0$, so $x=f_2(y)$. Now $g_2\alpha_2(y)=0$, hence $\alpha_2(y)=g_1(z')$. Write $z'=\alpha_1(z)$; commutativity and injectivity of $\alpha_2$ give $y=f_1(z)$, so $x=0$.
+Call the horizontal maps $f_i:A_i\to A_{i+1}$ and $g_i:B_i\to B_{i+1}$. \emph{Injective.} If $\alpha_3(x)=0$, then $\alpha_4f_3(x)=g_3\alpha_3(x)=0$, so $f_3(x)=0$ and $x=f_2(y)$. Now $g_2\alpha_2(y)=\alpha_3(x)=0$, so $\alpha_2(y)=g_1(z')$. Write $z'=\alpha_1(z)$. Then $\alpha_2(f_1(z))=g_1(z')=\alpha_2(y)$, and injectivity of $\alpha_2$ gives $y=f_1(z)$. So $x=f_2f_1(z)=0$.
 
-For surjectivity, take $w\in B_3$ and write $g_3(w)=\alpha_4(u)$. Since $\alpha_5f_4(u)=g_4g_3(w)=0$, injectivity of $\alpha_5$ and exactness give $u=f_3(x)$. Then $w-\alpha_3(x)\in\ker g_3=\operatorname{im}g_2$. Surjectivity of $\alpha_2$ writes this difference as $g_2\alpha_2(y)=\alpha_3f_2(y)$. Thus $w=\alpha_3(x+f_2(y))$.
+\emph{Onto.} Take $w\in B_3$ and write $g_3(w)=\alpha_4(u)$. Since $\alpha_5f_4(u)=g_4g_3(w)=0$, injectivity of $\alpha_5$ and exactness give $u=f_3(x)$. Then $g_3(w-\alpha_3(x))=0$, so $w-\alpha_3(x)=g_2(v)$, and since $\alpha_2$ is onto, $v=\alpha_2(y)$. Thus $w-\alpha_3(x)=g_2\alpha_2(y)=\alpha_3f_2(y)$, and $w=\alpha_3(x+f_2(y))$.
 \end{proof}
 
 \section{Simplicial homology}
+
+The hollow triangle generalizes to any space built from points, segments, triangles and their higher analogues, glued along faces.
 
 \begin{definition}
 A finite ordered \emph{simplicial complex} $K$ consists of a finite totally ordered vertex set and a family of nonempty vertex subsets, called \emph{simplices}, containing every singleton and every nonempty subset of each member. A simplex $[v_0,\ldots,v_k]$ has $v_0<\cdots<v_k$ and dimension $k$. Realize each vertex as a standard basis vector and each simplex as their convex hull; their union $|K|$ is the \emph{realization}. A \emph{subcomplex} is a subfamily satisfying the same closure rule on its own vertices. A \emph{triangulation} of $X$ is a homeomorphism $|K|\to X$.
 \end{definition}
 
-The empty vertex set gives the empty complex and empty realization. For $R=\Z,\Q$ or $\Z/2$, let $C_k^\Delta(K;R)$ be the free $R$-module on the $k$-simplices. Its boundary for $k\ge1$ is
+The empty vertex set gives the empty complex. For $R=\Z,\Q$ or $\Z/2$, let $C_k^\Delta(K;R)$ be the free $R$-module on the $k$-simplices. Its boundary, for $k\ge1$, is
 \[
 \partial[v_0,\ldots,v_k]=\sum_{i=0}^k(-1)^i[v_0,\ldots,\widehat{v_i},\ldots,v_k].
 \]
-The hat means omission. Set $\partial=0$ on $C_0$; there is no empty-simplex term in this unaugmented complex. For instance $\partial[v_0,v_1]=[v_1]-[v_0]$ and $\partial[v_0,v_1,v_2]=[v_1,v_2]-[v_0,v_2]+[v_0,v_1]$.
+The hat means that $v_i$ is left out. Set $\partial=0$ on $C_0$. For instance $\partial[v_0,v_1]=[v_1]-[v_0]$ and $\partial[v_0,v_1,v_2]=[v_1,v_2]-[v_0,v_2]+[v_0,v_1]$, as in Example~\ref{ch06:exm:hollow}.
 
-For $i<j$, deleting $v_j$ and then $v_i$ has sign $(-1)^{i+j}$; deleting $v_i$ first shifts $v_j$'s index and gives $(-1)^{i+j-1}$. Each twice-deleted face cancels. Hence $\partial^2=0$. Define $H_k^\Delta(K;R)$ as the homology of these chains. For a subcomplex $L$, use the quotient chains $C^\Delta(K;R)/C^\Delta(L;R)$ to define relative homology $H_k^\Delta(K,L;R)$.
+Why is $\partial^2=0$? Take $i<j$. Leaving out $v_j$ first and then $v_i$ gives the sign $(-1)^j(-1)^i$. Leaving out $v_i$ first moves $v_j$ to position $j-1$, so leaving it out next gives $(-1)^i(-1)^{j-1}$. The two signs are opposite, so each face that is two steps down appears twice and cancels. Define $H_k^\Delta(K;R)$ as the homology of these chains. For a subcomplex $L$, the quotient chains $C^\Delta(K;R)/C^\Delta(L;R)$ define the relative homology $H_k^\Delta(K,L;R)$.
+
+\begin{examplex}[the hollow tetrahedron]\label{ch06:exm:tetra}
+Take the four vertices $0,1,2,3$, all six edges and all four triangles, but not the solid tetrahedron $[0123]$. Figure~\ref{fig:ch06-tetra} draws it. This is a sphere made of triangles. Order the edges $[01],[02],[03],[12],[13],[23]$ and the triangles $[012],[013],[023],[123]$. The two boundary matrices are
+\[
+\partial_1=\begin{pmatrix}
+-1&-1&-1&0&0&0\\
+1&0&0&-1&-1&0\\
+0&1&0&1&0&-1\\
+0&0&1&0&1&1
+\end{pmatrix},\qquad
+\partial_2=\begin{pmatrix}
+1&1&0&0\\
+-1&0&1&0\\
+0&-1&-1&0\\
+1&0&0&1\\
+0&1&0&-1\\
+0&0&1&1
+\end{pmatrix}.
+\]
+For instance the first column of $\partial_2$ is $\partial[012]=[12]-[02]+[01]$. Both matrices have rank $3$. Count dimensions:
+\begin{align*}
+H_0&:\ 4-3=1,\\
+H_1&:\ (6-3)-3=0,\\
+H_2&:\ 4-3=1.
+\end{align*}
+Every edge loop bounds, and there is one two-dimensional cycle: the kernel of $\partial_2$ is spanned by
+\[
+[123]-[023]+[013]-[012],
+\]
+the whole surface with its triangles oriented consistently. It is not a boundary, because there is no solid. The alternating sum of the ranks is $1-0+1=2$, and the alternating count is $4-6+4=2$.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{ch06-tetra}
+\caption{The hollow tetrahedron. Each edge points from its smaller vertex to its larger one. All six edges and four triangles are present; the solid inside is not. Its homology is $\Z$ in degrees $0$ and $2$ and zero in degree $1$, the same as a sphere.}
+\label{fig:ch06-tetra}
+\end{figure}
 
 \begin{figure}[ht]
 \centering
@@ -86,7 +176,21 @@ gluing). It has $V=9$, $E=27$, $F=18$, and $V-E+F=0$. A coarser grid would not d
 \label{fig:torustriang}
 \end{figure}
 
-Integer boundary matrices can be reduced by the Smith normal form of Volume~3, Theorem~7.4. Their nonunit invariant factors detect torsion, which ordinary matrix rank cannot see.
+Over a field, ranks are all we need. Over the integers there is more to see. A cycle may fail to bound while twice it does bound.
+
+\begin{think}
+The complex $C_2=\Z^2\xrightarrow{\ \partial_2\ }C_1=\Z^2$, with every other group zero and $\partial_2=\bigl(\begin{smallmatrix}1&2\\3&4\end{smallmatrix}\bigr)$, has rank $2$ over $\Q$, so over $\Q$ its homology is zero. Is its homology over $\Z$ zero too? Is it zero over $\Z/2$?
+\end{think}
+
+\begin{examplex}[torsion that a rank cannot see]\label{ch06:exm:torsion}
+In the complex above, $H_2=\ker\partial_2=0$ over $\Z$, because the determinant is $1\cdot4-2\cdot3=-2\ne0$. But $H_1=\Z^2/\partial_2(\Z^2)$ is not zero. Do integer row and column operations. Subtract $3$ times the first row from the second: $\bigl(\begin{smallmatrix}1&2\\0&-2\end{smallmatrix}\bigr)$. Subtract $2$ times the first column from the second: $\bigl(\begin{smallmatrix}1&0\\0&-2\end{smallmatrix}\bigr)$. These operations change bases without changing the groups, so
+\[
+H_1\cong\Z/1\oplus\Z/2=\Z/2.
+\]
+In the new basis, the second basis vector is a cycle that does not bound, while twice it bounds. Over $\Q$ the entry $-2$ is invertible, and the class disappears. Over $\Z/2$ the matrix becomes $\bigl(\begin{smallmatrix}1&0\\1&0\end{smallmatrix}\bigr)$, of rank $1$. Then $H_1=(\Z/2)^{2-1}=\Z/2$ and $H_2=(\Z/2)^{2-1}=\Z/2$. Over $\Z/3$ the determinant $-2\equiv1$ is invertible and both groups vanish. The integers see the $\Z/2$; each field sees only a shadow of it.
+\end{examplex}
+
+The diagonal form in the example is the Smith normal form of Volume~3, Theorem~7.4. Its entries larger than $1$ are exactly the torsion, which ordinary matrix rank cannot see.
 
 \begin{proposition}\label{prop:smithhomology}
 Let $c_k$ count the $k$-simplices and $r_k=\operatorname{rank}\partial_k$ over $\Z$. If $d_1\mid\cdots\mid d_{r_{k+1}}$ are the positive nonzero invariant factors of $\partial_{k+1}$, then
@@ -101,41 +205,41 @@ In particular the Euler--Poincar\'e formula is
 \end{proposition}
 
 \begin{proof}
-Choose Smith bases $f_j$ of $C_{k+1}$ and $e_i$ of $C_k$, so $\partial f_i=d_ie_i$ for $i\le r=r_{k+1}$ and the other $f_j$ map to zero. Because $C_{k-1}$ is torsion-free, $d_i\partial e_i=0$ implies $\partial e_i=0$. Thus
+Choose Smith bases $f_j$ of $C_{k+1}$ and $e_i$ of $C_k$, so that $\partial f_i=d_ie_i$ for $i\le r=r_{k+1}$ and the other $f_j$ map to zero. Then $d_i\partial e_i=\partial^2f_i=0$, and since $C_{k-1}$ has no torsion, $\partial e_i=0$. So
 \[
 Z_k=\bigoplus_{i\le r}\Z e_i\ \oplus\
 \left(Z_k\cap\operatorname{span}_{\Z}\{e_{r+1},\ldots,e_{c_k}\}\right).
 \]
-The second summand is free, by the subgroup theorem for free abelian groups in Volume~3, and has rank $c_k-r_k-r$. Dividing the first summand by $B_k=\bigoplus_{i\le r}d_i\Z e_i$ gives the cyclic factors. Factors with $d_i=1$ vanish. In the finite alternating sum, each $r_k$ occurs twice with opposite signs, giving the formula for $\chi$.
+The second summand is free, by the subgroup theorem for free abelian groups in Volume~3, and has rank $c_k-r_k-r$. Dividing the first summand by $B_k=\bigoplus_{i\le r}d_i\Z e_i$ gives the cyclic factors; those with $d_i=1$ vanish. In the finite alternating sum of $c_k=b_k+r_k+r_{k+1}$, each $r_k$ appears twice with opposite signs, which gives the formula for $\chi$.
 \end{proof}
 
-The integers $b_k$ are the \emph{Betti numbers}. Over a field, Gaussian elimination gives $\dim_RH_k^\Delta=c_k-r_k-r_{k+1}$, with ranks computed over that field. These ranks may change modulo a prime, but the alternating sum is still $\chi(K)$. The displayed torus has $\chi=9-27+18=0$; a tetrahedron's boundary has $4-6+4=2$. We still need to prove that changing the triangulation leaves these answers unchanged.
+The integers $b_k$ are the \emph{Betti numbers}. Over a field, Gaussian elimination gives $\dim_RH_k^\Delta=c_k-r_k-r_{k+1}$, with ranks computed over that field. These ranks may change modulo a prime, as Example~\ref{ch06:exm:torsion} showed, but the alternating sum is still $\chi(K)$. The torus of Figure~\ref{fig:torustriang} has $\chi=9-27+18=0$, and the hollow tetrahedron has $4-6+4=2$. We still have to prove that a different triangulation of the same space gives the same answers. That needs a definition that uses no triangulation.
 
 \section{Singular homology}
 
-Let $\Delta^k$ be the convex hull of $e_0,\ldots,e_k$ in $\R^{k+1}$. A \emph{singular $k$-simplex} is any map $\sigma:\Delta^k\to X$. It need not be injective: it can fold or collapse. Let $C_k(X;R)$ be the free $R$-module on all such maps, with finite sums as its elements. For $k\ge1$ define
+Let $\Delta^k$ be the convex hull of $e_0,\ldots,e_k$ in $\R^{k+1}$. A \emph{singular $k$-simplex} is any map $\sigma:\Delta^k\to X$. It need not be injective: it can fold or collapse. Let $C_k(X;R)$ be the free $R$-module on all such maps; its elements are finite sums. For $k\ge1$ define
 \[
 \partial\sigma=\sum_{i=0}^k(-1)^i\sigma|[e_0,\ldots,\widehat{e_i},\ldots,e_k],
 \]
-and again put $\partial_0=0$. Here restriction to an ordered list of vertices means composition with the affine map from the standard face simplex taking its ordered vertices to that list. The same face cancellation proves $\partial^2=0$. Its homology is \emph{singular homology} $H_k(X;R)$, with $R=\Z$ understood when omitted.
+and again put $\partial_0=0$. Restriction to an ordered list of vertices means composition with the affine map from the standard simplex that takes its ordered vertices to that list. The same cancellation of signs proves $\partial^2=0$. The homology is \emph{singular homology} $H_k(X;R)$, with $R=\Z$ when no ring is named.
 
-A map $f:X\to Y$ sends $\sigma$ to $f\sigma$, a chain map $f_\#$. The induced maps obey $(gf)_*=g_*f_*$ and $\mathrm{id}_*=\mathrm{id}$. Thus homeomorphic spaces have isomorphic homology without any choice of triangulation.
+The groups $C_k(X)$ are enormous, but nothing in their definition mentions triangles. A map $f:X\to Y$ sends $\sigma$ to $f\sigma$, a chain map $f_\#$. The induced maps obey $(gf)_*=g_*f_*$ and $\mathrm{id}_*=\mathrm{id}$. So homeomorphic spaces have isomorphic homology, with no triangulation chosen.
 
-For $A\subset X$, singular simplices in $A$ give a subcomplex $C(A;R)$. Define $H_k(X,A;R)$ using $C(X;R)/C(A;R)$. A relative cycle is a chain whose boundary lies in $A$. The zigzag lemma gives the natural sequence
+For $A\subset X$, singular simplices in $A$ form a subcomplex $C(A;R)$. Define $H_k(X,A;R)$ using $C(X;R)/C(A;R)$. A relative cycle is a chain whose boundary lies in $A$, like the face in Example~\ref{ch06:exm:delta}. The zigzag lemma gives the natural sequence
 \[
 \cdots\to H_k(A)\to H_k(X)\to H_k(X,A)\xrightarrow{\delta}H_{k-1}(A)\to\cdots.
 \]
 
-To remove the extra copy of $R$ contributed by a nonempty connected space, \emph{augment} its chains: add $C_{-1}=R$ and replace $\partial_0$ by $\varepsilon(\sum a_x[x])=\sum a_x$. Homology of this augmented complex is \emph{reduced homology} $\tilde H_k(X;R)$. It equals $H_k$ for $k>0$. For nonempty $X$, choosing one point splits the augmentation and gives $H_0(X)\cong\tilde H_0(X)\oplus R$, and $\tilde H_{-1}(X)=0$. For the empty space, all unaugmented chains vanish, while $\tilde H_{-1}(\emptyset)=R$ and its other reduced groups vanish. All groups below degree $-1$ vanish. This negative-degree convention will make the sphere calculations work at their endpoints.
+A nonempty connected space has $H_0=R$, and it is often cleaner to remove that copy of $R$. To do so, \emph{augment} the chains: add $C_{-1}=R$ and replace $\partial_0$ by $\varepsilon(\sum a_x[x])=\sum a_x$. The homology of this augmented complex is \emph{reduced homology} $\tilde H_k(X;R)$. It equals $H_k$ for $k>0$. For nonempty $X$, choosing one point splits the augmentation and gives $H_0(X)\cong\tilde H_0(X)\oplus R$, and $\tilde H_{-1}(X)=0$. For the empty space all unaugmented chains vanish, while $\tilde H_{-1}(\emptyset)=R$ and its other reduced groups vanish. All groups below degree $-1$ vanish. This convention makes the sphere computations below work at their lowest step.
 
 \begin{proposition}\label{prop:H0}
 The module $H_0(X;R)$ is free on the path components of $X$. A point has zero reduced homology in every degree.
 \end{proposition}
 
 \begin{proof}
-A singular $0$-simplex is a point. The boundary of a path from $x$ to $y$ is $[y]-[x]$. Sending each point to its path component therefore kills boundaries and maps onto the free module on those components. Its kernel consists of finite point sums with total coefficient zero in each component. Join each of the finitely many points to a chosen point of its component; their differences are path boundaries, so the kernel is precisely $B_0$. This is a direct sum, even with infinitely many components.
+A singular $0$-simplex is a point. The boundary of a path from $x$ to $y$ is $[y]-[x]$. So sending each point to its path component kills boundaries and maps onto the free module on the path components. Its kernel consists of finite sums of points whose coefficients add to zero in each component. Join each of the finitely many points to a chosen point of its component; their differences are boundaries of paths, so the kernel is exactly $B_0$. This is a direct sum, even with infinitely many components.
 
-For a one-point space there is one singular simplex $\sigma_k$ in each degree. Its boundary is $\sigma_{k-1}$ for positive even $k$ and zero for odd $k$, since the alternating sum of $k+1$ signs is respectively one or zero. The augmentation $C_0\to R$ is the identity. This alternating complex is exact, proving the reduced assertion.
+For a one-point space there is one singular simplex $\sigma_k$ in each degree. Its boundary is an alternating sum of $k+1$ copies of $\sigma_{k-1}$, which is $\sigma_{k-1}$ for positive even $k$ and $0$ for odd $k$. The augmentation $C_0\to R$ is the identity. The augmented complex $\cdots\to R\xrightarrow{1}R\xrightarrow0R\xrightarrow1R\to R\to0$ is exact, which proves the second statement.
 \end{proof}
 
 \begin{theorem}[homotopy invariance]\label{thm:homotopyH}
@@ -147,70 +251,99 @@ Let $F:X\times I\to Y$ join $f$ to $g$. For $\sigma:\Delta^k\to X$ write $v_i=(e
 \[
 P\sigma=\sum_{i=0}^k(-1)^i\Phi|[v_0,\ldots,v_i,w_i,\ldots,w_k].
 \]
-For $k=0$ this is the path tracing the homotopy of a point. For general $k$, the terms triangulate the prism over $\Delta^k$ with consistent signs. We check the boundary identity rather than assuming it from the picture.
+For $k=0$ this is the path that a point follows during the homotopy. For $k=1$ the prism over a segment is a square, and $P$ cuts it into two triangles along a diagonal. In general the terms cut the prism over $\Delta^k$ into $k+1$ simplices with compatible signs. We check the boundary identity directly rather than trusting the picture.
 
-Deleting a bottom vertex $v_j$, $j\le i$, contributes sign $(-1)^{i+j}$. Deleting a top vertex $w_j$, $j\ge i$, contributes $(-1)^{i+j+1}$. The diagonal face obtained by deleting $v_i$ in prism $i$ has sign $+1$ and cancels the same face obtained by deleting $w_{i-1}$ in prism $i-1$, with sign $-1$. At the two ends this leaves $g\sigma-f\sigma$. All other faces lie over a proper face of $\Delta^k$. If its missing index is $j<i$, its prism index becomes $i-1$, and its sign in $P\partial\sigma$ is $(-1)^{j+i-1}$, opposite to the boundary sign. If $j>i$, its prism index stays $i$, giving sign $(-1)^{j+i}$, again opposite. Thus
+Leaving out a bottom vertex $v_j$, $j\le i$, contributes the sign $(-1)^{i+j}$. Leaving out a top vertex $w_j$, $j\ge i$, contributes $(-1)^{i+j+1}$. The face obtained by leaving out $v_i$ in prism $i$ has sign $+1$, and it cancels the same face obtained by leaving out $w_{i-1}$ in prism $i-1$, which has sign $-1$. At the two ends this leaves $g\sigma-f\sigma$. All other faces lie over a proper face of $\Delta^k$. If the missing index is $j<i$, the prism index in $P\partial\sigma$ becomes $i-1$, and the sign there is $(-1)^{j+i-1}$, opposite to the sign in $\partial P\sigma$. If $j>i$, the prism index stays $i$, and the sign is $(-1)^{j+i}$, again opposite. Thus
 \[
 \partial P+P\partial=g_\#-f_\#.
 \]
-This chain homotopy proves $f_*=g_*$. Homotopy inverses then induce inverse homology maps. A contraction is a homotopy equivalence to a point, whose reduced groups we have computed.
+This chain homotopy proves $f_*=g_*$. Homotopy inverses then induce inverse maps on homology. A contractible space is homotopy equivalent to a point, whose reduced groups we computed.
 \end{proof}
 
-The construction respects subspaces: if $F(A\times I)\subset B$, the prism of a chain in $A$ lies in $B$. Thus homotopy invariance also holds for maps of pairs. The pair sequence shows that $H_k(X,A)=0$ when $A$ retracts by deformation from $X$. If $A\subset A'\subset X$ and $A$ is a deformation retract of $A'$, comparing the two pair sequences and using the five lemma gives $H_k(X,A)\cong H_k(X,A')$.
+The construction respects subspaces: if $F(A\times I)\subset B$, the prism of a chain in $A$ lies in $B$. So homotopy invariance holds for maps of pairs as well. The pair sequence shows that $H_k(X,A)=0$ when $X$ deformation retracts onto $A$. If $A\subset A'\subset X$ and $A'$ deformation retracts onto $A$, comparing the two pair sequences with the five lemma gives $H_k(X,A)\cong H_k(X,A')$.
 
 \section{Small chains and Mayer--Vietoris}
 
-A large simplex can cross both pieces of a cover. Cutting it into smaller simplices will let us separate a cycle into a chain in each piece. The cuts must preserve its homology class, including the cancellation along shared faces.
+To compute by gluing, we want to split a cycle into a piece in one open set and a piece in the other. A large singular simplex can cross both sets. Cutting it into smaller simplices fixes that, provided the cutting does not change the homology class.
 
-Let $\mathcal U=\{U_j\}$ be subsets whose interiors cover $X$. Write $C^{\mathcal U}(X)$ for chains all of whose simplices have image in some $U_j$. The face of such a simplex stays in the same set, so these chains form a subcomplex.
+Let $\mathcal U=\{U_j\}$ be subsets whose interiors cover $X$. Write $C^{\mathcal U}(X)$ for the chains all of whose simplices have image in some $U_j$. A face of such a simplex lies in the same set, so these chains form a subcomplex.
 
 \begin{theorem}[small chains]\label{thm:smallchains}
 The inclusion $C^{\mathcal U}(X)\hookrightarrow C(X)$ induces homology isomorphisms.
 \end{theorem}
 
 \begin{proof}
-First work with affine singular simplices $\lambda=[w_0,\ldots,w_k]$ in a convex subset of Euclidean space; repeated vertices are allowed. For $b$ in that set, the cone $b\lambda=[b,w_0,\ldots,w_k]$ obeys
+\emph{Cones.} First work with affine simplices $\lambda=[w_0,\ldots,w_k]$ in a convex subset of Euclidean space; repeated vertices are allowed. For a point $b$ of that set, the cone $b\lambda=[b,w_0,\ldots,w_k]$ satisfies
 \[
 \partial(b\lambda)=\lambda-b\partial\lambda\quad(k\ge1),\qquad
 \partial(b\lambda)=\lambda-\varepsilon(\lambda)[b]\quad(k=0).
 \]
-These follow by deleting the first vertex and then the remaining vertices with their signs. Let $b_\lambda$ be the barycentre. Define subdivision $S$ and a homotopy $T$ inductively:
+Both follow by leaving out the first vertex, then the others with their signs.
+
+\emph{Subdivision.} Let $b_\lambda$ be the barycentre of $\lambda$. Define subdivision $S$ and an operator $T$ inductively:
 \[
 S\lambda=\lambda\ (k=0),\quad S\lambda=b_\lambda(S\partial\lambda)\ (k>0),
 \qquad
 T\lambda=0\ (k=0),\quad T\lambda=b_\lambda(\lambda-T\partial\lambda)\ (k>0).
 \]
-The cone identity and induction give $\partial S=S\partial$. For $k=1$ the augmentation terms in $S\partial\lambda$ cancel, as the coefficients of a boundary sum to zero. In higher degrees $\partial S\partial\lambda=0$ gives the same conclusion. For $T$, the induction identity on the boundary gives
+The cone formula and induction give $\partial S=S\partial$. For $k=1$ the augmentation term in the cone formula is $\varepsilon(S\partial\lambda)=\varepsilon(\partial\lambda)=0$, since the coefficients of a boundary add to zero. In higher degrees $\partial S\partial\lambda=S\partial\partial\lambda=0$ gives the same conclusion. For $T$, assume $\partial T+T\partial=\mathrm{id}-S$ in lower degrees. Then
 \[
 \partial T\lambda
 =\lambda-T\partial\lambda-b_\lambda(\partial\lambda-\partial T\partial\lambda)
 =\lambda-T\partial\lambda-b_\lambda S\partial\lambda
 =\lambda-T\partial\lambda-S\lambda.
 \]
-Thus $\partial T+T\partial=\mathrm{id}-S$. It also holds in degree zero because $S=\mathrm{id}$ there.
+So $\partial T+T\partial=\mathrm{id}-S$. It also holds in degree zero, where $S=\mathrm{id}$ and $T=0$.
 
-The vertices of each subdivided simplex are barycentres of a nested sequence of faces. If $F\subset G$ and $G$ has dimension $j\le k$, then
+\emph{Diameters.} The vertices of each simplex of $S\lambda$ are barycentres of a nested chain of faces. If $F\subset G$ and $G$ has dimension $j\le k$, then
 \[
 |b_G-b_F|\le\max_{w\text{ vertex of }G}|b_G-w|
 \le\frac{j}{j+1}\operatorname{diam}G
 \le\frac{k}{k+1}\operatorname{diam}\lambda.
 \]
-The middle bound follows from $b_G-w=(j+1)^{-1}\sum_{w'\ne w}(w'-w)$. Hence subdivision in positive dimension shrinks diameters by at most $k/(k+1)$; repeated subdivision makes them tend to zero.
+The middle bound follows from $b_G-w=(j+1)^{-1}\sum_{w'\ne w}(w'-w)$. So one subdivision in positive dimension shrinks diameters by a factor at most $k/(k+1)$, and repeated subdivision makes them tend to zero.
 
-For arbitrary $\sigma:\Delta^k\to X$, perform these constructions on the identity simplex of $\Delta^k$ and compose all terms with $\sigma$. Affine maps preserve barycentres, so face restrictions commute with the construction. We obtain the same identities $\partial S=S\partial$ and $\partial T+T\partial=\mathrm{id}-S$ on singular chains. Both operators keep every term inside its original simplex image. With
+\emph{Singular simplices.} For any $\sigma:\Delta^k\to X$, do these constructions on the identity simplex of $\Delta^k$ and compose every term with $\sigma$. Affine maps preserve barycentres, so taking faces commutes with the construction, and the identities $\partial S=S\partial$ and $\partial T+T\partial=\mathrm{id}-S$ hold on singular chains. Both operators keep every term inside the image of the original simplex. With
 \[
 D_m=\sum_{i=0}^{m-1}TS^i
 \]
-we have $\partial D_m+D_m\partial=\mathrm{id}-S^m$, also for $m=0$ with an empty sum.
+we get $\partial D_m+D_m\partial=\mathrm{id}-S^m$, also for $m=0$, where the sum is empty.
 
-Given a finite chain, choose $m$ large enough geometrically for all its simplices: the sets $\sigma^{-1}(\operatorname{int}U_j)$ cover each compact domain simplex, so a Lebesgue number and the diameter estimate put every subdivided piece inside some $U_j$. Choose this depth before any cancellation of terms. Zero-dimensional simplices are already small.
+\emph{Finish.} Given a finite chain, choose one depth $m$ that works for all its simplices: the sets $\sigma^{-1}(\operatorname{int}U_j)$ cover each compact domain simplex, so a Lebesgue number and the diameter estimate put every piece of $S^m\sigma$ inside some $U_j$. Choose this depth before cancelling any terms. Zero-dimensional simplices are already small.
 
-If $z$ is a cycle, such an $m$ makes $S^mz$ small and $z-S^mz=\partial D_mz$, proving surjectivity on homology. If a small cycle $z$ bounds $b$ in $C(X)$, choose $m$ making $S^mb$ small. Since $D_m$ preserves supports, $D_mz$ is small too, and
+If $z$ is a cycle, such an $m$ makes $S^mz$ small and $z-S^mz=\partial D_mz$. So every class has a small representative. If a small cycle $z$ bounds $b$ in $C(X)$, choose $m$ making $S^mb$ small. Since $D_m$ keeps supports inside their simplices, $D_mz$ is small too, and
 \[
 z=S^mz+\partial D_mz=\partial(S^mb+D_mz)
 \]
-is a boundary in the small complex. This proves injectivity.
+is a boundary of a small chain. So the map on homology is also injective.
 \end{proof}
+
+Here is the gluing sequence in a case small enough to write out.
+
+\begin{examplex}[a hollow square in two halves]\label{ch06:exm:square}
+Take the hollow square with vertices $0,1,2,3$ and edges $[01],[12],[23],[03]$. Split it into the path $A$ through $0,1,2$ and the path $B$ through $2,3,0$, as in Figure~\ref{fig:ch06-square}. Then $A\cap B$ is the two points $0$ and $2$. For simplicial chains of subcomplexes the sequence
+\[
+0\to C(A\cap B)\xrightarrow{c\mapsto(c,c)}C(A)\oplus C(B)\xrightarrow{(a,b)\mapsto a-b}C(A\cup B)\to0
+\]
+is exact by inspection: every simplex of the square lies in $A$ or in $B$, and the ones in both lie in $A\cap B$. Take the cycle around the square,
+\[
+z=[01]+[12]+[23]-[03].
+\]
+Write $z=x+y$ with $x=[01]+[12]$ in $A$ and $y=[23]-[03]$ in $B$. The pair $(x,-y)$ maps to $x+y=z$. Its boundary is $(\partial x,-\partial y)=([2]-[0],[2]-[0])$, which comes from $[2]-[0]$ in $A\cap B$. So the zigzag lemma gives $\delta[z]=[\,[2]-[0]\,]$, which is not zero in $H_0(A\cap B)=\Z^2$. So $z$ is not a boundary.
+
+The whole sequence reads
+\[
+0\to H_1(\text{square})\xrightarrow{\delta}\Z^2\xrightarrow{\ \left(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\right)\ }\Z\oplus\Z\to\Z\to0,
+\]
+because the paths $A$ and $B$ have $H_1=0$ and $H_0=\Z$. The middle matrix sends each point of $A\cap B$ to the generator of $H_0(A)$ and of $H_0(B)$. Its kernel is spanned by $(-1,1)$, which is $[2]-[0]$. So $H_1(\text{square})\cong\Z$, generated by $z$.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{ch06-square}
+\caption{The hollow square as the union of the paths $A$ (charcoal) and $B$ (rust), which meet in the two circled points $0$ and $2$. The loop $z$ splits as $x+y$. The boundary of the half $x$ is $[2]-[0]$, a cycle in $A\cap B$ that does not bound there. That is the connecting map of Mayer--Vietoris.}
+\label{fig:ch06-square}
+\end{figure}
+
+For singular chains, small chains make the same sequence exact.
 
 \begin{theorem}[Mayer--Vietoris]\label{thm:mv}
 If $X=\operatorname{int}A\cup\operatorname{int}B$, there is a natural long exact sequence
@@ -227,7 +360,7 @@ Use the short exact sequence
 0\to C(A\cap B)\xrightarrow{c\mapsto(c,c)}C(A)\oplus C(B)
 \xrightarrow{(a,b)\mapsto a-b}C^{\{A,B\}}(X)\to0.
 \]
-A singular simplex belongs to both chain bases exactly when its image lies in $A\cap B$, giving exactness at the middle. The last map is onto by the definition of small chains. Apply the zigzag lemma and the small-chains isomorphism. For the connecting formula, $z=x+y$ lifts to $(x,-y)$, whose boundary is $(\partial x,-\partial y)=(\partial x,\partial x)$. For the reduced version, augment by the exact degree $-1$ sequence $0\to R\to R\oplus R\to R\to0$ with these same diagonal and difference maps. Naturality follows from the chain constructions.
+A singular simplex lies in both $C(A)$ and $C(B)$ exactly when its image lies in $A\cap B$, which gives exactness in the middle. The last map is onto by the definition of small chains. Apply the zigzag lemma and the small-chains isomorphism. For the connecting map, $z=x+y$ lifts to $(x,-y)$, whose boundary is $(\partial x,-\partial y)=(\partial x,\partial x)$, as in Example~\ref{ch06:exm:square}. For the reduced version, add the exact sequence $0\to R\to R\oplus R\to R\to0$ in degree $-1$, with the same diagonal and difference maps. Naturality follows from the chain constructions.
 \end{proof}
 
 \begin{corollary}[excision]\label{cor:excision}
@@ -238,14 +371,16 @@ H_k(X\setminus Z,A\setminus Z)\cong H_k(X,A).
 \end{corollary}
 
 \begin{proof}
-Put $B=X\setminus Z$. The interior of $B$ contains $X\setminus\overline Z$, so the interiors of $A,B$ cover $X$. Modulo chains in $A$, every small chain for this cover is a chain in $B$, giving the chain isomorphism
+Put $B=X\setminus Z$. The interior of $B$ contains $X\setminus\overline Z$, so the interiors of $A$ and $B$ cover $X$. Modulo chains in $A$, every small chain for this cover is a chain in $B$, which gives the chain isomorphism
 \[
 C^{\{A,B\}}(X)/C(A)\cong C(B)/C(A\cap B).
 \]
-Compare the long exact sequences for $C(A)\subset C^{\{A,B\}}(X)$ and $C(A)\subset C(X)$. Their maps on $H(A)$ are identities and those on the middle complexes are small-chain isomorphisms. The five lemma gives the required quotient homology isomorphism, induced by inclusion.
+Compare the long exact sequences for $C(A)\subset C^{\{A,B\}}(X)$ and for $C(A)\subset C(X)$. The maps on $H(A)$ are identities, and those on the middle complexes are small-chain isomorphisms. The five lemma gives the isomorphism of quotient homologies, induced by inclusion.
 \end{proof}
 
 \section{Spheres, degree and the agreement of the two theories}
+
+A sphere is two caps glued along a band around the equator. Each cap shrinks to a point, and the band shrinks onto the equator, a sphere one dimension lower. Mayer--Vietoris turns that picture into a recursion, drawn in Figure~\ref{fig:mvsphere}.
 
 \begin{theorem}\label{thm:spheres}
 For $n\ge0$, $\tilde H_k(S^n;R)$ is $R$ when $k=n$ and zero otherwise. For $n\ge1$, let $U_\pm=\{x\in S^n:\pm x_{n+1}>-1/2\}$, with equator $S^{n-1}=\{x_{n+1}=0\}$. The map
@@ -257,77 +392,8 @@ is an isomorphism, natural for maps preserving both caps and the equator.
 \end{theorem}
 
 \begin{proof}
-For $S^0=\{-1,1\}$, reduced $H_0$ is generated by $[1]-[-1]$ and is $R$; all other reduced groups vanish by the point calculation and the component decomposition. For $n\ge1$, each cap contracts to its pole, for example by normalizing straight segments to that pole. The overlap retracts onto the equator by shrinking the last coordinate and normalizing. Its horizontal part never vanishes in this band. Reduced Mayer--Vietoris, whose cap terms vanish, gives the displayed isomorphism. Induct on $n$. Its naturality comes from Mayer--Vietoris and the equatorial inclusion, which is a homotopy equivalence onto the band.
+For $S^0=\{-1,1\}$, reduced $H_0$ is generated by $[1]-[-1]$ and is $R$; the other reduced groups vanish by the point calculation and the splitting into components. For $n\ge1$, each cap shrinks to its pole, for example by normalizing straight segments to that pole. The overlap retracts onto the equator by shrinking the last coordinate and normalizing; the other coordinates never all vanish in this band. Reduced Mayer--Vietoris, in which the cap terms vanish, gives the displayed isomorphism. Induction on $n$ gives the groups. Naturality comes from Mayer--Vietoris and from the inclusion of the equator, which is a homotopy equivalence onto the band.
 \end{proof}
-
-For $n\ge0$, a map $f:S^n\to S^n$ multiplies $\tilde H_n(S^n;\Z)=\Z$ by an integer, its \emph{degree}. For $n>0$ this is ordinary top homology. Homotopy invariance gives homotopy invariance of degree, and composition gives $\deg(fg)=\deg f\deg g$, with $\deg\mathrm{id}=1$. A map missing a point has degree zero, because it factors through the contractible punctured sphere; for $S^0$ such a map is constant, so the same assertion follows directly. We will identify the circle's degree with winding below.
-
-\begin{proposition}\label{prop:reflection}
-A reflection of $S^n$, for example $r(x_1,\ldots,x_{n+1})=(-x_1,x_2,\ldots,x_{n+1})$, has degree $-1$. The antipodal map has degree $(-1)^{n+1}$.
-\end{proposition}
-
-\begin{proof}
-For $n\ge1$, $r$ preserves the caps and equator in the preceding theorem. Its action commutes with the connecting isomorphism, reducing its degree to that of the same reflection on $S^{n-1}$. Eventually we reach $S^0$, where it exchanges the points and negates $[1]-[-1]$. Reflections in the other coordinate hyperplanes are conjugate to this one by coordinate permutations. Conjugation does not change degree, since a homeomorphism has degree $1$ or $-1$. Multiplying the $n+1$ coordinate reflections gives the antipodal map and the asserted degree.
-\end{proof}
-
-\begin{corollary}\label{cor:brouwerH}
-For $n\ge0$, the closed ball $\bar B^{n+1}$ does not retract onto $S^n$, and every map from that ball to itself has a fixed point. If $m\ne n$ and $m,n\ge1$, no nonempty open subset of $\R^m$ is homeomorphic to an open subset of $\R^n$.
-\end{corollary}
-
-\begin{proof}
-A retraction $r$ and inclusion $i$ would give $r_*i_*=\mathrm{id}$ on $\tilde H_n(S^n)=\Z$, factoring through the zero reduced homology of the ball. For the fixed-point assertion, if $f$ had no fixed point, send $x$ to the boundary point on the ray from $f(x)$ through $x$. The ray has a unique forward boundary intersection, continuously depending on its two distinct points, and it fixes boundary points $x$. This would be a retraction, a contradiction. The quadratic ray formula was also used in Theorem~\ref{thm:brouwern}; no differentiability is needed.
-
-For $x$ in open $U\subset\R^m$, excising the complement of a small open ball about $x$ identifies $H_k(U,U\setminus\{x\})$ with $H_k(\R^m,\R^m\setminus\{x\})$. The pair sequence and the radial retraction of punctured Euclidean space onto $S^{m-1}$ give $\Z$ for $k=m$ and zero otherwise. At $k=0$, the map on $H_0$ from the nonempty punctured space to $\R^m$ is onto, so the relative group is zero as required. A homeomorphism preserves these local relative groups, forcing $m=n$. The omitted dimension-zero comparison is immediate: $\R^0$ is a single point, while a positive-dimensional nonempty open set has no isolated points. The fixed-point theorem for its zero-dimensional ball is also immediate.
-\end{proof}
-
-Now associate to an ordered simplex $[v_0,\ldots,v_k]$ its affine singular simplex in $|K|$. This defines a chain map $\varphi:C^\Delta(K;R)\to C(|K|;R)$, compatible with subcomplex inclusions.
-
-\begin{theorem}\label{thm:simplicialsingular}
-For every finite simplicial complex $K$, $\varphi_*:H_k^\Delta(K;R)\to H_k(|K|;R)$ is an isomorphism in every degree. The same holds for pairs $(K,L)$.
-\end{theorem}
-
-\begin{proof}
-Induct on the number of simplices, starting with the empty complex, whose unaugmented chains vanish on both sides. Choose a maximal simplex $\sigma$ of dimension $d$, and let $L$ consist of all other simplices. It is a subcomplex because $\sigma$ is not a proper face of another simplex. Write $\bar\sigma$ for the complex of all its faces and $\partial\bar\sigma$ for its proper faces.
-
-The comparison holds for the single simplex $\bar\sigma$ without induction. Its singular realization is convex. On simplicial augmented chains, coning to the first vertex, with a repeated first vertex interpreted as zero, gives $\partial h+h\partial=\mathrm{id}$ by the face formula. Equivalently its unaugmented homology is $R$ in degree zero and zero above, and $\varphi_*$ sends a vertex generator to the corresponding point generator. The boundary complex has fewer simplices than $K$, so induction and the pair sequences, with the five lemma, give the comparison for $(\bar\sigma,\partial\bar\sigma)$.
-
-On simplicial relative chains, inclusion from this pair to $(K,L)$ is an isomorphism: only the generator $\sigma$ in degree $d$ remains. We verify the singular relative inclusion too. For $d=0$, $\sigma$ is an isolated point, and the singular chains split as the direct sum for that point and $|L|$, proving the claim directly. For $d>0$, let $b$ be the barycentre and $W=|K|\setminus\{b\}$. Radial projection from $b$ retracts $W$ onto $|L|$, fixing $|L|$; within $|\sigma|$ it retracts $|\sigma|\setminus\{b\}$ onto $|\partial\bar\sigma|$. The maps from the original pairs to these punctured pairs therefore induce isomorphisms.
-
-Excision removes the closed set $|L|$ from $(|K|,W)$ and the closed boundary $|\partial\bar\sigma|$ from $(|\sigma|,|\sigma|\setminus\{b\})$. Both removed sets lie inside the relevant open punctured subspaces. The results are the same pair
-\[
-(\sigma^\circ,\sigma^\circ\setminus\{b\}).
-\]
-Here $\sigma^\circ$ is open in $|K|$ because $\sigma$ is maximal in a finite complex. Every map is induced by inclusion, so these identifications show that the singular inclusion of pairs is an isomorphism. In the comparison square, the other three maps are now isomorphisms, hence so is the map for $(K,L)$. The pair sequences and the induction hypothesis for $L$ give the result for $K$ by the five lemma. Finally, for any subcomplex pair, the two absolute comparisons and its pair sequences give the relative comparison.
-\end{proof}
-
-\begin{corollary}\label{cor:euler}
-The Betti numbers and Euler characteristic of a finite simplicial complex depend only on the homotopy type of its realization. Thus all finite triangulations of a space have the same alternating simplex count. In particular, the boundary of every bounded full-dimensional convex polyhedron in $\R^3$ satisfies $V-E+F=2$.
-\end{corollary}
-
-\begin{proof}
-The comparison theorem identifies the Betti numbers with ranks of singular homology, which is homotopy invariant. Their alternating sum gives $\chi$. For the polyhedron, triangulate its polygonal faces by diagonals: each diagonal adds one edge and one face, preserving $V-E+F$. Radial projection from an interior point identifies the boundary with $S^2$, whose Betti numbers are $1,0,1$. Hence the alternating count is two. Boundedness and nonempty three-dimensional interior ensure that this boundary really is a sphere; lower-dimensional or unbounded convex polyhedra need not have that boundary.
-\end{proof}
-
-\begin{example}\label{ex:surfacesH}
-\emph{Turning loops into homology classes.} A loop is a singular $1$-cycle. For based loops $\gamma,\eta$, compose $\gamma\eta$ with the affine map $\Delta^2\to I$ taking its vertices to $0,1/2,1$. Its boundary is $\eta-\gamma\eta+\gamma$. Thus concatenation becomes addition in $H_1$. A based homotopy gives a homology by the prism operator; its constant side paths cancel. We obtain a homomorphism $h:\pi_1(X,x_0)\to H_1(X)$.
-
-On $S^1$, cover by two open arcs with intersection two arcs. Mayer--Vietoris gives $H_1(S^1)\cong\tilde H_0(\text{two points})=\Z$. Subdividing a positive loop into its arc pieces sends it under $\delta$ to the difference of the two overlap components, a generator up to sign. Hence $h$ identifies the winding generator of $\pi_1(S^1)$ with a generator of $H_1(S^1)$. By naturality, a circle map's action on $H_1$ is multiplication by its winding number, so this is its degree.
-
-\emph{Surface groups become abelian.} Use the bouquet open covers from Chapter~5 with Mayer--Vietoris. Their contractible star intersections show that a bouquet of $m$ circles has $H_1=\Z^m$, with its loops as generators, and all higher homology zero. For $\Sigma_g$, remove the polygon disc's centre to obtain $U$, retracting onto the bouquet of $2g$ circles, and take its open interior as $V$. The intersection retracts onto its boundary circle. The attaching word has homology class
-\[
-a_1+b_1-a_1-b_1+\cdots+a_g+b_g-a_g-b_g=0.
-\]
-Reduced Mayer--Vietoris therefore contains
-\[
-0\to H_2(\Sigma_g)\to\Z\xrightarrow{0}\Z^{2g}
-\to H_1(\Sigma_g)\to0.
-\]
-It follows that $H_2=\Z$, $H_1=\Z^{2g}$, $H_0=\Z$, and all higher groups vanish. Thus $\chi(\Sigma_g)=2-2g$. For $g=0$ the sphere computation gives the same formula directly. This is also the index sum found in Chapter~4 for a smooth surface with $g$ handles.
-\end{example}
-
-\begin{remark}
-We quote two surface theorems here. Every compact surface is triangulable (Rad\'o, 1925), and every closed connected orientable surface is homeomorphic to exactly one $\Sigma_g$ (the classification associated with Dehn and Heegaard, 1907, and Brahana, 1921). We do not prove either theorem. They let us identify the Euler characteristic from triangulation with the smooth index sum of Chapter~4: on each connected closed orientable surface both are $2-2g$. For a disconnected compact surface, its chain complex and index sum split over its finitely many components, so their values add. Hopf's 1927 paper gives a direct vector-field proof using vertices, edges and faces.
-\end{remark}
 
 \begin{figure}[ht]
 \centering
@@ -336,6 +402,94 @@ We quote two surface theorems here. Every compact surface is triangulable (Rad\'
 and a chain in $U_-$; its image under $\delta$ is their common boundary, a cycle in the band, one dimension lower. So every sphere carries exactly one hole, in its top dimension.}
 \label{fig:mvsphere}
 \end{figure}
+
+So $S^2$ and $S^3$ differ: one has $\tilde H_2=\Z$, the other $\tilde H_3=\Z$. Loops could not tell them apart. For $n\ge0$, a map $f:S^n\to S^n$ multiplies $\tilde H_n(S^n;\Z)=\Z$ by an integer, its \emph{degree}. For $n>0$ this is ordinary top homology. Homotopy invariance makes the degree a homotopy invariant, and composition gives $\deg(fg)=\deg f\deg g$, with $\deg\mathrm{id}=1$. A map that misses a point has degree zero, because it factors through the punctured sphere, which is contractible; on $S^0$ such a map is constant, with the same conclusion. Below we identify the degree of a circle map with its winding number.
+
+
+\begin{examplex}[a reflection reverses the loop]\label{ch06:exm:reflection}
+Put the hollow triangle of Example~\ref{ch06:exm:hollow} on a circle, with vertex $0$ at the top and $1$, $2$ below it. Reflect in the vertical line through $0$. The reflection fixes $0$ and swaps $1$ and $2$, so it sends $[01]\mapsto[02]$, $[02]\mapsto[01]$, and $[12]\mapsto[21]=-[12]$. The generating cycle goes to
+\[
+z=[01]-[02]+[12]\ \longmapsto\ [02]-[01]-[12]=-z.
+\]
+On the simplicial $H_1=\Z$, the reflection is multiplication by $-1$. The next proposition proves the same for singular homology on every sphere.
+\end{examplex}
+
+\begin{proposition}\label{prop:reflection}
+A reflection of $S^n$, for example $r(x_1,\ldots,x_{n+1})=(-x_1,x_2,\ldots,x_{n+1})$, has degree $-1$. The antipodal map has degree $(-1)^{n+1}$.
+\end{proposition}
+
+\begin{proof}
+For $n\ge1$, $r$ preserves the caps and the equator of Theorem~\ref{thm:spheres}. Its action commutes with the connecting isomorphism, so its degree equals the degree of the same reflection on $S^{n-1}$. Going down, we reach $S^0$, where $r$ swaps the two points and sends $[1]-[-1]$ to its negative. Reflections in the other coordinate hyperplanes are conjugate to this one by permutations of coordinates, and conjugation does not change the degree, because a homeomorphism has degree $1$ or $-1$. The antipodal map is the product of the $n+1$ coordinate reflections, so its degree is $(-1)^{n+1}$.
+\end{proof}
+
+\begin{corollary}\label{cor:brouwerH}
+For $n\ge0$, the closed ball $\bar B^{n+1}$ does not retract onto $S^n$, and every map from that ball to itself has a fixed point. If $m\ne n$ and $m,n\ge1$, no nonempty open subset of $\R^m$ is homeomorphic to an open subset of $\R^n$.
+\end{corollary}
+
+\begin{proof}
+A retraction $r$ and the inclusion $i$ would give $r_*i_*=\mathrm{id}$ on $\tilde H_n(S^n)=\Z$, through the zero reduced homology of the ball. That is impossible. If a map $f$ of the ball had no fixed point, send $x$ to the point where the ray from $f(x)$ through $x$ leaves the ball. The ray meets the boundary once in the forward direction, depending continuously on its two distinct points, and the map fixes boundary points. That would be a retraction. Chapter~3 proved the fixed point theorem for smooth maps (Theorem~\ref{thm:brouwern}); homology removes the smoothness.
+
+For $x$ in an open set $U\subset\R^m$, excise the complement of a small open ball about $x$. This identifies $H_k(U,U\setminus\{x\})$ with $H_k(\R^m,\R^m\setminus\{x\})$. The pair sequence and the radial retraction of the punctured space onto $S^{m-1}$ give $\Z$ for $k=m$ and zero otherwise. In degree $0$, $H_0$ of the nonempty punctured space maps onto $H_0(\R^m)$, so the relative group is zero, as it should be. A homeomorphism preserves these local groups, so $m=n$. In dimension zero the statements are immediate: $\R^0$ is a point, while a nonempty open subset of $\R^n$ with $n\ge1$ has no isolated points, and the zero-dimensional ball is a point.
+\end{proof}
+
+Now we return to triangulations. An ordered simplex $[v_0,\ldots,v_k]$ of $K$ gives an affine singular simplex in $|K|$. This defines a chain map $\varphi:C^\Delta(K;R)\to C(|K|;R)$, compatible with subcomplexes.
+
+\begin{theorem}\label{thm:simplicialsingular}
+For every finite simplicial complex $K$, $\varphi_*:H_k^\Delta(K;R)\to H_k(|K|;R)$ is an isomorphism in every degree. The same holds for pairs $(K,L)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Set-up.} Induct on the number of simplices, starting with the empty complex, whose unaugmented chains vanish on both sides. Choose a simplex $\sigma$ of $K$ of dimension $d$ that is not a face of any other, and let $L$ be the rest. It is a subcomplex. Write $\bar\sigma$ for the complex of all faces of $\sigma$ and $\partial\bar\sigma$ for its proper faces.
+
+\emph{One simplex.} For $\bar\sigma$ itself the comparison holds directly. Its realization is convex, so its singular homology is $R$ in degree $0$ and zero above. On simplicial augmented chains, coning to the first vertex, with a cone on a simplex that already contains that vertex read as zero, gives $\partial h+h\partial=\mathrm{id}$ by the face formula. So the simplicial homology is also $R$ in degree $0$ and zero above, and $\varphi_*$ sends a vertex to the corresponding point. The complex $\partial\bar\sigma$ has fewer simplices than $K$, so induction, the pair sequences and the five lemma give the comparison for $(\bar\sigma,\partial\bar\sigma)$.
+
+\emph{The new simplex.} On simplicial relative chains, inclusion of $(\bar\sigma,\partial\bar\sigma)$ into $(K,L)$ is an isomorphism: in both, only the generator $\sigma$ in degree $d$ remains. We check the singular relative inclusion too. For $d=0$, $\sigma$ is an isolated point, and the singular chains split as a direct sum for that point and $|L|$. For $d>0$, let $b$ be the barycentre and $W=|K|\setminus\{b\}$. Radial projection from $b$ retracts $W$ onto $|L|$, fixing $|L|$, and inside $|\sigma|$ it retracts $|\sigma|\setminus\{b\}$ onto $|\partial\bar\sigma|$. So the maps from the original pairs to these punctured pairs induce isomorphisms.
+
+Excision removes the closed set $|L|$ from $(|K|,W)$ and the closed boundary $|\partial\bar\sigma|$ from $(|\sigma|,|\sigma|\setminus\{b\})$. Each removed set lies inside the open punctured subspace. Both results are the same pair
+\[
+(\sigma^\circ,\sigma^\circ\setminus\{b\}).
+\]
+Here $\sigma^\circ$ is open in $|K|$ because $\sigma$ is not a face of anything else. Every map is induced by inclusion, so the singular inclusion of pairs is an isomorphism.
+
+\emph{Finish.} In the comparison square for the two pairs, the other three maps are now isomorphisms, so the map for $(K,L)$ is too. The pair sequences, the induction hypothesis for $L$ and the five lemma give the result for $K$. For any subcomplex pair, the two absolute comparisons and the pair sequences give the relative one.
+\end{proof}
+
+This answers the question of the opening.
+
+\begin{corollary}\label{cor:euler}
+The Betti numbers and Euler characteristic of a finite simplicial complex depend only on the homotopy type of its realization. Thus all finite triangulations of a space have the same alternating simplex count. In particular, the boundary of every bounded full-dimensional convex polyhedron in $\R^3$ satisfies $V-E+F=2$.
+\end{corollary}
+
+\begin{proof}
+The comparison theorem identifies the Betti numbers with ranks of singular homology, which is homotopy invariant. Their alternating sum is $\chi$, by Proposition~\ref{prop:smithhomology}. For the polyhedron, cut its polygonal faces into triangles by diagonals; each diagonal adds one edge and one face, so $V-E+F$ does not change. Radial projection from an interior point identifies the boundary with $S^2$, whose Betti numbers are $1,0,1$. So the count is $2$. The polyhedron must be bounded and have interior points for its boundary to be a sphere: a flat polygon or an unbounded slab is also a convex polyhedron, and its boundary is not a sphere.
+\end{proof}
+
+\begin{example}\label{ex:surfacesH}
+\emph{Turning loops into homology classes.} A loop is a singular $1$-cycle. For based loops $\gamma,\eta$, compose $\gamma\eta$ with the affine map $\Delta^2\to I$ taking its vertices to $0,\frac12,1$. The boundary of this $2$-simplex is $\eta-\gamma\eta+\gamma$. So joining loops becomes adding in $H_1$. A based homotopy gives a homology by the prism operator; its constant side paths cancel. This gives a homomorphism $h:\pi_1(X,x_0)\to H_1(X)$.
+
+On $S^1$, cover by two open arcs that meet in two arcs. Mayer--Vietoris gives $H_1(S^1)\cong\tilde H_0(\text{two points})=\Z$, as for the square of Example~\ref{ch06:exm:square}. Cut a positive loop into its pieces in the two arcs; $\delta$ sends it to the difference of the two overlap components, a generator up to sign. So $h$ sends the winding generator of $\pi_1(S^1)$ to a generator of $H_1(S^1)$. By naturality, a circle map acts on $H_1$ as multiplication by its winding number, which is therefore its degree.
+
+\emph{Surface groups become abelian.} Use the open covers of the bouquet from Chapter~5 with Mayer--Vietoris. Their star-shaped intersections are contractible, so a bouquet of $m$ circles has $H_1=\Z^m$, generated by its loops, and no higher homology. For $\Sigma_g$, remove the centre of the polygon to obtain $U$, which retracts onto the bouquet of $2g$ circles, and take the open polygon as $V$. The intersection retracts onto a circle. The attaching word has homology class
+\[
+a_1+b_1-a_1-b_1+\cdots+a_g+b_g-a_g-b_g=0.
+\]
+Reduced Mayer--Vietoris therefore contains
+\[
+0\to H_2(\Sigma_g)\to\Z\xrightarrow{0}\Z^{2g}
+\to H_1(\Sigma_g)\to0.
+\]
+It follows that $H_2=\Z$, $H_1=\Z^{2g}$, $H_0=\Z$, and all higher groups vanish. So $\chi(\Sigma_g)=2-2g$. For $g=0$ the sphere computation gives the same formula directly. This is also the index sum found in Chapter~4 for a smooth surface with $g$ handles.
+\end{example}
+
+\begin{remark}
+We quote two theorems about surfaces and do not prove them. Every compact surface can be triangulated (Rad\'o, 1925). Every closed connected orientable surface is homeomorphic to exactly one $\Sigma_g$ (the classification associated with Dehn and Heegaard, 1907, and Brahana, 1921). Together they identify the Euler characteristic of a triangulation with the smooth index sum of Chapter~4: on each closed connected orientable surface both are $2-2g$. For a disconnected compact surface, both split over its finitely many components and add. Hopf's 1927 paper gives a direct vector-field proof using vertices, edges and faces.
+\end{remark}
+
+\begin{beauty}
+\textbf{One torus, three calculations.} In Figure~\ref{fig:torustriang}, take a loop around each of the two glued directions. The surface computation above gives $H_1(T^2;\Z)\cong\Z^2$. The two coordinate projections send these two loop classes to the standard basis of $H_1(S^1;\Z)\oplus H_1(S^1;\Z)$. Together the projections give a surjection between free abelian groups of rank two, hence an isomorphism. So the two loops generate over the integers.
+
+In Chapter~3, the closed forms $\dd\theta_1$ and $\dd\theta_2$ were normalised to have period $1$ around their own coordinate circles (Exercise~\ref{ex:toruscohomology}). Each has period $0$ around the other circle. The integrals read the two generators one at a time. Corollary~\ref{cor:gaussbonnet} gives total curvature $2\pi\chi(T^2)=0$, and Chapter~4 found the same Euler characteristic from a tangent field with no zeros. On the sphere, Theorem~\ref{thm:spheres} gives $H_1(S^2;\Z)=0$, and the height function of Chapter~4 has two zeros of index $1$, so the total curvature is $4\pi$. Loops and boundaries on one side, a metric and an integral on the other, and the same number comes out.
+\end{beauty}
 
 \begin{figure}[ht]
 \centering
@@ -353,6 +507,8 @@ and a chain in $U_-$; its image under $\delta$ is their common boundary, a cycle
 
 \section{Invariance of domain and Borsuk--Ulam}
 
+Homology can also look at the complement of a set. A ball sitting inside a sphere, however crumpled, leaves a complement with no homology. An embedded sphere leaves exactly one hole. That is the Jordan curve theorem in every dimension.
+
 \begin{proposition}\label{prop:jordanbrouwer}
 Let $n\ge1$.
 \begin{enumerate}
@@ -363,23 +519,23 @@ In particular an embedded $S^{n-1}$ has a complement with exactly two path compo
 \end{proposition}
 
 \begin{proof}
-(a) Replace the ball by the homeomorphic cube $I^k$. Its complement is nonempty: otherwise the embedding would identify a contractible cube with the noncontractible sphere, contrary to their homology. For $k=0$ the complement of a point is $\R^n$, so the assertion holds.
+(a) Replace the ball by the homeomorphic cube $I^k$. Its complement is nonempty: otherwise the embedding would identify the contractible cube with the sphere, whose homology is different. For $k=0$ the complement of a point is $\R^n$, and the claim holds.
 
-Induct on $k$. Suppose a nonzero reduced class $\alpha$ exists in the complement of $h(I^k)$. Cut the last coordinate interval in half. The complements of the two image half-cubes are open sets $A,B$ with
+Induct on $k$. Suppose a nonzero reduced class $\alpha$ exists in the complement of $h(I^k)$. Cut the last coordinate interval in half. The complements of the images of the two half-cubes are open sets $A,B$ with
 \[
 A\cap B=S^n\setminus h(I^k),\qquad
 A\cup B=S^n\setminus h(I^{k-1}\times\{1/2\}).
 \]
-Induction makes the reduced homology of the union zero. Mayer--Vietoris therefore makes $\tilde H_i(A\cap B)\to\tilde H_i(A)\oplus\tilde H_i(B)$ an isomorphism, so $\alpha$ remains nonzero in at least one half-cube complement. Repeating produces nested closed intervals $J_m$ of lengths $2^{-m}$, with intersection $\{p\}$, such that the class stays nonzero in each $S^n\setminus h(I^{k-1}\times J_m)$.
+By induction the union has zero reduced homology. So Mayer--Vietoris makes $\tilde H_i(A\cap B)\to\tilde H_i(A)\oplus\tilde H_i(B)$ an isomorphism, and $\alpha$ stays nonzero in at least one of the two half-cube complements. Repeating gives nested closed intervals $J_m$ of length $2^{-m}$, shrinking to a point $p$, such that $\alpha$ stays nonzero in each $S^n\setminus h(I^{k-1}\times J_m)$.
 
-These increasing open complements have union $S^n\setminus h(I^{k-1}\times\{p\})$. The latter has zero reduced homology by induction, so a cycle representing $\alpha$ bounds a finite chain there. Its compact simplex images lie in one of the increasing complements: a finite subcover by these nested open sets suffices. It would then bound there already, a contradiction. In degree zero the cycle has augmentation zero and the same bounding argument applies; negative reduced degrees vanish because the complements are nonempty.
+These open complements increase, and their union is $S^n\setminus h(I^{k-1}\times\{p\})$. That set has zero reduced homology by induction, so a cycle representing $\alpha$ bounds a finite chain there. The finitely many compact simplex images of that chain lie in one of the increasing open sets. So the cycle already bounds there, a contradiction. In degree zero the cycle has augmentation zero and the same argument applies; negative reduced degrees vanish because the complements are nonempty.
 
-(b) For $k=0$, remove two points from $S^n$. The complement is $\R^n$ minus a point and retracts onto $S^{n-1}$. For $k\ge1$, divide $S^k$ into closed hemispheres $D_+,D_-$ meeting in $S^{k-1}$. The open sets $A=S^n\setminus h(D_+)$ and $B=S^n\setminus h(D_-)$ have zero reduced homology by (a). Their union is the complement of the equator image, and their intersection is the complement of $h(S^k)$. Mayer--Vietoris gives
+(b) For $k=0$, remove two points from $S^n$. The complement is $\R^n$ minus a point, which retracts onto $S^{n-1}$. For $k\ge1$, cut $S^k$ into closed hemispheres $D_+,D_-$ meeting in $S^{k-1}$. The open sets $A=S^n\setminus h(D_+)$ and $B=S^n\setminus h(D_-)$ have zero reduced homology by (a). Their union is the complement of the image of the equator, and their intersection is the complement of $h(S^k)$. Mayer--Vietoris gives
 \[
 \tilde H_i(S^n\setminus h(S^k))
 \cong\tilde H_{i+1}(S^n\setminus h(S^{k-1})).
 \]
-Induction proves the formula. Finally $\tilde H_0$ is free with one fewer generator than the number of path components when that number is finite; zero reduced $H_0$ for a nonempty space means one component, and $\tilde H_0=\Z$ means two. All complements here are open in $S^n$, hence locally path-connected, so these path components are open as well.
+Induction proves the formula. Finally, $\tilde H_0$ is free with one generator fewer than the number of path components, when that number is finite. So $\tilde H_0=0$ for a nonempty space means one component, and $\tilde H_0=\Z$ means two. The complements are open in $S^n$, hence locally path-connected, so their path components are open.
 \end{proof}
 
 \begin{theorem}[invariance of domain; Brouwer, 1912]\label{thm:invariancedomain}
@@ -387,18 +543,18 @@ If $U\subset\R^n$ is open and $h:U\to\R^n$ is continuous and injective, then $h(
 \end{theorem}
 
 \begin{proof}
-For $n=0$ the assertion concerns subsets of a single point and is immediate; the empty domain in any dimension is also immediate. Let $n\ge1$ and $x\in U$. Choose a closed ball $D$ about $x$ inside $U$, with boundary $S$. Regard the target $\R^n$ as a punctured $S^n$. The compact restriction to $D$ is an embedding. The preceding proposition makes $S^n\setminus h(S)$ have two open path components. It is the disjoint union of the nonempty path-connected sets
+Let $n\ge1$ and $x\in U$. Choose a closed ball $D$ about $x$ inside $U$, with boundary sphere $S$. Regard the target $\R^n$ as $S^n$ minus a point. The restriction of $h$ to the compact ball $D$ is an embedding. By Proposition~\ref{prop:jordanbrouwer}, $S^n\setminus h(S)$ has two path components, both open. It is the disjoint union of the nonempty path-connected sets
 \[
 S^n\setminus h(D)\quad\hbox{and}\quad h(D\setminus S).
 \]
-Each lies in one component. Since they cover both components, they must be precisely those two components. Thus $h(D\setminus S)$ is open in $S^n$, lies in $h(U)$ and contains $h(x)$. The image $h(U)$ is open. Applying this same argument to every open subset of $U$ shows that $h$ is an open map, so its inverse on the image is continuous.
+Each lies in one component, and together they cover both, so they are exactly the two components. So $h(D\setminus S)$ is open in $S^n$, lies in $h(U)$ and contains $h(x)$. Hence $h(U)$ is open. The same argument on every open subset of $U$ shows that $h$ is an open map, so its inverse on the image is continuous. For $n=0$, or for an empty domain, there is nothing to prove.
 \end{proof}
 
 \begin{beauty}
-The hypothesis says only that $h$ is continuous and one-to-one. It gives no derivative and no local inverse formula. Nevertheless, a sphere around $x$ still separates the target after deformation, and the image of the ball's interior must occupy one of the two components. Homology of the complement supplies the neighbourhood that calculus would have obtained from an invertible derivative. Volume~7, Chapter~3 asks whether $\R^2$ and $\R^3$ are homeomorphic. Deleting one point leaves both complements path-connected, and the comparison is left to this volume. Corollary~\ref{cor:brouwerH} separates the dimensions by local homology. The openness just proved separates them by a second route. If a homeomorphism carried $\R^3$ onto $\R^2$, inclusion of that coordinate plane in $\R^3$ would turn it into a continuous injection of the open set $\R^3$ into $\R^3$. The image would be a nonempty open subset of $\R^3$ lying in the plane. Every open ball in $\R^3$ meets the complement of the plane, so no such open set exists.
+The hypothesis says only that $h$ is continuous and one-to-one. There is no derivative and no formula for an inverse. Still, a sphere around $x$ separates the target, and the image of the open ball must fill one of the two pieces. Homology of the complement does the job that an invertible derivative does in calculus. Volume~7, Chapter~3 asks whether $\R^2$ and $\R^3$ are homeomorphic; removing one point leaves both connected, and the question was left to this volume. Corollary~\ref{cor:brouwerH} separates the dimensions by local homology. Invariance of domain gives a second route. If a homeomorphism carried $\R^3$ onto $\R^2$, following it by the inclusion of the coordinate plane in $\R^3$ would give a continuous injection of $\R^3$ into $\R^3$. Its image would be a nonempty open subset of $\R^3$ lying in a plane. Every open ball in $\R^3$ leaves the plane, so no such open set exists.
 \end{beauty}
 
-For the antipodal problem, coefficients modulo two let us add a simplex's two lifts without choosing a sign. All chain and gluing arguments above apply with these coefficients.
+For the antipodal problem, coefficients modulo two let us add the two lifts of a simplex without choosing a sign. All chain and gluing arguments above work with these coefficients.
 
 \begin{lemma}\label{lem:rpn}
 For $n\ge0$, $H_k(\R P^n;\Z/2)=0$ when $k>n$.
@@ -409,7 +565,7 @@ The case $n=0$ is a point. For $n\ge1$, remove $p=[0:\cdots:0:1]$ to form $U$. T
 \[
 [x_0:\cdots:x_n]\longmapsto[x_0:\cdots:x_{n-1}:(1-t)x_n]
 \]
-retracts $U$ onto $\R P^{n-1}$; its first $n$ coordinates cannot all vanish in $U$. Let $V=\{[x]:|x_n|>|x|/2\}$. In the chart $x_n=1$ it is the open ball $\sum_{j<n}x_j^2<3$, and $U\cap V=V\setminus\{p\}$ retracts onto $S^{n-1}$. For $k>n$, the outer terms in
+retracts $U$ onto $\R P^{n-1}$; the first $n$ coordinates cannot all vanish in $U$. Let $V=\{[x]:|x_n|>|x|/2\}$. In the chart $x_n=1$ it is the open ball $\sum_{j<n}x_j^2<3$, and $U\cap V=V\setminus\{p\}$ retracts onto $S^{n-1}$. For $k>n$, the outer terms in
 \[
 H_k(U)\oplus H_k(V)\to H_k(\R P^n)\to H_{k-1}(U\cap V)
 \]
@@ -421,34 +577,32 @@ For $n\ge1$, no continuous map $g:S^n\to S^{n-1}$ is odd, meaning $g(-x)=-g(x)$.
 \end{theorem}
 
 \begin{proof}
-For $n=1$, a map from connected $S^1$ to the two-point space $S^0$ is constant and cannot be odd. Take $n\ge2$ and use $\Z/2$ coefficients for the remainder of the homology argument.
+For $n=1$, a map from the connected $S^1$ to the two-point space $S^0$ is constant and cannot be odd. Take $n\ge2$, and use $\Z/2$ coefficients for the rest of the argument.
 
-Every singular simplex of $\R P^n$ has two lifts through $q:S^n\to\R P^n$, since its domain is convex and simply connected. Define the \emph{transfer} $\tau\sigma$ to be the sum of those two lifts. Faces lift in the same way, so $\tau$ is a chain map. We have a short exact sequence
+\emph{The transfer.} Every singular simplex of $\R P^n$ has two lifts through $q:S^n\to\R P^n$, since its domain is convex and simply connected. Let the \emph{transfer} $\tau\sigma$ be the sum of those two lifts. Faces lift the same way, so $\tau$ is a chain map. We have a short exact sequence
 \[
 0\to C(\R P^n)\xrightarrow{\tau}C(S^n)\xrightarrow{q_\#}C(\R P^n)\to0.
 \]
-Indeed $q_\#$ is onto, $q_\#\tau=2=0$, and a chain maps to zero exactly when the coefficients of its two lifts over every simplex agree. Such chains are precisely transfer images. Distinct downstairs simplices have disjoint pairs of lifts, so $\tau$ is injective.
+Indeed $q_\#$ is onto, $q_\#\tau=2=0$, and a chain maps to zero exactly when the coefficients of the two lifts over each simplex agree; such chains are exactly the transfers. Different simplices downstairs have disjoint pairs of lifts, so $\tau$ is injective.
 
-The zigzag lemma yields
+\emph{The groups.} The zigzag lemma gives
 \[
 \cdots\to H_k(\R P^n)\xrightarrow{\tau_*}H_k(S^n)
 \xrightarrow{q_*}H_k(\R P^n)\xrightarrow{\delta}H_{k-1}(\R P^n)\to\cdots.
 \]
-The map $q_*$ on $H_0=\Z/2$ is the identity because both spaces are path-connected. Exactness then makes $\tau_*=0$ on $H_0$, so $\delta:H_1(\R P^n)\to H_0(\R P^n)$ is an isomorphism. In the remaining degrees $1<k<n$, the sphere terms on either side vanish, making $\delta$ an isomorphism again. Hence $H_k(\R P^n)=\Z/2$ for $0\le k<n$.
-
-At the top the preceding lemma gives the exact segment
+On $H_0=\Z/2$ the map $q_*$ is the identity, because both spaces are path-connected. Exactness then makes $\tau_*=0$ on $H_0$, so $\delta:H_1(\R P^n)\to H_0(\R P^n)$ is an isomorphism. For $1<k<n$, the sphere terms on both sides vanish, and $\delta$ is again an isomorphism. So $H_k(\R P^n)=\Z/2$ for $0\le k<n$. At the top, Lemma~\ref{lem:rpn} gives the exact segment
 \[
 0\to A\xrightarrow{\tau_*}\Z/2\xrightarrow{q_*}A
 \xrightarrow{\delta}\Z/2\to0,\qquad A=H_n(\R P^n).
 \]
-The injection restricts $A$ to zero or $\Z/2$, while the final surjection rules out zero. Thus $A=\Z/2$, the transfer is an isomorphism, $q_*=0$, and $\delta$ is an isomorphism. These specific connecting and transfer maps are isomorphisms; the quotient map at the top is not.
+The injection allows only $A=0$ or $\Z/2$, and the final surjection rules out $0$. So $A=\Z/2$, the transfer is an isomorphism, $q_*=0$, and $\delta$ is an isomorphism. The connecting maps and the top transfer are isomorphisms; the quotient map at the top is not.
 
-If an odd $g:S^n\to S^{n-1}$ existed, include its target as the equator to obtain an odd self-map $f$ of $S^n$. It induces $\bar f$ on projective space. Oddness gives $f_\#\tau=\tau\bar f_\#$, because it carries each pair of antipodal lifts to the pair over the composed simplex. Naturality makes $\bar f_*$ commute with $\delta$. It is the identity on $H_0$, hence on every $H_k(\R P^n)$ through the connecting isomorphisms. The top transfer then makes $f_*$ an isomorphism on $H_n(S^n)$. But $f$ misses a point, so it factors through a contractible punctured sphere and has zero action there. This contradiction excludes $g$.
+\emph{The contradiction.} If an odd $g:S^n\to S^{n-1}$ existed, include its target as the equator to obtain an odd self-map $f$ of $S^n$. It induces a map $\bar f$ of projective space. Oddness gives $f_\#\tau=\tau\bar f_\#$, because $f$ carries each pair of antipodal lifts to the pair over the image simplex. So $f$ and $\bar f$ give a map of the transfer sequences, and $\bar f_*$ commutes with $\delta$. It is the identity on $H_0$, hence on every $H_k(\R P^n)$ through the connecting isomorphisms. The top transfer then makes $f_*$ an isomorphism on $H_n(S^n)$. But $f$ misses a point, so it factors through a contractible punctured sphere and acts as zero there. This contradiction rules out $g$.
 
-Finally, if $f(x)-f(-x)$ never vanished, its normalization would be an odd map to $S^{n-1}$. Conversely an odd map into $S^{n-1}\subset\R^n$ has distinct antipodal values, since its values are nonzero. This proves the equivalence.
+Finally, if $f(x)-f(-x)$ never vanished, its normalization would be an odd map to $S^{n-1}$. Conversely an odd map into $S^{n-1}\subset\R^n$ takes different values at antipodes, since its values are nonzero. This proves the equivalence.
 \end{proof}
 
-The computation also gives $H_k(\R P^n;\Z/2)=\Z/2$ for $0\le k\le n$ and zero above. For $n=1$ this follows from $\R P^1\cong S^1$, and for $n=0$ from the point calculation. Modulo two, projective space has a nonzero homology class in each degree up to its dimension.
+The computation also gives $H_k(\R P^n;\Z/2)=\Z/2$ for $0\le k\le n$ and zero above. For $n=1$ this follows from $\R P^1\cong S^1$, and for $n=0$ from the point. Modulo two, projective space has one nonzero class in each degree up to its dimension.
 
 \begin{corollary}[the ham sandwich theorem]\label{cor:hamsandwich}
 For $n\ge1$, any $n$ bounded Lebesgue measurable subsets $A_1,\ldots,A_n$ of $\R^n$ can be bisected simultaneously by one affine hyperplane, with equal measure on its two open sides.
@@ -459,26 +613,52 @@ For $u=(u_0,u')\in S^n\subset\R\times\R^n$, put
 \[
 f_i(u)=\lambda\{x\in A_i:\langle u',x\rangle>u_0\}.
 \]
-When $u'\ne0$, the boundary hyperplane has measure zero, by a linear change of variables and Fubini. For convergent parameters its half-space indicator therefore converges almost everywhere; dominated convergence, with the integrable bound $1_{A_i}$, proves continuity. At $(1,0)$ the half-space misses all bounded $A_i$ for nearby parameters, and at $(-1,0)$ it contains them, so continuity holds there too.
+When $u'\ne0$, the hyperplane $\langle u',x\rangle=u_0$ has measure zero, by a linear change of variables and Fubini. For converging parameters the half-space indicators therefore converge almost everywhere, and dominated convergence, with the integrable bound $1_{A_i}$, proves continuity. Near $(1,0)$ the half-space misses all the bounded $A_i$, and near $(-1,0)$ it contains them, so $f_i$ is continuous there too.
 
-Borsuk--Ulam gives $f_i(u)=f_i(-u)$ for every $i$. For $u'\ne0$ the two open half-spaces exhaust each $A_i$ up to a null hyperplane, so both measures equal $\lambda(A_i)/2$. If $u'=0$, equality forces every $A_i$ to be null, in which case any affine hyperplane works.
+Borsuk--Ulam gives $u$ with $f_i(u)=f_i(-u)$ for every $i$. For $u'\ne0$ the two open half-spaces cover each $A_i$ up to a null hyperplane, so both measures equal $\lambda(A_i)/2$. If $u'=0$, equality forces every $A_i$ to be null, and then any affine hyperplane works.
 \end{proof}
 
-In three dimensions, one plane can bisect bread, ham and cheese at once, regardless of their bounded measurable shapes. Steinhaus posed the problem in Lw\'ow, and Banach reduced it to the antipodal theorem; the 1938 \emph{Mathesis Polska} note records that exchange. Stone and Tukey published the general-dimensional version in 1942.
+In three dimensions, one plane can cut bread, ham and cheese each into two equal halves, whatever their bounded measurable shapes. Hugo Steinhaus posed the problem in Lw\'ow, and Stefan Banach reduced it to the antipodal theorem; a 1938 note in \emph{Mathesis Polska} records the exchange. Arthur Stone and John Tukey published the version in every dimension in 1942.
 
-\section{What we proved, and what comes next}
+\section{Workshop: why does a football have twelve pentagons?}\label{ch06:sec:workshop}
 
-The filled triangle from the opening carries a chain whose boundary is its edge loop. Removing the face removes that boundary without removing the cycle. In larger spaces the same quotient of cycles by boundaries gives groups that survive homotopy. Singular chains make them topological invariants; the comparison theorem lets finite triangulations compute them by matrices.
+A classic football is stitched from black pentagons and white hexagons, with three patches meeting at every corner. Count its pentagons: there are $12$. The hexagons number $20$. Would a bigger ball, with more hexagons, need more pentagons?
 
-On $\Sigma_g$, the calculation gives one connected component, $2g$ independent one-dimensional classes and one top-dimensional class. Their alternating ranks are $1-2g+1=2-2g$. That explains why triangulating a handle changes the Euler count without making it depend on the chosen faces. Torsion adds information that the alternating rank cannot retain, as the projective-plane exercises show.
+Try small cases. The regular dodecahedron is a ball made of pentagons only: $12$ of them, and no hexagons. The football has $12$ pentagons and $20$ hexagons. The carbon molecule $\mathrm C_{60}$, found in 1985, has the football's shape, with sixty atoms at the corners. Larger carbon cages of the same kind, the fullerenes, have more hexagons, and every one of them has exactly $12$ pentagons.
 
-\textbf{One torus, three calculations.} In Figure~\ref{fig:torustriang}, take a loop around each of the two glued directions. The surface computation above gives $H_1(T^2;\Z)\cong\Z^2$. The two coordinate projections send these two loop classes to the standard basis of $H_1(S^1;\Z)\oplus H_1(S^1;\Z)$. Together the projections give a surjection between free abelian groups of rank two, hence an isomorphism. Thus the two loops generate over the integers.
+\emph{A first attempt.} Count edges and corners. Let $p$ be the number of pentagons and $h$ the number of hexagons. Each edge borders two patches, so $2E=5p+6h$. Each corner meets three edges, and each edge has two ends, so $3V=2E$. That is two equations for four unknowns, $V$, $E$, $p$ and $h$. Any $p$ and $h$ that make $5p+6h$ divisible by $6$ pass both tests, for instance $p=0$ and $h=20$. So the counting alone cannot force the pentagons. A ball made only of hexagons is not ruled out yet.
 
-In Chapter~3, the closed forms $\dd\theta_1$ and $\dd\theta_2$ were normalised to have period $1$ around their respective coordinate circles (Exercise~\ref{ex:toruscohomology}). Each has period $0$ around the other circle. These integrals read the two generators one at a time. Corollary~\ref{cor:gaussbonnet} gives total curvature $2\pi\chi(T^2)=0$. Chapter~4 computed that Euler characteristic from a nowhere-zero tangent field.
+\emph{The change of view.} The two equations describe the patches. They know nothing about the shape they close up into. The shape enters through $V-E+F$, which is $2$ for every way of cutting a sphere into pieces (Corollary~\ref{cor:euler}).
 
-On the sphere, Theorem~\ref{thm:spheres} gives $H_1(S^2;\Z)=0$. The gradient of the height function in Chapter~4 has two zeros of index $1$, so the total curvature is $4\pi$. The homology calculation uses loops and boundaries, while the curvature calculation uses the metric and its integral.
+\emph{The clean argument.} Put $F=p+h$, $E=\frac{5p+6h}2$ and $V=\frac{2E}3$. Then
+\[
+V-E+F=-\frac E3+p+h=-\frac{5p+6h}6+p+h=\frac p6.
+\]
+The hexagons cancel. Euler's formula says the left side is $2$, so $p=12$, whatever $h$ is. The football checks: $V=60$, $E=90$, $F=32$, and $60-90+32=2$. So does the dodecahedron: $20-30+12=2$.
 
-Part~II ends with these ways of distinguishing spaces. Part~III asks what happens when a manifold is also a group. Rotations and invertible matrices can be multiplied as well as moved continuously. Chapter~7 uses that extra operation to connect tangent vectors, exponentials and global transformations.
+The same count on a torus, where $V-E+F=0$, gives $p=0$. A torus can be tiled by hexagons alone, three at each corner, like a sheet of honeycomb rolled into a tube and closed into a ring. A sphere cannot. Figure~\ref{fig:ch06-corners} shows the same fact in terms of angles. Three regular hexagons fill $360^\circ$ around a corner and lie flat. A pentagon with two hexagons fills only $348^\circ$, and the missing $12^\circ$ makes the surface bend. The twelve pentagons have $60$ corners, and $60\cdot12^\circ=720^\circ$, the total angle defect of every convex polyhedron in Descartes's theorem, and the total curvature $4\pi$ of the sphere in Chapter~4.
+
+\begin{figure}[ht]\centering\fig{ch06-corners}
+\caption{Left: three regular hexagons meet in $360^\circ$ and lie flat. Right: a regular pentagon and two hexagons fill only $348^\circ$; the rust wedge is the missing $12^\circ$. On a football the $60$ pentagon corners miss $720^\circ$ in all, the total curvature of a sphere.}
+\label{fig:ch06-corners}
+\end{figure}
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} A geodesic dome, closed up into a full sphere, is made of triangles. At each corner either $5$ or $6$ triangles meet. How many corners have $5$?
+
+\textbf{Hint 1.} Let $n_5$ and $n_6$ count the two kinds of corner. Count edge ends at corners, and edge sides along triangles. \textbf{Hint 2.} You should find $3F=2E=5n_5+6n_6$.
+
+\textbf{Solution.} Each triangle has three edges and each edge borders two triangles, so $3F=2E$. Each edge has two ends, so $2E=5n_5+6n_6$. With $V=n_5+n_6$,
+\[
+V-E+F=V-\frac E3=n_5+n_6-\frac{5n_5+6n_6}6=\frac{n_5}6.
+\]
+A triangulated sphere has $V-E+F=2$, by Corollary~\ref{cor:euler}, so $n_5=12$. The icosahedron is the smallest example: $12$ corners, all of them with $5$ triangles, and $12-30+20=2$.
+
+\section*{What this chapter prepares}
+
+Holes now have groups. A cycle is a chain whose boundary cancels, and $H_k$ is the cycles modulo the boundaries. Matrices compute it for a triangulated space, Mayer--Vietoris computes it by gluing, and singular chains make it independent of the triangulation. That is why $V-E+F$ is $2$ on every cut-up sphere and $0$ on every cut-up torus. The sphere $S^n$ has exactly one hole, in dimension $n$. From that one computation came the fixed point theorem of Brouwer, invariance of domain, and the theorem of Borsuk and Ulam.
+
+The next chapter studies spaces that are also groups. The rotations of space form a three-dimensional manifold, $SO(3)$, and two rotations can be multiplied. Turn a book once around a vertical axis. That full turn is a loop of rotations, and it cannot be shrunk to the rotation that does nothing. Turn it twice, and the loop can be shrunk. That is the group $\Z/2$ of Exercise~\ref{ex:rp3}, met again as a fact about rotations. The next question is why one turn is stuck and two turns are not. Chapter~7 answers it with the exponential of a matrix and a second group, $SU(2)$, which wraps twice around the rotations.
 
 \section{Exercises}
 
@@ -530,6 +710,23 @@ is a homotopy from the identity to the antipodal map. (b) Deduce that $n$ is odd
 and all other groups zero. (a) Give explicit integer row and column operations computing its homology. (b) Reduce the matrices over $\Q,\Z/2,\Z/3$ and compute the resulting homology in each degree. (c) Check the Euler characteristic in every case and explain why ranks over different fields detect information that the Euler characteristic loses.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{ch06:ex:square}
+\emph{A square, a diagonal, two triangles.} (a) Write the $4\times4$ matrix $\partial_1$ of the hollow square of Example~\ref{ch06:exm:square} and compute $H_0$ and $H_1$ from it. (b) Add the diagonal edge $[02]$ and compute again. (c) Now add the two triangles $[012]$ and $[023]$. Compute the homology and check $V-E+F$ at each stage.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{ch06:ex:hexagons}
+\emph{Pentagons, hexagons, heptagons.} A closed surface is tiled by pentagons, hexagons and heptagons, $p$, $h$ and $q$ of them, with three tiles at every corner. (a) Show that $V-E+F=(p-q)/6$. (b) Deduce that on a sphere $p=q+12$, and that on a torus $p=q$. (c) Can a convex polyhedron have only hexagonal faces, with three at each corner?
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{ch06:ex:mobius}
+\emph{The M\"obius band with five triangles.} Take vertices $0,\dots,4$ and the five triangles $[i,i+1,i+2]$, indices modulo $5$ and written in increasing order, as in Figure~\ref{fig:ch06-mobius}. (a) Show that there are $10$ edges, that the five edges $\{i,i+1\}$ each lie in two triangles, and that the five edges $\{i,i+2\}$ each lie in one and form a single boundary circle. (b) Show that $H_0=\Z$, $H_1=\Z$ and $H_2=0$. (c) Let $c=[01]+[12]+[23]+[34]-[04]$ and $b=[02]+[24]-[14]+[13]-[03]$. Show that both are cycles and that $[b]=2[c]$ in $H_1$. Why does this mean the band cannot be an annulus?
+\end{exercise}
+
+\begin{figure}[ht]\centering\fig{ch06-mobius}
+\caption{Five triangles in a strip. The left end edge runs from $0$ up to $1$, the right end edge from $0$ down to $1$; gluing them as the arrows show puts a half twist in the strip and makes a M\"obius band. Its boundary runs $0,2,4,1,3$ and back to $0$: one circle.}
+\label{fig:ch06-mobius}
+\end{figure}
+
 \section{Hints}
 
 \begin{hint}{ex:kleinrp2}
@@ -562,115 +759,159 @@ Oddness induces a map of the transfer short exact sequences. Start at $H_0$ and 
 \begin{hint}{ex:v9-torsion-matrix}
 In the upper $2\times2$ block, subtract the first row from the second, swap them, then clear the first column and row. Over a field only the rank of this boundary map remains.
 \end{hint}
+\begin{hint}{ch06:ex:square}
+The square's $\partial_1$ has rank $3$, and so does the matrix with the diagonal added. Compare with Example~\ref{ch06:exm:hollow}.
+\end{hint}
+\begin{hint}{ch06:ex:hexagons}
+Copy the workshop: $2E=5p+6h+7q$ and $3V=2E$.
+\end{hint}
+\begin{hint}{ch06:ex:mobius}
+Compute ranks: $\partial_1$ has rank $4$ and $\partial_2$ has rank $5$. For (c), compute $\partial$ of the sum of all five triangles.
+\end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:kleinrp2}
 \idea Integer signs in the attaching word survive as torsion. Modulo two, a twice-traversed boundary becomes zero.
-\writeup (a) The punctured attached disc retracts onto the circle skeleton. As in Example~\ref{ex:surfacesH}, reduced Mayer--Vietoris gives
+\writeup (a) The punctured disc retracts onto the circle. As in Example~\ref{ex:surfacesH}, reduced Mayer--Vietoris gives
 \[
 0\to H_2(\R P^2)\to\Z\xrightarrow{\times2}\Z\to H_1(\R P^2)\to0.
 \]
-The doubling map is injective with cokernel $\Z/2$, so $H_2=0$ and $H_1=\Z/2$. Over $\Z/2$ the map vanishes, giving $H_2=\Z/2$ (and $H_1=\Z/2$). The space is connected, so $H_0=\Z$ over the integers.
+Doubling is injective with cokernel $\Z/2$, so $H_2=0$ and $H_1=\Z/2$. Over $\Z/2$ the map is zero, which gives $H_2=\Z/2$ (and $H_1=\Z/2$). The space is connected, so $H_0=\Z$ over the integers.
 
-(b) In the Klein bottle the corners identify to one vertex and the two edges form a bouquet. The boundary word has additive image $a+b-a+b=2b$. Thus
+(b) In the Klein bottle the corners become one vertex and the two edges a bouquet. The boundary word has additive image $a+b-a+b=2b$. So
 \[
 0\to H_2\to\Z\xrightarrow{1\mapsto(0,2)}\Z^2\to H_1\to0.
 \]
-The map is injective with cokernel $\Z\oplus\Z/2$. There is no higher homology, by the same Mayer--Vietoris sequence, so the integral Betti numbers are $1,1,0$ and $\chi=0$. The torsion factor contributes no integral rank.
+The map is injective with cokernel $\Z\oplus\Z/2$. There is no higher homology, by the same sequence, so the integral Betti numbers are $1,1,0$ and $\chi=0$. The torsion contributes nothing to the ranks.
 \end{solution}
 
 \begin{solution}{ex:hairydegree}
-\idea A nonzero tangent direction gives a continuous half-turn from each point to its antipode. Degree prevents those half-turns from existing in even dimensions.
-\writeup (a) Tangency gives $x\perp X(x)$, so the displayed vector has squared norm $\cos^2(\pi t)+\sin^2(\pi t)=1$. It is continuous, equals $x$ at $t=0$ and $-x$ at $t=1$. (b) Homotopy invariance would give $1=\deg(-\mathrm{id})=(-1)^{n+1}$, forcing $n$ odd.
+\idea A nonzero tangent direction gives a continuous half-turn from each point to its antipode. Degree forbids those half-turns in even dimensions.
+\writeup (a) Tangency gives $x\perp X(x)$, so the displayed vector has squared length $\cos^2(\pi t)+\sin^2(\pi t)=1$. It is continuous, equals $x$ at $t=0$ and $-x$ at $t=1$. (b) Homotopy invariance would give $1=\deg(-\mathrm{id})=(-1)^{n+1}$, so $n$ is odd.
 
-(c) If $f(x)\ne x$, the segment $(1-t)f(x)-tx$ never vanishes: vanishing for $0<t<1$ would make the two unit vectors $f(x),x$ equal, while endpoints cannot vanish. Its normalization therefore joins $f$ to $-\mathrm{id}$. If $f(x)\ne-x$, normalize $(1-t)f(x)+tx$ to join $f$ to the identity. For even $n$, the respective degrees would be $-1$ and $1$, so both avoidance conditions cannot hold together. On $S^0$ every tangent vector is zero, so there is no nowhere-zero tangent field; for any self-map, the image of either chosen point is that point or its antipode, giving the final alternative directly.
+(c) If $f(x)\ne x$, the vector $(1-t)f(x)-tx$ never vanishes: for $0<t<1$ vanishing would make the unit vectors $f(x)$ and $x$ equal, and the ends are unit vectors. Normalizing joins $f$ to $-\mathrm{id}$. If $f(x)\ne-x$, normalize $(1-t)f(x)+tx$ to join $f$ to the identity. For even $n$ these have degrees $-1$ and $1$, so both conditions cannot hold together. On $S^0$ every tangent vector is zero, so there is no tangent field without zeros; and any self-map sends each point to itself or to its antipode, which gives the final alternative directly.
 \end{solution}
 
 \begin{solution}{ex:lhuilier}
-\idea The torus's zero count is $1-2+1$, the alternating homology ranks. Changing the triangles cannot change those groups.
-\writeup (a) Each of the nine small squares contributes its bottom, left and diagonal edges, and two triangles, after opposite-side gluing. Thus there are nine vertices, $27$ edges and $18$ triangles, giving zero. The comparison theorem makes this the same for every finite triangulation, and the surface homology calculation gives $1-2+1=0$ independently. A toroidal frame boundary therefore does not meet the sphere-boundary hypothesis in the polyhedron formula.
+\idea The torus's count is $1-2+1$, the alternating sum of its homology ranks. Changing the triangles cannot change those groups.
+\writeup (a) After gluing, each of the nine small squares contributes its bottom, left and diagonal edges and two triangles. So there are $9$ vertices, $27$ edges and $18$ triangles, and the count is $0$. Corollary~\ref{cor:euler} makes it the same for every finite triangulation, and the surface computation gives $1-2+1=0$ independently. So the frame's boundary is not a sphere, and the polyhedron formula does not apply to it.
 
-(b) For a one-dimensional simplicial complex, the only simplex counts are $V,E$ and the only possible Betti numbers are $b_0,b_1$. Euler--Poincar\'e gives $b_0-b_1=V-E$. For a nonempty connected graph $b_0=1$, so $b_1=E-V+1$, matching the free-group rank in Theorem~\ref{thm:wedge}. For a disconnected graph the ranks add over components. For the empty graph all four quantities are zero.
+(b) For a one-dimensional complex the only simplex counts are $V$ and $E$, and the only Betti numbers are $b_0$ and $b_1$. Euler--Poincar\'e gives $b_0-b_1=V-E$. For a nonempty connected graph $b_0=1$, so $b_1=E-V+1$, the rank in Theorem~\ref{thm:wedge}. For a disconnected graph the ranks add over components. For the empty graph all four numbers are zero.
 \end{solution}
 
 \begin{solution}{ex:coveringchi}
 \idea Lift each whole simplex, then use uniqueness on its faces to glue the lifted pieces. This multiplies every simplex count by the number of sheets.
-\writeup (a) A simplex is convex and locally path-connected, so its inclusion into $|K|$ has a unique lift through any chosen point over one vertex, by the lifting criterion. There are $k$ choices. Each lift is injective because projecting it recovers the original simplex. If two lifts of that simplex meet, their meeting point projects to the same domain point, so uniqueness makes them identical. The restrictions of these lifts to a face are precisely the lifts of that face.
+\writeup (a) A simplex is convex and locally path-connected, so its inclusion into $|K|$ has a unique lift through each chosen point over one vertex, by the lifting criterion. There are $k$ choices. Each lift is injective, because projecting it gives back the original simplex. If two lifts of the same simplex meet, the meeting point lies over a single point of the simplex, so uniqueness makes them identical. The restrictions of these lifts to a face are exactly the lifts of that face.
 
-For two downstairs simplices $\sigma,\eta$, their intersection is their common face or empty. Over a nonempty common face, two chosen lifts either coincide on that whole face or have disjoint images, by uniqueness. Thus two lifted simplex images intersect in a common lifted face or not at all. Their vertex sets also distinguish them: equal lifted vertex sets project to the same simplex and give agreement at a vertex. They form a finite simplicial complex $\tilde K$, ordered by the downstairs order with arbitrary tie breaking within fibres.
+For two simplices $\sigma,\eta$ downstairs, their intersection is a common face or empty. Over a nonempty common face, two chosen lifts either coincide on the whole face or have disjoint images, by uniqueness. So two lifted simplices meet in a common lifted face or not at all. Their vertex sets also tell them apart: equal lifted vertex sets lie over the same simplex and agree at a vertex. So the lifts form a finite simplicial complex $\tilde K$, ordered by the order downstairs with ties in a fibre broken arbitrarily.
 
-The glued lift map $|\tilde K|\to\tilde X$ is a continuous bijection. The total space is Hausdorff: different projections have disjoint inverse-image neighbourhoods, and points over the same basepoint separate into different sheets of an evenly covered neighbourhood. Compactness of the finite realization now makes the bijection a homeomorphism. If $k=0$ is allowed, the total space and lifted complex are empty and the same conclusion holds.
+The glued map $|\tilde K|\to\tilde X$ is a continuous bijection. The total space is Hausdorff: points with different projections have disjoint neighbourhoods pulled back from below, and points over the same point lie in different sheets of an evenly covered set. A continuous bijection from a compact space to a Hausdorff space is a homeomorphism. If $k=0$ is allowed, both sides are empty.
 
-(b) Each $c_j$ multiplies by $k$, hence so does its finite alternating sum. (c) Subdivide each circle in $R_n$ into three edges to get an actual simplicial complex with $\chi=1-n$. Its connected $k$-sheeted graph cover has $\chi=1-\operatorname{rank}H$, giving the index formula. For closed orientable surfaces, the quoted triangulation theorem and $\chi(\Sigma_g)=2-2g$ give $2-2h=k(2-2g)$. These connected nonempty covers have $k\ge1$.
+(b) Each $c_j$ is multiplied by $k$, hence so is the alternating sum. (c) Cut each circle of $R_n$ into three edges to get a simplicial complex with $\chi=1-n$. A connected $k$-sheeted graph cover has $\chi=1-\operatorname{rank}H$, which gives $1-\operatorname{rank}H=k(1-n)$, the index formula. For closed orientable surfaces, the quoted triangulation theorem and $\chi(\Sigma_g)=2-2g$ give $2-2h=k(2-2g)$. These connected covers have $k\ge1$.
 \end{solution}
 
 \begin{solution}{ex:lusternik}
 \idea Equal distances at antipodes force either a shared membership in one of the first sets or membership in the last set for both points.
-\writeup For $n\ge1$, put $f_i(x)=d(x,F_i)$ for nonempty $F_i$, and $f_i(x)=1$ otherwise, for $1\le i\le n$. Each coordinate is continuous. Borsuk--Ulam supplies $x$ with $f(x)=f(-x)$. If some coordinate is zero, that set is nonempty and closed, so both points belong to it. If every coordinate is positive, neither point belongs to any of the first $n$ sets. The covering assumption puts both in $F_{n+1}$. For $n=0$, the only covering set is all of $S^0$, which already contains the antipodal pair.
+\writeup For $n\ge1$ and $1\le i\le n$, put $f_i(x)=d(x,F_i)$ if $F_i$ is nonempty and $f_i(x)=1$ otherwise. Each is continuous. Borsuk--Ulam gives $x$ with $f(x)=f(-x)$. If some coordinate is zero, that set is nonempty and closed, so it contains both $x$ and $-x$. If every coordinate is positive, neither point lies in the first $n$ sets, and the covering puts both in $F_{n+1}$. For $n=0$, the single covering set is all of $S^0$, which contains the antipodal pair.
 \end{solution}
 
 \begin{solution}{ex:pancakes}
-\idea Area bisections of shrinking discs give a limiting line. Points strictly on either side of that line eventually contribute whole discs there, which bounds their number.
-\writeup (a) Apply the ham sandwich theorem with $n=2$. (b) If $P\cup Q$ is empty, any line works. If it is a singleton, any line through that point works, whether the point belongs to one set or both. Otherwise choose $\varepsilon_j\downarrow0$ smaller than half the minimum separation of distinct points in $P\cup Q$. For each family replace its points by discs of radius $\varepsilon_j$. Within each family these are disjoint equal-area discs. A point common to the two families simply supplies a disc to each.
+\idea Area bisections of shrinking discs give a limiting line. Points strictly on one side of that line eventually contribute whole discs there, which bounds their number.
+\writeup (a) Apply the ham sandwich theorem with $n=2$. (b) If $P\cup Q$ is empty, any line works. If it is a single point, any line through that point works, whether the point lies in one set or both. Otherwise choose $\varepsilon_j\downarrow0$ smaller than half the least distance between distinct points of $P\cup Q$. Replace the points of each family by discs of radius $\varepsilon_j$. Within one family these discs are disjoint and of equal area. A point common to both families gives a disc to each.
 
-Part (a) gives a line $\ell_j=\{x:\langle u_j,x\rangle=c_j\}$, $|u_j|=1$, bisecting both families' areas. At least one family is nonempty; a line bisecting its positive area meets a fixed bounded disc containing all the small discs, so $c_j$ is bounded. Pass to a subsequence with $(u_j,c_j)\to(u,c)$, where $|u|=1$.
+Part (a) gives a line $\ell_j=\{x:\langle u_j,x\rangle=c_j\}$, $|u_j|=1$, bisecting both families' areas. At least one family is nonempty, and a line bisecting its positive area meets a fixed disc containing all the small discs, so $c_j$ is bounded. Pass to a subsequence with $(u_j,c_j)\to(u,c)$, where $|u|=1$.
 
-Every point strictly on a given side of $\ell=\{\langle u,x\rangle=c\}$ eventually has its whole tiny disc on that side of $\ell_j$. Since there are finitely many points, this holds simultaneously for all points of either family strictly on that side. If there are $s$ of them in $P$, their disjoint discs contribute $s\pi\varepsilon_j^2$ to a half-area of $|P|\pi\varepsilon_j^2/2$, so $s\le|P|/2$. The same argument applies to $Q$ and the other side. Empty families cause no restriction. Points on the limiting line need not be counted on either open side. The cited algorithmic work uses this discrete bisection principle.
+Every point strictly on one side of $\ell=\{\langle u,x\rangle=c\}$ eventually has its whole tiny disc on that side of $\ell_j$. There are finitely many points, so this holds for all of them at once. If $s$ points of $P$ lie strictly on that side, their discs contribute $s\pi\varepsilon_j^2$ to half the area $|P|\pi\varepsilon_j^2/2$, so $s\le|P|/2$. The same holds for $Q$ and for the other side. An empty family imposes nothing. Points on $\ell$ are not counted on either open side. The algorithms paper of Lo, Matou\v sek and Steiger in the sources computes such lines.
 \end{solution}
 
 \begin{solution}{ex:v9-degree-attachment}
-\idea The attached face kills $d$ times the circle generator. Its kernel measures top homology; its cokernel measures which circle classes remain.
-\writeup (a) Cover $M_d$ by the complement $U$ of the disc's centre and the open disc $V$. The first retracts onto the original circle, the second contracts, and their intersection retracts onto a circle. Its generator maps to the attaching loop of degree $d$, so Mayer--Vietoris gives
+\idea The attached face kills $d$ times the circle generator. Its kernel gives the top homology; its cokernel gives which circle classes remain.
+\writeup (a) Cover $M_d$ by the complement $U$ of the disc's centre and the open disc $V$. The first retracts onto the original circle, the second shrinks to a point, and their intersection retracts onto a circle. Its generator maps to the attaching loop, of degree $d$, so Mayer--Vietoris gives
 \[
 0\to H_2(M_d;R)\to R\xrightarrow{\times d}R\to H_1(M_d;R)\to0.
 \]
 The space is connected, so $H_0(M_d;R)=R$, and the same sequence makes all groups above degree two zero. Over $\Z$, if $d\ne0$ the kernel is zero and the cokernel is $\Z/|d|$ (zero for $|d|=1$). If $d=0$, both $H_1$ and $H_2$ are $\Z$.
 
-(b) Over $\Q$, nonzero $d$ is invertible, giving $H_1=H_2=0$; for $d=0$ both are $\Q$. Over $\Z/2$, odd $d$ gives an invertible map and zero groups, while even $d$, including zero and negative even integers, gives the zero map and $H_1=H_2=\Z/2$. Thus a nonzero even attaching degree has no positive-dimensional rational homology, but modulo two both classes appear. The equation that used to identify a multiple of the loop with a boundary becomes zero, leaving both the loop and the attached face as classes.
+(b) Over $\Q$, a nonzero $d$ is invertible, so $H_1=H_2=0$; for $d=0$ both are $\Q$. Over $\Z/2$, an odd $d$ is invertible and both groups vanish, while an even $d$, including zero and negative even integers, gives the zero map and $H_1=H_2=\Z/2$. So a nonzero even attaching degree has no positive-dimensional rational homology, yet modulo two both classes appear. The relation that made a multiple of the loop a boundary becomes $0=0$, and both the loop and the attached face survive as classes.
 
-(c) For $d=0$ the attaching circle collapses to one point of the original circle. The quotient disc with its whole boundary collapsed is $S^2$, so $M_0=S^1\vee S^2$, consistent with the two free classes. For $d=1$ the boundary is attached homeomorphically to the original circle, producing a disc and zero reduced homology. For $d=2$, each pair of antipodal boundary points has the same image; the circle is identified with that boundary quotient, so $M_2$ is the projective plane. Its order-two integer class and mod-two top class agree with the earlier calculation.
+(c) For $d=0$ the boundary circle is sent to a single point of the original circle. A disc with its whole boundary collapsed is $S^2$, so $M_0=S^1\vee S^2$, with its two free classes. For $d=1$ the boundary is glued homeomorphically onto the circle, which gives a disc and zero reduced homology. For $d=2$, antipodal boundary points have the same image, so $M_2$ is the projective plane. Its integer class of order two and its mod-two top class match Exercise~\ref{ex:kleinrp2}.
 \end{solution}
 
 \begin{solution}{ex:v9-local-homology}
-\idea Local homology records how many cycles remain when one point is removed from a small neighbourhood. A boundary point and an interior point leave different punctured neighbourhoods.
-\writeup (a) Both $\R^n$ and $H$ are contractible. Their punctured versions are nonempty for $n\ge1$, so the pair sequences give zero in degree zero and identify relative degree $k\ge1$ with reduced degree $k-1$ of the punctured space. Radial projection retracts $\R^n\setminus\{0\}$ onto $S^{n-1}$, giving
+\idea Local homology records the cycles that appear when one point is removed from a small neighbourhood. A boundary point and an interior point leave different punctured neighbourhoods.
+\writeup (a) Both $\R^n$ and $H$ are contractible, and their punctured versions are nonempty for $n\ge1$. So the pair sequences give zero in degree zero and identify relative degree $k\ge1$ with reduced degree $k-1$ of the punctured space. Radial projection retracts $\R^n\setminus\{0\}$ onto $S^{n-1}$, which gives
 \[
 H_k(\R^n,\R^n\setminus\{0\})=
 \begin{cases}\Z,&k=n,\\0,&k\ne n.\end{cases}
 \]
-For $H\setminus\{0\}$ the radial image is the closed upper hemisphere. It contracts to its north pole, by normalized straight segments, including the single-point hemisphere when $n=1$. Every relative group for $(H,H\setminus\{0\})$ is therefore zero.
+For $H\setminus\{0\}$ the radial image is the closed upper hemisphere. It shrinks to its north pole by normalized straight segments, including the one-point hemisphere when $n=1$. So every relative group of $(H,H\setminus\{0\})$ is zero.
 
-(b) Excise the complement of a small open star $S$ about $v$. That complement is closed and contained in the open subspace $X\setminus\{v\}$, so excision applies. The star contracts to $v$, while $S\setminus\{v\}$ has $d$ contractible interval components. Its reduced $H_0$ is $\Z^{d-1}$ and all other reduced groups vanish. The pair sequence gives local $H_1=\Z^{d-1}$ and zero in every other degree. For an isolated vertex the local pair is $(\{v\},\emptyset)$, giving $H_0=\Z$ and zero otherwise.
+(b) Excise the complement of a small open star $S$ about $v$. That complement is closed and lies in the open subspace $X\setminus\{v\}$, so excision applies. The star shrinks to $v$, while $S\setminus\{v\}$ has $d$ components, each a contractible interval. Its reduced $H_0$ is $\Z^{d-1}$ and its other reduced groups vanish. The pair sequence gives local $H_1=\Z^{d-1}$ and zero in every other degree. For an isolated vertex the local pair is $(\{v\},\emptyset)$, with $H_0=\Z$ and zero otherwise.
 
-(c) In a one-manifold an interior point has local $H_1=\Z$, and a boundary point has all local groups zero by (a). Valence three gives $\Z^2$, so no such manifold chart exists there. More generally, in positive dimension an interior point has nonzero top local homology and a boundary point has none. A homeomorphism of neighbourhoods preserves these pair groups by excision and functoriality, so it cannot interchange the two types. Dimension zero has only isolated interior points and no boundary charts of positive half-space type.
+(c) In a one-manifold an interior point has local $H_1=\Z$, and a boundary point has all local groups zero, by (a). A vertex of valence three has $\Z^2$, so no manifold chart exists there. In any positive dimension, an interior point has nonzero top local homology and a boundary point has none. A homeomorphism of neighbourhoods preserves these groups, by excision and functoriality, so it cannot exchange the two kinds of point. In dimension zero every point is isolated and interior, and there are no boundary points.
 \end{solution}
 
 \begin{solution}{ex:v9-odd-degree}
 \idea The transfer sequence forces an odd map to preserve the top class modulo two. An integer multiple preserving that class must be odd.
-\writeup For $n\ge2$, oddness induces $\bar f:\R P^n\to\R P^n$ and a map of the transfer short exact sequences, since $f$ carries antipodal lifts to antipodal lifts. On $H_0(\R P^n;\Z/2)$ its action is the identity. Naturality and the connecting isomorphisms proved in Borsuk--Ulam make it the identity in every degree through $n$. The top transfer is an isomorphism, so $f_*$ on $H_n(S^n;\Z/2)$ is the identity as well.
+\writeup For $n\ge2$, oddness induces $\bar f:\R P^n\to\R P^n$ and a map of the transfer short exact sequences, since $f$ carries antipodal lifts to antipodal lifts. On $H_0(\R P^n;\Z/2)$ it acts as the identity. Naturality and the connecting isomorphisms of the Borsuk--Ulam proof make it the identity in every degree up to $n$. The top transfer is an isomorphism, so $f_*$ on $H_n(S^n;\Z/2)$ is the identity as well.
 
-To relate this to integer degree, reduce coefficients modulo two. The natural map $H_n(S^n;\Z)\to H_n(S^n;\Z/2)$ sends a generator to the nonzero generator: this follows inductively from the natural sphere connecting isomorphisms, starting with $[1]-[-1]$ on $S^0$. If the integer action is multiplication by $D$, its mod-two action is therefore multiplication by $D\bmod2$. Hence $D$ is odd.
+To pass to integer degree, reduce coefficients modulo two. The natural map $H_n(S^n;\Z)\to H_n(S^n;\Z/2)$ sends a generator to the nonzero element: this follows step by step from the natural sphere isomorphisms, starting with $[1]-[-1]$ on $S^0$. If the integer action is multiplication by $D$, the mod-two action is multiplication by $D\bmod2$. So $D$ is odd.
 
-For $n=1$, write $f(e^{2\pi it})=e^{2\pi i\alpha(t)}$ with a continuous lift on $[0,1]$. Oddness gives $\alpha(t+1/2)-\alpha(t)\in1/2+\Z$ for $0\le t\le1/2$. This difference is constant, so the total change is an odd integer. It is the winding number and hence the degree.
+For $n=1$, write $f(e^{2\pi it})=e^{2\pi i\alpha(t)}$ with a continuous lift on $[0,1]$. Oddness gives $\alpha(t+1/2)-\alpha(t)\in1/2+\Z$ for $0\le t\le1/2$. This difference is constant, so the total change is an odd integer. It is the winding number, hence the degree.
 
-An odd degree is nonzero, so $f$ cannot miss a point. If $f$ extended to $F:\bar B^{n+1}\to S^n$, its top reduced homology action would factor as $f_*=F_*i_*$ through the zero reduced homology of the ball, forcing degree zero. Thus no extension exists.
+An odd degree is not zero, so $f$ cannot miss a point. If $f$ extended to $F:\bar B^{n+1}\to S^n$, its action on top reduced homology would factor as $f_*=F_*i_*$ through the zero reduced homology of the ball, forcing degree zero. So no extension exists.
 \end{solution}
 
 \begin{solution}{ex:v9-torsion-matrix}
-\idea The integer diagonal entries retain finite-order classes. Over a field each diagonal entry either becomes invertible or vanishes, changing both kernel and cokernel.
-\writeup (a) All differentials compose to zero because $\partial_1=0$. In the upper block, perform $R_2\leftarrow R_2-R_1$, interchange $R_1,R_2$, then $R_2\leftarrow R_2-2R_1$. This gives
+\idea The integer diagonal entries keep the classes of finite order. Over a field each diagonal entry is either invertible or zero, which changes both kernel and cokernel.
+\writeup (a) All compositions of differentials vanish because $\partial_1=0$. In the upper block, do $R_2\leftarrow R_2-R_1$, swap $R_1$ and $R_2$, then $R_2\leftarrow R_2-2R_1$:
 \[
 \begin{pmatrix}4&6\\6&12\end{pmatrix}
 \longrightarrow\begin{pmatrix}4&6\\2&6\end{pmatrix}
 \longrightarrow\begin{pmatrix}2&6\\4&6\end{pmatrix}
 \longrightarrow\begin{pmatrix}2&6\\0&-6\end{pmatrix}.
 \]
-Next use $C_2\leftarrow C_2-3C_1$ and change the second row's sign to obtain $\operatorname{diag}(2,6)$, with the third row still zero. These are invertible integer basis changes. Thus $H_2=0$, $H_1=\Z\oplus\Z/2\oplus\Z/6$, and $H_0=\Z$. All other groups vanish.
+Next do $C_2\leftarrow C_2-3C_1$ and change the sign of the second row to get $\operatorname{diag}(2,6)$, with the third row still zero. These are invertible integer changes of basis. So $H_2=0$, $H_1=\Z\oplus\Z/2\oplus\Z/6$, and $H_0=\Z$. All other groups vanish.
 
-(b) The same operations remain invertible over each indicated field. Over $\Q$, the boundary has rank two, giving $(H_0,H_1,H_2)=(\Q,\Q,0)$. Modulo two it is zero, giving $((\Z/2),(\Z/2)^3,(\Z/2)^2)$. Modulo three its diagonal ranks reduce to one, giving $((\Z/3),(\Z/3)^2,\Z/3)$. In each case these also follow directly from $H_1=\operatorname{coker}\partial_2$ and $H_2=\ker\partial_2$.
+(b) The same operations are invertible over each field. Over $\Q$ the boundary has rank two, so $(H_0,H_1,H_2)=(\Q,\Q,0)$. Modulo two it is zero, so the groups are $(\Z/2,(\Z/2)^3,(\Z/2)^2)$. Modulo three only the entry $2$ survives, rank one, so the groups are $(\Z/3,(\Z/3)^2,\Z/3)$. In each case these also follow from $H_1=\operatorname{coker}\partial_2$ and $H_2=\ker\partial_2$.
 
-(c) The chain count is $1-3+2=0$. The integral and rational alternating ranks are $1-1=0$, the mod-two sum is $1-3+2=0$, and the mod-three sum is $1-2+1=0$. Changes in a boundary rank add the same amount to adjacent homology dimensions, so they cancel in this alternating sum. The groups reveal two independent mod-two kernel classes but only one mod-three class, information that a single Euler characteristic cannot distinguish.
+(c) The chain count is $1-3+2=0$. The rational alternating sum is $1-1+0=0$, the mod-two sum is $1-3+2=0$, and the mod-three sum is $1-2+1=0$. A drop in the rank of a boundary map raises two neighbouring homology dimensions by the same amount, and these cancel in the alternating sum. The groups themselves show two independent mod-two classes in the kernel but only one mod-three class, which a single Euler characteristic cannot see.
+\end{solution}
+
+\begin{solution}{ch06:ex:square}
+\idea Each new edge either joins two pieces or closes a loop; each new face either fills a loop or makes a two-dimensional cycle.
+\writeup (a) With edges $[01],[12],[23],[03]$ and vertices $[0],\dots,[3]$,
+\[
+\partial_1=\begin{pmatrix}-1&0&0&-1\\1&-1&0&0\\0&1&-1&0\\0&0&1&1\end{pmatrix}.
+\]
+Its first three columns are independent and the fourth equals minus their sum, so the rank is $3$. So $H_0=\Z^4/\operatorname{im}\partial_1=\Z$ (the image is the sums with total coefficient zero), and $H_1=\ker\partial_1=\Z$, spanned by $[01]+[12]+[23]-[03]$. The count is $4-4=0=1-1$.
+
+(b) The column of $[02]$ is $(-1,0,1,0)$, which is the sum of the first two columns, so the rank stays $3$. Now $\ker\partial_1$ has rank $5-3=2$: besides the square, the triangle loop $[01]+[12]-[02]$ is a cycle. So $H_1=\Z^2$ and $H_0=\Z$. The count is $4-5=-1=1-2$.
+
+(c) The boundaries $\partial[012]=[12]-[02]+[01]$ and $\partial[023]=[23]-[03]+[02]$ are independent, so $\partial_2$ has rank $2$, and they span the whole kernel of $\partial_1$: their sum is the square loop, and the first is the triangle loop. So $H_1=0$, $H_2=\ker\partial_2=0$, and $H_0=\Z$. The space is a filled square. The count is $4-5+2=1$.
+\end{solution}
+
+\begin{solution}{ch06:ex:hexagons}
+\idea The hexagons cancel from $V-E+F$, so only the tiles that are not hexagons can carry the curvature.
+\writeup (a) Each edge borders two tiles, so $2E=5p+6h+7q$, and each corner has three edge ends, so $3V=2E$. With $F=p+h+q$,
+\[
+V-E+F=-\frac E3+p+h+q=-\frac{5p+6h+7q}6+p+h+q=\frac{p-q}6.
+\]
+(b) On a sphere $V-E+F=2$, so $p-q=12$. On a torus it is $0$, so $p=q$. (c) No. With $p=q=0$ the count would be $0$, but the boundary of a convex polyhedron has $V-E+F=2$ by Corollary~\ref{cor:euler}.
+\end{solution}
+
+\begin{solution}{ch06:ex:mobius}
+\idea The band retracts onto its middle circle, and its edge goes around that circle twice. A cycle that equals twice a generator cannot be one of the two boundary circles of an annulus.
+\writeup (a) The triangle $[i,i+1,i+2]$ has edges $\{i,i+1\}$, $\{i+1,i+2\}$ and $\{i,i+2\}$. The edge $\{i,i+1\}$ lies in the triangles starting at $i$ and at $i-1$, two of them. The edge $\{i,i+2\}$ lies only in the triangle starting at $i$. So there are $5+5=10$ edges. The edges $\{0,2\},\{2,4\},\{4,1\},\{1,3\},\{3,0\}$ form the single circle $0\to2\to4\to1\to3\to0$.
+
+(b) The graph of edges is connected, so $\partial_1$ has rank $V-1=4$ and $H_0=\Z$. The five triangles have independent boundaries: each edge $\{i,i+2\}$ appears in exactly one of them, so a combination with zero boundary has every coefficient zero. So $\partial_2$ has rank $5$, $H_2=0$, and $H_1$ has rank $10-4-5=1$. The torsion is zero: since each triangle owns one boundary edge with coefficient $\pm1$, the image of $\partial_2$ is a direct summand of the cycles. So $H_1=\Z$. The check $5-10+5=0=1-1+0$ agrees.
+
+(c) The boundary of $c$ is $([1]-[0])+([2]-[1])+([3]-[2])+([4]-[3])-([4]-[0])=0$, and the same telescoping works for $b$. Let $s$ be the sum of the five triangles, each written in increasing order: $[012]$, $[123]$, $[234]$, $[034]$, $[014]$. A direct computation of $\partial s$, edge by edge, gives
+\[
+b-2c=-\partial s.
+\]
+So $[b]=2[c]$. The class $[c]$ generates $H_1$. Indeed, take any cycle $z$. Each triangle owns one boundary edge, so subtracting suitable multiples of the boundaries of the triangles removes every boundary edge from $z$. What is left is a cycle on the five edges $\{i,i+1\}$, which form the circle $0\to1\to2\to3\to4\to0$, and the only such cycles are the multiples of $c$. So the edge of the band goes twice around the band's only hole. An annulus retracts onto either of its boundary circles, so each of them goes once around its hole. The band is not an annulus.
 \end{solution}
 
 \section*{Sources and further reading}
@@ -679,9 +920,9 @@ Next use $C_2\leftarrow C_2-3C_1$ and change the second row's sign to obtain $\o
 Euler's letter to Goldbach of 14 November 1750 is in \emph{Leonhard Euler und Christian Goldbach: Briefwechsel 1729--1764}, ed.\ A.~P.~Juškevič and E.~Winter (Akademie-Verlag, 1965); his proofs
 are ``Elementa doctrinae solidorum'' and ``Demonstratio nonnullarum insignium proprietatum quibus solida hedris planis inclusa sunt praedita'', \emph{Novi Comm.\ Acad.\ Sci.\ Petrop.} 4 (1752/53, printed 1758),
 109--140 and 140--160. S.~Lhuilier, ``M\'emoire sur la poly\'edrom\'etrie'', \emph{Ann.\ Math.\ Pures Appl.} 3 (1812--13), 169--189. I.~Lakatos, \emph{Proofs and Refutations} (Cambridge University Press, 1976);
-D.~Richeson, \emph{Euler's Gem} (Princeton University Press, 2008), tells the whole story. On Emmy Noether: P.~Alexandroff and H.~Hopf, \emph{Topologie I} (Springer, 1935), preface; H.~Hopf, ``Eine
+D.~Richeson, \emph{Euler's Gem} (Princeton University Press, 2008), tells the whole story, including the footballs and carbon cages of the workshop. On Emmy Noether: P.~Alexandroff and H.~Hopf, \emph{Topologie I} (Springer, 1935), preface; H.~Hopf, ``Eine
 Verallgemeinerung der Euler--Poincar\'eschen Formel'', \emph{Nachr.\ Ges.\ Wiss.\ G\"ottingen} (1928), 127--136; C.~McLarty, ``Emmy Noether's set-theoretic topology'', in \emph{The Architecture of Modern
-Mathematics} (Oxford University Press, 2006).
+Mathematics} (Oxford University Press, 2006). On $\mathrm C_{60}$: H.~W.~Kroto, J.~R.~Heath, S.~C.~O'Brien, R.~F.~Curl and R.~E.~Smalley, ``C$_{60}$: Buckminsterfullerene'', \emph{Nature} 318 (1985), 162--163.
 
 W.~Mayer, ``\"Uber abstrakte Topologie'', \emph{Monatsh.\ Math.\ Phys.} 36 (1929), 1--42 and 219--258; L.~Vietoris, ``\"Uber die Homologiegruppen der Vereinigung zweier Komplexe'', \emph{Monatsh.\ Math.\ Phys.}
 37 (1930), 159--162. L.~E.~J.~Brouwer, ``Beweis der Invarianz des $n$-dimensionalen Gebiets'', \emph{Math.\ Ann.} 71 (1912), 305--313. K.~Borsuk, ``Drei S\"atze \"uber die $n$-dimensionale euklidische Sph\"are'',

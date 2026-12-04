@@ -92,4 +92,39 @@ check("L/pi for a great circle", 2*math.pi/math.pi, 2, 0)
 c = 0.5; uu = u[:200000]
 # great circle u-perp meets the circle of colatitude c iff |<u, north>| < sin c
 check("Crofton on the sphere, small circle", 2*(abs(uu[:, 2]) < math.sin(c)).mean(), 2*math.pi*math.sin(c)/math.pi, 0.01)
+
+# --- December 2026 rewrite: new printed numbers ---
+rng2 = np.random.default_rng(1777); n = 10000
+y0 = rng2.uniform(0, 1, n); th = rng2.uniform(0, np.pi, n)
+X = int((np.floor(y0+np.sin(th)) != np.floor(y0)).sum())
+check("10000 throws (seed 1777) give 6364 crossings", X, 6364, 0)
+check("pi estimate 2n/X = 3.1427", 2*n/X, 3.1427, 5e-5)
+check("2/pi = 0.6366", 2/math.pi, 0.6366, 5e-5)
+check("sd of X = 48.1", math.sqrt(n*(2/math.pi)*(1-2/math.pi)), 48.1, 0.05)
+check("Lazzarini: 2*2.5*3408/(3*1808) = 355/113", 2*2.5*3408/(3*1808), 355/113, 1e-12)
+check("355/113 - pi < 3e-7", 355/113-math.pi, 2.7e-7, 1e-8)
+rng3 = np.random.default_rng(1702); m = 24
+cx = rng3.uniform(0.4, 7.6, m); cy = rng3.uniform(0.05, 3.95, m); tt = rng3.uniform(0, math.pi, m)
+check("figure: 15 of 24 needles cross", sum(math.floor(y-0.5*math.sin(t)) != math.floor(y+0.5*math.sin(t)) for y, t in zip(cy, tt)), 15, 0)
+check("lines meeting a segment of length 2: 4", integrate.quad(lambda t: 2*abs(math.cos(t)), 0, math.pi, points=[math.pi/2])[0], 4, 1e-10)
+check("lines meeting the unit square: 4", integrate.quad(lambda t: abs(math.cos(t))+abs(math.sin(t)), 0, math.pi, points=[math.pi/2])[0], 4, 1e-10)
+check("sine preimage integral = 4", 2*math.pi*integrate.quad(lambda t: abs(math.cos(2*math.pi*t)), 0, 1, points=[0.25, 0.75])[0], 4, 1e-10)
+a, b = 2.0, 1.0
+check("ellipse 2x1 perimeter 9.6884", integrate.quad(lambda t: math.hypot(a*math.sin(t), b*math.cos(t)), 0, 2*math.pi)[0], 9.6884, 5e-5)
+check("ellipse 2x1 width integral 9.6884", integrate.quad(lambda t: 2*math.sqrt((a*math.cos(t))**2+(b*math.sin(t))**2), 0, math.pi)[0], 9.6884, 5e-5)
+check("affine Crofton for the ellipse", 2/(a*b)*integrate.quad(lambda t: (math.cos(t)**2/a**2+math.sin(t)**2/b**2)**-1.5, 0, math.pi)[0], 9.6884, 5e-5)
+check("inscribed disc in square: pi/4 = 0.785", math.pi/4, 0.785, 5e-4)
+check("two needles: 4ab = 2.4", 4*1.0*0.6, 2.4, 1e-12)
+check("box 1x1x2: mean shadow 2.5 (MC)", (2*abs(u[:, 0])+2*abs(u[:, 1])+abs(u[:, 2])).mean(), 2.5, 0.003)
+check("box 1x1x2: largest shadow 3", math.sqrt(4+4+1), 3, 0)
+N2 = 200000; rng4 = np.random.default_rng(1)
+thr = rng4.uniform(0, math.pi, N2); off = rng4.uniform(0, 2, N2)
+tri = np.array([[0, 0], [1, 0], [0.5, math.sqrt(3)/2]])
+pr = np.cos(thr)[:, None]*tri[None, :, 0]+np.sin(thr)[:, None]*tri[None, :, 1]
+hitp = (np.floor((pr.max(1)+off)/2) != np.floor((pr.min(1)+off)/2)).mean()
+check("triangle wire on lines 2 apart: 3/(2 pi) = 0.477", 3/(2*math.pi), 0.477, 5e-4)
+check("triangle wire simulation ~ 0.4774", hitp, 3/(2*math.pi), 0.003)
+check("triangle width integral = 3", integrate.quad(lambda t: 0.5*sum(abs(math.cos(t-ph)) for ph in (0, math.pi/3, 2*math.pi/3)), 0, math.pi, limit=200)[0], 3, 1e-8)
+check("triangle in circumscribed disc: 3 sqrt3/(2 pi) = 0.827", 3*math.sqrt(3)/(2*math.pi), 0.827, 5e-4)
+check("circumscribed disc lines: 2 pi / sqrt 3 = 3.628", 2*math.pi/math.sqrt(3), 3.628, 5e-4)
 finish()
