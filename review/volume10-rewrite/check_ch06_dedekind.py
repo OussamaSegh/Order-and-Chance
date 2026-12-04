@@ -87,6 +87,7 @@ check_true("p P7 = (3+w)", lat(prod(p, P7)) == lat([(3, 1)]))
 check_true("q P7 = (-1+2w)", lat(prod(q, P7)) == lat([(-1, 2)]))
 check_true("(1+w)(3+w) = -2+4w", mul((1, 1), (3, 1)) == (-2, 4))
 rep = lambda n: [(a, b) for a in range(0, 40) for b in range(0, 20) if a*a + 5*b*b == n]
+check_true("inert 11: no a,b with a^2+5b^2 = 11", not any(a*a+5*b*b == 11 for a in range(4) for b in range(2)))
 check_true("primes <50 of form x^2+5y^2 are 5, 29, 41", [x for x in sp.primerange(2, 50) if rep(x)] == [5, 29, 41])
 check_true("6, 21, 161 represented as in the workshop", (1, 1) in rep(6) and (1, 2) in rep(21) and (9, 4) in rep(161))
 check_true("87 not represented; 87-5b^2 list", rep(87) == [] and [87 - 5*b*b for b in range(5)] == [87, 82, 67, 42, 7])

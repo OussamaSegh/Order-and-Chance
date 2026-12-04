@@ -62,6 +62,7 @@ check_true("division, g1 first", sp.expand((X + Y)*(X*Y - 1) + (Y**2 - 1) + (X +
 check_true("division, g2 first", sp.expand((X + 1)*(Y**2 - 1) + X*(X*Y - 1) + (2*X + 1) - f) == 0)
 check_true("X-Y = Y(XY-1) - X(Y^2-1)", sp.expand(Y*(X*Y - 1) - X*(Y**2 - 1) - (X - Y)) == 0)
 check_true("f(1,1) = 3", f.subs({X: 1, Y: 1}) == 3)
+check_true("f(-1,-1) = -1", f.subs({X: -1, Y: -1}) == -1)
 check_true("V(XY-1,Y^2-1) = {(1,1),(-1,-1)}", set(map(tuple, sp.solve([X*Y - 1, Y**2 - 1], [X, Y]))) == {(1, 1), (-1, -1)})
 check_true("X^5-X = (X^2-1)(X^3+X)", sp.expand((X**2 - 1)*(X**3 + X) - (X**5 - X)) == 0)
 # elimination: circle and parabola
