@@ -1,25 +1,46 @@
 \chapter{Complex Analysis for Computing}\label{ch:complex}
 
 \begin{center}\itshape
-The shortest path between two truths in the real domain often passes through the complex domain.\\
-\upshape --- Paul Painlev\'e (1900), made famous by Jacques Hadamard
+Why is $\displaystyle\int_{-\infty}^\infty\frac{\cos x}{1+x^2}\dd x=\frac\pi e$?\\
+The answer is decided at the point $i$, which is not on the real line.
 \end{center}
 
-The integral $\int_{-\infty}^\infty\frac{\mathrm dx}{1+x^2}$ equals $\pi$. The antiderivative is $\arctan$. Now multiply the integrand by a wave: $\int_{-\infty}^\infty\frac{\cos x}{1+x^2}\dd x$. No elementary antiderivative turns up. The value is $\frac\pi e$. The number $e$ is the value of $e^{iz}$ at the point $i$, which does not lie on the real line. At that same point, $\frac1{1+z^2}$ blows up. By the end of the chapter the integral is one residue.
+Start with an integral you can do. The antiderivative of $\frac1{1+x^2}$ is $\arctan x$, which climbs from $-\frac\pi2$ to $\frac\pi2$, so
+\[
+\int_{-\infty}^\infty\frac{\mathrm dx}{1+x^2}=\pi.
+\]
+Now put a wave on top: $\int_{-\infty}^\infty\frac{\cos x}{1+x^2}\dd x$. The integrand is bounded by $\frac1{1+x^2}$, so the integral converges. A careful numerical quadrature returns $1.1557273\ldots$. No elementary antiderivative turns up. The number is $\frac\pi e=1.1557273\ldots$.
 
-A complex derivative is a strong condition. The difference quotient has to settle to the same limit from every direction in the plane. A function that has such a derivative on an open set is holomorphic. It is then infinitely differentiable, it equals its Taylor series on every disc inside that set, and the values inside a circle are averages of the values on the circle. For computation, the useful consequence is smaller: the integral around a closed contour is a finite sum of residues, one number at each singular point inside.
+Where does the $e$ come from? The cosine is the real part of $e^{ix}$. Let $x$ become a complex variable $z$, and set $z=i$. Then $e^{iz}=e^{-1}$. At the same point, the denominator $1+z^2$ vanishes. Section~\ref{sec:realint} computes the integral as $2\pi i$ times one number attached to the point $i$, the residue. The whole real line is replaced by one point off it.
 
-Three promises from earlier chapters get kept here. The radius of convergence of a power series is the distance to the nearest singularity (Chapters~\ref{ch:finite} and~\ref{ch:series}). The partial fractions of $\pi\cot\pi z$, and a sixth proof that $\zeta(2)=\frac{\pi^2}6$, come from residues (Chapter~\ref{ch:series}). The Fourier transform of $\frac1{1+x^2}$ is computed again (Chapter~\ref{ch:transform}). Chapter~\ref{ch:zeta} needs one more output: $\Gamma$ as a function of a complex variable.
+Paul Painlev\'e wrote in 1900 that between two truths of the real domain, the easiest and shortest path often passes through the complex domain. Jacques Hadamard made the sentence famous in 1945. This chapter is that path, built for calculation.
 
-The contours in this chapter are boundaries of convex sets. The tools that belong to them are Goursat's lemma, Cauchy's theorem on a star-shaped set, Taylor and Laurent series, residues, and the argument principle. Cauchy's theorem in its homology form, the Phragm\'en--Lindel\"of principle, Hadamard's factorisation, and Mellin inversion are proved in Volume~8, Chapter~14. The Jordan curve theorem is Volume~7, Chapter~6. Nothing proved here depends on those five results.
+\portrait{hadamard}{Jacques Hadamard (1865--1963). Photograph. Public domain, via Wikimedia Commons.}
+
+The price is a strong notion of derivative. A complex difference quotient has to settle to the same limit from every direction in the plane. A function with such a derivative on an open set is holomorphic. It is then infinitely differentiable. It equals its Taylor series on every disc inside the set. Its value at the centre of a circle is the average of its values on the circle. And the integral of a holomorphic function with a few isolated bad points, around a closed contour, is a finite sum: one residue for each bad point inside.
+
+Three promises from earlier chapters are kept here. The radius of convergence of a power series is the distance to the nearest singularity (Chapters~\ref{ch:finite} and~\ref{ch:series}). The partial fractions of $\pi\cot\pi z$, and one more proof that $\zeta(2)=\frac{\pi^2}6$, come from residues (Chapter~\ref{ch:series}). The Fourier transform of $\frac1{1+x^2}$ is computed again (Chapter~\ref{ch:transform}). Chapter~\ref{ch:zeta} needs one more output: $\Gamma$ as a function of a complex variable.
 
 \begin{think}
-The function $\frac1{1+x^2}$ is infinitely differentiable on the whole real line. Its Taylor series at $0$ is $1-x^2+x^4-\cdots$, and that series converges only for $|x|<1$. What sits at distance $1$ from $0$?
+The function $\frac1{1+x^2}$ is infinitely differentiable on the whole real line. Its Taylor series at $0$ is $1-x^2+x^4-\cdots$, and that series converges only for $|x|<1$. At $x=1$ nothing goes wrong with the function. What sits at distance $1$ from $0$?
 \end{think}
 
 \section{Holomorphic functions and power series}
 
-Throughout, $U$ is an open subset of $\C$. Write $D(a,r)=\{z:|z-a|<r\}$ for the open disc and $\overline D(a,r)$ for the closed disc. We identify $\C$ with $\R^2$, so continuity, open sets, and compactness keep their usual meaning.
+Take $f(z)=z^2$ and a point $z_0$. For a complex number $h\ne0$,
+\[
+\frac{(z_0+h)^2-z_0^2}h=\frac{2z_0h+h^2}h=2z_0+h.
+\]
+As $h\to0$ the quotient tends to $2z_0$. The direction from which $h$ arrives plays no part. Now take $f(z)=\overline z$. The quotient is $\frac{\overline h}h$. If $h$ is real, it is $1$. If $h$ is purely imaginary, it is $-1$. If $h=te^{i\pi/4}$ with $t>0$, it is $e^{-i\pi/2}=-i$. Three directions, three limits, so no derivative. Figure~\ref{fig:ch09-directions} draws the two cases.
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-directions}
+\caption{Difference quotients at $z_0$, with $h$ arriving along three directions. For $z^2$ every direction gives the same limit $2z_0$, so $z^2$ has a complex derivative. For $\overline z$ the three directions give $1$, $-1$ and $-i$, so $\overline z$ has none.}
+\label{fig:ch09-directions}
+\end{figure}
+
+Throughout, $U$ is an open subset of $\C$. Write $D(a,r)=\{z:|z-a|<r\}$ for the open disc and $\overline D(a,r)$ for the closed disc. We identify $\C$ with $\R^2$, so continuity, open sets and compactness keep their usual meaning.
 
 \begin{definition}
 A function $f:U\to\C$ is \emph{complex differentiable} at $z_0\in U$ if
@@ -29,7 +50,9 @@ f'(z_0)=\lim_{h\to0}\frac{f(z_0+h)-f(z_0)}h
 exists, with $h$ tending to $0$ in $\C$. It is \emph{holomorphic} on $U$ if it is complex differentiable at every point of $U$. A function holomorphic on all of $\C$ is \emph{entire}.
 \end{definition}
 
-Sums, products, quotients, and compositions follow the same rules as for real functions, with the same proofs. Polynomials are entire. A rational function is holomorphic off the zeros of its denominator. The new demand is directional: $h$ may approach $0$ along any path, and the limit has to be the same limit.
+Sums, products, quotients and compositions follow the same rules as for real functions, with the same proofs. Polynomials are entire. A rational function is holomorphic off the zeros of its denominator. The new demand is the one in Figure~\ref{fig:ch09-directions}: $h$ may approach $0$ along any path, and the limit has to be the same.
+
+Two directions are enough to extract a test.
 
 \begin{proposition}[Cauchy--Riemann equations]\label{prop:cr}
 Write $f=u+iv$ with $u,v$ real, as functions of $(x,y)$ with $z=x+iy$. If $f$ is complex differentiable at $z_0$, then the partial
@@ -42,9 +65,25 @@ u_x=v_y,\qquad u_y=-v_x,\qquad f'(z_0)=u_x+iv_x.
 Let $h$ tend to $0$ along the real axis. The difference quotient tends to $u_x+iv_x$. Along the imaginary axis, take $h=ik$ with $k$ real. The quotient tends to $\frac{u_y+iv_y}i=v_y-iu_y$. Both limits equal $f'(z_0)$. Match real and imaginary parts.
 \end{proof}
 
-So $\overline z$ fails the test at every point: $u=x$, $v=-y$, and $u_x=1$ while $v_y=-1$. The function $|z|^2$ passes only at $0$. Both are smooth as functions of two real variables. The converse is true as well: if $u$ and $v$ have continuous partial derivatives and those derivatives satisfy the Cauchy--Riemann equations, then $f$ is holomorphic. This chapter does not call on that converse.
+\begin{examplex}[two functions, one test]
+For $f(z)=z^2=(x^2-y^2)+i\,2xy$, the parts are $u=x^2-y^2$ and $v=2xy$. Then
+\[
+u_x=2x=v_y,\qquad u_y=-2y=-v_x.
+\]
+The equations hold everywhere, and $u_x+iv_x=2x+2iy=2z$, the derivative found above.
+
+For $f(z)=\overline z$, the parts are $u=x$ and $v=-y$. Then $u_x=1$ and $v_y=-1$. The first equation fails at every point. The function is as smooth as a function of two real variables can be, and it has no complex derivative anywhere.
+\end{examplex}
+
+\begin{think}
+Is $f(z)=|z|^2$ complex differentiable anywhere? Try the Cauchy--Riemann equations first, then look at the difference quotient at the points they allow.
+\end{think}
+
+Here $u=x^2+y^2$ and $v=0$. The equations ask for $2x=0$ and $2y=0$, so the only candidate is $z=0$. There the quotient is $\frac{|h|^2}h=\overline h$, which tends to $0$. So $|z|^2$ is complex differentiable at the single point $0$, with derivative $0$, and holomorphic on no open set. The converse of Proposition~\ref{prop:cr} is also true: if $u$ and $v$ have continuous partial derivatives that satisfy the equations on $U$, then $f$ is holomorphic on $U$. We will not need it.
 
 \subsection*{Power series}
+
+A power series is the first large supply of holomorphic functions. The first job is to see where it converges.
 
 \begin{lemma}[Abel]\label{lem:abel}
 Let $(c_n)$ be complex numbers and set
@@ -64,7 +103,7 @@ absolutely for $|z|<R$, uniformly on every closed disc $\overline D(0,r)$ with $
 The right-hand side is a convergent geometric series, and it does not depend on $z$. The Weierstrass test (Lemma~\ref{lem:uniform}; the same proof works on any set) gives absolute and uniform convergence on $\overline D(0,r)$.
 \end{proof}
 
-The number $R$ is the \emph{radius of convergence}. Inside $D(0,R)$ the series converges. Outside, the terms do not tend to $0$, so the series diverges. On the circle $|z|=R$, anything can happen.
+The number $R$ is the \emph{radius of convergence}. Inside $D(0,R)$ the series converges. Outside, the terms do not tend to $0$, so the series diverges. On the circle $|z|=R$, anything can happen. For $\sum z^n$ the radius is $1$, and the series diverges at every point of the unit circle. For $\sum\frac{z^n}{n^2}$ the radius is also $1$, and the series converges at every point of it.
 
 \begin{theorem}\label{thm:powerseries}
 Let $f(z)=\sum_{n\ge0}c_n(z-a)^n$ have radius of convergence $R>0$. Then $f$ is holomorphic on $D(a,R)$ and
@@ -74,7 +113,9 @@ f'(z)=\sum_{n\ge1}nc_n(z-a)^{n-1},
 a series with the same radius. Consequently $f$ has derivatives of all orders on $D(a,R)$, and $c_n=\frac{f^{(n)}(a)}{n!}$.
 \end{theorem}
 \begin{proof}
-Take $a=0$. \textit{The derived series.} If $r<\rho<R$ and $|c_n|\rho^n\le M$, then
+Take $a=0$. The plan is to differentiate term by term, and to check that the result really is the limit of the difference quotient.
+
+\textit{The derived series.} If $r<\rho<R$ and $|c_n|\rho^n\le M$, then
 \[
 n|c_n|r^{n-1}\le\frac M\rho\,n\Bigl(\frac r\rho\Bigr)^{n-1}.
 \]
@@ -99,9 +140,11 @@ The series $\exp z=\sum\frac{z^n}{n!}$ has infinite radius, so $\exp$ is entire 
 On the \emph{slit plane} $\C\setminus\left]-\infty,0\right]$, every $z$ is $re^{i\theta}$ with $r>0$ and a unique $\theta\in\left]-\pi,\pi\right[$. The half-angle identity $\frac{\sin\theta}{1+\cos\theta}=\tan\frac\theta2$ gives the continuous formula $\theta=2\arctan\frac{\operatorname{Im}z}{|z|+\operatorname{Re}z}$. The \emph{principal logarithm} $\operatorname{Log}z=\log r+i\theta$ is therefore continuous, and it inverts $\exp$. It is holomorphic, with derivative $\frac1z$. Write $\ell=\operatorname{Log}z$ and $\ell_w=\operatorname{Log}w$. Then $\frac{\ell_w-\ell}{w-z}=\frac{\ell_w-\ell}{e^{\ell_w}-e^\ell}\to\frac1{e^\ell}=\frac1z$ as $w\to z$, because $\ell_w\to\ell$. Powers are $z^s=e^{s\operatorname{Log}z}$ on the slit plane.
 \end{example}
 
-Check the exponential at one point. At $z=i\pi$, Euler's formula gives $e^{i\pi}=\cos\pi+i\sin\pi=-1$. The series $\sum (i\pi)^n/n!$ is an entire function, so it has to take that same value.
+Check the exponential at one point. At $z=i\pi$, Euler's formula gives $e^{i\pi}=\cos\pi+i\sin\pi=-1$. Check the logarithm at one point: $\operatorname{Log}i=\log1+i\frac\pi2=\frac{i\pi}2$, and $e^{i\pi/2}=i$. One more check shows why the plane is slit. Off the real axis, $\cos(iy)=\frac{e^{-y}+e^y}2=\cosh y$. At $y=10$ that is about $11013$. The cosine is bounded on the real line and enormous on the imaginary axis. Keep that number in mind for Section~\ref{sec:realint}.
 
 \section{Path integrals and Cauchy's theorem}
+
+Integrate $z^2$ and $\frac1z$ around the unit circle. Write $z=e^{it}$, so $\mathrm dz=ie^{it}\dd t$. The first integral is $i\int_0^{2\pi}e^{3it}\dd t=0$. The second is $\int_0^{2\pi}i\dd t=2\pi i$. One of the two functions has a primitive on the circle and the other does not. This section explains the difference, and turns the zero into a theorem.
 
 A \emph{path} is a continuous, piecewise $C^1$ map $\gamma:[\alpha,\beta]\to\C$. It is \emph{closed} if $\gamma(\alpha)=\gamma(\beta)$. Write $\gamma^*$ for its image. If $f$ is continuous on $\gamma^*$,
 \[
@@ -118,7 +161,7 @@ particular $\int_\gamma f=0$ for every closed path.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) For a complex-valued integrand $g$, $|\int_\alpha^\beta g|\le\int_\alpha^\beta|g|$. Multiply $g$ by a unit complex number that makes the integral real, and use the real inequality. The length bound is that estimate with $g=f(\gamma)\gamma'$. Uniform convergence passes inside a fixed integral because the difference is at most $L(\gamma)$ times the uniform distance.
+(a) For a complex-valued integrand $g$, $|\int_\alpha^\beta g|\le\int_\alpha^\beta|g|$. To see it, multiply $g$ by a unit complex number that makes the integral real, and use the real inequality. The length bound is that estimate with $g=f(\gamma)\gamma'$. Uniform convergence passes inside a fixed integral because the difference is at most $L(\gamma)$ times the uniform distance.
 
 (b) On each interval where $\gamma$ is $C^1$, $\frac{\mathrm d}{\mathrm dt}F(\gamma(t))=F'(\gamma(t))\gamma'(t)$, by the same proof as the real chain rule. Integrate on each piece and add.
 
@@ -128,7 +171,9 @@ particular $\int_\gamma f=0$ for every closed path.
 \]
 \end{proof}
 
-The function $\frac1z$ has a primitive on the slit plane, namely $\operatorname{Log}z$. It has none on $\C\setminus\{0\}$: the integral around the unit circle is $2\pi i$, not $0$. Go around the origin and the logarithm does not come back to its starting value. Every theorem below grows from that one integral.
+The function $\frac1z$ has a primitive on the slit plane, namely $\operatorname{Log}z$. It has none on $\C\setminus\{0\}$, because the integral around the unit circle is $2\pi i$, not $0$. Walk once around the origin and the logarithm does not come back to its starting value: its imaginary part has grown by $2\pi$. Every theorem below grows from that one integral.
+
+The next theorem is the zero. Why should the integral of a holomorphic $f$ around a small triangle vanish? Near a point $z_0$, $f$ is almost the linear function $f(z_0)+f'(z_0)(z-z_0)$, and a linear function has a primitive, so its integral around a closed path is $0$. The proof turns ``almost'' into an estimate by cutting the triangle small.
 
 \begin{theorem}[Goursat]\label{thm:goursat}
 Let $f$ be holomorphic on $U$ and $T\subseteq U$ a closed triangle. Then $\int_{\partial T}f=0$.
@@ -145,19 +190,19 @@ Repeat. You get nested triangles $T\supseteq T_1\supseteq T_2\supseteq\cdots$ wi
 |I|\le 4^k\Bigl|\int_{\partial T_k}f\Bigr|.
 \]
 
-\textit{Estimate.} The sets $T_k$ are nested, non-empty, and compact, so they share a point $z_0\in T\subseteq U$. Since $f$ is complex differentiable at $z_0$,
+\textit{Estimate.} The sets $T_k$ are nested, non-empty and compact, so they share a point $z_0\in T\subseteq U$. Since $f$ is complex differentiable at $z_0$,
 \[
 f(z)=f(z_0)+f'(z_0)(z-z_0)+\varepsilon(z)(z-z_0),\qquad \varepsilon(z)\to0\text{ as }z\to z_0.
 \]
-The polynomial part $f(z_0)+f'(z_0)(z-z_0)$ has a primitive, so its integral over $\partial T_k$ is $0$ by Proposition~\ref{prop:pathint}(b). What remains is the integral of $\varepsilon(z)(z-z_0)$. On $T_k$ one has $|z-z_0|\le\frac d{2^k}$, and the path $\partial T_k$ has length $\frac p{2^k}$. Proposition~\ref{prop:pathint}(a) bounds that integral by
+The linear part $f(z_0)+f'(z_0)(z-z_0)$ has a primitive, so its integral over $\partial T_k$ is $0$ by Proposition~\ref{prop:pathint}(b). What remains is the integral of $\varepsilon(z)(z-z_0)$. On $T_k$ one has $|z-z_0|\le\frac d{2^k}$, and the path $\partial T_k$ has length $\frac p{2^k}$. Proposition~\ref{prop:pathint}(a) bounds that integral by
 \[
 \frac p{2^k}\cdot\frac d{2^k}\cdot\sup_{T_k}|\varepsilon|.
 \]
-Multiply by $4^k$:
+Multiply by $4^k$. The powers of $2$ cancel exactly:
 \[
 |I|\le pd\sup_{T_k}|\varepsilon|.
 \]
-The quantity being bounded is $|I|$, the integral over the original triangle. The product $pd$ is fixed. As $k\to\infty$ the triangles shrink to $z_0$, so $\sup_{T_k}|\varepsilon|\to0$.
+The left side is the integral over the original triangle, and it does not depend on $k$. The product $pd$ is fixed. As $k\to\infty$ the triangles shrink to $z_0$, so $\sup_{T_k}|\varepsilon|\to0$.
 
 \textit{Finish.} The bound tends to $0$. Therefore $I=0$.
 \end{proof}
@@ -170,18 +215,19 @@ triangles shrink to a point $z_0$ where $f$ is almost linear, and linear functio
 \label{fig:goursat}
 \end{figure}
 
-Goursat's note of 1900 assumes nothing about $f'$, not even continuity. Cauchy's earlier proofs had asked for a continuous derivative. The subdivision replaces that hypothesis: once the triangles are small, holomorphy at the single point $z_0$ makes $f$ close to a linear function, and a linear function integrates to zero around a closed path.
+The bookkeeping is the whole trick. Each step divides the perimeter by $2$ and the distance to $z_0$ by $2$, so the estimate shrinks by $4$. Each step multiplies the lower bound on the integral by at most $4$. The two fours cancel, and the error term $\varepsilon$ is left to do the work. Cauchy's own proofs asked for a continuous derivative. \'Edouard Goursat's note of 1900 asks only that $f'$ exist.
 
-A version with one bad point is needed for residues.
+
+Residues will need one bad point.
 
 \begin{corollary}\label{cor:goursatpoint}
 The conclusion of Theorem~\ref{thm:goursat} holds if $f$ is continuous on $U$ and holomorphic on $U\setminus\{p\}$ for one point $p$.
 \end{corollary}
 \begin{proof}
-If $p\notin T$, this is the theorem. If $p$ is a vertex of $T$, choose points $q,q'$ on the two sides issuing from $p$, at distance at most $\varepsilon$ from $p$. The triangle $T$ splits into the small triangle $pqq'$ and two triangles that do not contain $p$. The integrals over those two vanish. The integral over $\partial T$ is therefore the integral over $\partial(pqq')$. Its modulus is at most the perimeter of $pqq'$, which is at most $4\varepsilon$, times $\max_T|f|$. The quantity being bounded is $\bigl|\int_{\partial T}f\bigr|$. The bound $4\varepsilon\max_T|f|$ tends to $0$ as $\varepsilon\to0$, because $f$ is continuous on the compact triangle, hence bounded. If $p$ is any other point of $T$, cut $T$ into two or three triangles that have $p$ as a vertex, and apply the vertex case to each.
+If $p\notin T$, this is the theorem. Suppose $p$ is a vertex of $T$. Choose points $q,q'$ on the two sides issuing from $p$, at distance at most $\varepsilon$ from $p$. The triangle $T$ splits into the small triangle $pqq'$ and two triangles that do not contain $p$. The integrals over those two vanish. So the integral over $\partial T$ equals the integral over $\partial(pqq')$. That path has length at most $4\varepsilon$, and $f$ is bounded on the compact triangle by some $M$, because it is continuous. So $\bigl|\int_{\partial T}f\bigr|\le4\varepsilon M$ for every $\varepsilon>0$, and the integral is $0$. If $p$ is any other point of $T$, cut $T$ into two or three triangles that have $p$ as a vertex, and apply the vertex case to each.
 \end{proof}
 
-An open set $U$ is \emph{star-shaped} with respect to a point $c\in U$ when the segment $[c,z]$ lies in $U$ for every $z\in U$. A convex set is star-shaped with respect to each of its points. Discs and half-planes are convex. The slit plane is star-shaped with respect to $c=1$: the ray $(-\infty,0]$ is the only cut, and it does not meet any segment from $1$ to a point off that ray.
+From triangles to every closed path, we need room to draw segments. An open set $U$ is \emph{star-shaped} with respect to a point $c\in U$ when the segment $[c,z]$ lies in $U$ for every $z\in U$. A convex set is star-shaped with respect to each of its points. Discs and half-planes are convex. The slit plane is star-shaped with respect to $c=1$: a segment from $1$ to a point off the ray $\left]-\infty,0\right]$ never meets that ray.
 
 Figure~\ref{fig:rw09-star} shows a set that is star-shaped and not convex. The five lobes bend in, so some chords between boundary points leave the set. Every segment that starts at $c$ stays inside. One triangle with a vertex at $c$ is cut into the four midpoint triangles of Goursat's argument. Each of those small triangles lies in the set, so the integral of a holomorphic function over its boundary is zero.
 
@@ -192,7 +238,9 @@ Figure~\ref{fig:rw09-star} shows a set that is star-shaped and not convex. The f
 \label{fig:rw09-star}
 \end{figure}
 
-Augustin-Louis Cauchy's memoir of 1825 evaluated real integrals by paths that leave the real line. The form proved here is the one Volume~8 cites: on a star-shaped set, a continuous function that is holomorphic except at one point has a primitive $F$ with $F'=f$, and the integral over every closed path in the set is zero.
+The idea of the next proof is the fundamental theorem of calculus. Define $F(z)$ as the integral of $f$ along the segment from $c$ to $z$. The triangle with vertices $c$, $z$, $z+h$ has integral zero, so $F(z+h)-F(z)$ is the integral along the short segment from $z$ to $z+h$. That is about $hf(z)$.
+
+Augustin-Louis Cauchy's memoir of 1825 evaluated real integrals along paths that leave the real line. The theorem below is the form this book uses.
 
 \portrait{cauchy}{Augustin-Louis Cauchy (1789--1857). Illustration from \emph{Das neunzehnte Jahrhundert in Bildnissen}, Berlin, 1901. Public domain.}
 
@@ -201,30 +249,26 @@ Let $U$ be star-shaped with respect to $c$, and $f$ continuous on $U$ and holomo
 holomorphic on $U$ with $F'=f$, and $\int_\gamma f=0$ for every closed path $\gamma$ in $U$.
 \end{theorem}
 \begin{proof}
-\textit{Setup.} Fix $z\in U$ and a radius $r>0$ with $D(z,r)\subseteq U$. For $|h|<r$ the segment $[z,z+h]$ lies in that disc. Every point of the segment is joined to $c$ by a segment that lies in $U$, because $U$ is star-shaped and the disc sits inside $U$. The triangle with vertices $c$, $z$, $z+h$ is therefore contained in $U$.
+\textit{Setup.} Fix $z\in U$ and a radius $r>0$ with $D(z,r)\subseteq U$. For $|h|<r$ the segment $[z,z+h]$ lies in that disc. Every point $w$ of that segment lies in $U$, so the segment $[c,w]$ lies in $U$, because $U$ is star-shaped. The triangle with vertices $c$, $z$, $z+h$ is the union of those segments, so it is contained in $U$.
 
 \textit{The difference quotient.} Corollary~\ref{cor:goursatpoint} gives $\int_{\partial T}f=0$ on that triangle, so
 \[
 F(z+h)-F(z)=\int_{[z,z+h]}f.
 \]
-The error to estimate is
-\[
-\Delta=\int_{[z,z+h]}\bigl(f(w)-f(z)\bigr)\dd w,
-\]
-which is $F(z+h)-F(z)-hf(z)$. Proposition~\ref{prop:pathint}(a) bounds the difference quotient:
+Subtract $hf(z)=\int_{[z,z+h]}f(z)\dd w$ and divide by $h$. Proposition~\ref{prop:pathint}(a), with a path of length $|h|$, gives
 \[
 \begin{aligned}{}&\Bigl|\frac{F(z+h)-F(z)}h-f(z)\Bigr|\eqbr\le\max_{w\in[z,z+h]}|f(w)-f(z)|.\end{aligned}
 \]
-The quantity being bounded is the difference between the difference quotient of $F$ and the value $f(z)$. The right-hand side tends to $0$ as $h\to0$, because $f$ is continuous at $z$ and every $w$ on the segment is within $|h|$ of $z$. Thus $F'(z)=f(z)$.
+Every $w$ on the segment is within $|h|$ of $z$, and $f$ is continuous at $z$. So the right side tends to $0$ as $h\to0$. Thus $F'(z)=f(z)$.
 
 \textit{Closed paths.} The derivative $F'=f$ is continuous, so Proposition~\ref{prop:pathint}(b) gives $\int_\gamma f=0$ for every closed path in $U$.
 \end{proof}
 
-\begin{remark}
-The same vanishing holds on sets that are not star-shaped, as soon as the closed path winds around no point outside the domain. That homology form of Cauchy's theorem is proved in Volume~8, Chapter~14, together with the Phragm\'en--Lindel\"of principle, Hadamard's factorisation, and Mellin inversion. The Jordan curve theorem, which gives a simple closed curve an inside and an outside, is Volume~7, Chapter~6. Every contour used below is the boundary of a convex set, and Theorem~\ref{thm:cauchy} covers those.
-\end{remark}
+Check it on the opening example. On the slit plane, star-shaped from $1$, the function $\frac1z$ is holomorphic, so $F(z)=\int_{[1,z]}\frac{\mathrm dw}w$ is a primitive. It is $\operatorname{Log}z$, because both vanish at $1$ and have derivative $\frac1z$. Exercise~\ref{ex:rw09d} computes $F(i)=\frac{i\pi}2$ along the segment. The unit circle is not a closed path in the slit plane, since it crosses the cut at $-1$. That is how the integral $2\pi i$ escapes the theorem.
 
 \section{Cauchy's formula and its consequences}
+
+Apply Cauchy's theorem to $\frac{f(w)}{w-z}$, where $f$ is holomorphic and $z$ is a point inside a circle. The quotient is holomorphic in $w$ except at $w=z$. Near that point it looks like $\frac{f(z)}{w-z}$, whose integral around the circle is $2\pi i\,f(z)$. So the circle integral should record the value $f(z)$, and nothing else.
 
 \begin{theorem}[Cauchy's integral formula]\label{thm:cauchyformula}
 Let $f$ be holomorphic on $U$ and $\overline D(a,r)\subseteq U$. Then for $|z-a|<r$,
@@ -245,11 +289,19 @@ The general term is bounded by $\frac1r\bigl(\frac{|z-a|}r\bigr)^n$, a convergen
 \]
 \end{proof}
 
-The values inside the disc are averages of the values on the circle. At the centre, the formula collapses to
+The values inside the disc are fixed by the values on the circle. At the centre, put $w=a+re^{it}$ and $\mathrm dw=ire^{it}\dd t$. The formula becomes
 \[
 f(a)=\frac1{2\pi}\int_0^{2\pi}f(a+re^{it})\dd t.
 \]
-This is the \emph{mean value property}. The kernel $\frac1{w-z}$ is a geometric series in the variable $z$, so the same integral produces the Taylor series.
+This is the \emph{mean value property}: the value at the centre is the average over the circle.
+
+\begin{think}
+Guess the average of $e^z$ over the unit circle, $\frac1{2\pi}\int_0^{2\pi}e^{e^{it}}\dd t$. Then check your guess without the mean value property, using the series of $\exp$.
+\end{think}
+
+The mean value property says the average is $e^0=1$. The series gives the same answer by a different road. Write $e^{e^{it}}=\sum_{n\ge0}\frac{e^{int}}{n!}$. The series converges uniformly in $t$, so it may be integrated term by term. The average of $e^{int}$ over a period is $1$ for $n=0$ and $0$ for $n\ge1$. Only the constant term survives, and the average is $1$. Along the way the function takes the value $e$ at $t=0$ and $e^{-1}$ at $t=\pi$. The large values and the small values balance exactly.
+
+The kernel $\frac1{w-z}$ is a geometric series in $z$. Put that series inside Cauchy's formula and a power series for $f$ comes out.
 
 \begin{theorem}[holomorphic means analytic]\label{thm:analytic}
 Let $f$ be holomorphic on $U$ and $D(a,R)\subseteq U$. Then $f$ is the sum of its Taylor series on $D(a,R)$:
@@ -263,6 +315,8 @@ In particular $f$ has derivatives of all orders, all holomorphic on $U$.
 Fix $0<r<R$ and $|z-a|<r$. Expand $\frac1{w-z}$ as in the previous proof, uniformly for $w$ on $C(a,r)$. Integrate term by term in Cauchy's formula. You get $f(z)=\sum c_n(r)(z-a)^n$, where $c_n(r)$ is the integral in the statement. So $f$ is given by a power series on $D(a,r)$. Theorem~\ref{thm:powerseries} gives $c_n(r)=\frac{f^{(n)}(a)}{n!}$, which does not depend on $r$. Every point of $D(a,R)$ lies in some $D(a,r)$ with $r<R$. Near each point of $U$, the derivative $f'$ is itself a power series, hence holomorphic.
 \end{proof}
 
+A real function can be infinitely differentiable and still differ from its Taylor series: $e^{-1/x^2}$, extended by $0$ at $0$, has every derivative $0$ there. The theorem says that this never happens for a holomorphic function. The coefficient integral also gives size bounds at once.
+
 \begin{corollary}[Cauchy's estimates]\label{cor:radius}
 \begin{enumerate}[label=(\alph*)]
 \item With $M_r=\max_{C(a,r)}|f|$, $\ \bigl|f^{(n)}(a)\bigr|\le\frac{n!\,M_r}{r^n}$.
@@ -271,22 +325,29 @@ $U$. If $f$ is unbounded near a point $b$ of the boundary of that disc, the radi
 \end{enumerate}
 \end{corollary}
 \begin{proof}
-(a) The coefficient integral has length $2\pi r$ and integrand bounded by $M_r/r^{n+1}$. Proposition~\ref{prop:pathint}(a) gives
+(a) The coefficient integral runs over a path of length $2\pi r$, with integrand bounded by $M_r/r^{n+1}$. Proposition~\ref{prop:pathint}(a) gives
 \[
 |c_n|\le\frac1{2\pi}\cdot 2\pi r\cdot\frac{M_r}{r^{n+1}}=\frac{M_r}{r^n},
 \]
-and $|f^{(n)}(a)|=n!\,|c_n|$. The quantity being bounded is the derivative at the single point $a$.
+and $|f^{(n)}(a)|=n!\,|c_n|$.
 
 (b) The lower bound on the radius is Theorem~\ref{thm:analytic}. If the radius were larger than $|b-a|$, the sum of the series would be continuous at $b$, hence bounded near $b$, and on $D(a,|b-a|)$ that sum equals $f$. Then $f$ would be bounded near $b$ inside the disc.
 \end{proof}
 
 \begin{example}
-This answers the pause box. The function $\frac1{1+z^2}$ is holomorphic on $\C$ except at $\pm i$, and it is unbounded at each of those two points. The largest open disc about $0$ that avoids them has radius $1$. Corollary~\ref{cor:radius}(b) says the Taylor series at $0$ has radius exactly $1$. The obstruction sits at $i$ and at $-i$. The real line does not pass through either point, so a real-variable test never sees it.
+This answers the first pause box. The function $\frac1{1+z^2}$ is holomorphic on $\C$ except at $\pm i$, and it is unbounded near each of those two points. The largest open disc about $0$ that avoids them has radius $1$. Corollary~\ref{cor:radius}(b) says the Taylor series at $0$ has radius exactly $1$. The obstruction sits at $i$ and at $-i$ (Figure~\ref{fig:ch09-radius}). The real line does not pass through either point, so a test on the real line never sees it.
 
 The same reading gives the radius for the Bernoulli generating function. Write $\frac z{e^z-1}=\frac1{h(z)}$ with $h(z)=\sum_{n\ge0}\frac{z^n}{(n+1)!}$. The function $h$ is entire. It vanishes where $e^z=1$ and $z\ne0$, that is on $2\pi i\Z\setminus\{0\}$. So $\frac z{e^z-1}$ is holomorphic on $D(0,2\pi)$ and unbounded near $\pm2\pi i$. The radius is exactly $2\pi$, as Chapters~\ref{ch:finite} and~\ref{ch:series} announced.
 \end{example}
 
-A continuous function whose integrals over triangles all vanish is holomorphic. That converse of Goursat is what makes holomorphy stable under limits.
+\begin{figure}[ht]
+\centering
+\fig{ch09-radius}
+\caption{Left: $\frac1{1+x^2}$ and two of its Taylor partial sums. Inside $|x|<1$ they hug the curve. Outside they run away, in opposite directions, though the function is perfectly calm at $x=\pm1$. Right: the reason. The poles at $\pm i$ sit on the circle $|z|=1$, and the series converges on the largest disc that avoids them.}
+\label{fig:ch09-radius}
+\end{figure}
+
+Goursat said that holomorphic functions have zero triangle integrals. The converse is true, and it is the tool that makes holomorphy survive limits and integrals.
 
 \begin{theorem}[Morera]\label{thm:morera}
 Let $f$ be continuous on $U$ with $\int_{\partial T}f=0$ for every closed triangle $T\subseteq U$. Then $f$ is holomorphic on $U$.
@@ -311,11 +372,11 @@ $K\subseteq U$ there is a continuous integrable $g_K$ on $I$ with $|f(t,z)|\le g
 \[
 f_n'(z)-f'(z)=\frac1{2\pi i}\int_{C(z,\rho)}\frac{f_n(w)-f(w)}{(w-z)^2}\dd w.
 \]
-The path has length $2\pi\rho$, and $|w-z|=\rho$ on it, so the modulus of the integral is at most
+The path has length $2\pi\rho$, and $|w-z|=\rho$ on it, so
 \[
-\frac1\rho\max_{\overline D(a,r+\rho)}|f_n-f|.
+|f_n'(z)-f'(z)|\le\frac1\rho\max_{\overline D(a,r+\rho)}|f_n-f|
 \]
-The quantity being bounded is $|f_n'(z)-f'(z)|$, uniformly for $|z-a|\le r$. The maximum of $|f_n-f|$ on that closed disc tends to $0$ by hypothesis. So $f_n'\to f'$ uniformly on $\overline D(a,r)$.
+for every $z$ with $|z-a|\le r$. The maximum on the right tends to $0$ by hypothesis. So $f_n'\to f'$ uniformly on $\overline D(a,r)$.
 
 (b) \textit{Continuity of $F$.} Let $z_n\to z$ inside a closed disc $K\subseteq U$. On every closed bounded subinterval of $I$, the integrand $f(t,z_n)$ tends to $f(t,z)$ uniformly in $t$, by uniform continuity on a compact set. The domination $|f|\le g_K$ and Corollary~\ref{cor:dct} give $F(z_n)\to F(z)$.
 
@@ -323,21 +384,25 @@ The quantity being bounded is $|f_n'(z)-f'(z)|$, uniformly for $|z-a|\le r$. The
 \[
 \int_{\partial T}\int_u^vf(t,z)\dd t\dd z=\int_u^v\int_{\partial T}f(t,z)\dd z\dd t=0,
 \]
-the inner integral vanishing by Goursat. As $[u,v]$ grows to cover $I$, the left side tends to $\int_{\partial T}F$. The difference is at most
+the inner integral vanishing by Goursat. As $[u,v]$ grows to cover $I$, the left side tends to $\int_{\partial T}F$, because the difference is at most
 \[
-L(\partial T)\int_{I\setminus[u,v]}g_K.
+L(\partial T)\int_{I\setminus[u,v]}g_K,
 \]
-The quantity being bounded is that difference. The length $L(\partial T)$ is fixed, and the integral of $g_K$ over the complement tends to $0$ because $g_K$ is integrable. So $\int_{\partial T}F=0$. Morera says $F$ is holomorphic.
+and the integral of $g_K$ over the complement tends to $0$. So $\int_{\partial T}F=0$. Morera says $F$ is holomorphic.
 \end{proof}
 
 \subsection*{Liouville, zeros and the maximum principle}
+
+Cauchy's estimates bound the $n$th coefficient by $M_r/r^n$. If $f$ is entire, $r$ may be as large as you like. If, in addition, $M_r$ stays bounded, every coefficient after the first is crushed to $0$. Cauchy published this in 1844. It carries Joseph Liouville's name because Liouville taught it in his lectures of 1847.
 
 \begin{theorem}[Liouville]\label{thm:liouville}
 A bounded entire function is constant.
 \end{theorem}
 \begin{proof}
-Suppose $|f|\le M$ on $\C$. Theorem~\ref{thm:analytic} writes $f(z)=\sum c_nz^n$ on $\C$. Corollary~\ref{cor:radius}(a), on the circle of radius $r$, gives $|c_n|\le M/r^n$ for every $r>0$. Fix $n\ge1$. The quantity being bounded is the single coefficient $c_n$. The numerator $M$ stays fixed while the denominator $r^n$ tends to infinity as $r\to\infty$. The bound tends to $0$, so $c_n=0$.
+Suppose $|f|\le M$ on $\C$. Theorem~\ref{thm:analytic} writes $f(z)=\sum c_nz^n$ on $\C$. Corollary~\ref{cor:radius}(a), on the circle of radius $r$, gives $|c_n|\le M/r^n$ for every $r>0$. Fix $n\ge1$. The bound $M/r^n$ tends to $0$ as $r\to\infty$, and $c_n$ does not depend on $r$. So $c_n=0$, and $f=c_0$.
 \end{proof}
+
+The sine is entire and bounded on the real line. It is not constant, so it cannot be bounded on $\C$. Indeed $|\sin(iy)|=\sinh|y|$, which grows without bound.
 
 \begin{corollary}[fundamental theorem of algebra]\label{cor:fta}
 Every non-constant complex polynomial has a root in $\C$.
@@ -350,9 +415,9 @@ Let $p(z)=a_nz^n+\dots+a_0$ with $n\ge1$ and $a_n\ne0$. Then
 as $|z|\to\infty$. If $p$ had no root, $\frac1p$ would be entire. It tends to $0$ at infinity, so it is bounded: continuous on a large closed disc, and small outside that disc. Liouville would make $\frac1p$ constant, and then $p$ would be constant. The degree is at least $1$, so a root exists.
 \end{proof}
 
-Volume~1, Chapter~6, proved the same theorem by watching the minimum of $|p|$, which is d'Alembert's argument. Liouville gives it in the two lines above. Section~\ref{sec:argument} gives a third proof, and that one also counts the roots.
+Volume~1, Chapter~6, proved the same theorem by watching the minimum of $|p|$, which is d'Alembert's argument. Liouville gives it in the lines above. Section~\ref{sec:argument} gives a third proof, and that one also counts the roots.
 
-An open set $U$ is \emph{connected} when any two of its points can be joined by a path in $U$.
+The Taylor series has a second consequence. A holomorphic function cannot vanish on a small set without vanishing everywhere. An open set $U$ is \emph{connected} when any two of its points can be joined by a path in $U$.
 
 \begin{theorem}[zeros and the identity theorem]\label{thm:identity}
 Let $f$ be holomorphic on a connected open set $U$, and not identically zero.
@@ -362,7 +427,7 @@ Let $f$ be holomorphic on a connected open set $U$, and not identically zero.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-Let $A$ be the set of points $z\in U$ at which every derivative $f^{(n)}(z)$, $n\ge0$, vanishes. The set $A$ is open: near a point of $A$, Theorem~\ref{thm:analytic} says $f$ equals its Taylor series, and that series is $0$, so $f$ and all its derivatives vanish on a disc. The complement $U\setminus A$ is open as well: if $f^{(n)}(z)\ne0$, continuity keeps $f^{(n)}\ne0$ nearby. Suppose both $A$ and $U\setminus A$ are non-empty. A path $\gamma:[0,1]\to U$ from a point of $A$ to a point of $U\setminus A$ would split $[0,1]$ into the two non-empty disjoint relatively open sets $\gamma^{-1}(A)$ and $\gamma^{-1}(U\setminus A)$. That split is impossible: $[0,1]$ is connected. (If $0$ lies in the first set, the supremum of that set is a point that cannot lie in either piece.) Since $f$ is not identically zero, $A$ is empty.
+\textit{No point where everything vanishes.} Let $A$ be the set of points $z\in U$ at which every derivative $f^{(n)}(z)$, $n\ge0$, vanishes. The set $A$ is open: near a point of $A$, Theorem~\ref{thm:analytic} says $f$ equals its Taylor series, and that series is $0$, so $f$ and all its derivatives vanish on a disc. The complement $U\setminus A$ is open as well: if $f^{(n)}(z)\ne0$, continuity keeps $f^{(n)}\ne0$ nearby. Suppose both $A$ and $U\setminus A$ are non-empty. A path $\gamma:[0,1]\to U$ from a point of $A$ to a point of $U\setminus A$ would split $[0,1]$ into the two non-empty disjoint relatively open sets $\gamma^{-1}(A)$ and $\gamma^{-1}(U\setminus A)$. That split is impossible, because $[0,1]$ is connected. (If $0$ lies in the first set, the supremum of that set is a point that cannot lie in either piece.) Since $f$ is not identically zero, $A$ is empty.
 
 (a) At $a$, let $m$ be the least $n$ with $f^{(n)}(a)\ne0$. Near $a$,
 \[
@@ -373,7 +438,9 @@ Set $g(z)=\frac{f(z)}{(z-a)^m}$ for $z\ne a$, and $g(a)=c_m\ne0$. Near $a$, $g$ 
 (b) Apply (a) to the difference of the two functions. An accumulation point of zeros is not an isolated zero, so the difference is identically zero.
 \end{proof}
 
-An identity between holomorphic functions, once proved on a real interval, holds on any connected open set where both sides are holomorphic. For instance $\sin^2z+\cos^2z=1$ on all of $\C$. Section~\ref{sec:gammac} uses the same transfer for $\Gamma$.
+So an identity between holomorphic functions, once proved on a real interval, holds on any connected open set where both sides are holomorphic. For instance $\sin^2z+\cos^2z=1$ on all of $\C$, because it holds on $\R$. Section~\ref{sec:gammac} uses the same transfer for $\Gamma$. The real interval is needed only as a set with an accumulation point. The set $\{\frac1n:n\ge1\}$ would do just as well.
+
+The mean value property has a third consequence. An average cannot exceed every value it averages.
 
 \begin{theorem}[maximum principle]\label{thm:maxprinciple}
 If $f$ is holomorphic on a connected open set $U$ and $|f|$ has a local maximum at $a\in U$, then $f$ is constant.
@@ -386,10 +453,13 @@ Suppose $|f|\le|f(a)|$ on $D(a,R)$, and write $f(a)=|f(a)|e^{i\alpha}$. For $0<r
 The integrand is at most $|f(a+re^{it})|\le|f(a)|$. A continuous function that stays at most a constant, and whose average equals that constant, equals the constant everywhere. So $\operatorname{Re}(e^{-i\alpha}f)=|f(a)|$ on the circle. Combined with $|f|\le|f(a)|$, this forces $e^{-i\alpha}f=|f(a)|$ on the circle. Thus $f=f(a)$ on $D(a,R)$. Theorem~\ref{thm:identity} spreads the equality to all of $U$.
 \end{proof}
 
-On a bounded open set, if $|f|$ is continuous up to the boundary, the maximum of $|f|$ is attained on the boundary. The averaging is the same one as the maximum principle in miniature of Chapter~\ref{ch:series}.
+On a bounded open set, if $|f|$ is continuous up to the boundary, the maximum of $|f|$ is therefore attained on the boundary. On the closed unit disc, $|e^z|=e^{\operatorname{Re}z}$ is largest at $z=1$, on the circle, where it equals $e$. The averaging is the same one as the maximum principle in miniature of Chapter~\ref{ch:series}.
+
 \section{Singularities, Laurent series and residues}
 
-Let $f$ be holomorphic on a punctured disc $D(a,r)\setminus\{a\}$. The point $a$ is an \emph{isolated singularity}.
+Now let a function misbehave at one point. The functions $\frac1z$, $\frac{\sin z}z$ and $e^{1/z}$ are all holomorphic on $\C\setminus\{0\}$. The first blows up at $0$ like a power. The second only looks bad: its series $1-\frac{z^2}6+\cdots$ fills in the value $1$. The third does something stranger. Along the positive real axis it tends to $+\infty$; along the negative real axis it tends to $0$. This section sorts the three cases, and finds one number that a contour integral can see.
+
+Let $f$ be holomorphic on a punctured disc $D(a,r)\setminus\{a\}$. The point $a$ is an \emph{isolated singularity}. The first theorem says that boundedness alone is enough to fill the hole.
 
 \begin{theorem}[Riemann's removable singularity theorem]\label{thm:removable}
 If $f$ is bounded near $a$, it extends to a holomorphic function on $D(a,r)$.
@@ -399,8 +469,10 @@ Set $h(z)=(z-a)^2f(z)$ for $z\ne a$, and $h(a)=0$. Then
 \[
 \frac{h(z)-h(a)}{z-a}=(z-a)f(z).
 \]
-The quantity $(z-a)f(z)$ tends to $0$ as $z\to a$, because $f$ is bounded near $a$ and the factor $z-a$ tends to $0$. So $h$ is complex differentiable at $a$, with $h'(a)=0$, and holomorphic on the rest of the disc. Theorem~\ref{thm:analytic} writes $h(z)=\sum_{n\ge2}c_n(z-a)^n$, since $h(a)=h'(a)=0$. The series $\sum_{n\ge2}c_n(z-a)^{n-2}$ is the holomorphic extension of $f$.
+That quotient tends to $0$ as $z\to a$, because $f$ is bounded near $a$ and the factor $z-a$ tends to $0$. So $h$ is complex differentiable at $a$, with $h'(a)=0$, and holomorphic on the rest of the disc. Theorem~\ref{thm:analytic} writes $h(z)=\sum_{n\ge2}c_n(z-a)^n$, since $h(a)=h'(a)=0$. The series $\sum_{n\ge2}c_n(z-a)^{n-2}$ is the holomorphic extension of $f$.
 \end{proof}
+
+Around a singularity the natural contours are circles, and the region between two circles is an annulus. The next lemma says that a circle integral does not change as the circle grows, so long as it stays inside the annulus.
 
 \begin{lemma}\label{lem:annulus}
 Let $g$ be holomorphic on the annulus $r<|z-a|<R$. Then $\int_{C(a,\rho)}g$ does not depend on $\rho\in\left]r,R\right[$.
@@ -414,8 +486,10 @@ Theorem~\ref{thm:paramcompact} lets the derivative pass under the integral:
 \[
 J'(\rho)=\int_0^{2\pi}\partial_t\bigl(g(a+\rho e^{it})e^{it}\bigr)\dd t.
 \]
-The integrand is a derivative in $t$ of a function that is $2\pi$-periodic, so the integral is zero. The quantity $J'(\rho)$ is the rate of change of the circle integral as the radius moves. It vanishes, so $J(\rho)$ is constant on $\left]r,R\right[$.
+The integrand is the $t$-derivative of a $2\pi$-periodic function, so the integral is zero. So $J'=0$, and $J$ is constant on $\left]r,R\right[$.
 \end{proof}
+
+On an annulus a function can need negative powers as well as positive ones. Pierre Alphonse Laurent submitted the expansion to the Paris Academy in 1843. Karl Weierstrass had found it in 1841 and did not publish it.
 
 \begin{theorem}[Laurent]\label{thm:laurent}
 Let $f$ be holomorphic on the annulus $A=\{r<|z-a|<R\}$, with $0\le r<R\le\infty$. Then
@@ -437,18 +511,57 @@ uniformly, and each term has a primitive, so the integral is $0$. Therefore
 \begin{aligned}f(z)&=\frac1{2\pi i}\int_{C(a,\rho_2)}\frac{f(w)\dd w}{w-z}\eqbr\quad-\frac1{2\pi i}\int_{C(a,\rho_1)}\frac{f(w)\dd w}{w-z}.\end{aligned}
 \]
 
-\textit{The two series.} Expand the two kernels as geometric series and integrate term by term. The outer integral becomes $\sum_{n\ge0}c_n(z-a)^n$. The inner integral becomes $\sum_{m\ge1}c_{-m}(z-a)^{-m}$. In the variable $u=\frac1{z-a}$, the second series is a power series in $u$, convergent for $|u|<\frac1{\rho_1}$ for every $\rho_1>r$. Lemma~\ref{lem:abel} and Theorem~\ref{thm:powerseries} give its convergence and its holomorphy for $|z-a|>r$. The first series is a power series of radius $R$, by the same two results.
+\textit{The two series.} Expand the two kernels as geometric series and integrate term by term. The outer integral becomes $\sum_{n\ge0}c_n(z-a)^n$. The inner integral becomes $\sum_{m\ge1}c_{-m}(z-a)^{-m}$. In the variable $u=\frac1{z-a}$, the second series is a power series in $u$, convergent for $|u|<\frac1{\rho_1}$ for every $\rho_1>r$. Lemma~\ref{lem:abel} and Theorem~\ref{thm:powerseries} give its convergence and its holomorphy for $|z-a|>r$. The first series is a power series of radius at least $R$, by the same two results.
 
 \textit{Uniqueness.} If $f=\sum d_n(z-a)^n$ converges uniformly on $C(a,\rho)$, multiply by $(z-a)^{-k-1}$ and integrate term by term. Proposition~\ref{prop:pathint}(c) returns $2\pi i\,d_k$, so $d_k=c_k$.
 \end{proof}
 
-At an isolated singularity one has $r=0$. The \emph{principal part} is $P(z)=\sum_{n<0}c_n(z-a)^n$. It is holomorphic on $\C\setminus\{a\}$, and $f-P$ extends holomorphically through $a$. The singularity is \emph{removable} when $P=0$. It is a \emph{pole of order $m$} when $P$ stops at the term $c_{-m}\ne0$. It is \emph{essential} when $P$ has infinitely many terms. The model essential singularity is $e^{1/z}=\sum_{n\ge0}\frac{z^{-n}}{n!}$ at $0$.
+Uniqueness is what makes the theorem a calculator. Any way you find a series of the right shape, by geometric series, by known expansions, by algebra, gives the Laurent coefficients.
+
+\begin{examplex}[one function, three series]
+Take $f(z)=\frac1{(z-1)(z-2)}$, holomorphic except at $1$ and $2$. Partial fractions give
+\[
+f(z)=\frac1{z-2}-\frac1{z-1}.
+\]
+Check at $z=0$: the left side is $\frac1{(-1)(-2)}=\frac12$, and the right side is $-\frac12+1=\frac12$. The circles $|z|=1$ and $|z|=2$ cut the plane into three regions (Figure~\ref{fig:ch09-laurent}), and $f$ has a different Laurent series about $0$ in each. Expand each fraction as a geometric series in whichever ratio has modulus less than $1$.
+
+\emph{On $|z|<1$}, both $|z|<1$ and $|\frac z2|<1$:
+\[
+-\frac1{z-1}=\sum_{n\ge0}z^n,\qquad \frac1{z-2}=-\frac12\cdot\frac1{1-z/2}=-\sum_{n\ge0}\frac{z^n}{2^{n+1}},
+\]
+so $f(z)=\sum_{n\ge0}\bigl(1-2^{-n-1}\bigr)z^n=\frac12+\frac34z+\frac78z^2+\cdots$. The constant term is $\frac12$, as it must be.
+
+\emph{On $1<|z|<2$}, now $|\frac1z|<1$ while still $|\frac z2|<1$:
+\[
+-\frac1{z-1}=-\frac1z\cdot\frac1{1-1/z}=-\sum_{n\ge1}z^{-n},
+\]
+so $f(z)=-\sum_{n\ge0}\frac{z^n}{2^{n+1}}-\sum_{n\ge1}z^{-n}$. Both directions of powers appear. The coefficient of $z^{-1}$ is $-1$.
+
+\emph{On $|z|>2$}, both $|\frac1z|<1$ and $|\frac2z|<1$:
+\[
+\frac1{z-2}=\frac1z\cdot\frac1{1-2/z}=\sum_{n\ge1}2^{n-1}z^{-n},
+\]
+so $f(z)=\sum_{n\ge1}\bigl(2^{n-1}-1\bigr)z^{-n}=\frac1{z^2}+\frac3{z^3}+\frac7{z^4}+\cdots$. For large $z$, $f(z)$ is close to $\frac1{z^2}$, which is what the leading term says. The coefficient of $z^{-1}$ is $0$.
+
+The coefficient of $z^{-1}$ is $\frac1{2\pi i}$ times the integral of $f$ over a circle in the region. A circle of radius $\frac32$ encloses the pole at $1$ and gives $-1$. A circle of radius $3$ encloses both poles and gives $0$. Keep those two numbers. The residue theorem will explain them.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-laurent}
+\caption{The function $\frac1{(z-1)(z-2)}$ has three Laurent series about $0$, one for each region cut out by the circles through its poles. Crossing a pole changes which geometric series converge.}
+\label{fig:ch09-laurent}
+\end{figure}
+
+At an isolated singularity one has $r=0$. The \emph{principal part} is $P(z)=\sum_{n<0}c_n(z-a)^n$. It is holomorphic on $\C\setminus\{a\}$, and $f-P$ extends holomorphically through $a$. The singularity is \emph{removable} when $P=0$. It is a \emph{pole of order $m$} when $P$ stops at the term $c_{-m}\ne0$. It is \emph{essential} when $P$ has infinitely many terms. The three functions from the start of the section are the three cases: $\frac{\sin z}z$ is removable, $\frac1z$ is a simple pole, and $e^{1/z}=\sum_{n\ge0}\frac{z^{-n}}{n!}$ is essential.
 
 \begin{definition}
 The \emph{residue} of $f$ at the isolated singularity $a$ is $\operatorname{Res}_af=c_{-1}=\frac1{2\pi i}\int_{C(a,\rho)}f$ for small $\rho$.
 \end{definition}
 
-The residue is the one Laurent coefficient that a small circle can see. Every other coefficient integrates to zero against $1$, by Proposition~\ref{prop:pathint}(c).
+The residue is the one Laurent coefficient that a small circle can see. Every other coefficient multiplies a power $(z-a)^n$ with $n\ne-1$, whose circle integral is zero by Proposition~\ref{prop:pathint}(c). For $e^{1/z}$ the residue is the coefficient of $z^{-1}$, namely $\frac1{1!}=1$, even though the singularity is essential.
+
+Finding a whole Laurent series is often more work than the residue needs. At a pole there are shortcuts.
 
 \begin{proposition}[computing residues]\label{prop:rescalc}
 \begin{enumerate}[label=(\alph*)]
@@ -466,18 +579,29 @@ $\operatorname{Res}_af=\lim_{z\to a}(z-a)f(z)$.
 \]
 \end{proof}
 
+\begin{examplex}[three residues, three ways]
+\emph{By the series.} At $0$, $\frac{e^z}{z^3}=\frac1{z^3}+\frac1{z^2}+\frac1{2z}+\frac16+\cdots$. The residue is $\frac12$. Part (a) with $m=3$ agrees: $\frac1{2!}\frac{\mathrm d^2}{\mathrm dz^2}e^z$ at $0$ is $\frac12$.
+
+\emph{By part (b).} At $i$, $\frac z{z^2+1}$ has $g(z)=z$ and $h(z)=z^2+1$, with $h'(i)=2i$. The residue is $\frac i{2i}=\frac12$.
+
+\emph{By part (a), at a double pole.} At $0$, $\frac1{z^2(z-1)}$ has a pole of order $2$. Multiply by $z^2$ to get $\frac1{z-1}$, differentiate to get $-\frac1{(z-1)^2}$, and set $z=0$. The residue is $-1$. At $1$ the pole is simple, and the residue is $\lim(z-1)f(z)=\frac1{1^2}=1$.
+
+The two residues of the last function add to $0$. On a large circle $|z|=R$ the function is at most $\frac1{R^2(R-1)}$ in modulus, and the circle has length $2\pi R$, so its integral tends to $0$. The integral over a circle enclosing both poles is the same for every radius larger than $1$, by Lemma~\ref{lem:annulus}. So it is $0$. The next section shows that it is $2\pi i$ times the sum of the residues inside.
+\end{examplex}
+
 Here is the residue we use for sums. At each integer $n$,
 \[
 \operatorname{Res}_n(\pi\cot\pi z)=\frac{\pi\cos(\pi n)}{\pi\cos(\pi n)}=1,
 \]
-by part (b), since the derivative of $\sin\pi z$ at $n$ is $\pi\cos(\pi n)\ne0$. So $\pi\cot\pi z$ has residue $1$ at every integer. That is why it turns a sum over the integers into a contour integral, in the partial-fraction theorem below.
+by part (b), since the derivative of $\sin\pi z$ at $n$ is $\pi\cos(\pi n)\ne0$. So $\pi\cot\pi z$ has residue $1$ at every integer. That is why it turns a sum over the integers into a contour integral in Section~\ref{sec:sumsres}.
 
 \section{The residue theorem}
 
-For a closed path $\gamma$ and a point $a\notin\gamma^*$, the \emph{winding number} is
+A circle around one singularity sees its residue. A larger contour around several singularities should see the sum. Two things need care: how many times the contour goes around each point, and what ``inside'' means. For a closed path $\gamma$ and a point $a\notin\gamma^*$, the \emph{winding number} is
 \[
 n(\gamma,a)=\frac1{2\pi i}\int_\gamma\frac{\mathrm dz}{z-a}.
 \]
+For the circle $C(a,r)$ it is $1$, by Proposition~\ref{prop:pathint}(c). For the same circle run twice it is $2$.
 
 \begin{proposition}\label{prop:winding}
 $n(\gamma,a)$ is an integer: the number of times $\gamma$ turns around $a$.
@@ -485,7 +609,7 @@ $n(\gamma,a)$ is an integer: the number of times $\gamma$ turns around $a$.
 \begin{proof}
 Let $\gamma:[\alpha,\beta]\to\C$ and $\phi(t)=\int_\alpha^t\frac{\gamma'(s)}{\gamma(s)-a}\dd s$. Wherever $\gamma$ is $C^1$,
 \[
-\frac{\mathrm d}{\mathrm dt}\bigl((\gamma(t)-a)e^{-\phi(t)}\bigr)=0.
+\frac{\mathrm d}{\mathrm dt}\bigl((\gamma(t)-a)e^{-\phi(t)}\bigr)=\gamma'(t)e^{-\phi(t)}-(\gamma(t)-a)\frac{\gamma'(t)}{\gamma(t)-a}e^{-\phi(t)}=0.
 \]
 The continuous function $(\gamma(t)-a)e^{-\phi(t)}$ is therefore constant on $[\alpha,\beta]$. The path is closed, so $\gamma(\beta)=\gamma(\alpha)$ and $e^{\phi(\beta)}=1$. Hence $\phi(\beta)\in2\pi i\Z$. Along the path, $e^{\phi(t)}=\frac{\gamma(t)-a}{\gamma(\alpha)-a}$, so the imaginary part of $\phi$ is a continuous choice of the argument of $\gamma(t)-a$. The integer $\frac{\operatorname{Im}\phi(\beta)}{2\pi}$ counts the full turns.
 \end{proof}
@@ -504,6 +628,8 @@ $U\setminus\{a_1,\dots,a_k\}$, where $a_1,\dots,a_k\in D$. Then
 \]
 \end{theorem}
 \begin{proof}
+The plan is to subtract every principal part, so that what is left is holomorphic and integrates to zero, and then to integrate the principal parts one at a time.
+
 \textit{Remove the principal parts.} Let $P_j$ be the principal part of $f$ at $a_j$. Theorem~\ref{thm:laurent} says $P_j$ is holomorphic on $\C\setminus\{a_j\}$. Near $a_j$, the difference $f-\sum_i P_i$ equals $f-P_j$ minus the other principal parts. The function $f-P_j$ extends holomorphically through $a_j$, and each $P_i$ with $i\ne j$ is holomorphic at $a_j$. So $g=f-\sum_i P_i$ extends to a holomorphic function on $U$.
 
 \textit{The integral of $g$.} For small $\varepsilon>0$, let $D_\varepsilon$ be the set of points at distance less than $\varepsilon$ from $\overline D$. It is open. It is convex: if $|z-d|<\varepsilon$ and $|z'-d'|<\varepsilon$ with $d,d'\in\overline D$, the same inequality holds for convex combinations, because $\overline D$ is convex. For small $\varepsilon$ the set $D_\varepsilon$ lies in $U$, since the compact set $\overline D$ is at positive distance from $\C\setminus U$. Cauchy's theorem on the star-shaped set $D_\varepsilon$ gives $\int_\gamma g=0$.
@@ -515,6 +641,8 @@ c_{-1}\cdot 2\pi i\,n(\gamma,a_j)=2\pi i\operatorname{Res}_{a_j}f,
 because $n(\gamma,a_j)=1$.
 \end{proof}
 
+Return to the function $\frac1{(z-1)(z-2)}$. The disc of radius $\frac32$ contains only the pole at $1$, with residue $-1$, so the circle integral is $-2\pi i$. The disc of radius $3$ contains both poles, with residues $-1$ and $+1$, so the circle integral is $0$. Those were the two coefficients of $z^{-1}$ found in the Laurent example.
+
 \begin{figure}[ht]
 \centering
 \fig{ch09-contours}
@@ -524,9 +652,9 @@ the square $C_N$ with vertices $(N+\frac12)(\pm1\pm i)$, which avoids the intege
 \label{fig:contours}
 \end{figure}
 
-\section{Real integrals by residues}
+\section{Real integrals by residues}\label{sec:realint}
 
-The pattern is the same each time. Extend the integrand to the complex plane. Close the segment $[-R,R]$ by a path whose integral is small, or is a known multiple of the integral you want. Let $R\to\infty$.
+The pattern is the same each time. Extend the integrand to the complex plane. Close the segment $[-R,R]$ by a path whose integral is small, or is a known multiple of the integral you want. Let $R\to\infty$. Figure~\ref{fig:contours} shows the three closing paths used below.
 
 \begin{proposition}\label{prop:rationalint}
 Let $P$, $Q$ be polynomials with $\deg Q\ge\deg P+2$ and no real zero of $Q$. Then
@@ -538,19 +666,29 @@ the sum running over the zeros of $Q$ in the upper half-plane.
 \begin{proof}
 The degree hypothesis gives constants $C$ and $R_0$ with $\bigl|\frac{P(z)}{Q(z)}\bigr|\le\frac C{|z|^2}$ for $|z|\ge R_0$. The real integral converges absolutely. Take $R>R_0$ larger than the modulus of every zero of $Q$. Apply Theorem~\ref{thm:residue} to the half-disc of radius $R$ (Figure~\ref{fig:contours}, left). The integral over $[-R,R]$ plus the integral over the semicircular arc $\Gamma_R$ equals $2\pi i$ times the sum of the residues in the upper half-plane.
 
-The quantity we send to zero is $\int_{\Gamma_R}\frac{P}{Q}$. The arc has length $\pi R$. On it, $\bigl|\frac{P}{Q}\bigr|\le\frac C{R^2}$. Proposition~\ref{prop:pathint}(a) therefore bounds the arc integral by
+The arc has length $\pi R$. On it, $\bigl|\frac{P}{Q}\bigr|\le\frac C{R^2}$. Proposition~\ref{prop:pathint}(a) bounds the arc integral by
 \[
-\pi R\cdot\frac C{R^2}=\frac{\pi C}R.
+\pi R\cdot\frac C{R^2}=\frac{\pi C}R,
 \]
-For this fixed pair of polynomials, $C$ does not depend on $R$. As $R\to\infty$ the bound $\pi C/R$ tends to $0$. The integral over $[-R,R]$ tends to the integral over $\R$, and the arc contributes nothing in the limit.
+and $C$ does not depend on $R$. As $R\to\infty$ the arc integral tends to $0$, and the integral over $[-R,R]$ tends to the integral over $\R$.
 \end{proof}
+
+The degree condition is the whole estimate. The arc grows like $R$ and the integrand shrinks like $\frac1{R^2}$, so one power of $R$ is left over to win. With $\deg Q=\deg P+1$ the two would balance, and the arc would not vanish. That is why $\int\frac{x\,\mathrm dx}{1+x^2}$ is not covered.
+
+\begin{examplex}[a shifted square]
+Compute $\int_{-\infty}^\infty\frac{\mathrm dx}{x^2+2x+2}$. The zeros of $z^2+2z+2$ are $-1\pm i$. Only $-1+i$ lies in the upper half-plane. Proposition~\ref{prop:rescalc}(b) gives the residue $\frac1{2z+2}$ at $z=-1+i$, which is $\frac1{2i}$. So the integral is
+\[
+2\pi i\cdot\frac1{2i}=\pi.
+\]
+Check by completing the square: $x^2+2x+2=(x+1)^2+1$, and the antiderivative $\arctan(x+1)$ runs from $-\frac\pi2$ to $\frac\pi2$. The answer is $\pi$ again. The shift moved the pole from $i$ to $-1+i$ and left the residue alone.
+\end{examplex}
 
 \begin{example}
 $\int_{-\infty}^\infty\frac{\mathrm dx}{1+x^4}=\frac\pi{\sqrt2}$. The poles in the upper half-plane are $a=e^{i\pi/4}$ and $e^{3i\pi/4}$ (Figure~\ref{fig:rw09-poles}). By Proposition~\ref{prop:rescalc}(b) the
 residue at a root $a$ of $z^4=-1$ is $\frac1{4a^3}=\frac a{4a^4}=-\frac a4$, and $e^{i\pi/4}+e^{3i\pi/4}=i\sqrt2$. So the integral is $2\pi i\cdot\bigl(-\frac{i\sqrt2}4\bigr)=\frac{\pi\sqrt2}2=\frac\pi{\sqrt2}$.
 \end{example}
 
-The last step is the identification $\frac{\sqrt2}2=\frac1{\sqrt2}$, so $\frac{\pi\sqrt2}2=\frac\pi{\sqrt2}$. Numerically, $\sqrt2\approx1.41421356$ and $\pi\approx3.14159265$, and both $\pi\sqrt2/2$ and $\pi/\sqrt2$ equal $2.22144147$ to eight decimals. The two ways of writing the residue sum are the same number.
+Numerically, $\frac\pi{\sqrt2}=2.22144147$ to eight decimals. Notice the trick inside the residue. The derivative $4a^3$ is awkward, but $a^4=-1$ turns $\frac1{4a^3}$ into $-\frac a4$, and the residues become the poles themselves. Their sum is a sum of two points on the unit circle, which you can read off a picture.
 
 \begin{figure}[ht]
 \centering
@@ -559,9 +697,19 @@ The last step is the identification $\frac{\sqrt2}2=\frac1{\sqrt2}$, so $\frac{\
 \label{fig:rw09-poles}
 \end{figure}
 
+\begin{think}
+To compute $\int_{-\infty}^\infty\frac{\cos x}{1+x^2}\dd x$, why not apply the half-disc to $\frac{\cos z}{1+z^2}$? Look at the size of $\cos z$ at the top of the arc, $z=iR$.
+\end{think}
+
+At $z=iR$ the cosine is $\cosh R$. For $R=10$ that is about $11013$, while $\frac1{|1+z^2|}=\frac1{99}$. The arc integral does not shrink; it explodes. The cure is to extend a different function with the same real part. On the real line $\cos x=\operatorname{Re}e^{ix}$, and in the upper half-plane $|e^{iz}|=e^{-\operatorname{Im}z}\le1$. The exponential is the half of the cosine that stays small there.
+
 \begin{example}[the transform of $\frac1{1+x^2}$, promised in Chapter~\ref{ch:transform}]
-For $\xi\le0$ and $\operatorname{Im}z\ge0$, $|e^{-2\pi iz\xi}|=e^{2\pi\xi\operatorname{Im}z}\le1$. The proof of Proposition~\ref{prop:rationalint} applies to $f(z)=\frac{e^{-2\pi iz\xi}}{1+z^2}$. The quantity sent to zero is the integral of $f$ over the arc $\Gamma_R$. On that arc $|1+z^2|\ge R^2-1$ and the exponential factor has modulus at most $1$, so the arc integral is at most $\frac{\pi R}{R^2-1}$. As $R\to\infty$ this bound tends to $0$, because the denominator grows like $R^2$ and the numerator grows like $R$. The only pole in the upper half-plane is $i$, with residue $\frac{e^{2\pi\xi}}{2i}$. The integral equals $2\pi i$ times that residue, which is $\pi e^{2\pi\xi}=\pi e^{-2\pi|\xi|}$. For $\xi\ge0$ the integrand is even in $\xi$ after the substitution $x\mapsto -x$. This is Exercise~\ref{ex:lorentz}, proved here without the inversion theorem. At $\xi=\frac1{2\pi}$ the real part is the integral from the first page: $\int_{-\infty}^\infty\frac{\cos x}{1+x^2}\dd x=\pi e^{-1}$.
+For $\xi\le0$ and $\operatorname{Im}z\ge0$, $|e^{-2\pi iz\xi}|=e^{2\pi\xi\operatorname{Im}z}\le1$. The proof of Proposition~\ref{prop:rationalint} applies to $f(z)=\frac{e^{-2\pi iz\xi}}{1+z^2}$. On the arc $\Gamma_R$ one has $|1+z^2|\ge R^2-1$, and the exponential factor has modulus at most $1$, so the arc integral is at most $\frac{\pi R}{R^2-1}$, which tends to $0$. The only pole in the upper half-plane is $i$, with residue $\frac{e^{2\pi\xi}}{2i}$. The integral equals $2\pi i$ times that residue, which is $\pi e^{2\pi\xi}=\pi e^{-2\pi|\xi|}$. For $\xi\ge0$, substitute $x\mapsto-x$: the transform at $\xi$ equals the transform at $-\xi$. This is Exercise~\ref{ex:lorentz}, proved here without the inversion theorem. At $\xi=-\frac1{2\pi}$ the real part is the integral from the first page: $\int_{-\infty}^\infty\frac{\cos x}{1+x^2}\dd x=\pi e^{-1}$.
 \end{example}
+
+The opening integral is now one line. The residue at $i$ of $\frac{e^{iz}}{1+z^2}$ is $\frac{e^{-1}}{2i}$, and $2\pi i\cdot\frac{e^{-1}}{2i}=\frac\pi e$.
+
+The half-disc is not the only useful contour. When the integrand repeats itself under a shift, a rectangle can make the top side a multiple of the bottom side.
 
 \begin{example}[the reflection formula again]\label{ex:rectangle}
 For $0<a<1$, $\displaystyle\int_{-\infty}^\infty\frac{e^{at}}{1+e^t}\dd t=\frac\pi{\sin\pi a}$. The integrand $f$ satisfies $f(t+2\pi i)=e^{2\pi ia}f(t)$. That suggests the rectangle with vertices $\pm R$ and $\pm R+2\pi i$ (Figure~\ref{fig:contours}, middle). Inside, $1+e^t$ vanishes only at $i\pi$, and the residue is $\frac{e^{i\pi a}}{e^{i\pi}}=-e^{i\pi a}$ by Proposition~\ref{prop:rescalc}(b). On the right side $|f|\le\frac{e^{aR}}{e^R-1}$. On the left side $|f|\le\frac{e^{-aR}}{1-e^{-R}}$. Both sides have length $2\pi$, and their integrals tend to $0$ because $0<a<1$. The top side, traversed from right to left, contributes $-e^{2\pi ia}$ times the integral $I_R$ over $[-R,R]$. So
@@ -571,21 +719,23 @@ For $0<a<1$, $\displaystyle\int_{-\infty}^\infty\frac{e^{at}}{1+e^t}\dd t=\frac\
 The substitution $x=e^t$ turns $I$ into $\int_0^\infty\frac{x^{a-1}}{1+x}\dd x$. That integral is $B(a,1-a)=\Gamma(a)\Gamma(1-a)$: substitute $x=\frac u{1-u}$ in the Beta integral of Theorem~\ref{thm:betagamma}. This is a second proof of Theorem~\ref{thm:reflection}, and it does not use the sine product.
 \end{example}
 
-The two vertical integrals are the ones that have to vanish, and each bound uses a different half of the condition $0<a<1$. On the right side the quantity being bounded is $\int |f|\,|dz|$. The length is $2\pi$ and $|f|\le\frac{e^{aR}}{e^R-1}$. Since $a<1$, the exponent $(a-1)R$ tends to $-\infty$, so $e^{aR}/(e^R-1)$ tends to $0$ and the product with $2\pi$ tends to $0$. On the left side $|f|\le\frac{e^{-aR}}{1-e^{-R}}$. Since $a>0$, the factor $e^{-aR}$ tends to $0$ while the denominator tends to $1$. The length is again $2\pi$, so that integral tends to $0$ as well.
+Each vertical side uses one half of the condition $0<a<1$. On the right side the bound is $2\pi\frac{e^{aR}}{e^R-1}$, which behaves like $2\pi e^{(a-1)R}$ and tends to $0$ because $a<1$. On the left side the bound is $2\pi\frac{e^{-aR}}{1-e^{-R}}$, which tends to $0$ because $a>0$. At $a=\frac12$ the formula gives $\int_{-\infty}^\infty\frac{e^{t/2}}{1+e^t}\dd t=\pi$. Substitute $u=e^{t/2}$: the integral becomes $\int_0^\infty\frac{2\,\mathrm du}{1+u^2}=\pi$.
 
 \begin{example}[the Gaussian, a third time]
 For real $\xi$, the function $f(z)=e^{-\pi z^2}$ is entire, so its integral over the rectangle with vertices $\pm R$, $\pm R+i\xi$ is $0$. On the vertical sides, $|e^{-\pi(\pm R+iy)^2}|=e^{-\pi R^2+\pi y^2}\le e^{-\pi R^2+\pi\xi^2}$, so those integrals tend to $0$. Hence $\int_{\R}e^{-\pi(x+i\xi)^2}\dd x=\int_{\R}e^{-\pi x^2}\dd x=1$. Expand $e^{-\pi(x+i\xi)^2}=e^{-\pi x^2}e^{-2\pi ix\xi}e^{\pi\xi^2}$. The result is $\hat g(\xi)=e^{-\pi\xi^2}$. That is Theorem~\ref{thm:gaussianft}, proved by shifting the line of integration.
 \end{example}
 
-Name the bound. Each vertical side has length $|\xi|$, or $2|\xi|$ for the two of them together if you prefer one estimate. On either side the integrand has modulus at most $e^{-\pi R^2+\pi\xi^2}$. The product of length and maximum is at most $2|\xi|e^{\pi\xi^2}e^{-\pi R^2}$. For fixed $\xi$, the factor $e^{-\pi R^2}$ tends to $0$ as $R\to\infty$, and everything else stays fixed. The vertical integrals vanish in the limit, and the two horizontal integrals become the identity in the example.
+The two vertical sides have total length $2|\xi|$. On them the integrand is at most $e^{\pi\xi^2}e^{-\pi R^2}$ in modulus. For fixed $\xi$, the product $2|\xi|e^{\pi\xi^2}e^{-\pi R^2}$ tends to $0$ as $R\to\infty$. Here there is no residue at all. The whole content is that an entire function lets you slide the line of integration from $\R$ to $\R+i\xi$.
 
 \begin{beauty}
-In these three examples the real integral never meets $i$. The value is nevertheless decided at one complex point: $e^{i\pi/4}$ for $\frac1{1+x^4}$, then $i$ for the Fourier transform, then $i\pi$ for the reflection formula. Holomorphy carries the values from the line out into the plane, and the residue is the number in which those values are stored.
+In these examples the real integral never meets $i$. The value is nevertheless decided at one complex point: $e^{i\pi/4}$ for $\frac1{1+x^4}$, then $i$ for the Fourier transform, then $i\pi$ for the reflection formula. Holomorphy carries the values from the line out into the plane, and the residue is the number in which those values are stored.
 \end{beauty}
 
-\section{Sums by residues}
+\section{Sums by residues}\label{sec:sumsres}
 
-The function $\pi\cot\pi z$ has residue $1$ at every integer. If $f$ is holomorphic at an integer $n$, then $\pi\cot(\pi z)f(z)$ has residue $f(n)$ there. A large square, whose sides miss the integers, turns a sum over the integers into a short list of residues of $f$.
+A contour integral turns into a sum of residues. Read backwards, a sum can turn into a contour integral, if some function has a residue at each term. The function $\pi\cot\pi z$ has residue $1$ at every integer. If $f$ is holomorphic at an integer $n$, then $\pi\cot(\pi z)f(z)$ has residue $f(n)$ there. A large square, whose sides miss the integers, collects $\sum f(n)$ together with the residues at the poles of $f$.
+
+The square has to grow without the cotangent growing with it.
 
 \begin{lemma}\label{lem:cotbound}
 On the square $C_N$ with vertices $(N+\frac12)(\pm1\pm i)$, $N\ge0$, we have $|\cot\pi z|\le\coth\frac\pi2<2$.
@@ -595,10 +745,10 @@ Write $\cot\pi z=i\frac{e^{2\pi iz}+1}{e^{2\pi iz}-1}$. On the horizontal sides,
 \[
 \Bigl|\frac{q'+1}{q'-1}\Bigr|\le\frac{q+1}{|q-1|}\le\frac{1+e^{-\pi}}{1-e^{-\pi}}=\coth\frac\pi2.
 \]
-On the vertical sides, $z=\pm(N+\frac12)+iy$ and $\cot\pi z=-\tan(i\pi y)=-i\tanh\pi y$, whose modulus is less than $1$. Finally $\coth\frac\pi2\approx1.09$, which is less than $2$.
+On the vertical sides, $z=\pm(N+\frac12)+iy$ and $\cot\pi z=-\tan(i\pi y)=-i\tanh\pi y$, whose modulus is less than $1$. Finally $\coth\frac\pi2=1.0903\ldots$, which is less than $2$.
 \end{proof}
 
-The bound is uniform in $N$. The square grows, but $|\cot\pi z|$ on it never exceeds $\coth\frac\pi2$. That is why a factor $\frac1{|z|^2}$ will beat the length of the square.
+The bound does not depend on $N$. The square grows, but $|\cot\pi z|$ on it never exceeds $\coth\frac\pi2$. That is why a factor $\frac1{|z|^2}$ will beat the length of the square.
 
 \begin{theorem}\label{thm:residuesum}
 Let $f$ be holomorphic on $\C$ except at a finite set $S$, with $|f(z)|\le\frac C{|z|^2}$ for $|z|\ge R_0$. Then
@@ -612,18 +762,18 @@ Absolute convergence of the series follows from the bound on $f$. Let $N$ be lar
 \[
 \frac1{2\pi i}\int_{C_N}g(z)\dd z=\sum_{|n|\le N,\ n\notin S}f(n)+\sum_{a\in S}\operatorname{Res}_ag.
 \]
-The quantity sent to zero is the left-hand side. The square has perimeter $8\bigl(N+\frac12\bigr)$. Lemma~\ref{lem:cotbound} gives $|\cot\pi z|\le2$, so $|\pi\cot\pi z|\le2\pi$, and $|f(z)|\le C\big/\bigl(N+\frac12\bigr)^2$ on the square. Proposition~\ref{prop:pathint}(a) bounds the modulus of the normalised integral by
+We show the left side tends to $0$. The square has perimeter $8\bigl(N+\frac12\bigr)$. Lemma~\ref{lem:cotbound} gives $|\pi\cot\pi z|\le2\pi$ on it, and $|f(z)|\le C\big/\bigl(N+\frac12\bigr)^2$ there, since every point of the square has modulus at least $N+\frac12$. Proposition~\ref{prop:pathint}(a) gives
 \[
-\frac1{2\pi}\cdot 8\Bigl(N+\frac12\Bigr)\cdot 2\pi\cdot\frac C{\bigl(N+\tfrac12\bigr)^2}=\frac{8C}{N+\tfrac12}.
+\Bigl|\frac1{2\pi i}\int_{C_N}g\Bigr|\le\frac1{2\pi}\cdot 8\Bigl(N+\frac12\Bigr)\cdot 2\pi\cdot\frac C{\bigl(N+\tfrac12\bigr)^2}=\frac{8C}{N+\tfrac12}.
 \]
-As $N\to\infty$ this bound tends to $0$: the numerator is fixed and the denominator grows like $N$. The finite sum of residues at points of $S$ stays put. What remains is the sum over the integers.
+This tends to $0$ as $N\to\infty$. The finite sum of residues at points of $S$ does not move. What remains is the sum over the integers.
 \end{proof}
 
-The Laurent series of $\pi\cot\pi z$ at $0$ starts as follows. From $\sin w=w\bigl(1-\frac{w^2}6+O(w^4)\bigr)$ and $\cos w=1-\frac{w^2}2+O(w^4)$,
+To use the theorem at $0$ we need the start of the Laurent series of $\pi\cot\pi z$. From $\sin w=w\bigl(1-\frac{w^2}6+O(w^4)\bigr)$ and $\cos w=1-\frac{w^2}2+O(w^4)$,
 \[
 w\cot w=\Bigl(1-\frac{w^2}2+\cdots\Bigr)\Bigl(1+\frac{w^2}6+\cdots\Bigr)=1-\frac{w^2}3+O(w^4).
 \]
-The product is an even series. Substitute $w=\pi z$:
+The product is an even series. Substitute $w=\pi z$ and divide by $z$:
 \[
 \pi\cot\pi z=\frac1z-\frac{\pi^2}3z+O(z^3).
 \]
@@ -635,6 +785,28 @@ $\displaystyle\sum_{n\ge1}\frac1{n^2}=\frac{\pi^2}6$.
 Take $f(z)=\frac1{z^2}$ and $S=\{0\}$. The Laurent series $\frac{\pi\cot\pi z}{z^2}=\frac1{z^3}-\frac{\pi^2}3\cdot\frac1z+O(z)$ has residue $-\frac{\pi^2}3$ at $0$. Theorem~\ref{thm:residuesum} gives $\sum_{n\ne0}\frac1{n^2}=\frac{\pi^2}3$. Half of that sum is the sum over positive $n$.
 \end{proof}
 
+One more term of the cotangent gives the next value.
+
+\begin{examplex}[$\zeta(4)$ from one more coefficient]
+Carry the expansion of $w\cot w$ to $w^4$. First invert the sine factor. With $\frac{\sin w}w=1-\frac{w^2}6+\frac{w^4}{120}-\cdots$,
+\[
+\frac w{\sin w}=1+\frac{w^2}6+\Bigl(\frac1{36}-\frac1{120}\Bigr)w^4+\cdots=1+\frac{w^2}6+\frac{7w^4}{360}+\cdots.
+\]
+Multiply by $\cos w=1-\frac{w^2}2+\frac{w^4}{24}-\cdots$. The coefficient of $w^4$ is
+\[
+\frac7{360}-\frac12\cdot\frac16+\frac1{24}=\frac{7-30+15}{360}=-\frac8{360}=-\frac1{45}.
+\]
+So $w\cot w=1-\frac{w^2}3-\frac{w^4}{45}+\cdots$, and
+\[
+\pi\cot\pi z=\frac1z-\frac{\pi^2}3z-\frac{\pi^4}{45}z^3+\cdots.
+\]
+Now take $f(z)=\frac1{z^4}$ in Theorem~\ref{thm:residuesum}. The residue of $\frac{\pi\cot\pi z}{z^4}$ at $0$ is the coefficient of $z^3$ in $\pi\cot\pi z$, which is $-\frac{\pi^4}{45}$. So $\sum_{n\ne0}\frac1{n^4}=\frac{\pi^4}{45}$, and
+\[
+\sum_{n\ge1}\frac1{n^4}=\frac{\pi^4}{90}=1.0823232\ldots.
+\]
+The first four terms give $1+\frac1{16}+\frac1{81}+\frac1{256}=1.0787520\ldots$. The tail is small, as it should be.
+\end{examplex}
+
 \begin{corollary}[Euler's partial fractions, on $\C$]\label{cor:cotc}
 For every $z\in\C\setminus\Z$, $\displaystyle\pi\cot\pi z=\frac1z+\sum_{n\ge1}\frac{2z}{z^2-n^2}$.
 \end{corollary}
@@ -642,13 +814,15 @@ For every $z\in\C\setminus\Z$, $\displaystyle\pi\cot\pi z=\frac1z+\sum_{n\ge1}\f
 Fix $z\notin\Z$. Apply Theorem~\ref{thm:residuesum} to $f(w)=\frac1{w(w-z)}$, in the variable $w$, with $S=\{0,z\}$. At $w=z$ the residue of $\frac{\pi\cot\pi w}{w(w-z)}$ is $\frac{\pi\cot\pi z}z$. At $w=0$, multiply $\pi\cot\pi w=\frac1w+O(w)$ by $\frac1w\cdot\frac1{w-z}=\frac1w\bigl(-\frac1z-\frac w{z^2}+O(w^2)\bigr)$. The coefficient of $\frac1w$ is $-\frac1{z^2}$. So $\sum_{n\ne0}\frac1{n(n-z)}=\frac1{z^2}-\frac{\pi\cot\pi z}z$. Multiply by $-z$ and use $\frac{-z}{n(n-z)}=\frac1{z-n}+\frac1n$. Pair $n$ with $-n$. The terms $\frac1n$ cancel, and $\frac1{z-n}+\frac1{z+n}=\frac{2z}{z^2-n^2}$.
 \end{proof}
 
-Chapter~\ref{ch:series} proved the same expansion for real $x$, by Herglotz's trick. Both sides of the identity are now holomorphic on $\C\setminus\Z$, and the residues produce the identity on that set directly. The same method with $f(z)=z^{-2k}$ gives $\zeta(2k)=-\frac12\operatorname{Res}_0\frac{\pi\cot\pi z}{z^{2k}}$, which is half the coefficient of $z^{2k-1}$ in $-\pi\cot\pi z$. The Bernoulli expansion
+Chapter~\ref{ch:series} proved the same expansion for real $x$, by Herglotz's trick. Both sides of the identity are holomorphic on $\C\setminus\Z$, and the residues produce the identity on that set directly. The same method with $f(z)=z^{-2k}$ gives $\zeta(2k)=-\frac12\operatorname{Res}_0\frac{\pi\cot\pi z}{z^{2k}}$, which is half the coefficient of $z^{2k-1}$ in $-\pi\cot\pi z$. For $k=2$ that is the example above. The Bernoulli expansion
 \[
 \pi z\cot\pi z=\sum_{k\ge0}\frac{(-1)^kB_{2k}(2\pi z)^{2k}}{(2k)!}
 \]
 comes from $\frac t{e^t-1}+\frac t2=\frac t2\coth\frac t2$ at $t=2\pi iz$. Substituting it recovers Euler's formula of Chapter~\ref{ch:series}.
 
 \section{The Gamma function in the complex plane}\label{sec:gammac}
+
+Chapter~\ref{ch:gamma} built $\Gamma$ on the positive real axis. The integral $\int_0^\infty t^{z-1}e^{-t}\dd t$ makes sense for complex $z$ too, as long as $\operatorname{Re}z>0$. The functional equation then pushes $\Gamma$ to the left, one strip of width $1$ at a time: $\Gamma(z)=\frac{\Gamma(z+1)}z$ defines $\Gamma$ on $-1<\operatorname{Re}z\le0$ from its values on $0<\operatorname{Re}z\le1$, except at $z=0$. The identity theorem is what makes every real identity survive the trip.
 
 \begin{theorem}\label{thm:gammac}
 \begin{enumerate}[label=(\alph*)]
@@ -677,11 +851,34 @@ tends to $\frac{\Gamma(1)}{(-n)(-n+1)\cdots(-1)}=\frac{(-1)^n}{n!}$. The pole is
 \]
 \end{proof}
 
-On the line $\operatorname{Re}z=\frac12$, part (d) gives $|\Gamma(\frac12+iy)|^2=\pi/\cosh(\pi y)$. For large $|y|$, $\cosh(\pi y)$ is about $\frac12 e^{\pi|y|}$, so $|\Gamma(\frac12+iy)|$ is about $\sqrt{2\pi}\,e^{-\pi|y|/2}$. That vertical decay is why $\Gamma$ is a useful factor in Chapter~\ref{ch:zeta}: the product $\pi^{-s/2}\Gamma(\frac s2)\zeta(s)$ can be studied on vertical lines. Every identity of Chapter~\ref{ch:gamma} between functions that extend holomorphically, the duplication formula for instance, extends to the complex plane by the identity theorem, exactly as in (a). Exercise~\ref{ex:wielandt} is the complex stand-in for Bohr--Mollerup: $\Gamma$ is the only solution of $F(z+1)=zF(z)$, $F(1)=1$, that stays bounded on a vertical strip.
+Check (b) at $z=-\frac12$. The functional equation gives $\Gamma(-\frac12)=\frac{\Gamma(\frac12)}{-1/2}=-2\sqrt\pi=-3.5449\ldots$. The reflection formula agrees: $\Gamma(-\frac12)\Gamma(\frac32)=\frac\pi{\sin(-\pi/2)}=-\pi$, and $\Gamma(\frac32)=\frac{\sqrt\pi}2$, so $\Gamma(-\frac12)=-2\sqrt\pi$.
+
+\begin{examplex}[$\Gamma$ one unit up the critical line]
+Part (d) at $y=1$ gives
+\[
+\bigl|\Gamma(\tfrac12+i)\bigr|^2=\frac\pi{\cosh\pi}=\frac{3.14159265}{11.5919533}=0.2710142\ldots,
+\]
+so $|\Gamma(\frac12+i)|=0.5205910\ldots$. Compare $\Gamma(\frac12)=\sqrt\pi=1.7724539$. One unit of vertical travel cut the modulus by a factor of more than $3$.
+
+For large $|y|$, $\cosh\pi y=\frac12e^{\pi|y|}(1+e^{-2\pi|y|})$, so
+\[
+\bigl|\Gamma(\tfrac12+iy)\bigr|=\sqrt{2\pi}\,e^{-\pi|y|/2}\bigl(1+e^{-2\pi|y|}\bigr)^{-1/2}.
+\]
+At $y=1$ the approximation $\sqrt{2\pi}\,e^{-\pi/2}=0.5210768$ is already within $0.1\%$, because the neglected factor is $(1+e^{-2\pi})^{-1/2}$ and $e^{-2\pi}=0.0019$. Figure~\ref{fig:ch09-gammaline} draws both curves.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-gammaline}
+\caption{On the vertical line $\operatorname{Re}z=\frac12$, $|\Gamma|$ falls off exponentially. The exact modulus $\sqrt{\pi/\cosh\pi y}$ and the approximation $\sqrt{2\pi}\,e^{-\pi y/2}$ part company only near $y=0$; from $y=1$ on they cannot be told apart.}
+\label{fig:ch09-gammaline}
+\end{figure}
+
+That vertical decay is why $\Gamma$ is a useful factor in Chapter~\ref{ch:zeta}: the product $\pi^{-s/2}\Gamma(\frac s2)\zeta(s)$ can be studied on vertical lines. Every identity of Chapter~\ref{ch:gamma} between functions that extend holomorphically, the duplication formula for instance, extends to the complex plane by the identity theorem, exactly as in (a). Exercise~\ref{ex:wielandt} is the complex stand-in for Bohr--Mollerup: $\Gamma$ is the only solution of $F(z+1)=zF(z)$, $F(1)=1$, that stays bounded on a vertical strip.
 
 \section{Counting zeros}\label{sec:argument}
 
-A function is \emph{meromorphic} on $U$ when it is holomorphic except at isolated poles.
+Apply the residue theorem to $\frac{f'}f$. If $f=(z-a)^mg$ with $g(a)\ne0$, then $\frac{f'}f=\frac m{z-a}+\frac{g'}g$, so the residue at a zero is its multiplicity. A contour integral then counts zeros. A function is \emph{meromorphic} on $U$ when it is holomorphic except at isolated poles.
 
 \begin{theorem}[argument principle]\label{thm:argument}
 Let $D$ be a bounded convex open set with positive boundary $\gamma$, and $f$ meromorphic on an open set $U\supseteq\overline D$, with finitely many poles,
@@ -702,7 +899,7 @@ has residue $m$. At a pole of order $m$, one has $f=(z-a)^{-m}g$ with $g$ holomo
 \]
 \end{proof}
 
-The number of zeros inside a contour is the number of times the image of the contour winds around $0$ (Figure~\ref{fig:winding}). For a polynomial of degree $n$ on a huge circle, $f(z)$ is close to $z^n$, and the image winds $n$ times. That is the fundamental theorem of algebra again, with the count included. Rouch\'e's theorem makes the word ``close'' into a hypothesis you can check.
+So the number of zeros inside a contour is the number of times the image of the contour winds around $0$ (Figure~\ref{fig:winding}). For a polynomial of degree $n$ on a huge circle, $f(z)$ is close to $z^n$, and the image winds $n$ times. That is the fundamental theorem of algebra again, with the count included. Eug\`ene Rouch\'e published the next theorem in 1862. It makes the word ``close'' into an inequality you can check.
 
 \begin{theorem}[Rouch\'e]\label{thm:rouche}
 Let $D$, $\gamma$ be as above, $f$, $g$ holomorphic on an open set containing $\overline D$, and $|g|<|f|$ on $\gamma^*$. Then $f$ and $f+g$ have the same
@@ -715,6 +912,8 @@ N(s)=\frac1{2\pi i}\int_\gamma\frac{f'+sg'}{f+sg}.
 \]
 The integrand is continuous in $(s,t)$ on the compact set $[0,1]\times[\alpha,\beta]$, piece by piece. Its denominator is bounded below by $\min_{\gamma^*}(|f|-|g|)>0$. Theorem~\ref{thm:paramcompact} says $N$ is continuous. A continuous integer-valued function on $[0,1]$ is constant, so $N(0)=N(1)$.
 \end{proof}
+
+Needham's picture is a dog on a leash. The person walks $f(\gamma(t))$ around a tree at $0$; the dog is at $f+g$. If the leash $|g|$ is always shorter than the person's distance $|f|$ to the tree, the dog goes around the tree as many times as the person does.
 
 \begin{example}
 How many roots of $z^5+3z+1$ lie in the unit disc? On $|z|=1$, one has $|z^5+1|\le2<3=|3z|$. Rouch\'e's theorem with $f=3z$ and $g=z^5+1$ says there is exactly one, the same count as for $3z$. On $|z|=\frac32$, one has $|3z+1|\le\frac{11}2<\frac{243}{32}=|z^5|$, so all five roots have modulus less than $\frac32$.
@@ -729,26 +928,81 @@ five times. Only one zero is inside the unit circle, and all five are inside the
 \label{fig:winding}
 \end{figure}
 
+Rouch\'e also works for equations that are not polynomials.
+
+\begin{examplex}[an exponential against a line]
+How many solutions does $e^z=3z$ have with $|z|<1$? Take $f(z)=-3z$ and $g(z)=e^z$. On $|z|=1$,
+\[
+|g(z)|=e^{\operatorname{Re}z}\le e=2.718\ldots<3=|f(z)|.
+\]
+So $e^z-3z$ has exactly one zero in the unit disc, like $-3z$. Where is it? The function $e^x-3x$ is $1$ at $x=0$ and $e-3=-0.2817\ldots$ at $x=1$, so it has a real zero in $\left]0,1\right[$. Bisection or Newton's method puts it at $x=0.6190613\ldots$. That is the one zero. A non-real zero $z$ would bring its conjugate $\overline z$, since $e^{\overline z}-3\overline z=\overline{e^z-3z}$, and the disc holds only one. On the circle $|z|=2$ the comparison fails, because $e^2=7.39>6$, and in fact the second real zero, $1.5121\ldots$, lies inside it.
+\end{examplex}
+
 \begin{think}
 The argument principle turns a question about where the zeros are into an integral. Is this a practical way to count roots? What would you do if a numerical quadrature returned $2.9999$?
 \end{think}
 
-The integral equals an integer, $Z-P$. A quadrature that returns $2.9999$ is reporting the integer $3$, with an error in the quadrature. You round to the nearest integer once the error is smaller than $\frac12$. In practice you track the continuous change in $\arg f(\gamma(t))$ as $t$ runs along the contour, which is the same integer. Often you do not integrate at all. Rouch\'e's comparison, as in the example of $z^5+3z+1$, counts the roots by an inequality on the circle.
+The integral equals an integer, $Z-P$. A quadrature that returns $2.9999$ is reporting the integer $3$, with an error in the quadrature. You round to the nearest integer once the error is known to be smaller than $\frac12$. In practice you track the continuous change in $\arg f(\gamma(t))$ as $t$ runs along the contour, which is the same integer. Often you do not integrate at all. Rouch\'e's comparison, as in the two examples above, counts the roots by an inequality on the circle.
 
-\section{What we proved, and what comes next}
+\section{Workshop: a symmetry chooses the contour}
 
-One fact generated the chapter: the integral of a holomorphic function around a triangle is zero (Theorem~\ref{thm:goursat}). From it, in order, we built a primitive on a star-shaped set, with $F'=f$ (Theorem~\ref{thm:cauchy}), Cauchy's formula (Theorem~\ref{thm:cauchyformula}), and the Taylor series on the largest disc that fits (Theorem~\ref{thm:analytic}). That series is why $\frac1{1+x^2}$ stops converging at distance $1$. Liouville, the identity theorem, and the maximum principle came next. Around an isolated singularity the Laurent series (Theorem~\ref{thm:laurent}) has one coefficient, the residue, that a contour integral remembers (Theorem~\ref{thm:residue}).
+A contour is not given with the integral. You find it by asking what the integrand does not notice.
 
-The residue theorem then ran four times. Real integrals: the integral on the first page is $2\pi i$ times the residue at $i$, and $\int_{-\infty}^\infty\frac{\mathrm dx}{1+x^4}=\frac\pi{\sqrt2}$. Sums: $\pi\cot\pi z$ turns a sum over the integers into a few residues (Theorem~\ref{thm:residuesum}), which gave Basel a sixth proof and Euler's partial fractions on all of $\C$. Extension: $\Gamma$ lives on the plane, with poles at $0,-1,-2,\dots$ and with no zeros (Theorem~\ref{thm:gammac}). Counting: the zeros inside a contour are an integral (Theorem~\ref{thm:argument}), and they do not move when the function is perturbed by something smaller on the contour (Theorem~\ref{thm:rouche}).
+\textbf{Small cases.} Let $I_n=\int_0^\infty\frac{\mathrm dx}{1+x^n}$ for $n\ge2$. For $n=2$ the arctangent gives $\frac\pi2=1.5708$. For $n=3$, partial fractions do produce an antiderivative, with a logarithm and an arctangent, and it fills half a page. A numerical quadrature is faster: $I_3=1.2092$. For $n=4$, the quadrature gives $1.1107$, which is half of $\frac\pi{\sqrt2}$, the value found in Section~\ref{sec:realint}. The numbers fall toward $1$.
 
-Chapter~\ref{ch:zeta} uses all four at once, on the single function $\zeta$. The question there is what the symmetry $s\leftrightarrow 1-s$ says about the values $\zeta(-1)$, $\zeta(0)$, and the zeros. Chapter~\ref{ch:asymptotics} reads the growth of coefficients from the nearest singularity, which Exercise~\ref{pb:zigzagpole} already does for the secant series. Chapter~\ref{ch:hr} integrates over a circle that moves toward a wall of singularities.
+Is there a pattern? Try $\frac{\pi/n}{\sin(\pi/n)}$. At $n=2$ it is $\frac\pi2$. At $n=3$ it is $\frac{\pi/3}{\sqrt3/2}=\frac{2\pi}{3\sqrt3}=1.2092$. At $n=4$ it is $\frac{\pi/4}{\sqrt2/2}=\frac\pi{2\sqrt2}=1.1107$. Three agreements make a suspect. They do not make a theorem. Take $n=3$ and look for a proof.
 
-Homology, the Phragm\'en--Lindel\"of principle, Hadamard's factorisation, and Mellin inversion remain in Volume~8, Chapter~14. The Jordan curve theorem remains in Volume~7, Chapter~6.
+\textbf{A failed attempt.} The half-disc of Proposition~\ref{prop:rationalint} worked for $\frac1{1+x^4}$. For $\frac1{1+x^3}$ it fails twice. The integrand is not even, so the integral over $[0,\infty[$ is not half of anything over $\R$. Worse, $1+z^3$ vanishes at $z=-1$, on the real line. The integral over $\left]-\infty,0\right]$ diverges at $-1$, and the half-disc runs straight through a pole (Figure~\ref{fig:ch09-sector}, dashed).
+
+\textbf{The change of view.} What does $\frac1{1+z^3}$ not notice? It does not notice a turn by $\omega=e^{2\pi i/3}$, because $(\omega z)^3=\omega^3z^3=z^3$. On the ray from $0$ through $\omega$, the point $r\omega$ gives the same value $\frac1{1+r^3}$ as the point $r$, and $\mathrm dz=\omega\dd r$. So the integral along that ray is $\omega$ times the integral we want. Close the two rays by an arc. The contour is the boundary of the sector $0\le\arg z\le\frac{2\pi}3$, $|z|\le R$. The sector has angle less than $\pi$, so it is convex, and Theorem~\ref{thm:residue} applies.
+
+\begin{think}
+The zeros of $1+z^3$ are the three cube roots of $-1$. Which of them lie inside the sector $0<\arg z<\frac{2\pi}3$?
+\end{think}
+
+The cube roots of $-1$ are $e^{i\pi/3}$, $e^{i\pi}=-1$ and $e^{5i\pi/3}=e^{-i\pi/3}$. Their arguments are $\frac\pi3$, $\pi$ and $-\frac\pi3$. Only $a=e^{i\pi/3}$ lies inside, halfway between the two rays (Figure~\ref{fig:ch09-sector}). That is no accident: the turn by $\omega$ moves the zeros among themselves, and the sector is one third of the plane.
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-sector}
+\caption{The zeros of $1+z^3$. The half-disc (dashed) has the zero $-1$ on its edge, and the real integrand is not even. The sector of angle $\frac{2\pi}3$ contains one zero, $e^{i\pi/3}$, and its second edge is the first edge turned by $\omega=e^{2\pi i/3}$, along which $\frac1{1+z^3}$ repeats its values.}
+\label{fig:ch09-sector}
+\end{figure}
+
+\textbf{The clean argument.} Proposition~\ref{prop:rescalc}(b) gives the residue at $a$:
+\[
+\frac1{3a^2}=\frac a{3a^3}=-\frac a3,
+\]
+using $a^3=-1$. On the arc $|z|=R$, one has $|1+z^3|\ge R^3-1$, and the arc has length $\frac{2\pi R}3$. Its integral is at most $\frac{2\pi R/3}{R^3-1}$, which tends to $0$. The second ray is run inward, from $R\omega$ to $0$, so it contributes $-\omega\int_0^R\frac{\mathrm dr}{1+r^3}$. Let $R\to\infty$:
+\[
+(1-\omega)I_3=2\pi i\Bigl(-\frac a3\Bigr).
+\]
+Since $\omega=a^2$, divide and simplify with $a-a^{-1}=2i\sin\frac\pi3=i\sqrt3$:
+\[
+I_3=\frac{-2\pi i\,a}{3(1-a^2)}=\frac{2\pi i}{3(a-a^{-1})}=\frac{2\pi i}{3i\sqrt3}=\frac{2\pi}{3\sqrt3}=1.2091995\ldots.
+\]
+The quadrature said $1.2092$. The suspect is cleared for $n=3$. The same sector, with angle $\frac{2\pi}n$, clears it for every $n\ge2$: that is Exercise~\ref{ex:xn}.
+
+The rectangle of Example~\ref{ex:rectangle} was the same idea in another form. There the integrand repeated itself, up to a factor, under the shift $t\mapsto t+2\pi i$, and the top side of the rectangle was a multiple of the bottom. Here it repeats under a turn, and the second ray is a multiple of the first.
+
+\begin{reminder}[choosing a contour]
+Mark the singularities first. Look for a symmetry the integrand ignores: $z\mapsto-z$, a turn $z\mapsto\omega z$, a shift $z\mapsto z+2\pi i$. Let the symmetry give you a second side that is a multiple of the first. Then check that the remaining sides really tend to $0$, with a length times a maximum, before you trust the answer.
+\end{reminder}
+
+\section*{What this chapter prepares}
+
+One fact grew into the chapter: the integral of a holomorphic function around a triangle is zero. From it came a primitive on every star-shaped set, Cauchy's formula, and the Taylor series on the largest disc that fits. That disc is why the series of $\frac1{1+x^2}$ stops at distance $1$: the poles at $\pm i$ sit on its edge. Liouville's theorem, the identity theorem and the maximum principle followed from the same formula. Around an isolated singularity the Laurent series has one coefficient, the residue, that a contour integral remembers.
+
+The residue theorem then did four jobs. It computed real integrals, starting with $\int\frac{\cos x}{1+x^2}\dd x=\frac\pi e$. With $\pi\cot\pi z$ it turned sums over the integers into a few residues, which gave $\zeta(2)$, $\zeta(4)$ and Euler's partial fractions on all of $\C$. It carried $\Gamma$ onto the plane, with poles at $0,-1,-2,\dots$ and no zeros. And it counted zeros inside a contour, without finding them.
+
+All four come back. Chapter~\ref{ch:zeta} uses them on the single function $\zeta$. Chapter~\ref{ch:asymptotics} reads the growth of coefficients from the nearest singularity, which Exercise~\ref{pb:zigzagpole} already does for the secant series. Chapter~\ref{ch:hr} integrates over a circle that moves toward a wall of singularities. Some of the classical theory waits for Volume~8, Chapter~14, where Cauchy's theorem is proved for contours that are not boundaries of convex sets, together with the Phragm\'en--Lindel\"of principle, Hadamard's factorisation and Mellin inversion; the Jordan curve theorem is Volume~7, Chapter~6.
+
+\noindent\emph{The next question.} The integral for $\Gamma(z)$ converges only for $\operatorname{Re}z>0$. The functional equation carried $\Gamma$ across that wall, one strip at a time, onto the whole plane except the poles. The series $\zeta(s)=\sum_{n\ge1}n^{-s}$ converges only for $\operatorname{Re}s>1$. Is there a function, holomorphic on the plane except at $s=1$, that agrees with the series there, and what is its value at $s=-1$, where the series reads $1+2+3+\cdots$? The next chapter builds it.
 
 \section{Exercises}
 
 \begin{exercise}[$\star\star$]\label{ex:xn}
-For $n\ge2$, prove $\displaystyle\int_0^\infty\frac{\mathrm dx}{1+x^n}=\frac{\pi/n}{\sin(\pi/n)}$, using the sector $0\le\arg z\le\frac{2\pi}n$, $|z|\le R$. The integral over the arc tends to $0$ as $R\to\infty$, for this fixed $n\ge2$. Check the result against the Beta function.
+For $n\ge2$, prove $\displaystyle\int_0^\infty\frac{\mathrm dx}{1+x^n}=\frac{\pi/n}{\sin(\pi/n)}$, using the sector $0\le\arg z\le\frac{2\pi}n$, $|z|\le R$, as in the workshop. Show that the integral over the arc tends to $0$ as $R\to\infty$. Check the result against the Beta function.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:fresnelsector}
@@ -851,6 +1105,19 @@ Show that $\displaystyle\int_{-\infty}^\infty\frac{\mathrm dx}{(1+x^2)^2}=\frac\
 \begin{exercise}[$\star\star\star$]\label{ex:rw09d}
 The slit plane is star-shaped from $1$. Theorem~\ref{thm:cauchy} says that $F(z)=\int_{[1,z]}\frac{\mathrm dw}w$ satisfies $F'=1/z$. Parametrise the segment from $1$ to $i$ and show that the integral equals $\operatorname{Log} i=i\pi/2$. As a numerical check, the midpoint rule with four panels on that segment returns about $1.581i$, next to $i\pi/2\approx1.5708i$.
 \end{exercise}
+
+\begin{exercise}[$\star$]\label{ch09:ex:quartic}
+Show that $\displaystyle\int_{-\infty}^\infty\frac{x^2}{1+x^4}\dd x=\frac\pi{\sqrt2}$, the same value as $\int_{-\infty}^\infty\frac{\mathrm dx}{1+x^4}$. Then explain the coincidence with the substitution $x=\frac1u$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{ch09:ex:gammaone}
+Prove that $\displaystyle\bigl|\Gamma(1+iy)\bigr|^2=\frac{\pi y}{\sinh\pi y}$ for real $y\ne0$. Check that the right side tends to $\Gamma(1)^2=1$ as $y\to0$, and compute $|\Gamma(1+i)|$ to four decimals.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{ch09:ex:zetasix}
+Carry the expansion of $w\cot w$ one step beyond the example on $\zeta(4)$: show that the coefficient of $w^6$ is $-\frac2{945}$. Deduce $\displaystyle\sum_{n\ge1}\frac1{n^6}=\frac{\pi^6}{945}$ from Theorem~\ref{thm:residuesum}, and compare with the first three terms of the series.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:xn}
@@ -900,17 +1167,26 @@ The pole at $i$ has order $2$. Differentiate $(z+i)^{-2}$ and evaluate at $z=i$.
 \begin{hint}{ex:rw09d}
 Parametrise the segment by $w=(1-t)+it$, $t\in[0,1]$. The imaginary part of the integrand is $1/(2t^2-2t+1)$, and that integral is $\arctan(2t-1)$ from $0$ to $1$.
 \end{hint}
+\begin{hint}{ch09:ex:quartic}
+Proposition~\ref{prop:rescalc}(b) gives the residue $\frac{a^2}{4a^3}=\frac1{4a}$ at a root $a$ of $z^4=-1$. The two roots in the upper half-plane are $e^{i\pi/4}$ and $e^{3i\pi/4}$.
+\end{hint}
+\begin{hint}{ch09:ex:gammaone}
+Write $\Gamma(1+iy)=iy\,\Gamma(iy)$, use $\overline{\Gamma(z)}=\Gamma(\overline z)$, and apply the reflection formula with $\sin(i\pi y)=i\sinh\pi y$.
+\end{hint}
+\begin{hint}{ch09:ex:zetasix}
+Write $\frac{\sin w}w=1-s$ with $s=\frac{w^2}6-\frac{w^4}{120}+\frac{w^6}{5040}-\cdots$, and expand $\frac1{1-s}=1+s+s^2+s^3+\cdots$ up to $w^6$. Then multiply by the series of $\cos w$.
+\end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:xn}
-\idea Rotating the ray by $\omega=e^{2\pi i/n}$ leaves the integrand $1/(1+z^n)$ unchanged, because $(\omega z)^n=z^n$. The integral along the rotated ray is $\omega$ times the integral you want. The same comparison appeared on the rectangle of Example~\ref{ex:rectangle}.
+\idea Rotating the ray by $\omega=e^{2\pi i/n}$ leaves the integrand $1/(1+z^n)$ unchanged, because $(\omega z)^n=z^n$. The integral along the rotated ray is $\omega$ times the integral you want. The workshop did this for $n=3$.
 \writeup The sector is convex, because its angle $\frac{2\pi}n$ is at most $\pi$. The zeros of $1+z^n$ are $e^{i\pi(2k+1)/n}$, and only $a=e^{i\pi/n}$ has argument in
-$\left]0,\frac{2\pi}n\right[$. The residue there is $\frac1{na^{n-1}}=\frac a{na^n}=-\frac an$. The quantity sent to zero is the integral of $\frac1{1+z^n}$ over the arc $|z|=R$. On that arc $\bigl|\frac1{1+z^n}\bigr|\le\frac1{R^n-1}$, and the arc has length $\frac{2\pi R}n$, so the integral is bounded by
+$\left]0,\frac{2\pi}n\right[$. The residue there is $\frac1{na^{n-1}}=\frac a{na^n}=-\frac an$. On the arc $|z|=R$ one has $\bigl|\frac1{1+z^n}\bigr|\le\frac1{R^n-1}$, and the arc has length $\frac{2\pi R}n$, so the arc integral is at most
 \[
 \frac{2\pi R/n}{R^n-1}.
 \]
-Fix $n\ge2$. The numerator grows like $R$ and the denominator grows like $R^n$. For this fixed $n$ the bound tends to $0$ as $R\to\infty$. On the ray $z=r\omega$, traversed inwards, the integral is $-\omega\int_0^R\frac{\mathrm dr}{1+r^n}$. Letting $R\to\infty$, with $\omega=a^2$,
+For fixed $n\ge2$ the numerator grows like $R$ and the denominator like $R^n$, so the bound tends to $0$ as $R\to\infty$. On the ray $z=r\omega$, traversed inwards, the integral is $-\omega\int_0^R\frac{\mathrm dr}{1+r^n}$. Letting $R\to\infty$, with $\omega=a^2$,
 $(1-a^2)I=-\frac{2\pi ia}n$, so
 \[
 \begin{aligned}I&=\frac{2\pi i}{n(a-a^{-1})}\eqbr=\frac{2\pi i}{n\cdot2i\sin\frac\pi n}=\frac{\pi/n}{\sin(\pi/n)}.\end{aligned}
@@ -920,16 +1196,16 @@ Check: with $u=x^n$, $I=\frac1n\int_0^\infty\frac{u^{1/n-1}}{1+u}\dd u=\frac1n\G
 
 \begin{solution}{ex:fresnelsector}
 \idea On the real axis, $e^{ix^2}$ oscillates. On the diagonal $z=re^{i\pi/4}$, the same function is the Gaussian $e^{-r^2}$. Cauchy's theorem moves the integral from one ray to the other once the arc between them is small.
-\writeup $e^{iz^2}$ is entire, so its integral over the boundary of the sector is $0$. The sector is convex. On the arc $z=Re^{i\theta}$, one has $iz^2=iR^2(\cos2\theta+i\sin2\theta)$, so
-$|e^{iz^2}|=e^{-R^2\sin2\theta}\le e^{-4R^2\theta/\pi}$. The inequality uses that the concave function $\sin2\theta$ lies above its chord on $[0,\frac\pi4]$. The quantity being bounded is the integral of $e^{iz^2}$ over that arc. It is at most
+\writeup The function $e^{iz^2}$ is entire, so its integral over the boundary of the sector is $0$. The sector is convex. On the arc $z=Re^{i\theta}$, one has $iz^2=iR^2(\cos2\theta+i\sin2\theta)$, so
+$|e^{iz^2}|=e^{-R^2\sin2\theta}\le e^{-4R^2\theta/\pi}$. The inequality uses that the concave function $\sin2\theta$ lies above its chord on $[0,\frac\pi4]$. The arc integral is therefore at most
 \[
-\int_0^{\pi/4}e^{-4R^2\theta/\pi}R\dd\theta\le\frac{\pi R}{4R^2}=\frac\pi{4R}.
+\int_0^{\pi/4}e^{-4R^2\theta/\pi}R\dd\theta\le\frac{\pi R}{4R^2}=\frac\pi{4R},
 \]
-For the fixed angle $\frac\pi4$, the bound $\pi/(4R)$ tends to $0$ as $R\to\infty$. On the ray, $z=re^{i\pi/4}$ and $iz^2=-r^2$, contributing $-e^{i\pi/4}\int_0^Re^{-r^2}\dd r$. So
+which tends to $0$. On the ray, $z=re^{i\pi/4}$ and $iz^2=-r^2$, contributing $-e^{i\pi/4}\int_0^Re^{-r^2}\dd r$. So
 \[
-\int_0^Re^{ix^2}\dd x\longrightarrow e^{i\pi/4}\int_0^\infty e^{-r^2}\dd r=\frac{\sqrt\pi}2\cdot\frac{1+i}{\sqrt2},
+\int_0^Re^{ix^2}\dd x\longrightarrow e^{i\pi/4}\int_0^\infty e^{-r^2}\dd r=\frac{\sqrt\pi}2\cdot\frac{1+i}{\sqrt2}.
 \]
-which proves that the improper integral converges, and taking real and imaginary parts gives $\frac{\sqrt\pi}{2\sqrt2}=\frac12\sqrt{\frac\pi2}$ for both. With $u=x^2$,
+This proves that the improper integral converges. Taking real and imaginary parts gives $\frac{\sqrt\pi}{2\sqrt2}=\frac12\sqrt{\frac\pi2}$ for both. With $u=x^2$,
 $\int_0^\infty e^{ix^2}\dd x=\frac12\int_0^\infty u^{-1/2}e^{iu}\dd u$, which is $\frac12\sqrt\pi e^{i\pi/4}$ by Lemma~\ref{lem:fresnel}: the same value, by a different road.
 \end{solution}
 
@@ -950,7 +1226,7 @@ $\int_0^\infty e^{ix^2}\dd x=\frac12\int_0^\infty u^{-1/2}e^{iu}\dd u$, which is
 
 \begin{solution}{ex:wielandt}
 \idea On the real axis, Bohr--Mollerup used log-convexity. In the complex plane, boundedness on a strip takes that role, and Liouville finishes the argument. The product $G(z)G(1-z)$ is built so that it is periodic, in the same way that $\Gamma(z)\Gamma(1-z)$ is periodic.
-\writeup (a) The function $\Gamma$ is log-convex on $\left]0,\infty\right[$ (Corollary~\ref{cor:gammalogconvex}) with $\Gamma(1)=\Gamma(2)=1$, so $\Gamma\le1$ on $[1,2]$. Theorem~\ref{thm:gammac}(a) gives $|\Gamma(z)|\le\Gamma(\operatorname{Re}z)\le1$ on the strip. So $G$ is bounded on the strip, $G(z+1)=zG(z)$ and $G(1)=0$. As in Theorem~\ref{thm:gammac}(b), the formula $G(z)=\frac{G(z+n+1)}{z(z+1)\cdots(z+n)}$ extends $G$ to $\C\setminus\{0,-1,\dots\}$. Near $-n$, the numerator tends to $G(1)=0$, so $(z+n)G(z)\to0$. The function $G$ is bounded near $-n$: the numerator is holomorphic and vanishes at $-n$, so Theorem~\ref{thm:identity}(a) writes it as $(z+n)$ times a holomorphic function. Theorem~\ref{thm:removable} says $G$ is entire.
+\writeup (a) The function $\Gamma$ is log-convex on $\left]0,\infty\right[$ (Corollary~\ref{cor:gammalogconvex}) with $\Gamma(1)=\Gamma(2)=1$, so $\Gamma\le1$ on $[1,2]$. Theorem~\ref{thm:gammac}(a) gives $|\Gamma(z)|\le\Gamma(\operatorname{Re}z)\le1$ on the strip. So $G$ is bounded on the strip, $G(z+1)=zG(z)$ and $G(1)=0$. As in Theorem~\ref{thm:gammac}(b), the formula $G(z)=\frac{G(z+n+1)}{z(z+1)\cdots(z+n)}$ extends $G$ to $\C\setminus\{0,-1,\dots\}$. Near $-n$, the numerator tends to $G(1)=0$. The numerator is holomorphic and vanishes at $-n$, so Theorem~\ref{thm:identity}(a) writes it as $(z+n)$ times a holomorphic function. That factor cancels the factor $z+n$ of the denominator, so $G$ is bounded near $-n$. Theorem~\ref{thm:removable} says $G$ is entire.
 
 (b) On the strip $S_0=\{0\le\operatorname{Re}z\le1\}$, the quotient $G(z)=\frac{G(z+1)}z$ is bounded for $|\operatorname{Im}z|\ge1$, and continuity bounds $G$ on the compact part $|\operatorname{Im}z|\le1$. The map $z\mapsto1-z$ sends $S_0$ to itself, so $H$ is bounded on $S_0$. Next, $G(1-z)=G(-z+1)=-zG(-z)$, so for $z\ne0$,
 \[
@@ -962,14 +1238,14 @@ and continuity extends the identity to $z=0$. So $|H|$ is $1$-periodic, hence bo
 \begin{solution}{pb:rankdist}
 \idea A matrix of rank $r$ is a choice of an $r$-dimensional image, together with a surjection onto that image. In the limit only the corank matters. Adding the limit probabilities to $1$ is a partition identity.
 
-\writeup (a) A matrix $A$ of rank $r$ is a linear map $\mathbb F_q^n\to\mathbb F_q^n$ whose image $W$ has dimension $r$. Fix $W$ and a basis of $W$. The maps onto $W$ correspond to $r\times n$ matrices of rank $r$, with independent rows: there are $\prod_{i<r}(q^n-q^i)$ of them. The number of choices of $W$ is the Gaussian binomial $\prod_{i<r}\frac{q^n-q^i}{q^r-q^i}$: count ordered independent vectors, then divide by the number of bases of an $r$-dimensional space. Multiply the two counts.
+\writeup (a) A matrix $A$ of rank $r$ is a linear map $\mathbb F_q^n\to\mathbb F_q^n$ whose image $W$ has dimension $r$. Fix $W$ and a basis of $W$. The maps onto $W$ correspond to $r\times n$ matrices of rank $r$, with independent rows: there are $\prod_{i<r}(q^n-q^i)$ of them. The number of choices of $W$ is the Gaussian binomial $\prod_{i<r}\frac{q^n-q^i}{q^r-q^i}$: count ordered independent $r$-tuples of vectors, then divide by the number of bases of an $r$-dimensional space. Multiply the two counts.
 
 (b) Set $r=n-k$. Factor $q^n$ out of each $q^n-q^i$, and factor $q^r$ out of each $q^r-q^i$:
 \[
 \frac{\#\{\text{rank }r\}}{q^{n^2}}=q^{2nr-r^2-n^2}\,\frac{\prod_{i<r}(1-q^{i-n})^2}{\prod_{i<r}(1-q^{i-r})}
 =q^{-k^2}\,\frac{\prod_{j=k+1}^{n}(1-q^{-j})^2}{\prod_{j=1}^{n-k}(1-q^{-j})}.
 \]
-As $n\to\infty$ the products converge, because $\sum q^{-j}<\infty$. The limit is $\prod_{j>k}(1-q^{-j})^2/\prod_{j\ge1}(1-q^{-j})$, which is the stated limit.
+The exponent is $2n(n-k)-(n-k)^2-n^2=-k^2$. As $n\to\infty$ the products converge, because $\sum q^{-j}<\infty$. The limit is $\prod_{j>k}(1-q^{-j})^2/\prod_{j\ge1}(1-q^{-j})$, which is the stated limit.
 
 (c) Set $c_q=\prod_{j\ge1}(1-q^{-j})>0$. The probabilities at stage $n$ are at most $q^{-k^2}/c_q$, and that bound is summable. They add to $1$ for each $n$. So the tail $\sum_{k>K}$ is at most $\frac1{c_q}\sum_{k>K}q^{-k^2}$ for every $n$. The limit may be taken term by term, and the limits add to $1$:
 \[
@@ -978,7 +1254,7 @@ As $n\to\infty$ the products converge, because $\sum q^{-j}<\infty$. The limit i
 \]
 after dividing by $c_q$ and writing $\prod_{j>k}(1-x^j)=c_q/(x)_k$. Both sides are power series in $x$ with non-negative integer coefficients, convergent for $|x|<1$. They agree at $x=\frac1q$ for every prime power $q$, and those points form a sequence tending to $0$. The identity theorem (Theorem~\ref{thm:identity}, on the unit disc) says the two series are equal.
 
-\tools Volume~3, Chapter~9 (finite fields, and the count of bases of a vector space over $\mathbb F_q$); this chapter (the identity theorem).
+\tools{Volume~3, Chapter~3 (the count of ordered bases of $\mathbb F_q^n$, that is $|GL_n(\mathbb F_q)|$); Volume~3, Chapter~9 (finite fields); this chapter (the identity theorem).}
 \leads A partition has a largest square $k\times k$ in its Young diagram, the Durfee square. The two pieces outside that square are partitions into parts at most $k$. That is the combinatorial proof: $\frac{x^{k^2}}{(x)_k^2}$ counts the partitions whose Durfee square is $k$. For $q=2$ the limit law is $0.2888$, $0.5776$, $0.1284$, $0.0052$ for coranks $0,1,2,3$. The same shape appears, conjecturally, in the Cohen--Lenstra law for class groups of number fields.
 \end{solution}
 
@@ -987,7 +1263,7 @@ after dividing by $c_q$ and writing $\prod_{j>k}(1-x^j)=c_q/(x)_k$. Both sides a
 
 \writeup (a) Set $w=e^{2\pi ij/k}$, with $1\le j\le k-1$ and $0<r<k$. Then $\cot\frac{\pi j}k\sin\frac{2\pi jr}k=\frac{(w+1)(w^r-w^{-r})}{2(w-1)}=\frac12(w+1)\sum_{m=-r}^{r-1}w^m=\frac12\bigl(w^{-r}+w^r+2\sum_{|m|<r}w^m\bigr)$. Sum over $j$. The geometric sum $\sum_{j=1}^{k-1}w^m=k[k\mid m]-1$ gives $\frac12\bigl(-2+2(k-1)-2(2r-2)\bigr)=k-2r$, and $-\frac{k-2r}{2k}=\frac rk-\frac12=((\frac rk))$. For $r=0$ both sides vanish. Then use $\sum_{r\bmod k}\sin\frac{2\pi jr}k\sin\frac{2\pi j'r}k=\frac k2([j\equiv j']-[j\equiv-j'])$ and the substitution $j'\mapsto hj'$:
 \[
-s(h,k)=\frac1{4k^2}\sum_{j,j'}\cot\frac{\pi j}k\cot\frac{\pi j'}k\sum_r\sin\frac{2\pi jr}k\sin\frac{2\pi hj'r}k=\frac1{4k}\sum_{j=1}^{k-1}\cot\frac{\pi j}k\cot\frac{\pi hj}k,
+s(h,k)=\frac1{4k^2}\sum_{j,j'}\cot\frac{\pi j}k\cot\frac{\pi j'}k\sum_r\sin\frac{2\pi jr}k\sin\frac{2\pi hj'r}k=\frac1{4k}\sum_{j=1}^{k-1}\cot\frac{\pi j}k\cot\frac{\pi hj}k.
 \]
 The two Kronecker terms contribute equally, because $\cot$ is odd.
 
@@ -1020,7 +1296,7 @@ The two Kronecker terms contribute equally, because $\cot$ is odd.
 \begin{solution}{ex:jensen}
 \idea If $f$ had no zeros, $\log|f|$ would be the real part of a holomorphic function, and its mean over a circle would equal its value at the centre. Each zero breaks that. Divide the zero out by a factor of modulus $1$ on the circle, so the mean over the circle does not see the factor. At the centre, read what the division cost.
 
-\writeup (a) The quotient $\frac{g'}g$ is holomorphic on the disc. The disc is star-shaped, so Theorem~\ref{thm:cauchy} supplies a primitive $L_0$. Then $(ge^{-L_0})'=g'e^{-L_0}-g\frac{g'}ge^{-L_0}=0$, so $ge^{-L_0}$ is a constant $c$. Integrate the derivative along segments from $0$ (Proposition~\ref{prop:pathint}(b)), and note $c\ne0$. Write $c=e^\lambda$ and $L=L_0+\lambda$. Then $g=e^L$, and $\log|g|=\operatorname{Re}L$. The mean value property (Theorem~\ref{thm:cauchyformula} at the centre) gives $L(0)=\frac1{2\pi}\int_0^{2\pi}L(re^{it})\dd t$. Take real parts.
+\writeup (a) The quotient $\frac{g'}g$ is holomorphic on the disc. The disc is star-shaped, so Theorem~\ref{thm:cauchy} supplies a primitive $L_0$. Then $(ge^{-L_0})'=g'e^{-L_0}-g\frac{g'}ge^{-L_0}=0$, so $ge^{-L_0}$ is a constant $c$. (Integrate the derivative along segments from $0$, by Proposition~\ref{prop:pathint}(b).) Since $g$ has no zeros, $c\ne0$. Write $c=e^\lambda$ and $L=L_0+\lambda$. Then $g=e^L$, and $\log|g|=\operatorname{Re}L$. The mean value property (Theorem~\ref{thm:cauchyformula} at the centre) gives $L(0)=\frac1{2\pi}\int_0^{2\pi}L(re^{it})\dd t$. Take real parts.
 
 (b) The factor $B_a$ is holomorphic for $|z|<\frac{R^2}{|a|}$, a disc larger than $\overline D(0,R)$, and its only zero is $a$, a simple one. For $|z|=R$, one has $R^2-\overline az=z\overline z-\overline az=z\,\overline{(z-a)}$, of modulus $R|z-a|$, so $|B_a(z)|=1$. And $|B_a(0)|=\frac{|a|}R$.
 
@@ -1031,10 +1307,10 @@ The two Kronecker terms contribute equally, because $\cot$ is odd.
 
 (d) Choose $R>r$ with no zero of $f$ on $|z|=R$. All but countably many radii qualify, because the zeros are isolated and therefore countable. In Jensen's formula the left side is at most $\log C+AR$, one has $\log|f(0)|=0$, every term of the sum is non-negative, and each of the $N(r)$ zeros with $|a_k|\le r$ contributes at least $\log\frac Rr$. So $N(r)\log\frac Rr\le AR+\log C$. Both sides are continuous in $R$, so the inequality holds for every $R>r$. Take $R=er$.
 
-For $f(z)=\frac{\sin\pi z}{\pi z}$ (with $f(0)=1$), the series gives $\bigl|\frac{\sin w}w\bigr|\le\sum_{k\ge0}\frac{|w|^{2k}}{(2k+1)!}\le\sum_{k\ge0}\frac{|w|^{2k}}{(2k)!}\le e^{|w|}$, so $|f(z)|\le e^{\pi|z|}$: here $C=1$ and $A=\pi$. The bound is $N(r)\le e\pi r\approx8.54\,r$. The true count is the number of non-zero integers of modulus at most $r$, which is $2\lfloor r\rfloor$. The bound has the right order. An entire function of exponential growth cannot have more than about $r$ zeros in a disc of radius $r$. In that sense the sine is as full of zeros as its growth allows, up to a constant.
+For $f(z)=\frac{\sin\pi z}{\pi z}$ (with $f(0)=1$), the series gives $\bigl|\frac{\sin w}w\bigr|\le\sum_{k\ge0}\frac{|w|^{2k}}{(2k+1)!}\le\sum_{k\ge0}\frac{|w|^{2k}}{(2k)!}\le e^{|w|}$, so $|f(z)|\le e^{\pi|z|}$: here $C=1$ and $A=\pi$. The bound is $N(r)\le e\pi r\approx8.54\,r$. The true count is the number of non-zero integers of modulus at most $r$, which is $2\lfloor r\rfloor$. The bound has the right order. An entire function of exponential growth cannot have more than a constant times $r$ zeros in a disc of radius $r$. In that sense the sine is as full of zeros as its growth allows, up to a constant.
 
 \tools{This chapter: Cauchy's theorem on a disc, the mean value property, and the factorisation at a zero.}
-\leads Jensen published the formula in 1899. It is the first step of Hadamard's factorisation of entire functions (Volume~8, Chapter~14). Applied to the zeta function on discs centred to the right of the critical strip, it bounds the number of zeros of $\zeta$ in a box of height $1$ at height $T$ by a constant times $\log T$. That is the first step toward the count ``about $\frac T{2\pi}\log T$ zeros up to height $T$'' of Riemann and von Mangoldt. This volume does not need that count.
+\leads Jensen published the formula in 1899. It is the first step of Hadamard's factorisation of entire functions (Volume~8, Chapter~14). Applied to the zeta function on discs centred to the right of the critical strip, it bounds the number of zeros of $\zeta$ in a box of height $1$ at height $T$ by a constant times $\log T$. That is the first step toward the count ``about $\frac T{2\pi}\log T$ zeros up to height $T$'' of Riemann and von Mangoldt.
 \end{solution}
 
 \begin{solution}{ex:rw09a}
@@ -1095,6 +1371,53 @@ The real part of the integrand is $(2t-1)/(2t^2-2t+1)$, whose antiderivative is 
 The integral equals $i\pi/2$, which is $\operatorname{Log} i$. Numerically $i\pi/2\approx1.570796i$. The midpoint rule with panels at $t=\frac18,\frac38,\frac58,\frac78$ returns $1.581176i$. The two imaginary numbers differ by about $0.0104$.
 \end{solution}
 
+\begin{solution}{ch09:ex:quartic}
+\idea The poles are those of the example on $\frac1{1+x^4}$. Only the numerator changes, and with it the residues.
+\writeup The degree condition of Proposition~\ref{prop:rationalint} holds, since $4\ge2+2$. At a root $a$ of $z^4=-1$, Proposition~\ref{prop:rescalc}(b) gives
+\[
+\operatorname{Res}_a\frac{z^2}{1+z^4}=\frac{a^2}{4a^3}=\frac1{4a}=\frac{\overline a}4,
+\]
+because $|a|=1$. The roots in the upper half-plane are $e^{i\pi/4}$ and $e^{3i\pi/4}$. Their conjugates are $e^{-i\pi/4}$ and $e^{-3i\pi/4}$, which add to $\frac{1-i}{\sqrt2}+\frac{-1-i}{\sqrt2}=-i\sqrt2$. So the integral is
+\[
+2\pi i\cdot\frac{-i\sqrt2}4=\frac{\pi\sqrt2}2=\frac\pi{\sqrt2}=2.2214414\ldots.
+\]
+For the coincidence, both integrands are even, so it is enough to compare the integrals over $\left]0,\infty\right[$. Put $x=\frac1u$, $\mathrm dx=-\frac{\mathrm du}{u^2}$. Then
+\[
+\int_0^\infty\frac{x^2\dd x}{1+x^4}=\int_0^\infty\frac{u^{-2}}{1+u^{-4}}\cdot\frac{\mathrm du}{u^2}=\int_0^\infty\frac{\mathrm du}{u^4+1}.
+\]
+The substitution swaps the two integrals, so they are equal.
+\end{solution}
+
+\begin{solution}{ch09:ex:gammaone}
+\idea Theorem~\ref{thm:gammac}(d) was the case $\operatorname{Re}z=\frac12$. On the line $\operatorname{Re}z=1$ one step of the functional equation brings the reflection formula into play.
+\writeup Let $y\ne0$ be real. The integral for $\Gamma$ converges at $1\pm iy$, and conjugating it gives $\overline{\Gamma(1+iy)}=\Gamma(1-iy)$. The functional equation gives $\Gamma(1+iy)=iy\,\Gamma(iy)$. Theorem~\ref{thm:gammac}(c) applies at $z=iy$, which is not an integer. So
+\[
+\bigl|\Gamma(1+iy)\bigr|^2=\Gamma(1+iy)\Gamma(1-iy)=iy\,\Gamma(iy)\Gamma(1-iy)=\frac{iy\,\pi}{\sin(i\pi y)}=\frac{iy\,\pi}{i\sinh\pi y}=\frac{\pi y}{\sinh\pi y}.
+\]
+As $y\to0$, $\sinh\pi y=\pi y+O(y^3)$, so the right side tends to $1=\Gamma(1)^2$. At $y=1$, $\sinh\pi=11.5487394$, so $|\Gamma(1+i)|^2=\frac{3.1415927}{11.5487394}=0.2720291$ and $|\Gamma(1+i)|=0.5216\ldots$. For large $|y|$ the formula gives $|\Gamma(1+iy)|\approx\sqrt{2\pi|y|}\,e^{-\pi|y|/2}$: the same exponential decay as on the line $\operatorname{Re}z=\frac12$, with an extra factor $\sqrt{|y|}$.
+\end{solution}
+
+\begin{solution}{ch09:ex:zetasix}
+\idea The value $\zeta(2k)$ is read from one coefficient of $\pi\cot\pi z$. Each new value costs one more term of a series division, nothing else.
+\writeup Write $\frac{\sin w}w=1-s$ with $s=\frac{w^2}6-\frac{w^4}{120}+\frac{w^6}{5040}-\cdots$. Then $\frac w{\sin w}=1+s+s^2+s^3+\cdots$. Collect the terms up to $w^6$:
+\[
+s=\frac{w^2}6-\frac{w^4}{120}+\frac{w^6}{5040},\qquad s^2=\frac{w^4}{36}-\frac{w^6}{360}+\cdots,\qquad s^3=\frac{w^6}{216}+\cdots.
+\]
+The coefficient of $w^6$ in $\frac w{\sin w}$ is $\frac1{5040}-\frac1{360}+\frac1{216}=\frac{3-42+70}{15120}=\frac{31}{15120}$. With the earlier coefficients,
+\[
+\frac w{\sin w}=1+\frac{w^2}6+\frac{7w^4}{360}+\frac{31w^6}{15120}+\cdots.
+\]
+Multiply by $\cos w=1-\frac{w^2}2+\frac{w^4}{24}-\frac{w^6}{720}+\cdots$. The coefficient of $w^6$ in $w\cot w$ is
+\[
+\frac{31}{15120}-\frac12\cdot\frac7{360}+\frac1{24}\cdot\frac16-\frac1{720}=\frac{31-147+105-21}{15120}=-\frac{32}{15120}=-\frac2{945}.
+\]
+So $\pi\cot\pi z=\frac1z-\frac{\pi^2}3z-\frac{\pi^4}{45}z^3-\frac{2\pi^6}{945}z^5+\cdots$. In Theorem~\ref{thm:residuesum} with $f(z)=\frac1{z^6}$, the residue of $\frac{\pi\cot\pi z}{z^6}$ at $0$ is the coefficient of $z^5$, which is $-\frac{2\pi^6}{945}$. Hence $\sum_{n\ne0}\frac1{n^6}=\frac{2\pi^6}{945}$, and
+\[
+\sum_{n\ge1}\frac1{n^6}=\frac{\pi^6}{945}=1.0173430\ldots.
+\]
+The first three terms give $1+\frac1{64}+\frac1{729}=1.0169967\ldots$, short by about $3.5\cdot10^{-4}$, which is roughly the next term $\frac1{4^6}=2.4\cdot10^{-4}$ plus the rest of the tail.
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{itemize}
@@ -1109,7 +1432,7 @@ including winding numbers and Rouch\'e's ``dog on a leash''.
 of contour integration.
 \item R.~Remmert, \emph{Wielandt's theorem about the $\Gamma$-function}, American Mathematical Monthly 103 (1996), 214--220.
 Exercise~\ref{ex:wielandt}.
-\item The epigraph: P.~Painlev\'e, \emph{Analyse des travaux scientifiques}, Gauthier-Villars, 1900; J.~Hadamard repeated the
+\item Painlev\'e's sentence in the opening: P.~Painlev\'e, \emph{Analyse des travaux scientifiques}, Gauthier-Villars, 1900; J.~Hadamard repeated the
 thought in \emph{An Essay on the Psychology of Invention in the Mathematical Field}, Princeton University Press, 1945.
 \item H.~Rademacher and E.~Grosswald, \emph{Dedekind Sums}, Carus Mathematical Monographs 16, Mathematical Association of
 America, 1972; I.~Vardi, \emph{Dedekind sums have a limiting distribution}, International Mathematics Research Notices 1993,

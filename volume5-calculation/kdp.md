@@ -4,7 +4,7 @@ In 1713 Jacob Bernoulli wrote that it had taken him less than half of a quarter 
 
 Its tools are finite calculus and generating functions; classic series and infinite products; integration, including differentiation under the integral sign; the Gamma and Beta functions; Fourier series, and Fourier analysis on finite groups, where it becomes the fast Fourier transform; the Fourier transform and Poisson summation; complex analysis and residues; the zeta function with its functional equation, and the precise sense in which 1 + 2 + 3 + … = −1/12; asymptotics, from Stirling's formula to a saddle point; the Hardy–Ramanujan formula for the number of partitions; and the arithmetic–geometric mean, which doubles the number of correct digits of π at every step.
 
-Every theorem is proved. Quoted results are marked, and nothing depends on them; Rademacher's series for the partition function is one of them. Each chapter opens on the formula it will explain, and has graded exercises, each with a hint and a complete solution.
+Every theorem but one is proved; the exception, Rademacher's exact series for the partition function, is quoted and marked. Each chapter opens on a number you can check, works examples by hand, ends with a workshop, and has graded exercises, each with a hint and a complete solution. A closing set of problems draws on several chapters at once, and a field guide points from the shape of a problem to the tool that solves it.
 
 Written for a reader who wants the proofs.
 
