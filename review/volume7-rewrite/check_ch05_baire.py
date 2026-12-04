@@ -57,8 +57,8 @@ xl = sum(F(1, 10**math.factorial(k)) for k in range(1, 6))
 check_true("round 1", 0 < xl - F(1,10) < F(1,10))
 check_true("round 2", 0 < xl - F(11,100) < F(1,10**4))
 check_true("round 3", 0 < xl - F(110001,10**6) < F(1,10**18))
-# nonnormal example: 2 + 8 ones -> 9 of 10
-check_true("9/10 > 3/4", F(9,10) > F(3,4))
+# nonnormal example: 01 + three ones -> 01111, 4 of 5
+check_true("01111: length 5 >= 4, 4/5 > 3/4", len("01111") >= 4 and F("01111".count("1"), 5) > F(3,4) and F("0111".count("1"),4) <= F(3,4))
 # fat Cantor: bar (2^k+1)/2^(2k+1), total 1/2 + 2^(-k-1)
 bar = F(1); 
 for k in range(1, 8):

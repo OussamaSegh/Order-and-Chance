@@ -104,4 +104,9 @@ for _ in range(60): w = math.exp(-w); ws.append(w)
 check("omega", w, 0.5671432, 1e-7)
 check_true("iterates from 0: 1, 0.3679, 0.6922, 0.5005, 0.6062, 0.5454", [round(v, 4) for v in ws[:6]] == [1.0, 0.3679, 0.6922, 0.5005, 0.6062, 0.5454])
 check("arctan 2000 - arctan 1000", math.atan(2000) - math.atan(1000), 0.0005, 1e-6)
+# Exercise ch02:ex:hausdorffcantor: d_H(C_n,C) = 3^-n/6 by gap midpoints, a priori bound 3^-n/4
+for n in range(5):
+    check_true(f"d_H(C_{n},C) = half the largest gap = 3^-n/6", F(1, 2) * F(1, 3 ** (n + 1)) == F(1, 6 * 3 ** n))
+    check_true(f"a priori bound 3^-n/4 is 3/2 times it (n={n})", F(1, 4 * 3 ** n) / F(1, 6 * 3 ** n) == F(3, 2))
+check_true("sin 1 <= 101/120 < 0.85", mp.sin(1) <= mp.mpf(101) / 120 < mp.mpf('0.85'))
 finish()
