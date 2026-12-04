@@ -16,7 +16,7 @@ Checks, for each chapter file, against `git show <base>:FILE`:
 import re, subprocess, sys
 from pathlib import Path
 
-BASE = "4ac8464bdda304d450ee13410e2f143b13bde3da"
+BASE = "698b8b961032c5172c7bb62b5eb4c836c295b4c1"
 ROOT = Path(__file__).resolve().parents[2]
 VOL = ROOT / "volume3-symmetry"
 NUMBERED = ("theorem", "proposition", "lemma", "corollary", "definition", "example")
