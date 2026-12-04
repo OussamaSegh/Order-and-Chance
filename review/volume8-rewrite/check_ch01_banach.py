@@ -53,4 +53,12 @@ check("mission phi(e_10)", 1 - 1 / 10, 0.9, 1e-15); check("mission phi(e_1000)",
 # round 2: L_N reaches 10 near N = 2e9 (from the asymptotic 4/pi^2 ln N + 1.27)
 Nten = __import__('math').exp((10 - 1.2706) * pi**2 / 4)
 check_true("(4/pi^2) ln N + 1.2706 = 10 at N about two billion", 1.5e9 < Nten < 3e9)
+# round 3: bridge, the coefficients 2^-n on l^2
+import numpy as _np
+_y = 0.5 ** _np.arange(1, 80)
+check("l^2 norm of (2^-n) = 1/sqrt3", _np.linalg.norm(_y), 0.577, 5e-4)
+check("distance from e_1 to ker phi in l^2 = (1/2)/(1/sqrt3)", 0.5 / _np.linalg.norm(_y), 0.866, 5e-4)
+_m = -1.5 * _y; _m[0] += 1  # e_1 - 1.5 y lies in the kernel
+check("e_1 - (3/2)y is in the kernel", float(_m @ _y), 0.0, 1e-12)
+check("its distance from e_1", _np.linalg.norm(1.5 * _y), _np.sqrt(3) / 2, 1e-12)
 finish()

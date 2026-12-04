@@ -117,4 +117,11 @@ check("Moore 7: trace", sum(sp7), 0, 0); check("Moore 7: edges", sum(v*v for v i
 check("Moore 7: Hoffman bound", 50*3/(7+3), 15, 0)
 # round 2: party of seven route count
 check("seven guests: 3 friends x 2 further friends = n-1", 3*2, 7-1, 0)
+# round 3: ex:v8c05a, K_{1,ab} and K_{a,b} plus (a-1)(b-1) isolated vertices are cospectral
+import numpy as _np, networkx as _nx
+for _a, _b in [(2, 2), (2, 3), (3, 3), (1, 4)]:
+    _G1 = _nx.complete_bipartite_graph(1, _a * _b)
+    _G2 = _nx.complete_bipartite_graph(_a, _b); _G2.add_nodes_from(range(1000, 1000 + (_a - 1) * (_b - 1)))
+    _s1 = _np.sort(_np.linalg.eigvalsh(_nx.to_numpy_array(_G1))); _s2 = _np.sort(_np.linalg.eigvalsh(_nx.to_numpy_array(_G2)))
+    check_true(f"K_(1,{_a*_b}) cospectral with K_({_a},{_b}) + {(_a-1)*(_b-1)} isolated", len(_s1) == len(_s2) and _np.allclose(_s1, _s2))
 finish()

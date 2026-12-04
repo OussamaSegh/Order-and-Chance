@@ -54,3 +54,20 @@ was recomputed; round-2 checks were added to the unit scripts. Main fixes:
   "12 August", Pellegrino year).
 - Figures: all 201 compiled and viewed; about 30 fixed for overlapping or
   illegible labels and off-palette colours.
+
+# Round 3: read each Part as a book (`ROUND3.md`)
+
+Four reviewers read Parts I–III and the appendices in order. Fixes:
+- Mathematics: a missing complex conjugate in the shift adjoint (Ch8).
+- Notation: Λ for both the Fejér triangle and von Mangoldt (Ch15, now Δ as
+  in Ch10); Bass roots renamed η to avoid Ch6's Laplacian μ; the change from
+  the 2π circle (Ch1–2) to e(x)=e^{2πix} stated where it happens; Fourier
+  normalisations of Ch10, 12, 13 and 16 tied together; Ch5→Ch6 degree and
+  Laplacian notation stated once.
+- Repetition: Ramanujan-graph history told three times (now once, in Ch7);
+  Ch5 and Ch9 exercises that repeated Ch3 and Ch6 rewritten; K_n and star
+  spectra now back-references.
+- Flow: each opening picks up the previous chapter's closing object; wrong
+  forward references fixed (Ch1→Alaoglu, App B→triangularisation, App C
+  readable after Volume 1 alone); every appendix bridge hands back to the
+  chapters that use it.

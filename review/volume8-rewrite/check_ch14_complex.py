@@ -96,4 +96,8 @@ check_true("hand certificate: pi^2/ln2 > 7117/500", mp.pi**2/mp.log(2) > mp.mpf(
 check_true("hand certificate: truncated exp sum > 50000000/33", mp.fsum([(mp.mpf(7117)/500)**j/mp.factorial(j) for j in range(70)]) > mp.mpf(50000000)/33)
 q_ = mp.mpf(33)/50000000
 check_true("hand certificate: bound with q < 33/5e7 is below 1.6e-6", 2*q_/(mp.mpf(83)/100*(1 - q_)*mp.sqrt(1 - q_**4)) < mp.mpf(1.6e-6))
+# round 3: residues of Gamma(s) x^{-s} at s=-k rebuild e^{-x}
+for _k in range(5):
+    _res = mp.limit(lambda s: (s + _k)*mp.gamma(s), -_k)
+    check(f"Res Gamma at -{_k} = (-1)^k/k!", _res, (-1)**_k/mp.factorial(_k), 1e-8)
 finish()
