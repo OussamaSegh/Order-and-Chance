@@ -28,3 +28,10 @@ Files were downloaded from Wikimedia Commons on 13 November 2026. GIF and PNG or
 The share-alike term applies to Kolmogorov’s photograph, not to the text of the book. Banach, Nikodym, Khinchin and Riesz are not here: the files found on Commons were a monument, a tomb, or a portrait whose public-domain claim had no source. No portrait was used when the only available file had an unclear right.
 
 The Borel autochrome is kept in colour. The orange speckles are on the 1918 plate. They were not added, and the file was not converted to grey.
+
+Files added for the December 2026 rewrite. Each is a byte-for-byte copy of a portrait already used, and credited, in another volume of the series.
+
+| File | What it is | Copied from | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- | --- |
+| `riemann.jpg` | Bernhard Riemann (1826–1866). Photograph, 1863. | `volume1-first-principles/photos/` | Public domain | 824×900 | `46a0dca7a7dd957b44d8843517f464ba1e19a3ffd4b395a1c7f20f8c9765835e` |
+| `jacobi.jpg` | Carl Gustav Jacob Jacobi (1804–1851). Portrait, artist unknown. [File:Carl Jacobi.jpg](https://commons.wikimedia.org/wiki/File:Carl_Jacobi.jpg). | `volume6-crossroads/photos/` | Public domain | 879×1008 | `2095563d26b979ad2ef3662109f66dfa1e4a90ffb1e95722ed67ca5786eae68d` |
