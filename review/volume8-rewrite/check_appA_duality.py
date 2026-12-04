@@ -178,4 +178,8 @@ check_true("2+X+X^2 = 2 Q0 + 1 Q1 + (17/6) Q2", sp.expand(2*Q[0] + Q[1] + sp.Rat
 check_true("X^n has sup 1 on [0,1] and derivative n at 1", all(sp.diff(X**n, X).subs(X, 1) == n for n in range(1, 8)))
 check("area of the image of the unit square under (2x+y, x+2y)", sp.Matrix([[2, 1], [1, 2]]).det(), 3, 0)
 check_true("trace pairing: tr(E21 X) = x12", (sp.Matrix([[0, 0], [1, 0]]) * sp.Matrix(2, 2, sp.symbols('x11 x12 x21 x22'))).trace() == sp.Symbol('x12'))
+# --- round 2: the 32-person think box (everyone but i) and the bridge to Appendix B
+cl32 = [set(range(32)) - {i} for i in range(32)]
+check_true("32 big clubs: sizes 31 odd, overlaps 30 even", all(len(c) == 31 for c in cl32) and all(len(a & b) == 30 for a, b in combinations(cl32, 2)))
+check("bridge: det of tridiag(1,2,1) 3x3", sp.Matrix([[2, 1, 0], [1, 2, 1], [0, 1, 2]]).det(), 4, 0)
 finish()

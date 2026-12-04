@@ -110,4 +110,12 @@ for n in range(1, 9):
     T = 2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1); check(f"det T_{n} = n+1", np.linalg.det(T), n + 1, 1e-9)
     check_true(f"T_{n} positive definite", np.linalg.eigvalsh(T)[0] > 0)
 check_true("maxdet3 matrix after row ops", np.isclose(np.linalg.det(np.array([[1., 1, 1], [0, -2, 0], [0, 0, -2]])), 4))
+# round 2
+from scipy.linalg import hilbert as _hilb
+check("smallest eigenvalue of H_4 about 9.7e-5", np.linalg.eigvalsh(_hilb(4))[0], 9.7e-5, 5e-7)
+check("de Bruijn-Wilf pi^5/(2 log^2 1000) about 3.2", np.pi**5/(2*np.log(1000)**2), 3.2, 0.01)
+check("pi - lambda_max(H_1000) about 0.70", np.pi - np.linalg.eigvalsh(_hilb(1000))[-1], 0.70, 0.005)
+check("normalised cases at n = 6: 2^25", 2**((6-1)**2), 2**25, 0)
+check("Gaussian matrix eigenvalues 0.49, 0.98, 1.53", float(np.abs(np.linalg.eigvalsh(np.exp(-np.subtract.outer([0,1,2],[0,1,2])**2.0)) - [0.489,0.982,1.529]).max()), 0, 0.002)
+
 finish()

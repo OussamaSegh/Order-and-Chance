@@ -100,4 +100,8 @@ check("pi^4/90", pi**4 / 90, 1.0823, 5e-5); check("1+1/16+1/81", 1 + 1 / 16 + 1 
 xx, yy, aa, bb = 0.3, 0.8, 1.7, -0.4
 G2 = np.array([[xx, xx], [xx, yy]]); v = np.array([aa, bb])
 check("two-point energy formula", v @ np.linalg.solve(G2, v), aa**2 / xx + (bb - aa)**2 / (yy - xx), 1e-12)
+# round 2: workshop even-sharing attempt (9/5,9/5,9/5)
+from math import sqrt as _sq
+check("even sharing length 9 sqrt3/5", _sq(3) * 9 / 5, 3.12, 5e-3)
+check_true("even sharing beats (3,3,0) but loses to (1,2,2)", 3 < _sq(3) * 9 / 5 < _sq(18))
 finish()

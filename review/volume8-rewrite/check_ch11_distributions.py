@@ -69,4 +69,14 @@ check_true("3D alpha=1/4: int u^2 = 8 pi/5, int |grad u|^2 = pi/2",
            sp.simplify(4*sp.pi*sp.Rational(1, 16)*sp.integrate(r**(-sp.Rational(1, 2)), (r, 0, 1)) - sp.pi/2) == 0)
 check("Gauss sum mod 5", abs(sum(np.exp(2j*pi*k*k/5) for k in range(5)) - sqrt(5)), 0, 1e-12)
 check("box: sinc^2 tail average on [k,k+1] >= 1/(2 pi^2 (k+1))", quad(lambda z: np.sin(pi*z)**2, 7, 8)[0], 0.5, 1e-12)
+# round 2: bump averages and oscillation pairings, loglog values, finite-group bridge
+from scipy.integrate import quad as _q
+import numpy as _np
+_psi = lambda x: _np.exp(-1/(1-x*x)) if abs(x) < 1 else 0.0
+for _e, _v in [(.5, .3348), (.1, .3666), (.01, .36787)]: check(f"bump average on (0,{_e})", _q(_psi, 0, _e)[0]/_e, _v, 6e-5)
+check("bump integral", _q(_psi, -1, 1)[0], 0.444, 5e-4)
+for _n, _v in [(1, .410), (10, .0146), (50, -.00007)]: check(f"int cos({_n}x) psi", _q(lambda x: _np.cos(_n*x)*_psi(x), -1, 1, limit=500)[0], _v, 5e-5 if _n > 1 else 5e-4)
+check("loglog at r=1e-6", _np.log(1+6*_np.log(10)), 2.70, 5e-3); check("loglog at r=1e-100", _np.log(1+100*_np.log(10)), 5.44, 5e-3)
+check_true("indicator of {0,4} on Z/8: odd frequencies vanish", _np.allclose([abs(1+_np.exp(-1j*_np.pi*b))/8 for b in range(8)], [.25, 0]*4))
+check_true("two points of Z/7: at most one frequency vanishes", all(sum(abs(1+c*_np.exp(-2j*_np.pi*a*b/7)) < 1e-9 for b in range(7)) <= 1 for a in range(1, 7) for c in _np.exp(2j*_np.pi*_np.arange(12)/12)))
 finish()

@@ -146,4 +146,15 @@ for p in primerange(3, 40):
     check_true(f"x^2+y^2=0 has p+(p-1)(-1/p) points mod {p}", sum(1 for x in range(p) for y in range(p) if (x*x + y*y) % p == 0) == p + (p - 1)*eps_)
     S_ = sum(leg(u*(1 - u) % p, p) for u in range(p))
     check_true(f"workshop: sum (u(1-u)/p) = -(-1/p) mod {p}", S_ == -eps_)
+# round 2 additions
+for p in primerange(3, 30):
+    Qs = {(x*x) % p for x in range(1, p)}
+    check_true(f"qrsums: N(a) formula mod {p}", all(sum(1 for u in Qs for v in Qs if (u + v) % p == a) == (p - 2 - leg(-1, p))/4 - leg(a, p)/2 for a in range(1, p)))
+check("capset: cross-multiplied difference", 327082769*5625 - 117649*15625000, 1574950625, 0)
+for n_ in (1, 2, 3, 4):
+    N_ = 2**n_; P_ = list(product((0, 1), repeat=n_)); Fz = {x: (-1 if not any(x) else 1) for x in P_}
+    rej = sum(1 for x in P_ for y in P_ if Fz[x]*Fz[y]*Fz[tuple((a + b) % 2 for a, b in zip(x, y))] == -1)
+    check(f"point flip on F_2^{n_}: rejected pairs 3N-2", rej, 3*N_ - 2, 0)
+check_true("Meshulam step: 1/a - 1/(a + a^2/4) = 1/(4 + a)", all(abs(1/a - 1/(a + a*a/4) - 1/(4 + a)) < 1e-12 for a in np.linspace(0.01, 1, 50)))
+check("Meshulam finish: 2 log2 16 = 16/2", 2*log2(16), 8, 1e-12)
 finish()

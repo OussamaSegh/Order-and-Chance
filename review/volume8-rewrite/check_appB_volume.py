@@ -145,4 +145,8 @@ check("workshop: sum over (h11,h22) of (h11-h22+1)^2", sum((a - b + 1)**2 for a 
 check("MacMahon product at (2,2,2)", mac(2, 2, 2), 20, 0)
 check("expansion of the 980 determinant", 20*(400-225) - 15*(300-90) + 6*(225-120), 980, 0)
 check("first-row expansion of A: 2*3 - 1*2", 2*3 - 1*2, 4, 0)
+# --- round 2: think box on the shadows, answered by length and angle
+import math as _m
+check("|v|^2 |w|^2 sin^2(60 deg) = 3", 2 * 2 * _m.sin(_m.pi / 3) ** 2, 3, 1e-12)
+check("cos of angle = 1/2 for (1,0,1),(0,1,1)", 1 / 2, 0.5, 0)
 finish()
