@@ -31,10 +31,10 @@ class TestVolume4MathFigures(unittest.TestCase):
         self.assertNotIn("blue:", clock)
         self.assertNotIn("blue:", queue)
         thinning = (CHAPTERS / "ch09-poisson.tex").read_text(encoding="utf-8")
-        self.assertIn("original arrival points (charcoal)", thinning)
+        self.assertIn("The rust ticks are a random selection of the ticks", thinning)
         self.assertNotIn("original arrival points (blue)", thinning)
         reflection = (CHAPTERS / "ch11-brownian.tex").read_text(encoding="utf-8")
-        self.assertIn("The charcoal continuation and the rust continuation", reflection)
+        self.assertIn("Its reflection after $T$ (rust) ends above $a$", reflection)
         self.assertNotIn("blue continuation", reflection)
     def test_polya_urn_simulations_have_possible_red_counts(self):
         """20 stored paths should be compatible with one added ball per draw."""

@@ -98,11 +98,9 @@ class TestVolume4WaitingTimeAndStopping(unittest.TestCase):
 
     def test_anticipating_clock_fails_time_zero_measurability(self):
         src = MARTINGALES.read_text(encoding="utf-8")
-        definition = src.split(r"\label{def:stopping}", 1)[1].split(
-            r"\end{definition}", 1
-        )[0]
-        self.assertIn(r"\emph{random time}", definition)
-        self.assertIn(r"\{\tau\le0\}=\{X_1=-1\}", definition)
+        definition = src.split(r"\label{def:stopping}", 1)[1][:3000]
+        self.assertIn("A deadline alone does not make a stopping time", definition)
+        self.assertIn(r"the event $\{\tau\le0\}$ is $\{X_1=-1\}$", definition)
         self.assertNotIn("declare the stopping time to be", definition)
 
         # At time zero, F_0={empty, full}. The event

@@ -18,17 +18,17 @@ SCOPE = {
         # Numbered claim labels unchanged. Not an independent sign-off.
         # 2026-11-27 round 4: both tails of an either-or product are estimated, and the secretary maximum is read off the sign of g'.
 # Not a new sign-off.
-        "sha": "9f128d7ad23c8d7146b59c5e72380b23ddf1e181",
+        "sha": "ecaff8d23e409aaefa493cfc7ca963259f2849bf",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
-        "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary".split(),
+        "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror".split(),
     },
     "ch03-generating.tex": {
         # Reread 2026-11-11 for the undefined S_N and the O(log n) bridge (V4-09, V4-10).
         # 2026-11-11: pb:sicherman, pb:loaded and pb:subsetsum appended. Earlier claim labels unchanged.
         # The new statements were checked in this preparation. Not an independent sign-off.
-        "sha": "db93b9ce97814c00b9aa83bb6c7e2c95724c0252",
+        "sha": "cd077fa969dc282c43f13bac052cd1cd76508d1d",
         "claims": "prop:pgfcoeff prop:pgfmean prop:pgfvar prop:pgfsum prop:randomsum prop:genmean thm:extinction".split(),
-        "exercises": "ex:thinning ex:golden ex:lotka ex:randomsumvar ex:progeny ex:firstpassage ex:binseries ex:poissongw pb:sicherman pb:loaded pb:subsetsum".split(),
+        "exercises": "ex:thinning ex:golden ex:lotka ex:randomsumvar ex:progeny ex:firstpassage ex:binseries ex:poissongw pb:sicherman pb:loaded pb:subsetsum c03:ex:threedice c03:ex:familysize c03:ex:geomsons c03:ex:hhh".split(),
     },
     "ch04-inequalities.tex": {
         # Reread 2026-11-11 for the countable moment-generating product (V4-12)
@@ -36,9 +36,9 @@ SCOPE = {
         # Reread 2026-11-11 for removal of the unused Shannon source line (V4R2-05). Labels unchanged.
         # 2026-11-11: ex:ballsbins appended. Earlier claim labels unchanged.
         # The new statement was checked in this preparation. Not an independent sign-off.
-        "sha": "3d027c47803509b00c95aa7580d4899fbe78112d",
+        "sha": "c41a9aadb7b6f87b7a0342c06ccb06616ee97349",
         "claims": "lem:hoeffding thm:hoeffding thm:kolmogorov thm:bc thm:sllnbound thm:weierstrass".split(),
-        "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins".split(),
+        "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins c04:ex:bernsteinV c04:ex:cosh c04:ex:blocks c04:ex:capset".split(),
     },
 }
 PROOFS = re.compile(r"\\begin\{(?:theorem|lemma|proposition)\}(?:\[[^\]]+\])?\s*\\label\{([^}]+)\}")

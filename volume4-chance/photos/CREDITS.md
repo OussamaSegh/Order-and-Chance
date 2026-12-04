@@ -40,7 +40,7 @@ Older plates already in `figures/` were not redrawn.
 
 ## Portraits
 
-Twelve portraits are copies of files already in the series, with the same
+Ten portraits are copies of files already in the series, with the same
 credits; each chapter caption repeats the credit. No scene was edited. Print
 height is the series cap of 1.65 in, or pixel-height/300 when that is shorter.
 
@@ -48,9 +48,7 @@ height is the series cap of 1.65 in, or pixel-height/300 when that is shorter.
 | --- | --- | --- |
 | `pascal.jpg` | `volume1-first-principles/photos/` | Blaise Pascal (1623–1662). Anonymous copy of a portrait by François Quesnel, c. 1690, Palace of Versailles. Public domain, via Wikimedia Commons. |
 | `fermat.jpg` | `volume1-first-principles/photos/` | Pierre de Fermat (c. 1607–1665). Portrait, seventeenth century, artist unknown. Public domain, via Wikimedia Commons. |
-| `montmort.jpg` | `volume1-first-principles/photos/` | Pierre Rémond de Montmort (1678–1719). Portrait by Alexis-Simon Belle, about 1715. Public domain, via Wikimedia Commons. |
 | `demoivre.jpg` | `volume1-first-principles/photos/` | Abraham de Moivre (1667–1754). Portrait, 1736, artist unknown. Public domain, via Wikimedia Commons. |
-| `jbernoulli.jpg` | `volume1-first-principles/photos/` | Jacob Bernoulli (1655–1705). Portrait by his brother Nicolaus Bernoulli, 1687. Public domain, via Wikimedia Commons. |
 | `chebyshev.jpg` | `volume1-first-principles/photos/` | Pafnuty Chebyshev (1821–1894). Photograph, c. 1890. Public domain, via Wikimedia Commons. |
 | `erdos.jpg` | `volume1-first-principles/photos/` | Paul Erdős (1913–1996) in Budapest, 1992. Photograph by Topsy Kretts, CC BY 3.0, via Wikimedia Commons. |
 | `poisson.jpg` | `volume5-calculation/photos/` | Siméon Denis Poisson (1781–1840). Lithograph by François-Séraphin Delpech, after Nicolas Eustache Maurin. Public domain. |

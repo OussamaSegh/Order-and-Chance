@@ -72,7 +72,7 @@ class TestVolume4ProofCompletion(unittest.TestCase):
         proof = source.split(r"\label{thm:polyaurn}", 1)[1].split(
             r"\end{proof}", 1
         )[0]
-        self.assertIn("To recover the distribution function", proof)
+        self.assertIn(r"\emph{The distribution function.} Fix $0<x<1$", proof)
         self.assertIn(r"g^-_\eta(y)\le\mathbf1_{\{y\le x\}}\le g^+_\eta(y)", proof)
         self.assertIn(r"x-\eta\le P(M_\infty\le x)\le x+\eta", proof)
         self.assertIn(r"P(M_\infty=0)", proof)

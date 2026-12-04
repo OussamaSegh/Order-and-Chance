@@ -70,18 +70,21 @@ def manuscript():
 
 
 class TestVolume4Route(unittest.TestCase):
-    def test_approved_four_part_fourteen_chapter_path_and_appendix_b(self):
+    def test_approved_four_part_fourteen_chapter_path_and_appendix_a(self):
         main, files = manuscript()
         chapter_names = re.findall(r"\\input\{chapters/([^{}]+)\}", main)
         self.assertEqual(
-            tuple(name for name in chapter_names if name not in ("preface", "extremal", "bibliography", "index")),
+            tuple(name for name in chapter_names if name not in ("preface", "extremal", "field-guide", "afterword", "bibliography", "index")),
             APPROVED_CHAPTERS,
         )
         self.assertEqual(len(re.findall(r"\\part\{", main)), 4)
         self.assertEqual(sum(bool(re.search(r"\\chapter\{", text)) for _, text in files), 15)
+        # 2026-12-04 rewrite: the only appendix is lettered A (no counter skip),
+        # followed by the back matter (Field Guide to Chance, afterword).
         appendix = main.index(r"\appendix")
-        self.assertLess(appendix, main.index(r"\setcounter{chapter}{1}"))
-        self.assertLess(main.index(r"\setcounter{chapter}{1}"), main.index(r"\input{chapters/extremal}"))
+        self.assertNotIn(r"\setcounter{chapter}", main)
+        self.assertLess(appendix, main.index(r"\input{chapters/extremal}"))
+        self.assertLess(main.index(r"\input{chapters/extremal}"), main.index(r"\backmatter"))
         paths = {path.name for path, _ in files}
         self.assertIn("ch05-geometric.tex", paths)  # Included by Chapter 5.
         self.assertIn("extremal.tex", paths)
@@ -149,54 +152,14 @@ class TestVolume4Route(unittest.TestCase):
         names = set()
         for _, text in files:
             names.update(FIG.findall(text))
-        # Phase 3 inventory: exactly these plates are called by \fig. Unused
-        # files in figures/ are not part of the book.
-        self.assertEqual(
-            names,
-            {
-                "appb-turan-balance",
-                "ch01-ballot",
-                "ch01-bertrand",
-                "ch01-buffon",
-                "ch01-digits",
-                "ch01-tuesday",
-                "ch02-couponstages",
-                "ch02-cycles",
-                "ch02-lawmap",
-                "ch02-poissonbars",
-                "ch03-cobweb",
-                "ch03-contour",
-                "ch03-familytree",
-                "ch03-lawpoly",
-                "ch04-bernstein",
-                "ch04-chernoff",
-                "ch04-squaregaps",
-                "ch05-cantor",
-                "ch05-densityarea",
-                "ch05-inversecdf",
-                "ch05-polar",
-                "ch06-dice-zscore",
-                "ch06-lindeberg",
-                "ch06-sums",
-                "ch07-prefixtree",
-                "ch07-typicalcoin",
-                "ch08-chain",
-                "ch08-reflectstep",
-                "ch08-riffle",
-                "ch08-ruinprob",
-                "ch09-commonjump",
-                "ch09-inspection",
-                "ch10-poissonclock",
-                "ch10-polya",
-                "ch10-queue-rates",
-                "ch10-upcross",
-                "ch12-ramsey",
-                "ch12-reflection",
-                "ch14-exploration",
-                "extremal-ch08-focusing",
-                "preface-tails",
-            },
-        )
+        # 2026-12-04 rewrite: the book calls many more plates. Pin a floor
+        # against accidental loss instead of the Phase 3 list, and keep the
+        # Phase 3 plates that still teach the same steps.
+        self.assertGreaterEqual(len(names), 120)
+        self.assertTrue({"ch01-ballot", "ch01-bertrand", "ch01-buffon", "ch01-digits",
+                         "ch05-polar", "ch06-lindeberg", "ch06-sums", "ch08-riffle",
+                         "ch10-upcross", "ch12-ramsey", "ch14-exploration",
+                         "preface-tails"} <= names)
         for name in names:
             with self.subTest(figure=name):
                 self.assertTrue(
