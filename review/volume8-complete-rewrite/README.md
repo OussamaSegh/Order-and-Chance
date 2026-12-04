@@ -1,0 +1,37 @@
+# Volume 8 complete rewrite, round 1
+
+Base: `aec2eda`. Brief: `BRIEF.md`. Per-unit checker: `check_unit.py`.
+
+| | Before | After | Volume 1 |
+|---|---|---|---|
+| Figures | 90 | 201 | 119 |
+| Worked examples (`examplex`) | 0 | 146 | 63 |
+| Numbered examples (frozen) | 21 | 21 | |
+| Pause-and-think boxes | 27 | 83 | |
+| Workshops | 0 | 22 | |
+| "What this chapter prepares" bridges | 0 | 22 | |
+| Exercises (each with hint and solution) | 300 | 366 | |
+| Portraits | 17 | 19 | 31 |
+| Field guide / index | no / no | yes / yes | yes / yes |
+| Pages (7 × 10) | | 729 | |
+
+Fixed points: every numbered statement, label, section order and exercise
+position is unchanged (`check_unit.py`, all 22 units PASS), so citations from
+other volumes still resolve (`tools/cross_volume_citations.py`).
+
+Also in this round:
+- `check_unnumbered_refs.py`: a `\ref` to an unnumbered worked example prints
+  the section number; such references now read "the worked example in
+  Section~\ref{...}".
+- `make_index.py` regenerates `chapters/index.tex` from the named statements.
+- Chapter 16's `\ocExName{Problem}` no longer leaks into the appendices.
+- Corrections found by the writers: the low-rank figure caption in Chapter 4
+  quoted the errors of the wrong matrix; a missing p! in the Hadamard
+  factorisation tail bound (Chapter 14); a harmonic-number/Hilbert-matrix
+  notation clash (Appendix E); missing steps in the planar lemma (Appendix B)
+  and the mixing proposition (Chapter 7).
+
+Portraits requested by the writers and not yet added (Wikimedia Commons
+throttles this container): Weyl, F. Riesz, von Neumann, Hensel, Plancherel,
+L. Schwartz, Chebotarev, Hoffman, Fiedler, Beltrami, Gelfand, Gram, Schur,
+H. Bohr, Maxwell. They are marked `% PORTRAIT:` in the chapters.

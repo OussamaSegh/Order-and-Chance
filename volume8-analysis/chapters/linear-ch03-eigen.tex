@@ -5,66 +5,113 @@ I have not thought it necessary to undertake the labour of a formal proof of the
 matrix of any degree.
 \upshape(Arthur Cayley, \emph{A Memoir on the Theory of Matrices}, 1858)
 \end{center}
-\noindent\emph{Use Volume~1 and Appendices~\ref{linear:ch:duality} and~\ref{linear:ch:volume}. This gives an algebraic companion to Chapter~\ref{linear:ch:spectral} and supports the dynamics in Appendix~\ref{linear:ch:dynamics}; Volume~9 uses the matrix exponential.}
+\noindent\emph{This appendix uses Volume~1 and Appendices~\ref{linear:ch:duality} and~\ref{linear:ch:volume}. Chapter~\ref{linear:ch:spectral} uses it as an algebraic companion, Appendix~\ref{linear:ch:dynamics} uses its matrix exponential, and so does Volume~9.}
 
-Planetary orbits slowly change because the planets perturb one another. Lagrange and Laplace studied these secular variations in the eighteenth century by linearising the equations. Their slow oscillation frequencies came from roots of a secular equation. Cauchy's 1829 work proved reality of the roots for symmetric systems, an early spectral theorem. That linearised stability question was a major motivation, though it did not settle every nonlinear question about the solar system.
+Compute the tenth power of
+\[
+A=\begin{pmatrix}3&1\\-1&1\end{pmatrix}.
+\]
+The usual trick is to diagonalise. The characteristic polynomial is $X^2-4X+4=(X-2)^2$, so the only eigenvalue is $2$. The eigenvectors solve $(A-2I)v=0$, and $A-2I=\begin{pmatrix}1&1\\-1&-1\end{pmatrix}$ kills only the line through $v=(1,-1)$. One line of eigenvectors cannot fill the plane, so the trick fails. Try something else. Put $N=A-2I$. You can check that $N^2=0$. Since $2I$ commutes with everything, the binomial theorem applies, and every term with $N^2$ or higher vanishes:
+\[
+A^{10}=(2I+N)^{10}=2^{10}I+10\cdot2^9N=\begin{pmatrix}6144&5120\\-5120&-4096\end{pmatrix}.
+\]
+Check: the determinant is $-6144\cdot4096+5120^2=1\,048\,576=2^{20}$, as it must be, since $\det A=4$. The factor $10$ in front of $N$ is new. A diagonal matrix never produces it. Figure~\ref{fig:linear-ch03-eigen-shear} shows where it comes from: $A$ stretches the eigenline by $2$ and slides every other vector along it.
 
-Sylvester named the matrix in 1850. Cayley's 1858 memoir treated it as an object with its own operations and asserted its characteristic equation. He checked small sizes but declined a general proof in the words above; Frobenius supplied one in 1878. Weierstrass and Jordan developed normal forms, and Jordan's 1874 dispute with Kronecker concerned what a canonical form should accomplish. Our question is concrete: what does a map look like after the best possible basis change?
+\begin{figure}[ht]
+\centering
+\fig{linear-ch03-eigen-shear}
+\caption{The matrix $A=\begin{pmatrix}3&1\\-1&1\end{pmatrix}$ has one line of eigenvectors, through $v=(1,-1)$, stretched by $2$. Every other vector is stretched by $2$ and then slid by a multiple of $v$: $Ae_1=2e_1+v$ and $Ae_2=2e_2+v$. Each power adds one more slide, which is where the factor $n$ in $A^n=2^nI+n2^{n-1}(A-2I)$ comes from.}
+\label{fig:linear-ch03-eigen-shear}
+\end{figure}
 
-Invariant subspaces answer it in stages. A complete eigenbasis diagonalises the map. When that fails, triangularisation still works over a splitting field, and generalised eigenspaces separate the eigenvalues. On each piece, what remains is nilpotent. The dimensions of its successive kernels determine Jordan chains, with their lengths recorded by a Young diagram.
+\portrait{sylvester}{James Joseph Sylvester (1814--1897). Photograph, nineteenth century. Public domain, via Wikimedia Commons.}
+Eigenvalues are older than matrices. Lagrange and Laplace, in the eighteenth century, linearised the slow mutual perturbations of the planets, and the frequencies came out as roots of a ``secular equation''. In 1829 Cauchy proved that those roots are real when the system is symmetric, an early spectral theorem. Sylvester named the matrix in 1850. Cayley's memoir of 1858 treated matrices as objects to add and multiply, and stated that every matrix satisfies its own characteristic equation. He checked small sizes and declined a general proof, in the words of the epigraph; Frobenius gave one in 1878. Weierstrass and Jordan found the normal forms, and in 1874 Jordan and Kronecker argued in print about what a canonical form should do.
+
+The question of this appendix is the one the tenth power raised: what does a linear map look like in the best possible basis? Invariant subspaces answer it in stages. A full set of eigenvectors makes the matrix diagonal. When there are too few, a triangular form still exists over $\C$, and generalised eigenspaces separate the different eigenvalues. On each of those pieces, what remains is nilpotent, like the $N$ above. The kernels of its powers then record lengths of chains, and a Young diagram draws them.
 
 \begin{think}
-Classify $4\times4$ complex matrices satisfying $N^4=0$ up to similarity. Then impose $N^2=0$. The first problem has five answers, one per partition of four; the second keeps the three partitions with parts at most two. Try using the ranks of $N,N^2,N^3$ to distinguish them before reading Section~\ref{linear:sec:nilpotent}.
+Classify $4\times4$ complex matrices with $N^4=0$ up to similarity. How many classes are there? How many survive if you also impose $N^2=0$? Try using the ranks of $N$, $N^2$ and $N^3$ to tell the classes apart before reading Section~\ref{linear:sec:nilpotent}.
 \end{think}
 
 \section{Invariant subspaces}
 
-Let $A$ act on a finite-dimensional space $V$ over $\mathbb K$. A subspace $W$ is \emph{invariant} if $A(W)\subseteq W$. We then have both the restriction $A|_W$ and the quotient operator $\bar A(v+W)=Av+W$. Invariance makes the quotient formula well defined. Extending a basis of $W$ gives a block matrix $\begin{pmatrix}A|_W&*\\0&\bar A\end{pmatrix}$, so
+Let $A$ act on a finite-dimensional space $V$ over a field $\mathbb K$. A subspace $W$ is \emph{invariant} if $A(W)\subseteq W$. An eigenvector spans an invariant line. Larger invariant subspaces exist even when eigenvectors do not, as this example shows.
+
+\begin{examplex}[a rotation, over $\R$ and over $\C$]\label{linear-ch03-eigen:ex:rotation}
+Let $R$ rotate $\R^3$ by a quarter turn about the third axis: $R=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}$. The third axis is an invariant line, with eigenvalue $1$. The plane $W$ of the first two coordinates is invariant too, and on it $R$ is the quarter turn $K=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, which moves every line in that plane. So $W$ contains no real eigenvector. The characteristic polynomial factors accordingly:
+\[
+\chi_R=(X-1)(X^2+1)=\chi_{R|_{\text{axis}}}\cdot\chi_{K}.
+\]
+Over $\C$ the factor $X^2+1$ splits as $(X-i)(X+i)$, and $K$ has eigenvectors $(1,-i)$ for $i$ and $(1,i)$ for $-i$. Check the first: $K(1,-i)=(i,1)=i(1,-i)$. Over $\R$ the plane is the smallest invariant piece. Over $\C$ it breaks into two lines.
+\end{examplex}
+
+The factorisation is general. Given an invariant $W$, we have the restriction $A|_W$ and the quotient map $\bar A(v+W)=Av+W$ on $V/W$. Invariance makes the quotient well defined: if $v-v'\in W$, then $Av-Av'\in W$. Extend a basis of $W$ to a basis of $V$. The matrix becomes block upper triangular, $\begin{pmatrix}A|_W&*\\0&\bar A\end{pmatrix}$, and the determinant of a block triangular matrix gives
 \begin{equation}\label{linear:eq:charfactor}
 \chi_A=\chi_{A|_W}\chi_{\bar A},\qquad\chi_A(X)=\det(XI-A).
 \end{equation}
-A nonzero vector with $Av=\lambda v$ is an eigenvector, and its line is invariant. Its eigenvalue is a root of $\chi_A$. Kernels and images of polynomials in $A$ are invariant because every $P(A)$ commutes with $A$. The zero-dimensional case has characteristic polynomial one and an empty diagonal or Jordan form; assertions requiring a nonzero eigenvector will explicitly exclude it.
+A nonzero $v$ with $Av=\lambda v$ is an eigenvector, and $\lambda$ is a root of $\chi_A$. Kernels and images of polynomials $P(A)$ are invariant, because $P(A)$ commutes with $A$: if $P(A)v=0$ then $P(A)Av=AP(A)v=0$. The zero space has characteristic polynomial $1$ and an empty diagonal form; any statement that needs an eigenvector will exclude it.
 
 \begin{proposition}\label{linear:prop:indep}
 Eigenvectors for distinct eigenvalues are independent. In particular, $n$ distinct characteristic roots in $\mathbb K$ give a diagonalisation in dimension $n$.
 \end{proposition}
 \begin{proof}
-Induct on the number $k$ of vectors. Apply $A-\lambda_k I$ to a relation $\sum_ic_iv_i=0$. Independence of the first $k-1$ eigenvectors forces $c_i(\lambda_i-\lambda_k)=0$ for $i<k$, hence those coefficients vanish. The remaining nonzero vector forces $c_k=0$.
+Induct on the number $k$ of vectors; one nonzero vector is independent. Suppose $\sum_{i\le k}c_iv_i=0$ with $Av_i=\lambda_iv_i$. Apply $A-\lambda_kI$. It kills $v_k$ and multiplies $v_i$ by $\lambda_i-\lambda_k$, so $\sum_{i<k}c_i(\lambda_i-\lambda_k)v_i=0$. The first $k-1$ vectors are independent and $\lambda_i\ne\lambda_k$, so $c_i=0$ for $i<k$. Then $c_kv_k=0$ with $v_k\ne0$, so $c_k=0$. For the second claim, one eigenvector per root gives $n$ independent vectors, a basis of eigenvectors.
 \end{proof}
 
 \section{Triangularisation}
 
-A polynomial \emph{splits} over $\mathbb K$ when it is a product of linear factors there. Volume~1, Chapter~6, gives the fundamental theorem of algebra, so complex polynomials split.
+A polynomial \emph{splits} over $\mathbb K$ when it is a product of linear factors there. Over $\C$ every polynomial splits, by the fundamental theorem of algebra in Volume~1, Chapter~6. The opening matrix shows what splitting buys.
+
+\begin{examplex}[two triangular forms of one matrix]\label{linear-ch03-eigen:ex:triangular}
+For $A=\begin{pmatrix}3&1\\-1&1\end{pmatrix}$, start the basis with the eigenvector $v_1=(1,-1)$ and add $v_2=(0,1)$. Then $Av_1=2v_1$ and $Av_2=(1,1)=v_1+2v_2$. In the basis $v_1,v_2$ the matrix is $\begin{pmatrix}2&1\\0&2\end{pmatrix}$. Now insist on an orthonormal basis: $u_1=(1,-1)/\sqrt2$ and $u_2=(1,1)/\sqrt2$. Then $Au_2=(4,0)/\sqrt2=2u_1+2u_2$, and the matrix is $\begin{pmatrix}2&2\\0&2\end{pmatrix}$. Both are upper triangular, with the eigenvalue $2$ twice on the diagonal. The entry above the diagonal depends on the basis. The diagonal does not.
+\end{examplex}
 
 \begin{theorem}[triangularisation]\label{linear:thm:schur}
 An operator admits an upper triangular matrix exactly when its characteristic polynomial splits over its field. Thus every complex matrix is triangularisable. Over $\R$ or $\C$ with an inner product, a split characteristic polynomial permits an orthonormal triangularising basis, Schur's theorem.
 \end{theorem}
 \begin{proof}
-A triangular characteristic polynomial is the product of its diagonal linear factors. Conversely, induct on dimension. A nonzero split space has an eigenvector $v_1$. Equation~\eqref{linear:eq:charfactor} makes the induced characteristic polynomial on $V/\mathbb Kv_1$ split too. Triangularise that quotient by induction and lift its basis. Together with $v_1$ the lifts form a basis, whose successive spans are invariant, giving an upper triangular matrix.
+\emph{Necessity.} The characteristic polynomial of a triangular matrix is the product of its diagonal factors $X-a_{ii}$, so it splits.
 
-For the orthonormal version, use the inner-product projection already taught in Volume~1 and main Chapter~\ref{ch:hilbert}. Take $v_1$ unit and compress $A$ to its orthogonal complement. In a basis beginning with $v_1$, the lower block is this compression and its characteristic polynomial is $\chi_A/(X-\lambda)$. Induct on it and adjoin $v_1$.
+\emph{Sufficiency.} Induct on dimension. A nonzero space with split $\chi_A$ has a root $\lambda$, hence an eigenvector $v_1$. By~\eqref{linear:eq:charfactor}, the quotient map on $V/\mathbb Kv_1$ has characteristic polynomial $\chi_A/(X-\lambda)$, which also splits. Triangularise the quotient by induction and lift its basis vectors to $V$. Together with $v_1$ the lifts form a basis. The span of the first $j$ of them is invariant for every $j$, which is exactly an upper triangular matrix.
+
+\emph{Orthonormal version.} Use orthogonal projection, from Volume~1 and Chapter~\ref{ch:hilbert}. Take $v_1$ a unit eigenvector, and compress $A$ to its orthogonal complement: apply $A$, then project. In an orthonormal basis beginning with $v_1$, the lower block is this compression, and its characteristic polynomial is $\chi_A/(X-\lambda)$. Apply the induction to the compression and adjoin $v_1$.
 \end{proof}
 
-The diagonal entries list eigenvalues with algebraic multiplicity, giving trace as their sum and determinant as their product. A polynomial of a triangular matrix has diagonal $P(\lambda_i)$, proving polynomial spectral mapping as well. Over $\R$, a quarter-turn has no invariant line and cannot be triangularised.
+The diagonal entries list the eigenvalues with algebraic multiplicity. So the trace is their sum and the determinant their product. A polynomial of a triangular matrix is triangular with diagonal $P(\lambda_i)$, which proves polynomial spectral mapping as well. Over $\R$, the quarter turn of the rotation example has no invariant line and cannot be triangularised.
 
 \section{The Cayley--Hamilton theorem}
+
+For the opening matrix, $A^2=\begin{pmatrix}8&4\\-4&0\end{pmatrix}$, and
+\[
+A^2-4A+4I=\begin{pmatrix}8-12+4&4-4\\-4+4&0-4+4\end{pmatrix}=0.
+\]
+The matrix satisfies its own characteristic polynomial $X^2-4X+4$. Cayley checked this for sizes two and three.
+
+\begin{think}
+Here is a tempting one-line proof for every size: $\chi_A(X)=\det(XI-A)$, so put $X=A$ and get $\det(AI-A)=\det0=0$. What is wrong with it?
+\end{think}
+
 \begin{theorem}[Cayley--Hamilton]\label{linear:thm:cayleyhamilton}
 Every square matrix over a commutative ring $R$ satisfies $\chi_A(A)=0$.
 \end{theorem}
 \begin{proof}
-The positive-size case has $B(X)=\operatorname{adj}(XI-A)=\sum_{k=0}^{n-1}B_kX^k$. The adjugate identity over $R[X]$ gives $(XI-A)B(X)=\chi_A(X)I$. If $\chi_A=\sum_{k=0}^nc_kX^k$, comparison yields $B_{k-1}-AB_k=c_kI$ for $0\le k\le n$, with $B_{-1}=B_n=0$. Multiply on the left by $A^k$ and sum. The left side telescopes:
-\[\sum_{k=0}^n(A^kB_{k-1}-A^{k+1}B_k)=0=\sum_{k=0}^nc_kA^k.
+Let $n\ge1$ be the size. The adjugate $B(X)=\operatorname{adj}(XI-A)$ has polynomial entries of degree below $n$, so write $B(X)=\sum_{k=0}^{n-1}B_kX^k$ with matrix coefficients. The adjugate identity over $R[X]$ gives $(XI-A)B(X)=\chi_A(X)I$. Write $\chi_A=\sum_{k=0}^nc_kX^k$ and compare the coefficients of $X^k$:
+\[
+B_{k-1}-AB_k=c_kI\qquad(0\le k\le n),\quad\text{with }B_{-1}=B_n=0.
 \]
-The empty-matrix case is immediate, since its identity map is the zero map.
+Multiply the $k$-th equation on the left by $A^k$ and sum over $k$. The left side telescopes:
+\[\sum_{k=0}^n(A^kB_{k-1}-A^{k+1}B_k)=0,\qquad\text{so}\qquad\sum_{k=0}^nc_kA^k=0.
+\]
+For the empty matrix the identity map is the zero map, and the claim holds trivially.
 \end{proof}
 
-Substituting $X=A$ directly into the scalar determinant $\det(XI-A)$ would confuse a matrix polynomial with a scalar determinant. The coefficient proof specifies the order of multiplication instead.
+The box's ``proof'' confuses two kinds of object. The statement $\chi_A(A)=0$ is an identity between $n\times n$ matrices. The expression $\det(AI-A)$ is a single scalar, and it does not even make sense as written: $XI-A$ has the scalar $X$ on its diagonal, and putting a matrix there gives a matrix of matrices. For $A=\begin{pmatrix}3&1\\-1&1\end{pmatrix}$, the true statement says that four entries vanish. The proof above keeps track of the order of multiplication, coefficient by coefficient.
 
-Over a field, annihilating polynomials form a nonzero ideal. Its monic generator, the \emph{minimal polynomial} $\mu_A$, divides every annihilator by Euclidean division: a smaller nonzero remainder cannot also kill $A$. In particular $\mu_A\mid\chi_A$. Every eigenvalue is a root of $\mu_A$, since applying it to its eigenvector gives $\mu_A(\lambda)v=0$. The two polynomials thus have the same roots in a splitting field, with possibly different multiplicities.
+Over a field, the polynomials that kill $A$ form a nonzero ideal; Cayley--Hamilton puts $\chi_A$ in it. Its monic generator is the \emph{minimal polynomial} $\mu_A$. It divides every polynomial $P$ with $P(A)=0$: Euclidean division leaves a remainder of smaller degree that also kills $A$, so the remainder is zero. In particular $\mu_A\mid\chi_A$. Every eigenvalue is a root of $\mu_A$, since $0=\mu_A(A)v=\mu_A(\lambda)v$ for an eigenvector $v$. So the two polynomials have the same roots in a splitting field, possibly with different multiplicities. For the opening matrix, $A\ne2I$, so $X-2$ does not kill it, and $\mu_A=(X-2)^2=\chi_A$.
 
 \section{Generalised eigenspaces}
 
-The matrix $\begin{pmatrix}0&1\\0&0\end{pmatrix}$ has too few eigenvectors for diagonalisation. Kernels of higher powers enlarge eigenspaces enough to decompose the whole space.
+The matrix $\begin{pmatrix}0&1\\0&0\end{pmatrix}$ has too few eigenvectors to be diagonalised. Kernels of higher powers enlarge the eigenspaces until, together, they fill the space. The tool is a polynomial identity.
 
 \begin{lemma}[kernel lemma]\label{linear:lem:kernels}
 For pairwise coprime polynomials $P_i$ and $P=\prod_iP_i$,
@@ -72,54 +119,90 @@ For pairwise coprime polynomials $P_i$ and $P=\prod_iP_i$,
 The summand projections on this kernel are restrictions of polynomials in $A$.
 \end{lemma}
 \begin{proof}
-If a factor is zero, pairwise coprimality makes every other factor a nonzero constant; the decomposition and projections are then $V$ and zero summands, with polynomial projections $I,0$. Otherwise put $Q_i=\prod_{j\ne i}P_j$. Their common gcd is one, so B\'ezout gives $\sum_iU_iQ_i=1$. Define $E_i=U_i(A)Q_i(A)$. For $v\in\ker P(A)$, $v=\sum_iE_iv$ and $P_i(A)E_iv=0$, proving existence of the decomposition.
+If some factor is zero, coprimality makes every other factor a nonzero constant. The decomposition is then $V$ plus zero summands, with projections $I$ and $0$. Otherwise put $Q_i=\prod_{j\ne i}P_j$. The $Q_i$ have no common factor, so B\'ezout gives polynomials $U_i$ with $\sum_iU_iQ_i=1$. Define $E_i=U_i(A)Q_i(A)$.
 
-On $\ker P_i(A)$, every $E_j$ with $j\ne i$ vanishes because $Q_j$ contains $P_i$. The sum identity then makes $E_i$ the identity there. Applying $E_i$ to any sum of these kernel vectors proves uniqueness. These are exactly the claimed projections. The empty product case has kernel zero and the empty direct sum.
+\emph{Existence.} For $v\in\ker P(A)$, the identity gives $v=\sum_iE_iv$, and $P_i(A)E_iv=U_i(A)P(A)v=0$. So $E_iv\in\ker P_i(A)$.
+
+\emph{Uniqueness.} On $\ker P_i(A)$, every $E_j$ with $j\ne i$ vanishes, because $Q_j$ contains the factor $P_i$. The identity $\sum_jE_j=I$ then makes $E_i$ the identity there. So if $v=\sum_iw_i$ with $w_i\in\ker P_i(A)$, applying $E_i$ gives $E_iv=w_i$. The pieces are unique, and the $E_i$ are the projections. An empty product gives the zero kernel and the empty sum.
 \end{proof}
+
+\begin{examplex}[projections from B\'ezout]\label{linear-ch03-eigen:ex:bezout}
+Let $A=\begin{pmatrix}1&1&0\\0&1&1\\0&0&2\end{pmatrix}$, so $\chi_A=(X-1)^2(X-2)$. The two factors are coprime, and
+\[
+(X-1)^2-X(X-2)=1.
+\]
+So $U_1Q_1=-X(X-2)$ and $U_2Q_2=(X-1)^2$, and the projections are
+\[
+E_1=-A(A-2I)=\begin{pmatrix}1&0&-1\\0&1&-1\\0&0&0\end{pmatrix},\qquad
+E_2=(A-I)^2=\begin{pmatrix}0&0&1\\0&0&1\\0&0&1\end{pmatrix}.
+\]
+You can check $E_1+E_2=I$, $E_1^2=E_1$ and $E_1E_2=0$. The image of $E_2$ is the eigenline through $(1,1,1)$, where $A$ acts as $2$. The image of $E_1$ is the plane of the first two coordinates, which is $\ker(A-I)^2$ but not $\ker(A-I)$: there $A=I+J_2$ is not diagonal.
+\end{examplex}
 
 \begin{theorem}[generalised eigenspaces]\label{linear:thm:geneigen}
 Assume the characteristic polynomial splits as $\chi_A=\prod_i(X-\lambda_i)^{m_i}$, where the $\lambda_i$ are pairwise distinct. Set $V_i=\ker(A-\lambda_i I)^{m_i}$. Then $V=\bigoplus_iV_i$, every $V_i$ is invariant with dimension $m_i$, and $A-\lambda_i I$ is nilpotent on it. Also $V_i=\ker(A-\lambda_i I)^{n'}$ for every $n'\ge m_i$.
 \end{theorem}
 \begin{proof}
-Cayley--Hamilton and the kernel lemma give the invariant direct sum, with the stated nilpotence. Each restricted characteristic polynomial divides $\chi_A$ by the invariant block factorisation, so it splits. Its only possible eigenvalue is $\lambda_i$, since a different eigenvector value would contradict $(A-\lambda_i I)^{m_i}=0$. Thus its characteristic polynomial is $(X-\lambda_i)^{d_i}$, where $d_i=\dim V_i$. Multiplying the block polynomials gives $d_i=m_i$.
+\emph{The decomposition.} Cayley--Hamilton gives $\ker\chi_A(A)=V$, and the factors $(X-\lambda_i)^{m_i}$ are pairwise coprime. The kernel lemma gives $V=\bigoplus_iV_i$. Each $V_i$ is the kernel of a polynomial in $A$, so it is invariant, and $(A-\lambda_iI)^{m_i}=0$ on it.
 
-On $V_j$ with $j\ne i$, $A-\lambda_i I$ is invertible, either by its nonzero determinant or a finite inverse for scalar plus nilpotent. Hence the kernel of any of its powers lies in $V_i$. For powers at least $m_i$ it contains all of $V_i$, proving stabilisation.
+\emph{The dimensions.} By~\eqref{linear:eq:charfactor} applied to each summand, the characteristic polynomial of $A|_{V_i}$ divides $\chi_A$, so it splits. Its only possible root is $\lambda_i$: an eigenvector in $V_i$ with eigenvalue $\mu$ satisfies $0=(A-\lambda_iI)^{m_i}v=(\mu-\lambda_i)^{m_i}v$. So it is $(X-\lambda_i)^{d_i}$ with $d_i=\dim V_i$. The product of these over $i$ is $\chi_A$, so $d_i=m_i$.
+
+\emph{Stabilisation.} On $V_j$ with $j\ne i$, the map $A-\lambda_iI$ equals $(\lambda_j-\lambda_i)I$ plus a nilpotent, so it is invertible. Hence the kernel of any power of $A-\lambda_iI$ lies in $V_i$. For powers at least $m_i$ it contains $V_i$, so it equals $V_i$.
 \end{proof}
 
 \begin{corollary}[diagonalisability]\label{linear:cor:diag}
 The following are equivalent: $A$ is diagonalisable over $\mathbb K$; its minimal polynomial splits with simple roots; some split polynomial with simple roots annihilates it.
 \end{corollary}
 \begin{proof}
-A diagonal map is killed by the product of its distinct eigenvalue factors. Conversely, applying the kernel lemma to a simple-root annihilator decomposes $V$ into eigenspaces. The minimal polynomial divides every annihilator, making the middle condition equivalent to the last.
+A diagonal map is killed by the product of $X-\lambda$ over its distinct diagonal entries $\lambda$, which has simple roots. Conversely, apply the kernel lemma to a split annihilator with simple roots: $V$ becomes a direct sum of kernels of $A-\lambda I$, that is, of eigenspaces, and a basis adapted to the sum diagonalises $A$. Finally, the minimal polynomial divides every annihilator, so it has simple roots exactly when some annihilator does.
 \end{proof}
+
+In the B\'ezout example, $\mu_A=\chi_A=(X-1)^2(X-2)$ has a double root, and $A$ is not diagonalisable. The next theorem says how far from diagonal it is: by a nilpotent piece that commutes with a diagonal one.
 
 \begin{theorem}[Dunford--Jordan--Chevalley decomposition]\label{linear:thm:dunford}
 If $\chi_A$ splits, there is exactly one decomposition $A=D+N$ with $D$ diagonalisable, $N$ nilpotent and $DN=ND$. Both parts are polynomials in $A$.
 \end{theorem}
 \begin{proof}
-Use the polynomial projections $E_i$ onto $V_i$ to define $D=\sum_i\lambda_iE_i$ and $N=A-D$. They are polynomials in $A$, commute, and have the desired restrictions on each summand, proving existence.
+\emph{Existence.} Use the polynomial projections $E_i$ onto the $V_i$ and put $D=\sum_i\lambda_iE_i$ and $N=A-D$. Both are polynomials in $A$, so they commute. On $V_i$, $D$ is the scalar $\lambda_i$, so $D$ is diagonalisable, and $N=A-\lambda_iI$ is nilpotent there by Theorem~\ref{linear:thm:geneigen}.
 
-For another pair $D',N'$, the operator $D'$ commutes with $A$, hence with $D$ and $N$. Two commuting diagonalisable maps have a common eigenbasis: each eigenspace of the first is preserved by the second, whose restriction is still killed by its simple-root minimal polynomial and hence diagonalises by the preceding corollary. This proves the needed simultaneous-diagonalisation fact here. Therefore $D-D'$ is diagonalisable. Also $N'$ commutes with $N$, and, choosing $q$ with $N^q=N'^q=0$, the binomial expansion gives $(N'-N)^{2q}=0$. Since $D-D'=N'-N$ is both diagonal and nilpotent, it is zero. The zero-space case is immediate. Thus both parts are unique.
+\emph{Uniqueness.} Let $A=D'+N'$ be another such pair. Then $D'$ commutes with $D'+N'=A$, hence with every polynomial in $A$, including $D$ and $N$; likewise $N'$ commutes with $D$ and $N$. Two commuting diagonalisable maps have a common eigenbasis: each eigenspace of $D$ is preserved by $D'$, and $D'$ restricted there is still killed by its simple-root minimal polynomial, so it diagonalises there by Corollary~\ref{linear:cor:diag}. So $D-D'$ is diagonalisable. Since $N$ and $N'$ commute, choose $q$ with $N^q=N'^q=0$; the binomial theorem gives $(N'-N)^{2q}=0$. Now $D-D'=N'-N$ is diagonalisable and nilpotent, and a diagonal matrix with $D^{2q}=0$ is zero. So $D=D'$ and $N=N'$.
 \end{proof}
+
+For the B\'ezout example, $D=E_1+2E_2=\begin{pmatrix}1&0&1\\0&1&1\\0&0&2\end{pmatrix}$ and $N=A-D=\begin{pmatrix}0&1&-1\\0&0&0\\0&0&0\end{pmatrix}$. You can check $N^2=0$ and $DN=ND$. Notice that $D$ is not the diagonal of $A$: the diagonal part of $A$, $\operatorname{diag}(1,1,2)$, does not commute with what is left over. Figure~\ref{fig:v8appCparts} draws the general picture.
+
+\begin{figure}[ht]
+\centering\fig{appC-rw-parts}
+\caption{On each generalised eigenspace, the diagonal part is the scalar eigenvalue and the rest is nilpotent. The polynomial projections assemble these local pieces into $A=D+N$ with $DN=ND$.}
+\label{fig:v8appCparts}
+\end{figure}
 
 \section{Nilpotent operators and Young diagrams}\label{linear:sec:nilpotent}
 
-On a generalised eigenspace, subtracting its eigenvalue leaves a nilpotent operator. For a nonzero space let $s$ be its nilpotence index, the least positive integer with $N^s=0$. The kernels $K_k=\ker N^k$ grow strictly until $K_s=V$. Indeed, equality at one stage would imply equality at the next by applying $N$, and then forever, contradicting the minimal index. Put $r_k=\dim K_k-\dim K_{k-1}$.
+On a generalised eigenspace, subtracting the eigenvalue leaves a nilpotent operator. So the remaining question is: what does a nilpotent operator look like? Start with one.
+
+\begin{examplex}[one chain]\label{linear-ch03-eigen:ex:chain}
+Let $N=\begin{pmatrix}0&1&1\\0&0&1\\0&0&0\end{pmatrix}$. Then $N^2=\begin{pmatrix}0&0&1\\0&0&0\\0&0&0\end{pmatrix}$ and $N^3=0$. The kernels of $N$, $N^2$, $N^3$ have dimensions $1,2,3$: each power adds exactly one dimension. Take a vector outside $\ker N^2$, say $u=e_3$. Then $Nu=(1,1,0)$ and $N^2u=(1,0,0)$, and $N^3u=0$. In the basis $N^2u,Nu,u$, the map sends each vector to the one before it and the first to zero. Its matrix is
+\[
+J_3=\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}.
+\]
+One vector and its images gave a whole basis: a single \emph{Jordan chain} of length three.
+\end{examplex}
+
+In general, for a nonzero space let $s$ be the nilpotence index, the least positive integer with $N^s=0$. The kernels $K_k=\ker N^k$ grow strictly until $K_s=V$. Indeed, if $K_k=K_{k+1}$ at some stage, then $N^{k+2}v=0$ gives $Nv\in K_{k+1}=K_k$, so $v\in K_{k+1}$: equality persists forever, and minimality of $s$ rules that out before $s$. Put $r_k=\dim K_k-\dim K_{k-1}$, the dimension gained at step $k$.
 
 \begin{lemma}\label{linear:lem:decreasing}
 The induced maps $K_{k+1}/K_k\to K_k/K_{k-1}$, given by $N$, are injective. Consequently $r_1\ge\cdots\ge r_s>0$ and $\sum_{k=1}^sr_k=\dim V$ for nonzero $V$. For the zero space the list and sum are empty.
 \end{lemma}
 \begin{proof}
-The indicated quotient map is well defined. If $Nv\in K_{k-1}$, then $N^kv=0$, so $v\in K_k$; its kernel is zero. Quotient dimensions give the inequalities, and their sum telescopes.
+If $v\in K_{k+1}$ then $Nv\in K_k$, and changing $v$ by an element of $K_k$ changes $Nv$ by an element of $K_{k-1}$. So the map is well defined. If $Nv\in K_{k-1}$, then $N^kv=0$, so $v\in K_k$; the kernel is zero. An injective map cannot raise dimension, so $r_{k+1}\le r_k$. The sum telescopes to $\dim K_s-\dim K_0=\dim V$.
 \end{proof}
 
-Draw columns with heights $r_1,r_2,\ldots$. Their non-increase makes a Young diagram; its row lengths form the conjugate partition. Figure~\ref{linear:fig:young} gives an example. The nilpotent block $J_m$ has ones above its diagonal, sending $e_1$ to zero and $e_j$ to $e_{j-1}$ for $j>1$.
+Draw columns of heights $r_1,r_2,\ldots$ side by side. They do not increase, so they form a Young diagram; its row lengths form the conjugate partition. Figure~\ref{linear:fig:young} gives an example. The nilpotent block $J_m$ has ones just above its diagonal: it sends $e_1$ to zero and $e_j$ to $e_{j-1}$ for $j>1$, as in the chain example.
 \begin{figure}[ht]
 \centering
 \fig{linear-ch03-young}
-\caption{The Young diagram of a nilpotent operator with $\dim\ker N^k=4,7,8,9$ for $k=1,2,3,4$. Each row is a Jordan
-chain $u,Nu,N^2u,\dots$ read from right to left, ending in the kernel of $N$ (first column); here the Jordan blocks have
-sizes $4,2,2,1$.}
+\caption{The Young diagram of a nilpotent operator with $\dim\ker N^k=4,7,8,9$ for $k=1,2,3,4$. The columns have heights $4,3,1,1$, the increments. Each row is a Jordan
+chain $u,Nu,N^2u,\dots$ read from right to left, ending in the kernel of $N$ (first column). The rows have lengths $4,2,2,1$: these are the sizes of the Jordan blocks.}
 \label{linear:fig:young}
 \end{figure}
 
@@ -127,12 +210,29 @@ sizes $4,2,2,1$.}
 A nilpotent $N$ has a basis in which it is $\operatorname{diag}(J_{m_1},\ldots,J_{m_t})$, with decreasing block sizes equal to the Young diagram's row lengths. The number of blocks of size at least $k$ is $r_k$, so these sizes are uniquely determined. On the zero space the block list is empty.
 \end{theorem}
 \begin{proof}
-Choose chain tops from the highest level down. At level $k$, the classes of the vectors $N^{j-k}u_{j,i}$ from already selected tops at levels $j>k$ are independent in $K_k/K_{k-1}$. They are images of independent classes from the next quotient under the preceding injective map. Complete them to a quotient basis with new tops $u_{k,i}\in K_k$.
+\emph{Choosing chain tops.} Work from the highest level $k=s$ down. At level $k$, consider the classes in $K_k/K_{k-1}$ of the vectors $N^{j-k}u_{j,i}$, for all tops $u_{j,i}$ already chosen at levels $j>k$. They are independent: they are images, under the injective maps of Lemma~\ref{linear:lem:decreasing}, of classes that were independent one level up. Complete them to a basis of $K_k/K_{k-1}$ with new tops $u_{k,i}\in K_k$.
 
-Take every chain $N^{k-1}u_{k,i},\ldots,Nu_{k,i},u_{k,i}$. At each kernel level their classes form its quotient basis by construction. The full collection is independent: in a relation, passing to the highest level present forces all coefficients there to vanish, then descend. Its size is $\sum r_k=\dim V$, so it is a basis. Each ordered chain has matrix $J_k$, proving existence.
+\emph{The chains form a basis.} Take every chain $N^{k-1}u_{k,i},\ldots,Nu_{k,i},u_{k,i}$. By construction, at each level $k$ their members lying in $K_k\setminus K_{k-1}$ give a basis of $K_k/K_{k-1}$. The whole collection is independent: in a relation, pass to the highest level present, where the classes are independent, so those coefficients vanish; then descend. It has $\sum_kr_k=\dim V$ elements, so it is a basis. On each chain, ordered from the bottom, $N$ acts by the matrix $J_k$. This proves existence.
 
-For any such block list, $\dim\ker N^k=\sum_i\min(k,m_i)$. Subtract consecutive dimensions to see that $r_k$ counts exactly the blocks with $m_i\ge k$. Hence the kernel dimensions determine the list, proving uniqueness.
+\emph{Uniqueness.} For any block list, $\dim\ker N^k=\sum_i\min(k,m_i)$, since $J_m^k$ kills exactly $\min(k,m)$ basis vectors. Subtracting consecutive dimensions shows that $r_k$ counts the blocks with $m_i\ge k$. So the kernel dimensions determine the list.
 \end{proof}
+
+Now answer the opening box. The blocks of a $4\times4$ nilpotent form a partition of $4$, and the theorem says the partition determines the class. There are five: $4$, $3+1$, $2+2$, $2+1+1$ and $1+1+1+1$. The rank of $N^k$ is $\sum_i\max(m_i-k,0)$, so the triples $(\operatorname{rank}N,\operatorname{rank}N^2,\operatorname{rank}N^3)$ are $(3,2,1)$, $(2,1,0)$, $(2,0,0)$, $(1,0,0)$ and $(0,0,0)$. They are all different, as Figure~\ref{fig:linear-ch03-eigen-partitions} shows. The condition $N^2=0$ means every block has size at most two, which keeps $2+2$, $2+1+1$ and $1+1+1+1$. Notice that $\operatorname{rank}N$ alone would not do: $3+1$ and $2+2$ both have rank two. You need the rank of $N^2$ as well.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch03-eigen-partitions}
+\caption{The five similarity classes of $4\times4$ nilpotent matrices, one Young diagram for each partition of $4$, with rows as Jordan chains. Below each, the ranks of $N$, $N^2$ and $N^3$. The rank of $N$ alone cannot separate $3+1$ from $2+2$; the rank of $N^2$ can.}
+\label{fig:linear-ch03-eigen-partitions}
+\end{figure}
+
+Squaring a nilpotent operator changes its chains in a simple way. Figure~\ref{fig:v8appCsquare} shows it for one chain of length four, and Exercise~\ref{ex:v8cCb} proves the rule.
+
+\begin{figure}[ht]
+\centering\fig{appC-rw-square}
+\caption{Squaring a length-four nilpotent chain separates its odd and even positions into two chains of length two. In general a block of size $m$ splits under squaring into lengths $\lceil m/2\rceil$ and $\lfloor m/2\rfloor$, leaving out a zero length.}
+\label{fig:v8appCsquare}
+\end{figure}
 
 \begin{corollary}[Jordan normal form]\label{linear:cor:jordan}
 If $\chi_A$ splits, $A$ is similar to a block diagonal matrix with blocks $\lambda I_m+J_m$, unique up to block order. The number of blocks for $\lambda$ of size at least $k$ is
@@ -141,21 +241,27 @@ If $\chi_A$ splits, $A$ is similar to a block diagonal matrix with blocks $\lamb
 Two such matrices are similar exactly when their eigenvalues and all these power ranks agree.
 \end{corollary}
 \begin{proof}
-Apply the nilpotent theorem on each generalised eigenspace. On every other eigenvalue summand, $A-\lambda I$ is invertible, so its power kernels come only from the $\lambda$ summand. Rank--nullity gives the formula. Similarity preserves those ranks; conversely they recover all block sizes, hence the same Jordan form.
+Apply Theorem~\ref{linear:thm:jordannil} to $A-\lambda I$ on each generalised eigenspace. On every other summand $A-\lambda I$ is invertible, so the kernels of its powers come only from the $\lambda$ summand. Rank--nullity turns kernel increments into the displayed rank differences. Similarity preserves those ranks; conversely they recover all block sizes, hence the same Jordan form.
 \end{proof}
 
 \begin{corollary}\label{linear:cor:transpose}
 A complex square matrix and its transpose belong to the same similarity class.
 \end{corollary}
 \begin{proof}
-The characteristic polynomials agree. Also $(A^{\mathsf T}-\lambda I)^k=((A-\lambda I)^k)^{\mathsf T}$ has the same rank by Appendix~\ref{linear:ch:duality}. The Jordan criterion gives similarity.
+The characteristic polynomials agree, because $\det(XI-A^{\mathsf T})=\det((XI-A)^{\mathsf T})$. Also $(A^{\mathsf T}-\lambda I)^k=((A-\lambda I)^k)^{\mathsf T}$, which has the same rank by Appendix~\ref{linear:ch:duality}. The rank criterion of Corollary~\ref{linear:cor:jordan} gives similarity.
 \end{proof}
 
 \begin{remark}
-When the characteristic polynomial does not split, modules over $\mathbb K[X]$ give rational canonical form instead. Volume~3, Chapter~7, develops that route. Here the kernel-quotient construction directly explains the Jordan chains: column heights are kernel increments and row lengths are chain lengths.
+When the characteristic polynomial does not split, modules over $\mathbb K[X]$ give the rational canonical form instead; Volume~3, Chapter~7, develops that route. Here the kernel-quotient construction explains the Jordan chains directly: column heights are kernel increments, and row lengths are chain lengths.
 \end{remark}
 
-Jordan structure can change abruptly under small perturbations. Adding $\varepsilon$ in the bottom-left corner of $J_n$ gives characteristic polynomial $X^n-\varepsilon$, so the eigenvalues lie on a circle of radius $|\varepsilon|^{1/n}$. For $n=12,\varepsilon=10^{-6}$, this radius is exactly $10^{-1/2}>0.3$. Figure~\ref{linear:fig:perturb} shows the effect. This sensitivity makes exact Jordan classification unsuitable for routine floating-point computation; Schur and singular-value methods provide better numerical representations. Stability of a particular algorithm still requires its own error analysis.
+The Jordan form is exact algebra, and exact algebra can be fragile.
+
+\begin{think}
+Take the $12\times12$ block $J_{12}$, whose only eigenvalue is $0$. Change one entry, the bottom-left corner, from $0$ to $10^{-6}$. How far do the eigenvalues move: about $10^{-6}$, or much more?
+\end{think}
+
+Much more. The perturbed matrix sends $e_1$ to $10^{-6}e_{12}$, so $(J_{12}+\varepsilon E_{12,1})^{12}=\varepsilon I$, and its characteristic polynomial is $X^{12}-\varepsilon$. Its eigenvalues are the twelve complex roots of $\varepsilon$, on the circle of radius $|\varepsilon|^{1/12}$. For $\varepsilon=10^{-6}$ that radius is exactly $10^{-1/2}\approx0.316$, three hundred thousand times the size of the change. Figure~\ref{linear:fig:perturb} shows it. The Jordan form itself jumps from one block of size twelve to twelve blocks of size one. This is why the Jordan form is not computed in floating point; Schur and singular-value methods give stable descriptions instead. Each particular algorithm still needs its own error analysis.
 \begin{figure}[ht]
 \centering
 \fig{linear-ch03-perturb}
@@ -165,6 +271,9 @@ to a circle of radius $10^{-1/2}\approx0.32$.}
 \end{figure}
 
 \section{Commuting operators}
+
+Two matrices that commute often share eigenvectors. For example, $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ and $B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ commute, since $A=2I+B$. The vectors $(1,1)$ and $(1,-1)$ are eigenvectors of both, with eigenvalues $3,1$ for $A$ and $1,-1$ for $B$. The theorem says when this happens.
+
 \begin{theorem}\label{linear:thm:commuting}
 For a pairwise commuting family $\mathcal F$ on finite-dimensional $V$:
 \begin{enumerate}[label=(\alph*)]
@@ -173,14 +282,14 @@ For a pairwise commuting family $\mathcal F$ on finite-dimensional $V$:
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) Induct on dimension. If every member is scalar, any basis works. Otherwise choose a nonscalar diagonal member $A$ and split into its eigenspaces. Each has smaller dimension and is preserved by the family, since commutation preserves eigenvectors' eigenvalues. Restrictions of a diagonal member remain killed by its simple-root annihilator, so are diagonalisable. Induct on each summand and join the bases. This also proves the assertion for an infinite family; the induction is on dimension, not family size.
+(a) Induct on dimension. If every member is a scalar, any basis works. Otherwise choose a nonscalar member $A$ and split $V$ into its eigenspaces, each of smaller dimension. Each is preserved by the whole family: if $Av=\lambda v$ and $B$ commutes with $A$, then $A(Bv)=\lambda Bv$. A restriction of a diagonalisable member is still killed by that member's simple-root annihilator, so it is diagonalisable by Corollary~\ref{linear:cor:diag}. Apply the induction on each eigenspace and join the bases. The induction is on dimension, not on the size of the family, so infinite families are covered too.
 
-(b) On a nonzero space choose a nonzero common invariant subspace $W$ of least dimension. Each restricted characteristic polynomial divides the split polynomial on $V$, so has an eigenvalue. If any restriction were nonscalar, one of its proper nonzero eigenspaces would be invariant under the whole commuting family, contradicting minimality. Thus every member acts as a scalar on $W$, and any nonzero vector there is common. Quotient by its line; the induced family still commutes and has split characteristic polynomials. Dimension induction gives simultaneous triangularisation by lifting the quotient basis. On the zero space the empty basis triangularises the family, but no eigenvector exists.
+(b) On a nonzero space, choose a nonzero subspace $W$ of least dimension that is invariant under every member. Each restriction to $W$ has a characteristic polynomial dividing a split one, so it has an eigenvalue. If some restriction $B|_W$ were not a scalar, one of its eigenspaces in $W$ would be a proper nonzero subspace, invariant under the whole commuting family by the argument in (a), contradicting minimality. So every member acts on $W$ as a scalar, and any nonzero vector of $W$ is a common eigenvector. Now pass to the quotient by that vector's line. The induced family still commutes and still has split characteristic polynomials, by~\eqref{linear:eq:charfactor}. Triangularise it by induction on dimension and lift the basis, as in Theorem~\ref{linear:thm:schur}. On the zero space the empty basis triangularises the family, and there is no eigenvector.
 \end{proof}
 
 \section{Functions of a matrix}
 
-For a polynomial over any field, write $c_j(\lambda)=[X^j]f(\lambda+X)$. On a Jordan block, nilpotence gives
+The opening computed $A^{10}$ for $A=2I+N$ with $N^2=0$. The same idea computes any polynomial of a Jordan block, by expanding around the eigenvalue. For a polynomial over any field, write $c_j(\lambda)=[X^j]f(\lambda+X)$, the coefficient of $X^j$ in $f(\lambda+X)$. On a Jordan block the powers $J_m^j$ with $j\ge m$ vanish, so
 \begin{equation}\label{linear:eq:fjordan}
 \begin{aligned}
 f(\lambda I+J_m)&=\sum_{j=0}^{m-1}c_j(\lambda)J_m^j\\
@@ -188,9 +297,9 @@ f(\lambda I+J_m)&=\sum_{j=0}^{m-1}c_j(\lambda)J_m^j\\
 c_j(\lambda)=\frac{f^{(j)}(\lambda)}{j!}\ \text{in characteristic zero}.
 \end{aligned}
 \end{equation}
-The coefficient definition works even when a factorial vanishes in the field. It shows that $f(A)$ depends only on the polynomial remainder modulo the powers $(X-\lambda)^{s_\lambda}$, where $s_\lambda$ is the largest block size. In particular those powers give the minimal-polynomial exponents, also explored in Exercise~\ref{linear:ex:minpolyjordan}.
+For $f(X)=X^{10}$, $\lambda=2$ and $m=2$, this gives $c_0=2^{10}$ and $c_1=10\cdot2^9$, the opening computation. The coefficient definition works even when a factorial vanishes in the field. It shows that $f(A)$ depends only on the remainder of $f$ modulo the powers $(X-\lambda)^{s_\lambda}$, where $s_\lambda$ is the largest block size at $\lambda$. Those powers are the exponents of the minimal polynomial, as Exercise~\ref{linear:ex:minpolyjordan} proves.
 
-Over $\C$, a function holomorphic near the eigenvalues has the same finite Taylor jets and defines $f(A)$ blockwise. To see basis independence, the kernel lemma or polynomial Chinese remainders give one polynomial with those jets, and all choices differ by a multiple of the minimal polynomial. This definition agrees with a convergent power series by norm convergence and the finite block expansion. For real eigenvalues, a sufficiently smooth real function can likewise supply real derivatives. Mere real smoothness on a complex neighbourhood does not supply complex derivatives; holomorphy is the condition used here.
+Over $\C$, a function holomorphic near the eigenvalues has the same finite Taylor coefficients, and~\eqref{linear:eq:fjordan} defines $f(A)$ block by block. The result does not depend on the Jordan basis: the kernel lemma, or the Chinese remainder theorem for polynomials, gives one polynomial with the same Taylor coefficients at every eigenvalue, and two such polynomials differ by a multiple of the minimal polynomial. For a power series that converges near the eigenvalues, this agrees with summing the series, by norm convergence and the finite block expansion. For real eigenvalues, a real function with enough real derivatives works in the same way. Real smoothness near a complex eigenvalue is not enough, because the formula needs complex derivatives there.
 
 \begin{proposition}[the matrix exponential]\label{linear:prop:exp}
 For complex square $A$, the series $e^A=\sum_{k\ge0}A^k/k!$ converges absolutely in each entry. It satisfies
@@ -200,33 +309,82 @@ For complex square $A$, the series $e^A=\sum_{k\ge0}A^k/k!$ converges absolutely
 It is invertible with inverse $e^{-A}$.
 \end{proposition}
 \begin{proof}
-For positive matrix size, the norm $\|A\|=n\max_{i,j}|a_{ij}|$ is submultiplicative. The exponential series is therefore dominated by the scalar series $\sum\|A\|^k/k!$. For commuting matrices the binomial formula and absolutely convergent Cauchy product prove the addition rule, hence the inverse rule. Conjugation passes through partial sums and their limit.
+\emph{Convergence.} For matrix size $n\ge1$, the norm $\|A\|=n\max_{i,j}|a_{ij}|$ is submultiplicative: each entry of $AB$ is a sum of $n$ products, each at most $\max|a|\max|b|$. So every entry of $A^k/k!$ is at most $\|A\|^k/k!$, and the scalar exponential series dominates.
 
-Triangularising $A$ makes $e^A$ triangular with diagonal $e^{\lambda_i}$; their product is $e^{\sum\lambda_i}=e^{\operatorname{tr}A}$. Finally the addition rule and $(e^{hA}-I)/h\to A$ prove the derivative. The remainder here is norm bounded by $|h|\|A\|^2e^{|h|\|A\|}/2$. All assertions hold for the empty matrix by their empty-sum and determinant conventions.
+\emph{Algebra.} For commuting $A,B$, the binomial theorem holds for $(A+B)^k$, and the Cauchy product of two absolutely convergent series gives $e^{A+B}=e^Ae^B$. With $B=-A$ this gives $e^Ae^{-A}=e^0=I$. Conjugation passes through partial sums, since $(PAP^{-1})^k=PA^kP^{-1}$, and through the limit.
+
+\emph{Determinant.} Triangularise $A=QTQ^{-1}$. Then $e^A=Qe^TQ^{-1}$, and $e^T$ is triangular with diagonal entries $e^{\lambda_i}$. So $\det e^A=\prod_ie^{\lambda_i}=e^{\sum\lambda_i}=e^{\operatorname{tr}A}$.
+
+\emph{Derivative.} The addition rule gives $(e^{(t+h)A}-e^{tA})/h=e^{tA}(e^{hA}-I)/h$, and $(e^{hA}-I)/h-A=\sum_{k\ge2}h^{k-1}A^k/k!$ has norm at most $|h|\|A\|^2e^{|h|\|A\|}/2$, which tends to zero. For the empty matrix every assertion holds by the empty-sum and empty-determinant conventions.
 \end{proof}
 
-A skew-symmetric two-by-two generator exponentiates to a rotation (Exercise~\ref{linear:ex:rotation}). Appendix~\ref{linear:ch:dynamics} uses $e^{tA}$ for differential equations, and Volume~9 develops the associated Lie-theoretic viewpoint.
+\begin{examplex}[the exponential of the opening matrix]\label{linear-ch03-eigen:ex:exp}
+For $A=2I+N$ with $N^2=0$, the scalar part commutes with $N$, so $e^{tA}=e^{2t}e^{tN}=e^{2t}(I+tN)$:
+\[
+e^{tA}=e^{2t}\begin{pmatrix}1+t&t\\-t&1-t\end{pmatrix}.
+\]
+Check the derivative at $t=0$: differentiating gives $2I+N=A$, as the proposition says. Check the determinant: $e^{4t}\bigl((1+t)(1-t)+t^2\bigr)=e^{4t}=e^{t\operatorname{tr}A}$. The factor $t$ is the continuous version of the factor $10$ in $A^{10}$. For a block with negative eigenvalue it produces a hump: the corner entry of $e^{t(-I+J_m)}$ is $t^{m-1}e^{-t}/(m-1)!$, which grows before it decays (Figure~\ref{fig:linear-ch03-eigen-hump}).
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch03-eigen-hump}
+\caption{The corner entry $t^{m-1}e^{-t}/(m-1)!$ of $e^{t(-I+J_m)}$ for $m=1,2,3,4$. Every eigenvalue is $-1$, so every curve decays in the end. A block of size $m$ first rises, to a peak at $t=m-1$ of height $0.368$, $0.271$, $0.224$ for $m=2,3,4$. Eigenvalues alone predict decay; the Jordan structure decides what happens first.}
+\label{fig:linear-ch03-eigen-hump}
+\end{figure}
+
+A skew-symmetric $2\times2$ generator exponentiates to a rotation (Exercise~\ref{linear:ex:rotation}). Appendix~\ref{linear:ch:dynamics} uses $e^{tA}$ to solve linear differential equations, and Volume~9 develops the Lie-theoretic view of the same map.
 
 \begin{beauty}
-One kernel dimension gives only a rough measurement. The whole sequence of kernel dimensions, however, reconstructs every nilpotent chain length. This converts similarity classification into partitions and makes the Young diagram an exact invariant, rather than a picture attached after the calculation. Related diagrams index symmetric-group representations in Volume~10.
+One kernel dimension is a rough measurement. The whole sequence of kernel dimensions reconstructs every chain length. Similarity classes of nilpotent matrices are then the same thing as partitions, and the Young diagram is an exact invariant, not a picture drawn after the calculation. Related diagrams index the representations of symmetric groups in Volume~10.
 \end{beauty}
 
+\section{Workshop: how likely is a random matrix to be nilpotent?}
+
+Over $\C$, a matrix chosen at random is almost never nilpotent. Over a finite field there are finitely many matrices, and the question has a number for an answer. Take the field $\mathbb F_q$ with $q$ elements. How many $n\times n$ matrices satisfy $N^n=0$?
+
+Start with $2\times2$ over $\mathbb F_2$. There are $16$ matrices. By Cayley--Hamilton, $N$ is nilpotent exactly when $\chi_N=X^2$, that is, when the trace and the determinant are both zero. Go through the list: the four nilpotent ones are $0$, $E_{12}$, $E_{21}$ and the all-ones matrix, whose square is $\begin{pmatrix}2&2\\2&2\end{pmatrix}=0$ in $\mathbb F_2$. Figure~\ref{fig:linear-ch03-eigen-f2} shows them. Over $\mathbb F_3$ a count of all $81$ matrices gives $9$. Over $\mathbb F_5$ it gives $25$ of $625$. The pattern is $q^2$ nilpotents among $q^4$ matrices.
+
 \begin{figure}[ht]
-\centering\fig{appC-rw-square}
-\caption{Squaring a length-four nilpotent chain separates its odd and even positions into two length-two chains. In general a block of size $m$ splits under squaring into lengths $\lceil m/2\rceil$ and $\lfloor m/2\rfloor$, omitting a zero length.}
-\label{fig:v8appCsquare}
+\centering
+\fig{linear-ch03-eigen-f2}
+\caption{The sixteen $2\times2$ matrices over $\mathbb F_2$. The four with zero trace and zero determinant, outlined, are the nilpotent ones. One in four is nilpotent: $q^2$ out of $q^4$ with $q=2$.}
+\label{fig:linear-ch03-eigen-f2}
 \end{figure}
-\begin{figure}[ht]
-\centering\fig{appC-rw-parts}
-\caption{On each generalised eigenspace, the diagonal part is its scalar eigenvalue and the remaining part is nilpotent. Polynomial projections assemble these local pieces into $A=D+N$ with $DN=ND$.}
-\label{fig:v8appCparts}
-\end{figure}
+
+For $3\times3$ over $\mathbb F_2$, a computer search through all $512$ matrices finds $64=2^6$ nilpotents. A guess: $q^{n(n-1)}$ of the $q^{n^2}$ matrices are nilpotent, a fraction $q^{-n}$.
+
+A first attempt at a reason: nilpotence means $\chi_N=X^n$, which is $n$ polynomial equations, one for each coefficient below the top. Each equation should cut the count by a factor $q$, leaving $q^{n^2-n}$. That reasoning predicts the right number, but it is not a proof. Equations over a finite field need not cut fairly: $x^2=0$ is one equation in one unknown with one solution, while $x^2+y^2=0$ over $\mathbb F_2$ has two. Nothing so far says the $n$ coefficient equations behave.
+
+Change the point of view, and sort the nilpotents by their Jordan type. All matrices of one type are similar, so they form one orbit of $GL_n(\mathbb F_q)$ acting by conjugation. By the orbit-counting rule for group actions, the size of the orbit of $N$ is $|GL_n(\mathbb F_q)|$ divided by the number of invertible matrices commuting with $N$.
+
+Do $n=2$. The types are $0$, whose orbit is just itself, and $J_2$. A matrix commuting with $J_2$ is $aI+bJ_2$, by Exercise~\ref{ex:v8cCc}, and it is invertible exactly when $a\ne0$. That gives $q(q-1)$ of them. A basis of $\mathbb F_q^2$ is a nonzero first vector and a second vector off its line, so $|GL_2(\mathbb F_q)|=(q^2-1)(q^2-q)$. The orbit of $J_2$ has
+\[
+\frac{(q^2-1)(q^2-q)}{q(q-1)}=q^2-1
+\]
+elements, and the total is $1+(q^2-1)=q^2$. The guess is right for $n=2$ and every $q$.
+
+For $n=3$ over $\mathbb F_2$, $|GL_3(\mathbb F_2)|=7\cdot6\cdot4=168$. The matrices commuting with $J_3$ are $a+bJ_3+cJ_3^2$, invertible when $a=1$: four of them, so the orbit of $J_3$ has $168/4=42$ elements. The zero matrix is one more, and the type $J_2\oplus J_1$ must supply the remaining $64-1-42=21$. Exercise~\ref{linear-ch03-eigen:ex:orbits} counts that orbit directly and gets $q^6$ for every $q$. In 1958 Fine and Herstein proved the count $q^{n(n-1)}$ for every $n$ and $q$. So the chance that a random $n\times n$ matrix over $\mathbb F_q$ is nilpotent is exactly $q^{-n}$: one in eight for $3\times3$ matrices over $\mathbb F_2$.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Count the nilpotent $2\times2$ matrices over $\mathbb F_q$ directly, without orbits, and get $q^2$.
+
+\textbf{Hint 1.} Write the matrix as $\begin{pmatrix}a&b\\c&d\end{pmatrix}$. Nilpotent means $a+d=0$ and $ad-bc=0$. \textbf{Hint 2.} Eliminate $d=-a$. Treat $a=0$ and $a\ne0$ separately.
+
+\textbf{Solution.} With $d=-a$, the determinant condition is $-a^2-bc=0$, that is, $bc=-a^2$. If $a=0$, we need $bc=0$: either $b=0$ ($q$ choices of $c$) or $c=0$ ($q$ choices of $b$), counting $b=c=0$ once, for $2q-1$ pairs. If $a\ne0$, then $-a^2\ne0$, so $b$ can be any of the $q-1$ nonzero elements and $c=-a^2/b$ is forced: $q-1$ pairs for each of the $q-1$ values of $a$. The total is $(2q-1)+(q-1)^2=q^2$. For $q=2$ this is $3+1=4$, the four outlined matrices of Figure~\ref{fig:linear-ch03-eigen-f2}.
+
+\section*{What this appendix prepares}
+
+Every complex matrix has a best basis. Invariant subspaces give a triangular form; the kernel lemma, with Cayley--Hamilton, splits the space into generalised eigenspaces; on each one the nilpotent part is a set of Jordan chains, whose lengths are read off from the ranks of powers. The decomposition $A=D+N$ into commuting diagonalisable and nilpotent parts, and the matrix exponential $e^{tA}=e^{tD}e^{tN}$, are the two results the rest of the book uses most.
+
+The next question goes back to Chapter~\ref{linear:ch:spectral}: when is the best basis orthonormal, with no nilpotent part at all? For a symmetric matrix such as $\begin{pmatrix}1&2\\2&-2\end{pmatrix}$, the eigenvectors $(2,1)$ and $(1,-2)$ are already perpendicular, and the Jordan blocks all have size one. That chapter proves this for every symmetric and every normal matrix, and Chapter~\ref{ch:spectral} carries it to compact operators. Appendix~\ref{linear:ch:dynamics} takes the other road: it uses $e^{tA}$, humps included, to decide when a linear system of differential equations settles down.
+
 \section{Exercises}
 \begin{exercise}[$\star$]\label{linear:ex:abba}
 Prove $\chi_{AB}=\chi_{BA}$ for square $A,B$ over any field, starting with invertible $A$. For rectangular $A\in M_{m,n}$, $B\in M_{n,m}$ with $m\le n$, establish $\chi_{BA}=X^{n-m}\chi_{AB}$.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:companion}
-Let $P=X^n+a_{n-1}X^{n-1}+\cdots+a_0$. Its companion has ones below the diagonal and last column $(-a_0,\ldots,-a_{n-1})^{\mathsf T}$. Prove that its characteristic and minimal polynomials both equal $P$.
+Let $P=X^n+a_{n-1}X^{n-1}+\cdots+a_0$. Its companion matrix $C$ has ones just below the diagonal and last column $(-a_0,\ldots,-a_{n-1})^{\mathsf T}$. Prove that its characteristic and minimal polynomials both equal $P$.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:nilcount}
 Count complex similarity classes with $N^2=0$ in dimension $n$. Then count the classes with $N^3=0$ in dimension six.
@@ -238,13 +396,13 @@ A complex $7\times7$ matrix has $\chi_A=(X-2)^5(X+1)^2$, ranks of $(A-2I)^k$ equ
 If complex $A$ satisfies $A^k=I$ for some positive integer $k$, prove it diagonalisable. Test the claim over $\mathbb F_2$ and explain the difference.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:nilptrace}
-In characteristic zero, prove nilpotence equivalent to $\operatorname{tr}(A^k)=0$ for every $1\le k\le n$.
+In characteristic zero, prove that $A$ is nilpotent exactly when $\operatorname{tr}(A^k)=0$ for every $1\le k\le n$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:sqrt}
 Show that the block $J_n$, $n\ge2$, has no complex square root, whereas every $\lambda I+J_n$ with $\lambda\ne0$ has one.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:commutant}
-For complex $A$, show its commuting matrices form a subspace of dimension at least $n$. Prove equality when the eigenvalues are distinct, and identify that commutant as the polynomials in $A$.
+For complex $A$, show that the matrices commuting with $A$ form a subspace of dimension at least $n$. Prove equality when the eigenvalues are distinct, and identify that commutant as the polynomials in $A$.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:rotation}
 Evaluate $\exp\begin{pmatrix}0&-t\\t&0\end{pmatrix}$ and $\exp(t(\lambda I+J_3))$ exactly.
@@ -256,7 +414,7 @@ For split $\chi_A$, prove $\mu_A=\prod_\lambda(X-\lambda)^{s_\lambda}$, with $s_
 Give two-by-two examples where $e^{A+B}\ne e^Ae^B$, and a nonzero matrix with $e^A=I$.
 \end{exercise}
 \begin{exercise}[$\star\star\star$]\label{linear:ex:symprod}
-(a) For the reversal matrix $R$, prove $RJ_mR=J_m^{\mathsf T}$. (b) Construct, for every complex square $A$, an invertible symmetric $S$ with $A^{\mathsf T}=S^{-1}AS$. (c) Factor $A$ as two symmetric matrices, one invertible, as in Frobenius's 1910 theorem.
+(a) For the reversal matrix $R$, prove $RJ_mR=J_m^{\mathsf T}$. (b) Construct, for every complex square $A$, an invertible symmetric $S$ with $A^{\mathsf T}=S^{-1}AS$. (c) Factor $A$ as a product of two symmetric matrices, one of them invertible, as in Frobenius's 1910 theorem.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:v8cCa}
@@ -266,10 +424,19 @@ Give two-by-two examples where $e^{A+B}\ne e^Ae^B$, and a nonzero matrix with $e
 \emph{Squaring the chains.} A nilpotent operator on dimension ten has kernel dimensions $4,7,9,10$ for its first four powers. Find its block sizes, then those of its square. Prove the rule splitting a size-$m$ block into lengths $\lceil m/2\rceil$ and $\lfloor m/2\rfloor$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cCc}
-\emph{One chain's commutant.} Over any field, prove every matrix commuting with $J_n$ is a polynomial in $J_n$, uniquely of degree below $n$. Give its upper triangular Toeplitz form and explain why its last column determines it.
+\emph{One chain's commutant.} Over any field, prove that every matrix commuting with $J_n$ is a polynomial in $J_n$, uniquely of degree below $n$. Give its upper triangular Toeplitz form and explain why its last column determines it.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cCd}
-\emph{Exponentiation retains nilpotent chains.} For complex nilpotent $N$, prove $e^N-I=NR(N)$ with $R(0)=1$. Show that $R(N)$ is invertible and all power kernels of $e^N-I$ equal those of $N$. Deduce that $e^N$ has the same block sizes at eigenvalue one as $N$ has at zero.
+\emph{Exponentiation keeps the nilpotent chains.} For complex nilpotent $N$, prove $e^N-I=NR(N)$ with $R(0)=1$. Show that $R(N)$ is invertible and that the power kernels of $e^N-I$ equal those of $N$. Deduce that $e^N$ has the same block sizes at eigenvalue one as $N$ has at zero.
+\end{exercise}
+\begin{exercise}[$\star$]\label{linear-ch03-eigen:ex:powers}
+\emph{Powers without diagonalising.} For $A=\begin{pmatrix}3&1\\-1&1\end{pmatrix}$, prove $A^n=2^nI+n2^{n-1}(A-2I)$ for every $n\ge0$ in two ways: by the binomial theorem, and by induction from the Cayley--Hamilton recurrence $A^{n+2}=4A^{n+1}-4A^n$. Check the formula against $A^{10}$ in the opening.
+\end{exercise}
+\begin{exercise}[$\star$]\label{linear-ch03-eigen:ex:hump}
+\emph{The height of the hump.} Show that the corner entry of $e^{t(-I+J_m)}$ is $h_m(t)=t^{m-1}e^{-t}/(m-1)!$. Find where $h_m$ is largest on $t\ge0$ and its largest value, and check the values $0.368$, $0.271$, $0.224$ of Figure~\ref{fig:linear-ch03-eigen-hump}. Use Stirling's formula to show that the peak height is about $1/\sqrt{2\pi(m-1)}$ for large $m$.
+\end{exercise}
+\begin{exercise}[$\star\star$]\label{linear-ch03-eigen:ex:orbits}
+\emph{Counting $3\times3$ nilpotents.} Over $\mathbb F_q$, show that the matrices commuting with $N=J_2\oplus J_1$ are exactly those of the form $\begin{pmatrix}a&b&c\\0&a&0\\0&d&e\end{pmatrix}$ in the basis $Ne_2=e_1$, $Ne_1=Ne_3=0$, and that $q^3(q-1)^2$ of them are invertible. With $|GL_3(\mathbb F_q)|=(q^3-1)(q^3-q)(q^3-q^2)$, find the sizes of the orbits of $J_3$ and $J_2\oplus J_1$, and show that together with $0$ they add up to $q^6$.
 \end{exercise}
 
 \section{Hints}
@@ -280,126 +447,161 @@ Compare $\begin{pmatrix}AB&0\\B&0\end{pmatrix}$ and $\begin{pmatrix}0&0\\B&BA\en
 The vectors $e_1,Ce_1,\ldots,C^{n-1}e_1$ are a basis, while $P(C)e_1=0$.
 \end{hint}
 \begin{hint}{linear:ex:nilcount}
-Translate the power condition into a maximum allowed part size in a partition.
+Translate the power condition into a largest allowed part in a partition.
 \end{hint}
 \begin{hint}{linear:ex:jordanfind}
-Subtract consecutive ranks to obtain the Young column heights, keeping the other eigenvalue's invertible block in mind.
+Subtract consecutive ranks to get the Young column heights, remembering that the other eigenvalue's block is invertible.
 \end{hint}
 \begin{hint}{linear:ex:finiteorder}
-Inspect the roots and derivative of $X^k-1$. A nontrivial unipotent two-by-two matrix gives a characteristic-two test.
+Look at the roots and derivative of $X^k-1$. A nontrivial unipotent $2\times2$ matrix tests characteristic two.
 \end{hint}
 \begin{hint}{linear:ex:nilptrace}
 Pass to a splitting field and apply a Vandermonde system to the distinct nonzero eigenvalues with their multiplicities.
 \end{hint}
 \begin{hint}{linear:ex:sqrt}
-A square root would be nilpotent too. Compare its first two kernel dimensions; for the nonzero eigenvalue case truncate a square-root binomial series.
+A square root would be nilpotent too. Compare its first two kernel dimensions. For the case $\lambda\ne0$, truncate the binomial series of a square root.
 \end{hint}
 \begin{hint}{linear:ex:commutant}
 Independent polynomials on each Jordan block already give $n$ commuting matrices. For distinct eigenvalues use diagonal coordinates and interpolation.
 \end{hint}
 \begin{hint}{linear:ex:rotation}
-Separate the even and odd powers of a matrix squaring to $-I$.
+Separate the even and odd powers of a matrix whose square is $-I$.
 \end{hint}
 \begin{hint}{linear:ex:minpolyjordan}
 Expand $P(\lambda+X)$ in coefficients, rather than dividing derivatives by factorials in a field where they may vanish.
 \end{hint}
 \begin{hint}{linear:ex:expsum}
-Try $E_{12},E_{21}$. Their sum's exponential has equal diagonal entries, while the product of their exponentials does not.
+Try $E_{12},E_{21}$. The exponential of their sum has equal diagonal entries, and the product of their exponentials does not.
 \end{hint}
 \begin{hint}{linear:ex:symprod}
 If $A=PJP^{-1}$ and $RJR=J^{\mathsf T}$, use the symmetric matrix $PRP^{\mathsf T}$.
 \end{hint}
 \begin{hint}{ex:v8cCa}
-Reduce the proposed projection polynomials modulo $(X-1)^2$ and $X+1$ separately.
+Reduce the proposed projection polynomials modulo $(X-1)^2$ and modulo $X+1$ separately.
 \end{hint}
 \begin{hint}{ex:v8cCb}
 Subtract kernel dimensions, then read rows from columns. Under $N^2$, odd and even chain positions separate.
 \end{hint}
 \begin{hint}{ex:v8cCc}
-Since $e_n,J_ne_n,\ldots,J_n^{n-1}e_n$ is a basis, commutation propagates the image of $e_n$ to every vector.
+Since $e_n,J_ne_n,\ldots,J_n^{n-1}e_n$ is a basis, commutation carries the image of $e_n$ to every basis vector.
 \end{hint}
 \begin{hint}{ex:v8cCd}
-The exponential is a finite polynomial on a nilpotent. A polynomial with nonzero constant term is invertible there by a finite geometric series.
+The exponential is a finite polynomial in a nilpotent. A polynomial with nonzero constant term is invertible there, by a finite geometric series.
+\end{hint}
+\begin{hint}{linear-ch03-eigen:ex:powers}
+$N=A-2I$ satisfies $N^2=0$. For the recurrence, assume the formula for $n$ and $n+1$ and expand $4A^{n+1}-4A^n$.
+\end{hint}
+\begin{hint}{linear-ch03-eigen:ex:hump}
+Use~\eqref{linear:eq:fjordan} with $f(X)=e^{tX}$. Set the derivative of $\log h_m$ to zero.
+\end{hint}
+\begin{hint}{linear-ch03-eigen:ex:orbits}
+Write $XN=NX$ entry by entry. The determinant of the displayed matrix is $a^2e$. For $J_3$, use Exercise~\ref{ex:v8cCc}.
 \end{hint}
 
 \section{Solutions}
 \begin{solution}{linear:ex:abba}
 \idea A block shear gives the relation exactly, even when neither factor is invertible.
-\writeup With invertible $A$, $AB=A(BA)A^{-1}$. In general set
+\writeup With invertible $A$, $AB=A(BA)A^{-1}$, so the two are similar and have the same characteristic polynomial. In general set
 \[M=\begin{pmatrix}AB&0\\B&0\end{pmatrix},\quad
 M'=\begin{pmatrix}0&0\\B&BA\end{pmatrix},\quad P=\begin{pmatrix}I_m&A\\0&I_n\end{pmatrix}.
 \]
-Multiplication gives $MP=PM'$. The shear $P$ is invertible, so block determinants yield $X^n\chi_{AB}=X^m\chi_{BA}$. Comparing coefficients after cancelling $X^m$ gives the rectangular identity; at $m=n$ it gives equality. The computation uses no division and also works over commutative rings.
+Multiplying out gives $MP=\begin{pmatrix}AB&ABA\\B&BA\end{pmatrix}=PM'$. The shear $P$ is invertible, so $M$ and $M'$ are similar. Their block triangular determinants give $X^n\chi_{AB}=X^m\chi_{BA}$. Cancel $X^m$ to get the rectangular identity; at $m=n$ it gives equality. The computation uses no division, so it works over any commutative ring.
 \end{solution}
 \begin{solution}{linear:ex:companion}
 \idea A cyclic vector forces every annihilator to have full degree.
-\writeup The first $n$ powers of $C$ on $e_1$ give $e_1,\ldots,e_n$, so no nonzero polynomial of degree below $n$ can kill $C$. The last-column relation gives $P(C)e_1=0$. Since every basis vector is a power of $C$ on $e_1$, commutation makes $P(C)$ zero everywhere. Thus $\mu_C=P$. Cayley--Hamilton makes this divide the monic degree-$n$ characteristic polynomial, forcing $\chi_C=P$ as well.
+\writeup The powers $C^je_1=e_{j+1}$ for $0\le j<n$ give the whole standard basis. So a nonzero polynomial of degree below $n$ cannot kill $C$: applied to $e_1$ it gives a nontrivial combination of independent vectors. The last column gives $C^ne_1=Ce_n=-\sum_ja_je_{j+1}$, that is, $P(C)e_1=0$. Every basis vector is $C^je_1$, and $P(C)$ commutes with $C$, so $P(C)$ kills every basis vector. Thus $\mu_C=P$. Cayley--Hamilton makes $P$ divide the monic degree-$n$ polynomial $\chi_C$, so $\chi_C=P$ as well.
 \end{solution}
 \begin{solution}{linear:ex:nilcount}
-\idea The largest allowed block equals the allowed nilpotent exponent.
-\writeup For $N^2=0$, a partition has only ones and twos. Choosing the number $j$ of twos, $0\le j\le\lfloor n/2\rfloor$, determines it, giving $\lfloor n/2\rfloor+1$ classes. For dimension six with $N^3=0$, the partitions are $3+3$, $3+2+1$, $3+1+1+1$, $2+2+2$, $2+2+1+1$, $2+1+1+1+1$, and six ones. Thus there are seven classes.
+\idea The largest allowed block size is the allowed nilpotent exponent.
+\writeup For $N^2=0$, a partition of $n$ uses only ones and twos. It is fixed by the number $j$ of twos, with $0\le j\le\lfloor n/2\rfloor$, giving $\lfloor n/2\rfloor+1$ classes. For dimension six with $N^3=0$, the partitions are $3+3$, $3+2+1$, $3+1+1+1$, $2+2+2$, $2+2+1+1$, $2+1+1+1+1$, and six ones. There are seven classes.
 \end{solution}
 \begin{solution}{linear:ex:jordanfind}
-\idea Rank drops count blocks that reach each chain level.
-\writeup At eigenvalue two, ranks $7,4,3,2$ give column heights $3,1,1$. Their sum is five, exhausting that eigenvalue's multiplicity. The row lengths are therefore $3,1,1$. At eigenvalue minus one, rank six means one kernel vector and hence one block, of length two. Thus
+\idea Rank drops count the blocks that reach each chain level.
+\writeup At eigenvalue two, the ranks of $(A-2I)^k$ for $k=0,1,2,3$ are $7,4,3,2$, with drops $3,1,1$. These are the column heights, and they sum to five, the full multiplicity. So the row lengths are $3,1,1$. At eigenvalue $-1$, rank six means a one-dimensional kernel, so there is one block, of length two. Thus
 \[A\sim\operatorname{diag}(2I_3+J_3,2,2,-I_2+J_2).
 \]
-The displayed blocks are killed exactly by multiples of $(X-2)^3(X+1)^2$, so that is $\mu_A$.
+A polynomial kills these blocks exactly when it is a multiple of $(X-2)^3(X+1)^2$, so that is $\mu_A$.
 \end{solution}
 \begin{solution}{linear:ex:finiteorder}
-\idea A simple-root annihilator excludes every nontrivial Jordan extension.
-\writeup The polynomial $X^k-1$ has no common root with its derivative $kX^{k-1}$ over $\C$. It splits with simple roots and kills $A$, so Corollary~\ref{linear:cor:diag} applies. Over $\mathbb F_2$, $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ satisfies $A^2=I$ but is not diagonal: its sole eigenvalue is one, and diagonalisation would make it the identity. Here $X^2-1=(X-1)^2$, so the simple-root argument fails.
+\idea An annihilator with simple roots rules out every nontrivial Jordan block.
+\writeup The polynomial $X^k-1$ has no root in common with its derivative $kX^{k-1}$ over $\C$, so its roots are simple. It splits and kills $A$, so Corollary~\ref{linear:cor:diag} applies. Over $\mathbb F_2$, $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ satisfies $A^2=I$ but is not diagonalisable: its only eigenvalue is one, and a diagonalisable matrix with only that eigenvalue is $I$. Here $X^2-1=(X-1)^2$, so the simple-root argument fails.
 \end{solution}
 \begin{solution}{linear:ex:nilptrace}
-\idea Distinct nonzero eigenvalues form an invertible Vandermonde system whose weights are their multiplicities.
-\writeup Pass to an algebraic splitting field, as constructed in Volume~3, without changing the traces or matrix identities. Let the nonzero distinct eigenvalues be $\mu_1,\ldots,\mu_r$ with positive integer multiplicities $n_j$. Triangularisation gives $\operatorname{tr}(A^k)=\sum_jn_j\mu_j^k$. Vanishing for $k=1,\ldots,r$ makes the vector $(n_j\mu_j)_j$ lie in the kernel of the Vandermonde matrix $(\mu_j^{k-1})_{k,j}$. It is invertible, forcing $n_j\mu_j=0$. Characteristic zero makes every $n_j$ nonzero in the field, a contradiction unless $r=0$. Thus $\chi_A=X^n$ and Cayley--Hamilton gives $A^n=0$. Conversely a nilpotent matrix triangularises with zero diagonal, as do its positive powers, giving all traces zero. Characteristic is essential: $I_p$ in characteristic $p$ has every power trace zero but is not nilpotent.
+\idea Distinct nonzero eigenvalues give an invertible Vandermonde system whose unknowns carry the multiplicities.
+\writeup Pass to a splitting field, as constructed in Volume~3; this changes neither the traces nor the matrix identities. Let the distinct nonzero eigenvalues be $\mu_1,\ldots,\mu_r$ with multiplicities $n_j\ge1$. Triangularisation gives $\operatorname{tr}(A^k)=\sum_jn_j\mu_j^k$. If these vanish for $k=1,\ldots,r$, the vector $(n_j\mu_j)_j$ lies in the kernel of the Vandermonde matrix $(\mu_j^{k-1})_{k,j}$, which is invertible. So $n_j\mu_j=0$. In characteristic zero every $n_j$ is nonzero in the field, and $\mu_j\ne0$, a contradiction unless $r=0$. So $\chi_A=X^n$, and Cayley--Hamilton gives $A^n=0$. Conversely, a nilpotent matrix triangularises with zero diagonal, as do its powers, so all the traces vanish. The characteristic matters: in characteristic $p$, $I_p$ has every power trace $p=0$ but is not nilpotent.
 \end{solution}
 \begin{solution}{linear:ex:sqrt}
-\idea A square root would have a kernel growing too slowly for a nonzero nilpotent operator.
-\writeup If $B^2=J_n$, then $B^{2n}=0$, so $B$ is nilpotent. Since $n\ge2$, it is nonzero. The block $J_n$ sends $e_1$ to zero and every later basis vector to the previous one, so $\dim\ker J_n=1$. Thus $1\le\dim\ker B\le\dim\ker B^2=1$, and both kernels have dimension $1$.
+\idea A square root would have kernels growing too slowly for a nonzero nilpotent operator.
+\writeup If $B^2=J_n$, then $B^{2n}=J_n^n=0$, so $B$ is nilpotent, and $B\ne0$ since $n\ge2$. The block $J_n$ sends $e_1$ to zero and each later basis vector to the previous one, so $\dim\ker J_n=1$. Thus $1\le\dim\ker B\le\dim\ker B^2=1$: both kernels have dimension one, so $\ker B=\ker B^2$.
 
-The kernels of a nilpotent operator grow strictly until they fill the space. Here the first two already agree, so $\ker B=\ker B^2$. Suppose $\ker B^k=\ker B$ and $B^{k+1}v=0$. Then $Bv\in\ker B^k=\ker B$, hence $B^2v=0$ and $v\in\ker B^2=\ker B$. Every later kernel equals $\ker B$. Nilpotence makes $\ker B^{2n}$ the whole space, whose dimension is $n$. The common dimension is $1$, and $n\ge2$.
+The kernels of a nilpotent operator grow strictly until they fill the space. Here they stop at once. Indeed, suppose $\ker B^k=\ker B$ and $B^{k+1}v=0$. Then $Bv\in\ker B^k=\ker B$, so $B^2v=0$ and $v\in\ker B^2=\ker B$. So every kernel equals $\ker B$, which has dimension one. But $\ker B^{2n}$ is the whole space, of dimension $n\ge2$. This contradiction shows there is no square root.
 
-For $\lambda\ne0$, choose $\sigma^2=\lambda$ and set $B=\sigma\sum_{j=0}^{n-1}\binom{1/2}{j}(J_n/\lambda)^j$. The square-root power-series identity holds modulo $X^n$, so substitution of $J_n/\lambda$ proves $B^2=\lambda I+J_n$. This is an exact finite polynomial identity.
+For $\lambda\ne0$, choose $\sigma$ with $\sigma^2=\lambda$ and set $B=\sigma\sum_{j=0}^{n-1}\binom{1/2}{j}(J_n/\lambda)^j$. The power series identity $\bigl(\sum_j\binom{1/2}jX^j\bigr)^2=1+X$ holds modulo $X^n$, as an identity of polynomials. Substituting $X=J_n/\lambda$, with $J_n^n=0$, gives $B^2=\lambda(I+J_n/\lambda)=\lambda I+J_n$.
 \end{solution}
 \begin{solution}{linear:ex:commutant}
-\idea Separate polynomials on individual Jordan blocks already provide $n$ independent commuting matrices.
-\writeup Commutation is linear and preserved by conjugation. In Jordan coordinates, each block of size $m$ admits independent commuting matrices $I,J_m,\ldots,J_m^{m-1}$. Place each in its own diagonal block and zero elsewhere to get $n$ independent matrices. If eigenvalues are distinct, diagonal coordinates give $(\lambda_i-\lambda_j)x_{ij}=0$, so the commutant is exactly the diagonal matrices and has dimension $n$. Lagrange interpolation prescribes all their diagonal entries by one polynomial $P(\lambda_i)$, proving they are precisely $P(A)$.
+\idea Separate polynomials on individual Jordan blocks already give $n$ independent commuting matrices.
+\writeup Commuting with $A$ is a linear condition, and similarity preserves it, so work in Jordan coordinates. A block of size $m$ commutes with $I,J_m,\ldots,J_m^{m-1}$, which are independent. Put each in its own diagonal block, with zeros elsewhere: this gives $\sum m=n$ independent matrices commuting with $A$. If the eigenvalues are distinct, use diagonal coordinates. The condition $XA=AX$ reads $(\lambda_i-\lambda_j)x_{ij}=0$, so the commutant is exactly the diagonal matrices, of dimension $n$. Lagrange interpolation gives, for any prescribed diagonal entries $d_i$, a polynomial with $P(\lambda_i)=d_i$. So the commutant is exactly the set of matrices $P(A)$.
 \end{solution}
 \begin{solution}{linear:ex:rotation}
-\idea The rotation generator squares to minus identity, while a nilpotent exponential truncates.
-\writeup For $K=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, even and odd powers give $e^{tK}=\cos t\,I+\sin t\,K$. Thus its matrix is $\begin{pmatrix}\cos t&-\sin t\\\sin t&\cos t\end{pmatrix}$. Since the scalar part commutes,
+\idea The rotation generator squares to minus the identity, and the exponential of a nilpotent stops after finitely many terms.
+\writeup For $K=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, $K^2=-I$. Splitting the series into even and odd powers gives $e^{tK}=\cos t\,I+\sin t\,K$, that is,
+$\begin{pmatrix}\cos t&-\sin t\\\sin t&\cos t\end{pmatrix}$. Since the scalar part commutes with $J_3$ and $J_3^3=0$,
 \[e^{t(\lambda I+J_3)}=e^{\lambda t}(I+tJ_3+t^2J_3^2/2).
 \]
-Its diagonal, first upper diagonal and corner are respectively $e^{\lambda t}$, $te^{\lambda t}$ and $t^2e^{\lambda t}/2$.
+Its diagonal, first upper diagonal and corner are $e^{\lambda t}$, $te^{\lambda t}$ and $t^2e^{\lambda t}/2$.
 \end{solution}
 \begin{solution}{linear:ex:minpolyjordan}
-\idea Vanishing on a block means divisibility by the corresponding eigenvalue power, in every characteristic.
-\writeup Expand $P(\lambda+X)=\sum_jc_jX^j$. The matrices $I,J_m,\ldots,J_m^{m-1}$ are independent, since their nonzero entries occupy different diagonals. Hence $P(\lambda I+J_m)=0$ exactly when $c_0,\ldots,c_{m-1}$ vanish, equivalently $(X-\lambda)^m\mid P$. Combining all blocks gives the least monic annihilator $\prod_\lambda(X-\lambda)^{s_\lambda}$. Its exponents equal the characteristic multiplicities precisely when each eigenvalue has one block. Using coefficients rather than derivatives avoids any factorial restriction.
+\idea Vanishing on a block means divisibility by the matching power of $X-\lambda$, in every characteristic.
+\writeup Expand $P(\lambda+X)=\sum_jc_jX^j$. Then $P(\lambda I+J_m)=\sum_{j<m}c_jJ_m^j$. The matrices $I,J_m,\ldots,J_m^{m-1}$ are independent, since their nonzero entries sit on different diagonals. So $P(\lambda I+J_m)=0$ exactly when $c_0=\cdots=c_{m-1}=0$, that is, when $(X-\lambda)^m\mid P$. A polynomial kills $A$ exactly when it kills every block. The least monic such polynomial is $\prod_\lambda(X-\lambda)^{s_\lambda}$. Its exponents equal the characteristic multiplicities exactly when each eigenvalue has one block. The argument uses coefficients, not derivatives, so no factorial is ever divided.
 \end{solution}
 \begin{solution}{linear:ex:expsum}
-\idea Unequal product diagonals give an exact obstruction to the exponential addition rule.
-\writeup Take $A=E_{12},B=E_{21}$. Their exponentials are $I+A,I+B$, whose product is $\begin{pmatrix}2&1\\1&1\end{pmatrix}$. But $(A+B)^2=I$, so $e^{A+B}=\cosh1\,I+\sinh1\,(A+B)$ has equal diagonal entries. The matrices cannot agree, without estimating $\cosh1$ numerically. For the second example use the nonzero $A=2\pi K$ from the rotation solution; $e^A=I$ follows from sine and cosine at $2\pi$.
+\idea Unequal diagonal entries are an exact obstruction, with no numerical estimate needed.
+\writeup Take $A=E_{12}$ and $B=E_{21}$. Both square to zero, so $e^A=I+A$ and $e^B=I+B$, and $e^Ae^B=\begin{pmatrix}2&1\\1&1\end{pmatrix}$. But $(A+B)^2=I$, so $e^{A+B}=\cosh1\,I+\sinh1\,(A+B)$ has equal diagonal entries. The two cannot agree, whatever the value of $\cosh1$. For the second example take $A=2\pi K$ with $K$ from Exercise~\ref{linear:ex:rotation}: $e^A$ is rotation by $2\pi$, which is $I$.
 \end{solution}
 \begin{solution}{linear:ex:symprod}
-\idea Reverse each Jordan chain and transport that symmetric reversal by a congruence.
-\writeup (a) Reversing the coordinate order changes the upper shift to the lower shift, so $RJ_mR=J_m^{\mathsf T}$; checking it on $e_j$ gives $e_{j+1}$, with the last vector sent to zero. (b) Write $A=PJP^{-1}$ and let $R$ reverse each block. Then $R=R^{\mathsf T}=R^{-1}$ and $RJR=J^{\mathsf T}$. Set $S=PRP^{\mathsf T}$, symmetric and invertible. Multiplication gives $S^{-1}AS=P^{-\mathsf T}J^{\mathsf T}P^{\mathsf T}=A^{\mathsf T}$. (c) The identity $AS=SA^{\mathsf T}$ makes $T=AS$ symmetric. Thus $A=TS^{-1}$ is the required product, and $S^{-1}$ is symmetric and invertible.
+\idea Reverse each Jordan chain, and carry that symmetric reversal over by a congruence.
+\writeup (a) Reversing the order of coordinates turns the upper shift into the lower shift. On basis vectors: $RJ_mRe_j=RJ_me_{m+1-j}=Re_{m-j}=e_{j+1}$ for $j<m$, and $RJ_mRe_m=RJ_me_1=0$. That is $J_m^{\mathsf T}$. (b) Write $A=PJP^{-1}$ and let $R$ reverse each block. Then $R=R^{\mathsf T}=R^{-1}$ and $RJR=J^{\mathsf T}$. Set $S=PRP^{\mathsf T}$, which is symmetric and invertible. Then $S^{-1}AS=P^{-\mathsf T}RP^{-1}\,PJP^{-1}\,PRP^{\mathsf T}=P^{-\mathsf T}J^{\mathsf T}P^{\mathsf T}=A^{\mathsf T}$. (c) From $AS=SA^{\mathsf T}$, the matrix $T=AS$ satisfies $T^{\mathsf T}=S^{\mathsf T}A^{\mathsf T}=SA^{\mathsf T}=AS=T$. So $A=TS^{-1}$ is a product of the symmetric $T$ and the symmetric invertible $S^{-1}$.
 \end{solution}
 \begin{solution}{ex:v8cCa}
-\idea Projection polynomials equal one on their target primary factor and zero on the other.
-\writeup Modulo $(X-1)^2$, $(X-1)^2/4$ is zero; modulo $X+1$ it is one. The complementary polynomial has the opposite residues. Since $\mu_A$ annihilates $A$, these residues prove $E_-^2=E_-$, $E_+^2=E_+$, their product zero and their sum identity. They act as the stated primary projections. Therefore $D=I-2E_-$ equals $1$ and $-1$ on the two summands. On the plus summand $N=A-I$ has square zero, and on the minus summand it is zero, proving $N^2=0$.
+\idea A projection polynomial is $1$ modulo its own primary factor and $0$ modulo the other.
+\writeup Modulo $(X-1)^2$, the polynomial $(X-1)^2/4$ is zero. Modulo $X+1$, it is $(-2)^2/4=1$. The complementary polynomial $1-(X-1)^2/4$ has the opposite residues. Squares, products and sums of these polynomials have the corresponding residues, and $\mu_A$ kills $A$, so $E_-^2=E_-$, $E_+^2=E_+$, $E_+E_-=0$ and $E_++E_-=I$. On $\ker(A+I)$ the residue $1$ makes $E_-$ the identity, and on $\ker(A-I)^2$ it is zero; so these are the primary projections. Then $D=E_+-E_-=I-2E_-$ is $1$ on the plus summand and $-1$ on the minus summand. On the plus summand $N=A-I$ has square zero, and on the minus summand $N=A+I=0$. So $N^2=0$.
 \end{solution}
 \begin{solution}{ex:v8cCb}
-\idea Squaring moves two positions at a time, separating the two parities in each chain.
-\writeup The kernel increments are $4,3,2,1$, whose row lengths are $4,3,2,1$. On a length-$m$ chain, $N^2$ preserves the odd and even positions, yielding lengths $\lceil m/2\rceil$ and $\lfloor m/2\rfloor$, with an empty chain omitted. Applying the rule gives sizes $2,2$ from four, $2,1$ from three, $1,1$ from two, and one from one. Thus $N^2$ has three blocks of size two and four of size one, dimension ten and kernel dimension seven as required.
+\idea Squaring moves two steps at a time, separating the two parities in each chain.
+\writeup The kernel increments are $4,3,2,1$. These are the column heights, and the row lengths are $4,3,2,1$. On a chain of length $m$, $N^2$ maps each position to the one two steps down, so the odd and the even positions form two chains, of lengths $\lceil m/2\rceil$ and $\lfloor m/2\rfloor$, with an empty chain left out. Applying the rule: four gives $2,2$; three gives $2,1$; two gives $1,1$; one gives $1$. So $N^2$ has three blocks of size two and four of size one: dimension $3\cdot2+4=10$, and kernel dimension seven, one per block.
 \end{solution}
 \begin{solution}{ex:v8cCc}
-\idea A commuting map is fixed by the image of a cyclic vector.
-\writeup The vectors $J_n^je_n$, $0\le j<n$, are a basis. If $X$ commutes with $J_n$, then $XJ_n^je_n=J_n^jXe_n$, so the last column determines $X$. There are at most $n$ independent commuting matrices. The independent powers $I,J_n,\ldots,J_n^{n-1}$ already give $n$, and any last column is reached by one combination of them. Thus $X=\sum_{j=0}^{n-1}c_jJ_n^j$ uniquely, with entries $x_{il}=c_{l-i}$ for $l\ge i$ and zero below the diagonal.
+\idea A matrix commuting with $J_n$ is fixed by what it does to one cyclic vector.
+\writeup The vectors $J_n^je_n$, $0\le j<n$, form a basis. If $X$ commutes with $J_n$, then $XJ_n^je_n=J_n^jXe_n$, so the last column $Xe_n$ determines $X$. So there are at most $n$ independent commuting matrices. The powers $I,J_n,\ldots,J_n^{n-1}$ are independent and commute with $J_n$, and $\sum_jc_jJ_n^j$ has last column $(c_{n-1},\ldots,c_1,c_0)^{\mathsf T}$, so every last column is reached. Thus $X=\sum_{j=0}^{n-1}c_jJ_n^j$, uniquely, with entries $x_{il}=c_{l-i}$ for $l\ge i$ and zero below the diagonal: constant along each diagonal.
 \end{solution}
 \begin{solution}{ex:v8cCd}
-\idea Exponentiation changes a nilpotent by an invertible commuting factor, preserving every kernel level.
-\writeup The finite exponential gives $e^N-I=N(I+N/2!+N^2/3!+\cdots)=NR(N)$, where the sum stops once the powers vanish. Since $R(N)=I+$ a nilpotent polynomial, a finite geometric series in $I-R(N)$ gives its inverse. It commutes with $N$. Hence $(e^N-I)^k=N^kR(N)^k$, whose kernel is exactly $\ker N^k$, since $N^kR(N)^k=R(N)^kN^k$ and the second factor on the left of $N^k$ is invertible. The Jordan rank criterion therefore gives the same nilpotent block sizes, shifted from eigenvalue zero to one.
+\idea Exponentiation multiplies a nilpotent by an invertible factor that commutes with it, which keeps every kernel level.
+\writeup The exponential series stops: $e^N-I=N(I+N/2!+N^2/3!+\cdots)=NR(N)$. Since $R(N)=I+M$ with $M$ nilpotent, a finite geometric series $\sum_j(-M)^j$ inverts it. It commutes with $N$. Hence $(e^N-I)^k=N^kR(N)^k=R(N)^kN^k$, and since $R(N)^k$ is invertible, its kernel is exactly $\ker N^k$. The rank criterion of Corollary~\ref{linear:cor:jordan} then gives the same block sizes, moved from eigenvalue zero to eigenvalue one.
+\end{solution}
+\begin{solution}{linear-ch03-eigen:ex:powers}
+\idea One nilpotent square kills every term of the binomial expansion after the second.
+\writeup Put $N=A-2I=\begin{pmatrix}1&1\\-1&-1\end{pmatrix}$. Then $N^2=\begin{pmatrix}0&0\\0&0\end{pmatrix}$. Since $2I$ commutes with $N$, the binomial theorem gives $A^n=\sum_j\binom nj2^{n-j}N^j=2^nI+n2^{n-1}N$. For the second proof, Cayley--Hamilton gives $A^2=4A-4I$, so $A^{n+2}=4A^{n+1}-4A^n$. The formula holds for $n=0$ and $n=1$. If it holds for $n$ and $n+1$, then
+\[
+4A^{n+1}-4A^n=(2^{n+3}-2^{n+2})I+\bigl(4(n+1)2^n-4n2^{n-1}\bigr)N=2^{n+2}I+(n+2)2^{n+1}N,
+\]
+which is the formula for $n+2$. At $n=10$: $2^{10}=1024$ and $10\cdot2^9=5120$, giving $\begin{pmatrix}6144&5120\\-5120&-4096\end{pmatrix}$, as in the opening.
+\end{solution}
+\begin{solution}{linear-ch03-eigen:ex:hump}
+\idea Taylor coefficients of $e^{tX}$ at $X=-1$ give the entries; calculus gives the peak.
+\writeup By~\eqref{linear:eq:fjordan} with $f(X)=e^{tX}$ and $\lambda=-1$, the corner entry is $c_{m-1}=f^{(m-1)}(-1)/(m-1)!=t^{m-1}e^{-t}/(m-1)!$. For $m\ge2$, $\frac{\dd}{\dd t}\log h_m=\frac{m-1}t-1$, which is positive before $t=m-1$ and negative after. So the maximum is at $t=m-1$, with value $(m-1)^{m-1}e^{-(m-1)}/(m-1)!$. For $m=2,3,4$ this is $e^{-1}=0.368$, $2e^{-2}=0.271$ and $\frac92e^{-3}=0.224$. Stirling's formula, $k!\sim\sqrt{2\pi k}\,k^ke^{-k}$, with $k=m-1$, gives a peak of about $1/\sqrt{2\pi(m-1)}$. The single entry shrinks slowly, but the block has $m$ entries along its top row, and their sum $\sum_{j<m}t^je^{-t}/j!$ stays close to $1$ until $t$ is near $m$: a large block holds its size for a long time before the eigenvalue wins.
+\end{solution}
+\begin{solution}{linear-ch03-eigen:ex:orbits}
+\idea Orbit sizes are the group order divided by the commuting invertible matrices; the commutant is a small linear system.
+\writeup Write $X=(x_{ij})$ in the basis $e_1,e_2,e_3$ with $Ne_2=e_1$ and $Ne_1=Ne_3=0$. Then $Ne_j$ is $e_1$ for $j=2$ and $0$ otherwise, and comparing $XNe_j$ with $NXe_j$ for $j=1,2,3$ gives: $Xe_1=XNe_2=NXe_2$, so the first column is $(x_{22},0,0)^{\mathsf T}$; $NXe_1=0$ forces $x_{21}=0$, already included; and $NXe_3=XNe_3=0$ forces $x_{23}=0$. What is left is $\begin{pmatrix}a&b&c\\0&a&0\\0&d&e\end{pmatrix}$, with $a,b,c,d,e$ free. Its determinant is $a^2e$, so it is invertible exactly when $a\ne0$ and $e\ne0$: $(q-1)^2q^3$ matrices.
+The orbit of $J_2\oplus J_1$ therefore has
+\[
+\frac{(q^3-1)(q^3-q)(q^3-q^2)}{q^3(q-1)^2}=\frac{(q^3-1)\,q(q^2-1)\,q^2(q-1)}{q^3(q-1)^2}=(q^3-1)(q+1)
+\]
+elements. For $J_3$, Exercise~\ref{ex:v8cCc} gives the commuting matrices $a+bJ_3+cJ_3^2$, invertible when $a\ne0$: $q^2(q-1)$ of them, and the orbit has $(q^3-1)(q^3-q)=q(q^3-1)(q^2-1)$ elements. Adding the zero matrix,
+\[
+1+(q^3-1)(q+1)+q(q^3-1)(q^2-1)=1+(q^3-1)(q^3+1)=q^6.
+\]
+At $q=2$ the three terms are $1$, $21$ and $42$, as in the workshop.
 \end{solution}
 
 \section*{Sources and further reading}
@@ -424,5 +626,5 @@ matrix, twenty-five years later}, SIAM Review 45 (2003), 3--49.
 \item G.~Frobenius, \emph{\"Uber die mit einer Matrix vertauschbaren Matrizen}, Sitzungsberichte der Preussischen Akademie
 (1910), 3--15.
 \item N.~J.~Fine and I.~N.~Herstein, \emph{The probability that a matrix be nilpotent}, Illinois Journal of Mathematics 2
-(1958), 499--504: there are exactly $q^{n(n-1)}$ nilpotent $n\times n$ matrices over $\mathbb F_q$ .
+(1958), 499--504: there are exactly $q^{n(n-1)}$ nilpotent $n\times n$ matrices over $\mathbb F_q$. This is the count of the workshop.
 \end{itemize}

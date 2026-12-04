@@ -37,4 +37,36 @@ for xi in (0.5, 3.0):
     check(f"truncated p.v. transform at xi = {xi} (imaginary part)", val, -pi, 1e-3)
 # p.v. is not of order 0: 2 int_{1/n}^{1/2} dx/x = 2 log(n/2)
 for n in (10, 1000): check(f"2 int_(1/n)^(1/2) dx/x for n = {n}", 2*quad(lambda z: 1/z, 1/n, 0.5)[0], 2*log(n/2), 1e-9)
+# --- numbers introduced in the rewrite ---
+psi = lambda z: exp(-1/(1 - z*z)) if abs(z) < 1 else 0.0
+for e, v in ((0.5, 0.3348), (0.1, 0.3666), (0.01, 0.36787)):
+    check(f"ramp average at eps={e}", quad(psi, 0, e)[0]/e, v, 1e-4)
+check("psi(0) = 1/e", psi(0), 0.36788, 1e-5); check("psi(1/2) = e^(-4/3)", psi(0.5), 0.264, 5e-4); check("int psi", quad(psi, -1, 1)[0], 0.444, 5e-4)
+for n, v in ((1, 0.410), (10, 0.0146), (50, -0.00007)):
+    check(f"<cos {n}x, psi>", quad(lambda z: np.cos(n*z)*psi(z), -1, 1, limit=1000)[0], v, 5e-4 if n == 1 else 5e-5 if n == 10 else 5e-6)
+d2 = lambda z: (psi(z + 1e-4) - 2*psi(z) + psi(z - 1e-4))/1e-8
+check("||psi''||_1", quad(lambda z: abs(d2(z)), -1, 1, limit=500)[0], 3.19, 1e-2)
+X = sp.symbols("X", real=True); y = sp.symbols("y", real=True)
+uin = sp.integrate((X - y)/2, (y, -1, X)) + sp.integrate((y - X)/2, (y, X, 1))
+check_true("E*1_[-1,1] = (x^2+1)/2 inside", sp.simplify(uin - (X**2 + 1)/2) == 0)
+check_true("E*1_[-1,1] = x for x>1", sp.simplify(sp.integrate((X - y)/2, (y, -1, 1)) - X) == 0)
+check("C_1^2 = pi", quad(lambda z: 1/(1 + z*z), -inf, inf)[0], pi, 1e-10)
+check("sin^4 average 3/8", quad(lambda z: np.sin(pi*z)**4, 0, 1)[0], 3/8, 1e-12)
+check("|x| on (-1,1): ||u||^2", quad(lambda z: z*z, -1, 1)[0], 2/3, 1e-12)
+check("two hats energy error", 1/12 - 2/27, 1/108, 1e-15)
+for nn in (2, 3, 5):
+    h = 1/nn; nodes = np.arange(1, nn)*h
+    K = (2*np.eye(nn - 1) - np.eye(nn - 1, k=1) - np.eye(nn - 1, k=-1))/h; F = h*np.ones(nn - 1)
+    uh = np.linalg.solve(K, F)
+    check(f"Galerkin nodal exactness n={nn}", max(abs(uh - nodes*(1 - nodes)/2)), 0, 1e-12)
+    eng = 1/12 - uh @ K @ uh
+    check(f"energy error h^2/12 at n={nn}", eng, h*h/12, 1e-12)
+check("log log(e/r) at 1e-6", log(1 - log(1e-6)), 2.70, 5e-3); check("log log(e/r) at 1e-100", log(1 - log(1e-100)), 5.44, 5e-3)
+R = sp.symbols("R", positive=True)
+check_true("2D: int_0^1 dr/(r L^2) = 1", sp.simplify(sp.limit(1/(1 - sp.log(1)) - 1/(1 - sp.log(R)), R, 0, "+")) == 1)
+check_true("3D alpha=1/4: int u^2 = 8 pi/5, int |grad u|^2 = pi/2",
+           sp.simplify(4*sp.pi*sp.integrate(r**(2 - sp.Rational(1, 2)), (r, 0, 1)) - 8*sp.pi/5) == 0 and
+           sp.simplify(4*sp.pi*sp.Rational(1, 16)*sp.integrate(r**(-sp.Rational(1, 2)), (r, 0, 1)) - sp.pi/2) == 0)
+check("Gauss sum mod 5", abs(sum(np.exp(2j*pi*k*k/5) for k in range(5)) - sqrt(5)), 0, 1e-12)
+check("box: sinc^2 tail average on [k,k+1] >= 1/(2 pi^2 (k+1))", quad(lambda z: np.sin(pi*z)**2, 7, 8)[0], 0.5, 1e-12)
 finish()

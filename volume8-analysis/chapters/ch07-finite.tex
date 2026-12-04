@@ -1,102 +1,48 @@
 \chapter{Fourier Analysis on Finite Abelian Groups}\label{ch:finite}
 
 \begin{center}\itshape
-On a finite group, frequency coordinates require only finite sums.\\
-Their algebra still detects sparse signals, arithmetic patterns and linearity.
+A signal on eight points can have two nonzero values and only four nonzero frequencies.\\
+On seven points, two nonzero values force at least six. What does the prime know?
 \end{center}
 
-Take the $p\times p$ Fourier matrix $(\zeta^{jk})$, where $p$ is prime and $\zeta=e^{2\pi i/p}$. Choose equally many rows and columns in any way. Must the resulting square matrix be invertible? At size five there are already $251$ nonempty square minors to consider. Chebotarev's 1926 lemma answers all sizes at once. Its proof detects divisibility by $p$ in a determinant's leading Taylor coefficient.
+Take the function $f=\mathbf1_{\{0,4\}}$ on $\Z/8\Z$. Its Fourier coefficient at frequency $b$ is
+\[
+\hat f(b)=\frac18\bigl(1+e(-4b/8)\bigr)=\frac18\bigl(1+(-1)^b\bigr),
+\]
+where $e(t)=e^{2\pi it}$. That is $\frac14$ for even $b$ and $0$ for odd $b$. Two nonzero values, four nonzero frequencies, four zeros. The top row of Figure~\ref{fig:ch07-finite-twopoints} draws them.
 
-Tao used that lemma to give a sharp support uncertainty principle for prime cyclic groups. A signal with only a few nonzero values cannot have many zero Fourier coefficients. In particular, sufficiently many exact frequency samples determine a sparse signal uniquely. Stable recovery from fewer random samples asks further questions; Cand\`es, Romberg and Tao's work on compressed sensing developed that theory. Uniqueness alone is not a recovery algorithm or a noise estimate.
+Now move to $\Z/7\Z$, and put $\zeta=e(1/7)$. A function supported on two points $0$ and $a$ has
+\[
+7\hat f(b)=f(0)+f(a)\zeta^{-ab}.
+\]
+As $b$ runs over the seven residues, $\zeta^{-ab}$ runs over seven different points of the unit circle, because $a$ is invertible modulo $7$. So the sum vanishes for at most one $b$, and at least six frequencies survive. For $f=\mathbf1_{\{0,1\}}$ none vanishes at all: $1+\zeta^{-b}=0$ would need $\zeta^{-b}=-1$, and $-1$ is not a seventh root of unity.
 
-We use the finite-character basis from Volume~3, Section~11.4, and the power-of-two FFT from Volume~5, Chapter~7. Subgroup duality will organise averages and fast transforms. Exact Gauss sums will turn the Chinese remainder theorem into quadratic reciprocity. Pattern counts will then give a cap-set bound and the Blum--Luby--Rubinfeld linearity test. The arguments share Fourier identities, but each has its own quantitative hypotheses.
+\begin{figure}[ht]
+\centering
+\fig{ch07-finite-twopoints}
+\caption{Two-point signals and the absolute values of their Fourier coefficients (drawn four times larger). On $\Z/8\Z$ the pair $\{0,4\}$ is a subgroup, and half the frequencies vanish. On $\Z/7\Z$ no frequency vanishes. The prime $7$ has no subgroup for the signal to hide in.}
+\label{fig:ch07-finite-twopoints}
+\end{figure}
+
+Larger supports turn this into a question about determinants. Suppose $f$ lives on a set $A$ of $k$ points and $\hat f$ vanishes at $k$ chosen frequencies. That is a $k\times k$ linear system for the values of $f$ on $A$. A nonzero solution exists exactly when the matrix of the system, a square piece of the Fourier matrix $(\zeta^{jk})$, has determinant zero. Choose equally many rows and columns in any way: must the result be invertible? At size five there are already
+\[
+\sum_{n=1}^5\binom5n^2=\binom{10}5-1=251
+\]
+square minors to check. In 1926 Chebotarev answered every prime at once: none of them vanishes. In 2005 Tao turned that lemma into a sharp rule. For $f\ne0$ on $\Z/p\Z$,
+\[
+|\operatorname{supp}f|+|\operatorname{supp}\hat f|\ge p+1.
+\]
+At $p=7$, two nonzero values force at least six nonzero frequencies, as we just saw by hand.
+
+% PORTRAIT: Nikolai Chebotarev — his 1926 lemma on the minors of the Fourier matrix is the key to the uncertainty section.
+
+The chapter needs four things. Characters are the frequencies of a finite abelian group; Volume~3, Section~11.4 built them as a basis, and we use that basis throughout. Subgroups organise the characters: averaging over a subgroup keeps exactly the frequencies that are constant on it, and the same splitting gives a fast transform for every finite abelian group, beyond the power-of-two FFT of Volume~5, Chapter~7. Exact Gauss sums are Fourier coefficients of a square-root count, and the Chinese remainder theorem turns them into quadratic reciprocity. Finally, characters count patterns. In the card game SET and in a test for linear functions, one large Fourier coefficient points at hidden structure.
 
 \section{Characters and duality}
 
-Let $G$ be a finite abelian group, written additively. A character is a homomorphism $\chi:G\to\C^*$. Since $|G|x=0$, each value satisfies $\chi(x)^{|G|}=1$; in particular its modulus is one and its inverse is its conjugate. Characters form a group $\widehat G$ under pointwise multiplication, with $|\widehat G|=|G|$ by Volume~3, Section~11.4. Write $e(t)=e^{2\pi it}$. On $\Z/n\Z$ the characters are $\chi_b(x)=e(bx/n)$.
+On $\Z/n\Z$ the functions $x\mapsto e(bx/n)$ turn addition into multiplication: $e(b(x+y)/n)=e(bx/n)e(by/n)$. That property is the whole definition.
 
-\begin{proposition}\label{prop:dualprod}
-(a) Restricting a character to the two factors gives an isomorphism
-$\widehat{G\times H}\to\widehat G\times\widehat H$,
-$\chi\mapsto(\chi(\cdot,0),\chi(0,\cdot))$.
-(b) Every finite abelian group is isomorphic to its dual.
-\end{proposition}
-\begin{proof}
-The restriction map preserves products, and $\chi(x,y)=\chi(x,0)\chi(0,y)$ proves injectivity. Conversely a pair of characters gives $(x,y)\mapsto\psi(x)\phi(y)$, proving surjectivity. For a cyclic group, choosing an $n$th root for $\chi(1)$ determines exactly one character, so $b\mapsto\chi_b$ is an isomorphism from $\Z/n\Z$ to its dual. Decompose a finite abelian group into cyclic factors (Volume~3, Corollary~7.7) and apply (a).
-\end{proof}
-
-The single-dual isomorphism depends on choices of cyclic generators and their corresponding characters. Evaluation into the double dual needs none of them.
-
-\begin{theorem}[duality]\label{thm:finiteduality}
-The evaluation map $\operatorname{ev}:G\to\widehat{\widehat G}$, defined by $\operatorname{ev}(x)(\chi)=\chi(x)$, is an isomorphism.
-\end{theorem}
-\begin{proof}
-Multiplication of characters makes $\operatorname{ev}(x)$ itself a character of the dual. The character identity in $x$ makes evaluation a homomorphism. If $x\ne0$, orthogonality gives $\sum_{\chi\in\widehat G}\chi(x)=0$ (Volume~3, Theorem~11.14). Thus not all characters take value one at $x$, proving its kernel is zero. Both groups have $|G|$ elements, so injectivity gives surjectivity.
-\end{proof}
-
-Chapter~\ref{ch:haar} states Pontryagin duality for locally compact abelian groups and proves the self-duality of $\Q_p$. The finite version already identifies the dual of a quotient and the characters extending from a subgroup.
-
-\begin{definition}
-For $H\le G$, its annihilator is the subgroup
-$H^\perp=\{\chi\in\widehat G:\chi(h)=1\text{ for every }h\in H\}$.
-\end{definition}
-
-\begin{proposition}\label{prop:annihilator}
-For a subgroup $H\le G$:
-\begin{enumerate}
-\item[(a)] $H^\perp\cong\widehat{G/H}$, so $|H^\perp|=|G|/|H|$.
-\item[(b)] Every character of $H$ extends to $G$, and restriction identifies $\widehat G/H^\perp$ with $\widehat H$.
-\item[(c)] Under evaluation into the double dual, $(H^\perp)^\perp=H$.
-\end{enumerate}
-\end{proposition}
-\begin{proof}
-(a) A character trivial on $H$ factors uniquely through $G/H$. Composition with the quotient map reverses this construction, giving the asserted isomorphism and size.
-(b) Restriction has kernel $H^\perp$. Its image therefore has size $|\widehat G|/|H^\perp|=|H|=|\widehat H|$, hence is all of $\widehat H$. The first isomorphism theorem gives the quotient assertion.
-(c) Every $h\in H$ is annihilated by every character in $H^\perp$, so $H\subseteq(H^\perp)^\perp$. Applying (a) within $\widehat G$ gives the latter subgroup size $|\widehat G|/|H^\perp|=|H|$. Equal finite sizes make the inclusion equality.
-\end{proof}
-
-\begin{think}
-A character of $2\Z/4\Z$ taking value $-1$ at $2$ extends to a complex character of $\Z/4\Z$, using value $i$ or $-i$ at $1$. Can it extend with values restricted to $\{\pm1\}$? Why do the extra roots in $\C^*$ matter? What homomorphisms from this finite subgroup into $\Z$ are possible?
-\end{think}
-
-\subsection*{The Fourier transform}
-
-Keep Volume~3's normalisation: average on the original group and sum on the dual. Set
-\[
-\hat f(\chi)=\mathbb E_x f(x)\overline{\chi(x)},\qquad
-\langle f,g\rangle=\mathbb E_x f(x)\overline{g(x)},\qquad
-(f*g)(x)=\mathbb E_yf(y)g(x-y),
-\]
-where $\mathbb E_x=|G|^{-1}\sum_{x\in G}$. The character basis gives $f(x)=\sum_\chi\hat f(\chi)\chi(x)$ and $\mathbb E|f|^2=\sum_\chi|\hat f(\chi)|^2$ (Volume~3, Theorem~11.14).
-
-\begin{proposition}\label{prop:finiteconv}
-For functions $f,g$ on $G$:
-\begin{enumerate}
-\item[(a)] $\langle f,g\rangle=\sum_\chi\hat f(\chi)\overline{\hat g(\chi)}$.
-\item[(b)] $\widehat{f*g}=\hat f\hat g$.
-\item[(c)] Translation $\tau_af(x)=f(x-a)$ has transform $\overline{\chi(a)}\hat f(\chi)$, and multiplication by a character $\psi$ has transform $\widehat{\psi f}(\chi)=\hat f(\bar\psi\chi)$.
-\end{enumerate}
-\end{proposition}
-\begin{proof}
-Expand both functions in the orthonormal character basis to get (a). For (b), substitute $x=y+z$ in the double average; $\overline{\chi(y+z)}=\overline{\chi(y)}\overline{\chi(z)}$ separates the two sums. For translation substitute $x=y+a$. For multiplication use $\psi(x)\overline{\chi(x)}=\overline{(\bar\psi\chi)(x)}$. All sums are finite, so no interchange conditions are missing.
-\end{proof}
-
-\begin{theorem}[Poisson summation]\label{thm:poissonfinite}
-For $H\le G$, any function $f$ and any $x\in G$,
-\[
-\mathbb E_{h\in H}f(x+h)=\sum_{\chi\in H^\perp}\hat f(\chi)\chi(x).
-\]
-At $x=0$, this identifies the subgroup average with $\sum_{\chi\in H^\perp}\hat f(\chi)$.
-\end{theorem}
-\begin{proof}
-Average the inversion formula for $f(x+h)$. A restricted character on $H$ has average one if trivial and zero otherwise: multiplying the average by a value $\chi(h_0)\ne1$ leaves it unchanged after reindexing $h\mapsto h+h_0$, forcing it to vanish. Thus exactly the annihilator terms remain.
-\end{proof}
-
-For $H=\{0\}$ we recover inversion; for $H=G$ we recover the mean. In $\Z/n\Z$, the subgroup generated by $d\mid n$ has annihilator frequencies divisible by $n/d$. Its coset averages can therefore be read from that smaller frequency set. The coding application in Exercise~\ref{ex:macwilliams} applies the same identity to a product of coordinate weights.
-
-\begin{beauty}
-A subgroup average erases precisely the characters that vary on that subgroup. The surviving frequencies are its annihilator. This is the finite form of the lattice summation in Theorem~\ref{thm:poissonlattice}; Haar measure in Chapter~\ref{ch:haar} extends the averaging operation to infinite groups. The adelic version belongs to Volume~13.
-\end{beauty}
+Let $G$ be a finite abelian group, written additively. A \emph{character} is a homomorphism $\chi:G\to\C^*$. Since $|G|x=0$, each value satisfies $\chi(x)^{|G|}=1$. So every value has modulus one, and its inverse is its conjugate. Characters form a group $\widehat G$ under pointwise multiplication, with $|\widehat G|=|G|$ by Volume~3, Section~11.4. On $\Z/n\Z$ the characters are $\chi_b(x)=e(bx/n)$, one for each $b$. Figure~\ref{fig:characters} draws four of them for $n=8$.
 
 \begin{figure}[ht]
 \centering
@@ -107,9 +53,129 @@ values $\pm1$. The characters with $b$ odd are the faithful ones: they are the $
 \label{fig:characters}
 \end{figure}
 
+Two groups of order four already look different through their characters. On $\Z/4\Z$ the character $\chi_1$ takes the values $1,i,-1,-i$. On $\Z/2\Z\times\Z/2\Z$ every character is $(x,y)\mapsto(-1)^{ax+by}$, with values $\pm1$ only, because every element has order two. Both groups have four characters. The next proposition says that a product of groups always has the product of the duals.
+
+\begin{proposition}\label{prop:dualprod}
+(a) Restricting a character to the two factors gives an isomorphism
+$\widehat{G\times H}\to\widehat G\times\widehat H$,
+$\chi\mapsto(\chi(\cdot,0),\chi(0,\cdot))$.
+(b) Every finite abelian group is isomorphic to its dual.
+\end{proposition}
+\begin{proof}
+The restriction map preserves products. It is injective because $\chi(x,y)=\chi(x,0)\chi(0,y)$: the two restrictions determine $\chi$. Conversely, a pair of characters $\psi,\phi$ gives the character $(x,y)\mapsto\psi(x)\phi(y)$, so the map is surjective. For a cyclic group of order $n$, a character is fixed by its value $\chi(1)$, which must be an $n$th root of unity, and each root gives one character. So $b\mapsto\chi_b$ is an isomorphism from $\Z/n\Z$ to its dual. A finite abelian group is a product of cyclic groups (Volume~3, Corollary~7.7). Apply (a) to the factors.
+\end{proof}
+
+The isomorphism in (b) depends on choices: a generator for each cyclic factor, and a matching character. Evaluation into the double dual needs no choice at all.
+
+\begin{theorem}[duality]\label{thm:finiteduality}
+The evaluation map $\operatorname{ev}:G\to\widehat{\widehat G}$, defined by $\operatorname{ev}(x)(\chi)=\chi(x)$, is an isomorphism.
+\end{theorem}
+\begin{proof}
+For fixed $x$, the map $\chi\mapsto\chi(x)$ respects the multiplication of characters, so $\operatorname{ev}(x)$ is a character of the dual. The identity $\chi(x+y)=\chi(x)\chi(y)$ makes $\operatorname{ev}$ a homomorphism. Now let $x\ne0$. Orthogonality gives $\sum_{\chi\in\widehat G}\chi(x)=0$ (Volume~3, Theorem~11.14). So not every character takes the value one at $x$, and $\operatorname{ev}(x)$ is not trivial. The kernel is zero. Both groups have $|G|$ elements, so the injective map is onto.
+\end{proof}
+
+Chapter~\ref{ch:haar} states Pontryagin duality for locally compact abelian groups and proves the self-duality of $\Q_p$. Here the finite version already describes two things: the dual of a quotient, and the characters that extend from a subgroup.
+
+\begin{definition}
+For $H\le G$, its annihilator is the subgroup
+$H^\perp=\{\chi\in\widehat G:\chi(h)=1\text{ for every }h\in H\}$.
+\end{definition}
+
+In $\Z/12\Z$, take $H=\{0,3,6,9\}$, the subgroup generated by $3$. The character $\chi_b$ is trivial on $H$ exactly when $e(3b/12)=1$, that is when $4\mid b$. So $H^\perp=\{\chi_0,\chi_4,\chi_8\}$. It has $3=12/4$ elements. Figure~\ref{fig:v8c12annihilator} draws the pair.
+
+\begin{figure}[ht]
+\centering\fig{ch12-rw-annihilator}
+\caption{In $\Z/12\Z$, the subgroup generated by $3$ has four points. Its annihilator has the three frequencies $0,4,8$. The indicator of a coset of this subgroup attains the support product $4\cdot3=12$.}
+\label{fig:v8c12annihilator}
+\end{figure}
+
+\begin{proposition}\label{prop:annihilator}
+For a subgroup $H\le G$:
+\begin{enumerate}
+\item[(a)] $H^\perp\cong\widehat{G/H}$, so $|H^\perp|=|G|/|H|$.
+\item[(b)] Every character of $H$ extends to $G$, and restriction identifies $\widehat G/H^\perp$ with $\widehat H$.
+\item[(c)] Under evaluation into the double dual, $(H^\perp)^\perp=H$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) A character trivial on $H$ factors uniquely through $G/H$. Composing a character of $G/H$ with the quotient map reverses this. That gives the isomorphism, and the size follows.
+
+(b) Restriction $\widehat G\to\widehat H$ has kernel $H^\perp$. Its image therefore has size $|\widehat G|/|H^\perp|=|H|=|\widehat H|$, so it is all of $\widehat H$. The first isomorphism theorem gives the quotient statement.
+
+(c) Every $h\in H$ is annihilated by every character in $H^\perp$, so $H\subseteq(H^\perp)^\perp$. Apply (a) to the subgroup $H^\perp$ of $\widehat G$: the second annihilator has size $|\widehat G|/|H^\perp|=|H|$. Equal finite sizes turn the inclusion into equality.
+\end{proof}
+
+\begin{think}
+A character of $2\Z/4\Z$ taking value $-1$ at $2$ extends to a complex character of $\Z/4\Z$, using value $i$ or $-i$ at $1$. Can it extend with values restricted to $\{\pm1\}$? Why do the extra roots in $\C^*$ matter? What homomorphisms from this finite subgroup into $\Z$ are possible?
+\end{think}
+
+With values $\pm1$ it cannot: if $\chi(1)=\pm1$, then $\chi(2)=\chi(1)^2=1$. The extension needs a square root of $-1$, and $\C^*$ has one. Part (b) works because $\C^*$ contains every root of unity. Into $\Z$ there is only the zero homomorphism, since $2$ has order two in $2\Z/4\Z$ and $\Z$ has no nonzero element of finite order. The target group matters.
+
+\subsection*{The Fourier transform}
+
+Keep Volume~3's normalisation: average on the original group and sum on the dual. Set
+\[
+\hat f(\chi)=\mathbb E_x f(x)\overline{\chi(x)},\qquad
+\langle f,g\rangle=\mathbb E_x f(x)\overline{g(x)},\qquad
+(f*g)(x)=\mathbb E_yf(y)g(x-y),
+\]
+where $\mathbb E_x=|G|^{-1}\sum_{x\in G}$. The character basis gives the inversion formula $f(x)=\sum_\chi\hat f(\chi)\chi(x)$ and Parseval's identity $\mathbb E|f|^2=\sum_\chi|\hat f(\chi)|^2$ (Volume~3, Theorem~11.14). On $\Z/n\Z$ we write $\hat f(b)$ for $\hat f(\chi_b)$.
+
+\begin{examplex}[a transform on $\Z/4\Z$ by hand]\label{ch07-finite:exa:z4}
+Let $f=\mathbf1_{\{0,1\}}$ on $\Z/4\Z$. The character $\chi_b$ takes the value $i^b$ at $1$, so
+\[
+\hat f(b)=\frac14\bigl(1+(-i)^b\bigr),\qquad
+\hat f=\Bigl(\frac12,\ \frac{1-i}4,\ 0,\ \frac{1+i}4\Bigr).
+\]
+Check inversion at $x=0$: the four coefficients add up to $\frac12+\frac{1-i}4+0+\frac{1+i}4=1=f(0)$. At $x=2$ the character values are $(-1)^b$, and $\frac12-\frac{1-i}4-\frac{1+i}4=0=f(2)$. Check Parseval: $\mathbb E|f|^2=\frac24=\frac12$, and $\frac14+\frac18+0+\frac18=\frac12$. The zero at $b=2$ is no accident. The character $\chi_2$ takes opposite values at $0$ and $1$, and $f$ weighs those two points equally.
+\end{examplex}
+
+\begin{proposition}\label{prop:finiteconv}
+For functions $f,g$ on $G$:
+\begin{enumerate}
+\item[(a)] $\langle f,g\rangle=\sum_\chi\hat f(\chi)\overline{\hat g(\chi)}$.
+\item[(b)] $\widehat{f*g}=\hat f\hat g$.
+\item[(c)] Translation $\tau_af(x)=f(x-a)$ has transform $\overline{\chi(a)}\hat f(\chi)$, and multiplication by a character $\psi$ has transform $\widehat{\psi f}(\chi)=\hat f(\bar\psi\chi)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (a), expand both functions in the orthonormal character basis. For (b), write $x=y+z$ in the double average. Then $\overline{\chi(y+z)}=\overline{\chi(y)}\,\overline{\chi(z)}$, and the average splits into $\hat f(\chi)\hat g(\chi)$. For translation, substitute $x=y+a$. For multiplication, use $\psi(x)\overline{\chi(x)}=\overline{(\bar\psi\chi)(x)}$. Every sum is finite, so the order of summation never needs a justification.
+\end{proof}
+
+\begin{think}
+In $\Z/12\Z$, average a function $f$ over the subgroup $\{0,6\}$, so that $g(x)=\frac12\bigl(f(x)+f(x+6)\bigr)$. Which Fourier coefficients of $f$ survive in $g$, and which are killed?
+\end{think}
+
+The character $\chi_b$ changes by the factor $e(6b/12)=(-1)^b$ under the shift by $6$. So $\hat g(b)=\frac12(1+(-1)^b)\hat f(b)$. Even frequencies survive unchanged and odd ones die. The even frequencies are exactly the annihilator of $\{0,6\}$. At $x=0$ this is the following theorem.
+
+\begin{theorem}[Poisson summation]\label{thm:poissonfinite}
+For $H\le G$, any function $f$ and any $x\in G$,
+\[
+\mathbb E_{h\in H}f(x+h)=\sum_{\chi\in H^\perp}\hat f(\chi)\chi(x).
+\]
+At $x=0$, this identifies the subgroup average with $\sum_{\chi\in H^\perp}\hat f(\chi)$.
+\end{theorem}
+\begin{proof}
+Write $f(x+h)=\sum_\chi\hat f(\chi)\chi(x)\chi(h)$ by inversion, and average over $h\in H$. A character restricted to $H$ has average one if it is trivial on $H$, and zero otherwise. Indeed, if $\chi(h_0)\ne1$ for some $h_0\in H$, reindexing $h\mapsto h+h_0$ multiplies the average by $\chi(h_0)$ and leaves it unchanged, so the average is zero. Exactly the annihilator terms remain.
+\end{proof}
+
+\begin{examplex}[Poisson summation in $\Z/12\Z$]\label{ch07-finite:exa:poisson12}
+Take $f(x)=x$ for $x=0,1,\dots,11$, and $H=\{0,3,6,9\}$, with annihilator frequencies $0,4,8$. The left side at $x=0$ is $\frac14(0+3+6+9)=4.5$. On the right, $\hat f(0)$ is the mean $5.5$. For $\hat f(4)$, put $\omega=e(1/3)$ and group the twelve values by residue modulo $3$:
+\[
+12\hat f(4)=\sum_{x=0}^{11}x\,\omega^{-x}=18+22\,\omega^{-1}+26\,\omega^{-2}=18+22\,\omega^{2}+26\,\omega.
+\]
+The real part of $\omega$ and of $\omega^2$ is $-\frac12$, so $12\Re\hat f(4)=18-11-13=-6$. And $\hat f(8)=\overline{\hat f(4)}$ because $f$ is real. The sum is $5.5-\frac12-\frac12=4.5$. Twelve coefficients, and the subgroup average needed only three of them.
+\end{examplex}
+
+For $H=\{0\}$ the theorem is inversion; for $H=G$ it says that the mean is $\hat f$ at the trivial character. In $\Z/n\Z$, the subgroup generated by $d\mid n$ has annihilator the frequencies divisible by $n/d$. The coding identity in Exercise~\ref{ex:macwilliams} applies the same theorem to a product of coordinate weights.
+
+\begin{beauty}
+A subgroup average erases exactly the characters that vary on that subgroup. The survivors are its annihilator. This is the finite form of the lattice summation in Theorem~\ref{thm:poissonlattice}. Haar measure in Chapter~\ref{ch:haar} extends the averaging to infinite groups, and the adelic version belongs to Volume~13.
+\end{beauty}
+
 \section{A fast transform for every finite abelian group}
 
-The defining sum costs quadratically many operations in $|G|$. A subgroup splits it into smaller transforms, provided its characters have been extended in advance.
+The defining sum costs $|G|$ products for each of $|G|$ frequencies. For $|G|=2^{10}=1024$ that is $1{,}048{,}576$ products. A subgroup splits the work into smaller transforms, provided the characters of the subgroup have been extended in advance.
 
 \begin{lemma}[splitting along a subgroup]\label{lem:split}
 Let $T$ be a set of representatives for $G/H$. For each $\psi\in\widehat H$, choose an extension $\chi_\psi\in\widehat G$. Let $F_t$ be the Fourier transform on $H$ of $h\mapsto f(t+h)$. Every character of $G$ occurs exactly once as $\chi_\psi\eta$, with $\eta\in H^\perp$, and
@@ -120,16 +186,40 @@ Let $T$ be a set of representatives for $G/H$. For each $\psi\in\widehat H$, cho
 For fixed $\psi$, this is a Fourier transform on $G/H$, identifying $H^\perp$ with its dual.
 \end{lemma}
 \begin{proof}
-For any $\chi$ restricting to $\psi$, the quotient $\chi\bar\chi_\psi$ is trivial on $H$, giving its unique $\eta$. Each group element is uniquely $t+h$, so the transform becomes
-$\mathbb E_t\overline{\chi(t)}\mathbb E_hf(t+h)\overline{\chi(h)}$.
-The inner average is $F_t(\psi)$, and splitting the outer character factor gives the formula. Since $\eta$ is trivial on $H$, its value depends only on the represented coset, as required for the quotient transform.
+Let $\chi$ restrict to $\psi$ on $H$. Then $\chi\bar\chi_\psi$ is trivial on $H$, and it is the unique $\eta$ with $\chi=\chi_\psi\eta$. Each group element is uniquely $t+h$ with $t\in T$, $h\in H$, so
+\[
+\hat f(\chi)=\mathbb E_t\overline{\chi(t)}\,\mathbb E_hf(t+h)\overline{\chi(h)}.
+\]
+On $H$, $\chi=\psi$, so the inner average is $F_t(\psi)$. Split the outer factor as $\overline{\chi(t)}=\overline{\eta(t)}\,\overline{\chi_\psi(t)}$. Since $\eta$ is trivial on $H$, its value depends only on the coset of $t$, as a transform on $G/H$ requires.
 \end{proof}
+
+\begin{examplex}[splitting $\Z/4\Z$ along $\{0,2\}$]\label{ch07-finite:exa:butterfly}
+Take $f=(1,2,3,4)$ on $\Z/4\Z$, $H=\{0,2\}$ and $T=\{0,1\}$. The two characters of $H$ are $\psi_0=1$ and $\psi_1(2)=-1$; extend them by $\chi_0$ and $\chi_1$. The transforms on $H$ are a half-sum and a half-difference:
+\[
+F_0=\Bigl(\tfrac{1+3}2,\tfrac{1-3}2\Bigr)=(2,-1),\qquad
+F_1=\Bigl(\tfrac{2+4}2,\tfrac{2-4}2\Bigr)=(3,-1).
+\]
+Since $\chi_b(1)=i^b$, the lemma reads $\hat f(b)=\frac12\bigl(F_0(b\bmod2)+i^{-b}F_1(b\bmod2)\bigr)$. So
+\[
+\hat f(0)=\tfrac52,\quad \hat f(2)=\tfrac{2-3}2=-\tfrac12,\quad
+\hat f(1)=\tfrac{-1+(-i)(-1)}2=\tfrac{-1+i}2,\quad
+\hat f(3)=\tfrac{-1-i}2.
+\]
+A direct computation of $\frac14\sum_xf(x)i^{-bx}$ gives the same four numbers. Figure~\ref{fig:ch07-finite-butterfly} draws the two stages. Each output uses two inputs of the middle stage, not four of the original.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch07-finite-butterfly}
+\caption{The transform of $f=(1,2,3,4)$ on $\Z/4\Z$ in two stages. Charcoal: two transforms of length two on the cosets of $H=\{0,2\}$. Rust: two transforms of length two on $G/H$, after the twiddle factors $i^{-b}$. Repeating the split on $\Z/2^k\Z$ is the Cooley--Tukey FFT.}
+\label{fig:ch07-finite-butterfly}
+\end{figure}
 
 \begin{theorem}[fast Fourier transform]\label{thm:fftgeneral}
 If $|G|=p_1\cdots p_r$ is its prime factorisation with repetitions, the Fourier transform can be computed in at most $|G|\sum_{i=1}^r(p_i+2)$ operations once suitable character values are tabulated. An operation here allows one complex multiplication and one addition.
 \end{theorem}
 \begin{proof}
-The trivial group needs zero operations. Otherwise choose a prime-index subgroup $H$, of index $p_1$: the cyclic-factor decomposition supplies it by multiplying one factor by a prime dividing that factor's order. The splitting lemma uses $p_1$ transforms on $H$, then $|G|$ multiplications by the tabulated factors $p_1^{-1}\overline{\chi_\psi(t)}$, then $|H|$ direct transforms of length $p_1$. If $C(G)$ denotes the cost, induction gives
+The trivial group needs zero operations. Otherwise choose a subgroup $H$ of prime index $p_1$. The cyclic decomposition supplies one: multiply one cyclic factor by a prime dividing its order. The splitting lemma uses $p_1$ transforms on $H$, then $|G|$ multiplications by the tabulated factors $p_1^{-1}\overline{\chi_\psi(t)}$, then $|H|$ direct transforms of length $p_1$, each costing $p_1^2$. Let $C(G)$ be the cost. By induction on $r$, $C(H)\le|H|\sum_{i=2}^r(p_i+2)$, and $|H|p_1=|G|$, so
 \[
 \begin{aligned}
 C(G)&\le p_1C(H)+|G|+|H|p_1^2\\
@@ -137,18 +227,18 @@ C(G)&\le p_1C(H)+|G|+|H|p_1^2\\
 \le|G|\sum_{i=1}^r(p_i+2).
 \end{aligned}
 \]
-The convention for one operation overestimates any isolated multiplication, so these counts are valid upper bounds.
+Counting one multiplication alone as a full operation only overestimates, so these are upper bounds.
 \end{proof}
 
-For a $2$-group of order $2^k$, the bound is $4k2^k$. It recovers Cooley--Tukey splitting for cyclic groups and the Walsh--Hadamard transform for $\mathbb F_2^n$, used again in Section~\ref{sec:blr}.
+For a group of order $2^k$ the bound is $4k2^k$. At $k=10$ that is $40{,}960$ operations instead of about a million. The same theorem gives Cooley--Tukey splitting for cyclic groups and the Walsh--Hadamard transform for $\mathbb F_2^n$, which returns in Section~\ref{sec:blr}.
 
 \portrait{hadamard}{Jacques Hadamard (1865--1963). Photograph. Public domain, via Wikimedia Commons.}
 
-A large prime factor makes this particular bound expensive. Rader's 1968 reduction improves the prime cyclic case: using a primitive root, write nonzero input indices as $g^u$ and nonzero frequency indices as $g^{-v}$. The phase then depends only on $u-v$ modulo $p-1$, turning the nonzero part into a cyclic convolution of length $p-1$. Compute that convolution by zero-padding a linear convolution to a power-of-two length at least $2(p-1)-1$, applying the already available power-of-two FFT, and folding the result back cyclically. The padded length is less than $4(p-1)$, so the cost is $O(p\log p)$, without assuming an arbitrary-length FFT in the reduction. Subgroup splitting with these prime transforms gives $O(|G|\sum_i\log p_i)=O(|G|\log|G|)$ for all finite abelian groups. The fixed twiddle multiplications add only $O(|G|)$ per prime stage, absorbed because $\log p_i\ge\log2$.
+A large prime factor makes this bound expensive, because a direct transform of length $p$ costs $p^2$. Rader's 1968 trick handles the prime cyclic case. Take a primitive root $g$ modulo $p$. Write the nonzero input indices as $g^u$ and the nonzero frequencies as $g^{-v}$. The phase $e(-g^{u}g^{-v}/p)$ depends only on $u-v$ modulo $p-1$. So the nonzero part of the transform is a cyclic convolution of length $p-1$. Compute it by zero-padding to a linear convolution of power-of-two length at least $2(p-1)-1$, apply the power-of-two FFT, and fold the result back cyclically. The padded length is less than $4(p-1)$, so the cost is $O(p\log p)$. Splitting along subgroups with these prime transforms gives $O(|G|\sum_i\log p_i)=O(|G|\log|G|)$ for every finite abelian group. The twiddle multiplications add $O(|G|)$ per prime stage, which is absorbed because $\log p_i\ge\log2$.
 
-\section{Uncertainty}
+\section{Uncertainty: small supports on both sides}
 
-On a finite group, support size measures concentration directly. The transform cannot make both supports too small.
+On a finite group, the size of a support measures concentration directly. The transform cannot make both supports small.
 
 \begin{theorem}[Donoho and Stark, 1989]\label{thm:donohostark}
 A nonzero function on $G$ satisfies
@@ -161,31 +251,55 @@ Put $A=\operatorname{supp}f$ and $B=\operatorname{supp}\hat f$. Inversion, Cauch
 \le\sqrt{|B|}\,(\mathbb E|f|^2)^{1/2}
 \le\sqrt{\frac{|A||B|}{|G|}}\,\|f\|_\infty.
 \]
-Take a maximum point and cancel its positive norm to obtain the bound.
+The last step bounds $|f|^2$ by $\|f\|_\infty^2$ on the $|A|$ points of $A$. Take $x$ where $|f(x)|=\|f\|_\infty>0$ and cancel it.
 \end{proof}
 
-For a subgroup indicator, character orthogonality gives $\widehat{\mathbf1_H}=(|H|/|G|)\mathbf1_{H^\perp}$. Its support product is exactly $|G|$. Translation and multiplication by a character preserve the two support sizes, so every $c\psi\mathbf1_{a+H}$ with $c\ne0$ is also extremal. Exercise~\ref{ex:dsequality} proves the converse classification.
+For a subgroup indicator, character orthogonality gives $\widehat{\mathbf1_H}=(|H|/|G|)\mathbf1_{H^\perp}$. The support product is $|H|\cdot|G|/|H|=|G|$, so the bound is attained. The pair $\{0,4\}$ in $\Z/8\Z$ is the case $2\cdot4=8$. Translation and multiplication by a character do not change the two support sizes, so every $c\psi\mathbf1_{a+H}$ with $c\ne0$ is also extremal. Exercise~\ref{ex:dsequality} proves that there are no others.
 
 \begin{think}
 For a prime $p\ge7$, could both support sizes be $\lceil\sqrt p\rceil$? The product bound permits it. The sharper sum bound below rules it out. The small primes $2,3,5$ are exceptions to this particular question; at $p=5$, Exercise~\ref{ex:v8c12b} constructs supports of size three on both sides.
 \end{think}
 
-Chebotarev's proof needs the rectangular determinant identity Cauchy--Binet. Here is its derivation before use. For $n\times m$ matrices $P,Q$, expand the columns of $PQ^{\mathsf T}$ by multilinearity of the determinant. Terms choosing a repeated column of $P$ vanish. For a fixed $n$-element column set $S$, summing over its orderings gives $\det(P_S)\det(Q_S)$ by the permutation formula. Thus $\det(PQ^{\mathsf T})=\sum_{|S|=n}\det(P_S)\det(Q_S)$. This uses a transpose, without conjugation; complex entries cause no change.
+A prime has no subgroups except the trivial ones, so the extremal functions above are only multiples of point masses and of single characters. Something stronger should hold. Chebotarev's lemma supplies it. Its proof needs the rectangular determinant identity of Cauchy and Binet. Here is the derivation. For $n\times m$ matrices $P,Q$, expand the columns of $PQ^{\mathsf T}$ by multilinearity of the determinant. Terms that choose a repeated column of $P$ vanish. For a fixed $n$-element set $S$ of columns, summing over the orderings of $S$ gives $\det(P_S)\det(Q_S)$ by the permutation formula. Thus
+\[
+\det(PQ^{\mathsf T})=\sum_{|S|=n}\det(P_S)\det(Q_S).
+\]
+The formula uses the plain transpose, without complex conjugation.
+
+\begin{examplex}[the $2\times2$ minors]\label{ch07-finite:exa:twobytwo}
+Rows $a_1,a_2$ and columns $b_1,b_2$ of $(\zeta^{jk})$, with $\zeta=e(1/n)$, give the minor
+\[
+\zeta^{a_1b_1+a_2b_2}-\zeta^{a_1b_2+a_2b_1}
+=\zeta^{a_1b_2+a_2b_1}\bigl(\zeta^{(a_1-a_2)(b_1-b_2)}-1\bigr).
+\]
+It vanishes exactly when $n$ divides $(a_1-a_2)(b_1-b_2)$. For a prime $n=p$, both factors lie strictly between $-p$ and $p$ and are nonzero, so the minor never vanishes. For $n=4$, rows and columns $0,2$ give $2\cdot2=4$, and the minor is the all-ones matrix (Figure~\ref{fig:ch07-finite-minors}).
+
+The proof below works with $D(x)=x^{a_1b_1+a_2b_2}-x^{a_1b_2+a_2b_1}$ near $x=1$. With $d=(a_1-a_2)(b_1-b_2)$, $D(e^t)=dt+O(t^2)$ up to a factor $e^{st}$ with $s$ an integer. The leading coefficient is the product of the two differences, which a prime cannot divide. That is the whole idea, at size two.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch07-finite-minors}
+\caption{Left: the Fourier matrix of $\Z/4\Z$, with a singular $2\times2$ minor in rust. Right: the Fourier matrix of $\Z/5\Z$, each entry drawn as a unit arrow at angle $2\pi jk/5$. Pick any equal numbers of rows and columns of the right matrix: the determinant is never zero.}
+\label{fig:ch07-finite-minors}
+\end{figure}
 
 \begin{lemma}[Chebotarev, 1926]\label{lem:chebotarev}
 For a prime $p$, set $\zeta=e(1/p)$. Choose distinct $a_1,\ldots,a_n$ and distinct $b_1,\ldots,b_n$ from $\{0,\ldots,p-1\}$. Then $\det(\zeta^{a_ib_j})\ne0$.
 \end{lemma}
 \begin{proof}
-Set $D(x)=\det(x^{a_ib_j})\in\Z[x]$ and $m=n(n-1)/2$. Write $V(a)=\prod_{i<j}(a_j-a_i)$, and similarly for $b$.
-Expand each exponential through order $K\ge m$. Cauchy--Binet applied to the column arrays $(a_i^k)$ and $(b_j^k)$ gives the determinant as a sum over distinct indices $k_1<\cdots<k_n$, with the factor $t^{k_1+\cdots+k_n}/\prod_jk_j!$, up to $O(t^{K+1})$. The smallest index sum is $m$, attained only at $0,1,\ldots,n-1$. Its two determinants are Vandermonde determinants, so
+Set $D(x)=\det(x^{a_ib_j})\in\Z[x]$ and $m=n(n-1)/2$. Write $V(a)=\prod_{i<j}(a_j-a_i)$, and similarly $V(b)$.
+
+\emph{Leading term at $x=1$.} Put $x=e^t$ and expand each entry $e^{ta_ib_j}=\sum_kt^ka_i^kb_j^k/k!$ through order $K\ge m$. Cauchy--Binet, applied to the arrays $(a_i^k)$ and $(b_j^k)$, writes the determinant as a sum over indices $k_1<\cdots<k_n$, each term carrying the factor $t^{k_1+\cdots+k_n}/\prod_jk_j!$, up to $O(t^{K+1})$. The smallest index sum is $m$, reached only at $0,1,\ldots,n-1$. Its two determinants are Vandermonde determinants, so
 \[
 D(e^t)=ct^m+O(t^{m+1}),\qquad
 c\prod_{k=0}^{n-1}k!=V(a)V(b)\ne0.
 \]
-The entrywise exponential remainders give the same $O(t^{K+1})$ determinant remainder because the determinant is a finite polynomial in the entries.
-Factor out the vanishing order at $x=1$. Since $e^t-1=t+O(t^2)$, the last expansion shows
-$D(x)=(x-1)^mQ(x)$ with $Q(1)=c$. Monic division leaves $Q\in\Z[x]$, so $c$ is an integer. No difference in the Vandermonde products is divisible by $p$, and none of $0!,\ldots,(n-1)!$ is either. Thus $p\nmid c$.
-If $D(\zeta)=0$, the proof of Volume~3, Proposition~10.9 records that the monic polynomial $\Phi_p(x)=1+x+\cdots+x^{p-1}$ is irreducible, so Volume~3, Proposition~8.5 makes it the minimal polynomial of $\zeta$ and shows that it divides $D$ over $\Q$. $\Phi_p$ is coprime to $(x-1)^m$ because $\Phi_p(1)=p\ne0$, hence divides $Q$. Monic division again gives $Q=\Phi_pR$ with $R\in\Z[x]$. Evaluating at one yields $c=pR(1)$, the contradiction.
+The truncation is harmless: the determinant is a polynomial in the entries, so $O(t^{K+1})$ errors in the entries give an $O(t^{K+1})$ error in $D$.
+
+\emph{The integer $c$.} Since $e^t-1=t+O(t^2)$, the expansion shows that $D$ vanishes to order exactly $m$ at $x=1$: $D(x)=(x-1)^mQ(x)$ with $Q(1)=c$. Division by the monic polynomial $(x-1)^m$ keeps integer coefficients, so $Q\in\Z[x]$ and $c$ is an integer. The prime $p$ divides none of the differences in $V(a)$ and $V(b)$, which lie strictly between $-p$ and $p$, and none of $0!,\ldots,(n-1)!$, since $n\le p$. So $p\nmid c$.
+
+\emph{The contradiction.} Suppose $D(\zeta)=0$. The proof of Volume~3, Proposition~10.9 shows that $\Phi_p(x)=1+x+\cdots+x^{p-1}$ is irreducible, so Volume~3, Proposition~8.5 makes it the minimal polynomial of $\zeta$, and it divides $D$ over $\Q$. It is coprime to $(x-1)^m$ because $\Phi_p(1)=p\ne0$, so it divides $Q$. Monic division again gives $Q=\Phi_pR$ with $R\in\Z[x]$. At $x=1$ this says $c=pR(1)$, which contradicts $p\nmid c$.
 \end{proof}
 
 \begin{theorem}[Tao, 2005]\label{thm:tao}
@@ -194,41 +308,74 @@ $|\operatorname{supp}f|+|\operatorname{supp}\hat f|\ge p+1$.
 Conversely, any nonempty sets $A,B\subseteq\Z/p\Z$ with $|A|+|B|=p+1$ occur as exactly those two supports for some function.
 \end{theorem}
 \begin{proof}
-Identify frequencies with $b\in\Z/p\Z$, so $p\hat f(b)=\sum_xf(x)\zeta^{-bx}$. Let $A$ have size $k$. If the transform support had at most $p-k$ points, choose $k$ frequencies where it vanishes. Their equations for the $k$ values of $f$ on $A$ form a square Fourier submatrix, invertible by Chebotarev after representing $-b$ by residues. All those values would be zero, a contradiction.
-For the converse, functions supported inside $A$ form a space of dimension $|A|$. The requirement to vanish at the $p-|B|=|A|-1$ frequencies outside $B$ leaves a nonzero solution by rank--nullity. Its two supports are contained in $A,B$. The inequality just proved forces their size sum to be $p+1$, so both inclusions are equalities.
+Identify frequencies with $b\in\Z/p\Z$, so that $p\hat f(b)=\sum_xf(x)\zeta^{-bx}$. Let $A=\operatorname{supp}f$ have $k$ elements. Suppose $\hat f$ had at most $p-k$ nonzero values. Then we could choose $k$ frequencies where it vanishes. Their $k$ equations in the $k$ values of $f$ on $A$ have a square Fourier submatrix, after writing each $-b$ as a residue in $\{0,\dots,p-1\}$. Chebotarev makes it invertible, so all the values are zero. That contradicts $f\ne0$.
+
+For the converse, the functions supported inside $A$ form a space of dimension $|A|$. Asking $\hat f$ to vanish at the $p-|B|=|A|-1$ frequencies outside $B$ imposes $|A|-1$ linear conditions, so a nonzero solution exists. Its two supports lie inside $A$ and $B$. The inequality just proved forces their sizes to add up to at least $p+1=|A|+|B|$. So both inclusions are equalities.
 \end{proof}
 
-For support size $k$, the prime-order bound forces at least $p+1-k$ frequency values to be nonzero. If two functions each have at most $k$ nonzero entries and agree on any $2k$ distinct Fourier samples, their difference has support at most $2k$ and transform support at most $p-2k$. The inequality forces that difference to vanish. This assertion assumes $2k\le p$, so that such a sample set exists; knowing the entire transform already gives uniqueness otherwise. Composite lengths admit subgroup obstructions, explored in Exercise~\ref{ex:composite}.
+Now the think box has its answer. At $p=7$, two supports of size $\lceil\sqrt7\rceil=3$ add up to $6<8$. For every prime $p\ge7$, $2\lceil\sqrt p\rceil<p+1$, so the product bound's best case is impossible. Figure~\ref{fig:ch07-finite-supports} shows all the pairs of sizes at $p=7$.
+
+\begin{figure}[ht]
+\centering
+\fig{ch07-finite-supports}
+\caption{Pairs of support sizes for nonzero functions on $\Z/7\Z$. Charcoal squares occur, by Tao's converse. Rust squares satisfy the Donoho--Stark product bound and still never occur. The rust band just below the line $|\operatorname{supp}f|+|\operatorname{supp}\hat f|=8$ is the gain from Chebotarev's lemma.}
+\label{fig:ch07-finite-supports}
+\end{figure}
+
+The sum bound gives exact recovery of sparse signals from few frequencies. Suppose two functions on $\Z/p\Z$ each have at most $k$ nonzero values, and their transforms agree at $2k$ chosen frequencies, with $2k\le p$. Their difference has support at most $2k$ and transform support at most $p-2k$. The sum is at most $p$, so the difference is zero. Exact uniqueness is not yet a recovery algorithm, and it says nothing about noise. Cand\`es, Romberg and Tao's work on compressed sensing answers those questions with random samples. Composite lengths have subgroup obstructions, as Exercise~\ref{ex:composite} shows.
 
 \section{Quadratic reciprocity from the Chinese remainder theorem}
 
-Volume~2, Theorem~6.5 proved reciprocity by a lattice-point count, and Exercise~6.7 used Gauss sums. We now combine group structure with the exact sign evaluation from Volume~5, Theorem~8.14. Write
+Volume~2, Theorem~6.5 proved reciprocity by counting lattice points, and Exercise~6.7 there used Gauss sums. This section combines group structure with the exact evaluation of Volume~5, Theorem~8.14. Write
 \[
 G(a;n)=\sum_{x\bmod n}e(ax^2/n),\qquad
 G(1;n)=\varepsilon_n\sqrt n\quad(n\text{ odd}),
 \]
-where $\varepsilon_n=1$ for $n\equiv1\pmod4$ and $i$ for $n\equiv3\pmod4$. The latter identity is Dirichlet's evaluation in Volume~5, Theorem~8.14. In finite Fourier language, $G(a;n)/n$ is a coefficient of the square-root-counting function $y\mapsto\#\{x:x^2=y\}$, at frequency $-a$.
+where $\varepsilon_n=1$ for $n\equiv1\pmod4$ and $\varepsilon_n=i$ for $n\equiv3\pmod4$. The second formula is Dirichlet's evaluation, Volume~5, Theorem~8.14. In Fourier language, let $r(y)=\#\{x:x^2=y\}$ count square roots modulo $n$. Then $\hat r(b)=\frac1n\sum_xe(-bx^2/n)$, so $G(a;n)/n=\hat r(-a)$. A Gauss sum is one Fourier coefficient of the square-root count.
+
+\begin{think}
+$G(1;p)$ is a sum of $p$ complex numbers of modulus one. If their directions were random, the sum would have size about $\sqrt p$. How large is it really?
+\end{think}
+
+It is exactly $\sqrt p$ in modulus. Figure~\ref{fig:ch07-finite-gausswalk} draws the sum as a walk of unit steps. At $p=13$ the walk ends at $\sqrt{13}\approx3.61$ on the real axis; at $p=11$ it ends at $i\sqrt{11}$. That is the size random directions would give on average, but here it is exact, and so is the direction.
+
+\begin{figure}[ht]
+\centering
+\fig{ch07-finite-gausswalk}
+\caption{The partial sums of $\sum_xe(x^2/p)$ as walks of unit steps, starting at the origin. For $p=13\equiv1\pmod4$ the walk ends at $\sqrt{13}$; for $p=11\equiv3\pmod4$ it ends at $i\sqrt{11}$. The steps for $x$ and $p-x$ point the same way, so the second half of each walk repeats the directions of the first half in reverse order.}
+\label{fig:ch07-finite-gausswalk}
+\end{figure}
 
 \begin{lemma}\label{lem:gaussa}
 For an odd prime $p$ and $p\nmid a$, $G(a;p)=\bigl(\frac ap\bigr)G(1;p)$.
 \end{lemma}
 \begin{proof}
-The number of square roots of $y$ is $1+(\frac yp)$, including $y=0$. The sum of $e(ay/p)$ over all residues is zero, so
+The number of square roots of $y$ modulo $p$ is $1+(\frac yp)$, including $y=0$. The sum of $e(ay/p)$ over all residues $y$ is zero, so
 \[
 G(a;p)=\sum_y\Bigl(\frac yp\Bigr)e(ay/p)
 =\Bigl(\frac ap\Bigr)\sum_y\Bigl(\frac{ay}p\Bigr)e(ay/p).
 \]
-Here multiplicativity of the Legendre symbol and $(\frac ap)^2=1$ give the second equality. Reindex by the bijection $y\mapsto ay$ to identify the remaining sum as $G(1;p)$.
+The second equality uses multiplicativity of the Legendre symbol and $(\frac ap)^2=1$. As $y$ runs over the residues, so does $ay$. The last sum is therefore $G(1;p)$.
 \end{proof}
 
 \begin{lemma}\label{lem:gaussmult}
 For coprime positive integers $m,n$, $G(a;mn)=G(an;m)G(am;n)$.
 \end{lemma}
 \begin{proof}
-The map $(y\bmod n,z\bmod m)\mapsto my+nz\bmod mn$ is bijective. Its kernel is zero by reducing modulo each factor, and its source and target have the same size. Expanding gives
-$ a(my+nz)^2/(mn)=amy^2/n+anz^2/m+2ayz$.
-The last term has exponential one, so summing over the two independent residues gives the product.
+The map $(y\bmod n,z\bmod m)\mapsto my+nz\bmod mn$ is a bijection. Its kernel is zero, as reducing modulo $m$ and modulo $n$ shows, and its source and target have the same size. Expanding gives
+\[
+\frac{a(my+nz)^2}{mn}=\frac{amy^2}n+\frac{anz^2}m+2ayz.
+\]
+The last term is an integer and contributes $e(2ayz)=1$. Summing over the two independent residues gives the product.
 \end{proof}
+
+\begin{examplex}[Gauss sums modulo $15$]\label{ch07-finite:exa:gauss15}
+Directly, $G(1;3)=1+2e(1/3)=1+(-1+i\sqrt3)=i\sqrt3$, since $1^2\equiv2^2\equiv1\pmod3$. Pairing $x$ with $5-x$ gives $G(1;5)=1+2e(\frac15)+2e(\frac45)=1+4\cos\frac{2\pi}5=\sqrt5$, because $\cos\frac{2\pi}5=\frac{\sqrt5-1}4$. Lemma~\ref{lem:gaussmult} with $m=3$, $n=5$ gives
+\[
+G(1;15)=G(5;3)\,G(3;5)=G(2;3)\,G(3;5).
+\]
+By Lemma~\ref{lem:gaussa}, $G(2;3)=(\frac23)i\sqrt3=-i\sqrt3$ and $G(3;5)=(\frac35)\sqrt5=-\sqrt5$, since $2$ is not a square modulo $3$ and $3$ is not a square modulo $5$. So $G(1;15)=i\sqrt{15}$, which matches $\varepsilon_{15}=i$ for $15\equiv3\pmod4$. Read backwards, the computation says $(\frac35)(\frac53)=(-1)(-1)=1$, as reciprocity predicts for $3$ and $5$.
+\end{examplex}
 
 \begin{theorem}[quadratic reciprocity]\label{thm:qr}
 For distinct odd primes $p,q$,
@@ -236,19 +383,23 @@ $\bigl(\frac pq\bigr)\bigl(\frac qp\bigr)=(-1)^{((p-1)/2)((q-1)/2)}$.
 \end{theorem}
 \begin{proof}
 The two lemmas give
-$G(1;pq)=(\frac qp)(\frac pq)G(1;p)G(1;q)$.
-Substitute the known evaluations and cancel $\sqrt{pq}$. If either prime is one modulo four, $\varepsilon_{pq}=\varepsilon_p\varepsilon_q$, giving product one. If both are three modulo four, the left phase is one and the product of the two right phases is $i^2=-1$, giving symbol product minus one. These are precisely the two cases of the asserted exponent.
+$G(1;pq)=G(q;p)G(p;q)=(\frac qp)(\frac pq)G(1;p)G(1;q)$.
+Substitute the evaluations and cancel $\sqrt{pq}$:
+\[
+\varepsilon_{pq}=\Bigl(\frac qp\Bigr)\Bigl(\frac pq\Bigr)\varepsilon_p\varepsilon_q.
+\]
+If either prime is $1$ modulo $4$, then $\varepsilon_{pq}=\varepsilon_p\varepsilon_q$, and the product of symbols is one. If both are $3$ modulo $4$, then $pq\equiv1\pmod4$, the left side is one, and $\varepsilon_p\varepsilon_q=i^2=-1$, so the product of symbols is $-1$. These are exactly the two cases of the exponent $((p-1)/2)((q-1)/2)$.
 \end{proof}
 
 \begin{beauty}
-Counting square roots determines how $G(a;p)$ depends on $a$. The Chinese remainder theorem factors a sum at a product modulus. Analysis fixes its phase. Removing any one of those three ingredients would leave a gap in this reciprocity proof. Hecke's theta-function method and Weil's later representation-theoretic account extend these connections to number fields; Volume~13 develops their local and adelic setting.
+Counting square roots decides how $G(a;p)$ depends on $a$. The Chinese remainder theorem factors a sum at a product modulus. Analysis fixes the phase. Remove any one of the three and the proof has a gap. Hecke's theta-function method and Weil's later representation-theoretic account carry these connections to number fields; Volume~13 develops their local and adelic setting.
 \end{beauty}
 
 \section{Arithmetic progressions and the game of SET}
 
-A SET card has four attributes, each with three possible values. Label each value by $0,1,2$ to identify the $81$ cards with $\mathbb F_3^4$. Three attribute values are all equal or all different exactly when they sum to zero: if the first two differ, their negative sum is the remaining value, and if they agree, it equals them in characteristic three. Thus a set in the game is three distinct vectors summing to zero, equivalently a line $x,x+d,x+2d$ with $d\ne0$.
+A SET card has four attributes, each with three possible values. Label each value by $0,1,2$, and the $81$ cards become the vectors of $\mathbb F_3^4$. Three values of one attribute are all equal or all different exactly when they sum to zero in $\mathbb F_3$. Check it: if the first two agree, the third must equal them, and $3x=0$; if they differ, $-(x+y)$ is the remaining value. So a set in the game is three distinct vectors with sum zero. Equivalently, it is a line $x,x+d,x+2d$ with $d\ne0$.
 
-A subset of $\mathbb F_3^n$ with no such triple is a \emph{cap set}. The game grew from Marsha Falco's attribute cards in the 1970s and was marketed in 1991. The mathematical maximum in dimension four is $20$, proved by Pellegrino in 1971, so any $21$ distinct cards contain a set. In dimension two the maximum is four, as pictured below and proved in Exercise~\ref{ex:v8c12d}.
+A subset of $\mathbb F_3^n$ with no such triple is a \emph{cap set}. Marsha Falco began drawing the cards in the 1970s, and the game was sold from 1991. The largest cap in dimension four has $20$ points, as Pellegrino proved in 1971, so any $21$ cards contain a set. In dimension two the largest cap has four points, as Figure~\ref{fig:cap} shows and Exercise~\ref{ex:v8c12d} proves.
 
 \begin{figure}[ht]
 \centering
@@ -258,64 +409,93 @@ $\{(0,0),(1,2),(2,1)\}$. Right: a cap of four points, the largest possible in di
 \label{fig:cap}
 \end{figure}
 
-The binary cube $\{0,1\}^n$ is a cap: in each coordinate a zero-sum triple of binary values must be constant, so the three vectors must coincide. This gives $2^n$ points in every dimension. Products of cap sets are also caps by applying the same equal-triple criterion to each factor. An upper bound needs a way to detect progressions in a dense set.
+The binary cube $\{0,1\}^n$ is a cap. In each coordinate, a zero-sum triple of values from $\{0,1\}$ must be constant: $0+0+1$ and $0+1+1$ are not $0$ in $\mathbb F_3$. So the three vectors coincide. That gives $2^n$ points in every dimension. Products of caps are caps, by the same coordinate-by-coordinate test. An upper bound needs a way to detect progressions inside a dense set, and characters count them.
 
 \begin{lemma}\label{lem:capcount}
 For a subset $A$ of a finite abelian group of order $N$, the number of ordered triples in $A^3$ with $x+y+z=0$ is
 $T(A)=N^2\sum_{\chi\in\widehat G}\widehat{\mathbf1_A}(\chi)^3$.
 \end{lemma}
 \begin{proof}
-Orthogonality gives $\mathbf1_{w=0}=N^{-1}\sum_\chi\chi(w)$. Insert $w=x+y+z$ and sum over $A^3$. The result is $N^{-1}\sum_\chi(\sum_{x\in A}\chi(x))^3$. Each inner sum is $N\widehat{\mathbf1_A}(\bar\chi)$; conjugation permutes the dual, proving the formula.
+Orthogonality gives $\mathbf1_{w=0}=N^{-1}\sum_\chi\chi(w)$. Put $w=x+y+z$ and sum over $A^3$. The result is $N^{-1}\sum_\chi\bigl(\sum_{x\in A}\chi(x)\bigr)^3$. Each inner sum is $N\widehat{\mathbf1_A}(\bar\chi)$, and $\chi\mapsto\bar\chi$ permutes the dual. That proves the formula.
 \end{proof}
+
+\begin{examplex}[counting zero sums in $\mathbb F_3$]\label{ch07-finite:exa:capcount}
+Take $A=\{0,1\}$ in $\mathbb F_3$, so $N=3$. By hand, the triples in $A^3$ with sum $0$ are $(0,0,0)$ and $(1,1,1)$, since $1+1+1=3=0$. So $T(A)=2$. By the lemma, with $\omega=e(1/3)$, the coefficients are
+\[
+\widehat{\mathbf1_A}(0)=\tfrac23,\qquad
+\widehat{\mathbf1_A}(1)=\tfrac{1+\omega^{-1}}3=-\tfrac\omega3,\qquad
+\widehat{\mathbf1_A}(2)=-\tfrac{\omega^2}3,
+\]
+using $1+\omega+\omega^2=0$. Their cubes are $\frac8{27}$, $-\frac1{27}$, $-\frac1{27}$, since $\omega^3=1$. So $T(A)=9\cdot\frac6{27}=2$. The trivial character alone predicts $9\cdot\frac8{27}=\frac83$ triples, the count for a ``random'' set of density $\frac23$. The other characters correct the guess to the truth.
+\end{examplex}
+
+\begin{think}
+A random subset of $\mathbb F_3^n$ of density $\alpha$, with $N=3^n$ points, has about $\alpha^3N^2$ ordered zero-sum triples. A cap of the same density has only the $\alpha N$ trivial triples $(x,x,x)$. When $\alpha$ is fixed and $n$ grows, which is larger? What must the Fourier coefficients of a cap do about the difference?
+\end{think}
+
+The random count $\alpha^3N^2$ is far larger, by the factor $\alpha^2N$. In the lemma, the trivial character contributes exactly $\alpha^3N^2$. So the other characters must cancel almost all of it, and that forces one of them to be large. Meshulam's proof turns this into a bound.
 
 \begin{theorem}[Meshulam, 1995]\label{thm:meshulam}
 For $n\ge1$, every cap set $A\subset\mathbb F_3^n$ satisfies $|A|\le32\cdot3^n/n$.
 \end{theorem}
 \begin{proof}
-The empty set satisfies the bound, so let $\alpha=|A|/3^n>0$. We show that density forces a denser cap in a lower-dimensional affine hyperplane, until the available dimension runs out.
+The empty set satisfies the bound, so let $\alpha=|A|/3^n>0$. We show that density forces a denser cap in a hyperplane, one dimension lower, and that this cannot go on for long.
 
-\emph{Find a coefficient.} In a cap, a zero-sum triple has all three entries equal, so $T(A)=|A|$. With $N=3^n$, separating the trivial character gives
+\emph{Find a large coefficient.} In a cap, a zero-sum triple has all three entries equal, so $T(A)=|A|$. With $N=3^n$, divide the lemma by $N^2$ and separate the trivial character, whose coefficient is $\alpha$:
 \[
 \sum_{\chi\ne1}\widehat{\mathbf1_A}(\chi)^3=\alpha/N-\alpha^3.
 \]
-If $\alpha^2\ge2/N$, the right side has modulus at least $\alpha^3/2$. Triangle inequality and Parseval bound the left side by
+If $\alpha^2\ge2/N$, then $\alpha/N\le\alpha^3/2$, and the right side has modulus at least $\alpha^3/2$. The triangle inequality and Parseval bound the left side by
 $\max_{\chi\ne1}|\widehat{\mathbf1_A}(\chi)|\sum_\chi|\widehat{\mathbf1_A}(\chi)|^2
 =\alpha\max_{\chi\ne1}|\widehat{\mathbf1_A}(\chi)|$.
-Hence some nontrivial coefficient has modulus at least $\alpha^2/2$.
+So some nontrivial coefficient has modulus at least $\alpha^2/2$.
 
-\emph{Raise the density.} Write its character as $\omega^{\xi\cdot x}$ with $\xi\ne0$ and $\omega=e(1/3)$. Let $\alpha_j$ be the density of $A$ in the hyperplane $\xi\cdot x=j$. These three equal-sized hyperplanes give
+\emph{Raise the density.} Write that character as $\omega^{\xi\cdot x}$ with $\xi\ne0$ and $\omega=e(1/3)$. Let $\alpha_j$ be the density of $A$ in the hyperplane $\xi\cdot x=j$. The three hyperplanes have equal size, so
 $\alpha=(\alpha_0+\alpha_1+\alpha_2)/3$ and
-$\widehat{\mathbf1_A}(\chi)=\tfrac13\sum_j(\alpha_j-\alpha)\omega^{-j}$.
-The three real differences sum to zero. Their absolute sum is twice the sum of the positive ones and is at most four times their largest value, since at most two are positive. Therefore some hyperplane has
+\[
+\widehat{\mathbf1_A}(\chi)=\tfrac13\sum_j\alpha_j\omega^{-j}=\tfrac13\sum_j(\alpha_j-\alpha)\omega^{-j}.
+\]
+The three real differences $\alpha_j-\alpha$ sum to zero. Their absolute values add up to twice the sum of the positive ones, and at most two are positive, so the absolute sum is at most four times the largest difference. Hence $\alpha^2/2\le\frac43\max_j(\alpha_j-\alpha)$, and some hyperplane has
 $\alpha_j\ge\alpha+3\alpha^2/8\ge\alpha+\alpha^2/4$.
-Translate it to its parallel linear subspace. Translation preserves zero-sum triples here because $3x=0$, and a linear identification gives a cap in dimension one less.
+Figure~\ref{fig:v8c12increment} shows the step for the four-point cap in the plane. Translate the hyperplane to the parallel linear subspace. Translation preserves zero-sum triples, because $(x-t)+(y-t)+(z-t)=x+y+z-3t$ and $3t=0$. A linear identification of the subspace with $\mathbb F_3^{n-1}$ gives a cap of density at least $\alpha+\alpha^2/4$ in dimension $n-1$.
 
-\emph{Count increments.} Repeat, with densities $\alpha_k$, while $\alpha_k^2\ge2\cdot3^{-(n-k)}$. All are at most one. At each increment,
+\emph{Count the steps.} Repeat, with densities $\alpha_k$ in dimension $n-k$, while $\alpha_k^2\ge2\cdot3^{-(n-k)}$. All densities are at most one. At each step,
 \[
 \frac1{\alpha_k}-\frac1{\alpha_{k+1}}
 \ge\frac1{\alpha_k}-\frac1{\alpha_k+\alpha_k^2/4}
 =\frac1{4+\alpha_k}\ge\frac15.
 \]
-Thus there are fewer than $5/\alpha$ increments. The condition fails by dimension zero at latest. At the stopping index $K$ it gives
-$n-K<\log_3(2/\alpha_K^2)\le\log_3(2/\alpha^2)$, whence
+Since $1/\alpha_k$ starts at $1/\alpha$ and stays at least $1$, there are fewer than $5/\alpha$ steps. The condition fails by dimension zero at the latest, where it would say $\alpha_k^2\ge2$. At the stopping index $K$ it fails:
+$n-K<\log_3(2/\alpha_K^2)\le\log_3(2/\alpha^2)$. Hence
 $n<5/\alpha+\log_3(2/\alpha^2)$.
-If $\alpha>32/n$, then $n>32$, $5/\alpha<5n/32$, and
+
+\emph{Finish.} Suppose $\alpha>32/n$. Since $\alpha\le1$, $n>32$. Then $5/\alpha<5n/32$, and
 $\log_3(2/\alpha^2)<\log_3(n^2/512)<2\log_2n\le n/2$.
-The last elementary inequality holds for $n\ge16$: equality holds at $16$, and $n/2-2\log_2n$ has positive derivative there and thereafter. The resulting bound $n<21n/32$ is impossible. This proves the asserted constant.
+The last inequality holds for $n\ge16$: there is equality at $16$, and $n/2-2\log_2n$ has positive derivative from there on. So $n<5n/32+n/2=21n/32$, which is impossible. Therefore $\alpha\le32/n$.
 \end{proof}
 
-Meshulam's theorem has sharper constants than the one proved here. Density increments also treat three-term progressions in $\mathbb F_q^n$ for fixed odd $q$, with constants depending on $q$ and the progression equation $x+z=2y$ in place of the characteristic-three sum equation.
-The 2016 polynomial method of Croot--Lev--Pach and Ellenberg--Gijswijt gives an exponential upper bound $2.756^n$ for caps. Exercise~\ref{ex:capset} proves its slice argument, checks the numerical-looking constant by an exact rational inequality, and removes a prefactor using products. If $M_n$ is the largest cap size, its capacity is $\sup_{n\ge1}M_n^{1/n}$, measuring exponential growth through Cartesian powers. Romera-Paredes and collaborators' FunSearch paper, online in 2023 and published in \emph{Nature} in 2024, gives a cap-set capacity lower bound $2.2202$ through explicit constructions. This quoted construction bound is not a matching upper bound or a claim about the current record. Over the integers, Kelley and Meka's 2023 progression bound improves on $N/(\log N)^A$ for every fixed $A$ at sufficiently large $N$. The finite-field argument above does not prove that integer theorem.
+\begin{figure}[ht]
+\centering\fig{ch12-rw-increment}
+\caption{The cap $\{0,1\}^2$ has densities $2/3,2/3,0$ on the three vertical lines. Its overall density is $4/9$ (dashed); either occupied line gives a density increment of $2/9$.}
+\label{fig:v8c12increment}
+\end{figure}
+
+Meshulam's theorem holds with better constants than the one proved here. Density increments also handle three-term progressions in $\mathbb F_q^n$ for fixed odd $q$, using the equation $x+z=2y$ in place of $x+y+z=0$. In 2016 the polynomial method of Croot, Lev and Pach, and of Ellenberg and Gijswijt, gave the exponential bound $2.756^n$ for caps. Exercise~\ref{ex:capset} proves it, checks the constant by an exact rational inequality, and removes a prefactor using products. Let $M_n$ be the largest cap size; the \emph{capacity} $\sup_{n\ge1}M_n^{1/n}$ measures exponential growth through Cartesian powers. The binary cube shows it is at least $2$. In 2023 Romera-Paredes and collaborators found explicit constructions showing it is at least $2.2202$; the paper appeared in \emph{Nature} in 2024. The truth lies somewhere between that and $2.756$. Over the integers, Kelley and Meka proved in 2023 that a progression-free subset of $\{1,\dots,N\}$ is smaller than $N/(\log N)^A$ for every fixed $A$ once $N$ is large; that theorem needs ideas beyond this chapter.
 
 \section{Testing linearity}\label{sec:blr}
 
-Suppose an oracle supplies $f:\mathbb F_2^n\to\mathbb F_2$. Query $x,y,x+y$ for uniform independent $x,y$ and check $f(x+y)=f(x)+f(y)$. Every linear map satisfies this test for every queried pair. Blum, Luby and Rubinfeld's test asks whether frequent success forces closeness to a linear map.
-Put $F=(-1)^f$. The linear maps become the characters $\chi_S(x)=(-1)^{\sum_{i\in S}x_i}$. Agreement and disagreement give
+Suppose an oracle answers questions about an unknown $f:\mathbb F_2^n\to\mathbb F_2$. Pick $x,y$ uniformly and independently, ask for $f(x)$, $f(y)$, $f(x+y)$, and check $f(x+y)=f(x)+f(y)$. Every linear map passes for every pair. Blum, Luby and Rubinfeld asked whether frequent passing forces $f$ to be close to a linear map.
+
+\begin{think}
+If $f$ passes the test with probability one, must it be linear? What if it passes with probability $0.99$?
+\end{think}
+
+Probability one means $f(x+y)=f(x)+f(y)$ for every pair, and that is the definition of a linear map over $\mathbb F_2$. With probability $0.99$ the answer needs Fourier analysis, and the theorem below gives it. Put $F=(-1)^f$. The linear maps become the characters $\chi_S(x)=(-1)^{\sum_{i\in S}x_i}$. Counting agreements and disagreements gives
 \[
 \operatorname{dist}(F,\chi_S)=\frac{1-\hat F(S)}2,
 \qquad \sum_S\hat F(S)^2=1,
 \]
-where distance is the fraction of inputs at which the two values differ. The coefficients are real.
+where the distance is the fraction of inputs at which the two values differ. The coefficients are real, because $F$ and the characters are real.
 
 \begin{theorem}[Blum, Luby and Rubinfeld, 1990]\label{thm:blr}
 For any $F:\mathbb F_2^n\to\{\pm1\}$, its acceptance probability is
@@ -325,34 +505,82 @@ For any $F:\mathbb F_2^n\to\{\pm1\}$, its acceptance probability is
 If it is at least $1-\varepsilon$, then some character is within distance $\varepsilon$ of $F$.
 \end{theorem}
 \begin{proof}
-The acceptance indicator is $(1+F(x)F(y)F(x+y))/2$. Averaging the product gives $\langle F,F*F\rangle=\sum_S\hat F(S)^3$, by the convolution and Plancherel identities and $-y=y$. This proves the formula. Since
-$\sum_S\hat F(S)^3\le(\max_S\hat F(S))\sum_S\hat F(S)^2=\max_S\hat F(S)$,
-acceptance at least $1-\varepsilon$ gives a coefficient at least $1-2\varepsilon$. The distance formula gives the conclusion.
+The test accepts exactly when $F(x)F(y)F(x+y)=1$, so the acceptance indicator is $(1+F(x)F(y)F(x+y))/2$. Averaging the triple product gives $\langle F,F*F\rangle=\sum_S\hat F(S)^3$, by the convolution and Parseval identities and $-y=y$. That proves the formula. Next,
+$\sum_S\hat F(S)^3\le(\max_S\hat F(S))\sum_S\hat F(S)^2=\max_S\hat F(S)$.
+So acceptance at least $1-\varepsilon$ gives a coefficient at least $1-2\varepsilon$, and the distance formula gives distance at most $\varepsilon$.
 \end{proof}
 
-Bellare, Coppersmith, H\aa stad, Kiwi and Sudan gave this Fourier analysis of the test after the original combinatorial proof. Related local tests enter the PCP theorem. Its setting is a decision problem in NP, where yes instances have polynomial-length certificates checkable in polynomial time. The theorem supplies polynomial-size encoded certificates whose verifier uses logarithmically many random bits and constantly many proof queries: a yes instance has a proof always accepted, while on a no instance every proposed proof is rejected with a fixed positive probability. This is a statement about that computational model, not about recognising every invalid mathematical proof from three symbols.
-H\aa stad's later three-query results imply hardness of approximating the maximum satisfiable fraction of equations $x_i+x_j+x_k=c$ over $\mathbb F_2$ beyond the random-assignment factor $1/2$, by any fixed positive amount. These complexity results are quoted applications; the three-query Fourier calculation above proves only its stated linearity guarantee.
+\begin{examplex}[a function that is far from linear]\label{ch07-finite:exa:and}
+On $\mathbb F_2^2$, let $F(x_1,x_2)=(-1)^{x_1x_2}$, so $F=-1$ only at $(1,1)$. The four characters are $1$, $(-1)^{x_1}$, $(-1)^{x_2}$ and $(-1)^{x_1+x_2}$. Averaging $F$ against each gives
+\[
+\hat F(\varnothing)=\tfrac12,\quad\hat F(\{1\})=\tfrac12,\quad\hat F(\{2\})=\tfrac12,\quad\hat F(\{1,2\})=-\tfrac12.
+\]
+Check Parseval: $4\cdot\frac14=1$. The acceptance probability is $\frac12+\frac12\bigl(\frac38-\frac18\bigr)=\frac58$. Every character is at distance $\frac14$ or $\frac34$ from $F$: the constant $1$ disagrees with $F$ only at $(1,1)$. The theorem promised distance at most $\frac38$ from the rejection rate $\frac38$; the truth is $\frac14$. Exercise~\ref{ch07-finite:ex:bent} repeats this function in $2m$ variables, where acceptance falls to $\frac12+\frac12\cdot4^{-m}$.
+\end{examplex}
+
+Bellare, Coppersmith, H\aa stad, Kiwi and Sudan gave this Fourier analysis of the test after the original combinatorial proof. Local tests of this kind lead to the PCP theorem of complexity theory. Its setting is a decision problem in NP, where a yes instance has a certificate of polynomial length that can be checked in polynomial time. The theorem rewrites such certificates so that a verifier using logarithmically many random bits reads only a constant number of their symbols. A valid certificate of a yes instance is always accepted; on a no instance, every proposed certificate is rejected with a fixed positive probability. H\aa stad's later three-query results concern systems of equations $x_i+x_j+x_k=c$ over $\mathbb F_2$. A random assignment satisfies half of them on average. Beating that fraction by any fixed positive amount is NP-hard, even for systems in which almost every equation can be satisfied. Those results need much more than the calculation above, which proves only the linearity guarantee.
 
 \begin{beauty}
-For cap sets, expanding a pattern count produces a large Fourier coefficient and then a denser hyperplane. For linearity testing, the same kind of expansion produces a large coefficient and then a nearby character. The coefficient identifies a concrete piece of structure in each case. Parseval supplies the common estimate that forces one to be large.
+For cap sets, expanding a pattern count produces a large Fourier coefficient and then a denser hyperplane. For linearity testing, the same expansion produces a large coefficient and then a nearby character. In each case the coefficient names a concrete piece of structure, and Parseval is the common estimate that forces one coefficient to be large.
 \end{beauty}
 
-\section{Averages without counting measure}
+\section{Workshop: how many points lie on a circle modulo \texorpdfstring{$p$}{p}?}\label{sec:ch07-finite-workshop}
 
-The Fourier minor turned sparse values into a support inequality, while subgroup averages selected annihilating frequencies. All these proofs used finite sums, and their normalisations were visible at every step. The Gauss-sum phase was the one analytic input in the reciprocity proof.
+Over the real numbers, $x^2+y^2=1$ is a circle. Over $\mathbb F_p$, with $p$ odd, it is a finite set of pairs. How many?
 
-An infinite locally compact group has no finite uniform counting average. Chapter~\ref{ch:haar} replaces it by translation-invariant Haar measure and studies the corresponding characters. The $p$-adic field will give a self-dual example needed later for Tate's thesis in Volume~13.
+Start with small primes. A direct count gives:
+\begin{center}
+\begin{tabular}{rcccccc}
+$p$ & $3$ & $5$ & $7$ & $11$ & $13$ & $17$\\\hline
+points & $4$ & $4$ & $8$ & $12$ & $12$ & $16$
+\end{tabular}
+\end{center}
+At $p=5$ the four points are $(\pm1,0)$ and $(0,\pm1)$; nothing else works, since the nonzero squares modulo $5$ are $1$ and $4$, and $1+4=0$, $1+1=2$, $4+4=3$.
+
+A first guess comes from the real circle. Every line through $(-1,0)$ with slope $t$ meets the circle once more, at
+\[
+\Bigl(\frac{1-t^2}{1+t^2},\ \frac{2t}{1+t^2}\Bigr).
+\]
+That suggests $p$ slopes, $p$ new points, and $p+1$ in all. The guess fits $3$, $7$ and $11$. It fails at $5$, $13$ and $17$, by exactly two. Look at what failed. The formula breaks when $1+t^2=0$, and that equation has two solutions exactly when $-1$ is a square modulo $p$, which happens for $p\equiv1\pmod4$. Figure~\ref{fig:ch07-finite-circle} shows both cases with twelve points each. The geometric count can be made rigorous; Exercise~\ref{ex:circlefp} does it. But the slopes hide the reason for the answer.
 
 \begin{figure}[ht]
-\centering\fig{ch12-rw-annihilator}
-\caption{In $\Z/12\Z$, the subgroup generated by $3$ has four points. Its annihilator has the three frequencies $0,4,8$. The indicator of a subgroup coset attains support product $4\cdot3=12$.}
-\label{fig:v8c12annihilator}
+\centering
+\fig{ch07-finite-circle}
+\caption{The solutions of $x^2+y^2=1$ in $\mathbb F_{13}^2$ (charcoal) and $\mathbb F_{11}^2$ (rust). Both sets have $12$ points. For $p=13$ that is $p-1$, because $-1$ is a square modulo $13$; for $p=11$ it is $p+1$. The pattern is symmetric under $x\mapsto-x$ and $y\mapsto-y$ and under swapping the coordinates.}
+\label{fig:ch07-finite-circle}
 \end{figure}
-\begin{figure}[ht]
-\centering\fig{ch12-rw-increment}
-\caption{The cap $\{0,1\}^2$ has densities $2/3,2/3,0$ on the three vertical lines. Its overall density is $4/9$ (dashed); either occupied line gives a density increment of $2/9$.}
-\label{fig:v8c12increment}
-\end{figure}
+
+Change the point of view: count squares instead of points. Put $u=x^2$ and $v=y^2$. The equation becomes $u+v=1$, and each value $u$ has $n(u)=1+(\frac up)$ square roots. So
+\[
+N=\sum_{u\bmod p}n(u)\,n(1-u)
+=\sum_u1+\sum_u\Bigl(\frac up\Bigr)+\sum_u\Bigl(\frac{1-u}p\Bigr)+\sum_u\Bigl(\frac{u(1-u)}p\Bigr).
+\]
+The first sum is $p$. The next two are zero, because there are as many nonzero squares as non-squares. Only the last sum, $S$, is left.
+
+The term $u=0$ in $S$ is zero. For $u\ne0$, write $u(1-u)=u^2(u^{-1}-1)$. The factor $u^2$ is a nonzero square, so
+\[
+\Bigl(\frac{u(1-u)}p\Bigr)=\Bigl(\frac{u^{-1}-1}p\Bigr).
+\]
+As $u$ runs over the nonzero residues, $w=u^{-1}-1$ runs over every residue except $-1$. So $S=\sum_w(\frac wp)-(\frac{-1}p)=-(\frac{-1}p)$, and
+\[
+N=p-\Bigl(\frac{-1}p\Bigr).
+\]
+At $p=13$, $(\frac{-1}{13})=1$ and $N=12$. At $p=11$, $(\frac{-1}{11})=-1$ and $N=12$. Every entry of the table agrees.
+
+Here is what Fourier analysis says about the same count. The sum $\sum_un(u)n(1-u)$ is $p$ times the normalised convolution $(n*n)(1)$. The transform of $n$ is a Gauss sum, $\hat n(b)=G(-b;p)/p$. So the convolution theorem computes $N$ from the squares $G(-b;p)^2$, and $G(1;p)^2=(\frac{-1}p)p$ by Volume~5, Theorem~8.14: the sign $(\frac{-1}p)$ in the answer is the square of the phase in Figure~\ref{fig:ch07-finite-gausswalk}. Exercise~\ref{ex:circlefp} carries out that computation, and Exercise~\ref{ch07-finite:ex:circlea} moves the circle to other radii.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Count the solutions of $x^2-y^2=1$ over $\mathbb F_p$, with $p$ odd. Then check your answer with the square-counting sum.
+
+\textbf{Hint 1.} Factor the left side. \textbf{Hint 2.} Since $2$ is invertible modulo $p$, the map $(x,y)\mapsto(x-y,x+y)$ is a bijection of $\mathbb F_p^2$.
+
+\textbf{Solution.} Put $s=x-y$ and $t=x+y$. The equation becomes $st=1$, which has $p-1$ solutions: any $s\ne0$, with $t=s^{-1}$. Each pair gives exactly one $(x,y)=\bigl(\frac{s+t}2,\frac{t-s}2\bigr)$. So there are $p-1$ solutions. The square count gives $N=\sum_un(u)n(u-1)=p+\sum_u(\frac{u(u-1)}p)$. For $u\ne0$, $(\frac{u(u-1)}p)=(\frac{1-u^{-1}}p)$, and $1-u^{-1}$ runs over every residue except $1$. So the sum is $0-(\frac1p)=-1$, and $N=p-1$ again. At $p=3$ the two solutions are $(\pm1,0)$. A hyperbola modulo $p$ always has $p-1$ points, whatever $p$ is modulo $4$. Its two missing points are its two asymptotes.
+
+\section*{What this chapter prepares}
+
+Characters made every function on a finite abelian group a finite sum of frequencies, with no limits anywhere. Averaging over a subgroup keeps exactly the frequencies in its annihilator, and the same split gives a fast transform for every finite abelian group. At a prime there are no subgroups to hide in, and Chebotarev's lemma makes the uncertainty principle sharp: $|\operatorname{supp}f|+|\operatorname{supp}\hat f|\ge p+1$. Gauss sums are Fourier coefficients of the square-root count, and with the Chinese remainder theorem they gave quadratic reciprocity. In the SET game and the linearity test, one large Fourier coefficient pointed at structure: a denser hyperplane, or a nearby linear function.
+
+Every proof here divided by $|G|$. The $2$-adic integers $\Z_2$ form an infinite group, and yet the odd numbers ought to be half of it, the numbers $\equiv1\pmod4$ a quarter, and each residue class modulo $2^k$ a fraction $2^{-k}$. The next question is which infinite groups have a translation-invariant way to measure size, and what their characters are. Chapter~\ref{ch:haar} builds Haar measure, finds that the characters of the $p$-adic field $\Q_p$ are labelled by $\Q_p$ itself, and explains why no invariant notion of volume survives the rotations of a ball.
 
 \section{Exercises}
 
@@ -402,6 +630,15 @@ On $\mathbb F_2^n$ with $n\ge1$ and $N=2^n$, set $F(0)=-1$ and $F(x)=1$ elsewher
 \begin{exercise}[$\star\star$]\label{ex:v8c12d}
 Prove that $\{0,1\}^2$ is a four-point cap in $\mathbb F_3^2$ and that no five-point cap exists. You may count the plane's twelve affine lines. For this four-point cap, compute the three densities on vertical lines and the modulus of its Fourier coefficient at $\chi(x_1,x_2)=e(x_1/3)$. Identify the density increment.
 \end{exercise}
+\begin{exercise}[$\star$]\label{ch07-finite:ex:sixminors}
+Use the worked example in Section~\ref{ch07-finite:exa:twobytwo} to count the singular $2\times2$ minors of the Fourier matrix $(e(jk/6))_{0\le j,k\le5}$ of $\Z/6\Z$. A $2\times2$ minor is fixed by a pair of rows and a pair of columns, so there are $\binom62^2=225$ of them. How many are singular? How many of the $100$ minors of size two are singular for $\Z/5\Z$?
+\end{exercise}
+\begin{exercise}[$\star$]\label{ch07-finite:ex:circlea}
+Let $p$ be an odd prime and $\varepsilon=(\frac{-1}p)$. Use the square-counting method of the workshop to show that $x^2+y^2=a$ has $p-\varepsilon$ solutions in $\mathbb F_p^2$ for every $a\ne0$. Show that $x^2+y^2=0$ has $p+(p-1)\varepsilon$ solutions, and check that the counts for all $a$ add up to $p^2$.
+\end{exercise}
+\begin{exercise}[$\star\star$]\label{ch07-finite:ex:bent}
+Let $n=2m$, let $f(x)=x_1x_2+x_3x_4+\cdots+x_{2m-1}x_{2m}$ on $\mathbb F_2^n$, and put $F=(-1)^f$. Show that $|\hat F(S)|=2^{-m}$ for every $S$. Compute the acceptance probability of the BLR test and the distance from $F$ to the nearest character. What happens to both as $m\to\infty$?
+\end{exercise}
 
 \section{Hints}
 
@@ -438,6 +675,15 @@ Write $F=1-2\mathbf1_{\{0\}}$. A rejected pair has $x=0$, $y=0$ or $x=y$, with t
 \begin{hint}{ex:v8c12d}
 A hypothetical five-point cap uses ten distinct pair-lines. Count point-line incidences to show the other two lines would both be empty, then compare their union with the four remaining points.
 \end{hint}
+\begin{hint}{ch07-finite:ex:sixminors}
+Only the difference of each pair matters, up to sign. Modulo $6$, sort the $15$ pairs by difference $\pm1$, $\pm2$ or $3$.
+\end{hint}
+\begin{hint}{ch07-finite:ex:circlea}
+For $a\ne0$ write $u(a-u)=u^2(au^{-1}-1)$, and see which residue $au^{-1}-1$ misses. For $a=0$, ask whether $x^2=-y^2$ has solutions with $y\ne0$.
+\end{hint}
+\begin{hint}{ch07-finite:ex:bent}
+$F$ is a product of $m$ copies of the function in the worked example in Section~\ref{ch07-finite:exa:and}, on disjoint pairs of variables. Characters and averages factor over the pairs too.
+\end{hint}
 
 \section{Solutions}
 
@@ -465,7 +711,7 @@ Undoing the translation and scalar yields precisely $c\psi\mathbf1_{a+H}$.
 
 \begin{solution}{ex:composite}
 \idea A proper subgroup gives small support on both sides of the transform.
-\writeup Take $f=\mathbf1_H$ with $H=u\Z/n\Z$. The support size is $v$ and its annihilator support has size $u$. Their sum is smaller than $uv+1=n+1$, because $(u-1)(v-1)>0$. For $n=4$, choose rows and columns $0,2$ in the Fourier matrix. The minor is $\begin{pmatrix}1&1\\1&i^4\end{pmatrix}$, the all-ones matrix, with determinant zero. This exhibits both obstructions without using a numerical search.
+\writeup Take $f=\mathbf1_H$ with $H=u\Z/n\Z$. The support size is $v$ and its annihilator support has size $u$. Their sum is smaller than $uv+1=n+1$, because $(u-1)(v-1)>0$. For $n=4$, choose rows and columns $0,2$ in the Fourier matrix. The minor is $\begin{pmatrix}1&1\\1&i^4\end{pmatrix}$, the all-ones matrix, with determinant zero. Both obstructions come from the same subgroup $\{0,2\}$.
 \end{solution}
 
 \begin{solution}{ex:qrsums}
@@ -494,7 +740,7 @@ For $p>5$ the right side is at least $(p-5)/4>0$. At $p=2$, the only nonzero squ
 \]
 The first term is the $r=0$ contribution, and for the others use $G(r;p)^2=g^2$ and $g^2=(\frac{-1}p)p$.
 A line through $(-1,0)$ of slope $t$ has second intersection
-$((1-t^2)/(1+t^2),,2t/(1+t^2))$ whenever its denominator is nonzero. If $p\equiv3\pmod4$, the denominator never vanishes. These $p$ slopes give distinct points, each different from $(-1,0)$; every other circle point has such a slope, since $x=-1$ forces $y=0$. The vertical line is tangent and supplies no further point. The total is therefore $p+1$, agreeing with the formula. When $-1$ is a square, the two exceptional slopes are absent, giving $p-2+1=p-1$ affine points instead.
+$((1-t^2)/(1+t^2),\,2t/(1+t^2))$ whenever its denominator is nonzero. If $p\equiv3\pmod4$, the denominator never vanishes. These $p$ slopes give distinct points, each different from $(-1,0)$; every other circle point has such a slope, since $x=-1$ forces $y=0$. The vertical line is tangent and supplies no further point. The total is therefore $p+1$, agreeing with the formula. When $-1$ is a square, the two exceptional slopes are absent, giving $p-2+1=p-1$ affine points instead.
 \end{solution}
 
 \begin{solution}{ex:majority}
@@ -506,7 +752,7 @@ $((1-t^2)/(1+t^2),,2t/(1+t^2))$ whenever its denominator is nonzero. If $p\equiv
 \idea Group low-degree monomials by one variable block, then compare their matrix ranks after contracting the other blocks.
 \writeup Over $\mathbb F_3$, $1-w^2$ is one at zero and zero at both nonzero values. Hence $F$ is the indicated sum-zero function, diagonal on $A^3$ because $A$ is a cap. Every expanded monomial has total degree at most $2n$ and each coordinate exponent at most two. At least one of its three variable blocks has degree at most $2n/3$. Assign each monomial to one eligible block, using a fixed order to break ties. Grouping by that block's monomial gives at most $M_{2n/3}$ slices of each type, hence at most $3M_{2n/3}$ in total.
 Here is the diagonal lemma over the field being used. Suppose a diagonal function on a set of size $m$ has a decomposition with $r_1$ slices in $x$, $r_2$ in $y$ and $r_3$ in $z$. If $r_1\ge m$, the desired bound is immediate. Otherwise let $U$ be the vectors $h$ annihilating the $r_1$ first-block coefficient functions under $\sum_xh(x)u_i(x)$. Its dimension $d$ is at least $m-r_1$. A vector in $U$ can be chosen with at least $d$ nonzero coordinates: choose $d$ independent coordinate rows of a basis matrix for $U$ and prescribe all those coordinates to be one.
-Contract the diagonal function in $x$ against this $h$. The resulting diagonal matrix in $y,z$ has at least $d$ nonzero entries, because the original diagonal entries were all nonzero. Its rank is therefore at least $m-r_1$. The $x$-slices vanish. Each remaining slice becomes an outer-product matrix of rank at most one, so the rank is at most $r_2+r_3$. Thus $m\le r_1+r_2+r_3$, proving the lemma without an extra assumption. Apply it to get $|A|\le3M_{2n/3}$.
+Contract the diagonal function in $x$ against this $h$. The resulting diagonal matrix in $y,z$ has at least $d$ nonzero entries, because the original diagonal entries were all nonzero. Its rank is therefore at least $m-r_1$. The $x$-slices vanish. Each remaining slice becomes an outer-product matrix of rank at most one, so the rank is at most $r_2+r_3$. Thus $m\le r_1+r_2+r_3$, which is the lemma. Apply it to get $|A|\le3M_{2n/3}$.
 For $0<t\le1$, each exponent vector counted by $M_d$ contributes at least one to $t^{-d}\sum_{e\in\{0,1,2\}^n}t^{\sum e_i}$. The sum factors, giving $M_d\le t^{-d}(1+t+t^2)^n$. At $t=3/5$, the base's cube is
 \[
 \left(\frac{1+t+t^2}{t^{2/3}}\right)^3
@@ -549,11 +795,40 @@ $\widehat{\mathbf1_A}(\chi)=2(1+\omega^2)/9=-2\omega/9$,
 of modulus $2/9$. Either occupied line raises density by $2/3-4/9=2/9$, a direct instance of the density-increment step.
 \end{solution}
 
+\begin{solution}{ch07-finite:ex:sixminors}
+\idea A $2\times2$ minor is singular exactly when $n$ divides the product of the two differences.
+\writeup By the worked example in Section~\ref{ch07-finite:exa:twobytwo}, rows $\{a_1,a_2\}$ and columns $\{b_1,b_2\}$ give a singular minor exactly when $6\mid(a_1-a_2)(b_1-b_2)$. Modulo $6$, the $15$ unordered pairs have difference $\pm1$ (six pairs), $\pm2$ (six pairs) or $3$ (three pairs). Among the products of $1,2,3$, only $2\cdot3$ and $3\cdot2$ are divisible by $6$; the products $1,2,3,4,9$ are not. So the singular minors number $6\cdot3+3\cdot6=36$, which is $16$ per cent of $225$. They come from the subgroups $\{0,3\}$ and $\{0,2,4\}$: rows three apart meet columns two apart, or the other way round. For $\Z/5\Z$ the same example shows that none of the $100$ minors is singular, since $5$ cannot divide a product of two numbers from $\{1,2,3,4\}$.
+\end{solution}
+
+\begin{solution}{ch07-finite:ex:circlea}
+\idea Count pairs of squares with sum $a$, and let a change of variable evaluate the Legendre sum.
+\writeup Let $n(u)=1+(\frac up)$ count square roots. For $a\ne0$,
+\[
+N(a)=\sum_un(u)\,n(a-u)=p+0+0+\sum_u\Bigl(\frac{u(a-u)}p\Bigr),
+\]
+exactly as in the workshop. The term $u=0$ is zero. For $u\ne0$, $u(a-u)=u^2(au^{-1}-1)$, so the symbol equals $(\frac{au^{-1}-1}p)$. As $u$ runs over the nonzero residues, so does $au^{-1}$, and $w=au^{-1}-1$ runs over every residue except $-1$. The sum is therefore $0-(\frac{-1}p)=-\varepsilon$, and $N(a)=p-\varepsilon$.
+
+For $a=0$, the pair $(0,0)$ is a solution. A solution with $y\ne0$ gives $(x/y)^2=-1$. If $\varepsilon=-1$ there is none, and $N(0)=1=p-(p-1)$. If $\varepsilon=1$, pick $i$ with $i^2=-1$; the other solutions are $x=\pm iy$ with $y\ne0$, which is $2(p-1)$ pairs, so $N(0)=2p-1=p+(p-1)$. In both cases $N(0)=p+(p-1)\varepsilon$. The total is
+\[
+p+(p-1)\varepsilon+(p-1)(p-\varepsilon)=p+(p-1)p=p^2,
+\]
+the number of all pairs $(x,y)$. At $p=5$: $N(0)=9$, $N(a)=4$ for each of the four nonzero $a$, and $9+16=25$.
+\end{solution}
+
+\begin{solution}{ch07-finite:ex:bent}
+\idea A function that factors over disjoint blocks of variables has Fourier coefficients that factor too.
+\writeup Write $F(x)=\prod_{j=1}^mF_1(x_{2j-1},x_{2j})$, where $F_1(s,t)=(-1)^{st}$ is the function of the worked example in Section~\ref{ch07-finite:exa:and}. A character $\chi_S$ is the product over the pairs of characters $\chi_{S_j}$, where $S_j$ is the part of $S$ inside the $j$th pair. The uniform average over $\mathbb F_2^n$ is the product of the averages over the $m$ pairs. So
+\[
+\hat F(S)=\prod_{j=1}^m\hat F_1(S_j).
+\]
+Each factor is $\pm\frac12$, so $|\hat F(S)|=2^{-m}$. In the same way, $\sum_S\hat F(S)^3=\prod_j\sum_T\hat F_1(T)^3=\bigl(\frac38-\frac18\bigr)^m=4^{-m}$, and the acceptance probability is $\frac12+\frac12\cdot4^{-m}$. The largest coefficient is $2^{-m}$, attained for example at $S=\varnothing$, so the nearest character is at distance $\frac12(1-2^{-m})$. At $m=1$ these are $\frac58$ and $\frac14$, as in the example. As $m\to\infty$, the acceptance probability tends to $\frac12$, the value for a random function, and the distance to every character tends to $\frac12$. Parseval shows that this is extreme: the $2^n=4^m$ squared coefficients add up to one, so they cannot all be smaller than $2^{-m}$ in modulus.
+\end{solution}
+
 \section*{Sources and further reading}
 \addcontentsline{toc}{section}{Sources and further reading}
 
 P.~Stevenhagen and H.~W.~Lenstra, Jr., ``Chebotar\"ev and his density theorem'', \emph{Math. Intelligencer} 18 (1996), 26--37, recount the Fourier-minor lemma's history. The determinant proof follows P.~E.~Frenkel, ``Simple proof of Chebotarev's theorem on roots of unity'', arXiv:math/0312398 (2003). The support inequalities are D.~L.~Donoho and P.~B.~Stark, ``Uncertainty principles and signal recovery'', \emph{SIAM J. Appl. Math.} 49 (1989), 906--931, and T.~Tao, ``An uncertainty principle for cyclic groups of prime order'', \emph{Math. Res. Lett.} 12 (2005), 121--127. For stable signal recovery see E.~J.~Cand\`es, J.~Romberg and T.~Tao, ``Robust uncertainty principles'', \emph{IEEE Trans. Inform. Theory} 52 (2006), 489--509. C.~M.~Rader's prime-length algorithm is in \emph{Proc. IEEE} 56 (1968), 1107--1108. A.~Weil, ``Sur certains groupes d'op\'erateurs unitaires'', \emph{Acta Math.} 111 (1964), 143--211, gives the representation-theoretic setting of reciprocity.
 
-For density increments see R.~Meshulam, ``On subsets of finite abelian groups with no 3-term arithmetic progressions'', \emph{J. Combin. Theory Ser. A} 71 (1995), 168--172. The polynomial breakthrough appears in E.~Croot, V.~Lev and P.~P.~Pach, ``Progression-free sets in $\Z_4^n$ are exponentially small'', and J.~S.~Ellenberg and D.~Gijswijt, ``On large subsets of $\mathbb F_q^n$ with no three-term arithmetic progression'', \emph{Ann. of Math.} 185 (2017), 331--337 and 339--343. Tao's May 2016 post, ``A symmetric formulation of the Croot--Lev--Pach--Ellenberg--Gijswijt capset bound'', gives the slice formulation; the diagonal rank argument is proved above. The construction capacity bound is in B.~Romera-Paredes et al., ``Mathematical discoveries from program search with large language models'', \emph{Nature} 625 (2024), 468--475, first published online on 14 December 2023. Z.~Kelley and R.~Meka, ``Strong bounds for 3-progressions'', FOCS 2023, treats the integer problem.
+For density increments see R.~Meshulam, ``On subsets of finite abelian groups with no 3-term arithmetic progressions'', \emph{J. Combin. Theory Ser. A} 71 (1995), 168--172. The polynomial breakthrough appears in E.~Croot, V.~Lev and P.~P.~Pach, ``Progression-free sets in $\Z_4^n$ are exponentially small'', and J.~S.~Ellenberg and D.~Gijswijt, ``On large subsets of $\mathbb F_q^n$ with no three-term arithmetic progression'', \emph{Ann. of Math.} 185 (2017), 331--337 and 339--343. Tao's May 2016 post, ``A symmetric formulation of the Croot--Lev--Pach--Ellenberg--Gijswijt capset bound'', gives the slice formulation used in Exercise~\ref{ex:capset}. The construction capacity bound is in B.~Romera-Paredes et al., ``Mathematical discoveries from program search with large language models'', \emph{Nature} 625 (2024), 468--475, first published online on 14 December 2023. Z.~Kelley and R.~Meka, ``Strong bounds for 3-progressions'', FOCS 2023, treats the integer problem.
 
 For linearity tests see M.~Blum, M.~Luby and R.~Rubinfeld, ``Self-testing/correcting with applications to numerical problems'', \emph{J. Comput. System Sci.} 47 (1993), 549--595, and M.~Bellare, D.~Coppersmith, J.~H\aa stad, M.~Kiwi and M.~Sudan, ``Linearity testing in characteristic two'', \emph{IEEE Trans. Inform. Theory} 42 (1996), 1781--1795. R.~O'Donnell, \emph{Analysis of Boolean Functions} (Cambridge, 2014), develops the Fourier viewpoint. T.~Tao and V.~Vu, \emph{Additive Combinatorics} (Cambridge, 2006), Chapter~4, and A.~Terras, \emph{Fourier Analysis on Finite Groups and Applications} (Cambridge, 1999), cover further applications. The weight identity is F.~J.~MacWilliams, \emph{Bell System Tech. J.} 42 (1963), 79--94.

@@ -1,74 +1,112 @@
 \chapter{Spaces, Quotients and Duality}\label{linear:ch:duality}
 
 \begin{center}\itshape
-I have every confidence that the effort I have applied to the science reported upon here, which has occupied a
-considerable span of my lifetime and demanded the most intense exertions of my powers, is not to be lost.
-\upshape(Hermann Grassmann, foreword to the \emph{Ausdehnungslehre} of 1862)
+Every club in a town of $32$ people has an odd number of members, and any two clubs share an even number.\\
+How many clubs can there be? The answer is a dimension.
 \end{center}
-\noindent\emph{Start with Volume~1's linear algebra. The quotient and dual constructions here support Appendices~\ref{linear:ch:eigen} and~\ref{linear:ch:inner}; Volume~10 also uses the double dual.}
+\noindent\emph{This appendix starts from the linear algebra of Volume~1. Its quotients and dual spaces are used again in Appendices~\ref{linear:ch:eigen} and~\ref{linear:ch:inner}, and Volume~10 also uses the double dual.}
 
-Grassmann's 1844 \emph{Ausdehnungslehre} asked readers to think beyond the geometry of three-dimensional space. He was a schoolteacher in Stettin, trained in theology and philology rather than university mathematics. Working largely alone, he developed objects that could be added and scaled in any number of dimensions. His book contained independence, subspaces, dimension, exterior products and the identity now called Grassmann's formula.
+Start with a smaller town. Three people can form the clubs $\{1\}$, $\{2\}$ and $\{3\}$. Each club has one member, an odd number, and two different clubs share nobody, which is an even number. Can you add a fourth club? The whole town $\{1,2,3\}$ is odd, but it shares one member with $\{1\}$. Try the four-person town next. The clubs $\{2,3,4\}$, $\{1,3,4\}$, $\{1,2,4\}$ and $\{1,2,3\}$ each have three members, and any two of them share exactly two. Four people, four clubs. Nobody has found five, and nobody will.
 
-The mathematical ideas were powerful, but the philosophical presentation lost readers. M\"obius struggled to review it; Kummer praised its content while finding its form unsuitable. Grassmann's 1862 revision was more recognisably mathematical and still sold poorly. His later Sanskrit scholarship, including a Rig Veda translation and dictionary, received recognition sooner. Peano's 1888 account helped turn Grassmann's mathematical ideas into the vector-space axioms now taught at the start of linear algebra.
+The reason is a computation with zeros and ones. Write a club as a row of zeros and ones, one entry per person, and add modulo $2$. The dot product of two rows counts their common members, so it is $0$ for two different clubs and $1$ for a club with itself. Rows like that cannot depend on each other. There are at most as many of them as there are coordinates. That last sentence is a theorem about \emph{dimension}, and this appendix proves it, together with the tools that make it useful.
 
-The useful objects here are spaces and maps, with matrices serving as coordinates. A quotient identifies vectors whose difference we agree to ignore. A dual space collects all linear measurements, and a transpose pulls measurements back along a map. These constructions also give a counting method: represent objects by independent vectors, then bound their number by the dimension.
+Those tools have a strange history. Hermann Grassmann was a schoolteacher in Stettin, trained in theology and philology rather than mathematics. In 1844 he published the \emph{Ausdehnungslehre}, a book about quantities that can be added and scaled in any number of dimensions. It already contains independence, subspaces, dimension, and the formula for the dimension of a sum of two subspaces that now carries his name. Almost nobody read it. M\"obius found it hard going, and Kummer praised the content while judging the form unsuitable. Grassmann's 1862 rewrite sold poorly too, and his translation of the Rig Veda earned him recognition sooner than his mathematics did. Peano's 1888 account turned Grassmann's ideas into the axioms of a vector space that open every linear algebra course today.
+
+The appendix needs four things. Bases and dimension come first, because every count below is a dimension. A \emph{quotient} lets us ignore a subspace on purpose, as when we treat two polynomials as equal if they agree at two points. A \emph{dual space} collects all the linear measurements of a space, and the \emph{transpose} carries measurements backwards along a map; together they say exactly when a linear system can be solved. Last comes the counting method of the opening: represent objects by independent vectors, and bound their number by a dimension.
 
 \begin{think}
-A town of $32$ residents permits clubs of odd size, provided distinct clubs overlap in an even number of residents. Can there be $32$ clubs? Could there be $33$? Encode membership by zeros and ones and try taking dot products modulo two. Section~\ref{linear:sec:dimarg} gives the bound.
+In a town of $32$ people the singletons give $32$ clubs that follow the rules. Could there be $33$? Encode each club as a row of zeros and ones and take dot products modulo $2$. Section~\ref{linear:sec:dimarg} settles the question.
 \end{think}
 
 \section{Spaces and bases}
 
-Let $\mathbb K$ be a field, such as $\Q,\R,\C$ or $\mathbb F_p$. A \emph{vector space} is an abelian group $V$ with scalar multiplication satisfying
+Arrows in the plane can be added and stretched. So can triples of numbers, polynomials, matrices of a fixed shape, and functions on a set. A vector space is the list of rules those two operations obey.
+
+Let $\mathbb K$ be a field, such as $\Q$, $\R$, $\C$ or the integers modulo a prime $p$, written $\mathbb F_p$. A \emph{vector space} over $\mathbb K$ is an abelian group $V$ with a scalar multiplication satisfying
 \[1v=v,\quad\lambda(\mu v)=(\lambda\mu)v,\quad
 (\lambda+\mu)v=\lambda v+\mu v,\quad\lambda(v+w)=\lambda v+\lambda w.
 \]
-Examples include coordinate vectors, rectangular matrices, polynomials, bounded-degree polynomials and all functions $S\to\mathbb K$. The axioms make linear combinations meaningful in each of these settings.
+Coordinate vectors $\mathbb K^n$, rectangular matrices, all polynomials $\mathbb K[X]$, the polynomials $\mathbb K[X]_{\le n}$ of degree at most $n$, and all functions $S\to\mathbb K$ on a set $S$ are vector spaces. In each of them a linear combination $\lambda_1v_1+\cdots+\lambda_kv_k$ makes sense, and that is all the axioms are for.
 
-A family is \emph{linearly independent}, or \emph{free}, when every finite vanishing linear combination has all coefficients zero. It \emph{spans} $V$ when finite combinations give every vector. A \emph{basis} does both, so each vector has exactly one finite coordinate expansion. The exchange lemma limits how many independent coordinates a finite spanning family can support.
+A family of vectors is \emph{linearly independent}, or \emph{free}, when the only finite linear combination equal to zero is the one with all coefficients zero. It \emph{spans} $V$ when every vector is a finite linear combination of its members. A \emph{basis} does both. Then every vector has exactly one expansion in the basis, and its coefficients are the vector's coordinates.
+
+How many vectors can an independent family have, if a list of $n$ vectors already spans? The next example trades spanning vectors for independent ones, one at a time.
+
+\begin{examplex}[exchange, step by step]\label{linear-ch01-duality:ex:exchange}
+In $\R^3$ start with the spanning list $w_1=e_1$, $w_2=e_2$, $w_3=e_3$, and take the independent vectors $v_1=(1,1,0)$ and $v_2=(0,1,1)$.
+
+First, $v_1=w_1+w_2$. The coefficient of $w_1$ is not zero, so we can solve for it: $w_1=v_1-w_2$. Replacing $w_1$ by $v_1$ loses nothing, and $v_1,w_2,w_3$ still span $\R^3$.
+
+Next, write $v_2$ in the new list: $v_2=0\cdot v_1+w_2+w_3$. The coefficient of $w_2$ is not zero, so $w_2=v_2-w_3$, and $v_1,v_2,w_3$ span $\R^3$. You can check it directly: $e_2=v_2-e_3$ and $e_1=v_1-v_2+e_3$.
+
+The new vectors pushed out old ones and never ran short of them. If $v_2$ had been a multiple of $v_1$, its expansion would have had zero coefficients on the remaining $w_j$, and the exchange would have stopped. Independence is what keeps a $w_j$ available at every step.
+\end{examplex}
 
 \begin{lemma}[Steinitz exchange]\label{linear:lem:steinitz}
 Suppose $v_1,\ldots,v_m$ are independent and belong to the span of $w_1,\ldots,w_n$. Then $m\le n$. After reordering the $w_j$, the family $v_1,\ldots,v_m,w_{m+1},\ldots,w_n$ spans the same space.
 \end{lemma}
 \begin{proof}
-Induct on $m$, starting with the unchanged spanning family at $m=0$. After $m-1$ replacements, write
-\[v_m=\sum_{i<m}\alpha_iv_i+\sum_{j\ge m}\beta_jw_j.
+We prove, by induction on $k$ from $0$ to $m$, that $k\le n$ and that after reordering the family $v_1,\ldots,v_k,w_{k+1},\ldots,w_n$ has the same span as the $w_j$. For $k=0$ the family is the original list.
+
+Suppose the claim holds for $k-1$, with $k\le m$. Since $v_k$ lies in the span, we can write
+\[v_k=\sum_{i<k}\alpha_iv_i+\sum_{j\ge k}\beta_jw_j.
 \]
-Some $\beta_j$ must be nonzero; otherwise $v_m$ depends on its predecessors. Thus at least one $w_j$ remains, giving $m\le n$. Reorder to make $\beta_m\ne0$ and solve for $w_m$. Replacing it by $v_m$ leaves the span unchanged, completing the induction.
+If every $\beta_j$ were zero, then $v_k$ would be a combination of $v_1,\ldots,v_{k-1}$, which independence forbids. So some $\beta_j$ is nonzero. In particular at least one $w_j$ with $j\ge k$ remains, which gives $k\le n$. Reorder so that $\beta_k\ne0$ and solve for $w_k$:
+\[w_k=\beta_k^{-1}\Bigl(v_k-\sum_{i<k}\alpha_iv_i-\sum_{j>k}\beta_jw_j\Bigr).
+\]
+So $w_k$ lies in the span of the family with $w_k$ replaced by $v_k$, and the span does not change. At $k=m$ this is the lemma.
 \end{proof}
 
 \begin{theorem}[dimension]\label{linear:thm:dim}
 A finitely spanned space $V$ has a finite basis, and all its bases have the same size, called $\dim V$. Every independent family extends to a basis, every spanning family contains a basis, and a family of $n$ vectors in an $n$-dimensional space is independent exactly when it spans.
 \end{theorem}
 \begin{proof}
-Start with a finite spanning list and remove any vector dependent on the others until no removal is possible. The remaining list is a basis. Applying exchange in both directions makes any two finite bases equally large. No infinite independent family can occur: a finite spanning list of size $N$ forbids even an independent subfamily of size $N+1$.
+\emph{A basis exists.} Start with a finite spanning list. While some vector in it is a combination of the others, remove that vector; the span does not change. The process stops, and the final list spans and has no dependent member, so it is a basis.
 
-Exchange now extends any independent family to a spanning list of the basis size. A spanning list of that size is independent, since removing a dependency would produce a smaller spanning list and hence a smaller basis. This proves extension and both directions of the final assertion. For an arbitrary spanning family, first extract finitely many elements spanning a fixed finite basis, then remove dependencies as above.
+\emph{All bases have the same size.} If a spanning list has $N$ vectors, the lemma forbids any independent family of $N+1$ vectors. So every basis is finite, and applying the lemma in both directions to two bases makes their sizes equal. Call the common size $n$.
+
+\emph{Extension.} Given an independent family, the lemma with a basis as the spanning list puts it into a spanning list of $n$ vectors. A spanning list of $n$ vectors is independent: if one of its vectors depended on the others, removing it would leave a spanning list of $n-1$ vectors, and the first step would extract from it a basis with fewer than $n$ vectors. So the extended list is a basis.
+
+\emph{The last claim.} An independent family of $n$ vectors extends to a basis of $n$ vectors, so nothing is added and it spans. A spanning family of $n$ vectors is independent by the argument just given.
+
+\emph{Spanning families.} A spanning family may be infinite. Each vector of a fixed finite basis is a combination of finitely many of its members. Those finitely many members already span, and the first step extracts a basis from them.
 \end{proof}
 
-For finite-dimensional subspaces $U,W$, begin with a basis of $U\cap W$ and extend it separately in $U$ and $W$. The intersection basis together with both sets of added vectors spans $U+W$. It is independent: in a vanishing combination, the added $U$ part lies in $U\cap W$, forcing its coefficients to vanish, and then independence in $W$ finishes. Counting gives
+Two planes through the origin in $\R^3$ meet in at least a line. Dimensions say why: if they met only in $0$, together they would hold four independent vectors in a three-dimensional space. The exact count is Grassmann's formula. For finite-dimensional subspaces $U$ and $W$,
 \[\dim(U+W)+\dim(U\cap W)=\dim U+\dim W.
 \]
+For two different planes in $\R^3$ it reads $3+1=2+2$.
+
+Here is the proof. Take a basis $z_1,\ldots,z_r$ of $U\cap W$. Extend it to a basis $z_1,\ldots,z_r,u_1,\ldots,u_s$ of $U$, and separately to a basis $z_1,\ldots,z_r,w_1,\ldots,w_t$ of $W$. All $r+s+t$ vectors together span $U+W$. They are independent. Suppose $\sum a_iz_i+\sum b_ju_j+\sum c_kw_k=0$. Then $\sum b_ju_j=-\sum a_iz_i-\sum c_kw_k$ lies in $U$ and in $W$, hence in $U\cap W$, so it equals $\sum d_iz_i$ for some scalars $d_i$. Independence of the basis of $U$ forces every $b_j=0$. The relation is now one between the basis vectors of $W$, so every $a_i$ and $c_k$ is zero too. Counting gives $(r+s+t)+r=(r+s)+(r+t)$.
 
 \begin{remark}
-An infinite-dimensional space has no finite spanning family. Zorn's lemma (Volume~7, Chapter~1) still provides a basis, usually without an explicit description. The real numbers cannot have finite dimension over $\Q$, because $\Q^n$ is countable and $\R$ is not. Main Chapter~\ref{ch:banach} develops the topological issues that arise in infinite dimension; most arguments in this appendix remain finite-dimensional.
+An infinite-dimensional space has no finite spanning family. Zorn's lemma (Volume~7, Chapter~1) still gives it a basis, usually one nobody can write down. The real numbers, for example, cannot have finite dimension over $\Q$: the space $\Q^n$ is countable and $\R$ is not. Infinite dimension brings questions of convergence and continuity, which Chapter~\ref{ch:banach} takes up. Almost everything in this appendix stays finite-dimensional.
 \end{remark}
 
 \section{Sums, complements and quotients}\label{linear:sec:quotients}
 
-Subspaces form a \emph{direct sum} when each vector in their sum has a unique decomposition into one vector from each. For two subspaces this is equivalent to intersection $\{0\}$. A \emph{complement} $C$ of $W$ in $V$ satisfies $V=W\oplus C$. In finite dimension, extend a basis of $W$ and span the added vectors to find one. Complements are usually not unique: any other line complements a fixed line in a plane. A quotient records the remaining directions without choosing a complement.
+Subspaces form a \emph{direct sum} when every vector of their sum splits in only one way into one piece from each. For two subspaces $W$ and $C$ this happens exactly when $W\cap C=\{0\}$: a vector in the intersection could be put in either piece. A \emph{complement} of $W$ in $V$ is a subspace $C$ with $V=W\oplus C$. In finite dimension you can always find one: extend a basis of $W$ to a basis of $V$, and let $C$ be the span of the added vectors.
+
+Complements are far from unique. In the plane, every line through the origin other than $W$ itself is a complement of the line $W$. Often we want what all those complements have in common: the directions that are left over once $W$ is ignored. That object is the quotient. Here is one you have probably met in physics.
+
+\begin{examplex}[vectors up to a constant]\label{linear-ch01-duality:ex:potentials}
+Three points carry electric potentials $x_1,x_2,x_3$. Only differences of potential can be measured, so $(5,7,4)$ and $(0,2,-1)$ describe the same situation: they differ by $(5,5,5)$. Let $W$ be the line spanned by $(1,1,1)$ in $V=\R^3$, and call two vectors equivalent when their difference lies in $W$.
+
+The map $f(x)=(x_2-x_1,\,x_3-x_2)$ from $\R^3$ to $\R^2$ records exactly what can be measured. It is linear, it kills $W$, and it is onto. Its kernel is $W$: if $x_2=x_1$ and $x_3=x_2$, then $x$ is a multiple of $(1,1,1)$. So two vectors have the same image exactly when they are equivalent. Both $(5,7,4)$ and $(0,2,-1)$ go to $(2,-3)$.
+
+An equivalence class is a line parallel to $W$, and there is one class for each point of $\R^2$. The classes form a two-dimensional space, which is $3-1$. A complement does the same job with a choice. The plane $C=\{x_1=0\}$ meets each class once; its representative of the class of $(5,7,4)$ is $(0,2,-1)$. Another complement would pick other representatives. The classes themselves involve no choice.
+\end{examplex}
 
 \begin{definition}\label{linear:def:quotient}
 For a subspace $W\subseteq V$, write $v\equiv v'\pmod W$ when $v-v'\in W$. Its equivalence classes are the affine sets $v+W$. The \emph{quotient space} $V/W$ consists of these classes with operations
 \[(v+W)+(v'+W)=(v+v')+W,\qquad\lambda(v+W)=\lambda v+W.\]
 \end{definition}
 
-Changing either representative changes these expressions only by an element of $W$, so the operations are well defined. The vector-space axioms descend from $V$. The projection $\pi(v)=v+W$ is linear, surjective and has kernel $W$. In Figure~\ref{linear:fig:quotient}, parallel lines are individual quotient vectors; a complement selects one representative on each.
+The operations are defined through representatives, so we must check that the choice of representative does not matter. If $v$ is replaced by $v+w$ with $w\in W$, then $v+v'$ changes by $w$ and $\lambda v$ changes by $\lambda w$, both in $W$. The classes stay the same. The vector-space axioms then hold in $V/W$ because they hold in $V$. The \emph{projection} $\pi(v)=v+W$ is linear and onto, and its kernel is $W$, since $v+W$ is the zero class exactly when $v\in W$. In Figure~\ref{linear:fig:quotient} each parallel line is one vector of the quotient, and a complement $C$ picks one point on each line.
 \begin{figure}[ht]
 \centering
 \fig{linear-ch01-quotient}
-\caption{The quotient of the plane by a line $W$: its elements are the lines parallel to $W$. Any complement $C$ meets
-each of them once, so $C\to V/W$ is an isomorphism; the quotient itself does not depend on the choice of $C$.}
+\caption{The quotient of the plane by a line $W$. Its elements are the lines parallel to $W$. Any complement $C$ meets each of them once, so $C\to V/W$ is an isomorphism. The quotient does not depend on which $C$ you pick.}
 \label{linear:fig:quotient}
 \end{figure}
 
@@ -82,73 +120,115 @@ Let $W$ be a subspace of finite-dimensional $V$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) A vector in the kernel of $\pi|_C$ belongs to $C\cap W=\{0\}$. Every class has a representative in $C$, since $v=w+c$. This proves the isomorphism and its dimension formula.
+(a) The kernel of $\pi|_C$ is $C\cap W=\{0\}$, so $\pi|_C$ is injective. It is onto: any $v$ splits as $v=w+c$ with $w\in W$ and $c\in C$, and then $v+W=c+W$. Hence $V/W\cong C$, and $\dim C=\dim V-\dim W$ because a basis of $W$ together with a basis of $C$ is a basis of $V$.
 
-(b) The equation forces $\bar f(v+W)=f(v)$. It is well defined because $v-v'\in W$ implies $f(v)=f(v')$; linearity descends from $f$. Surjectivity of $\pi$ makes the factor unique.
+(b) The equation $f=\bar f\circ\pi$ forces $\bar f(v+W)=f(v)$, so there is at most one such map. This formula is well defined: if $v-v'\in W$, then $f(v)-f(v')=f(v-v')=0$. Linearity of $\bar f$ follows from linearity of $f$.
 
-(c) Apply (b) with $W=\ker f$ and target $\operatorname{Im}f$. The induced map is onto, and a zero image means $v\in\ker f$, the zero quotient class. Part (a) gives rank--nullity.
+(c) Apply (b) with $W=\ker f$, and view $f$ as a map onto $\operatorname{Im}f$. The induced map $\bar f$ is onto. If $\bar f(v+\ker f)=0$, then $f(v)=0$, so $v\in\ker f$ and $v+\ker f$ is the zero class. Thus $\bar f$ is an isomorphism, and (a) gives $\dim V-\dim\ker f=\operatorname{rank}f$.
 
-(d) The map $v+W\mapsto v+W'$ is well defined, linear and onto. Its kernel is precisely $W'/W$. Part (c) gives the asserted quotient isomorphism.
+(d) The map $V/W\to V/W'$, $v+W\mapsto v+W'$, is well defined because $W\subseteq W'$, and it is linear and onto. Its kernel consists of the classes $v+W$ with $v\in W'$, which is $W'/W$. In particular $W'/W$ is a subspace, and (c) gives the isomorphism.
 \end{proof}
 
-The factorisation and first-isomorphism arguments themselves use no finite-dimensional assumption; that assumption is needed for the dimension formulas. This lets us use them on polynomial and function spaces as well.
+Parts (b), (c) and (d) never used a basis or a dimension; only the dimension formulas did. So the same arguments work for spaces of polynomials and of functions, as in the next example.
 
 \begin{example}\label{linear:ex:quotients}
-(1) For a nonzero polynomial $P$ of degree $d$, Euclidean division gives exactly one representative of degree less than $d$ in every class of $\mathbb K[X]/(P)$. Thus the quotient has dimension $d$, even though $\mathbb K[X]$ has infinite dimension. When $P$ is constant the quotient is zero, with the zero remainder understood separately. Over $\R$, the relation $X^2+1=0$ makes the class of $X$ square to $-1$, identifying this quotient with $\C$, as in Cauchy's 1847 construction.
+(1) For a nonzero polynomial $P$ of degree $d$, Euclidean division gives exactly one representative of degree less than $d$ in every class of $\mathbb K[X]/(P)$, the quotient by the subspace of multiples of $P$. So this quotient has dimension $d$, although $\mathbb K[X]$ has infinite dimension. When $P$ is a nonzero constant, $d=0$ and the quotient is zero. Over $\R$, the relation $X^2+1\equiv0$ makes the class of $X$ square to $-1$, and the quotient is a copy of $\C$. This is Cauchy's 1847 construction of the complex numbers.
 
-(2) For $T\subseteq S$, restrict functions from $S$ to $T$. This map is onto, since a function on $T$ can be extended by zero. Its kernel consists of functions vanishing on $T$, so quotienting by that kernel gives $\mathbb K^T$.
+(2) For $T\subseteq S$, restrict functions from $S$ to $T$. This map is onto, since a function on $T$ extends to $S$ by zero. Its kernel consists of the functions that vanish on $T$, and the quotient by that kernel is $\mathbb K^T$.
 
-(3) For $A\in M_{m,n}(\mathbb K)$, the system $Ax=b$ is solvable exactly when $b\in\operatorname{Im}A$. Equivalently, the class of $b$ vanishes in the \emph{cokernel} $\mathbb K^m/\operatorname{Im}A$. Its dimension $m-\operatorname{rank}A$ counts independent compatibility conditions, which Section~\ref{linear:sec:transpose} will identify explicitly.
+(3) For $A\in M_{m,n}(\mathbb K)$, the system $Ax=b$ is solvable exactly when $b\in\operatorname{Im}A$, that is, when the class of $b$ is zero in the \emph{cokernel} $\mathbb K^m/\operatorname{Im}A$. Its dimension $m-\operatorname{rank}A$ counts the independent conditions $b$ must satisfy. Section~\ref{linear:sec:transpose} writes those conditions down.
 \end{example}
 
+You can test part (1). In $\R[X]/(X^2+1)$, multiply the classes of $2+3X$ and $1-X$. The product is $2+X-3X^2$, and replacing $X^2$ by $-1$ leaves $5+X$. In $\C$, $(2+3i)(1-i)=5+i$. The quotient does complex arithmetic without ever mentioning $i$.
+
+Part (2) has a cousin with polynomials. Evaluation at two points, $P\mapsto(P(0),P(1))$, maps the cubics $\R[X]_{\le3}$ onto $\R^2$. Its kernel consists of the cubics that vanish at $0$ and $1$, and every class is the set of cubics through two fixed points. Figure~\ref{fig:v8appAeval} draws five members of one class. Exercise~\ref{ex:v8cAa} finds the kernel and the representatives.
+
+\begin{figure}[ht]
+\centering\fig{linear-ch01-duality-endpoints}
+\caption{One vector of a quotient. Cubics are identified when they agree at $0$ and at $1$, so all five curves, each through $(0,0)$ and $(1,1)$, are the same class. The straight line $X$ is the representative of degree at most one. Any two of the curves differ by a cubic that vanishes at both ends.}
+\label{fig:v8appAeval}
+\end{figure}
+
 \section{The dual space}
+A thermometer, a scale and a ruler each turn an object into one number. In linear algebra the measurements that respect addition and scaling are the linear forms.
+
 \begin{definition}\label{linear:def:dual}
 The \emph{dual space} $V^*$ consists of all linear maps $V\to\mathbb K$, called \emph{linear forms}, with pointwise addition and scaling. For a basis $e_1,\ldots,e_n$, its coordinate forms are specified by $e_i^*(e_j)=\delta_{ij}$.
 \end{definition}
 
-Forms measure a vector by one scalar. Examples are a coordinate, a matrix trace, evaluation of a polynomial at a fixed point, or integration on a suitable function space. Linearity is what these operations share.
+A coordinate is a linear form. So is the trace of a square matrix, the value $P(2)$ of a polynomial, and the integral $\int_0^1P$. The coordinate forms depend on the whole basis, not only on one vector, as the next example shows.
+
+\begin{examplex}[a dual basis by hand]\label{linear-ch01-duality:ex:dualbasis}
+In $\R^2$ take $e_1=(1,0)$ and $e_2=(1,1)$. A form is $\varphi(x,y)=ax+by$. The conditions $e_1^*(e_1)=1$ and $e_1^*(e_2)=0$ say $a=1$ and $a+b=0$, so $e_1^*(x,y)=x-y$. Likewise $e_2^*(e_1)=0$ and $e_2^*(e_2)=1$ give $e_2^*(x,y)=y$.
+
+Now find the coordinates of $(3,5)$. They are $e_1^*(3,5)=-2$ and $e_2^*(3,5)=5$. Check: $-2(1,0)+5(1,1)=(3,5)$. Notice that $e_1^*$ is not the form $x$, although $e_1=(1,0)$ is the first standard vector. Changing $e_2$ changed $e_1^*$.
+
+Figure~\ref{fig:linear-ch01-duality-levels} draws each form as its family of level lines. The point $(3,5)$ lies on the line $x-y=-2$ and on the line $y=5$, and those two labels are its coordinates.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{linear-ch01-duality-levels}
+\caption{A form is a family of parallel level lines. For the basis $e_1=(1,0)$, $e_2=(1,1)$, the coordinate form $e_1^*=x-y$ is constant along lines parallel to $e_2$, and $e_2^*=y$ is constant along lines parallel to $e_1$. The point $(3,5)$ sits on the levels $-2$ and $5$, so $(3,5)=-2e_1+5e_2$.}
+\label{fig:linear-ch01-duality-levels}
+\end{figure}
 
 \begin{proposition}[dual basis]\label{linear:prop:dualbasis}
 The coordinate forms $e_i^*$ form a basis of $V^*$, and every form has the expansion $\varphi=\sum_i\varphi(e_i)e_i^*$. In particular, $\dim V^*=\dim V$.
 \end{proposition}
 \begin{proof}
-The expansion has the same values as $\varphi$ on every basis vector, hence on all vectors. This proves spanning. Evaluating a relation $\sum_i\lambda_ie_i^*=0$ at $e_j$ gives $\lambda_j=0$, proving independence.
+At the basis vector $e_j$, the expansion takes the value $\sum_i\varphi(e_i)\delta_{ij}=\varphi(e_j)$. Two linear forms that agree on a basis agree everywhere, so the expansion equals $\varphi$. This proves that the $e_i^*$ span. For independence, evaluate a relation $\sum_i\lambda_ie_i^*=0$ at $e_j$. The result is $\lambda_j=0$.
 \end{proof}
 
-Matching a basis to its dual gives an isomorphism $V\cong V^*$, but changing the basis changes that matching. Over $\R$, replacing $e_1$ by $2e_1$ replaces its coordinate form by $e_1^*/2$. An inner product can supply an additional identification (Appendix~\ref{linear:ch:inner}). The double dual needs no such choice: a vector evaluates forms at itself.
+\begin{think}
+Matching $e_i$ with $e_i^*$ gives an isomorphism $V\to V^*$. Is it the same isomorphism for every basis? Replace $e_1=(1,0)$ by $2e_1$ in the example above and recompute the first coordinate form.
+\end{think}
+
+It is not. With the basis $2e_1,e_2$, the first coordinate form must take the value $1$ at $(2,0)$ and $0$ at $(1,1)$, so it is $(x-y)/2$. Doubling the vector halved its form. The map $e_i\mapsto e_i^*$ therefore depends on the basis. An inner product can supply a preferred identification of $V$ with $V^*$, and Appendix~\ref{linear:ch:inner} uses it. The double dual needs no choice at all: a vector can be evaluated by every form.
 
 \begin{theorem}[the double dual]\label{linear:thm:bidual}
 For finite-dimensional $V$, the map $\iota:V\to V^{**}$ defined by $\iota(v)(\varphi)=\varphi(v)$ is an isomorphism independent of a basis choice.
 \end{theorem}
 \begin{proof}
-Both the evaluation in $\varphi$ and the dependence on $v$ are linear. If $v\ne0$, extend it to a basis and take the first coordinate form, which evaluates to one on $v$. Thus $\iota$ is injective. Applying the dual-dimension proposition twice gives equal dimensions, so it is surjective.
+For fixed $v$, the value $\varphi(v)$ is linear in $\varphi$, so $\iota(v)$ is a form on $V^*$. For fixed $\varphi$ it is linear in $v$, so $\iota$ is linear. No basis entered the definition. Now suppose $v\ne0$. Extend $v$ to a basis with $v$ as its first vector, and let $\varphi$ be the first coordinate form. Then $\iota(v)(\varphi)=1$, so $\iota(v)\ne0$ and $\iota$ is injective. The dual-basis proposition, applied to $V$ and then to $V^*$, gives $\dim V^{**}=\dim V$. An injective linear map between spaces of the same finite dimension is onto, by rank--nullity.
 \end{proof}
 
 \begin{remark}
-The algebraic evaluation map remains injective in infinite dimension but is no longer onto. To see the obstruction, choose an infinite basis indexed by $I$, so $V^*=\mathbb K^I$. By basis extension, a linear functional on $\mathbb K^I$ can vanish on all finitely supported sequences and take value one on the constant sequence one. It cannot be a finite combination of coordinate evaluations: testing the coordinate unit sequences would make every coefficient zero. It therefore lies outside $\iota(V)$. For $V=\Q[X]$, the coefficient space $V$ is countable whereas its dual is the uncountable sequence space $\Q^{\N}$. Main Chapter~\ref{ch:banach} instead uses continuous forms to obtain a topological dual theory.
+In infinite dimension the evaluation map is still injective, by the same argument with a basis given by Zorn's lemma, but it is no longer onto. Choose a basis of $V$ indexed by an infinite set $I$. A form is fixed by its values on the basis, and those values are arbitrary, so $V^*$ is the space $\mathbb K^I$ of all functions on $I$. Inside $\mathbb K^I$, the finitely supported functions and the constant function $1$ are independent; extend them to a basis of $\mathbb K^I$, and define a form $\Psi$ on $V^*$ that is zero on the finitely supported functions and $1$ on the constant function. Every element of $\iota(V)$ is evaluation at a finite combination $\sum c_ie_i$, that is, $\varphi\mapsto\sum c_i\varphi(e_i)$. If $\Psi$ were of that form, testing it on the function equal to $1$ at $j$ and $0$ elsewhere would give $c_j=0$ for every $j$, so $\Psi$ would be zero. It is not, so $\Psi\notin\iota(V)$. For $V=\Q[X]$ the gap is visible in cardinality: $V$ is countable, and its dual $\Q^{\N}$ is not. Chapter~\ref{ch:banach} restores a good duality by keeping only the continuous forms.
 \end{remark}
 
-A dual basis can also make coordinates easier to find. Polynomial interpolation is a useful example.
+A dual basis also tells you how to find coordinates without solving a system. Polynomial interpolation is the classic case.
 
 \begin{example}[Lagrange interpolation]\label{linear:ex:lagrange}
-Choose distinct $x_0,\ldots,x_n\in\mathbb K$ and let $V=\mathbb K[X]_{\le n}$. Evaluation forms $\varepsilon_i(P)=P(x_i)$ pair with
+Choose distinct $x_0,\ldots,x_n\in\mathbb K$ and let $V=\mathbb K[X]_{\le n}$. The evaluation forms $\varepsilon_i(P)=P(x_i)$ pair with the polynomials
 \[L_j(X)=\prod_{k\ne j}\frac{X-x_k}{x_j-x_k},\qquad\varepsilon_i(L_j)=\delta_{ij}.
 \]
-Evaluating any vanishing combination proves the $L_j$ independent. There are $n+1$ of them, so they form a basis with dual basis $\varepsilon_i$. Thus $P=\sum_jP(x_j)L_j$, and arbitrary prescribed values at these nodes have exactly one interpolant of degree at most $n$.
+Evaluating a vanishing combination $\sum_j\lambda_jL_j=0$ at $x_i$ gives $\lambda_i=0$, so the $L_j$ are independent. There are $n+1$ of them in a space of dimension $n+1$, so they form a basis, and its dual basis is $\varepsilon_0,\ldots,\varepsilon_n$. Thus $P=\sum_jP(x_j)L_j$, and any list of prescribed values at the nodes has exactly one interpolant of degree at most $n$.
 \end{example}
 
-For rectangular matrices, write $\tau_A(X)=\operatorname{tr}(AX)$ with $A\in M_{n,m}(\mathbb K)$ and $X\in M_{m,n}(\mathbb K)$.
+Figure~\ref{fig:linear-ch01-duality-lagrange} draws the three basis polynomials for the nodes $0,\frac12,1$. Each is $1$ at its own node and $0$ at the other two, which is the equation $\varepsilon_i(L_j)=\delta_{ij}$ seen as a picture. For instance $L_1(X)=-4X(X-1)$, and $L_1(\frac14)=\frac34$. Integrating these three polynomials gives Simpson's rule (Exercise~\ref{linear:ex:quadrature}).
+
+\begin{figure}[ht]
+\centering\fig{linear-ch01-duality-lagrange}
+\caption{The Lagrange basis for the nodes $0$, $\frac12$, $1$: $L_0$ (solid), $L_1$ (rust) and $L_2$ (dashed). Each polynomial equals $1$ at its own node and $0$ at the other two. A quadratic with values $y_0,y_1,y_2$ at the nodes is $y_0L_0+y_1L_1+y_2L_2$.}
+\label{fig:linear-ch01-duality-lagrange}
+\end{figure}
+
+Matrices have their own way of writing forms. For $A\in M_{n,m}(\mathbb K)$ and $X\in M_{m,n}(\mathbb K)$, write $\tau_A(X)=\operatorname{tr}(AX)$. For instance, on $2\times2$ matrices the form that reads off the entry $x_{12}$ is $\tau_{E_{21}}$, because $\operatorname{tr}(E_{21}X)=x_{12}$.
 \begin{proposition}[the trace pairing]\label{linear:prop:trace}
 The map $A\mapsto\tau_A$ identifies $M_{n,m}(\mathbb K)$ isomorphically with $M_{m,n}(\mathbb K)^*$. Thus every form on this matrix space has a unique trace representation.
 \end{proposition}
 \begin{proof}
-Since $\operatorname{tr}(AX)=\sum_{i,j}a_{ij}x_{ji}$, evaluating at $E_{ji}$ recovers $a_{ij}$. The map is injective and linear between spaces of dimension $mn$, hence bijective.
+Expanding the trace gives $\operatorname{tr}(AX)=\sum_{i,j}a_{ij}x_{ji}$. At the elementary matrix $X=E_{ji}$, with a single $1$ in row $j$ and column $i$, this is $a_{ij}$. So $\tau_A=0$ forces $A=0$, and the linear map $A\mapsto\tau_A$ is injective. Both spaces have dimension $mn$, so it is bijective.
 \end{proof}
 
 \section{Annihilators and the transpose}\label{linear:sec:transpose}
+Which measurements give zero on a whole subspace? In $\R^3$, the plane $x+y+z=0$ is killed by the form $x+y+z$ and by its multiples, and by nothing else. The plane has dimension $2$, and those forms make a space of dimension $1=3-2$. That count is the first part of the next theorem.
+
 \begin{definition}
 For $S\subseteq V$, its \emph{annihilator} is $S^\circ=\{\varphi\in V^*:\varphi(s)=0\text{ for every }s\in S\}$. For a linear map $f:V\to U$, its \emph{transpose} is $f^{\mathsf T}:U^*\to V^*$, $\psi\mapsto\psi\circ f$.
 \end{definition}
+
+The transpose is the measurement-carrying map. If $\psi$ measures vectors of $U$, then $\psi\circ f$ measures a vector of $V$ by first sending it through $f$.
 
 \begin{theorem}[annihilators]\label{linear:thm:annihilator}
 Let $V$ have finite dimension $n$ and $W\subseteq V$ be a subspace.
@@ -161,16 +241,22 @@ Let $V$ have finite dimension $n$ and $W\subseteq V$ be a subspace.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) Pull a form on $V/W$ back by $\pi$. This gives exactly the forms vanishing on $W$, with inverse given by factorisation through the quotient. The quotient and dual dimensions give the count.
+(a) A form $\bar\psi$ on $V/W$ pulls back to the form $\bar\psi\circ\pi$ on $V$, which vanishes on $W$. Conversely, a form vanishing on $W$ factors through the quotient by Theorem~\ref{linear:thm:quotient}(b). These two maps are inverse to each other and need no choices. The dimension is $\dim(V/W)^*=\dim(V/W)=n-\dim W$.
 
-(b) Every $w\in W$ annihilates the forms in $W^\circ$, so $W\subseteq W^{\circ\circ}$. Applying (a) twice makes their dimensions equal. Taking a basis of $W^\circ$ then expresses $W$ as the common kernel of those $k$ forms.
+(b) Every $w\in W$ is killed by every form in $W^\circ$, so $\iota(w)\in W^{\circ\circ}$; we write this as $W\subseteq W^{\circ\circ}$. Part (a), applied in $V$ and then in $V^*$, gives $\dim W^{\circ\circ}=n-(n-\dim W)=\dim W$. A subspace of the same finite dimension is the whole space, so $W=W^{\circ\circ}$. If $W$ has codimension $k$, then $W^\circ$ has dimension $k$. Take a basis $\varphi_1,\ldots,\varphi_k$ of it. The equality $W=W^{\circ\circ}$ says that $W$ is the set of vectors killed by every form in $W^\circ$, which is the set killed by $\varphi_1,\ldots,\varphi_k$.
 
-(c) A form kills a sum precisely when it kills both summands, proving the first identity. The sum of the two annihilators lies in the annihilator of the intersection. Grassmann's formula, (a) and the first identity show its dimension is
-\[(n-\dim W_1)+(n-\dim W_2)-(n-\dim(W_1+W_2))
+(c) A form kills $W_1+W_2$ exactly when it kills $W_1$ and $W_2$. This is the first identity. For the second, a form in $W_1^\circ+W_2^\circ$ is $\varphi_1+\varphi_2$ with $\varphi_i$ killing $W_i$, so it kills $W_1\cap W_2$. That gives one inclusion. To compare dimensions, use Grassmann's formula in $V^*$, part (a) and the first identity:
+\[\dim(W_1^\circ+W_2^\circ)=(n-\dim W_1)+(n-\dim W_2)-(n-\dim(W_1+W_2))
  =n-\dim(W_1\cap W_2).
 \]
-Equal dimensions prove the second identity.
+The last step is Grassmann's formula in $V$. The two spaces have equal dimension, so they are equal.
 \end{proof}
+
+The transpose of a matrix swaps rows and columns, which looks like bookkeeping. The transpose of a map has a meaning: it pulls measurements back. Here is a fact about matrices that this meaning explains.
+
+\begin{think}
+The matrix $\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}$ has three rows and three columns. How many of its columns are independent? How many of its rows? Look for a relation among the columns first, then try the same coefficients on the rows.
+\end{think}
 
 \begin{theorem}[the transpose]\label{linear:thm:transpose}
 For a linear map $f:V\to U$ between finite-dimensional spaces:
@@ -181,303 +267,403 @@ For a linear map $f:V\to U$ between finite-dimensional spaces:
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) If $f(e_j)=\sum_i a_{ij}u_i$, the coefficient in row $j$, column $i$ of the transpose map is $f^{\mathsf T}(u_i^*)(e_j)=u_i^*(f(e_j))=a_{ij}$.
+Let $e_1,\ldots,e_n$ be the basis of $V$ and $u_1,\ldots,u_m$ the basis of $U$.
 
-(b) The equation $\psi\circ f=0$ says exactly that $\psi$ kills $\operatorname{Im}f$, giving the kernel identity. Every pullback form kills $\ker f$, giving one image inclusion. The kernel identity and the annihilator dimension yield $\operatorname{rank}f^{\mathsf T}=\operatorname{rank}f$. This equals $\dim(\ker f)^\circ$, so the inclusion is equality. The rank computation also proves (c).
+(a) Write $f(e_j)=\sum_ia_{ij}u_i$. By the dual-basis expansion, the coefficient of $e_j^*$ in $f^{\mathsf T}(u_i^*)$ is
+\[f^{\mathsf T}(u_i^*)(e_j)=u_i^*(f(e_j))=a_{ij}.
+\]
+So column $i$ of the matrix of $f^{\mathsf T}$ has entry $a_{ij}$ in row $j$. That matrix is $A^{\mathsf T}$.
+
+(b) The equation $\psi\circ f=0$ says exactly that $\psi$ kills every vector $f(v)$, which is the kernel identity. For the image, a pulled-back form $\psi\circ f$ kills $\ker f$, so $\operatorname{Im}f^{\mathsf T}\subseteq(\ker f)^\circ$. Now count. By rank--nullity, the kernel identity and the annihilator theorem,
+\[\operatorname{rank}f^{\mathsf T}=m-\dim(\operatorname{Im}f)^\circ=m-(m-\operatorname{rank}f)=\operatorname{rank}f.
+\]
+The annihilator theorem also gives $\dim(\ker f)^\circ=n-\dim\ker f=\operatorname{rank}f$. The inclusion is between spaces of equal dimension, so it is an equality.
+
+(c) The count in (b) is the rank identity. In matrix terms, the column rank of $A^{\mathsf T}$ is the row rank of $A$.
 \end{proof}
 
-Row rank equals column rank because pulling measurements back retains the rank of the original map. The kernel identity gives the exact compatibility test for a linear system.
+Row rank equals column rank because pulling measurements back keeps the rank of the original map. Here is the matrix from the think box.
+
+\begin{examplex}[one relation, read twice]\label{linear-ch01-duality:ex:onenine}
+Let $A$ be the matrix with rows $(1,2,3)$, $(4,5,6)$, $(7,8,9)$. The middle column is the average of the other two, so $c_1-2c_2+c_3=0$, and the first two columns are independent. The column rank is $2$. The same coefficients work on the rows: $(1,2,3)-2(4,5,6)+(7,8,9)=0$. The row rank is $2$ as well, as the theorem demands.
+
+That row relation is a certificate. Put $y=(1,-2,1)$. Then $y^{\mathsf T}A=0$, so $y^{\mathsf T}(Ax)=0$ for every $x$: whatever right-hand side you reach satisfies $b_1-2b_2+b_3=0$. The system $Ax=(1,0,0)$ fails that test, since $y^{\mathsf T}b=1$, so it has no solution, and $y$ proves it in one line. The system $Ax=(1,1,1)$ passes the test, and indeed $x=(-1,1,0)$ solves it. The next corollary says the test never lies.
+\end{examplex}
 
 \begin{corollary}[Fredholm alternative]\label{linear:cor:fredholm}
 For $A\in M_{m,n}(\mathbb K)$ and $b\in\mathbb K^m$, the equation $Ax=b$ is solvable exactly when $y^{\mathsf T}b=0$ for every $y$ satisfying $A^{\mathsf T}y=0$. Exactly one alternative holds: a solution $x$ exists, or a vector $y$ satisfies $A^{\mathsf T}y=0$ and $y^{\mathsf T}b=1$.
 \end{corollary}
 \begin{proof}
-Identify forms on $\mathbb K^m$ with row vectors. The transpose theorem gives $\ker A^{\mathsf T}=(\operatorname{Im}A)^\circ$, whose annihilator is $\operatorname{Im}A$. This proves the test. A failed test gives $y^{\mathsf T}b\ne0$; rescale $y$ to make it one. Such a certificate cannot coexist with a solution, since then $y^{\mathsf T}b=y^{\mathsf T}Ax=0$.
+Identify forms on $\mathbb K^m$ with vectors $y$ through $b\mapsto y^{\mathsf T}b$. The transpose theorem says $\ker A^{\mathsf T}=(\operatorname{Im}A)^\circ$. Taking annihilators and using $W^{\circ\circ}=W$, the vectors $b$ killed by every $y\in\ker A^{\mathsf T}$ are exactly those in $\operatorname{Im}A$. This is the test. If the test fails for $b$, some $y\in\ker A^{\mathsf T}$ has $y^{\mathsf T}b\ne0$, and dividing $y$ by that scalar makes it $1$. Both alternatives cannot hold at once: a solution would give $y^{\mathsf T}b=y^{\mathsf T}Ax=(A^{\mathsf T}y)^{\mathsf T}x=0$.
 \end{proof}
 
-A solution certifies consistency by substitution. The other certificate combines the equations into $0=1$, certifying inconsistency. This finite-dimensional duality also underlies linear programming and Delsarte's bounds in Volume~3.
-\begin{example}[Lights Out]\label{linear:ex:lightsout}
-Pressing a cell of a Lights Out board toggles that cell and its horizontal and vertical neighbours. Over $\mathbb F_2$, a press pattern $x$ changes the board by $Ax$, where $A$ has ones for self and neighbour incidences. Order is irrelevant and double presses cancel. Thus switching off $b$ is the linear problem $Ax=b$, with symmetric $A$.
+A solution proves that a system is consistent: substitute it. The vector $y$ proves the opposite: it combines the equations into $0=1$. Figure~\ref{fig:v8appAcert} shows the smallest interesting case, three equations in two unknowns. The same pairing of a solution with a certificate of impossibility is the duality of linear programming, and it gives Delsarte's bounds in Volume~3.
 
-On the $5\times5$ board the kernel has dimension two, with independent quiet patterns $q_1,q_2$. A board $b$ is solvable exactly when $q_1\cdot b=q_2\cdot b=0$, so one quarter of configurations are solvable and each has four press patterns. The $3\times3$ and $6\times6$ boards are invertible; the $4\times4$ board has kernel dimension four. The row argument below proves these claims exactly.
+\begin{figure}[ht]
+\centering\fig{appA-rw-certificate}
+\caption{The map $(x_1,x_2)\mapsto(x_1,x_2,x_1+x_2)$ has its image killed by the form $(-1,-1,1)$. So $b_3-b_1-b_2=0$ is the whole compatibility test for its three equations.}
+\label{fig:v8appAcert}
+\end{figure}
+
+\begin{example}[Lights Out]\label{linear:ex:lightsout}
+Pressing a cell of a Lights Out board toggles that cell and its horizontal and vertical neighbours. Work over $\mathbb F_2$. A press pattern $x$ changes the board by $Ax$, where $A$ has a $1$ for each cell and each of its neighbours. Order does not matter, and pressing a cell twice does nothing. So switching off a board $b$ is the linear problem $Ax=b$, and the matrix $A$ is symmetric.
+
+On the $5\times5$ board the kernel has dimension two, with independent quiet patterns $q_1,q_2$. A board $b$ is solvable exactly when $q_1\cdot b=q_2\cdot b=0$, so one quarter of all configurations are solvable, and each has four press patterns. The $3\times3$ and $6\times6$ boards are invertible, and the $4\times4$ board has kernel dimension four. The row argument below proves these claims exactly.
 \end{example}
 
-Here is an exact way to obtain the board ranks. On an $n\times n$ board, let $B_n$ have ones on its diagonal and adjacent diagonals. A quiet press pattern with row vectors $r_j$ satisfies
+The board ranks can be found by hand, one row at a time. On an $n\times n$ board, let $B_n$ be the $n\times n$ matrix with ones on the diagonal and on the two diagonals next to it. Suppose a press pattern with rows $r_1,\ldots,r_n$ is \emph{quiet}, that is, it changes nothing. Row $j$ of the board is toggled by $B_nr_j$ from its own row and by $r_{j-1}+r_{j+1}$ from the rows above and below. Over $\mathbb F_2$ quietness says
 \[r_{j+1}=B_nr_j+r_{j-1},\qquad r_0=r_{n+1}=0.
 \]
-Hence it is determined by its first row. Define matrix polynomials $P_0=0,P_1=I$, $P_{j+1}=B_nP_j+P_{j-1}$. The allowable first rows are exactly $\ker P_{n+1}$. For $n=5$,
+So the first row determines the whole pattern. Define matrices $P_0=0$, $P_1=I$, $P_{j+1}=B_nP_j+P_{j-1}$; then $r_j=P_jr_1$. The pattern is quiet exactly when the imaginary row $r_{n+1}$ vanishes, so the allowed first rows are exactly $\ker P_{n+1}$. For $n=5$,
 \[P_6=B_5^5+B_5=
 \begin{pmatrix}0&1&1&0&1\\1&1&1&0&0\\1&1&0&1&1\\0&0&1&1&1\\1&0&1&1&0\end{pmatrix}.
 \]
-Its kernel consists of $(b+c,b,c,b,b+c)$, as its rows show directly. Propagating the choices $(b,c)=(1,0),(0,1)$ gives two independent quiet patterns $q_1,q_2$ (Figure~\ref{linear:fig:lightsout} shows one). Therefore $\dim\ker A=2$, and symmetry plus Fredholm gives
+Its kernel consists of the vectors $(b+c,b,c,b,b+c)$, as you can check against its rows. Propagating the choices $(b,c)=(1,0)$ and $(0,1)$ gives two independent quiet patterns $q_1,q_2$; Figure~\ref{linear:fig:lightsout} shows one. Therefore $\dim\ker A=2$. Since $A$ is symmetric, $\ker A^{\mathsf T}=\ker A$, and the Fredholm alternative gives
 \[b\text{ solvable}\iff q_1\cdot b=q_2\cdot b=0\quad\text{in }\mathbb F_2.
 \]
-The two independent checks leave $2^{23}$ boards, one quarter of all configurations. Each solution set is a coset of the two-dimensional kernel and has four press patterns.
+Two independent conditions leave $2^{23}$ of the $2^{25}$ boards, one quarter. Each solution set is a coset of the two-dimensional kernel, so it has four press patterns.
 
-The same recurrence gives $P_4=B_3^3$ with determinant one, $P_5=B_4^4+B_4^2+I=0$, and $P_7=B_6^6+B_6^4+I$ with determinant one, all in $\mathbb F_2$. These are finite matrix identities obtained by the stated recurrence and elimination. For an explicit check of the last determinant, its rows are
+The same recurrence gives $P_4=B_3^3$ with determinant one, $P_5=B_4^4+B_4^2+I=0$, and $P_7=B_6^6+B_6^4+I$ with determinant one, all over $\mathbb F_2$. These are finite matrix computations with the recurrence. To check the last determinant yourself, the rows of $P_7$ are
 \[(1,0,0,0,1,0),\ (0,1,0,1,0,1),\ (0,0,0,0,1,0),\]
 \[(0,1,0,0,0,0),\ (1,0,1,0,1,0),\ (0,1,0,0,0,1).
 \]
-Their homogeneous equations successively force coordinates $5,2,1,6,4,3$ to zero. Thus the $3\times3$ and $6\times6$ boards are invertible, while the $4\times4$ board has kernel dimension four. Exercise~\ref{linear:ex:lights3} gives explicit single-light solutions for the smallest case. The electronic game was marketed by Tiger Electronics in 1995, but the parity algebra does not depend on the device.
+If $P_7v=0$, the third and fourth rows force $v_5=v_2=0$, then the first row forces $v_1=0$, the sixth $v_6=0$, the second $v_4=0$, and the fifth $v_3=0$. So the $3\times3$ and $6\times6$ boards are invertible, while on the $4\times4$ board every first row is allowed and the kernel has dimension four. Exercise~\ref{linear:ex:lights3} finds the press patterns that switch a single light on the smallest board. The electronic game was sold by Tiger Electronics from 1995; the parity algebra is older than the toy.
 \begin{figure}[ht]
 \centering
 \fig{linear-ch01-lightsout}
-\caption{Lights Out. Left: pressing the marked button toggles it and its four neighbours. Right: one of the two quiet
-patterns of the $5\times5$ board; pressing all its lit buttons changes nothing, and every solvable configuration has an
-even number of lit lights in common with it.}
+\caption{Lights Out. Left: pressing the marked button toggles it and its four neighbours. Right: one of the two quiet patterns of the $5\times5$ board. Pressing all its lit buttons changes nothing, and every solvable configuration has an even number of lit lights in common with it.}
 \label{linear:fig:lightsout}
 \end{figure}
 
 \section{The dimension argument}\label{linear:sec:dimarg}
 
-To bound a family's size, represent its members by independent vectors in a finite-dimensional space. The resulting upper bound is simply the dimension. Volume~3 uses this method throughout combinatorics; here are three examples.
+To bound the size of a family, represent its members by independent vectors in a space of known dimension. The bound is the dimension. Volume~3 uses this method throughout combinatorics. We return first to the clubs of the opening.
+
+\begin{examplex}[four clubs, four residents]\label{linear-ch01-duality:ex:fourclubs}
+In the town $\{1,2,3,4\}$, let club $C_i$ be everyone except resident $i$. Figure~\ref{fig:linear-ch01-duality-oddtown} draws the membership table. Each club has $3$ members and any two share $2$. Over $\mathbb F_2$ the rows $v_i$ of the table satisfy $v_i\cdot v_i=3\equiv1$ and $v_i\cdot v_j=2\equiv0$ for $i\ne j$. Their dot-product matrix is the identity.
+
+Now suppose $\lambda_1v_1+\cdots+\lambda_4v_4=0$. Take the dot product with $v_2$. Every term but one vanishes, and what remains is $\lambda_2=0$. The same works for each index, so the four rows are independent in $\mathbb F_2^4$. A fifth club would need a fifth independent vector in a four-dimensional space.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{linear-ch01-duality-oddtown}
+\caption{Four clubs on four residents. Row $C_i$ is shaded where resident $j$ belongs to club $i$; club $i$ leaves out resident $i$. Sizes are odd and overlaps even, so modulo $2$ the matrix of dot products is the identity, and the rows are independent.}
+\label{fig:linear-ch01-duality-oddtown}
+\end{figure}
 
 \begin{theorem}[Oddtown; Berlekamp, 1969]\label{linear:thm:oddtown}
 Suppose subsets $C_1,\ldots,C_m$ of $\{1,\ldots,n\}$ have odd sizes and distinct pairs have even intersection sizes. Then $m\le n$.
 \end{theorem}
 \begin{proof}
-Their indicators $v_i\in\mathbb F_2^n$ satisfy $v_i\cdot v_j=\delta_{ij}$. Taking the dot product of $\sum_i\lambda_iv_i=0$ with $v_j$ yields $\lambda_j=0$. They are independent, so at most $n$ can occur.
+Let $v_i\in\mathbb F_2^n$ be the indicator vector of $C_i$. Then $v_i\cdot v_j$ is $|C_i\cap C_j|$ modulo $2$, so $v_i\cdot v_j=\delta_{ij}$. Take the dot product of a relation $\sum_i\lambda_iv_i=0$ with $v_j$. It gives $\lambda_j=0$. The $v_i$ are independent, so $m\le n$ by Theorem~\ref{linear:thm:dim}.
 \end{proof}
 
-The $32$ singleton clubs meet the town's rules, and the theorem excludes $33$. Evaluation made the Lagrange polynomials independent in the same way: measurements gave an identity pairing matrix. A triangular pairing matrix also suffices.
+This answers the opening. The $32$ singletons follow the rules, and the theorem forbids a $33$rd club. The proof used measurements, the dot products with $v_j$, whose table of values on the vectors was the identity. The Lagrange polynomials were proved independent in the same way. A triangular table is enough.
 
 \begin{proposition}[triangular criterion]\label{linear:prop:triangular}
 Suppose vectors $v_1,\ldots,v_m\in V$ and forms $\varphi_1,\ldots,\varphi_m\in V^*$ obey $\varphi_i(v_i)\ne0$, with $\varphi_i(v_j)=0$ whenever $j<i$. Then both listed families are independent.
 \end{proposition}
 \begin{proof}
-In a nontrivial vector relation, take the largest index $k$ with nonzero coefficient and apply $\varphi_k$. All other terms vanish, a contradiction. In a nontrivial relation between forms, take the smallest nonzero coefficient index $k$ and evaluate at $v_k$. The terms with larger indices vanish by triangularity, and those with smaller indices have zero coefficient. Again the diagonal term cannot vanish.
+\emph{The vectors.} Suppose $\sum_j\lambda_jv_j=0$ with some coefficient nonzero, and let $k$ be the largest index with $\lambda_k\ne0$. Apply $\varphi_k$. The terms with $j<k$ vanish by triangularity, and those with $j>k$ have zero coefficient. What remains is $\lambda_k\varphi_k(v_k)=0$, which is impossible.
+
+\emph{The forms.} Suppose $\sum_i\mu_i\varphi_i=0$ with some coefficient nonzero, and let $k$ be the smallest index with $\mu_k\ne0$. Evaluate at $v_k$. The terms with $i>k$ vanish by triangularity, since then $k<i$, and those with $i<k$ have zero coefficient. What remains is $\mu_k\varphi_k(v_k)=0$, again impossible.
 \end{proof}
 
-A \emph{hyperplane} is a codimension-one subspace, equivalently the kernel of a nonzero form by Theorem~\ref{linear:thm:annihilator}. The trace pairing lets us recognise a matrix hyperplane without choosing its basis.
+A \emph{hyperplane} is a subspace of codimension one. By Theorem~\ref{linear:thm:annihilator} it is the kernel of a nonzero form. On matrices the trace pairing writes every hyperplane as $\{X:\operatorname{tr}(AX)=0\}$ for some $A\ne0$. Take $n=2$ and $A=I$: the hyperplane is the trace-zero matrices, and it contains the invertible matrix $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. With $A=E_{11}$ the hyperplane is $\{x_{11}=0\}$, and the same matrix works again. That is no accident.
 
 \begin{theorem}\label{linear:thm:hyperplane}
 For every $n\ge2$, each hyperplane in $M_n(\mathbb K)$ contains an invertible matrix.
 \end{theorem}
 \begin{proof}
-Write the hyperplane as $\{X:\operatorname{tr}(AX)=0\}$ with $A\ne0$. Row and column elimination give $A=PJ_rQ$, where $P,Q$ are invertible and $J_r$ is diagonal with $r$ ones and the rest zero. Let $C$ cyclically permute the $n$ coordinate vectors. Since $n\ge2$, it has zero diagonal and is invertible. Then $X=Q^{-1}CP^{-1}$ is invertible and
-\[\operatorname{tr}(AX)=\operatorname{tr}(PJ_rCP^{-1})=\operatorname{tr}(J_rC)=0.
+Write the hyperplane as $\{X:\operatorname{tr}(AX)=0\}$ with $A\ne0$. Row and column elimination give $A=PJ_rQ$, where $P,Q$ are invertible and $J_r$ is diagonal with $r$ ones followed by zeros. Let $C$ be the matrix that permutes the $n$ coordinate vectors cyclically, $Ce_i=e_{i+1}$ with indices modulo $n$. It is invertible, and since $n\ge2$ no coordinate vector is fixed, so its diagonal is zero. Put $X=Q^{-1}CP^{-1}$. It is invertible, and by cyclicity of the trace
+\[\operatorname{tr}(AX)=\operatorname{tr}(PJ_rCP^{-1})=\operatorname{tr}(J_rC)=0,
 \]
+because $\operatorname{tr}(J_rC)$ is the sum of the first $r$ diagonal entries of $C$.
 \end{proof}
 
-At $n=1$ the only hyperplane is $\{0\}$, so the restriction is necessary. Although singular matrices satisfy one polynomial equation, they cannot contain a whole linear hyperplane when $n\ge2$. Exercise~\ref{linear:ex:singularspace} asks for large singular subspaces instead.
+At $n=1$ the only hyperplane is $\{0\}$, so the hypothesis $n\ge2$ is needed. The singular matrices are the zeros of one polynomial, the determinant, yet for $n\ge2$ they contain no whole hyperplane. How large can a space of singular matrices be? Exercise~\ref{linear:ex:singularspace} answers.
+
+One more use of the dual space: choosing interpolation points for any finite-dimensional space of functions.
 
 \begin{proposition}[unisolvent points]\label{linear:prop:unisolvent}
 For an $n$-dimensional space $V$ of functions $S\to\mathbb K$, there exist $s_1,\ldots,s_n\in S$ such that every prescribed value list $y_1,\ldots,y_n$ has exactly one interpolant in $V$.
 \end{proposition}
 \begin{proof}
-The evaluations $\varepsilon_s$ span $V^*$. Indeed, their span has annihilator consisting of functions zero at every point, hence only the zero function; the annihilator dimension theorem makes the span all of $V^*$. Extract an evaluation basis $\varepsilon_{s_1},\ldots,\varepsilon_{s_n}$. The map $f\mapsto(f(s_1),\ldots,f(s_n))$ is injective, since its zero vectors are killed by every form. Equal dimensions make it bijective. For $n=0$, the empty value list has the unique zero interpolant.
+For $n=0$ the empty list has the unique interpolant $0$; assume $n\ge1$. Each point $s\in S$ gives an evaluation form $\varepsilon_s(f)=f(s)$ on $V$. These forms span $V^*$. Indeed, identify $V$ with $V^{**}$; a function killed by every $\varepsilon_s$ is zero at every point, so it is the zero function. The annihilator of the span is therefore $\{0\}$, and Theorem~\ref{linear:thm:annihilator}(a), applied in $V^*$, says the span has dimension $n$. It is all of $V^*$. A spanning family contains a basis, so some $\varepsilon_{s_1},\ldots,\varepsilon_{s_n}$ form a basis of $V^*$. The map $f\mapsto(f(s_1),\ldots,f(s_n))$ is then injective: if all these values vanish, $f$ is killed by a basis of $V^*$, hence by every form, and so $f=0$. An injective linear map $V\to\mathbb K^n$ between spaces of dimension $n$ is bijective.
 \end{proof}
 
-Any $n+1$ distinct nodes work for univariate polynomials of degree at most $n$. Likewise any $2N+1$ distinct circle points determine a trigonometric polynomial of degree $N$ (Exercise~\ref{linear:ex:trig}). In two variables, six points on a circle fail for degree-two polynomials, since the circle's nonzero quadratic equation vanishes there. Some other choice of six points must work; an added exercise constructs one.
+The proposition says that good points exist, not which ones. For polynomials in one variable of degree at most $n$, any $n+1$ distinct nodes work. Any $2N+1$ distinct points of the circle work for trigonometric polynomials of degree $N$ (Exercise~\ref{linear:ex:trig}). In two variables, care is needed. Six points on the unit circle fail for polynomials of total degree at most two, because the nonzero quadratic $x^2+y^2-1$ vanishes at all of them. Exercise~\ref{ex:v8cAd} gives six points that do work.
 
 \begin{beauty}
-Annihilators reverse inclusion and exchange sums with intersections. The double annihilator returns the original finite-dimensional subspace. Pulling forms back turns a map around and preserves its rank. These are concrete dualities: the same structure can be studied through vectors or through measurements. Projective geometry in Volume~9 and optimisation provide further versions with their own hypotheses.
+Annihilators reverse inclusion and exchange sums with intersections. Taking the annihilator twice returns the original subspace. Pulling forms back along a map turns the map around and keeps its rank. These are concrete dualities: the same structure can be studied through its vectors or through its measurements. Projective geometry in Volume~9 and optimisation offer further versions, each with its own hypotheses.
 \end{beauty}
 
+\section{Workshop: how many clubs if every overlap is even?}\label{linear-ch01-duality:sec:workshop}
+
+Change one rule in the town. Every club must now have an \emph{even} number of members, and any two clubs still share an even number. The empty club is allowed. How many clubs can $n$ people form?
+
+Small cases first. With one person, only the empty club is even, so the answer is $1$. With two people, the clubs $\varnothing$ and $\{1,2\}$ work, and no other club is even. The answer is $2$. With four people, pair them up as $\{1,2\}$ and $\{3,4\}$ and use every union of pairs: $\varnothing$, $\{1,2\}$, $\{3,4\}$, $\{1,2,3,4\}$. Every club is even, and any two share $0$, $2$ or $4$ people. That is $4$ clubs. With six people the same pairing gives $8$. Figure~\ref{fig:linear-ch01-duality-eventown} compares these numbers with Oddtown.
+
+A first attempt copies the Oddtown proof. Write the clubs as vectors in $\mathbb F_2^n$. Now every dot product is zero, including the dot product of a club with itself. The Oddtown trick of dotting a relation with $v_j$ gives $0=0$ and proves nothing. Worse, the clubs are not independent at all: in the four-person town, $\{1,2\}+\{3,4\}=\{1,2,3,4\}$. The rule that killed $33$ clubs in Oddtown is silent here, and the pairing construction suggests why: the answer grows like $2^{n/2}$, much faster than $n$.
+
+Change the point of view. Instead of counting vectors, look at the set they span. If $u$ and $v$ are two club vectors, then $u+v$ is the symmetric difference of the two clubs, and
+\[(u+v)\cdot(u+v)=u\cdot u+2\,u\cdot v+v\cdot v=0,\qquad (u+v)\cdot w=u\cdot w+v\cdot w=0
+\]
+for every club vector $w$. The dot product is bilinear, so the same holds for every linear combination. In other words, the span $W$ of the clubs is itself a family of even clubs with even overlaps. It contains the original clubs, and its vectors satisfy $u\cdot v=0$ for all $u,v\in W$.
+
+That last condition says $W\subseteq W^\perp$, where $W^\perp$ is the set of vectors whose dot product with every vector of $W$ is zero. The dot product turns each vector $y$ into the form $x\mapsto y\cdot x$, and this identifies $\mathbb F_2^n$ with its dual: it is the matrix picture of the dual basis, with $e_i$ matched to $e_i^*$. Under that identification $W^\perp$ is the annihilator $W^\circ$, so Theorem~\ref{linear:thm:annihilator}(a) gives
+\[\dim W^\perp=n-\dim W.
+\]
+Now $W\subseteq W^\perp$ forces $\dim W\le n-\dim W$, so $\dim W\le n/2$. A space of dimension $d$ over $\mathbb F_2$ has $2^d$ vectors. The number of clubs is at most $|W|\le2^{\lfloor n/2\rfloor}$, and the pairing construction reaches it. For the town of $32$ people the answer is $2^{16}=65536$ clubs, against $32$ in Oddtown.
+
+The duality did the work that independence could not. A subspace that is orthogonal to itself cannot be larger than its own annihilator, and the annihilator has the complementary dimension. Both towns appear in Berlekamp's 1969 paper, whose title is about intersections of even size.
+
 \begin{figure}[ht]
-\centering\fig{appA-rw-evaluation}
-\caption{On cubic polynomials, evaluation at zero and one has kernel spanned by $X^2-X$ and $X^3-X$. The quotient keeps exactly the two endpoint values; the linear interpolant selects a representative.}
-\label{fig:v8appAeval}
+\centering\fig{linear-ch01-duality-eventown}
+\caption{Largest families of clubs on $n$ people. With odd clubs and even overlaps (Oddtown) the maximum is $n$. With even clubs and even overlaps (Eventown) it is $2^{\lfloor n/2\rfloor}$, reached by pairing the people and taking unions of pairs. The two rules differ by one parity, and the answers differ by an exponential.}
+\label{fig:linear-ch01-duality-eventown}
 \end{figure}
-\begin{figure}[ht]
-\centering\fig{appA-rw-certificate}
-\caption{The map $(x_1,x_2)\mapsto(x_1,x_2,x_1+x_2)$ has image annihilated by $(-1,-1,1)$. The scalar $b_3-b_1-b_2$ is the compatibility test for its three equations.}
-\label{fig:v8appAcert}
-\end{figure}
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} In a town of $5$ people, find $4$ even clubs with even overlaps. Then show that $5$ such clubs cannot exist.
+
+\textbf{Hint 1.} Pair four of the people and leave the fifth out. \textbf{Hint 2.} For the bound, the span of the clubs has dimension at most $\lfloor5/2\rfloor=2$.
+
+\textbf{Solution.} The clubs $\varnothing$, $\{1,2\}$, $\{3,4\}$ and $\{1,2,3,4\}$ have sizes $0,2,2,4$ and pairwise overlaps $0,0,0,0,2,2$, all even. For the bound, the workshop showed that the span $W$ of any valid family satisfies $W\subseteq W^\perp$, so $2\dim W\le5$ and $\dim W\le2$. Then $W$ has at most $2^2=4$ vectors, and a family of distinct clubs inside it has at most $4$ members. Five clubs are impossible.
+
+\section*{What this chapter prepares}
+
+Dimension is the one number this appendix keeps returning to. The exchange lemma makes it well defined, and Grassmann's formula and rank--nullity count with it. A quotient keeps the directions that survive when a subspace is ignored, without choosing a complement. A form is a linear measurement; the dual space has the same dimension as the space, and the double dual is the space itself, with no choice. Annihilators turn subspaces into conditions, and the transpose carries those conditions back along a map. That is why row rank equals column rank, and why an unsolvable system always has a one-line certificate.
+
+Appendices~\ref{linear:ch:eigen} and~\ref{linear:ch:inner} use quotients and annihilators to split a space along an operator and along an inner product. Chapter~\ref{ch:banach} needs forms on infinite-dimensional spaces, where linear is no longer enough: on polynomials with the norm $\sup_{[0,1]}|P|$, the form $P\mapsto P'(1)$ takes the value $n$ at $X^n$, a polynomial of norm $1$, so it is not continuous. The next question, in Appendix~\ref{linear:ch:volume}, is how much a linear map stretches space. The map $(x,y)\mapsto(2x+y,\,x+2y)$ sends the unit square to a parallelogram of area $3$, and the number $3$ is a determinant.
+
 \section{Exercises}
 \begin{exercise}[$\star$]\label{linear:ex:logs}
-Prove rational independence of $\log2,\log3,\log5$, then of the logarithms of all primes. Infer another proof that $\R$ has infinite dimension over $\Q$.
+Prove that $\log2,\log3,\log5$ are linearly independent over $\Q$, and then that the logarithms of all primes are. Deduce another proof that $\R$ has infinite dimension over $\Q$.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:grassmann}
-For two six-dimensional subspaces of a ten-dimensional space, determine every possible intersection dimension. Realise $U+W$ as $(U\oplus W)/D$ with $D\cong U\cap W$, and recover Grassmann's identity by rank--nullity.
+Two six-dimensional subspaces sit in a ten-dimensional space. Find every possible dimension of their intersection. Then write $U+W$ as $(U\oplus W)/D$ with $D\cong U\cap W$, and recover Grassmann's formula from rank--nullity.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:quotientdual}
-For a subspace $W$ of finite-dimensional $V$, restrict forms to construct the canonical isomorphism $V^*/W^\circ\cong W^*$.
+For a subspace $W$ of finite-dimensional $V$, restrict forms to $W$ to build the canonical isomorphism $V^*/W^\circ\cong W^*$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:traceform}
-(a) Prove that a form on $M_n(\mathbb K)$, $n\ge1$, satisfies $\varphi(XY)=\varphi(YX)$ for all matrices exactly when it is a multiple of trace. (b) Show that commutators $XY-YX$ span the trace-zero hyperplane.
+(a) Prove that a form on $M_n(\mathbb K)$, $n\ge1$, satisfies $\varphi(XY)=\varphi(YX)$ for all matrices exactly when it is a multiple of the trace. (b) Show that the commutators $XY-YX$ span the hyperplane of trace-zero matrices.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:symanti}
-Under $\operatorname{tr}(AX)$ on real square matrices, identify the annihilators of the symmetric subspace and the upper triangular subspace.
+Using the pairing $\operatorname{tr}(AX)$ on real square matrices, find the annihilator of the symmetric matrices and the annihilator of the upper triangular matrices.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:shift}
-Classify the forms on $\R[X]_{\le n}$ unchanged by $P(X)\mapsto P(X+1)$, for every $n\ge0$.
+Find all forms on $\R[X]_{\le n}$ that are unchanged by the shift $P(X)\mapsto P(X+1)$, for every $n\ge0$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:quadrature}
-(a) At distinct nodes $x_0,\ldots,x_n\in[0,1]$, prove existence and uniqueness of weights integrating every polynomial of degree at most $n$ exactly. (b) Compute the weights at $0,1/2,1$ and verify exactness through degree three: Simpson's rule.
+(a) Given distinct nodes $x_0,\ldots,x_n\in[0,1]$, prove that there are unique weights $w_0,\ldots,w_n$ with $\int_0^1P=\sum_iw_iP(x_i)$ for every polynomial of degree at most $n$. (b) Compute the weights for the nodes $0,\frac12,1$, and check that the rule is exact through degree three. This is Simpson's rule.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:trig}
-For complex trigonometric polynomials $\sum_{|k|\le N}c_ke^{ikx}$, prove unique interpolation at any $2N+1$ distinct points of $[0,2\pi)$.
+For complex trigonometric polynomials $\sum_{|k|\le N}c_ke^{ikx}$, prove that the values at any $2N+1$ distinct points of $[0,2\pi)$ can be prescribed, and determine the polynomial uniquely.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:lights3}
-On a $3\times3$ Lights Out board, construct press patterns toggling each individual light alone. Use only exact parity arguments, then explain why this solves every configuration.
+On a $3\times3$ Lights Out board, find press patterns that toggle each single light and nothing else. Check them by counting parities exactly, then explain why this solves every configuration.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:eventown}
-\emph{Reverse parity rules.} Suppose $C_1,\ldots,C_m\subseteq\{1,\ldots,n\}$ have even sizes and odd pairwise intersections. Prove $m\le n+1$, improving to $m\le n$ for even $m$, by studying $J-I$ over $\mathbb F_2$.
+\emph{Reverse parity rules.} Suppose $C_1,\ldots,C_m\subseteq\{1,\ldots,n\}$ have even sizes and odd pairwise intersections. Prove $m\le n+1$, and $m\le n$ when $m$ is even, by studying $J-I$ over $\mathbb F_2$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:singularspace}
-(a) Construct a singular-matrix subspace of dimension $n(n-1)$. (b) If every nonzero matrix in a subspace of $M_n(\mathbb K)$ is invertible, bound its dimension by $n$. Attain dimension two in $M_2(\R)$.
+(a) Construct a subspace of $M_n(\mathbb K)$ of dimension $n(n-1)$ in which every matrix is singular. (b) If every nonzero matrix in a subspace of $M_n(\mathbb K)$ is invertible, prove that the subspace has dimension at most $n$. Find such a subspace of dimension two in $M_2(\R)$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:hyperplanes}
-For $\varphi,\varphi_1,\ldots,\varphi_k\in V^*$, prove that $\varphi$ belongs to their span exactly when $\bigcap_{i=1}^k\ker\varphi_i\subseteq\ker\varphi$. You may take $V$ finite-dimensional as in the annihilator theorem; determine why the finite family of forms also permits the result for arbitrary $V$.
+For $\varphi,\varphi_1,\ldots,\varphi_k\in V^*$, prove that $\varphi$ is a combination of the $\varphi_i$ exactly when $\bigcap_{i=1}^k\ker\varphi_i\subseteq\ker\varphi$. You may first take $V$ finite-dimensional and use the annihilator theorem. Then explain why the result holds for every $V$, because only finitely many forms are involved.
 \end{exercise}
 \begin{exercise}[$\star\star\star$]\label{linear:ex:hamel}
-Choose a basis of $\R$ over $\Q$ using Zorn (Volume~7, Chapter~1). Construct an additive function $f:\R\to\R$ that is not $x\mapsto cx$ for any real $c$. Prove it is unbounded on every nondegenerate interval. Single-point intervals are excluded from this claim.
+Choose a basis of $\R$ over $\Q$ using Zorn's lemma (Volume~7, Chapter~1). Construct an additive function $f:\R\to\R$ that is not $x\mapsto cx$ for any real $c$. Prove that it is unbounded on every interval of positive length.
 \end{exercise}
 \begin{exercise}[$\star\star\star$]\label{linear:ex:fisher}
 \emph{Constant intersections.} For $n\ge1$, let $C_1,\ldots,C_m$ be distinct subsets of $\{1,\ldots,n\}$ with $|C_i\cap C_j|=\lambda\ge1$ whenever $i\ne j$. Show $m\le n$ using a real Gram matrix.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:v8cAa}
-\emph{Cubic polynomials modulo endpoint zeros.} In $V=\R[X]_{\le3}$ let $W=\operatorname{span}(X^2-X,X^3-X)$. Find $W^\circ$ and identify $V/W$ with $\R^2$ by endpoint evaluations. Give the unique linear representative of each class and reduce $1+2X+3X^2+4X^3$.
+\emph{Cubic polynomials modulo endpoint zeros.} In $V=\R[X]_{\le3}$ let $W=\operatorname{span}(X^2-X,X^3-X)$. Find $W^\circ$, and identify $V/W$ with $\R^2$ by evaluation at $0$ and $1$. Give the unique representative of degree at most one in each class, and reduce $1+2X+3X^2+4X^3$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cAb}
-\emph{All complements as graphs.} Fix $V=W\oplus C$. Prove that every complement of $W$ is uniquely $\{L(c)+c:c\in C\}$ for a linear $L:C\to W$. Over $\mathbb F_q$, deduce that a $k$-dimensional subspace of an $n$-dimensional space has $q^{k(n-k)}$ complements.
+\emph{All complements as graphs.} Fix $V=W\oplus C$. Prove that every complement of $W$ is $\{L(c)+c:c\in C\}$ for exactly one linear map $L:C\to W$. Deduce that over $\mathbb F_q$ a $k$-dimensional subspace of an $n$-dimensional space has $q^{k(n-k)}$ complements.
 \end{exercise}
 \begin{exercise}[$\star$]\label{ex:v8cAc}
-\emph{Three equations and one certificate.} For $A(x_1,x_2)=(x_1,x_2,x_1+x_2)$ over any field, find $\ker A^{\mathsf T}$. Classify solvable $Ax=b$ and give a certificate with $y^{\mathsf T}b=1$ whenever it is unsolvable.
+\emph{Three equations and one certificate.} For $A(x_1,x_2)=(x_1,x_2,x_1+x_2)$ over any field, find $\ker A^{\mathsf T}$. Decide which systems $Ax=b$ are solvable, and give a certificate $y$ with $A^{\mathsf T}y=0$ and $y^{\mathsf T}b=1$ whenever one is not.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cAd}
-\emph{Six explicit interpolation points.} Over a field of characteristic different from two, prove that $(0,0),(1,0),(2,0),(0,1),(1,1),(0,2)$ are unisolvent for bivariate polynomials of total degree at most two. Explain where the characteristic assumption enters.
+\emph{Six explicit interpolation points.} Over a field of characteristic different from two, prove that $(0,0),(1,0),(2,0),(0,1),(1,1),(0,2)$ are unisolvent for polynomials in two variables of total degree at most two. Explain where the characteristic enters.
+\end{exercise}
+\begin{exercise}[$\star$]\label{linear-ch01-duality:ex:complements}
+\emph{Big clubs in Oddtown.} Let $n$ be even, and let club $C_i$ be everyone in $\{1,\ldots,n\}$ except resident $i$. Show that these $n$ clubs obey the Oddtown rules. What goes wrong when $n$ is odd?
+\end{exercise}
+\begin{exercise}[$\star$]\label{linear-ch01-duality:ex:dualthree}
+\emph{The field matters.} Over $\Q$, find the dual basis of $v_1=(1,1,0)$, $v_2=(0,1,1)$, $v_3=(1,0,1)$, and use it to write $(2,3,4)$ in this basis. Then show that over $\mathbb F_2$ the same three vectors are not a basis.
+\end{exercise}
+\begin{exercise}[$\star\star$]\label{linear-ch01-duality:ex:mixed}
+\emph{Mixed measurements.} On $V=\R[X]_{\le2}$ consider $\varphi_0(P)=P(0)$, $\varphi_1(P)=P'(0)$ and $\varphi_2(P)=\int_0^1P$. Prove that they form a basis of $V^*$, find the basis $Q_0,Q_1,Q_2$ of $V$ to which they are dual, and write $2+X+X^2$ in that basis.
 \end{exercise}
 
 \section{Hints}
 \begin{hint}{linear:ex:logs}
-Clear rational denominators, exponentiate and compare prime exponents.
+Clear denominators, exponentiate, and compare prime exponents.
 \end{hint}
 \begin{hint}{linear:ex:grassmann}
 The addition map from the external direct sum has kernel $\{(x,-x):x\in U\cap W\}$.
 \end{hint}
 \begin{hint}{linear:ex:quotientdual}
-Extend a form by making it zero on a complement. The restriction kernel is its annihilator.
+Extend a form on $W$ by zero on a complement. The kernel of restriction is the annihilator.
 \end{hint}
 \begin{hint}{linear:ex:traceform}
-Use the trace representation and force its matrix to commute with every elementary matrix.
+Write the form as $\operatorname{tr}(AX)$ and show that $A$ commutes with every elementary matrix.
 \end{hint}
 \begin{hint}{linear:ex:symanti}
 Test $E_{ii}$ and $E_{ij}+E_{ji}$ for the first subspace, then $E_{ij}$ with $i\le j$ for the second.
 \end{hint}
 \begin{hint}{linear:ex:shift}
-The form must kill the image of $\Delta P=P(X+1)-P(X)$. Find that image, treating constants separately.
+The form must kill every difference $\Delta P=P(X+1)-P(X)$. Find the image of $\Delta$, treating constants separately.
 \end{hint}
 \begin{hint}{linear:ex:quadrature}
-Integrate each Lagrange basis polynomial to get its weight.
+The weight of node $x_i$ is the integral of the Lagrange polynomial $L_i$.
 \end{hint}
 \begin{hint}{linear:ex:trig}
-Multiplication by $e^{iNx}$ converts the expression to a degree-$2N$ polynomial in $e^{ix}$.
+Multiplying by $e^{iNx}$ turns the expression into a polynomial of degree at most $2N$ in $e^{ix}$.
 \end{hint}
 \begin{hint}{linear:ex:lights3}
-Square symmetries reduce single lights to a corner, an edge centre and the board centre. Add their solutions modulo two.
+The symmetries of the square reduce the nine single lights to a corner, an edge centre and the centre. Then add solutions modulo two.
 \end{hint}
 \begin{hint}{linear:ex:eventown}
-The Gram rank cannot exceed $n$. Squaring $J-I$ distinguishes even and odd $m$.
+The Gram matrix has rank at most $n$. Squaring $J-I$ separates even and odd $m$.
 \end{hint}
 \begin{hint}{linear:ex:singularspace}
-Force the first column to vanish. For the upper bound, evaluate every matrix in the subspace at $e_1$.
+For (a), make the first column zero. For (b), apply every matrix of the subspace to $e_1$.
 \end{hint}
 \begin{hint}{linear:ex:hyperplanes}
-Let $F(v)=(\varphi_1(v),\ldots,\varphi_k(v))$. A form killing $\ker F$ descends to its finite-dimensional image.
+Let $F(v)=(\varphi_1(v),\ldots,\varphi_k(v))$. A form that kills $\ker F$ passes to the finite-dimensional image of $F$.
 \end{hint}
 \begin{hint}{linear:ex:hamel}
-Prescribe incompatible scaling ratios at two basis vectors. Boundedness on an interval forces continuity of an additive function.
+Give two basis vectors values that no single slope can match. A bounded additive function on an interval is linear.
 \end{hint}
 \begin{hint}{linear:ex:fisher}
-If $m\ge2$, the Gram matrix is $\lambda J+\operatorname{diag}(|C_i|-\lambda)$, with at most one zero diagonal correction. Handle $m\le1$ first.
+If $m\ge2$, the Gram matrix is $\lambda J+\operatorname{diag}(|C_i|-\lambda)$, and at most one diagonal correction is zero. Handle $m\le1$ first.
 \end{hint}
 \begin{hint}{ex:v8cAa}
-The two generators vanish at both endpoints. Rank--nullity identifies the full evaluation kernel.
+Both generators vanish at $0$ and at $1$. Rank--nullity then identifies the whole kernel of evaluation.
 \end{hint}
 \begin{hint}{ex:v8cAb}
-Projection to $C$ restricts to an isomorphism on any complement of $W$.
+Projection onto $C$ along $W$ is an isomorphism on every complement of $W$.
 \end{hint}
 \begin{hint}{ex:v8cAc}
-A row vector kills the image precisely when its first two coordinates are the negatives of its third.
+A form kills the image exactly when its first two coordinates are the negative of its third.
 \end{hint}
 \begin{hint}{ex:v8cAd}
-First force the restriction to each coordinate axis to vanish; the remaining mixed term is detected at $(1,1)$.
+First make the polynomial vanish on each coordinate axis; the remaining mixed term is seen at $(1,1)$.
+\end{hint}
+\begin{hint}{linear-ch01-duality:ex:complements}
+Count the size of each club and the size of the overlap of two of them.
+\end{hint}
+\begin{hint}{linear-ch01-duality:ex:dualthree}
+Put the vectors in the columns of a matrix; the dual basis is given by the rows of its inverse. Over $\mathbb F_2$, add all three.
+\end{hint}
+\begin{hint}{linear-ch01-duality:ex:mixed}
+Write $P=p_0+p_1X+p_2X^2$. Then $\varphi_0(P)=p_0$, $\varphi_1(P)=p_1$ and $\varphi_2(P)=p_0+\frac{p_1}2+\frac{p_2}3$.
 \end{hint}
 
 \section{Solutions}
 \begin{solution}{linear:ex:logs}
-\idea Rational relations between prime logarithms would give two different prime factorizations of one integer.
-\writeup Clear denominators in a relation $\sum_iq_i\log p_i=0$, making every coefficient integral. Exponentiation gives $\prod_{q_i>0}p_i^{q_i}=\prod_{q_i<0}p_i^{-q_i}$. Unique factorisation forces every exponent to vanish. Infinitely many primes therefore give arbitrarily large independent subsets of $\R$ over $\Q$, excluding finite dimension by Steinitz.
+\idea A rational relation between logarithms of primes would give two different prime factorisations of one integer.
+\writeup Clear denominators in a relation $\sum_iq_i\log p_i=0$, so that every coefficient is an integer. Exponentiating gives $\prod_{q_i>0}p_i^{q_i}=\prod_{q_i<0}p_i^{-q_i}$. The two sides involve different primes, so unique factorisation forces every exponent to be zero. There are infinitely many primes, so $\R$ contains arbitrarily large independent families over $\Q$, and the Steinitz lemma rules out finite dimension.
 \end{solution}
 \begin{solution}{linear:ex:grassmann}
-\idea Rank--nullity for addition counts the repeated intersection directions exactly once.
-\writeup The map $(u,w)\mapsto u+w$ has image $U+W$ and kernel $D=\{(x,-x):x\in U\cap W\}$. The first isomorphism theorem gives the quotient description and Grassmann's formula. The intersection dimension $k$ lies between $12-10=2$ and $6$. Every such integer occurs: with a coordinate basis of the ten-dimensional space, take $U=\operatorname{span}(e_1,\ldots,e_6)$ and $W=\operatorname{span}(e_{7-k},\ldots,e_{12-k})$. Their common basis vectors are exactly $e_{7-k},\ldots,e_6$.
+\idea Rank--nullity for the addition map counts the directions of the intersection exactly once.
+\writeup The map $(u,w)\mapsto u+w$ from $U\oplus W$ has image $U+W$ and kernel $D=\{(x,-x):x\in U\cap W\}$, and $x\mapsto(x,-x)$ shows $D\cong U\cap W$. The first isomorphism theorem gives $U+W\cong(U\oplus W)/D$, and counting dimensions gives Grassmann's formula. Here $\dim(U+W)\le10$, so the intersection dimension $k$ satisfies $k\ge12-10=2$, and $k\le6$. Every such integer occurs: with a basis $e_1,\ldots,e_{10}$, take $U=\operatorname{span}(e_1,\ldots,e_6)$ and $W=\operatorname{span}(e_{7-k},\ldots,e_{12-k})$. Their common basis vectors are exactly $e_{7-k},\ldots,e_6$, which are $k$ vectors.
 \end{solution}
 \begin{solution}{linear:ex:quotientdual}
-\idea Restriction loses exactly the forms that vanish on $W$.
-\writeup Restriction $r:V^*\to W^*$ has kernel $W^\circ$. Every form on $W$ extends by zero on a chosen complement, so $r$ is onto. The first isomorphism theorem gives $V^*/W^\circ\cong W^*$. Restriction defines the isomorphism without a choice; the complement only proves surjectivity.
+\idea Restriction to $W$ forgets exactly the forms that vanish on $W$.
+\writeup Restriction $r:V^*\to W^*$ is linear with kernel $W^\circ$. Every form on $W$ extends to $V$ by making it zero on a chosen complement, so $r$ is onto. The first isomorphism theorem gives $V^*/W^\circ\cong W^*$. The isomorphism is restriction, which involves no choice; the complement was used only to prove that $r$ is onto.
 \end{solution}
 \begin{solution}{linear:ex:traceform}
-\idea Trace nondegeneracy converts a condition on forms into commutation with all matrices.
-\writeup (a) Write $\varphi(X)=\operatorname{tr}(AX)$. Cyclicity of trace rewrites the hypothesis as $\operatorname{tr}((AX-XA)Y)=0$ for all $X,Y$. Nondegeneracy forces $AX=XA$ for all $X$. Commuting with $E_{ii}$ forces $A$ diagonal; commuting with $E_{ij}$ forces all its diagonal entries equal. For $n=1$ the latter condition is vacuous and the same scalar conclusion holds. Thus $\varphi=c\operatorname{tr}$, and every such form works.
+\idea The trace pairing turns a condition on a form into a condition on a matrix: commuting with everything.
+\writeup (a) Write $\varphi(X)=\operatorname{tr}(AX)$. By cyclicity, $\operatorname{tr}(AYX)=\operatorname{tr}(XAY)$, so the hypothesis $\operatorname{tr}(AXY)=\operatorname{tr}(AYX)$ becomes $\operatorname{tr}((AX-XA)Y)=0$ for all $X,Y$. By the trace pairing, $AX=XA$ for all $X$. Commuting with $E_{ii}$ forces $A$ to be diagonal, and commuting with $E_{ij}$ forces $a_{ii}=a_{jj}$. For $n=1$ the second condition is empty and the conclusion holds anyway. So $\varphi=c\operatorname{tr}$, and every such form works.
 
-(b) The annihilator of the commutator span consists exactly of these forms. Trace is nonzero, since it takes value one at $E_{11}$ even in positive characteristic. The annihilator has dimension one, so its double annihilator is precisely the trace-zero subspace of dimension $n^2-1$.
+(b) A form kills every commutator exactly when it satisfies the condition in (a), so the annihilator of the span of commutators is the line of multiples of the trace. The trace is nonzero, since it is $1$ at $E_{11}$ in every characteristic. That annihilator has dimension one, so by Theorem~\ref{linear:thm:annihilator} the span of commutators has dimension $n^2-1$ and equals the double annihilator, which is the hyperplane of trace-zero matrices.
 \end{solution}
 \begin{solution}{linear:ex:symanti}
-\idea Elementary basis tests expose the matrix entries allowed in each annihilator.
-\writeup Annihilating $E_{ii}$ gives $a_{ii}=0$; annihilating $E_{ij}+E_{ji}$ gives $a_{ij}+a_{ji}=0$. Thus symmetric matrices have the skew-symmetric annihilator. For upper triangular matrices, $\operatorname{tr}(AE_{ij})=a_{ji}=0$ whenever $i\le j$. This forces all entries on and below the diagonal to vanish, leaving the strictly upper triangular matrices.
+\idea Test the form on simple matrices of each subspace and read off the entries.
+\writeup The symmetric matrices are spanned by the $E_{ii}$ and the $E_{ij}+E_{ji}$. Killing $E_{ii}$ gives $a_{ii}=0$, and killing $E_{ij}+E_{ji}$ gives $a_{ij}+a_{ji}=0$. So the annihilator is the skew-symmetric matrices. For upper triangular matrices, $\operatorname{tr}(AE_{ij})=a_{ji}$ must vanish whenever $i\le j$. This forces every entry on or below the diagonal of $A$ to be zero, so the annihilator is the strictly upper triangular matrices.
 \end{solution}
 \begin{solution}{linear:ex:shift}
-\idea Translation invariance means annihilating the finite-difference image.
-\writeup For $n\ge1$, $\Delta X^k=kX^{k-1}+\cdots$ lowers every nonconstant degree by one. Its kernel is the constants, so its image has dimension $n$ and equals $\R[X]_{\le n-1}$. A form killing that image is exactly $P\mapsto c[X^n]P$. When $n=0$, $\Delta=0$ and every form on the constant space has the same description $c[X^0]P$.
+\idea A form unchanged by the shift is a form that kills every difference $P(X+1)-P(X)$.
+\writeup Let $\Delta P=P(X+1)-P(X)$. A form $\varphi$ satisfies $\varphi(P(X+1))=\varphi(P)$ for all $P$ exactly when it kills the image of $\Delta$. For $n\ge1$, $\Delta X^k=kX^{k-1}+(\text{lower terms})$, so $\Delta$ lowers the degree of every nonconstant polynomial by exactly one, and its kernel is the constants. By rank--nullity its image has dimension $n$, and it lies in $\R[X]_{\le n-1}$, so it equals $\R[X]_{\le n-1}$. The forms that kill $\R[X]_{\le n-1}$ are the multiples of $P\mapsto[X^n]P$, the coefficient of $X^n$. When $n=0$, $\Delta=0$ and every form on the constants works, which is again $c[X^0]P$.
 \end{solution}
 \begin{solution}{linear:ex:quadrature}
-\idea Evaluation is a dual basis, so integrating its primal basis gives the unique weights.
-\writeup (a) Lagrange interpolation gives $P=\sum_iP(x_i)L_i$, hence the weights $w_i=\int_0^1L_i$. Uniqueness follows by testing each $L_i$.
+\idea The evaluations at the nodes are a dual basis, so integrating the primal basis gives the weights.
+\writeup (a) Lagrange interpolation gives $P=\sum_iP(x_i)L_i$ for every $P$ of degree at most $n$, so $\int_0^1P=\sum_iw_iP(x_i)$ with $w_i=\int_0^1L_i$. The weights are unique: testing a valid rule on $L_j$ gives $w_j=\int_0^1L_j$.
 
-(b) The three polynomials are $2(X-1/2)(X-1)$, $-4X(X-1)$ and $2X(X-1/2)$. Their integrals are $1/6,2/3,1/6$. The rule already integrates degrees zero through two, and at $X^3$ it gives $(0+4/8+1)/6=1/4$, the exact integral. Linearity proves exactness through degree three. Appendix~\ref{linear:ch:inner} discusses nodes chosen for higher exactness.
+(b) The Lagrange polynomials are $2(X-\frac12)(X-1)$, $-4X(X-1)$ and $2X(X-\frac12)$, with integrals $\frac16,\frac23,\frac16$. The rule is exact through degree two by construction. At $X^3$ it gives $\frac16(0+4\cdot\frac18+1)=\frac14$, which is the exact integral. By linearity the rule is exact for every cubic. Appendix~\ref{linear:ch:inner} chooses the nodes themselves to gain even more exactness.
 \end{solution}
 \begin{solution}{linear:ex:trig}
-\idea Convert zero interpolation data into too many roots of an ordinary polynomial.
-\writeup The $2N+1$ exponentials are orthonormal, hence independent; Volume~5, Chapter~6 supplies the circle integral. Multiplying $f$ by $e^{iNx}$ gives $Q(e^{ix})$ with $\deg Q\le2N$. Distinct nodes in $[0,2\pi)$ give distinct circle points. If all evaluation data vanish, $Q$ has $2N+1$ distinct roots, so $Q=0$ and $f=0$. The evaluation map between spaces of dimension $2N+1$ is injective and hence bijective.
+\idea Turn interpolation with zero data into an ordinary polynomial with too many roots.
+\writeup The $2N+1$ functions $e^{ikx}$ are orthonormal for the circle integral of Volume~5, Chapter~6, hence independent, so the space has dimension $2N+1$. Multiplying $f(x)=\sum_{|k|\le N}c_ke^{ikx}$ by $e^{iNx}$ gives $Q(e^{ix})$ with $Q$ a polynomial of degree at most $2N$. Distinct nodes in $[0,2\pi)$ give distinct points $e^{ix}$ on the circle. If $f$ vanishes at all the nodes, $Q$ has $2N+1$ distinct roots, so $Q=0$ and $f=0$. The evaluation map between spaces of dimension $2N+1$ is injective, hence bijective.
 \end{solution}
 \begin{solution}{linear:ex:lights3}
-\idea Single-light targets form a basis; symmetry reduces their exact press certificates to three cases.
-\writeup Number cells $(r,c)$ with $1\le r,c\le3$. For a corner target $(1,1)$, press $(1,1),(1,3),(3,1),(2,3),(3,2)$. The corner is toggled once and each other cell twice, as listing its neighbouring pressed cells verifies. For the edge target $(1,2)$, press $(2,2),(3,1),(3,2),(3,3)$: the target is toggled once and all others an even number of times. For the centre target, press $(1,2),(2,1),(2,2),(2,3),(3,2)$; the centre is toggled five times and outer cells twice or zero times. These are exact parity certificates, not approximations. Rotating and reflecting them handles all nine targets. Adding the appropriate press vectors therefore solves any board. The image contains a basis, so the map is invertible and the press pattern is unique modulo double presses.
+\idea The single lights form a basis of all boards, and symmetry reduces their press patterns to three cases.
+\writeup Number the cells $(r,c)$ with $1\le r,c\le3$. For the corner $(1,1)$, press $(1,1),(1,3),(3,1),(2,3),(3,2)$. The corner is toggled once and every other cell twice or not at all; list the pressed cells next to each cell to check. For the edge cell $(1,2)$, press $(2,2),(3,1),(3,2),(3,3)$: the target is toggled once and every other cell an even number of times. For the centre, press $(1,2),(2,1),(2,2),(2,3),(3,2)$: the centre is toggled five times and each outer cell twice or not at all. These are exact parity counts. Rotating and reflecting the three patterns handles all nine single lights. Any board is a sum of single lights, so adding the corresponding press patterns switches it off. The image of $A$ contains a basis, so $A$ is invertible and the press pattern is unique.
 \end{solution}
 \begin{solution}{linear:ex:eventown}
-\idea The parity Gram matrix has rank $m$ or $m-1$, leaving little room for more than $n$ vectors.
-\writeup With indicators as rows of $M$, the Gram matrix is $G=MM^{\mathsf T}=J-I$, so $\operatorname{rank}G\le n$. In characteristic two, $G^2=mJ+I$. If $m$ is even, $G^2=I$ and $m\le n$. If $m$ is odd, constants lie in its kernel; its leading $(m-1)$ block is invertible by the even case, so its rank is exactly $m-1$ and $m\le n+1$. This also includes $m=1$, where the empty minor has rank zero.
+\idea The parity Gram matrix has rank $m$ or $m-1$, which leaves little room above $n$.
+\writeup Put the indicator vectors as the rows of an $m\times n$ matrix $M$ over $\mathbb F_2$. Then $G=MM^{\mathsf T}=J-I$, because sizes are even and overlaps odd, so $\operatorname{rank}G\le n$. In characteristic two, $G^2=J^2-2J+I=mJ+I$. If $m$ is even, $G^2=I$, so $G$ is invertible and $m\le n$. If $m$ is odd, $G$ sends the all-ones vector to $(m-1)$ times it, which is zero, so $\operatorname{rank}G\le m-1$. Its leading $(m-1)\times(m-1)$ block is $J-I$ of even size, invertible by the even case, so $\operatorname{rank}G=m-1$ and $m\le n+1$. This includes $m=1$, where the empty block has rank zero.
 \end{solution}
 \begin{solution}{linear:ex:singularspace}
-\idea A common kernel vector produces many singular matrices; evaluation at that vector bounds an invertible subspace.
-\writeup (a) Matrices with zero first column form a dimension-$n(n-1)$ subspace, all killing $e_1$. (b) On a subspace $L$ whose nonzero matrices are invertible, the linear map $A\mapsto Ae_1$ is injective. Its target has dimension $n$, so $\dim L\le n$. In $M_2(\R)$, the matrices $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$ have determinant $a^2+b^2$, proving the dimension-two example. Volume~3, Chapter~12, gives the quaternionic dimension-four analogue.
+\idea A common kernel vector makes many matrices singular; applying the matrices to one vector bounds a space of invertible ones.
+\writeup (a) The matrices with zero first column form a subspace of dimension $n(n-1)$, and each kills $e_1$, so each is singular. (b) Let $L$ be a subspace whose nonzero matrices are invertible. The linear map $L\to\mathbb K^n$, $A\mapsto Ae_1$, is injective: $Ae_1=0$ with $A\ne0$ would make $A$ singular. So $\dim L\le n$. In $M_2(\R)$ the matrices $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$ have determinant $a^2+b^2$, which is nonzero unless $a=b=0$. Volume~3, Chapter~12, gives the quaternion analogue in dimension four.
 \end{solution}
 \begin{solution}{linear:ex:hyperplanes}
-\idea Factor through the map recording the finitely many given measurements.
-\writeup Let $F(v)=(\varphi_i(v))_{i=1}^k$. A linear combination of those forms plainly kills $\ker F$. Conversely, if $\varphi$ kills $\ker F$, it induces a form on $\operatorname{Im}F$ by $F(v)\mapsto\varphi(v)$. Extend that form to $\mathbb K^k$ by a complement; it has coordinates $c_i$, giving $\varphi(v)=\sum_ic_i\varphi_i(v)$. This proof only uses finite dimension in the target, so works for arbitrary $V$ as well. In finite dimension it is exactly the transpose-image annihilator identity.
+\idea Factor $\varphi$ through the map that records the finitely many measurements $\varphi_i$.
+\writeup Let $F(v)=(\varphi_1(v),\ldots,\varphi_k(v))\in\mathbb K^k$, so $\ker F=\bigcap_i\ker\varphi_i$. A combination of the $\varphi_i$ kills $\ker F$. Conversely, suppose $\varphi$ kills $\ker F$. Then $\varphi(v)$ depends only on $F(v)$, so the rule $F(v)\mapsto\varphi(v)$ is a well-defined linear form on $\operatorname{Im}F$. Extend it to $\mathbb K^k$ using a complement of $\operatorname{Im}F$. A form on $\mathbb K^k$ is $(t_1,\ldots,t_k)\mapsto\sum_ic_it_i$, so $\varphi(v)=\sum_ic_i\varphi_i(v)$ for all $v$. The argument only needed the target $\mathbb K^k$ to be finite-dimensional, so it works for every $V$. In finite dimension it is the identity $\operatorname{Im}F^{\mathsf T}=(\ker F)^\circ$ of the transpose theorem.
 \end{solution}
 \begin{solution}{linear:ex:hamel}
-\idea Rational-linearity permits arbitrary basis values, but boundedness would force real-linearity.
-\writeup Extend the assignment $f(b_1)=b_1$ and $f(b)=0$ for other basis elements rational-linearly. There are at least two basis elements. The values at $b_1,b_2$ would force a putative real slope to equal both one and zero, so the additive function is not $cx$.
+\idea Rational linearity lets you choose the values on a basis freely, but boundedness on an interval would force real linearity.
+\writeup Let $(b_i)$ be a basis of $\R$ over $\Q$. It has at least two elements, $b_1$ and $b_2$, and both are nonzero. Define $f$ to be $\Q$-linear with $f(b_1)=b_1$ and $f(b)=0$ for every other basis element. Then $f$ is additive. If $f(x)=cx$, then $c=1$ from $b_1$ and $c=0$ from $b_2$, which is impossible.
 
-Suppose an additive $f$ is bounded by $M$ on $[u,u+\delta]$, with $\delta>0$. Differences show $|f(t)|\le2M$ for $|t|\le\delta$. Set $c=f(1)$ and $g(x)=f(x)-cx$. Additivity gives rational-linearity, so $g$ vanishes on $\Q$ and is bounded by $B=2M+|c|\delta$ on that small interval. For each $x$ and positive integer $n$, choose rational $r$ with $|x-r|<\delta/n$. Then $|g(x)|=|g(n(x-r))|/n\le B/n$. Let $n\to\infty$, obtaining $g=0$. Thus the constructed function is unbounded on every interval of positive length. Its graph is also dense: the graph points over the rational span of $b_1,b_2$ are the image of dense $\Q^2$ under the invertible real matrix with columns $(b_1,b_1)$ and $(b_2,0)$.
+Now let $f$ be any additive function bounded by $M$ on an interval $[u,u+\delta]$ with $\delta>0$. For $0\le t\le\delta$, $f(t)=f(u+t)-f(u)$, so $|f(t)|\le2M$, and $f(-t)=-f(t)$ gives the same bound for $|t|\le\delta$. Put $c=f(1)$ and $g(x)=f(x)-cx$. Additivity makes $f$ linear over $\Q$, so $g$ vanishes on $\Q$, and $|g|\le B=2M+|c|\delta$ on $[-\delta,\delta]$. Given $x$ and a positive integer $n$, choose a rational $r$ with $|x-r|<\delta/n$. Then $g(x)=g(x-r)=g(n(x-r))/n$, and $|n(x-r)|<\delta$, so $|g(x)|\le B/n$. Letting $n\to\infty$ gives $g=0$, so $f(x)=cx$. The function constructed above is not of that form, so it is unbounded on every interval of positive length. Its graph is even dense in the plane: the graph points over $\Q b_1+\Q b_2$ are $q_1(b_1,b_1)+q_2(b_2,0)$, the image of the dense set $\Q^2$ under an invertible real matrix.
 \end{solution}
 \begin{solution}{linear:ex:fisher}
-\idea The common intersection term and positive diagonal corrections make the real Gram matrix nonsingular.
-\writeup If $m\le1$, the conclusion follows from $n\ge1$. Otherwise each $d_i=|C_i|-\lambda$ is non-negative. Two zero values would imply $C_i=C_i\cap C_j=C_j$, contradicting distinctness, so at most one vanishes. For the indicator Gram matrix $G=\lambda J+D$,
-\[x^{\mathsf T}Gx=\lambda(\sum_ix_i)^2+\sum_id_ix_i^2.
+\idea A common intersection term plus positive diagonal corrections makes the real Gram matrix nonsingular.
+\writeup If $m\le1$, then $m\le n$ because $n\ge1$. Suppose $m\ge2$. Each $d_i=|C_i|-\lambda$ is non-negative, since $C_i$ contains $C_i\cap C_j$. If two of them vanished, say $d_i=d_j=0$, then $C_i=C_i\cap C_j=C_j$, which contradicts distinctness. So at most one $d_i$ is zero. The real Gram matrix of the indicator vectors is $G=\lambda J+D$ with $D=\operatorname{diag}(d_i)$, and
+\[x^{\mathsf T}Gx=\lambda\Bigl(\sum_ix_i\Bigr)^2+\sum_id_ix_i^2.
 \]
-If this is zero, all coordinates with $d_i>0$ vanish, leaving at most one coordinate; the first term then forces that coordinate to vanish too. Thus $G$ is positive definite and has rank $m$. Since it is $MM^{\mathsf T}$ for an $m\times n$ matrix, $m\le n$. The design-theoretic Fisher inequality has a dual incidence formulation, developed in Volume~3.
+If this is zero, then every coordinate with $d_i>0$ vanishes, leaving at most one coordinate, and the first term forces that one to vanish too. So $G$ is positive definite and has rank $m$. But $G=MM^{\mathsf T}$ for the $m\times n$ incidence matrix $M$, so $m\le n$. The Fisher inequality of design theory is the dual statement for incidence matrices, developed in Volume~3.
 \end{solution}
 \begin{solution}{ex:v8cAa}
-\idea The quotient forgets exactly the polynomials with two zero endpoint values.
-\writeup The generators of $W$ are independent and vanish at zero and one. Evaluation $E(P)=(P(0),P(1))$ is onto, using the linear interpolant, so its kernel has dimension two and equals $W$. Therefore $W^\circ=\operatorname{span}(\varepsilon_0,\varepsilon_1)$ and $E$ induces the quotient isomorphism. The representative is $P(0)(1-X)+P(1)X$. For the given cubic the values are one and ten, giving $1+9X$.
+\idea The quotient forgets exactly the polynomials that vanish at both ends.
+\writeup The two generators of $W$ are independent, since their degrees differ, and both vanish at $0$ and $1$. The evaluation map $E(P)=(P(0),P(1))$ is onto, because the line $a(1-X)+bX$ takes the values $a$ and $b$. By rank--nullity its kernel has dimension $4-2=2$, so it equals $W$. Hence $W^\circ=(\ker E)^\circ=\operatorname{Im}E^{\mathsf T}$, which is $\operatorname{span}(\varepsilon_0,\varepsilon_1)$, and $E$ induces the isomorphism $V/W\cong\R^2$. The representative of degree at most one in the class of $P$ is $P(0)(1-X)+P(1)X$. For the given cubic, $P(0)=1$ and $P(1)=10$, so the representative is $1+9X$. Check: $1+2X+3X^2+4X^3-(1+9X)=3(X^2-X)+4(X^3-X)$.
 \end{solution}
 \begin{solution}{ex:v8cAb}
-\idea A complement chooses one representative over each point of the fixed complement $C$.
-\writeup Projection along $W$ maps any other complement $D$ isomorphically onto $C$. Its inverse has the form $c\mapsto L(c)+c$, with $L$ linear and unique. Conversely every graph of a linear $L$ is a complement, by direct decomposition and zero intersection. A map from dimension $n-k$ to dimension $k$ over $\mathbb F_q$ has $k(n-k)$ freely chosen matrix entries, giving $q^{k(n-k)}$ graphs.
+\idea A complement picks one representative above each point of the fixed complement $C$, and the choice is a linear map.
+\writeup Let $D$ be any complement of $W$, and let $p:V\to C$ be the projection along $W$. Its kernel is $W$, so $p|_D$ is injective; $D$ and $C$ have the same dimension, so $p|_D$ is an isomorphism. For $c\in C$, the vector $(p|_D)^{-1}(c)$ differs from $c$ by an element $L(c)$ of $W$, and $L$ is linear. So $D=\{L(c)+c\}$, and $L$ is determined by $D$. Conversely, for every linear $L:C\to W$ the set $\{L(c)+c\}$ meets $W$ only in $0$, and $v=w+c=(w-L(c))+(L(c)+c)$ shows that it spans $V$ together with $W$. A linear map from a space of dimension $n-k$ to one of dimension $k$ over $\mathbb F_q$ is a $k\times(n-k)$ matrix with free entries, so there are $q^{k(n-k)}$ of them.
 \end{solution}
 \begin{solution}{ex:v8cAc}
-\idea The third equation repeats the sum of the first two, so their discrepancy is the obstruction.
-\writeup The transpose kernel is $\mathbb K(-1,-1,1)$. Thus solvability is equivalent to $d=b_3-b_1-b_2=0$, in which case the unique solution is $(b_1,b_2)$. If $d\ne0$, take $y=d^{-1}(-1,-1,1)$, which satisfies $A^{\mathsf T}y=0$ and $y^{\mathsf T}b=1$. These formulas work in characteristic two as well, with signs interpreted in the field.
+\idea The third equation repeats the sum of the first two, so the mismatch $b_3-b_1-b_2$ is the only obstruction.
+\writeup The transpose is $A^{\mathsf T}y=(y_1+y_3,\,y_2+y_3)$, so $\ker A^{\mathsf T}=\mathbb K(-1,-1,1)$. By the Fredholm alternative, $Ax=b$ is solvable exactly when $d=b_3-b_1-b_2=0$, and then the unique solution is $(b_1,b_2)$. If $d\ne0$, the vector $y=d^{-1}(-1,-1,1)$ satisfies $A^{\mathsf T}y=0$ and $y^{\mathsf T}b=1$. The formulas hold in characteristic two as well, where $-1=1$.
 \end{solution}
 \begin{solution}{ex:v8cAd}
-\idea Zero values on the two coordinate axes remove every term except $XY$.
-\writeup Write $P=a+bX+cY+dX^2+eXY+fY^2$. Vanishing at $(0,0)$ gives $a=0$. At $(1,0),(2,0)$ it gives $b+d=0$ and $2b+4d=0$, hence $2d=0$ and $b=d=0$. The two analogous $Y$ equations give $c=f=0$. Finally $(1,1)$ gives $e=0$. Thus the evaluation map is injective between six-dimensional spaces and hence bijective. Division by two was essential; in characteristic two the listed zero and two nodes would also coincide.
+\idea Zero values on the two axes remove every term except $XY$.
+\writeup Write $P=a+bX+cY+dX^2+eXY+fY^2$ and suppose $P$ vanishes at the six points. At $(0,0)$, $a=0$. At $(1,0)$ and $(2,0)$, $b+d=0$ and $2b+4d=0$; subtracting twice the first from the second gives $2d=0$, so $d=0$ and $b=0$. The same two equations on the $Y$ axis give $c=f=0$. Finally $(1,1)$ gives $e=0$. So the evaluation map from a six-dimensional space to $\mathbb K^6$ is injective, hence bijective. The step $2d=0\Rightarrow d=0$ needs $2\ne0$. In characteristic two it fails, and the points $(0,0)$ and $(2,0)$ even coincide.
+\end{solution}
+\begin{solution}{linear-ch01-duality:ex:complements}
+\idea Removing one person from an even town leaves an odd club, and two clubs overlap in all but two people.
+\writeup Club $C_i$ has $n-1$ members, which is odd because $n$ is even. Two different clubs $C_i$ and $C_j$ share everyone except $i$ and $j$, so $|C_i\cap C_j|=n-2$, which is even. So the rules hold, and the $n$ clubs reach the bound of Theorem~\ref{linear:thm:oddtown}. For $n=4$ these are the clubs of the opening. When $n$ is odd, each $C_i$ has an even number $n-1$ of members, so the clubs are not allowed. For odd $n$ the singletons still reach the bound $n$.
+\end{solution}
+\begin{solution}{linear-ch01-duality:ex:dualthree}
+\idea The dual basis is the list of rows of the inverse of the matrix whose columns are the basis.
+\writeup Let $B$ have columns $v_1,v_2,v_3$. Then $\det B=2$, and
+\[B^{-1}=\frac12\begin{pmatrix}1&1&-1\\-1&1&1\\1&-1&1\end{pmatrix}.
+\]
+Row $i$ of $B^{-1}$ times column $j$ of $B$ is $\delta_{ij}$, so the dual forms are $v_1^*=\frac12(x+y-z)$, $v_2^*=\frac12(-x+y+z)$ and $v_3^*=\frac12(x-y+z)$. At $(2,3,4)$ they give $\frac12$, $\frac52$ and $\frac32$. Check: $\frac12(1,1,0)+\frac52(0,1,1)+\frac32(1,0,1)=(2,3,4)$. Over $\mathbb F_2$, $v_1+v_2+v_3=(2,2,2)=0$, so the vectors are dependent; equivalently $\det B=2=0$, and the formula for $B^{-1}$ would divide by zero.
+\end{solution}
+\begin{solution}{linear-ch01-duality:ex:mixed}
+\idea Write the three forms in coordinates; the dual basis solves three small systems.
+\writeup For $P=p_0+p_1X+p_2X^2$ the forms are $\varphi_0(P)=p_0$, $\varphi_1(P)=p_1$ and $\varphi_2(P)=p_0+\frac{p_1}2+\frac{p_2}3$. Their matrix in the coefficient basis is triangular with diagonal $1,1,\frac13$, so it is invertible and the forms are a basis of $V^*$. The dual basis satisfies $\varphi_i(Q_j)=\delta_{ij}$. For $Q_0$: $p_0=1$, $p_1=0$ and $1+\frac{p_2}3=0$, so $Q_0=1-3X^2$. For $Q_1$: $p_0=0$, $p_1=1$ and $\frac12+\frac{p_2}3=0$, so $Q_1=X-\frac32X^2$. For $Q_2$: $p_0=p_1=0$ and $\frac{p_2}3=1$, so $Q_2=3X^2$. By the dual-basis expansion, $P=\varphi_0(P)Q_0+\varphi_1(P)Q_1+\varphi_2(P)Q_2$. For $P=2+X+X^2$ the measurements are $2$, $1$ and $2+\frac12+\frac13=\frac{17}6$. Check: $2(1-3X^2)+(X-\frac32X^2)+\frac{17}6\cdot3X^2=2+X+X^2$.
 \end{solution}
 
 \section*{Sources and further reading}

@@ -60,4 +60,58 @@ for p, s in ((2, 2.0), (3, 1.5), (5, 3.0)):
     check(f"local zeta integral at p = {p}, s = {s}", sum(p**(-v*(s - 1))*p**(-v)*(1 - 1/p) for v in range(200)), (1 - 1/p)/(1 - p**-s), 1e-12)
 for s in (1.5, 2.0, 3.7):
     check(f"int e^(-pi x^2)|x|^(s-1) dx = pi^(-s/2) Gamma(s/2) at s = {s}", 2*quad(lambda x: exp(-pi*x*x)*x**(s - 1), 0, np.inf)[0], pi**(-s/2)*gamma(s/2), 1e-8)
+# ---- numbers added in the rewrite (worked examples, workshop, new exercises, bridge)
+from math import log
+check("dx/x mass of [1,2]", quad(lambda x: 1/x, 1, 2)[0], log(2), 1e-12)
+check("dx/x mass of [3,6]", quad(lambda x: 1/x, 3, 6)[0], log(2), 1e-12)
+X = sp.Matrix(2, 2, sp.symbols("x0:4")); Ad = sp.diag(2, 1)
+check("det of X -> diag(2,1) X on 2x2 matrices", (Ad*X).reshape(4, 1).jacobian(list(X.reshape(4, 1))).det(), 4, 0)
+def reduced(k):
+    out = [()]
+    for _ in range(k):
+        out = [w + (s,) for w in out for s in ("a", "A", "b", "B") if not w or {w[-1], s} not in ({"a", "A"}, {"b", "B"})]
+    return out
+B3 = [w for k in range(4) for w in reduced(k)]
+check("reduced words of length <= 3", len(B3), 53, 0); check("|B_n| = 2*3^n - 1 at n = 3", 2*3**3 - 1, 53, 0)
+check("words of length <= 3 starting with a", sum(1 for w in B3 if w and w[0] == "a"), 13, 0)
+def red(w):
+    out = []
+    for s_ in w:
+        if out and {out[-1], s_} in ({"a", "A"}, {"b", "B"}): out.pop()
+        else: out.append(s_)
+    return tuple(out)
+img = {red(("a",) + w) for w in B3 if w and w[0] == "A"}
+check_true("a W(a^-1) within B_3: e plus words of length <= 2 not starting with a (13 words)", len(img) == 13 and all(not w or (w[0] != "a" and len(w) <= 2) for w in img))
+t = (1, 0, 0); seq = []
+for s_ in ("p", "r", "p", "r"):
+    t = step[(s_, 1)](*t); seq.append(t)
+check_true("word example: (1,2,0),(3,2,8),(-5,8,24),(-15,-40,56)", seq == [(1, 2, 0), (3, 2, 8), (-5, 8, 24), (-15, -40, 56)])
+check("word example: 15^2 + 2*40^2 + 56^2 = 81^2", 15**2 + 2*40**2 + 56**2, 81**2, 0)
+check_true("word example: matrices give (1/81)(-15,-40 sqrt2,56)", sp.simplify(rho[1]*phi[1]*rho[1]*phi[1]*sp.Matrix([1, 0, 0]) - sp.Matrix([-15, -40*r2, 56])/81) == sp.zeros(3, 1))
+check_true("word example: middle integers 2 mod 3", all(x[1] % 3 == 2 for x in seq))
+check("Z_3 shells add up to 1", float(sum(Fr(2, 3)*Fr(1, 3**v) for v in range(60))), 1, 1e-20)
+check("mass of 3Z_3^* is 2/9", Fr(1, 3)*Fr(2, 3), Fr(2, 9), 0)
+check("7/12 = 1/4 + 1/3", Fr(1, 4) + Fr(1, 3), Fr(7, 12), 0)
+check("product formula for 7/12", Fr(7, 12)*4*3*Fr(1, 7), 1, 0)
+check("logs at the places of 7/12 add to zero", log(7/12) + log(4) + log(3) + log(1/7), 0, 1e-12)
+check("5/18 = 1/2 - 2/9", Fr(1, 2) - Fr(2, 9), Fr(5, 18), 0)
+check("{5/18}_2 + {5/18}_3 - 5/18", Fr(1, 2) + Fr(7, 9) - Fr(5, 18), 1, 0)
+check("product formula for 5/18", Fr(5, 18)*2*9*Fr(1, 5), 1, 0)
+for p_ in (2, 3, 5, 7):
+    check(f"units transform Plancherel at p = {p_}", (1 - 1/p_)**2 + (p_ - 1)/p_**2, 1 - 1/p_, 1e-15)
+    check_true(f"dx/|x| mass of every shell is 1-1/p at p = {p_}", all(abs(p_**v*p_**(-v)*(1 - 1/p_) - (1 - 1/p_)) < 1e-15 for v in range(-5, 6)))
+for q in (2, 3, 5, 12):
+    for A in ({0}, {0, 1}, {1, 3} & set(range(q))):
+        A = {a % q for a in A}
+        check_true(f"periodic set mod {q}: translates cover every integer |A| times", all(sum(1 for j in range(q) if (x - j) % q in A) == len(A) for x in range(-30, 30)))
+dens = lambda N: sum(1 for k in range(12) for n in range(4**k, 2*4**k) if n <= N)/N
+check("block set: density near 2/3 at N = 2*4^9 - 1", dens(2*4**9 - 1), 2/3, 1e-5)
+check("block set: density near 1/3 at N = 4^10 - 1", dens(4**10 - 1), 1/3, 1e-5)
+k = 30; sq = {n*n for n in range(100)}
+check_true("squares: translates by 0..k-1 overlap only below k^2 + k", all(x < k*k + k for x in range(4*k*k) if sum(1 for i in range(k) if x - i in sq) > 1))
+check("squares up to 10^4", sum(1 for n in range(1, 10001) if int(n**0.5)**2 == n), 100, 0)
+s_ = sp.symbols("s"); xx = sp.symbols("x", positive=True)
+check_true("residues of Gamma(s) x^-s at s = 0,-1,-2 are 1, -x, x^2/2",
+           [sp.simplify(sp.residue(sp.gamma(s_)*xx**(-s_), s_, -n)) for n in range(3)] == [1, -xx, xx**2/2])
+check("Mellin transform of e^-x at s = 2.5", quad(lambda x: exp(-x)*x**1.5, 0, np.inf)[0], gamma(2.5), 1e-9)
 finish()

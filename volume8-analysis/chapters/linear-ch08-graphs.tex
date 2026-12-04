@@ -1,22 +1,21 @@
 \chapter{Graphs through Their Eigenvalues}\label{linear:ch:graphs}
 
 \begin{center}\itshape
-In this paper, we show that every $(2^{n-1}+1)$-vertex induced subgraph of the $n$-dimensional hypercube has maximum degree at
-least $\sqrt n$.
-\upshape(Hao Huang, opening of the abstract of his 2019 paper in the \emph{Annals of Mathematics})
+At a party, every two guests have exactly one friend in common.\\
+Must one of the guests be friends with everybody?
 \end{center}
 
-At a party, every pair of guests has exactly one common friend. Friendship goes both ways, and nobody counts as their own friend. Must somebody know everyone? Try drawing the friendships. Three guests can form a triangle; five can form two triangles sharing a centre. The friendship theorem says that every finite example has this shape: triangles joined at a single guest.
+Try small parties first. Friendship goes both ways, and nobody counts as their own friend. Three guests who all know one another work: any two of them share the third. Five guests work too. Draw two triangles that share one guest. Two guests in the same triangle share the middle guest. Two guests in different triangles also share the middle guest. The middle guest and any other guest share that guest's triangle partner. Now try four guests, or six. You will not manage it. A computer search through all $64$ graphs on four labelled vertices, and all $32\,768$ on six, finds no example.
 
-Erd\H{o}s, R\'enyi and S\'os proved the theorem in 1966. Its spectral proof turns the friendship rule into a matrix identity. A trace then forces a rational square root to be an integer. Aigner and Ziegler call the central guest the politician in \emph{Proofs from THE BOOK}.
+In 1966 Erd\H{o}s, R\'enyi and S\'os proved that the pattern never changes. Every finite party with this rule is a \emph{windmill}: triangles that share one guest. That guest knows everybody. Aigner and Ziegler, in \emph{Proofs from THE BOOK}, call the central guest the politician. The proof in this chapter turns the party rule into one matrix identity. A trace then forces a square root to be a whole number, and only one number survives.
 
-A much larger matrix settled another problem in 2019. Huang assigned signs to the edges of the $n$-cube so that the resulting matrix squares to $nI$. Interlacing then forces a vertex of high degree in any induced subgraph containing more than half the cube. His paper connected this bound to the sensitivity conjecture for Boolean functions. The matrix argument itself needs only the spectral tools already proved here.
+A much larger matrix settled a harder question in 2019. The abstract of Hao Huang's paper in the \emph{Annals of Mathematics} opens with one sentence: ``In this paper, we show that every $(2^{n-1}+1)$-vertex induced subgraph of the $n$-dimensional hypercube has maximum degree at least $\sqrt n$.'' He put signs on the edges of the cube so that the signed matrix squares to $nI$. Interlacing did the rest. That bound settled the sensitivity conjecture about Boolean functions, which had been open for almost thirty years. The proof fits on two pages, and every tool in it is already in this book.
 
-A graph's adjacency matrix is real symmetric. We may therefore compare eigenvalues, count dimensions of eigenspaces and test Rayleigh quotients. We also use the non-negative-matrix theory from Volume~3, Appendix~A: Perron's theorem (Theorem~A.1), Frobenius's theorem (Theorem~A.6), and the row-sum bound (Exercise~A.2). The arithmetic restrictions they reveal will rule out some graphs altogether.
+The tools are these. The adjacency matrix of a graph is real and symmetric, so Chapter~\ref{linear:ch:spectral} gives it real eigenvalues, an orthonormal eigenbasis, Rayleigh quotients and interlacing. We also use the non-negative-matrix theory from Volume~3, Appendix~A: Perron's theorem (Theorem~A.1), Frobenius's theorem (Theorem~A.6), and the row-sum bound (Exercise~A.2). Each section then does the same thing. It writes a rule about the graph as a statement about the matrix, and the matrix rules out graphs that counting alone would allow.
 
 \portrait{frobenius}{Ferdinand Georg Frobenius (1849--1917). Photograph from the album for Weierstrass, between 1870 and 1885. Public domain, via Wikimedia Commons.}
 
-Other graph questions need different pieces of the spectrum. Chapter~\ref{ch:cheeger} relates a spectral gap to cuts and walks; Chapter~\ref{ch:expanders} studies families with a uniform gap. The matrix-tree theorem, which counts spanning trees by a determinant, belongs to Volume~12, Appendix~A. Kirchhoff's connection between electrical networks and trees is another early example of graphs yielding to linear algebra.
+Other graph questions use other pieces of the spectrum. Chapter~\ref{ch:cheeger} relates the gap below the top eigenvalue to cuts and walks, and Chapter~\ref{ch:expanders} builds families with a uniform gap. The matrix-tree theorem, which counts spanning trees by a determinant, belongs to Volume~12, Appendix~A. It goes back to Kirchhoff's 1847 work on electrical networks, one of the first times a graph gave way to linear algebra.
 
 \portrait{kirchhoff}{Gustav Robert Kirchhoff (1824--1887). Nineteenth-century photograph, artist unknown; Smithsonian Libraries. Public domain, via Wikimedia Commons.}
 
@@ -26,27 +25,64 @@ Draw friendship examples on three, five and seven vertices. After drawing one tr
 
 \section{Adjacency matrices and walks}
 
-Our graphs are finite, simple and undirected, with a nonempty vertex set $V$ of size $n$. An edge is an unordered pair of distinct vertices; write $i\sim j$ when it is present. The \emph{adjacency matrix} has entries $a_{ij}=1$ for edges and $0$ otherwise. Symmetry gives real eigenvalues $\lambda_1\ge\cdots\ge\lambda_n$. Its zero diagonal gives $\sum_i\lambda_i=\operatorname{tr}A=0$. Changing vertex names conjugates $A$ by a permutation matrix, so its spectrum is a property of the graph.
+Our graphs are finite, simple and undirected, with a nonempty vertex set $V$ of size $n$. An edge is an unordered pair of distinct vertices; write $i\sim j$ when it is present. The \emph{adjacency matrix} $A$ has entries $a_{ij}=1$ for edges and $0$ otherwise. It is symmetric, so its eigenvalues are real. List them as $\lambda_1\ge\cdots\ge\lambda_n$. The diagonal is zero, so $\sum_i\lambda_i=\operatorname{tr}A=0$. Renaming the vertices conjugates $A$ by a permutation matrix and leaves the eigenvalues alone. So the spectrum belongs to the graph, not to the way we labelled it.
 
-Matrix multiplication counts walks: $(A^k)_{ij}$ is the number of length-$k$ walks from $i$ to $j$, as proved in Volume~3, Appendix~A. A closed walk of length two chooses a neighbour and returns. A closed walk of length three travels around a triangle, choosing one of three starting vertices and either direction. Thus
+Matrix multiplication counts walks. The entry $(A^k)_{ij}$ is the number of walks of length $k$ from $i$ to $j$, as proved in Volume~3, Appendix~A. Take $k=2$ and $i=j$. A closed walk of length two leaves along an edge and comes back, so $(A^2)_{ii}$ is the degree of $i$. Take $k=3$. A closed walk of length three goes round a triangle. Each triangle gives six of them: three starting points, two directions. The trace of $A^k$ is $\sum_i\lambda_i^k$, so
 \[
 \sum_i\lambda_i^2=2|E|,\qquad \sum_i\lambda_i^3=6t(G),
 \]
-where $t(G)$ counts triangles. The spectrum already determines the numbers of vertices, edges and triangles.
+where $t(G)$ counts triangles. The spectrum knows the number of vertices, the number of edges and the number of triangles.
 
-If every degree is $k$, call the graph \emph{$k$-regular}. Then $A\mathbf1=k\mathbf1$, and the row-sum bound from Volume~3, Exercise~A.2, says that $k$ is the largest eigenvalue. If the graph is connected, Frobenius's theorem (Volume~3, Theorem~A.6) makes that eigenvalue simple. Conversely, each connected component of a regular graph supplies its own eigenvector $\mathbf1_C$ with eigenvalue $k$, so simplicity forces connectedness. The other eigenvectors may be chosen in $\mathbf1^\perp$. The all-ones matrix $J$ vanishes there, a useful simplification in the coming identities.
+\begin{examplex}[counting from the spectrum]\label{linear-ch08-graphs:exa:counting}
+The complete graph $K_4$ has $A=J-I$, where $J$ is the all-ones matrix. The vector $\mathbf1$ has eigenvalue $4-1=3$. A vector with coordinate sum zero is killed by $J$, so it has eigenvalue $-1$. The spectrum is $3,-1,-1,-1$. The squares add to $9+3=12$, so there are $6$ edges. The cubes add to $27-3=24$, so there are $24/6=4$ triangles. Both counts are right: $K_4$ has $\binom42=6$ edges, and any $3$ of its $4$ vertices form a triangle.
+
+The $4$-cycle has eigenvalues $2,0,0,-2$. The vector $(1,1,1,1)$ gives $2$, the alternating vector $(1,-1,1,-1)$ gives $-2$, and $(1,0,-1,0)$ and $(0,1,0,-1)$ give $0$. The squares add to $8$, which is twice its $4$ edges. The cubes add to $8-8=0$: no triangles.
+\end{examplex}
+
+The spectrum knows those counts. Does it know everything?
+
+\begin{think}
+Can the spectrum tell whether a graph is connected? Look for two graphs on five vertices with eigenvalues $2,0,0,0,-2$.
+\end{think}
+
+It cannot. The star $K_{1,4}$, one centre joined to four leaves, is connected. The $4$-cycle together with one isolated vertex is not. Both have spectrum $2,0,0,0,-2$. For the cycle with a lone vertex, the example above gives $2,0,0,-2$, and the lone vertex adds a $0$. For the star, the vector with $2$ at the centre and $1$ on each leaf has eigenvalue $2$. Flip the sign at the centre and it has eigenvalue $-2$. Any vector that is $0$ at the centre and has leaf coordinates summing to zero is killed, and those vectors form a $3$-dimensional space. Figure~\ref{fig:linear-ch08-graphs-cospectral} shows the pair. Graphs with the same spectrum are called \emph{cospectral}. So the spectrum is a strong witness, not a complete one. Exercise~\ref{linear-ch08-graphs:ex:cospectral} shows that regularity removes this particular blind spot.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch08-graphs-cospectral}
+\caption{Two graphs with the same eigenvalues, $2,0,0,0,-2$. The star on the left is connected. The $4$-cycle and the lone vertex on the right are not. The spectrum counts the four edges and the zero triangles in both, and cannot tell them apart.}
+\label{fig:linear-ch08-graphs-cospectral}
+\end{figure}
+
+If every degree equals $k$, the graph is \emph{$k$-regular}. Then each row of $A$ sums to $k$, so $A\mathbf1=k\mathbf1$. The row-sum bound from Volume~3, Exercise~A.2, says that no eigenvalue is larger than $k$. So $\lambda_1=k$. If the graph is connected, Frobenius's theorem (Volume~3, Theorem~A.6) makes that eigenvalue simple. Conversely, each connected component $C$ of a regular graph gives its own eigenvector $\mathbf1_C$ with eigenvalue $k$. So a simple top eigenvalue forces connectedness. The other eigenvectors can be chosen orthogonal to $\mathbf1$. The all-ones matrix $J$ kills every such vector. That fact does a lot of work in the identities below.
 
 \begin{example}[basic spectra]\label{linear:exa:spectra}
 Four families admit explicit eigenbases.
 \begin{enumerate}[label=(\alph*)]
 \item For the complete graph $K_n$, $A=J-I$. The constant direction has eigenvalue $n-1$, and its orthogonal complement has eigenvalue $-1$, with multiplicity $n-1$.
-\item For a cycle $C_n$ ($n\ge3$), write $A=S+S^{-1}$ using cyclic shift. With $\omega=e^{2\pi i/n}$, the vectors $(\omega^{jm})_m$ give eigenvalues $2\cos(2\pi j/n)$, for $j=0,\ldots,n-1$.
+\item For a cycle $C_n$ ($n\ge3$), write $A=S+S^{-1}$ using the cyclic shift $S$. With $\omega=e^{2\pi i/n}$, the vectors $(\omega^{jm})_m$ give eigenvalues $2\cos(2\pi j/n)$, for $j=0,\ldots,n-1$.
 \item A path $P_n$ has eigenvalues $2\cos(j\pi/(n+1))$, for $j=1,\ldots,n$; the sine eigenvectors appear in Exercise~\ref{linear:ex:pathgraph}.
 \item The cube $Q_n$ joins binary words differing in one coordinate. Its eigenvalues are $n-2j$, with multiplicities $\binom nj$, for $j=0,\ldots,n$. Exercise~\ref{linear:ex:hypercube} constructs the eigenvectors directly.
 \end{enumerate}
 \end{example}
 
+Check (b) on the $4$-cycle: $2\cos(2\pi j/4)$ for $j=0,1,2,3$ is $2,0,-2,0$, as in the worked example. Check (d) on the square $Q_2$, which is the same graph: $2-2j$ with multiplicities $1,2,1$ gives $2,0,0,-2$ again.
+
 \section{The friendship theorem}
+
+Go back to the think box at the start of the chapter. After one triangle, the only way to add two guests is to add a second triangle through one of the old guests. That guest becomes a centre. A party without a centre would have to be regular, as the proof below shows. Here is what goes wrong in the smallest regular attempt.
+
+\begin{examplex}[a party of seven that cannot exist]\label{linear-ch08-graphs:exa:seven}
+Suppose $7$ guests each have exactly $3$ friends, and every two guests have exactly one common friend. Count the pairs: a guest $u$ has $3$ friends, each friend has $2$ further friends, and those $3\cdot2=6$ guests are everyone except $u$. That count is consistent, since $1+6=7$. The matrix sees more. Entry $(A^2)_{ij}$ counts common neighbours. On the diagonal it is the degree $3$. Off the diagonal it is $1$. So
+\[
+A^2=2I+J.
+\]
+On vectors orthogonal to $\mathbf1$, $J$ vanishes and $A^2=2I$. So the other six eigenvalues are $\sqrt2$ or $-\sqrt2$. Say $r$ of them are $\sqrt2$ and $s$ are $-\sqrt2$. The trace of $A$ is zero:
+\[
+3+(r-s)\sqrt2=0.
+\]
+That is impossible: $\sqrt2$ is irrational, so $(r-s)\sqrt2$ is either $0$ or irrational, and never $-3$. The count of guests allowed this party. The trace forbids it.
+\end{examplex}
 
 \begin{theorem}[Erd\H{o}s--R\'enyi--S\'os, 1966]\label{linear:thm:friendship}
 Suppose every two distinct vertices of a finite nonempty graph have exactly one common neighbour. Then the graph is a \emph{windmill}: it has $2m+1$ vertices and consists of $m$ triangles sharing one central vertex. The case $m=0$ is a single vertex.
@@ -55,40 +91,44 @@ Suppose every two distinct vertices of a finite nonempty graph have exactly one 
 \begin{figure}[ht]
 \centering
 \fig{linear-ch08-windmill}
-\caption{The windmill with four blades: every two vertices have exactly one common neighbour, and the centre is the
+\caption{The windmill with four blades: every two vertices have exactly one common neighbour, and the centre (rust) is the
 politician.}
 \label{linear:fig:windmill}
 \end{figure}
 
+The proof has four steps. Non-neighbours have equal degrees. A party with no centre is therefore regular. The trace, as in the party of seven, kills every regular case. Finally, a centre forces the windmill of Figure~\ref{linear:fig:windmill}.
+
 \begin{proof}
 A single vertex already has the required description. Assume there are at least two vertices.
 
-\emph{Compare non-neighbours.} If $u\not\sim v$, assign to each neighbour $x$ of $u$ the unique common neighbour $f(x)$ of $x$ and $v$. This lies in the neighbourhood of $v$. If distinct $x,x'$ had the same image $y$, then $u$ and $y$ would have common neighbours $x,x'$. Here $y\ne u$, since $y\sim v$ while $u\not\sim v$. Thus the assignment is injective. Reversing $u,v$ shows that they have equal degrees.
+\emph{Step 1: non-neighbours have equal degrees.} Let $u\not\sim v$. Send each neighbour $x$ of $u$ to the unique common neighbour $f(x)$ of $x$ and $v$. Then $f(x)$ is a neighbour of $v$. Suppose two distinct neighbours $x,x'$ of $u$ had the same image $y$. Then $y\ne u$, because $y\sim v$ while $u\not\sim v$. So $u$ and $y$ would have two common neighbours, $x$ and $x'$, which the rule forbids. Hence $f$ is injective and $\deg u\le\deg v$. Swapping $u$ and $v$ gives the reverse inequality.
 
-\emph{Assume there is no central vertex.} In the complement graph, degrees in the original graph are constant along edges, and hence along connected components. If the complement were disconnected, none of its components could be a singleton: that vertex would be adjacent to everyone in the original graph. Choose two components, each with at least two vertices. Two vertices of one would share every vertex of the other as a neighbour in the original graph, contrary to the hypothesis. Thus the complement is connected and $G$ is $k$-regular. Every vertex has a neighbour, and the ends of an edge must have a common neighbour, so $k\ge2$.
+\emph{Step 2: with no centre, the graph is regular.} Assume no vertex is adjacent to all others. Look at the complement graph, which joins exactly the non-adjacent pairs. By Step 1, degrees in the original graph are constant along edges of the complement, hence on each of its connected components. Suppose the complement were disconnected. None of its components is a single vertex, because that vertex would be adjacent to everyone in the original graph. Take two components, each with at least two vertices. Two vertices of the first would be adjacent, in the original graph, to every vertex of the second. They would have at least two common neighbours, contrary to the rule. So the complement is connected, and $G$ is $k$-regular for some $k$. Every vertex has a neighbour, and the two ends of an edge need a common neighbour, so $k\ge2$.
 
-\emph{Use the trace.} Off the diagonal, the entries of $A^2$ are all $1$; on the diagonal they are $k$. Hence
+\emph{Step 3: the trace.} Entry $(A^2)_{ij}$ counts common neighbours of $i$ and $j$. Off the diagonal it is $1$; on the diagonal it is $k$. Hence
 \[
 A^2=(k-1)I+J.
 \]
-Applying this identity to $\mathbf1$ gives $k^2=k-1+n$, or $n-1=k(k-1)$. On $\mathbf1^\perp$, the eigenvalues of $A$ are $\sqrt{k-1}$ and $-\sqrt{k-1}$. Write their multiplicities as $r,s$. The trace gives
+Apply this to $\mathbf1$: $k^2=k-1+n$, so $n-1=k(k-1)$. On $\mathbf1^\perp$ we have $A^2=(k-1)I$, so the eigenvalues of $A$ there are $\sqrt{k-1}$ and $-\sqrt{k-1}$. Call their multiplicities $r$ and $s$. The trace gives
 \[
 k+(r-s)\sqrt{k-1}=0.
 \]
-Since $k>0$, $r\ne s$, so the square root is rational. A rational square root of an integer is an integer: reducing a fraction to lowest terms and squaring shows its denominator must be $1$. Put $h=\sqrt{k-1}\ge1$. The trace identity becomes $h(s-r)=h^2+1$, so $h$ divides $1$. It follows that $h=1$, $k=2$ and $n=3$. But this graph is a triangle, with a central vertex after all. The assumption was impossible.
+Since $k>0$, we have $r\ne s$, so $\sqrt{k-1}=k/(s-r)$ is rational. A rational square root of an integer is an integer: write the fraction in lowest terms and square it, and the denominator must be $1$. Put $h=\sqrt{k-1}$, an integer with $h\ge1$. The trace identity becomes $h(s-r)=h^2+1$, so $h$ divides $1$. Hence $h=1$, $k=2$ and $n=3$. But that graph is a triangle, and a triangle has a centre after all. So the assumption of Step 2 was impossible.
 
-\emph{Pair the remaining vertices.} Choose a vertex $w$ adjacent to everyone else. For each $u\ne w$, the unique common neighbour of $u,w$ is a vertex $u'$ adjacent to $u$. There can be no other neighbour of $u$ besides $w,u'$, since it would be a second common neighbour of $u,w$. Thus all vertices other than $w$ split into pairs, each completing a triangle with $w$.
+\emph{Step 4: a centre gives a windmill.} Let $w$ be adjacent to every other vertex. For each $u\ne w$, the unique common neighbour of $u$ and $w$ is a vertex $u'$ adjacent to $u$. The vertex $u$ has no neighbour besides $w$ and $u'$: any other neighbour would also be adjacent to $w$, and so would be a second common neighbour of $u$ and $w$. So the vertices other than $w$ split into pairs $\{u,u'\}$, and each pair completes a triangle with $w$.
 \end{proof}
 
-The last pairing argument did not use finiteness. The trace did. Exercise~\ref{linear:ex:infinitefriends} constructs an infinite friendship graph with no central vertex and shows exactly where this finite proof stops applying.
+Step 4 never used finiteness. Step 3 did, because a trace needs a finite matrix. Exercise~\ref{linear:ex:infinitefriends} builds an infinite friendship graph with no centre and shows where the finite proof stops working.
 
 \section{Strongly regular graphs and Moore graphs}
+
+The friendship proof used one fact: the number of common neighbours of $i$ and $j$ depended only on whether $i=j$. Allow it to depend also on whether $i\sim j$, and the same trace argument applies to a much larger family of graphs.
 
 \begin{definition}\label{linear:def:srg}
 A $k$-regular graph with $n$ vertices is \emph{strongly regular with parameters $(n,k,\lambda,\mu)$} when an adjacent pair has exactly $\lambda$ common neighbours and a distinct non-adjacent pair has exactly $\mu$ common neighbours.
 \end{definition}
 
-The definition allows complete graphs, for which the non-adjacent-pair requirement is vacuous. We will separate that case when computing spectra. For noncomplete examples, the pentagon has parameters $(5,2,0,1)$ and the Petersen graph has $(10,3,0,1)$. Counting common neighbours in each matrix position gives
+The letter $\lambda$ here is a count of common neighbours, not an eigenvalue; the name is traditional. The definition allows complete graphs, for which the non-adjacent-pair requirement says nothing. We treat that case separately when we compute spectra. The pentagon is strongly regular with parameters $(5,2,0,1)$. The Petersen graph of Figure~\ref{linear:fig:petersen} has $(10,3,0,1)$. Count common neighbours in each matrix position, as in Step~3 of the friendship proof:
 \begin{equation}\label{linear:eq:srg}
 A^2=kI+\lambda A+\mu(J-I-A).
 \end{equation}
@@ -101,6 +141,16 @@ exactly one common neighbour. Its spectrum is $3$, $1$ (five times), $-2$ (four 
 $2$-element subsets of $\{1,\dots,5\}$, adjacent when disjoint.}
 \label{linear:fig:petersen}
 \end{figure}
+
+\begin{examplex}[the pentagon, two ways]\label{linear-ch08-graphs:exa:pentagon}
+Put $(n,k,\lambda,\mu)=(5,2,0,1)$ into~\eqref{linear:eq:srg}. On a vector $x\perp\mathbf1$, $J$ vanishes and the identity says $A^2x=2x-Ax-x$. So every eigenvalue $\theta$ there satisfies
+\[
+\theta^2+\theta-1=0,\qquad\theta=\frac{-1\pm\sqrt5}2\approx0.618,\ -1.618.
+\]
+The four eigenvalues on $\mathbf1^\perp$ take these two values with multiplicities $m_+$ and $m_-$, where $m_++m_-=4$. The trace is $0$, so $2+m_+\theta_++m_-\theta_-=0$. The sum $\theta_++\theta_-$ is $-1$, and if $m_+=m_-=2$ the trace is $2-2=0$. That is the only solution, because $\theta_+-\theta_-=\sqrt5$ is irrational. Compare Example~\ref{linear:exa:spectra}(b): the pentagon's eigenvalues are $2\cos(2\pi j/5)$, which are $2$, $0.618$ twice and $-1.618$ twice. Two routes, one answer.
+\end{examplex}
+
+The same two equations, a sum of multiplicities and a trace, work for every strongly regular graph.
 
 \begin{theorem}[eigenvalues of strongly regular graphs]\label{linear:thm:srg}
 Let $G$ be connected and strongly regular with parameters $(n,k,\lambda,\mu)$ and $\mu>0$. If $G$ is complete, its spectrum is $k=n-1$ once and $-1$ with multiplicity $n-1$. Otherwise its spectrum consists of the simple eigenvalue $k$ and the roots $\theta>\tau$ of
@@ -115,39 +165,59 @@ m_\theta,m_\tau=\frac12\left((n-1)\mp
 In particular these expressions must be non-negative integers.
 \end{theorem}
 \begin{proof}
-The complete case was computed in Example~\ref{linear:exa:spectra}. Otherwise connectedness makes $k$ simple, and every other eigenvector lies in $\mathbf1^\perp$. There $J=0$, so~\eqref{linear:eq:srg} forces the displayed quadratic. Nonadjacent vertices exist, so $\mu\le k$. Also $k>0$ and $\lambda\le k-1$. Consequently $\Delta=(\lambda-\mu)^2+4(k-\mu)>0$: if both terms vanished, we would have $\lambda=\mu=k$, a contradiction. The roots are distinct.
+The complete case was computed in Example~\ref{linear:exa:spectra}. Otherwise connectedness makes $k$ simple, and every other eigenvector lies in $\mathbf1^\perp$. There $J=0$, so~\eqref{linear:eq:srg} becomes $A^2=(k-\mu)I+(\lambda-\mu)A$, and every eigenvalue there is a root of the displayed quadratic. The roots are distinct. Indeed, non-adjacent vertices exist, so $\mu\le k$; also $k>0$ and $\lambda\le k-1$. If the discriminant $\Delta=(\lambda-\mu)^2+4(k-\mu)$ were zero, both terms would vanish, giving $\lambda=\mu=k$, which contradicts $\lambda\le k-1$. So $\Delta>0$.
 
-Their multiplicities satisfy $m_\theta+m_\tau=n-1$ and $k+m_\theta\theta+m_\tau\tau=0$. Substitute $\theta+\tau=\lambda-\mu$ and $\theta-\tau=\sqrt\Delta$ into the latter equation to obtain
+The multiplicities satisfy $m_\theta+m_\tau=n-1$ and, from the trace, $k+m_\theta\theta+m_\tau\tau=0$. Substitute $\theta+\tau=\lambda-\mu$ and $\theta-\tau=\sqrt\Delta$ into the trace equation, writing $\theta=\frac12(\theta+\tau)+\frac12(\theta-\tau)$ and similarly for $\tau$:
 \[
 0=k+\frac{(n-1)(\lambda-\mu)}2+
 \frac{(m_\theta-m_\tau)\sqrt\Delta}2.
 \]
-Solving the sum and difference equations gives the formulas. Multiplicities count eigenspace dimensions, so they must be non-negative integers.
+This gives $m_\theta-m_\tau$. Together with $m_\theta+m_\tau=n-1$ it gives the formulas. A multiplicity is the dimension of an eigenspace, so it is a non-negative integer.
 \end{proof}
 
-Starting at a vertex of degree $k$, we can reach at most $k$ vertices in one step and $k(k-1)$ more in two. A graph of diameter $2$ and maximum degree $k$ therefore has at most $k^2+1$ vertices. A regular graph attaining this bound is a \emph{Moore graph of diameter $2$}. Equality leaves no room for triangles, four-cycles or repeated second neighbours; Exercise~\ref{linear:ex:moorebound} proves these assertions. Its strongly regular parameters are $(k^2+1,k,0,1)$.
+Check the Petersen graph: $\Delta=1+8=9$, and $2k+(n-1)(\lambda-\mu)=6-9=-3$. The formula gives $\frac12(9\mp(-1))$, that is, $m_\theta=5$ and $m_\tau=4$, with $\theta=1$ and $\tau=-2$. That is the spectrum in the caption of Figure~\ref{linear:fig:petersen}.
+
+Now a question with a famous answer. Start at a vertex of degree $k$. In one step you reach at most $k$ vertices. In two steps you reach at most $k(k-1)$ more, because each neighbour has at most $k-1$ further neighbours. A graph of diameter $2$ and maximum degree $k$ therefore has at most
+\[
+1+k+k(k-1)=k^2+1
+\]
+vertices. A regular graph that attains this is a \emph{Moore graph of diameter $2$}. Figure~\ref{fig:linear-ch08-graphs-moore} shows the Petersen graph meeting the bound with $k=3$: $1+3+6=10$. Equality leaves no room for waste. No triangle can send a step back into the first layer, and no four-cycle can reach a second-layer vertex twice. Exercise~\ref{linear:ex:moorebound} proves these claims. So a Moore graph of diameter $2$ is strongly regular with parameters $(k^2+1,k,0,1)$.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch08-graphs-moore}
+\caption{The Petersen graph laid out by distance from the vertex $12$, with vertices read as pairs from $\{1,\ldots,5\}$. Three neighbours, then six second neighbours: $1+3+6=10=3^2+1$, so nothing is wasted. The rust edges join second neighbours. Each second neighbour has one charcoal edge up and two rust edges.}
+\label{fig:linear-ch08-graphs-moore}
+\end{figure}
+
+For which $k$ can this happen? The multiplicities in Theorem~\ref{linear:thm:srg} must be whole numbers, and that one condition gives a very short list.
 
 \begin{theorem}[Hoffman--Singleton, 1960]\label{linear:thm:moore}
 A Moore graph of diameter $2$ can have only one of the degrees $2,3,7,57$.
 \end{theorem}
 \begin{proof}
-Its parameters give $\Delta=4k-3$ and $m_\theta+m_\tau=k^2$. The trace equation from the previous proof reads
+The parameters $(k^2+1,k,0,1)$ give $\Delta=4k-3$ and $m_\theta+m_\tau=k^2$. The trace equation from the previous proof reads
 \[
 (m_\theta-m_\tau)\sqrt{4k-3}=k^2-2k.
 \]
-If the square root is irrational, its integer coefficient must vanish. Then $k^2=2k$, and diameter $2$ rules out $k=0$, leaving $k=2$.
-If the square root is rational, it is an integer $s>0$, necessarily odd. Substituting $k=(s^2+3)/4$ gives
+\emph{Case 1: $\sqrt{4k-3}$ is irrational.} Then its integer coefficient must vanish, so $k^2=2k$. Diameter $2$ rules out $k=0$, which leaves $k=2$.
+
+\emph{Case 2: $\sqrt{4k-3}$ is rational.} Then it is an integer $s>0$, and $s$ is odd because $s^2=4k-3$ is odd. Substitute $k=(s^2+3)/4$ and multiply by $16$:
 \[
 16(m_\theta-m_\tau)s=(s^2+3)(s^2-5)=s^4-2s^2-15.
 \]
-Thus $s\mid15$, so $s$ is $1,3,5$ or $15$, and $k$ is $1,3,7$ or $57$. A degree-one connected graph is a single edge, of diameter $1$. Removing that case gives the list.
+The left side and the terms $s^4$ and $2s^2$ are multiples of $s$, so $s\mid15$. Then $s$ is $1,3,5$ or $15$, and $k=(s^2+3)/4$ is $1,3,7$ or $57$. A connected graph of degree one is a single edge, which has diameter $1$. Removing that case leaves the list.
 \end{proof}
 
-The pentagon supplies degree $2$, the Petersen graph degree $3$, and the Hoffman--Singleton graph degree $7$ on $50$ vertices. The degree-$57$ case would have $3250$ vertices; its existence remains open. Strong restrictions on its possible symmetries are known: Aschbacher ruled out rank-three automorphism groups, Higman ruled out vertex transitivity, and Ma\v caj and \v Sir\'a\v n bounded the automorphism group by $375$. These restrictions do not settle existence. The cited papers give their precise hypotheses and proofs.
+The pentagon has degree $2$, and the Petersen graph has degree $3$. Hoffman and Singleton built a graph of degree $7$ on $50$ vertices; Exercise~\ref{linear-ch08-graphs:ex:hoffmansingleton} computes its spectrum. The degree-$57$ case would have $3250$ vertices, and nobody knows whether it exists. Its symmetries are known to be few: Aschbacher ruled out rank-three automorphism groups, Higman ruled out vertex transitivity, and Ma\v caj and \v Sir\'a\v n showed that the automorphism group has order at most $375$. None of this decides existence.
 
 \section{Independent sets and colourings}
 
-An \emph{independent set} contains no adjacent pair; write $\alpha(G)$ for its largest possible size. Finding that size is hard in general. An eigenvalue bound may rule out a large set without requiring a search through all subsets.
+% PORTRAIT: Alan J. Hoffman — the ratio bound and the Hoffman--Singleton theorem are both his, and both sit at the centre of the chapter.
+
+An \emph{independent set} contains no adjacent pair. Write $\alpha(G)$ for the largest size of one. Finding $\alpha(G)$ is hard in general: no fast method is known, and checking all subsets of a $50$-vertex graph means $2^{50}$ subsets. An eigenvalue bound can rule out a large independent set without any search.
+
+The idea is a test vector. An independent set $S$ spans no edges, so its indicator $\mathbf1_S$ satisfies $\mathbf1_S^{\mathsf T}A\mathbf1_S=0$. Centring it makes the quadratic form negative, and the least eigenvalue says how negative it can be.
 
 \begin{theorem}[Hoffman's ratio bound]\label{linear:thm:hoffman}
 Suppose $G$ is $k$-regular with $n$ vertices and least eigenvalue $\lambda_n<0$. Its independence number satisfies
@@ -156,17 +226,33 @@ Suppose $G$ is $k$-regular with $n$ vertices and least eigenvalue $\lambda_n<0$.
 \]
 \end{theorem}
 \begin{proof}
-Take an independent set $S$ of size $s$. The claim is automatic for $s=0$, so assume $s>0$. Centre its indicator by setting $x=\mathbf1_S-(s/n)\mathbf1$. Independence gives $\mathbf1_S^{\mathsf T}A\mathbf1_S=0$, and regularity gives $A\mathbf1=k\mathbf1$. Expanding both quadratic expressions yields
+Take an independent set $S$ of size $s$. The claim is clear for $s=0$, so assume $s>0$. Centre its indicator: $x=\mathbf1_S-(s/n)\mathbf1$. Expand both quadratic expressions. Independence gives $\mathbf1_S^{\mathsf T}A\mathbf1_S=0$. Regularity gives $A\mathbf1=k\mathbf1$, so $\mathbf1^{\mathsf T}A\mathbf1_S=ks$ and $\mathbf1^{\mathsf T}A\mathbf1=kn$. Hence
 \[
-x^{\mathsf T}Ax=-\frac{ks^2}{n},\qquad
-\|x\|^2=s-\frac{s^2}{n}=\frac{s(n-s)}n.
+x^{\mathsf T}Ax=0-2\frac sn\,ks+\frac{s^2}{n^2}\,kn=-\frac{ks^2}{n},\qquad
+\|x\|^2=s-2\frac{s^2}n+\frac{s^2}{n}=\frac{s(n-s)}n.
 \]
-The least-eigenvalue bound holds for every vector, including zero, so
+Every vector satisfies $x^{\mathsf T}Ax\ge\lambda_n\|x\|^2$, by the Rayleigh bound of Chapter~\ref{linear:ch:spectral}. So
 $-ks^2/n\ge\lambda_ns(n-s)/n$.
-Divide by $s/n>0$ and rearrange to get $s(k-\lambda_n)\le-\lambda_nn$. The denominator $k-\lambda_n$ is positive, giving the result.
+Divide by $s/n>0$ and rearrange: $s(k-\lambda_n)\le-\lambda_nn$. The factor $k-\lambda_n$ is positive, which gives the result.
 \end{proof}
 
-For the Petersen graph the bound is $10\cdot2/(3+2)=4$. Four pairs containing a fixed element of $\{1,\ldots,5\}$ form an independent set in its disjoint-pair description, so equality occurs. That calculation extends to pairs on a larger set.
+\begin{examplex}[the pentagon and the Petersen graph]\label{linear-ch08-graphs:exa:ratio}
+For the pentagon, $k=2$ and $\lambda_5=-(1+\sqrt5)/2\approx-1.618$, from the worked example above. The bound is
+\[
+5\cdot\frac{1.618}{2+1.618}=\sqrt5\approx2.236,
+\]
+so $\alpha(C_5)\le2$. Two non-adjacent vertices of the pentagon attain it.
+
+For the Petersen graph, $k=3$ and $\lambda_{10}=-2$, so the bound is $10\cdot2/(3+2)=4$ exactly. In the pairs description, the four pairs containing the element $1$ are pairwise intersecting, so no two of them are adjacent. Figure~\ref{fig:v8c05ratio} draws them. The bound is attained.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{ch05-rw-ratio}
+\caption{The four Petersen vertices corresponding to pairs containing $1$ form an independent set (top row). The ratio bound gives exactly $4$, so no fifth pair can join this family while meeting every other pair.}
+\label{fig:v8c05ratio}
+\end{figure}
+
+That calculation extends from $5$ points to $n$ points. The graph whose vertices are the pairs, with disjoint pairs adjacent, is called a Kneser graph.
 
 \begin{example}[Erd\H{o}s--Ko--Rado for pairs]\label{linear:exa:ekr}
 Let $n\ge4$. The Kneser graph $K(n,2)$ has all $2$-element subsets of $\{1,\ldots,n\}$ as vertices, with edges joining disjoint pairs. Its independent sets are exactly the families in which any two pairs intersect.
@@ -182,61 +268,106 @@ The graph joining intersecting distinct pairs has adjacency matrix $B^{\mathsf T
 All pairs containing one fixed element attain this bound. So a pairwise intersecting family of pairs has at most $n-1$ members. This is the pair case of the Erd\H{o}s--Ko--Rado theorem.
 \end{example}
 
-A proper colouring partitions the vertices into independent sets. Consequently $\chi(G)\ge n/\alpha(G)$, and for the regular graphs above this gives $\chi(G)\ge1+k/(-\lambda_n)$. Exercise~\ref{linear:ex:chromatic} proves a version without the regularity assumption.
+For $n=5$ this is the Petersen graph again: $K(5,2)$ has degree $\binom32=3$ and least eigenvalue $3-5=-2$, and the bound is $n-1=4$.
+
+A proper colouring splits the vertices into independent sets, one for each colour. So $\chi(G)\ge n/\alpha(G)$. For a regular graph Hoffman's bound turns this into $\chi(G)\ge1+k/(-\lambda_n)$. The Petersen graph needs at least $1+3/2$ colours, so at least $3$, and three suffice. Exercise~\ref{linear:ex:chromatic} removes the regularity assumption.
 
 \section{The Graham--Pollak theorem}
 
-A \emph{complete bipartite graph}, or biclique, has two disjoint nonempty parts and all possible edges between them. Graham and Pollak's work on addressing telephone networks led to a question about partitioning the edges of $K_n$ into bicliques. There is a partition with $n-1$ pieces: for each $i<n$, use the star joining $i$ to all larger-numbered vertices. Linear algebra proves that no partition uses fewer pieces.
+A \emph{complete bipartite graph}, or biclique, has two disjoint nonempty parts $X$ and $Y$ and every edge between them. In 1971 Graham and Pollak were working on addressing in telephone switching networks at Bell Labs. Their problem led to a question about cutting the edges of $K_n$ into bicliques, each edge in exactly one piece. The obvious way uses $n-1$ pieces. For each $i<n$, take the star that joins $i$ to every larger-numbered vertex. Figure~\ref{fig:linear-ch08-graphs-stars} shows the case $n=4$. Can fewer pieces do it?
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch08-graphs-stars}
+\caption{The six edges of $K_4$ split into three stars: vertex $1$ to the rest (solid charcoal), vertex $2$ to $3$ and $4$ (dashed rust), and the single edge $34$ (dotted grey). Every edge is used once. The theorem says that two bicliques can never do this.}
+\label{fig:linear-ch08-graphs-stars}
+\end{figure}
+
+\begin{examplex}[a vector that finds the missing edge]\label{linear-ch08-graphs:exa:missing}
+Try to cover $K_4$ with two bicliques, the first two stars of Figure~\ref{fig:linear-ch08-graphs-stars}: $X_1=\{1\}$, $Y_1=\{2,3,4\}$ and $X_2=\{2\}$, $Y_2=\{3,4\}$. For every real vector $x$,
+\[
+x_1(x_2+x_3+x_4)+x_2(x_3+x_4)=\sum_{i<j}x_ix_j-x_3x_4.
+\]
+The two pieces cover every edge except $34$. Now ask for a vector with three properties: $x_1=0$ (the sum over $X_1$), $x_2=0$ (the sum over $X_2$), and $x_1+x_2+x_3+x_4=0$. Three linear equations in four unknowns always have a non-zero solution. Here it is $x=(0,0,1,-1)$. For this vector the left side is $0$, while $\sum_{i<j}x_ix_j=x_3x_4=-1$. The two sides differ by exactly the missing term. No choice of two pieces can avoid such a vector, and the proof below shows why.
+\end{examplex}
 
 \begin{theorem}[Graham--Pollak, 1971]\label{linear:thm:grahampollak}
 Every partition of the edges of $K_n$ into complete bipartite graphs has at least $n-1$ pieces.
 \end{theorem}
 \begin{proof}
-We use Tverberg's argument. Suppose the pieces have parts $(X_t,Y_t)$ for $t=1,\ldots,m$. Since each unordered edge occurs once, every real vector $x$ satisfies
+We use Tverberg's argument. Suppose the pieces have parts $(X_t,Y_t)$ for $t=1,\ldots,m$. Each unordered edge $\{i,j\}$ lies in exactly one piece, with one end in $X_t$ and the other in $Y_t$. So every real vector $x$ satisfies
 \[
 \sum_{i<j}x_ix_j=\sum_{t=1}^m
 \left(\sum_{i\in X_t}x_i\right)\left(\sum_{j\in Y_t}x_j\right).
 \]
-If $m<n-1$, the equations $\sum_{i\in X_t}x_i=0$ for all $t$, together with $\sum_ix_i=0$, form fewer than $n$ homogeneous linear equations. Rank--nullity supplies a non-zero solution. For that vector the displayed identity gives $\sum_{i<j}x_ix_j=0$, whereas
+Suppose $m<n-1$. The equations $\sum_{i\in X_t}x_i=0$ for all $t$, together with $\sum_ix_i=0$, are $m+1<n$ homogeneous linear equations in $n$ unknowns. Rank--nullity gives a non-zero solution. For that vector the right side of the identity is $0$, so $\sum_{i<j}x_ix_j=0$. But then
 \[
 0=\left(\sum_ix_i\right)^2=\sum_ix_i^2+2\sum_{i<j}x_ix_j=\sum_ix_i^2>0.
 \]
 This contradiction proves the lower bound.
 \end{proof}
 
-There is also a spectral reading: $J-I$ has $n-1$ negative eigenvalues, and a biclique adjacency matrix has just one. Exercise~\ref{linear:ex:inertia} proves that a sum cannot have more negative eigenvalues than the sum of those counts. Vishwanathan's 2013 paper, listed below, gives a counting proof of the same graph theorem.
+There is also a spectral reading. The matrix $J-I$ of $K_n$ has $n-1$ negative eigenvalues, all equal to $-1$. A biclique adjacency matrix has just one. Exercise~\ref{linear:ex:inertia} proves that a sum of symmetric matrices has at most as many negative eigenvalues as its terms have in total. So $n-1$ pieces are needed. Vishwanathan's 2013 paper, in the sources, gives a counting proof of the same theorem.
 
 \section{Huang's theorem}
 
-The even-weight vertices of $Q_n$ form an independent set of size $2^{n-1}$; so do the odd-weight vertices. Adding a single vertex to a half-sized set must create edges, but how large a degree must it create? Chung, F\"uredi, Graham and Seymour constructed examples on this scale with maximum degree of order $\sqrt n$. Huang proved the matching lower bound.
+The cube $Q_n$ has $2^n$ vertices. Colour a word by the parity of its number of ones. The even words form an independent set of size $2^{n-1}$: flipping one bit changes the parity, so two even words are never adjacent. The odd words do the same. So half the cube can avoid edges completely. Add one more vertex and edges must appear. How large a degree must they create?
+
+\begin{think}
+In $Q_3$, take the four even words $000,011,101,110$ and add $111$. How many neighbours does $111$ have in the set? Can you choose five vertices of $Q_3$ so that no vertex has more than two neighbours among them?
+\end{think}
+
+The vertex $111$ has three neighbours, $011$, $101$ and $110$, and all three are even. Adding any vertex to a parity class gives it all $n$ of its neighbours. A better choice exists. The path
+$000,001,011,111,110$
+is induced: no two of its vertices are adjacent unless they are consecutive. Every vertex has at most two neighbours in it. Figure~\ref{fig:linear-ch08-graphs-halfcube} shows both choices. A search through all $\binom85=56$ five-element sets confirms that $2$ is the least possible maximum degree. Huang's bound gives $\sqrt3\approx1.73$ here, and degrees are whole numbers, so it also says $2$.
+
+\begin{figure}[ht]
+\centering
+\fig{linear-ch08-graphs-halfcube}
+\caption{Two five-vertex sets in $Q_3$; grey circles are left out. Left: the four even words and $111$ (rust), which has all three of its neighbours in the set. Right: the induced path $000,001,011,111,110$, where no vertex has more than two neighbours. Huang's theorem says that no five vertices do better than degree $\lceil\sqrt3\,\rceil=2$.}
+\label{fig:linear-ch08-graphs-halfcube}
+\end{figure}
+
+For large $n$ the gap is wide. Chung, F\"uredi, Graham and Seymour built sets of $2^{n-1}+1$ vertices with maximum degree about $\sqrt n$, far below $n$. Huang proved that nothing does better.
 
 \begin{theorem}[Huang, 2019]\label{linear:thm:huang}
 Any induced subgraph of $Q_n$ with $2^{n-1}+1$ vertices contains a vertex whose degree is at least $\sqrt n$.
 \end{theorem}
+
+The plan is to find a symmetric matrix that lives on the edges of the cube and has only two eigenvalues, $\sqrt n$ and $-\sqrt n$, each half the time. Interlacing then hands a large eigenvalue to every principal submatrix of more than half the size. A large eigenvalue forces a large degree. The ordinary adjacency matrix does not work, because its eigenvalues $n-2j$ are spread out. The trick is to choose signs. Figure~\ref{fig:v8c05signs} shows why signs help on the smallest cube, $Q_2$. One negative edge makes the two routes between opposite corners cancel.
+
+\begin{figure}[ht]
+\centering\fig{ch05-rw-signs}
+\caption{For $Q_2$, give one edge a negative sign (dashed). The two signed routes of length two between opposite vertices cancel, while each vertex still has two return walks. Thus the signed adjacency matrix squares to $2I$.}
+\label{fig:v8c05signs}
+\end{figure}
+
 \begin{proof}
-Put $A_1=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ and recursively define
+\emph{The signed matrices.} Put $A_1=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ and define recursively
 \[
 A_n=\begin{pmatrix}A_{n-1}&I\\I&-A_{n-1}\end{pmatrix}.
 \]
-These matrices are real symmetric. Block multiplication cancels the off-diagonal blocks and gives
+These matrices are real symmetric. Multiply the blocks. The off-diagonal blocks are $A_{n-1}-A_{n-1}=0$, and
 \[
-A_n^2=\begin{pmatrix}A_{n-1}^2+I&0\\0&A_{n-1}^2+I\end{pmatrix}=nI
+A_n^2=\begin{pmatrix}A_{n-1}^2+I&0\\0&A_{n-1}^2+I\end{pmatrix}=nI,
 \]
-by induction. Their eigenvalues are therefore $\pm\sqrt n$. Their traces are zero, so each sign has multiplicity $2^{n-1}$.
+by induction from $A_1^2=I$. So every eigenvalue of $A_n$ is $\sqrt n$ or $-\sqrt n$. The trace of $A_n$ is zero, by induction again, so each sign has multiplicity $2^{n-1}$.
 
-Order cube vertices by their last coordinate. Each diagonal block represents one copy of $Q_{n-1}$, and the identity blocks join corresponding vertices across the two copies. Thus $A_n$ has entries $\pm1$ exactly on cube edges and zeros elsewhere: it is a \emph{signed adjacency matrix}.
+\emph{They live on the cube.} Order the cube's vertices by their last coordinate. Each diagonal block is a copy of $Q_{n-1}$, and the identity blocks join corresponding vertices of the two copies. So $A_n$ has an entry $\pm1$ exactly at the cube's edges and $0$ elsewhere. It is a \emph{signed adjacency matrix}.
 
-Let $S$ be the selected vertex set, of size $m=2^{n-1}+1$, and let $B$ be the corresponding principal submatrix. Interlacing (Theorem~\ref{linear:thm:interlacing}) gives
+\emph{Interlacing.} Let $S$ be the chosen set, of size $m=2^{n-1}+1$, and let $B$ be the principal submatrix of $A_n$ on the rows and columns of $S$. Interlacing (Theorem~\ref{linear:thm:interlacing}) gives
 \[
 \lambda_1(B)\ge\lambda_{1+2^n-m}(A_n)
 =\lambda_{2^{n-1}}(A_n)=\sqrt n.
 \]
-Choose a non-zero eigenvector $y$ for $\lambda_1(B)$ and an index $i$ where $|y_i|$ is largest. In particular $|y_i|>0$. The signed entries have absolute values equal to adjacency entries of the induced graph $H$, so
+The last equality holds because the top $2^{n-1}$ eigenvalues of $A_n$ are all $\sqrt n$.
+
+\emph{From eigenvalue to degree.} Choose a non-zero eigenvector $y$ of $B$ for $\lambda_1(B)$, and an index $i$ where $|y_i|$ is largest, so $|y_i|>0$. The entries of $B$ have absolute values equal to the adjacency entries of the induced graph $H$ on $S$. So
 \[
 \lambda_1(B)|y_i|=\left|\sum_jb_{ij}y_j\right|
 \le\sum_j|b_{ij}||y_j|\le\deg_H(i)|y_i|.
 \]
-Cancel $|y_i|$ to obtain $\deg_H(i)\ge\sqrt n$.
+Cancel $|y_i|$: $\deg_H(i)\ge\lambda_1(B)\ge\sqrt n$.
 \end{proof}
 
 \begin{figure}[ht]
@@ -247,48 +378,80 @@ which is what makes the signed matrix square to $3I$.}
 \label{linear:fig:huang}
 \end{figure}
 
+Figure~\ref{linear:fig:huang} shows the signs of $A_3$. Look at any square face. Its two routes of length two between opposite corners must cancel, so the face needs an odd number of negative edges. Exercise~\ref{ex:v8c05c} writes out $A_2$ and checks the square entry by entry. Exercise~\ref{linear:ex:huangsharp} shows that the bound is exact for $n=4$: nine vertices of $Q_4$ with maximum degree $2=\sqrt4$.
+
 \begin{remark}
-For a Boolean function $f:\{0,1\}^n\to\{0,1\}$, its \emph{sensitivity} $s(f)$ is the largest number of single-coordinate flips changing its value at an input. Its \emph{block sensitivity} $bs(f)$ allows disjoint blocks of coordinates to be flipped instead. Certainly $s(f)\le bs(f)$. The sensitivity conjecture asked for an absolute exponent $C$ bounding $bs(f)$ by $s(f)^C$.
-Gotsman and Linial related the problem to induced subgraphs of the cube. Combining their reduction with Huang's theorem gives $bs(f)\le2s(f)^4$. Other measures, including decision-tree depth and polynomial degree, are already polynomially related to block sensitivity. The graph theorem therefore brings sensitivity into the same group of measures. The reduction itself is not proved here; Huang's paper and the accounts by Aaronson and Tao give it.
+For a Boolean function $f:\{0,1\}^n\to\{0,1\}$, its \emph{sensitivity} $s(f)$ is the largest number of single-coordinate flips that change its value at one input. Its \emph{block sensitivity} $bs(f)$ allows disjoint blocks of coordinates to be flipped instead. Certainly $s(f)\le bs(f)$. Nisan and Szegedy asked in 1992 whether $bs(f)$ is at most a fixed power of $s(f)$; this became the sensitivity conjecture.
+Gotsman and Linial had shown that the conjecture follows from a bound like Huang's on induced subgraphs of the cube. With Huang's theorem their reduction gives $bs(f)\le2s(f)^4$. Other measures, including decision-tree depth and polynomial degree, were already polynomially related to block sensitivity, so sensitivity joined the same family. We quote the reduction; Huang's paper and the accounts by Aaronson and Tao give it.
 \end{remark}
 
 \section{A gem: three Petersens do not make a $K_{10}$}
 
-The Petersen graph has $15$ edges and $K_{10}$ has $45$. Edge counts allow the possibility of three disjoint Petersen copies covering $K_{10}$. Their eigenspaces forbid it.
+The Petersen graph has $15$ edges, and $K_{10}$ has $45$. So three edge-disjoint copies of the Petersen graph on the same ten vertices could, by counting, cover $K_{10}$ exactly. Their eigenspaces forbid it. The argument is a dimension count.
 
 \begin{proposition}[Schwenk]\label{linear:prop:schwenk}
 There is no partition of the edges of $K_{10}$ into three Petersen graphs.
 \end{proposition}
 \begin{proof}
-Suppose their adjacency matrices satisfy $J-I=P_1+P_2+P_3$. Each Petersen matrix has a $5$-dimensional eigenspace for eigenvalue $1$, contained in the $9$-dimensional space $\mathbf1^\perp$. The eigenspaces for $P_1$ and $P_2$ must meet in a non-zero vector $x$. Then
+Suppose the adjacency matrices satisfy $J-I=P_1+P_2+P_3$. Each $P_t$ is $3$-regular, so $\mathbf1$ is an eigenvector of each with eigenvalue $3$. Each Petersen matrix has a $5$-dimensional eigenspace for the eigenvalue $1$, orthogonal to $\mathbf1$, so contained in the $9$-dimensional space $\mathbf1^\perp$. Two $5$-dimensional subspaces of a $9$-dimensional space meet in dimension at least $5+5-9=1$. So the eigenspaces for $P_1$ and $P_2$ share a non-zero vector $x$. Since $x\perp\mathbf1$, we have $Jx=0$ and
 \[
-P_3x=(J-I)x-P_1x-P_2x=-3x.
+P_3x=(J-I)x-P_1x-P_2x=-x-x-x=-3x.
 \]
-But the Petersen eigenvalues are $3,1,-2$, so $-3$ cannot occur. This is the desired contradiction.
+But the Petersen eigenvalues are $3,1,-2$, and $-3$ is not among them. This contradiction proves the claim.
 \end{proof}
 
 \begin{beauty}
-The contradiction need not look like a graph. In the friendship theorem it is a divisibility condition. For Moore graphs it is the short list of divisors of $15$. In Schwenk's argument it is a vector belonging to two large subspaces. The matrix keeps the graph's rules while letting us argue with a different set of objects.
+The contradiction need not look like a graph. In the friendship theorem it is a divisibility condition. For Moore graphs it is the short list of divisors of $15$. In Schwenk's argument it is a vector that lies in two large subspaces at once. The matrix keeps the graph's rules while letting us argue with different objects.
 \end{beauty}
 
-\section{How much does the second eigenvalue know?}
+\section{Workshop: how many edges must leave half of a cube?}
 
-The party rule forced triangles around one centre. The cube argument needed a more unexpected choice: changing edge signs preserved their locations while creating a matrix with only two eigenvalues. In both cases the useful identity came from the way the matrix was built.
+Split the vertices of the cube $Q_n$ into two halves of $2^{n-1}$ each. Some edges cross from one half to the other. How few can there be? The answer is $2^{n-1}$, and the eigenvalue $n-2$ of Example~\ref{linear:exa:spectra}(d) proves it.
 
-A regular graph always has its degree as the top adjacency eigenvalue. How far below it is the second? The next chapter relates that gap to a concrete task: separating a large set of vertices from the rest with few edges. The same gap will control how quickly a random walk approaches its stationary distribution.
+Start with small cases. In $Q_1$ each half is one vertex, and the single edge crosses. In $Q_2$, the square, two adjacent vertices leave $2$ crossing edges, and two opposite vertices leave all $4$. In $Q_3$, Figure~\ref{fig:linear-ch08-graphs-cubecut} shows two halves. A face leaves $4$ crossing edges, one per vertex. The even words leave all $12$. A vertex and its three neighbours span $3$ edges, and $4\cdot3-2\cdot3=6$ edges leave. A search through all $\binom84=70$ halves of $Q_3$ finds nothing below $4$. The data say $1,2,4$, and the face, a half of the form ``first coordinate $0$'', always gives $2^{n-1}$.
 
 \begin{figure}[ht]
-\centering\fig{ch05-rw-ratio}
-\caption{The four Petersen vertices corresponding to pairs containing $1$ form an independent set. The ratio bound gives exactly $4$, so no fifth pair can join this family while meeting every other pair.}
-\label{fig:v8c05ratio}
+\centering
+\fig{linear-ch08-graphs-cubecut}
+\caption{Two ways to cut $Q_3$ in half, with the crossing edges in rust. Left: a face, the words with first coordinate $0$ (filled), against the opposite face; $4$ edges cross. Right: the even words (filled) against the odd words; all $12$ edges cross.}
+\label{fig:linear-ch08-graphs-cubecut}
 \end{figure}
-\begin{figure}[ht]
-\centering\fig{ch05-rw-signs}
-\caption{For $Q_2$, give one edge a negative sign. The two signed length-two routes between opposite vertices cancel, while each vertex has two return walks. Thus the signed adjacency matrix squares to $2I$.}
-\label{fig:v8c05signs}
-\end{figure}
+
+A first attempt counts degrees. Each vertex of a half $S$ has $n$ edges. An edge inside $S$ uses two of these, and every other edge from $S$ crosses. So
+\[
+e(S,\bar S)=n|S|-2e(S),
+\]
+where $e(S)$ counts edges inside $S$. To make few edges cross, $S$ must hold many edges. How many edges can $2^{n-1}$ vertices of a cube hold? That is a fresh extremal problem, as hard as the first. The attempt has only moved the difficulty.
+
+Change the point of view. Put a number $x_v$ on each vertex and add up squared differences along edges. For a $k$-regular graph,
+\[
+\sum_{uv\in E}(x_u-x_v)^2=k\sum_vx_v^2-2\sum_{uv\in E}x_ux_v=x^{\mathsf T}(kI-A)x.
+\]
+Each edge is counted once. Now choose $x_v=\tfrac12$ on $S$ and $x_v=-\tfrac12$ off $S$. An edge inside a half contributes $0$. A crossing edge contributes $1^2=1$. So the left side is exactly $e(S,\bar S)$. The vector $x$ is orthogonal to $\mathbf1$, because the halves have equal size, and $\|x\|^2=2^n/4$.
+
+For the cube, $nI-A$ has eigenvalues $n-(n-2j)=2j$. The smallest is $0$, on the constant vector. On $\mathbf1^\perp$ the smallest is $2$. The Rayleigh bound on $\mathbf1^\perp$ then gives
+\[
+e(S,\bar S)=x^{\mathsf T}(nI-A)x\ge2\|x\|^2=2\cdot\frac{2^n}4=2^{n-1}.
+\]
+The face attains the bound, so the minimum is exactly $2^{n-1}$. The extremal problem about $e(S)$ was never solved. The eigenvalue went around it.
+
+Equality also says something. It holds only when $x$ lies in the eigenspace for $2$. For the face with first coordinate $0$, the vector $x$ is $\tfrac12\chi_{\{1\}}$ in the notation of Exercise~\ref{linear:ex:hypercube}, which is indeed an eigenvector of $A$ for $n-2$.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} The Petersen graph is $3$-regular with eigenvalues $3,1,-2$. Prove that every set of $5$ of its vertices has at least $5$ edges leaving it, and find a set with exactly $5$.
+
+\textbf{Hint 1.} Use $x_v=\pm\tfrac12$ again. \textbf{Hint 2.} The matrix $3I-A$ has eigenvalues $0$, $2$ and $5$.
+
+\textbf{Solution.} With $x=\tfrac12(\mathbf1_S-\mathbf1_{\bar S})$ and $|S|=5$, the vector is orthogonal to $\mathbf1$ and $\|x\|^2=10/4$. The smallest eigenvalue of $3I-A$ on $\mathbf1^\perp$ is $3-1=2$. So $e(S,\bar S)=x^{\mathsf T}(3I-A)x\ge2\cdot10/4=5$. The outer pentagon of Figure~\ref{linear:fig:petersen} attains it: each of its five vertices has one spoke to the inner star, and no other edge leaves. A search through all $\binom{10}5=252$ sets confirms that $5$ is the minimum.
+
+\section*{What this chapter prepares}
+
+A graph's adjacency matrix counts walks, and its spectrum knows the numbers of vertices, edges and triangles. Three kinds of argument then rule out graphs that counting allows. An identity such as $A^2=(k-1)I+J$, with a trace, decides the friendship theorem and leaves Moore graphs only the degrees $2,3,7,57$. A centred indicator in a Rayleigh quotient gives Hoffman's bound on independent sets. A signed matrix with two eigenvalues, with interlacing, gives Huang's theorem. The workshop used the same centred indicator to count the edges that must cross between two halves of a cube.
+
+The next question is what happens to that count for a graph with no symmetry at all. Take two clusters of $11$ vertices, each densely connected, and join them by three edges. The graph is connected, but three edges are enough to cut it in two. Does the second-smallest eigenvalue of $kI-A$, or of its analogue for irregular graphs, see such a bottleneck? Chapter~\ref{ch:cheeger} proves that it does, in both directions: a cheap cut forces a small eigenvalue, and a small eigenvalue hands you a cheap cut.
 
 \section{Exercises}
+
 
 \begin{exercise}[$\star$]\label{linear:ex:hypercube}
 For each subset $T\subseteq\{1,\ldots,n\}$, put $\chi_T(x)=(-1)^{\sum_{i\in T}x_i}$. Prove that these functions give a complete eigenbasis for $Q_n$, with eigenvalues $n-2|T|$.
@@ -337,6 +500,17 @@ Write the signed adjacency matrix of the square $00,10,01,11$ obtained from Huan
 A graph has $n$ vertices and the same spectrum as $K_n$. Prove that it is $K_n$. Then show that a graph with spectrum symmetric about zero has no odd cycle, even when it is disconnected.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{linear-ch08-graphs:ex:cospectral}
+(a) Check that the star $K_{1,4}$ and the disjoint union of $C_4$ with one vertex both have spectrum $2,0,0,0,-2$.
+(b) Prove that the spectrum of a graph tells whether the graph is regular. For a regular graph, prove that it also tells the number of connected components.
+\end{exercise}
+\begin{exercise}[$\star\star$]\label{linear-ch08-graphs:ex:hoffmancycle}
+Compute Hoffman's ratio bound for the cycle $C_n$, $n\ge3$. Show that its integer part equals $\alpha(C_n)=\lfloor n/2\rfloor$ for every $n$, although the bound itself is not an integer when $n$ is odd and $n>3$.
+\end{exercise}
+\begin{exercise}[$\star$]\label{linear-ch08-graphs:ex:hoffmansingleton}
+A Moore graph of degree $7$ has $50$ vertices. Find its spectrum with multiplicities. Recover its numbers of edges and triangles from the spectrum, and use Hoffman's ratio bound to show that it has no independent set of $16$ vertices.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{linear:ex:hypercube}
@@ -383,6 +557,15 @@ Use $A_2=\begin{pmatrix}A_1&I_2\\I_2&-A_1\end{pmatrix}$ rather than guessing the
 \end{hint}
 \begin{hint}{ex:v8c05d}
 For the first claim, count edges. For the second, an odd cycle gives a positive contribution to an odd trace, whereas a symmetric spectrum makes every odd trace vanish.
+\end{hint}
+\begin{hint}{linear-ch08-graphs:ex:cospectral}
+The average degree is $\sum_i\lambda_i^2/n$, and it is the Rayleigh quotient of $\mathbf1$. For the components, use the eigenvectors $\mathbf1_C$.
+\end{hint}
+\begin{hint}{linear-ch08-graphs:ex:hoffmancycle}
+For odd $n$, the least value of $2\cos(2\pi j/n)$ occurs at $j=(n\pm1)/2$ and equals $-2\cos(\pi/n)$.
+\end{hint}
+\begin{hint}{linear-ch08-graphs:ex:hoffmansingleton}
+Use Theorem~\ref{linear:thm:srg} with parameters $(50,7,0,1)$. The quadratic factors over the integers.
 \end{hint}
 
 \section{Solutions}
@@ -506,6 +689,32 @@ Each row has squared length $2$. Distinct rows have inner product zero: rows wit
 \idea Closed-walk counts detect missing edges and forbid odd cycles under spectral symmetry.
 \writeup The spectrum of $K_n$ is $n-1,-1,\ldots,-1$, so its squared sum is $(n-1)^2+(n-1)=n(n-1)$. A graph with that spectrum has $n(n-1)/2$ edges, the total number of unordered pairs of distinct vertices. Every pair must therefore be an edge.
 If a spectrum is symmetric, then $\operatorname{tr}A^\ell=0$ for every odd positive integer $\ell$, by cancellation of opposite eigenvalues. An odd cycle of length $\ell$ would give at least $2\ell$ closed walks of that length, so $\operatorname{tr}A^\ell>0$, since all walk counts are non-negative. This contradiction excludes odd cycles in every component.
+\end{solution}
+
+\begin{solution}{linear-ch08-graphs:ex:cospectral}
+\idea The spectrum knows the average degree and the largest eigenvalue; regularity is the case where they agree.
+\writeup (a) For $C_4$ plus a vertex, the cycle gives $2,0,0,-2$ (Example~\ref{linear:exa:spectra}(b)), and the isolated vertex adds a zero row and column, so an eigenvalue $0$. For the star, number the centre $0$. The vectors $(2,1,1,1,1)$ and $(-2,1,1,1,1)$ have eigenvalues $2$ and $-2$: at the centre the sum of the leaves is $4$, and at a leaf the value of the centre is $\pm2$. A vector that vanishes at the centre and whose leaf coordinates sum to zero is sent to zero, and those vectors form a space of dimension $3$. That accounts for all five eigenvalues.
+
+(b) The spectrum gives $n$ and $2|E|=\sum_i\lambda_i^2$, hence the average degree $\bar d=2|E|/n$. This is the Rayleigh quotient $\mathbf1^{\mathsf T}A\mathbf1/\mathbf1^{\mathsf T}\mathbf1$, so $\bar d\le\lambda_1$, with equality exactly when $\mathbf1$ is a $\lambda_1$-eigenvector (Exercise~\ref{linear:ex:degree}). And $A\mathbf1=\lambda_1\mathbf1$ says that every degree equals $\lambda_1$. So the graph is regular if and only if $\lambda_1=\sum_i\lambda_i^2/n$, a condition on the spectrum alone. The star fails it: $2\ne8/5$.
+
+Now let the graph be $k$-regular with components $C_1,\ldots,C_c$. Order the vertices by component. Then $A$ is block diagonal, and the $k$-eigenspace of $A$ is the direct sum of the $k$-eigenspaces of the blocks. Each block is the adjacency matrix of a connected $k$-regular graph, so by Frobenius's theorem its eigenvalue $k$ is simple. Hence the multiplicity of $k=\lambda_1$ is $c$, and the spectrum tells the number of components.
+\end{solution}
+\begin{solution}{linear-ch08-graphs:ex:hoffmancycle}
+\idea Even cycles meet the bound exactly; odd cycles fall short of $n/2$ by less than one.
+\writeup The cycle is $2$-regular with eigenvalues $2\cos(2\pi j/n)$. If $n$ is even, $j=n/2$ gives $\lambda_n=-2$, and the bound is $n\cdot2/(2+2)=n/2$. Every other vertex is an independent set of that size, so $\alpha(C_n)=n/2$ equals the bound.
+If $n$ is odd, $2\pi j/n$ is closest to $\pi$ for $j=(n\pm1)/2$, where $2\pi j/n=\pi\mp\pi/n$. So $\lambda_n=-2\cos(\pi/n)$. Put $c=\cos(\pi/n)$, so $\tfrac12\le c<1$. The bound is
+\[
+n\frac{2c}{2+2c}=n\frac{c}{1+c}.
+\]
+Since $c<1$, we have $c/(1+c)<\tfrac12$, so the bound is less than $n/2$. Its integer part is therefore at most $(n-1)/2$. The vertices $1,3,\ldots,n-2$ form an independent set of size $(n-1)/2$, and Hoffman's theorem says that this size is at most the bound. So $\alpha(C_n)=(n-1)/2$ equals the integer part of the bound. For $n=3$, $c=\tfrac12$ and the bound is exactly $1$. For $n=5$ it is $\sqrt5\approx2.236$, and for $n\ge5$ it lies strictly between $(n-1)/2$ and $n/2$: it is at least $(n-1)/2$ by the theorem, and it is not that integer, because $c/(1+c)=(n-1)/(2n)$ would give $c=(n-1)/(n+1)$, while $\cos(\pi/n)>1-\pi^2/(2n^2)>(n-1)/(n+1)$ for $n\ge5$.
+\end{solution}
+\begin{solution}{linear-ch08-graphs:ex:hoffmansingleton}
+\idea The strongly regular formulas give integer eigenvalues here, and Hoffman's bound is then a short fraction.
+\writeup The parameters are $(n,k,\lambda,\mu)=(50,7,0,1)$. The quadratic $x^2+x-6=(x-2)(x+3)$ gives $\theta=2$ and $\tau=-3$. Here $\sqrt\Delta=\sqrt{1+24}=5$ and $2k+(n-1)(\lambda-\mu)=14-49=-35$, so
+\[
+m_\theta=\tfrac12(49+7)=28,\qquad m_\tau=\tfrac12(49-7)=21.
+\]
+The spectrum is $7$ once, $2$ twenty-eight times and $-3$ twenty-one times. Check the trace: $7+56-63=0$. The squares give $49+28\cdot4+21\cdot9=350=2|E|$, so there are $175=50\cdot7/2$ edges. The cubes give $343+28\cdot8-21\cdot27=343+224-567=0$, so there are no triangles, as a Moore graph requires. Hoffman's bound is $50\cdot3/(7+3)=15$, so no independent set has $16$ vertices.
 \end{solution}
 
 \section*{Sources and further reading}
