@@ -59,4 +59,42 @@ check_true("primitive roots mod 7 are 3 and 5", prim == {3, 5})
 for n in range(1, 7):
     check("indicator at n=%d" % n, indicator(n), 1 if n in prim else 0, 1e-12)
 
+# --- Numbers added in the rewrite (examples, workshop, new exercises).
+import mpmath as mp
+e = lambda x: cmath.exp(2j * math.pi * x)
+psi = {1: 1, 2: 1j, 3: -1j, 4: -1}
+t = sum(psi[a] * e(a / 5) for a in range(1, 5))
+check("tau(psi) real part", t.real, -1.176, 5e-4)
+check("tau(psi) imaginary part", t.imag, 1.902, 5e-4)
+check("|tau(psi)|^2", abs(t) ** 2, 5, 1e-12)
+check("tau(chi_5) = sqrt 5", sum(legendre(a, 5) * e(a / 5) for a in range(1, 5)).real, math.sqrt(5), 1e-12)
+check("L(2,chi_0 mod 4)", math.pi ** 2 / 8, 1.2337, 5e-5)
+check("L(2,chi_-4) (Catalan)", float(mp.catalan), 0.9160, 5e-5)
+check("product at s=2", math.pi ** 2 / 8 * float(mp.catalan), 1.1300, 5e-5)
+c4 = lambda n: 0 if n % 2 == 0 else (1 if n % 4 == 1 else -1)
+r = [sum(c4(d) for d in range(1, n + 1) if n % d == 0) for n in range(1, 51)]
+check_true("r(n), n <= 25", r[:25] == [1,1,0,1,2,0,0,1,1,2,0,0,2,0,0,1,2,1,0,2,0,0,0,0,3])
+check_true("zeros of r up to 25", [n for n in range(1, 26) if r[n-1] == 0] == [3,6,7,11,12,14,15,19,21,22,23,24])
+check_true("r >= 0 and r(m^2) >= 1", min(r) >= 0 and all(r[m*m-1] >= 1 for m in range(1, 8)))
+check("c(9), c(15), c(25)", (r[8], r[14], r[24]) == (1, 0, 3), True, 0)
+s = sum((1j) ** n / n for n in range(1, 400001))
+check("Re sum i^n/n = -log(2)/2", s.real, -math.log(2) / 2, 1e-5)
+check("Im sum i^n/n = pi/4", s.imag, math.pi / 4, 1e-5)
+check("L(1,(./7)) = pi/sqrt 7", -math.pi / 7 ** 1.5 * sum(legendre(a, 7) * a for a in range(1, 7)), 1.1874, 5e-5)
+for q, S1, T, h in ((7, 1, -7, 1), (11, 3, -11, 1), (19, 3, -19, 1), (23, 3, -69, 3), (31, 3, -93, 3), (1019, 39, -13 * 1019, 13)):
+    TT = sum(legendre(a, q) * a for a in range(1, q))
+    SS = sum(legendre(a, q) for a in range(1, (q + 1) // 2))
+    check_true("workshop p=%d: T, S1, h, S1=(2-(2/p))h" % q, TT == T and SS == S1 and -TT // q == h and SS == (2 - legendre(2, q)) * h)
+res31 = [a for a in range(1, 16) if legendre(a, 31) == 1]
+check_true("residues of 31 in first half", res31 == [1, 2, 4, 5, 7, 8, 9, 10, 14])
+check_true("squares mod 31 of 1..15", [k * k % 31 for k in range(1, 16)] == [1,4,9,16,25,5,18,2,19,7,28,20,14,10,8])
+check("sum of residues mod 31", sum(a for a in range(1, 31) if legendre(a, 31) == 1), 186, 0)
+check("sum of residues mod 23", sum(a for a in range(1, 23) if legendre(a, 23) == 1), 92, 0)
+chi8 = {1: 1, 3: -1, 5: -1, 7: 1}
+check("tau(chi_8) = sqrt 8", sum(chi8[a] * e(a / 8) for a in chi8).real, math.sqrt(8), 1e-12)
+check("L(1,chi_8) closed form", math.log(1 + math.sqrt(2)) / math.sqrt(2), 0.6232, 5e-5)
+check("L(1,chi_8) series", L1({**chi8, 2: 0, 4: 0, 6: 0}, 8, 100000), math.log(1 + math.sqrt(2)) / math.sqrt(2), 1e-5)
+check("tan(pi/8) = sqrt2 - 1", math.tan(math.pi / 8), math.sqrt(2) - 1, 1e-12)
+check("ex:l2mod4 partial sum", 1 + 1/9 + 1/25 + 1/49 + 1/81, 1.1839, 5e-5)
+
 finish()

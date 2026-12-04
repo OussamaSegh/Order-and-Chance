@@ -454,4 +454,49 @@ for e, pa, po in ((4, 0.475, 0.947), (5, 0.4662, 0.932), (6, 0.4605, 0.921), (7,
 for Lm, printed in ((10, 2.155), (20, 2.372), (40, 2.487), (80, 2.535)):
     fv = [(Fraction(2 ** m - 1, int(sympy.totient(2 ** m - 1)))) ** 2 for m in range(1, Lm + 1)]
     check(f"(1/L) sum f(m), L={Lm}", float(sum(fv)) / Lm, printed, 5e-4)
+
+# ---- added with the complete rewrite of Chapter 12 (new examples, figures, workshop, exercises) ----
+S_ = np.array([[0, -1], [1, 0]]); T_ = lambda k: np.array([[1, k], [0, 1]])
+check_true("[[4,1],[7,2]] = S T^-2 S T^-4 S", (S_ @ T_(-2) @ S_ @ T_(-4) @ S_ == np.array([[4, 1], [7, 2]])).all())
+g_ = S_ @ T_(-2) @ S_ @ T_(2) @ S_
+check_true("S T^-2 S T^2 S = [[-2,1],[-5,2]]", (g_ == np.array([[-2, 1], [-5, 2]])).all())
+t0 = complex(0.4, 0.04); a_, b_, c_, d_ = g_.ravel()
+check("gamma tau_0 = 0.4 + i", abs((a_ * t0 + b_) / (c_ * t0 + d_) - complex(0.4, 1)), 0, 1e-12)
+pts = [t0]
+for op in ("S", 2, "S", -2, "S"):
+    z = pts[-1]; pts.append(-1 / z if op == "S" else z + op)
+for z, (x, y) in zip(pts[1:], ((-2.4752, 0.2475), (-0.4752, 0.2475), (1.6552, 0.8621), (-0.3448, 0.8621), (0.4, 1.0))):
+    check(f"reduction point {x}+{y}i", abs(z - complex(x, y)), 0, 6e-5)
+check("|tau_2|^2", abs(pts[2]) ** 2, 0.2871, 5e-5); check("|tau_4|^2", abs(pts[4]) ** 2, 0.8621, 5e-5)
+check("e^{-pi sqrt3}", math.exp(-math.pi * math.sqrt(3)), 0.0043, 5e-5)
+q1 = math.exp(-2 * math.pi)
+for n, v in ((1, 0.941191), (2, 0.058001), (3, 0.000801), (4, 0.000006)):
+    check(f"504 sigma_5({n}) q^{n} at i", 504 * sigma(5, n) * q1 ** n, v, 5e-7)
+check("E_6(i) partial: four terms", sum(504 * sigma(5, n) * q1 ** n for n in range(1, 5)), 0.99999996, 5e-9)
+check("fifth term", 504 * sigma(5, 5) * q1 ** 5, 4e-8, 1e-8)
+mpmath.mp.dps = 25
+def Dl(y):
+    qq = mpmath.exp(-2 * mpmath.pi * y); return qq * mpmath.nprod(lambda n: (1 - qq ** n) ** 24, [1, mpmath.inf])
+check("Delta(2i)", float(Dl(2)), 3.4871e-6, 5e-10); check("e^{-4pi}", math.exp(-4 * math.pi), 3.4873e-6, 5e-10)
+check("Delta(i/2)", float(Dl(0.5)), 0.014283, 5e-7); check("e^{-pi}", math.exp(-math.pi), 0.043214, 5e-7)
+check("e^{-pi}(1-e^{-pi})^24", math.exp(-math.pi) * (1 - math.exp(-math.pi)) ** 24, 0.014969, 5e-7)
+check("Delta(i/2)/Delta(2i)", float(Dl(0.5) / Dl(2)), 4096, 1e-6)
+check("Delta(i)", float(Dl(1)), 0.001785, 5e-7); check("(1/2)^6 Delta(i/2)", float(Dl(0.5)) / 64, 0.000223, 5e-7)
+check("E_4(i)", float(1 + 240 * sum(sigma(3, n) * mpmath.exp(-2 * mpmath.pi * n) for n in range(1, 40))), 1.455763, 5e-7)
+check_true("dims of M_k, k=0..40", [0 if k == 2 else (k // 12 if k % 12 == 2 else k // 12 + 1) for k in range(0, 42, 2)] == [1,0,1,1,1,1,2,1,2,2,2,2,3,2,3,3,3,3,4,3,4])
+check("sigma_7(3) = 28 + 2160", sigma(7, 3), 28 + 120 * 2 * sigma(3, 1) * sigma(3, 2), 0)
+check("E_6 q^2 coefficient 504*33", 504 * sigma(5, 2), 16632, 0)
+check("E_4^3 q^2", 3 * 2160 + 3 * 240 ** 2, 179280, 0); check("E_6^2 q^2", -2 * 16632 + 504 ** 2, 220752, 0)
+check("(179280-220752)/1728", (179280 - 220752) / 1728, -24, 0)
+check_true("T_2 Delta: -24, 576, -6048", [tau[2], tau[4] + 2048 * tau[1], tau[6]] == [-24, 576, -6048] == [-24 * tau[n] for n in (1, 2, 3)])
+check("2 * 2^{5.5}", 2 * 2 ** 5.5, 90.5, 0.05)
+c_ = -1008 - Fraction(65520, 691)
+check_true("c = -762048/691", c_ == Fraction(-762048, 691))
+check_true("762048 = 65520 = -125 mod 691", 762048 % 691 == 566 == 65520 % 691)
+check_true("691 E_6^2 = 691 E_12 - 762048 Delta at q^2", 691 * 220752 == 65520 * sigma(11, 2) - 762048 * tau[2])
+check_true("B_14 = 7/6", sympy.bernoulli(14) == sympy.Rational(7, 6))
+check_true("sigma_13 identity, n <= 40", all(sigma(13, n) == 11 * sigma(9, n) - 10 * sigma(3, n) + 2640 * sum(sigma(3, m) * sigma(9, n - m) for m in range(1, n)) for n in range(1, 41)))
+check("sigma_13(2)", sigma(13, 2), 8193, 0)
+check_true("|tau(p^r)| <= (r+1) p^{11r/2}, p^r <= 50000", all(abs(tau[p ** r]) <= (r + 1) * p ** (5.5 * r) for p in sympy.primerange(2, 250) for r in range(1, 20) if p ** r < NT))
+check("tau(9)", tau[9], -113643, 0); check("3 * 3^11", 3 * 3 ** 11, 531441, 0)
 finish()

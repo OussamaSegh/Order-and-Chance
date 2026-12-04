@@ -27,3 +27,13 @@ Seven files were downloaded from Wikimedia Commons on 13 November 2026. No scene
 | `kac.jpg` | Mark Kac (1914–1984). Photograph by Konrad Jacobs. Mathematisches Forschungsinstitut Oberwolfach, photo 1986. [File:Mark Kac.jpg](https://commons.wikimedia.org/wiki/File:Mark_Kac.jpg). | [CC BY-SA 2.0 de](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 286×400 | `c797fd706a4b60066bf2dfb2a9f531736d322928082f368e4ff323420bf2317c` |
 
 The share-alike terms apply to these three photographs, not to the text of the book. Selberg, Kac, and Brun were kept because the Commons pages name a Creative Commons licence and the files are large enough to print at 300 ppi under the reduced height cap. No portrait was used when the only available file had an unclear right.
+
+Three files were added for the rewrite. Each is a byte-for-byte copy of a portrait already used, and credited, in another volume of the series. No scene was edited.
+
+| File | What it is | Copied from | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- | --- |
+| `jacobi.jpg` | Carl Gustav Jacob Jacobi (1804–1851). Portrait, artist unknown. [File:Carl Jacobi.jpg](https://commons.wikimedia.org/wiki/File:Carl_Jacobi.jpg). | `volume5-calculation/photos/` | Public domain | 879×1008 | `2095563d26b979ad2ef3662109f66dfa1e4a90ffb1e95722ed67ca5786eae68d` |
+| `dedekind.jpg` | Richard Dedekind (1831–1916). Photograph, about 1870. [File:Dedekind.jpeg](https://commons.wikimedia.org/wiki/File:Dedekind.jpeg). | `volume7-spaces/photos/` | Public domain | 262×326 | `48d2e22a7d4ef1162b9aaa03c85091dcb9ca480fb084c132cd0ef4e6d76f4cd2` |
+| `poisson.jpg` | Siméon Denis Poisson (1781–1840). Lithograph by François-Séraphin Delpech, after Nicolas Eustache Maurin. [File:SiméonDenisPoisson.jpg](https://commons.wikimedia.org/wiki/File:Sim%C3%A9onDenisPoisson.jpg). | `volume5-calculation/photos/` | Public domain | 1280×1920 | `8d97a7f3e247117a5fe2ffebce71ec93b4d700d01fea3256d5484d353ace94fa` |
+
+Dedekind's print height is capped at 1.08 in (326 pixels at 300 ppi).

@@ -189,7 +189,7 @@ class CrossVolumeCitations(unittest.TestCase):
         self.assertNotIn("Volume~3, Chapter~2", quadrics)
         primitive = (root / "volume13-arithmetic/chapters/ch01-number-fields.tex").read_text(encoding="utf-8")
         self.assertIn("Volume~3, Theorem~8.20", primitive)
-        gauss_sum = (root / "volume6-crossroads/chapters/ch12-modular.tex").read_text(encoding="utf-8")
+        gauss_sum = (root / "volume6-crossroads/chapters/ch13-problems.tex").read_text(encoding="utf-8")
         self.assertIn("Vandermonde determinants (Volume~1, Proposition~7.4)", gauss_sum)
         self.assertIn("eigenvalues and traces (Volume~1, Chapter~7)", gauss_sum)
         self.assertNotIn("Vandermonde determinants (Volume~3)", gauss_sum)

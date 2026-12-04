@@ -98,4 +98,77 @@ check_true("100 pairs: error below 0.34 away from integers (max %.3f)" % worst, 
 
 # --- zeta'/zeta(0) = log 2 pi
 check("zeta'(0)/zeta(0)", float(mp.zeta(0, derivative=1) / mp.zeta(0)), math.log(2 * math.pi), 1e-12)
+# --- rewrite: new worked examples, workshop and exercises
+def rhsN(y, N):
+    return y - float(sum(2 * mp.re(mp.power(y, r) / r) for r in zs[:N])) - math.log(2 * math.pi) - 0.5 * math.log(1 - y ** -2)
+check("psi(8) = log 840", math.log(840), 6.733, 5e-4)
+check("log 420", math.log(420), 6.040, 5e-4)
+check("psi_0(8)", math.log(840) - 0.5 * math.log(2), 6.387, 5e-4)
+check("RHS at 8 with 100 pairs", rhsN(8.0, 100), 6.344, 5e-4)
+line10 = 10 - math.log(2 * math.pi) - 0.5 * math.log(0.99)
+check("x - log 2pi - 1/2 log(1-x^-2) at 10", line10, 8.1671, 5e-5)
+check("what the zeros supply at 10", line10 - math.log(2520), 0.3351, 5e-5)
+check("10 pairs take away", line10 - rhsN(10.0, 10), 0.3803, 5e-5)
+check("100 pairs take away", line10 - rhsN(10.0, 100), 0.3407, 5e-5)
+def Iyt(y, T):
+    f = lambda t: mp.re(mp.power(y, 1 + 1j * t) / (1 + 1j * t))
+    return float(mp.quad(f, mp.linspace(-T, T, 9)) / (2 * mp.pi))
+check("I(2,4)", Iyt(2, 4), 1.192, 5e-4)
+check("I(1/2,4)", Iyt(0.5, 4), -0.032, 5e-4)
+check("I(1,4)", Iyt(1, 4), 0.4220, 5e-5)
+check("bound at y=2", 2 / (math.pi * 4 * math.log(2)), 0.230, 5e-4)
+check("bound at y=1/2", 0.5 / (math.pi * 4 * math.log(2)), 0.057, 5e-4)
+check("I(1,16)", math.atan(16) / math.pi, 0.4801, 5e-5)
+check("ratio at T=4", 4 * math.atan(0.25), 0.980, 5e-4)
+check("ratio at T=16", 16 * math.atan(1 / 16), 0.9987, 5e-5)
+r1z = zs[0]
+check("|rho_1|", float(abs(r1z)), 14.1436, 5e-5)
+check("2/|rho_1|", 2 / float(abs(r1z)), 0.1414, 5e-5)
+lamb = np.zeros(X + 1)
+for p in P:
+    q = int(p)
+    while q <= X: lamb[q] = math.log(p); q *= int(p)
+psiarr = np.cumsum(lamb)
+check("psi(10^6) - 10^6", psiarr[10 ** 6] - 10 ** 6, -413.4, 0.05)
+check("wave from a zero at 0.9", 2 * 1e6 ** 0.9 / abs(complex(0.9, float(mp.im(r1z)))), 35500, 100)
+xs = np.arange(100, X + 1)
+band = max(np.abs((psiarr[xs] - xs) / np.sqrt(xs)).max(), np.abs((psiarr[xs - 1] - xs) / np.sqrt(xs)).max())
+check_true("|psi-x|/sqrt x < 1 from 10^2 to 10^7 (max %.3f)" % band, band < 1)
+P100 = [int(p) for p in P if p <= 100]
+t3 = sum(math.log(p) for p in P100 if p % 4 == 3); t1 = sum(math.log(p) for p in P100 if p % 4 == 1)
+chi = lambda n: 0 if n % 2 == 0 else (1 if n % 4 == 1 else -1)
+psichi = sum(chi(n) * lamb[n] for n in range(1, 101))
+check("race at 100", t3 - t1, 4.7665, 5e-5)
+check("theta(10)", math.log(210), 5.3471, 5e-5)
+check("psi(100,chi)", psichi, -0.1126, 5e-5)
+check("squares part", math.log(210) - math.log(2), 4.6540, 5e-5)
+check_true("count: 11 and 13 primes", sum(p % 4 == 1 for p in P100) == 11 and sum(p % 4 == 3 for p in P100) == 13)
+ut = np.linspace(math.log(1e3), math.log(1e7), 200001); xt = np.exp(ut).astype(np.int64)
+c41 = cls[1] + cls[5]; c43 = cls[3] + cls[7]   # classes mod 8 combined into classes mod 4
+check("race log-average", float(((c43[xt] - c41[xt]) / np.sqrt(xt)).mean()), 0.94, 6e-3)
+# workshop
+pp = [(n, lamb[n]) for n in range(2, 10 ** 4 + 1) if lamb[n] > 0]
+check("prime powers up to 100", sum(1 for n, _ in pp if n <= 100), 35, 0)
+ns = np.array([n for n, _ in pp], float); Ls = np.array([l for _, l in pp])
+def GX(t, XX, sub=True):
+    m = ns <= XX; s_ = 0.5 + 1j * t
+    v = (Ls[m] * ns[m] ** (-s_)).sum()
+    if sub: v -= (XX ** (1 - s_) - 1) / (1 - s_)
+    return v.real
+gam = [float(mp.im(z)) for z in zs[:6]]
+ts = np.arange(5, 40.0001, 0.01)
+for XX, tol, lo, hi in ((100, 0.07, -4.2, -3.3), (10 ** 4, 0.03, -9.0, -7.6)):
+    g = np.array([GX(t, XX) for t in ts])
+    mins = [(ts[i], g[i]) for i in range(1, len(ts) - 1) if g[i] < g[i - 1] and g[i] < g[i + 1] and g[i] < -0.4 * math.log(XX)]
+    ok = len(mins) == 6 and all(abs(a - b) <= tol for (a, _), b in zip(mins, gam)) and all(lo <= v <= hi for _, v in mins)
+    check_true("X=%d: six dips within %.2f of the ordinates (%s)" % (XX, tol, [(round(a, 2), round(v, 2)) for a, v in mins]), ok)
+check("depth at gamma_1, X=100", GX(gam[0], 100), -4.0, 0.05)
+check("depth at gamma_1, X=1000", GX(gam[0], 1000), -6.37, 0.01)
+check("depth at gamma_1, X=10^4", GX(gam[0], 10 ** 4), -8.86, 0.01)
+check("unsubtracted at t=10, X=10^4", GX(10, 10 ** 4, False), -8.57, 0.01)
+gu = np.array([GX(t, 10 ** 4, False) for t in ts])
+check("deepest false dip", gu.min(), -19, 0.1)
+check("spacing 2 pi / log 10^4", 2 * math.pi / math.log(1e4), 0.68, 5e-3)
+check("pi / log 10^4", math.pi / math.log(1e4), 0.34, 5e-3)
+
 finish()

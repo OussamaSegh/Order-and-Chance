@@ -147,4 +147,92 @@ for p in (3, 5, 7, 11, 101):
     sums = [S[i] + S[j] for i in range(p) for j in range(i, p)]
     check_true("Erdos-Turan set is Sidon, p = %d" % p, len(set(sums)) == len(sums) and max(S) < 2 * p * p)
 
+# --- rewrite: new worked examples, figures and workshop
+check("Li(3*10^6)", float(mp.li(3e6) - mp.li(2)), 216969.5, 0.05)
+check("pi(3*10^6)", int((P <= 3 * 10 ** 6).sum()), 216816, 0)
+check("1 + 1/log 10^8", 1 + 1 / math.log(X), 1.054, 5e-4)
+check("log 2 / 3", math.log(2) / 3, 0.2310, 5e-5)
+check("log 3 / 8", math.log(3) / 8, 0.1373, 5e-5)
+check("two-prime part at s=2", math.log(2) / 3 + math.log(3) / 8, 0.3684, 5e-5)
+zd2 = float(-mp.zeta(2, derivative=1) / mp.zeta(2))
+check("-zeta'/zeta(2)", zd2, 0.5700, 5e-5)
+check_true("more than three fifths", (math.log(2) / 3 + math.log(3) / 8) / zd2 > 0.6)
+z = lambda s: abs(mp.zeta(s))
+check("|zeta(1.1)|", float(z(1.1)), 10.584, 5e-4)
+check("|zeta(1.1+i)|", float(z(1.1 + 1j)), 1.1475, 5e-5)
+check("|zeta(1.1+2i)|", float(z(1.1 + 2j)), 0.7227, 5e-5)
+check("3-4-1 product at 1.1, t=1", float(z(1.1) ** 3 * z(1.1 + 1j) ** 4 * z(1.1 + 2j)), 1485.6, 0.05)
+t0 = 14.13
+check("|zeta(1.01)|", float(z(1.01)), 100.58, 5e-3)
+check("|zeta(1.01+14.13i)|", float(z(1.01 + 1j * t0)), 0.3314, 5e-5)
+check("|zeta(1.01+28.26i)|", float(z(1.01 + 2j * t0)), 1.9420, 5e-5)
+check("3-4-1 product at 1.01, t=14.13 (about 23800)", float(z(1.01) ** 3 * z(1.01 + 1j * t0) ** 4 * z(1.01 + 2j * t0)), 23800, 200)
+grid = [k / 100 for k in range(200, 4001)]
+vals = [float(z(1 + 1j * t)) for t in grid]
+k = min(range(len(vals)), key=vals.__getitem__)
+check("min |zeta(1+it)| on [2,40]", vals[k], 0.326, 5e-4)
+check("its location", grid[k], 14.12, 0.01)
+for n, printed in zip(range(1, 6), (14.13, 21.02, 25.01, 30.42, 32.94)):
+    check("ordinate %d" % n, float(mp.zetazero(n).imag), printed, 5e-3)
+# Newman examples
+check("int_0^inf e^-t cos t", float(mp.quad(lambda t: mp.exp(-t) * mp.cos(t), [0, mp.inf])), 0.5, 1e-12)
+# partial integral of (psi(x)-x)/x^2 = sum_{n<=X} Lambda(n)/n - psi(X)/X - log X
+def lam_sum(Xmax):
+    tot, ps = 0.0, 0.0
+    for p in P[P <= Xmax]:
+        p = int(p); q = p
+        while q <= Xmax:
+            tot += math.log(p) / q; ps += math.log(p); q *= p
+    return tot, ps
+for Xv, printed, tol in ((10, -1.391, 5e-4), (1000, -1.5757, 5e-5)):
+    a, b = lam_sum(Xv)
+    check("partial integral at %d" % Xv, a - b / Xv - math.log(Xv), printed, tol)
+a, b = lam_sum(10 ** 7)
+check_true("partial integral at 10^7 within 3e-6 of -1-gamma", abs(a - b / 1e7 - math.log(1e7) + 1 + GAMMA) < 3e-6)
+check("A(10)", A[9], 0.090, 5e-4)
+check("A(100)", A[99], 0.031, 5e-4)
+check("A(1000)", A[999], 0.0044, 5e-5)
+# primes modulo 4 and 10
+for xv, c1, c3 in ((100, 11, 13), (10 ** 4, 609, 619), (10 ** 6, 39175, 39322), (10 ** 7, 332180, 332398)):
+    Q = P[P <= xv]
+    check("pi(%d;4,1)" % xv, int((Q % 4 == 1).sum()), c1, 0)
+    check("pi(%d;4,3)" % xv, int((Q % 4 == 3).sum()), c3, 0)
+check("share 10^4", 609 / 1228, 0.4959, 5e-5)
+check("share 10^7", 332180 / (332180 + 332398), 0.4998, 5e-5)
+Q = P[P <= 10 ** 7]
+for r, c in ((1, 166104), (3, 166230), (7, 166211), (9, 166032)):
+    check("pi(10^7;10,%d)" % r, int((Q % 10 == r).sum()), c, 0)
+    check_true("within 0.1 percent of a quarter, class %d" % r, abs(c / 664577 - 0.25) < 0.001)
+check("odd primes other than 5 below 10^7", len(Q) - 2, 664577, 0)
+check("class 7 share", 166211 / 664577 * 100, 25.01, 5e-3)
+# workshop: d-digit primes
+cnt = {d: int(((P >= 10 ** (d - 1)) & (P < 10 ** d)).sum()) for d in range(1, 8)}
+for d, c in zip(range(1, 8), (4, 21, 143, 1061, 8363, 68906, 586081)):
+    check("%d-digit primes" % d, cnt[d], c, 0)
+xl = lambda d: 10 ** d / (d * math.log(10)) - 10 ** (d - 1) / ((d - 1) * math.log(10))
+li = lambda d: float(mp.li(10 ** d) - mp.li(10 ** (d - 1)))
+check("x/log x difference d=6", xl(6), 63697, 0.5)
+check("short by 7.6 percent", 100 * (1 - xl(6) / cnt[6]), 7.6, 0.05)
+check("x/log x difference d=7", xl(7), 548038, 0.5)
+check("short by 6.5 percent", 100 * (1 - xl(7) / cnt[7]), 6.5, 0.05)
+check("Li difference d=6", li(6), 68998, 0.5)
+check("above by 0.13 percent", 100 * (li(6) / cnt[6] - 1), 0.13, 5e-3)
+check("Li difference d=7", li(7), 586291, 0.5)
+check("above by 0.04 percent", 100 * (li(7) / cnt[7] - 1), 0.04, 5e-3)
+check("ratio against x/log x at d=7", cnt[7] / xl(7), 1.07, 5e-3)
+check("ratio against Li at d=7", cnt[7] / li(7), 0.9996, 5e-5)
+D = mp.mpf(10)
+check("9*10^99/(100 log 10) / 10^97", float(9 * D ** 99 / (100 * mp.log(10)) / D ** 97), 3.909, 5e-4)
+check("Li(10^100)-Li(10^99) / 10^97", float((mp.li(D ** 100) - mp.li(D ** 99)) / D ** 97), 3.921, 5e-4)
+check("log 10^100", 100 * math.log(10), 230.3, 0.05)
+check("a quarter of 3.92e97, over 1e96", 3.921 / 4 * 10, 9.8, 0.05)
+# new exercise ch05:ex:primesum
+s7 = int(P[P <= 10 ** 7].sum())
+check("sum of primes up to 10^7", s7, 3203324994356, 0)
+check("ratio", s7 / (1e14 / (2 * math.log(1e7))), 1.033, 5e-4)
+import random
+for _ in range(5):
+    ph = random.uniform(0, 7)
+    check("10+15cos+6cos2+cos3 = 4(1+cos)^3", 10 + 15 * math.cos(ph) + 6 * math.cos(2 * ph) + math.cos(3 * ph), 4 * (1 + math.cos(ph)) ** 3, 1e-12)
+
 finish()

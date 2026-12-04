@@ -65,6 +65,7 @@ A few part names were adjusted so the part matches the chapters that actually si
 | 6 Crossroads | Counting Primes | Mertens through the prime-number theorem |
 | 6 | Zeros and Explicit Formulas | Zeros, explicit formulae |
 | 6 | Sieves and Randomness | Sieves through modular forms. The modular-forms chapter closes the part. |
+| 6 | Problems Across the Book | Chapter 13: the 43 problems that each draw on several chapters (formerly the closing problems of Chapter 12) |
 | 7 Spaces | Metric and Topological Spaces | Sets through the Baire category theorem, then the Jordan curve theorem. |
 | 7 | Measure and Integration | Measures through L^p |
 | 7 | Measures on Spaces | Radon measures, metric measure spaces, harder problems |
@@ -163,7 +164,7 @@ Each problem kept its label, hint, solution and figures, and was appended to an 
 
 - `ch05-pnt.tex` (4): pb:gaussprimes, pb:findprime, pb:sidon, pb:nsq1sqfree
 - `ch01-mertens.tex` (1): pb:poissoncycles
-- `ch12-modular.tex` (39): pb:singer, pb:consecsqfree, pb:pairwise, pb:twosqfree, pb:dsquared, pb:energy, pb:kleitman, pb:chebyshevsum, pb:primitive, pb:divisorbound, pb:logtwo, pb:doubleint, pb:beukerstwo, pb:beukersthree, pb:fracint, pb:primefrac, pb:leastpf, pb:largestpf, pb:factorialdiv, pb:centralbinom, pb:superprimes, pb:ramprimes, pb:pminusone, pb:titchmarsh, pb:menon, pb:omegapoly, pb:rankin, pb:renyi, pb:twosquares, pb:ramanujanE2, pb:landauzeros, pb:hearzeros, pb:cramersign, pb:selberg, pb:schur, pb:euler41, pb:hecke, pb:shifted, pb:romanoff
+- `ch13-problems.tex` (39, moved from `ch12-modular.tex` in the 2026-12 rewrite): pb:singer, pb:consecsqfree, pb:pairwise, pb:twosqfree, pb:dsquared, pb:energy, pb:kleitman, pb:chebyshevsum, pb:primitive, pb:divisorbound, pb:logtwo, pb:doubleint, pb:beukerstwo, pb:beukersthree, pb:fracint, pb:primefrac, pb:leastpf, pb:largestpf, pb:factorialdiv, pb:centralbinom, pb:superprimes, pb:ramprimes, pb:pminusone, pb:titchmarsh, pb:menon, pb:omegapoly, pb:rankin, pb:renyi, pb:twosquares, pb:ramanujanE2, pb:landauzeros, pb:hearzeros, pb:cramersign, pb:selberg, pb:schur, pb:euler41, pb:hecke, pb:shifted, pb:romanoff
 - `ch02-averages.tex` (6): pb:phiovern, pb:visible, pb:farey, pb:orderedfact, pb:fracmean, pb:radical
 - `ch08-sieves.tex` (2): pb:bonferroni, pb:buchstab
 - `ch10-random.tex` (2): pb:hawkins, pb:digitpairs

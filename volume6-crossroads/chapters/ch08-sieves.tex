@@ -6,20 +6,29 @@ and out of them, by this method of production, separate, as by a kind of instrum
 \upshape --- Nicomachus of Gerasa, \emph{Introduction to Arithmetic} (about 100 AD), Book~I, Chapter~13
 \end{center}
 
-Around 240 BC, Eratosthenes of Cyrene described how to list the primes. Write the integers in a row. Cross out the multiples of $2$, then of $3$, then of $5$, and so on. What survives every prime up to $\sqrt x$ is $1$ together with the primes up to $x$. The description is an algorithm. It does not by itself give a formula for $\pi(x)$.
+Around 240 BC, Eratosthenes of Cyrene described how to list the primes. Write the integers in a row. Cross out the multiples of $2$, then of $3$, then of $5$, and so on. What survives every prime up to $\sqrt x$ is $1$ together with the primes up to $x$. Figure~\ref{fig:sieve60} runs the sieve up to $60$ with the primes $2$, $3$ and $5$. Sixteen numbers survive. Fifteen are $1$ or prime. The sixteenth is $49=7^2$, which waits for the prime $7$.
 
-In 1808 Legendre turned the algorithm into an exact formula, an inclusion--exclusion over the primes up to $z$. The formula looks as if it should give the prime number theorem at once. It has $2^{\pi(z)}$ terms. When $z$ is as large as $\sqrt x$, those terms are too numerous for the error to be useful, and the main term is the wrong size.
+\begin{figure}[ht]
+\centering
+\fig{ch08-new-sieve}
+\caption{The integers from $1$ to $60$. Charcoal strokes cross out the multiples of $2$, other than $2$ itself. Coral strokes cross out the remaining multiples of $3$, and the other diagonal crosses out the remaining multiples of $5$. The coral rings mark $2$, $3$ and $5$, the primes doing the crossing. Sixteen numbers are left unmarked. Fifteen of them are $1$ or prime. The sixteenth is $49=7^2$.}
+\label{fig:sieve60}
+\end{figure}
 
-For another century, sieve upper bounds stayed out of reach. Between 1915 and 1919 Viggo Brun stopped the inclusion--exclusion early, with an error he could bound. He applied the truncated sum to twin primes, pairs such as $(11,13)$ and $(101,103)$. He did not prove that infinitely many such pairs exist. He proved that they are sparse enough for a series of reciprocals to converge:
+The sieve is an algorithm, not a formula for $\pi(x)$. In 1808 Legendre turned it into an exact formula, an inclusion--exclusion over the primes up to $z$. The formula looks as if it should give the prime number theorem at once. It does not. It has $2^{\pi(z)}$ terms, and when $z$ is as large as $\sqrt x$ its main term has the wrong constant.
+
+For another century the sieve gave nothing better. Between 1915 and 1919 Viggo Brun stopped the inclusion--exclusion early, with an error he could bound, and applied it to twin primes, pairs such as $(11,13)$ and $(101,103)$. He did not prove that there are infinitely many. He proved that they are so sparse that the sum of their reciprocals converges:
 \[
 \begin{aligned}\Bigl(\frac13+\frac15\Bigr)&+\Bigl(\frac15+\frac17\Bigr)\eqbr+\Bigl(\frac1{11}+\frac1{13}\Bigr)+\cdots=B_2<\infty,\end{aligned}
 \]
-while $\sum 1/p$ diverges (Chapter~\ref{ch:mertens}). A prime that sits in two twin pairs, such as $5$, appears twice. The value $B_2=1.9021605\ldots$ has a place in the history of computation as well. In 1994 Thomas Nicely, evaluating the constant, found that a new Pentium processor divided incorrectly. Intel's announced charge for replacing the processors was about $475$ million dollars. The note is in the sources.
+while $\sum 1/p$ diverges (Chapter~\ref{ch:mertens}). The prime $5$ sits in two pairs, so it appears twice. The value $B_2=1.9021605\ldots$ has a place in the history of computers as well. In 1994 Thomas Nicely, computing the constant, found that the new Pentium processor divided incorrectly. Intel announced a charge of about $475$ million dollars for replacing the processors.
 
 \portrait{brun}{Viggo Brun (1885--1978). Photograph by Peder O.~Aune, 25 May 1927. NTNU University Library. CC BY-SA 4.0.}
 \portrait{selberg}{Atle Selberg (1917--2007). Photograph by Konrad Jacobs. Mathematisches Forschungsinstitut Oberwolfach. CC BY-SA 2.0 de.}
 
-In 1947 Atle Selberg replaced Brun's bookkeeping by one idea. An upper bound for a count is a sum of squares, and the best sum of squares is the minimum of a quadratic form. Six years earlier, Yuri Linnik had found a sieve of a different shape, the large sieve, which removes many residue classes for each prime. Its modern form is an inequality for trigonometric polynomials. This chapter proves both sieves, at the strength written below, and gives the first applications: primes in short intervals, twin primes, and sets that look like the squares modulo every small prime. The same weights are the starting point of the proofs of Zhang and of Maynard (2013) that infinitely many pairs of primes lie at a bounded distance.
+In 1947 Atle Selberg replaced Brun's bookkeeping by one idea. An upper bound for a count is a sum of squares, and the best sum of squares is the minimum of a quadratic form. Six years before that, Yuri Linnik had found a sieve of a different shape, the large sieve, which removes many residue classes for each prime. Its modern form is an inequality for trigonometric polynomials.
+
+So the chapter has three tools and one limit. Legendre's identity shows what an exact sieve looks like, and why its error terms are too large. Selberg's sieve gives upper bounds of the right order: at most about $2N/\log N$ primes in any interval of length $N$, and at most a constant times $x/\log^2x$ twin primes up to $x$. The large sieve shows that a set which looks like the squares modulo every small prime has to be small. The limit is parity: a sieve cannot tell a number with an odd number of prime factors from one with an even number. The workshop at the end shows this on the integers up to $100$, and it explains why the sieves in this chapter give upper bounds and not lower ones.
 
 \begin{think}
 If divisibility by different primes were independent, the proportion of $n\le x$ with no prime factor $\le z$ would be $\prod_{p\le z}(1-1/p)$. For $z=\sqrt x$, the survivors are exactly $1$ and the primes in $]\sqrt x,x]$. Compare that count with the product, using Mertens's theorem and the prime number theorem. Which of the two is larger, and by what factor?
@@ -27,11 +36,25 @@ If divisibility by different primes were independent, the proportion of $n\le x$
 
 \section{Legendre's sieve, and why it fails}
 
-Let $P(z)=\prod_{p\le z}p$, and let $\Phi(x,z)$ be the number of integers $1\le n\le x$ with no prime factor $\le z$. Since $\sum_{d\mid m}\mu(d)$ equals $1$ if $m=1$ and equals $0$ otherwise (Volume~2, Theorem~4.4),
+Let $P(z)=\prod_{p\le z}p$, and let $\Phi(x,z)$ be the number of integers $1\le n\le x$ with no prime factor $\le z$. Inclusion--exclusion counts them: start with all $n\le x$, remove the multiples of each prime, put back the multiples of each product of two primes, and so on.
+
+\begin{examplex}[Legendre at thirty]
+Take $x=30$ and $z=5$, so $P(5)=30$. The eight divisors of $30$ give eight terms:
+\[
+\begin{aligned}\Phi(30,5)&=30-\Bigl\lfloor\frac{30}2\Bigr\rfloor-\Bigl\lfloor\frac{30}3\Bigr\rfloor-\Bigl\lfloor\frac{30}5\Bigr\rfloor+\Bigl\lfloor\frac{30}6\Bigr\rfloor+\Bigl\lfloor\frac{30}{10}\Bigr\rfloor+\Bigl\lfloor\frac{30}{15}\Bigr\rfloor-\Bigl\lfloor\frac{30}{30}\Bigr\rfloor\\&=30-15-10-6+5+3+2-1=8.\end{aligned}
+\]
+The eight survivors are $1,7,11,13,17,19,23,29$. Now drop the floor signs. The fractions add up to
+\[
+30\Bigl(1-\frac12\Bigr)\Bigl(1-\frac13\Bigr)\Bigl(1-\frac15\Bigr)=30\cdot\frac12\cdot\frac23\cdot\frac45=8.
+\]
+Here the floors cost nothing, because $30$ is a multiple of every divisor of $30$. At $x=100$ they cost something. The count is $26$, while the product gives $100\cdot\frac4{15}=26.67$.
+\end{examplex}
+
+In general, $\sum_{d\mid m}\mu(d)$ equals $1$ if $m=1$ and $0$ otherwise (Volume~2, Theorem~4.4). Apply it to $m=\gcd(n,P(z))$ and sum over $n$:
 \[
 \Phi(x,z)=\sum_{n\le x}\sum_{d\mid(n,P(z))}\mu(d)=\sum_{d\mid P(z)}\mu(d)\Bigl\lfloor\frac xd\Bigr\rfloor.
 \]
-This is Legendre's identity: inclusion--exclusion over the primes $\le z$. Writing $\lfloor x/d\rfloor=x/d-\{x/d\}$ separates a main term from an error.
+This is Legendre's identity. Writing $\lfloor x/d\rfloor=x/d-\{x/d\}$ separates a main term from an error.
 
 \begin{proposition}[Legendre, 1808]\label{prop:legendre}
 For $x\ge1$ and $z\ge2$,
@@ -43,34 +66,69 @@ For $x\ge1$ and $z\ge2$,
 Expanding the product gives $\sum_{d\mid P(z)}\mu(d)\,x/d=x\prod_{p\le z}(1-1/p)$. Each of the $2^{\pi(z)}$ fractional parts lies in $[0,1[$.
 \end{proof}
 
-The main term is useful when the error is smaller than it is, so $z$ has to be small. The inequality $2^{\pi(z)}\le\sqrt x$ forces $z$ to be about $\log x$. With $z=\log x$, Mertens's theorem (Theorem~\ref{thm:mertens3}) gives $\pi(x)\le z+\Phi(x,z)=O(x/\log\log x)$ (Exercise~\ref{ex:legendrepi}). The bound is true, and it is weak.
+The error bound counts one unit for each divisor of $P(z)$. At $x=30$ and $z=5$ it allows $2^3=8$, as large as the count itself. The main term is useful only when it beats $2^{\pi(z)}$, so $z$ has to be small: $2^{\pi(z)}\le\sqrt x$ forces $z$ to be about $\log x$. With $z=\log x$, Mertens's theorem (Theorem~\ref{thm:mertens3}) gives $\pi(x)\le z+\Phi(x,z)=O(x/\log\log x)$ (Exercise~\ref{ex:legendrepi}). The bound is true, and it is weak.
 
-On a small range the formula can be exact. Take $x=30$ and $z=5$. The integers up to $30$ with no prime factor $\le5$ are
-\[
-1,7,11,13,17,19,23,29,
-\]
-eight numbers. The main term is $30\cdot\frac12\cdot\frac23\cdot\frac45=8$. The error bound is $2^{\pi(5)}=8$. Here the error happens to be $0$, and the allowance of $8$ is as large as the count itself.
-
-At $z=\sqrt x$ the main term has the wrong constant. There $\Phi(x,\sqrt x)=\pi(x)-\pi(\sqrt x)+1\sim x/\log x$, while
+What if we ignore the bound on $E$ and take $z=\sqrt x$ anyway? Then $\Phi(x,\sqrt x)=\pi(x)-\pi(\sqrt x)+1\sim x/\log x$, while
 \[
 x\prod_{p\le\sqrt x}\Bigl(1-\frac1p\Bigr)\sim\frac{2e^{-\gamma}x}{\log x}=\frac{1.1229\,x}{\log x}.
 \]
-The difference is about $12.3\%$ of $x/\log x$, which is $10.9\%$ of the main term (Exercise~\ref{ex:legendrefail}). The fractional parts, each in $[0,1[$, add up to a positive proportion of the main term. The same factor already appeared in Chapter~\ref{ch:mertens}. A sieve that only knows how many integers lie in each residue class modulo small numbers counts a product of two large primes in the same way that it counts a prime. Selberg called this the parity problem: sieve methods of this shape do not separate integers with an even number of prime factors from integers with an odd number. That is why the sieves below give upper bounds of the right order, and lower bounds for numbers with a bounded number of prime factors.
-
-Figure~\ref{fig:sieve60} runs the sieve up to $60$, crossing out multiples of $2$, of $3$ and of $5$.
+That answers the think box. The independent model is too large by the factor $2e^{-\gamma}=1.1229$. The difference is about $12.3\%$ of $x/\log x$, which is $10.9\%$ of the main term (Exercise~\ref{ex:legendrefail}). So the fractional parts, each less than $1$, add up to a positive proportion of the main term. The same factor already appeared in Chapter~\ref{ch:mertens}. Figure~\ref{fig:ch08-legendre} shows how slowly it arrives.
 
 \begin{figure}[ht]
 \centering
-\fig{ch08-new-sieve}
-\caption{The integers from $1$ to $60$. Charcoal strokes cross out the multiples of $2$, other than $2$ itself. Coral strokes cross out the remaining multiples of $3$, and the other diagonal crosses out the remaining multiples of $5$. The coral rings mark $2$, $3$ and $5$, the primes doing the crossing. Sixteen numbers are left unmarked. Fifteen of them are $1$ or prime. The sixteenth is $49=7^2$.}
-\label{fig:sieve60}
+\fig{ch08-legendre}
+\caption{Legendre's main term $x\prod_{p\le\sqrt x}(1-1/p)$ divided by the true number of survivors $\pi(x)-\pi(\sqrt x)+1$, for $x$ from $10^2$ to $10^8$. Near $10^4$ the ratio is $1.00$, and the main term looks right. Then it creeps up: $1.034$ at $10^6$, $1.057$ at $10^8$, on its way to the limit $2e^{-\gamma}=1.1229$ (rust, dashed).}
+\label{fig:ch08-legendre}
+\end{figure}
+
+Between the two extremes, write $z=x^{1/u}$ with $u>1$. The independent model predicts $\Phi(x,z)\approx e^{-\gamma}x/\log z$. Problem~\ref{pb:buchstab} shows that $\Phi(x,x^{1/u})\sim\omega(u)\,x/\log z$ for $1<u\le3$, where $\omega$ is Buchstab's function. Figure~\ref{fig:buchstab} draws it. Past $u=3$, Buchstab's delay equation $(u\omega(u))'=\omega(u-1)$ continues the curve, and de Bruijn proved in 1950 that $\omega(u)\to e^{-\gamma}$, the value the independent model predicts. Those two facts are proved in Volume~15. Here they explain the picture: the independent model becomes right only when $z$ is a small power of $x$.
+
+\begin{figure}[ht]
+\centering
+\fig{ch13-buchstab}
+\caption{Buchstab's function $\omega(u)$ (charcoal): $\omega(u)=1/u$ on $(1,2]$ and $\omega(u)=(1+\log(u-1))/u$ on $[2,3]$, the formulas of Problem~\ref{pb:buchstab}, continued past $3$ by the delay equation. The dashed line is the independent prediction $e^{-\gamma}=0.56146$. The curve crosses it at $u=2.483$, and then oscillates around it with rapidly shrinking swings. The ochre dots are the proportions $(\log y/x)\Phi(x,y)$ at $x=10^8$.}
+\label{fig:buchstab}
 \end{figure}
 
 \section{Selberg's sieve}
 
 \subsection*{The setting}
 
-Let $\mathcal A$ be a finite list of positive integers, repetitions allowed. Let $\mathcal P$ be a set of primes, let $z\ge2$, and let $P(z)=\prod_{p\in\mathcal P,\,p\le z}p$. The count to bound from above is
+Legendre's identity is exact, and that is its weakness: every term $\mu(d)\lfloor x/d\rfloor$ must be kept, and each brings an error. If we only want an upper bound, we may replace $\mu(d)$ by other weights, chosen so that their errors are few and small.
+
+\begin{think}
+Sieve by the single prime $2$. With weights $\lambda_1=1$ and $\lambda_2$, consider the square $\bigl(1+\lambda_2\cdot[2\mid n]\bigr)^2$, where $[2\mid n]$ is $1$ if $n$ is even and $0$ otherwise. Which $\lambda_2$ makes the square equal to $1$ for odd $n$ and $0$ for even $n$?
+\end{think}
+
+With $\lambda_2=-1$ the square is exactly the indicator of odd $n$. With two primes and a limit on the size of $d$, exactness is no longer possible, and the question becomes how close a square can get.
+
+\begin{examplex}[a square for the primes $2$ and $3$]
+Allow weights only for $d\le y=3$: that is $\lambda_1=1$, $\lambda_2$ and $\lambda_3$, but no $\lambda_6$. For every $n$ the number
+\[
+\bigl(1+\lambda_2[2\mid n]+\lambda_3[3\mid n]\bigr)^2
+\]
+is at least $0$, and it equals $1$ when $\gcd(n,6)=1$. So its average over $n$ is an upper bound for the density $\frac13$ of the integers prime to $6$. The square depends only on $n\bmod6$. Take $\lambda_2=-\frac45$ and $\lambda_3=-\frac35$. The six residues give
+\[
+\begin{array}{c|cccccc}
+n\bmod6&1&2&3&4&5&0\\\hline
+\text{square}&1&\frac1{25}&\frac4{25}&\frac1{25}&1&\frac4{25}
+\end{array}
+\]
+since $1-\frac45=\frac15$, $1-\frac35=\frac25$ and $1-\frac45-\frac35=-\frac25$. The average is
+\[
+\frac16\Bigl(2+\frac2{25}+\frac8{25}\Bigr)=\frac16\cdot\frac{60}{25}=\frac25.
+\]
+So the integers prime to $6$ have density at most $\frac25=0.4$, against the truth $\frac13$. The obvious choice $\lambda_2=\lambda_3=-1$ is worse: at $n\equiv0$ the square is $(1-1-1)^2=1$, and the average is $\frac36=\frac12$. Figure~\ref{fig:ch08-selberg6} draws the squares for $n\le12$. Exercise~\ref{ch08:ex:selbergsix} shows that $\frac25$ is the smallest average any choice can give.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch08-selberg6}
+\caption{Selberg's square for the primes $2$ and $3$ at level $y=3$: the charcoal bars are $\bigl(1-\frac45[2\mid n]-\frac35[3\mid n]\bigr)^2$ for $n=1,\dots,12$, and the rust outlines mark the $n$ prime to $6$. Each bar covers its outline, so the square never undercounts. The bars that should be $0$ are $\frac1{25}$ or $\frac4{25}$: that small overcount is the price of leaving out $\lambda_6$.}
+\label{fig:ch08-selberg6}
+\end{figure}
+
+Now the general setting. Let $\mathcal A$ be a finite list of positive integers, repetitions allowed. Let $\mathcal P$ be a set of primes, let $z\ge2$, and let $P(z)=\prod_{p\in\mathcal P,\,p\le z}p$. The count to bound from above is
 \[
 S(\mathcal A,\mathcal P,z)=\#\{a\in\mathcal A:\gcd(a,P(z))=1\}.
 \]
@@ -82,7 +140,7 @@ where $g$ is multiplicative, $0<g(p)<1$ for $p\in\mathcal P$, and $r_d$ is a rem
 \[
 h(p)=\frac{g(p)}{1-g(p)},\qquad G(y)=\sum_{\substack{d\le y\\d\mid P(z)}}\mu^2(d)h(d),
 \]
-with $h$ extended multiplicatively to squarefree $d$.
+with $h$ extended multiplicatively to squarefree $d$. In the example, $g(d)=1/d$, so $h(2)=1$, $h(3)=\frac12$, and $G(3)=1+1+\frac12=\frac52$. The bound $\frac25$ was $1/G(3)$.
 
 \begin{theorem}[Selberg, 1947]\label{thm:selberg}
 For every $y\ge1$,
@@ -92,14 +150,14 @@ S(\mathcal A,\mathcal P,z)\le\frac X{G(y)}+\sum_{\substack{d_1,d_2\le y\\d_1,d_2
 where $[d_1,d_2]$ is the least common multiple.
 \end{theorem}
 
-The idea is one line. If $\lambda_1=1$, then for every positive integer $m$ the square $\bigl(\sum_{d\mid m}\lambda_d\bigr)^2$ equals $1$ when $m=1$, and is at least $0$ otherwise. Any real weights with $\lambda_1=1$ give an upper bound. The weights are then chosen to make the bound as small as the quadratic form allows. Brun had to arrange signs. Selberg's squares are non-negative for every $m$.
+The idea is the one in the example. If $\lambda_1=1$, then for every positive integer $m$ the square $\bigl(\sum_{d\mid m}\lambda_d\bigr)^2$ equals $1$ when $m=1$, and is at least $0$ otherwise. Any real weights with $\lambda_1=1$ give an upper bound. Then choose the weights to make the bound as small as possible. Brun had to arrange the signs of his truncated sums with care. Selberg's squares are never negative.
 
 \begin{proof}
 \emph{Squares.} Let $(\lambda_d)$ be real numbers indexed by the $d\mid P(z)$ with $d\le y$, and let $\lambda_1=1$. For $a\in\mathcal A$, the square $\bigl(\sum_{d\mid(a,P(z))}\lambda_d\bigr)^2$ equals $1$ if $\gcd(a,P(z))=1$, and is at least $0$ otherwise. So
 \[
 \begin{aligned}S&\le\sum_{a\in\mathcal A}\Bigl(\sum_{d\mid(a,P(z))}\lambda_d\Bigr)^2=\sum_{d_1,d_2}\lambda_{d_1}\lambda_{d_2}|\mathcal A_{[d_1,d_2]}|\\&=XQ+\sum_{d_1,d_2}\lambda_{d_1}\lambda_{d_2}r_{[d_1,d_2]},\end{aligned}
 \]
-since $d_1\mid a$ and $d_2\mid a$ together mean $[d_1,d_2]\mid a$, and where $Q=\sum_{d_1,d_2}\lambda_{d_1}\lambda_{d_2}g([d_1,d_2])$. The quadratic form $Q$ is minimised first. The minimiser satisfies $|\lambda_d|\le1$, which bounds the second sum by the remainder in the theorem.
+since $d_1\mid a$ and $d_2\mid a$ together mean $[d_1,d_2]\mid a$, and where $Q=\sum_{d_1,d_2}\lambda_{d_1}\lambda_{d_2}g([d_1,d_2])$. We minimise the quadratic form $Q$ first. The minimiser will satisfy $|\lambda_d|\le1$, which bounds the second sum by the remainder in the theorem.
 
 \emph{Diagonalising $Q$.} For squarefree $d_1,d_2$, multiplicativity gives $g([d_1,d_2])=g(d_1)g(d_2)/g((d_1,d_2))$. Since $1/g(p)=1+1/h(p)$, for squarefree $m$ one has
 \[
@@ -109,7 +167,7 @@ Hence
 \[
 \begin{aligned}Q&=\sum_{d_1,d_2}\lambda_{d_1}g(d_1)\lambda_{d_2}g(d_2)\eqbr\quad\times\sum_{e\mid(d_1,d_2)}\frac1{h(e)}=\sum_e\frac{u_e^2}{h(e)},\end{aligned}
 \]
-where $u_e=\sum_{e\mid d}\lambda_dg(d)$, and $e$ and $d$ run over the divisors of $P(z)$ up to $y$. The change of variables is invertible: $\lambda_dg(d)=\sum_{d\mid e}\mu(e/d)u_e$. Substituting the definition of $u_e$ and using that $\sum_{d\mid e\mid k}\mu(e/d)$ equals $1$ if $k=d$ and equals $0$ otherwise checks the inversion. The constraint $\lambda_1=1$ becomes $\sum_e\mu(e)u_e=1$.
+where $u_e=\sum_{e\mid d}\lambda_dg(d)$, and $e$ and $d$ run over the divisors of $P(z)$ up to $y$. The change of variables is invertible: $\lambda_dg(d)=\sum_{d\mid e}\mu(e/d)u_e$. To check the inversion, substitute the definition of $u_e$ and use that $\sum_{d\mid e\mid k}\mu(e/d)$ equals $1$ if $k=d$ and $0$ otherwise. The constraint $\lambda_1=1$ becomes $\sum_e\mu(e)u_e=1$.
 
 \emph{The minimum.} By Cauchy--Schwarz,
 \[
@@ -128,16 +186,16 @@ Now $h(d)/g(d)=\prod_{p\mid d}1/(1-g(p))=\prod_{p\mid d}(1+h(p))=\sum_{k\mid d}h
 which is $|\lambda_d|\le1$. Then $|\lambda_{d_1}\lambda_{d_2}r_{[d_1,d_2]}|\le|r_{[d_1,d_2]}|$.
 \end{proof}
 
-Figure~\ref{fig:selweights} draws these weights for the integers themselves, with $y=10$. The value at $d=1$ is $1$. The value at $d=2$ is $-21/22$. Exercise~\ref{ex:weightten} computes the whole list as fractions.
+You can check the weight formula on the example. For $d=2$ and $y=3$ the inner sum has the single term $m=1$, and $\lambda_2=-h(2)/(g(2)G(3))=-1/(\frac12\cdot\frac52)=-\frac45$. For $d=3$ it gives $\lambda_3=-\frac12/(\frac13\cdot\frac52)=-\frac35$. Figure~\ref{fig:selweights} draws the weights for the integers at the larger level $y=10$. The value at $d=1$ is $1$, and the value at $d=2$ is $-21/22$. Exercise~\ref{ex:weightten} computes the whole list as fractions.
 
 \begin{figure}[ht]
 \centering
 \fig{ch08-new-weights}
-\caption{The Selberg weights $\lambda_d$ for the integers, with level $y=10$. Coral bars are positive and charcoal bars are negative. The height at $d=1$ is $1$. The height at $d=2$ is $-21/22$. The seven values are $1,-21/22,-9/11,-15/22,9/11,-7/22,15/22$, in the order $d=1,2,3,5,6,7,10$.}
+\caption{The Selberg weights $\lambda_d$ for the integers, with level $y=10$. Coral bars are positive and charcoal bars are negative. The height at $d=1$ is $1$. The height at $d=2$ is $-21/22$. The seven values are $1,-21/22,-9/11,-15/22,9/11,-7/22,15/22$, in the order $d=1,2,3,5,6,7,10$. Unlike the M\"obius function, the weights shrink below $1$ in size and the product $6$ gets a positive weight smaller than $1$.}
 \label{fig:selweights}
 \end{figure}
 
-To use the theorem one needs a lower bound for $G(y)$. For the integers the bound is a comparison with the harmonic series.
+To use the theorem one needs a lower bound for $G(y)$. For the integers, $h(d)=1/\varphi(d)$, and the bound is a comparison with the harmonic series.
 
 \begin{lemma}\label{lem:Glog}
 For $y\ge1$, $\displaystyle\sum_{d\le y}\frac{\mu^2(d)}{\varphi(d)}\ge\log y$.
@@ -152,7 +210,19 @@ where $\operatorname{rad}(m)$ is the product of the distinct primes dividing $m$
 
 \subsection*{Primes in short intervals}
 
-The first application counts primes in an interval of length $N$, wherever the interval sits. The prime number theorem says nothing about $[x,x+N]$ when $N$ is much smaller than $x$. The sieve does not use the starting point, only the length.
+The prime number theorem says nothing about an interval $]x,x+N]$ when $N$ is much smaller than $x$. The sieve does not care where the interval sits. It only uses the length.
+
+\begin{examplex}[ten thousand integers after $10^8$]
+Sift the interval $]10^8,10^8+10^4]$, so $N=10^4$. Take $y=z=30$. The squarefree $d\le30$ number $19$, and
+\[
+G(30)=\sum_{d\le30}\frac{\mu^2(d)}{\varphi(d)}=4.7326.
+\]
+Every prime in the interval is larger than $30$, so it is coprime to $P(30)$. Theorem~\ref{thm:selberg}, with $|r_d|\le1$ and at most $19^2=361$ pairs $(d_1,d_2)$, gives
+\[
+\pi(10^8+10^4)-\pi(10^8)\le\frac{10^4}{4.7326}+361=2113+361=2474.
+\]
+The true count is $551$. The prime number theorem suggests $N/\log(10^8)=543$. So the sieve bound is about four and a half times too big here. Part of the gap is the small level $y=30$. The rest is structural: as $N\to\infty$ the bound becomes $2N/\log N$, and this interval starts at $x=N^2$, where the expected count is $N/\log x=N/(2\log N)$. The ratio of the two is exactly $4$.
+\end{examplex}
 
 \begin{theorem}[Brun--Titchmarsh]\label{thm:bt}
 Uniformly for $x\ge0$ and $N\ge3$,
@@ -168,21 +238,34 @@ Let $\mathcal A$ be the integers in $]x,x+N]$, let $\mathcal P$ be all primes, a
 which is the claim.
 \end{proof}
 
-By the prime number theorem, an interval $]x,x+N]$ with $N$ about $x$ contains about $N/\log x$ primes. Theorem~\ref{thm:bt} bounds every interval of length $N$ by $2N/\log N$, wherever the interval sits. If the interval begins at $x=N^k$, then $\log x=k\log N$, so the ratio of $2N/\log N$ to the prime-number-theorem scale $N/\log x$ is exactly $2k$, before the secondary factor $1+O(\log\log N/\log N)$. For $k=2$ the interval has length $\sqrt x$ and begins near $x$, and the ratio is $4$. The constant $2$ in the short-interval bound is this leading factor. It is a different $2$ from the one in the next paragraph.
+The bound holds for every interval of length $N$, wherever it sits. If the interval begins at $x=N^k$, then $\log x=k\log N$, and the ratio of $2N/\log N$ to the prime-number-theorem count $N/\log x$ is $2k$ (Exercise~\ref{ex:tworatio}). Even for $k=1$, the interval $]N,2N]$, the sieve overshoots by the factor $2$. The workshop at the end of the chapter shows that a sieve alone cannot remove that factor $2$.
 
 The same sieve, run on a progression, gives
 \[
 \pi(x;q,a)\le\frac{2x}{\varphi(q)\log(x/q)}\bigl(1+o(1)\bigr)
 \]
-when $\gcd(a,q)=1$ and $x/q\to\infty$ (Exercise~\ref{ex:btap}). The leading factor $2$ in that progression bound is the constant tied to Siegel zeros. Lowering it to $2-\varepsilon$, uniformly for moduli $q$ up to a small power of $x$, would rule out the Siegel zeros mentioned in Chapter~\ref{ch:characters}. The argument is quoted from Friedlander and Iwaniec, in the sources, and is not proved here. The parity problem is why the sieve, by itself, does not remove that $\varepsilon$.
-
-\begin{remark}[Montgomery and Vaughan, 1973; quoted]
-Montgomery and Vaughan removed the secondary term: $\pi(x+N)-\pi(x)\le 2N/\log N$ for all $N\ge2$. Nothing later uses this sharper form.
-\end{remark}
+when $\gcd(a,q)=1$ and $x/q\to\infty$ (Exercise~\ref{ex:btap}). The $2$ in this progression bound is tied to the Siegel zeros of Chapter~\ref{ch:characters}. Friedlander and Iwaniec explain that lowering it to $2-\varepsilon$, uniformly for moduli $q$ up to a small power of $x$, would rule out Siegel zeros. Montgomery and Vaughan showed in 1973 that the secondary term in Theorem~\ref{thm:bt} can be dropped entirely: $\pi(x+N)-\pi(x)\le2N/\log N$ for all $N\ge2$.
 
 \subsection*{Twin primes}
 
-Let $\pi_2(x)$ be the number of primes $p\le x$ such that $p+2$ is also prime. To catch both members of the pair, sieve the products $n(n+2)$. Both factors are prime and larger than $z$ precisely when $n>z$ and $n(n+2)$ has no prime factor $\le z$.
+Let $\pi_2(x)$ be the number of primes $p\le x$ such that $p+2$ is also prime. To catch both members of a pair, sieve the products $n(n+2)$. Both factors are prime and larger than $z$ exactly when $n>z$ and $n(n+2)$ has no prime factor $\le z$.
+
+\begin{examplex}[sieving for twins by hand]
+Sift $n(n+2)$, for $n\le100$, by the primes $2$, $3$ and $5$. Modulo $2$, the product is even unless $n$ is odd: one class survives out of two. Modulo $3$, the product is divisible by $3$ when $n\equiv0$ or $n\equiv1$, since then $3\mid n+2$: one class survives out of three. Modulo $5$, the bad classes are $n\equiv0$ and $n\equiv3$: three survive out of five. By the Chinese remainder theorem, $1\cdot1\cdot3=3$ classes modulo $30$ survive, namely $n\equiv11,17,29\pmod{30}$. Up to $100$ that leaves
+\[
+11,\ 17,\ 29,\ 41,\ 47,\ 59,\ 71,\ 77,\ 89,
+\]
+nine values of $n$, against the main term $100\cdot\frac12\cdot\frac13\cdot\frac35=10$. Six of them begin twin pairs: $11,17,29,41,59,71$. The other three fail at the prime $7$: $47+2=49$, $77=7\cdot11$, and $89+2=91=7\cdot13$. The twins $(3,5)$ and $(5,7)$ were sifted out because they contain the sifting primes themselves. Figure~\ref{fig:ch08-twinsieve} shows the pattern.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch08-twinsieve}
+\caption{The integers $1$ to $90$ in rows of $30$. Shaded: the $n$ for which $n(n+2)$ has no prime factor $2$, $3$ or $5$; they fall in the three columns $11$, $17$ and $29$ modulo $30$. Ringed in rust: the $n$ with $n$ and $n+2$ both prime. Every ringed number above $5$ is shaded. The shaded $47$, $77$ and $89$ are not ringed, because the prime $7$ divides $49$, $77$ and $91$.}
+\label{fig:ch08-twinsieve}
+\end{figure}
+
+In the example each prime $p\ge3$ removes two classes, not one. That makes the main term of the sieve smaller by a second factor of $\log x$.
 
 \begin{theorem}[Brun, 1919]\label{thm:twins}
 $\pi_2(x)=O\bigl(x/\log^2x\bigr)$.
@@ -221,7 +304,7 @@ and $\int_2^\infty\mathrm dt/(t\log^2t)<\infty$.
 \end{proof}
 
 \begin{remark}[Brun, 1919]
-Viggo Brun published the convergence in the \emph{Bulletin des Sciences Math\'ematiques}, volume 43 (1919), pages 100--104 and 124--128. The title says the series is ``convergente ou finie'': convergent, or a finite sum. The argument gives an upper bound of the shape in Theorem~\ref{thm:twins}. A finite set of twin primes would have satisfied the title just as well. Corollary~\ref{cor:brun} is that upper bound turned into a convergent series. The paper does not decide whether the set of twin primes is infinite.
+Viggo Brun published the convergence in the \emph{Bulletin des Sciences Math\'ematiques}, volume 43 (1919), pages 100--104 and 124--128. The title says the series is ``convergente ou finie'': convergent, or a finite sum. An upper bound cannot tell the two apart. A finite set of twin primes would satisfy the theorem just as well, and the question whether there are infinitely many is still open.
 \end{remark}
 
 \begin{figure}[ht]
@@ -236,7 +319,7 @@ The constant in the proof above is $64$, up to the factor $1+o(1)$. A more caref
 \[
 C_2=\prod_{p>2}\Bigl(1-\frac1{(p-1)^2}\Bigr)=0.6601618\ldots
 \]
-is the twin prime constant. Hardy and Littlewood conjectured in 1923 that $\pi_2(x)\sim2C_2\,x/\log^2x$, so the bound $16C_2$ is $8$ times the conjectured main term. Sifting the shifted primes $p+2$ in place of the integers $n(n+2)$, and using the Bombieri--Vinogradov theorem (Remark~\ref{rem:bv}) to control the remainders, Bombieri and Davenport (1966) brought the factor down to $4$. The best published factor of this shape is about $3.4$ (Wu, 2004). The conjecture is the same probabilistic count as the think box, corrected one prime at a time. Figure~\ref{fig:twins} and Exercise~\ref{ex:twinheuristic} explain the constant, and Chapter~\ref{ch:random} returns to it. A matching lower bound is blocked by the parity problem. The best result in that direction is Chen's theorem (1973), quoted here: there are infinitely many primes $p$ such that $p+2$ is either prime or a product of two primes.
+is the twin prime constant. Hardy and Littlewood conjectured in 1923 that $\pi_2(x)\sim2C_2\,x/\log^2x$, so the bound $16C_2$ is $8$ times the conjectured main term. Sifting the shifted primes $p+2$ instead of the integers $n(n+2)$, and using the Bombieri--Vinogradov theorem (Remark~\ref{rem:bv}) to control the remainders, Bombieri and Davenport (1966) brought the factor down to $4$. The best published factor of this shape is about $3.4$ (Wu, 2004). The conjecture is the independent model of the opening think box, corrected one prime at a time. Figure~\ref{fig:twins} and Exercise~\ref{ex:twinheuristic} explain the constant, and Chapter~\ref{ch:random} returns to it. A matching lower bound runs into the parity problem of the workshop. The best result in that direction is Chen's theorem (1973): there are infinitely many primes $p$ such that $p+2$ is either prime or a product of two primes.
 \end{remark}
 
 \begin{beauty}
@@ -245,9 +328,30 @@ Zhang (2013) proved that infinitely many pairs of primes differ by at most $70\,
 
 \section{The large sieve}
 
-Selberg's sieve removes one or two residue classes for each prime. Sometimes the set avoids many more classes. The squares, for example, meet only about half of the classes modulo an odd prime. Linnik found in 1941 that a set with that many missing classes has to be small. The proof used here, in the form shaped by R\'enyi, Roth, Bombieri, Davenport, Halberstam, Gallagher and Montgomery, is an $L^2$ inequality. A set that is lopsided modulo $p$ has a large Fourier coefficient at the fractions $a/p$, and a trigonometric polynomial cannot be large at too many well-spaced points.
+Selberg's sieve removes one or two residue classes for each prime. Some sets avoid many more. The squares meet only $(p+1)/2$ of the $p$ classes modulo an odd prime $p$.
 
-Write $e(\alpha)=e^{2\pi i\alpha}$, and write $\|\alpha\|$ for the distance from $\alpha$ to the nearest integer. Points $\alpha_1,\dots,\alpha_R$ are \emph{$\delta$-spaced} if $\|\alpha_r-\alpha_s\|\ge\delta$ for $r\ne s$.
+\begin{think}
+Up to $10^6$, how many integers are squares modulo every prime $p\le1000$? There are $1000$ true squares. Guess whether the answer is about $1000$, about $10^4$, or about $10^5$.
+\end{think}
+
+\begin{examplex}[looking like a square]
+The squares modulo $3$ are $0,1$; modulo $5$ they are $0,1,4$; modulo $7$ they are $0,1,2,4$. The integers $n\le100$ that are squares modulo $3$, $5$ and $7$ at once are
+\[
+\begin{gathered}1,4,9,15,16,21,25,30,36,39,46,49,51,60,64,70,79,81,84,85,91,99,100,\end{gathered}
+\]
+twenty-three of them. The ten true squares are among them, and so are thirteen impostors such as $15$ and $21$. The count matches the independent model: a proportion $\frac23\cdot\frac35\cdot\frac47=\frac{24}{105}$ of $100$ is $22.9$. Now go to $n\le400$ and require a square modulo every odd prime up to $19$, roughly $\sqrt{400}$. Only $21$ integers pass: the $20$ squares $1^2,\dots,20^2$ and one impostor, $399=3\cdot7\cdot19$. Figure~\ref{fig:ch08-squares} shows them.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch08-squares}
+\caption{The integers $1$ to $400$ in rows of $20$. A large disc marks each $n$ that is a square modulo $3$, $5$, $7$, $11$, $13$, $17$ and $19$. The charcoal discs are the twenty true squares. The single rust disc is $399$, which is divisible by $3$, $7$ and $19$ and happens to be a square modulo $5$, $11$, $13$ and $17$.}
+\label{fig:ch08-squares}
+\end{figure}
+
+The independent model would predict a proportion $\prod_{3\le p\le19}\frac{p+1}{2p}$ of $400$, which is about $7.5$ numbers: fewer than the $20$ true squares. A true square is a square modulo every prime at once, so the events are far from independent. The large sieve proves the other half of the picture: a set like this cannot be much larger than $\sqrt N$. Linnik found the first version in 1941. The proof used here, in the form shaped by R\'enyi, Roth, Bombieri, Davenport, Halberstam, Gallagher and Montgomery, is an $L^2$ inequality. A set that is lopsided modulo $p$ has a large Fourier coefficient at the fractions $a/p$, and a trigonometric polynomial cannot be large at too many well-spaced points.
+
+Write $e(\alpha)=e^{2\pi i\alpha}$, and write $\|\alpha\|$ for the distance from $\alpha$ to the nearest integer. Points $\alpha_1,\dots,\alpha_R$ are \emph{$\delta$-spaced} if $\|\alpha_r-\alpha_s\|\ge\delta$ for $r\ne s$. The first step bounds a function at a point by its average nearby.
 
 \begin{lemma}[Gallagher]\label{lem:gallagher}
 Let $\delta>0$ and let $f$ be of class $C^1$ on $I=[\alpha-\delta/2,\alpha+\delta/2]$, with complex values. Then
@@ -274,17 +378,17 @@ Let $c=M+(N+1)/2$, the centre of the range, and set $T(\alpha)=e(-c\alpha)S(\alp
 \[
 \sum_r|S(\alpha_r)|^2\le\frac1\delta\int_0^1|T|^2+\int_0^1|T||T'|.
 \]
-By orthogonality, $\int_0^1 e((n-m)\alpha)\dd\alpha$ equals $1$ if $n=m$ and equals $0$ otherwise. So $\int_0^1|T|^2=\sum|a_n|^2$. Since $T'(\alpha)=\sum 2\pi i(n-c)a_ne((n-c)\alpha)$,
+By orthogonality, $\int_0^1 e((n-m)\alpha)\dd\alpha$ equals $1$ if $n=m$ and $0$ otherwise. So $\int_0^1|T|^2=\sum|a_n|^2$. Since $T'(\alpha)=\sum 2\pi i(n-c)a_ne((n-c)\alpha)$,
 \[
 \int_0^1|T'|^2=4\pi^2\sum(n-c)^2|a_n|^2\le\pi^2N^2\sum|a_n|^2.
 \]
 Cauchy--Schwarz bounds $\int|T||T'|$ by $\pi N\sum|a_n|^2$.
 \end{proof}
 
-The shape is the useful part. The length $N$ counts the coefficients, $1/\delta$ counts how many sample points fit on the circle, and the inequality adds the two contributions.
+The shape is the useful part. The length $N$ counts the coefficients, $1/\delta$ counts how many sample points fit on the circle, and the inequality adds the two.
 
-\begin{remark}[the sharp constant; quoted]
-Montgomery and Vaughan (1973), and Selberg, obtained the constant $N-1+1/\delta$, which is sharp. Nothing later uses that constant.
+\begin{remark}[the sharp constant]
+Montgomery and Vaughan (1973), and Selberg, obtained the constant $N-1+1/\delta$ in place of $\pi N+1/\delta$, and that constant is sharp.
 \end{remark}
 
 The fractions $a/q$ with $q\le Q$, $\gcd(a,q)=1$ and $1\le a\le q$ are distinct modulo $1$, and they are $1/Q^2$-spaced: if two such fractions differ, then
@@ -296,7 +400,7 @@ So, for $Q\ge2$,
 \sum_{q\le Q}\ \sum_{\substack{a=1\\(a,q)=1}}^q\Bigl|S\Bigl(\frac aq\Bigr)\Bigr|^2\le(\pi N+Q^2)\sum_n|a_n|^2.
 \end{equation}
 
-A set that misses residue classes modulo $p$ is unevenly spread modulo $p$, and the unevenness appears in the Fourier coefficients.
+A set that misses residue classes modulo $p$ is unevenly spread modulo $p$, and the unevenness appears in the Fourier coefficients at the fractions $a/p$.
 
 \begin{lemma}\label{lem:lsprime}
 Let $\mathcal A$ be a finite set of integers, let $c_n$ be complex numbers for $n\in\mathcal A$, and let $S(\alpha)=\sum_{n\in\mathcal A}c_ne(n\alpha)$. Suppose that for each prime $p$ in a set $\mathcal Q$, the set $\mathcal A$ meets at most $p-\omega(p)$ classes modulo $p$, with $0\le\omega(p)<p$. Then for every squarefree $q$ whose prime factors lie in $\mathcal Q$,
@@ -341,25 +445,75 @@ For odd $p$ there are $(p+1)/2$ squares modulo $p$, counting $0$ (Volume~2, Chap
 Keeping only the prime terms $q=p$ in $L$ gives $L\ge\frac12(\pi(Q)-1)$. With $Q=\sqrt N$ and $\pi(Q)\sim Q/\log Q$ (Chapter~\ref{ch:pnt}), Theorem~\ref{thm:arithls} gives $|\mathcal A|\le(\pi+1)N/L=O(\sqrt N\log N)$.
 \end{proof}
 
-The squares themselves satisfy the hypothesis, and there are $\lfloor\sqrt N\rfloor$ of them up to $N$, so the bound is sharp up to the logarithm. Gallagher's larger sieve removes the logarithm. Up to $10^6$, the integers that are squares modulo every prime $p\le1000$ are exactly the $1000$ squares $1^2,\dots,1000^2$. Whether a large set that looks like the squares modulo every prime must be essentially the set of values of a quadratic polynomial is open. It is called the inverse sieve problem.
+The squares themselves satisfy the hypothesis, and there are $\lfloor\sqrt N\rfloor$ of them up to $N$, so the bound is sharp up to the logarithm. Gallagher's larger sieve removes the logarithm. The answer to the think box is as small as it could be: up to $10^6$, the integers that are squares modulo every prime $p\le1000$ are exactly the $1000$ squares $1^2,\dots,1000^2$. Whether a large set that looks like the squares modulo every prime must be essentially the set of values of a quadratic polynomial is an open question, called the inverse sieve problem.
 
-\begin{remark}[Bombieri--Vinogradov, quoted]\label{rem:bv}
+\begin{remark}[Bombieri--Vinogradov]\label{rem:bv}
 The large sieve has a version with Dirichlet characters, obtained from Theorem~\ref{thm:largesieve} through Gauss sums (Chapter~\ref{ch:characters}). Its most famous consequence is the Bombieri--Vinogradov theorem (1965). Let $E(x;q)=\max_{(a,q)=1}\bigl|\psi(x;q,a)-x/\varphi(q)\bigr|$. For every $A>0$ there is a $B$ such that
 \[
 \sum_{q\le\sqrt x/\log^Bx}E(x;q)=O\Bigl(\frac x{\log^Ax}\Bigr).
 \]
-On average over the moduli, primes in progressions are as well distributed as the generalized Riemann hypothesis predicts for each modulus separately. This average form of the hypothesis is the input to Chen's theorem and to the bounded-gap theorems of Zhang and of Maynard. It is not proved here. Davenport, Chapters~27 and~28, gives a proof.
+On average over the moduli, primes in progressions are as well distributed as the generalized Riemann hypothesis predicts for each modulus separately. This average form of the hypothesis is the input to Chen's theorem and to the bounded-gap theorems of Zhang and of Maynard. Davenport's book proves it in Chapters~27 and~28.
 \end{remark}
 
-\section{What we proved, and what comes next}
+\section{Workshop: why can a sieve not count the primes?}
 
-The sieves in this chapter are upper bounds of the right order of magnitude. Theorem~\ref{thm:selberg} minimises a quadratic form by Cauchy--Schwarz. From it, Theorem~\ref{thm:bt} says that any interval of length $N$ contains at most $(2N/\log N)(1+O(\log\log N/\log N))$ primes. If that interval begins at $N^k$, the ratio of this bound to $N/\log(N^k)$ is $2k$. The factor $2$ that bears on Siegel zeros is the leading factor in the progression bound of Exercise~\ref{ex:btap}. Theorem~\ref{thm:twins} says $\pi_2(x)=O(x/\log^2x)$, and Corollary~\ref{cor:brun} turns that bound into a convergent series of reciprocals of twin primes. Theorem~\ref{thm:largesieve} bounds a trigonometric polynomial at well-spaced points, and Theorem~\ref{thm:arithls} concludes that a set which is made of squares modulo every prime $p\le\sqrt N$ has $O(\sqrt N\log N)$ elements up to $N$. Proposition~\ref{prop:legendre} is exact, and it shows why a lower bound of the same strength is harder: at $z=\sqrt x$ the fractional parts remove about $10.9\%$ of the main term.
+Selberg's sieve gave upper bounds of the right order: $2N/\log N$ primes in an interval of length $N$, and $O(x/\log^2x)$ twin primes. It gave no lower bound at all. Could a cleverer choice of weights prove, say, $\pi(x)\ge x/(10\log x)$ from the same information?
 
-The model of independent primes, corrected one prime at a time, produces the twin prime constant $2C_2$ and the density $6/\pi^2$ of the squarefree integers. The same model, pushed up to $\sqrt x$, miscounts the primes by the factor $2e^{-\gamma}$.
+\emph{Small case.} Sift the integers up to $100$ by $2$, $3$, $5$ and $7$, the primes up to $\sqrt{100}$. The survivors are $1$ and the $21$ primes from $11$ to $97$. Legendre's main term is
+\[
+100\cdot\frac12\cdot\frac23\cdot\frac45\cdot\frac67=22.86,
+\]
+and the true count is $22$. At this size the sieve looks like a prime counter.
 
-Problem~\ref{pb:buchstab} computes the proportion of integers up to $x$ with no prime factor below $x^{1/u}$, for $1<u\le3$. The equation that continues the proportion past $u=3$ is taken up in Volume~15. It is not a theorem of this chapter.
+\emph{A failed attempt.} Push to large $x$, still sifting up to $\sqrt x$. Figure~\ref{fig:ch08-legendre} already showed what happens: the main term drifts away from the true count, toward $1.1229$ times it. The remainders $\mu(d)\{x/d\}$ are not small enough to ignore, and their sum is not something we know how to compute. A better sieve could choose better weights. But every sieve in this chapter uses only the counts $|\mathcal A_d|$, written as $g(d)X+r_d$ with small $r_d$. So ask a sharper question. Can two lists with the same counts $|\mathcal A_d|$ have very different numbers of primes?
 
-Chapter~\ref{ch:erdoskac} asks a different question of the same primes. The question is not whether $n$ is divisible by a small prime. It is how many distinct prime factors $n$ has. The answer is a sum of nearly independent indicators, one for each prime, and the central limit theorem of Volume~4 appears inside the integers.
+\emph{The change of view.} Split the integers $n\le100$ into two lists by the parity of $\Omega(n)$, the number of prime factors counted with multiplicity. The even list starts $1,4,6,9,10,14,15,\dots$, and the odd list starts $2,3,5,7,8,11,12,\dots$. Figure~\ref{fig:ch08-parity} shows the split. Now count the multiples of each $d\mid30$ in each list:
+\[
+\begin{array}{c|cccccccc}
+d&1&2&3&5&6&10&15&30\\\hline
+\lfloor100/d\rfloor&100&50&33&20&16&10&6&3\\
+\text{even list}&49&28&19&12&8&5&3&2\\
+\text{odd list}&51&22&14&8&8&5&3&1
+\end{array}
+\]
+Each list holds about half of the multiples of each $d$. To a sieve that sees only these counts, each list looks like the integers up to $100$ at half density. Now sift both lists by $2,3,5,7$. The odd list keeps all $21$ primes from $11$ to $97$, because a prime has exactly one prime factor. The even list keeps only the number $1$. The same data, up to small remainders, and the answers are $21$ and $1$.
+
+\begin{figure}[ht]
+\centering
+\fig{ch08-parity}
+\caption{The integers $1$ to $100$. Shaded: $n$ with an odd number of prime factors, counted with multiplicity; unshaded: an even number. Ringed in rust: the $n>1$ with no prime factor $2$, $3$, $5$ or $7$. Every ringed number is shaded, because each is a prime. The shading runs through every row and every column, so counts of multiples barely see it.}
+\label{fig:ch08-parity}
+\end{figure}
+
+\emph{The clean argument.} Let $\lambda(n)=(-1)^{\Omega(n)}$, Liouville's function. It is completely multiplicative: $\lambda(dm)=\lambda(d)\lambda(m)$ for all $d,m\ge1$. Let $L(y)=\sum_{m\le y}\lambda(m)$. The multiples of $d$ up to $x$ are the numbers $dm$ with $m\le x/d$, so
+\[
+\#\{\text{even, } d\mid n\}-\#\{\text{odd, } d\mid n\}=\sum_{m\le x/d}\lambda(dm)=\lambda(d)\,L(x/d).
+\]
+Check it on the table: $\lambda(2)=-1$ and $L(50)=-6$, so the difference for $d=2$ is $6=28-22$. Adding the two counts gives $\lfloor x/d\rfloor$, so each count is
+\[
+\frac12\Bigl\lfloor\frac xd\Bigr\rfloor\pm\frac12\lambda(d)\,L\Bigl(\frac xd\Bigr).
+\]
+It remains to see that $L(y)$ is small beside $y$. Every $n$ has the form $k^2m$ with $m$ squarefree, in exactly one way, and $\lambda(n)=\lambda(m)=\mu(m)$. Grouping the $n\le y$ by $k$,
+\[
+L(y)=\sum_{k\le\sqrt y}M\Bigl(\frac y{k^2}\Bigr),\qquad M(t)=\sum_{m\le t}\mu(m).
+\]
+Chapter~\ref{ch:pnt} gives $M(t)=o(t)$ (Exercise~\ref{ex:mertensfn}), and $|M(t)|\le t$. Fix $K$. The terms with $k\le K$ are each $o(y)$. The terms with $k>K$ add up to at most $\sum_{k>K}y/k^2\le y/K$. So $\limsup|L(y)|/y\le1/K$ for every $K$, and $L(y)=o(y)$.
+
+So for each fixed $d$ both lists have $|\mathcal A_d|=\frac x{2d}+o(x)$: the same $X=x/2$, the same $g(d)=1/d$, small remainders. Sift both up to $z=\sqrt x$. The odd list keeps the primes in $]\sqrt x,x]$, about $x/\log x$ of them. The even list keeps only $1$. Any lower bound that a sieve deduces from these counts must hold for the even list too, so it can be no better than $1$. Any upper bound must hold for the odd list too, so it is at least about $x/\log x=2X/\log x$. That is the factor $2$ of Theorem~\ref{thm:bt}: for the integers in an interval, a sieve cannot do better.
+
+The argument above fixes $d$. A real sieve uses thousands of $d$ at once and needs the remainders small on average over all of them, so turning the example into a theorem about every sieve takes more care. Selberg named the obstacle the parity problem, and Friedlander and Iwaniec's \emph{Opera de Cribro} gives precise forms of it. To count primes one needs information that is not a count of multiples. Chen's theorem gets around the obstacle by settling for numbers with at most two prime factors. Friedlander and Iwaniec proved in 1998 that there are infinitely many primes of the form $a^2+b^4$, by feeding the sieve bilinear sums that are not counts of multiples.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} List the $n\le30$ with $\Omega(n)$ even and those with $\Omega(n)$ odd. Count the multiples of $2$ and of $3$ in each list, and check the formula $\lambda(d)L(30/d)$ for the difference. Then sift both lists by $2$, $3$ and $5$ and compare what survives.
+
+\textbf{Hint 1.} The number $1$ has $\Omega(1)=0$, so it is in the even list. \textbf{Hint 2.} You need $L(30)$, $L(15)$ and $L(10)$; compute them from the two lists themselves.
+
+\textbf{Solution.} The even list is $1,4,6,9,10,14,15,16,21,22,24,25,26$, thirteen numbers. The odd list is $2,3,5,7,8,11,12,13,17,18,19,20,23,27,28,29,30$, seventeen numbers. So $L(30)=13-17=-4$. The even list has $8$ multiples of $2$ and $5$ of $3$. The odd list has $7$ multiples of $2$ and $5$ of $3$. Up to $15$ the even list has $7$ members and the odd list $8$, so $L(15)=-1$, and the formula gives $\lambda(2)L(15)=1=8-7$. Up to $10$ both lists have $5$ members, so $L(10)=0$, and the formula gives $0=5-5$ for $d=3$. Sifting by $2,3,5$ leaves $1$ alone from the even list, and the seven primes $7,11,13,17,19,23,29$ from the odd list. Similar counts, very different survivors.
+
+\section*{What this chapter prepares}
+A sieve counts what survives the removal of residue classes. Legendre's identity does it exactly, but its error terms grow too fast, and at $z=\sqrt x$ its main term is off by the factor $2e^{-\gamma}$. Selberg's sieve replaces the exact identity by a square and minimises a quadratic form. It gave the Brun--Titchmarsh bound $2N/\log N$ for primes in any interval of length $N$, and Brun's theorem $\pi_2(x)=O(x/\log^2x)$, which makes the sum of the reciprocals of the twin primes converge. The large sieve showed that a set which looks like the squares modulo every prime up to $\sqrt N$ has $O(\sqrt N\log N)$ elements up to $N$. The workshop showed the limit: sieve data cannot see the parity of the number of prime factors.
+
+The next question is about that number itself. How many distinct prime factors does a typical integer have? Near $10^9$ the answer is about $\log\log 10^9=3.03$, and most integers are within a few of it. Chapter~\ref{ch:erdoskac} proves that the count $\omega(n)$ is distributed like a Gaussian with mean and variance $\log\log n$: the central limit theorem of Volume~4, inside the integers.
 
 \section{Exercises}
 
@@ -380,7 +534,7 @@ Let $\gcd(a,q)=1$ and $x/q\ge3$. Show that
 \[
 \pi(x;q,a)\le\frac{2x}{\varphi(q)\log(x/q)}\Bigl(1+O\Bigl(\frac{\log\log(x/q)}{\log(x/q)}\Bigr)\Bigr),
 \]
-uniformly in such $q$ and $a$. For $1<x/q<e$ the logarithm $\log\log(x/q)$ is negative, and the displayed factor is an asymptotic as $x/q\to\infty$.
+uniformly in such $q$ and $a$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:goldbachup}
@@ -397,7 +551,7 @@ r(N)=O\Bigl(\Bigl(\frac N{\varphi(N)}\Bigr)^2\frac N{\log^2N}\Bigr).
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:lsprimes}
-Apply Theorem~\ref{thm:arithls} to the primes in $]M,M+N]$ to show $\pi(M+N)-\pi(M)\le\frac{2\pi N}{\log N}(1+o(1))$. Where does the constant $\pi$ enter, beside the constant $2$ of Theorem~\ref{thm:bt}?
+Apply Theorem~\ref{thm:arithls} to the primes in $]M,M+N]$ to show $\pi(M+N)-\pi(M)\le\frac{2\pi N}{\log N}(1+o(1))$. Where does the constant $\pi$ come from, beside the constant $2$ of Theorem~\ref{thm:bt}?
 \end{exercise}
 
 \begin{exercise}[$\star\star\star$]\label{ex:nsq1}
@@ -420,13 +574,13 @@ Show that the number of $n\le x$ such that $n^2+1$ is prime is $O(x/\log x)$. (W
 \Phi(x,y)=1+\pi(x)-\pi(y)+\#\{(p,q):y<p\le q,\ pq\le x\}.
 \]
 \item Let $1<u\le3$. Show that $\frac{\log y}x\Phi(x,y)\to\omega(u)$ when $y=x^{1/u}$, where $\omega(u)=1/u$ for $1<u\le2$ and $\omega(u)=(1+\log(u-1))/u$ for $2\le u\le3$.
-\item Check that $(u\omega(u))'=\omega(u-1)$ for $2<u<3$. This is Buchstab's equation on that interval; the equation for $u>3$ is taken up in Volume~15, and it is not proved in this chapter. Show that $\omega(2)<e^{-\gamma}<\omega(3)$.
+\item Check that $(u\omega(u))'=\omega(u-1)$ for $2<u<3$, which is Buchstab's equation on that interval. Show that $\omega(2)<e^{-\gamma}<\omega(3)$.
 \item Independent sieving by the primes up to $y$ would predict $\Phi(x,y)\approx x\prod_{p\le y}(1-1/p)\sim e^{-\gamma}x/\log y$, that is $\omega\equiv e^{-\gamma}$. Where on $]1,3]$ is $\omega$ smallest, and by what factor does the prediction overshoot there? Relate this to Legendre's failure (Exercise~\ref{ex:legendrefail}).
 \end{enumerate}
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:sievehand}
-Take $x=30$ and $z=5$. List $\Phi(30,5)$, compute the main term of Proposition~\ref{prop:legendre}, and compare both with the error bound $2^{\pi(5)}$.
+Take $x=100$ and $z=5$. Compute $\Phi(100,5)$ by Legendre's identity, with its eight terms, and by listing the survivors. Compute the main term of Proposition~\ref{prop:legendre} and the error $E$, and compare $E$ with the allowance $2^{\pi(5)}$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:weightten}
@@ -438,11 +592,11 @@ as a fraction. Then compute the Selberg weight $\lambda_2$ from the formula in t
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:tworatio}
-Let $N\ge3$ and let the interval of length $N$ begin at $x=N^k$, with $k\ge1$ fixed.
+Let $N\ge3$ and let an interval of length $N$ begin at $x=N^k$, with $k\ge1$ fixed.
 \begin{enumerate}[label=(\alph*)]
 \item Show that the ratio of $2N/\log N$ to $N/\log x$ equals $2k$.
-\item For $k=2$ and $N=100$, compute the two quantities and the ratio.
-\item The leading factor $2$ in Exercise~\ref{ex:btap} is the factor which, if it could be lowered to $2-\varepsilon$ for moduli up to a small power of $x$, would rule out Siegel zeros. Say which bound that sentence refers to, the short-interval bound of Theorem~\ref{thm:bt} or the progression bound.
+\item For $k=2$ and $N=100$, compute the two quantities and the ratio. Then count the primes in $]10^4,10^4+100]$.
+\item For $k=1$ the interval is $]N,2N]$. Use the prime number theorem to find the limit of the ratio between the bound of Theorem~\ref{thm:bt} and the number of primes in $]N,2N]$.
 \end{enumerate}
 \end{exercise}
 
@@ -450,12 +604,33 @@ Let $N\ge3$ and let the interval of length $N$ begin at $x=N^k$, with $k\ge1$ fi
 Using Figure~\ref{fig:sieve60}, list the integers $n\le60$ with no prime factor among $2,3,5$. How many are there, and which of them is not $1$ and not prime? Compare the count with $60\prod_{p\le5}(1-1/p)$, and with the error allowance $2^{\pi(5)}$.
 \end{exercise}
 
-\begin{figure}[ht]
-\centering
-\fig{ch13-buchstab}
-\caption{Buchstab's function $\omega(u)$ (charcoal) on the range drawn from the values in Problem~\ref{pb:buchstab}: $\omega(u)=1/u$ on $(1,2]$ and $\omega(u)=(1+\log(u-1))/u$ on $[2,3]$. The dashed line is $e^{-\gamma}=0.56146$. On $(2,3]$ the curve crosses that line at $u=2.483$. The same delay equation continues the curve past $3$; Volume~15 takes up that range. The ochre dots are the proportions $(\log y/x)\Phi(x,y)$ at $x=10^8$.}
-\label{fig:buchstab}
-\end{figure}
+\begin{exercise}[$\star\star$]\label{ch08:ex:selbergsix}
+For real $a$ and $b$, let
+\[
+Q(a,b)=\frac16\sum_{n=1}^6\bigl(1+a[2\mid n]+b[3\mid n]\bigr)^2.
+\]
+\begin{enumerate}[label=(\alph*)]
+\item Write $Q(a,b)$ as a sum of four squares, and find its minimum by setting both partial derivatives to $0$.
+\item Check that the minimum is $1/G(3)$, with $G(3)=\frac52$ for the integers, and that the minimising $a$ and $b$ are the weights $\lambda_2$ and $\lambda_3$ given by the formula in the proof of Theorem~\ref{thm:selberg}.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{ch08:ex:triples}
+\begin{enumerate}[label=(\alph*)]
+\item Show that one of $n$, $n+2$, $n+4$ is divisible by $3$. Deduce that $(3,5,7)$ is the only triple of primes of the form $(n,n+2,n+4)$.
+\item For $\mathcal A=\{n(n+2)(n+4):n\le x\}$, find $g(3)$. Which hypothesis of Selberg's setting fails, and what does the main term $X\prod_p(1-g(p))$ become?
+\item For $\mathcal A=\{n(n+2)(n+6):n\le x\}$, find the number of classes removed modulo $2$, $3$ and each prime $p\ge5$. Explain why no prime makes $g(p)=1$ here.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{ch08:ex:lsthree}
+Let $\mathcal A=\{1,4,9,\dots,100\}$ be the ten squares up to $100$, with $c_n=1$, and take $p=3$.
+\begin{enumerate}[label=(\alph*)]
+\item Compute $Z_0$, $Z_1$, $Z_2$, the numbers of elements in each class modulo $3$.
+\item Compute $S(1/3)$ and $|S(1/3)|^2$, and check the identity $\sum_{a=0}^2|S(a/3)|^2=3\sum_h|Z_h|^2$.
+\item Check the inequality of Lemma~\ref{lem:lsprime} for $q=3$, with $\omega(3)=1$.
+\end{enumerate}
+\end{exercise}
 
 \section{Hints}
 
@@ -483,26 +658,32 @@ Here $\omega(p)=1$ for $p\le Q$, so $L=\sum_{q\le Q}\mu^2(q)/\varphi(q)$. Remove
 \begin{hint}{ex:nsq1}
 One has $\rho(p)=1+\chi_{-4}(p)$ for odd $p$. For the lower bound of $G$, compare with $\sum_{m\le y}(1*\chi_{-4})(m)/m=L(1,\chi_{-4})\log y+O(1)$, which follows from Dirichlet's hyperbola method (Lemma~\ref{lem:hyperbola}).
 \end{hint}
-
 \begin{hint}{pb:bonferroni}
 A point lying in exactly $r$ of the events contributes $\sum_{j\le t}(-1)^{j-1}\binom rj=1-(-1)^t\binom{r-1}t$.
 \end{hint}
-
 \begin{hint}{pb:buchstab}
 (a) A $y$-rough $n\le x$ with $y\ge x^{1/3}$ has at most two prime factors. (b) Count the pairs as $\sum_{y<p\le\sqrt x}(\pi(x/p)-\pi(p)+1)$, and turn $\sum_{x^a<p\le x^b}(1/p)F(\log p/\log x)$ into $\int_a^b F(t)\,\mathrm dt/t$ with Mertens's second theorem.
 \end{hint}
-
 \begin{hint}{ex:sievehand}
-The survivors are $1$ and the primes from $7$ to $29$. The product $(1-1/2)(1-1/3)(1-1/5)$ equals $4/15$.
+The eight terms are $\mu(d)\lfloor100/d\rfloor$ for $d\mid30$. The survivors are the $n\le100$ prime to $30$; they repeat with period $30$, eight in each period.
 \end{hint}
 \begin{hint}{ex:weightten}
 The squarefree $d\le10$ are $1,2,3,5,6,7,10$. For $d=2$ the inner sum in the formula for $\lambda_d$ runs over odd squarefree $m\le5$.
 \end{hint}
 \begin{hint}{ex:tworatio}
-If $x=N^k$, then $\log x=k\log N$. Part (c) is the sentence after Theorem~\ref{thm:bt}.
+If $x=N^k$, then $\log x=k\log N$. In (c), the prime number theorem gives $\pi(2N)-\pi(N)\sim N/\log N$.
 \end{hint}
 \begin{hint}{ex:sift60}
 Cross out multiples of $2$, $3$ and $5$. The unmarked numbers are the survivors, and $49$ is one of them. The product $(1-1/2)(1-1/3)(1-1/5)$ equals $4/15$.
+\end{hint}
+\begin{hint}{ch08:ex:selbergsix}
+The residues $n=1$ and $n=5$ give $1$ each; $n=2,4$ give $(1+a)^2$; $n=3$ gives $(1+b)^2$; $n=6$ gives $(1+a+b)^2$.
+\end{hint}
+\begin{hint}{ch08:ex:triples}
+(a) Look at $n$ modulo $3$. (b) The number of classes of $n$ modulo $3$ that make $3\mid n(n+2)(n+4)$ is $3$. (c) Modulo $3$, the bad classes are $n\equiv0$ and $n\equiv1$.
+\end{hint}
+\begin{hint}{ch08:ex:lsthree}
+The squares $k^2$ with $3\mid k$ are $\equiv0$, and the others are $\equiv1\pmod3$. Use $e(1/3)=-\frac12+\frac{\sqrt3}2i$.
 \end{hint}
 
 \section{Solutions}
@@ -518,7 +699,7 @@ Cross out multiples of $2$, $3$ and $5$. The unmarked numbers are the survivors,
 \[
 \sim\frac{e^{-\gamma}x}{\log\sqrt x}=\frac{2e^{-\gamma}x}{\log x}.
 \]
-The survivors are $1$ and the primes in $]\sqrt x,x]$, so $\Phi(x,\sqrt x)=\pi(x)-\pi(\sqrt x)+1\sim x/\log x$ by the prime number theorem. The difference is $\sim(2e^{-\gamma}-1)x/\log x$. Since $2e^{-\gamma}-1=0.1229$, this is $12.3\%$ of $x/\log x$. Dividing by the main term $2e^{-\gamma}=1.1229$ gives $10.9\%$ of the main term. The approach to the limit is slow: the ratio of the main term to the count is $0.998$ at $x=10^4$ and $1.034$ at $x=10^6$, on the way to $1.1229$.
+The survivors are $1$ and the primes in $]\sqrt x,x]$, so $\Phi(x,\sqrt x)=\pi(x)-\pi(\sqrt x)+1\sim x/\log x$ by the prime number theorem. The difference is $\sim(2e^{-\gamma}-1)x/\log x$. Since $2e^{-\gamma}-1=0.1229$, this is $12.3\%$ of $x/\log x$. Dividing by the main term $2e^{-\gamma}=1.1229$ gives $10.9\%$ of the main term. The approach to the limit is slow: the ratio of the main term to the count is $0.998$ at $x=10^4$ and $1.034$ at $x=10^6$, on the way to $1.1229$ (Figure~\ref{fig:ch08-legendre}).
 \end{solution}
 
 \begin{solution}{ex:sophie}
@@ -536,7 +717,7 @@ by Lemma~\ref{lem:Glog}, using $\sum_{k\mid q}\mu^2(k)/\varphi(k)=\prod_{p\mid q
 \[
 \begin{aligned}\pi(x;q,a)&\le z+\frac{X}{G(y)}+y^2\\&\le z+\frac q{\varphi(q)}\frac{x/q}{\frac12\log X-\log\log X}\eqbr+\frac X{\log^2X},\end{aligned}
 \]
-which is the claim, since $X/\log^2X$ and $z$ are $O\bigl(x/(\varphi(q)\log^2(x/q))\bigr)$, using $\varphi(q)\le q$. The leading factor is $2$, because $\log y$ is about $\frac12\log(x/q)$. This is the factor discussed after Theorem~\ref{thm:bt}.
+which is the claim, since $X/\log^2X$ and $z$ are $O\bigl(x/(\varphi(q)\log^2(x/q))\bigr)$, using $\varphi(q)\le q$. The leading factor is $2$, because $\log y$ is about $\frac12\log(x/q)$.
 \end{solution}
 
 \begin{solution}{ex:goldbachup}
@@ -571,7 +752,7 @@ The boundary term $-\pi_2(x)/x$ is negative, and the same bound holds for $1/(p+
 \[
 \frac{1/2}{1/4}\prod_{p>2}\frac{1-2/p}{(1-1/p)^2}=2\prod_{p>2}\frac{p(p-2)}{(p-1)^2}=2\prod_{p>2}\Bigl(1-\frac1{(p-1)^2}\Bigr)=2C_2.
 \]
-The product converges absolutely. This is the same prime-by-prime correction that Chapter~\ref{ch:mertens} found in the comparison of two sieve problems. The factor $2e^{-\gamma}$, which appears when a single sieve runs all the way to $\sqrt x$, cancels in the ratio.
+The product converges absolutely. The factor $2e^{-\gamma}$, which appears when a single sieve runs all the way to $\sqrt x$, cancels in this ratio, because the same correction applies to the model for one prime and for two.
 
 (c) Abel summation with $\pi_2(t)\sim2C_2 t/\log^2t$ gives
 \[
@@ -581,7 +762,7 @@ and the same for $1/(p+2)$, so the tail of $B_2$ is $4C_2/\log x$. At $x=10^7$, 
 \[
 1.7383570+0.16383=1.90219,
 \]
-beside $B_2=1.9021605\ldots$. The same extrapolation from the partial sum $1.67280$ up to $10^5$, adding $4C_2/\log(10^5)=0.22936$, gives $1.90216$. The series of Brun converges slowly. The extrapolation from the conjectured main term is much closer.
+beside $B_2=1.9021605\ldots$. The same extrapolation from the partial sum $1.67280$ up to $10^5$, adding $4C_2/\log(10^5)=0.22936$, gives $1.90216$. Brun's series converges slowly. The extrapolation from the conjectured main term is much closer.
 \end{solution}
 
 \begin{solution}{ex:lsprimes}
@@ -594,7 +775,7 @@ Theorem~\ref{thm:arithls} gives $|\mathcal A|\le(\pi N+Q^2)/\log Q=\pi N(1+o(1))
 \end{solution}
 
 \begin{solution}{ex:nsq1}
-\idea The polynomial $n^2+1$ has $\rho(p)$ roots modulo $p$, and $\rho(p)$ is $2$ or $0$ according to $p\bmod4$. On average it is $1$, so the sieve removes about one class per prime, and $G(y)$ grows like $\log y$, with constant coming from $L(1,\chi_{-4})=\pi/4$.
+\idea The polynomial $n^2+1$ has $\rho(p)$ roots modulo $p$, and $\rho(p)$ is $2$ or $0$ according to $p\bmod4$. On average it is $1$, so the sieve removes about one class per prime, and $G(y)$ grows like $\log y$, with a constant coming from $L(1,\chi_{-4})=\pi/4$.
 \writeup Let $\mathcal A=\{n^2+1:n\le x\}$ and let $\mathcal P=\{2\}\cup\{p\equiv1\ (4)\}$. Primes $p\equiv3\pmod4$ never divide $n^2+1$ (Volume~2, Chapter~6), so sieving by them removes nothing. For $p\in\mathcal P$ let $\rho(p)$ be the number of roots of $n^2+1$ modulo $p$: one has $\rho(2)=1$ and $\rho(p)=2$. Then $|\mathcal A_d|=\rho(d)x/d+r_d$ with $|r_d|\le\rho(d)\le\tau(d)$, and the remainder is handled as in Theorem~\ref{thm:twins}. As there, for squarefree odd $d$ composed of primes $\equiv1\pmod4$,
 \[
 h(d)\ge\sum_{\operatorname{rad}(m)=d}\frac{\tau(m)}m,
@@ -632,7 +813,7 @@ This is at least $1$ for $t$ odd and at most $1$ for $t$ even, and for $r=0$ eve
 \end{solution}
 
 \begin{solution}{pb:buchstab}
-\idea A number below $x$ with no prime factor below $x^{1/3}$ is $1$, a prime, or a product of two primes. Counting the products with the prime number theorem produces $\int\mathrm dt/(t(1-t))$. The case $u\le3$ is the whole of this problem. Volume~15 takes up Buchstab's equation for larger $u$.
+\idea A number below $x$ with no prime factor below $x^{1/3}$ is $1$, a prime, or a product of two primes. Counting the products with the prime number theorem produces $\int\mathrm dt/(t(1-t))$.
 
 \writeup (a) A $y$-rough $n\le x$ with $n>1$ and $y\ge x^{1/3}$ has at most two prime factors, since three would multiply to more than $y^3\ge x$. If $y\ge\sqrt x$ it cannot have two either, so it is a prime in $]y,x]$. If $x^{1/3}\le y<\sqrt x$, it is a prime in $]y,x]$ or a product $pq$ with $y<p\le q$ and $pq\le x$.
 
@@ -650,21 +831,25 @@ By Mertens's second theorem (Theorem~\ref{thm:mertens2}), $\sum_{x^a<p\le x^b}1/
 \]
 So $\Phi(x,y)=(1+\log(u-1)+o(1))x/\log x$ and $(\log y/x)\Phi(x,y)\to(1+\log(u-1))/u$. At $u=2$ both formulas give $1/2$.
 
-(c) For $2<u<3$, one has $(u\omega(u))'=1/(u-1)=\omega(u-1)$, because $u-1\in\left]1,2\right[$. So $\omega(2)=0.5<e^{-\gamma}=0.56146<\omega(3)=(1+\log2)/3=0.56438$. The identity $(u\omega(u))'=\omega(u-1)$ for $u>3$, and the limit of $\omega(u)$, are not proved in this chapter. Volume~15 takes up that range.
+(c) For $2<u<3$, one has $(u\omega(u))'=1/(u-1)=\omega(u-1)$, because $u-1\in\left]1,2\right[$. So $\omega(2)=0.5<e^{-\gamma}=0.56146<\omega(3)=(1+\log2)/3=0.56438$.
 
 (d) The function $\omega$ decreases from $1$ to $1/2$ on $]1,2]$. On $[2,3]$, one has $\omega(u)\ge1/2$, because $2+2\log(u-1)-u$ vanishes at $u=2$ and has derivative $2/(u-1)-1\ge0$. So the minimum on $]1,3]$ is $\omega(2)=1/2$. There the independent-sieve prediction $e^{-\gamma}$ overshoots by the factor $2e^{-\gamma}=1.1229$. This is Legendre's failure at $z=\sqrt x$: sieving the integers up to $x$ by the primes up to $\sqrt x$ leaves the primes of $]\sqrt x,x]$, about $x/\log x$ of them, while $x\prod_{p\le\sqrt x}(1-1/p)\sim2e^{-\gamma}x/\log x$ (Exercise~\ref{ex:legendrefail}). As $u\to1$, the prediction $e^{-\gamma}$ is smaller than $\omega(u)=1/u$ by a factor that tends to $e^{\gamma}$.
 
 \tools{Theorems~\ref{thm:mertens2} and~\ref{thm:pnt}, Exercise~\ref{ex:legendrefail}.}
-\leads This problem is the case $1<u\le3$. Buchstab (1937) wrote the delay equation $(u\omega(u))'=\omega(u-1)$ for all $u>1$, and de Bruijn (1950) proved that $\omega(u)\to e^{-\gamma}$. Those results, and the range $u>3$, are taken up in Volume~15. They are not theorems of this chapter. Figure~\ref{fig:buchstab} draws the function from the formulas in (b) and continues the curve past $3$ by the delay equation.
+\leads Buchstab (1937) wrote the delay equation $(u\omega(u))'=\omega(u-1)$ for all $u>1$, and de Bruijn (1950) proved that $\omega(u)\to e^{-\gamma}$. Figure~\ref{fig:buchstab} draws the function from the formulas in (b) and continues the curve past $3$ by the delay equation.
 \end{solution}
 
 \begin{solution}{ex:sievehand}
-\idea On a range this small you can list the survivors, multiply out the main term, and see the error bound sit as large as the count.
-\writeup The integers $n\le30$ not divisible by $2$, $3$ or $5$ are $1,7,11,13,17,19,23,29$. There are $8$ of them, so $\Phi(30,5)=8$. The main term is
+\idea The eight terms of inclusion--exclusion give the count exactly. The main term drops the floor signs, and the error is what the floors cost.
+\writeup Legendre's identity gives
 \[
-30\Bigl(1-\frac12\Bigr)\Bigl(1-\frac13\Bigr)\Bigl(1-\frac15\Bigr)=30\cdot\frac12\cdot\frac23\cdot\frac45=8.
+\Phi(100,5)=100-50-33-20+16+10+6-3=26.
 \]
-And $\pi(5)=3$, so the error allowance is $2^3=8$. The error in this example is $0$, and the proposition allows an error as large as the main term.
+The survivors are the $n\le100$ prime to $30$: the eight residues $1,7,11,13,17,19,23,29$ in each of the periods $[1,30]$, $[31,60]$, $[61,90]$, which is $24$ numbers, and then $91$ and $97$ from $[91,100]$. That is $26$ again. The main term is
+\[
+100\Bigl(1-\frac12\Bigr)\Bigl(1-\frac13\Bigr)\Bigl(1-\frac15\Bigr)=100\cdot\frac4{15}=\frac{80}3=26.67.
+\]
+So $E=26-\frac{80}3=-\frac23$. The allowance $2^{\pi(5)}=8$ is twelve times larger than the actual error. The bound counts one unit for each of the eight fractional parts, and here they largely cancel.
 \end{solution}
 
 \begin{solution}{ex:weightten}
@@ -689,13 +874,14 @@ Figure~\ref{fig:selweights} draws this value, together with the other six weight
 \end{solution}
 
 \begin{solution}{ex:tworatio}
-\idea When the interval starts at $N^k$, the logarithm in the prime-number-theorem scale is $k$ times $\log N$. The short-interval bound still has $\log N$ in the denominator, so the ratio of the two expressions is $2k$. The factor tied to Siegel zeros is the leading $2$ in the progression bound.
+\idea When the interval starts at $N^k$, the logarithm in the prime-number-theorem count is $k$ times $\log N$. The sieve bound still has $\log N$ in the denominator, because it only knows the length. So a factor $k$ comes from the position of the interval, and the factor $2$ comes from the sieve itself.
 \writeup (a) If $x=N^k$, then $\log x=k\log N$, and
 \[
 \frac{2N/\log N}{N/\log x}=\frac{2N}{\log N}\cdot\frac{k\log N}N=2k.
 \]
-(b) For $k=2$ and $N=100$, one has $x=10^4$, $\log100=4.60517$ and $\log(10^4)=9.21034$. Then $2N/\log N=200/4.60517=43.43$ and $N/\log x=100/9.21034=10.86$. The ratio is $4$, which is $2k$.
-(c) The sentence after Theorem~\ref{thm:bt} refers to the progression bound of Exercise~\ref{ex:btap}. That is the factor $2$ which, lowered to $2-\varepsilon$ for moduli up to a small power of $x$, would rule out Siegel zeros. The short-interval ratio in (a) equals $2k$, and for $k>1$ it is larger than $2$.
+(b) For $k=2$ and $N=100$, one has $x=10^4$, $\log100=4.60517$ and $\log(10^4)=9.21034$. Then $2N/\log N=200/4.60517=43.43$ and $N/\log x=100/9.21034=10.86$. The ratio is $4$, which is $2k$. The primes in $]10^4,10^4+100]$ are $10007$, $10009$, $10037$, $10039$, $10061$, $10067$, $10069$, $10079$, $10091$, $10093$ and $10099$: there are $11$, close to $10.86$.
+
+(c) For $k=1$, the prime number theorem gives $\pi(2N)-\pi(N)=2N/\log(2N)-N/\log N+o(N/\log N)\sim N/\log N$. The bound of Theorem~\ref{thm:bt} is $(2+o(1))N/\log N$. So the ratio tends to $2$. The workshop shows why no sieve that uses only counts of multiples can lower that $2$.
 \end{solution}
 
 \begin{solution}{ex:sift60}
@@ -708,7 +894,48 @@ There are $16$ of them. The one that is neither $1$ nor prime is $49=7^2$. The m
 \[
 60\Bigl(1-\frac12\Bigr)\Bigl(1-\frac13\Bigr)\Bigl(1-\frac15\Bigr)=60\cdot\frac4{15}=16.
 \]
-The error is $0$. The allowance in Proposition~\ref{prop:legendre} is $2^{\pi(5)}=8$, which is large enough to cover an error of $0$ and would also have covered an error of several units.
+The error is $0$, because $60$ is a multiple of $30$. The allowance in Proposition~\ref{prop:legendre} is $2^{\pi(5)}=8$.
+\end{solution}
+
+\begin{solution}{ch08:ex:selbergsix}
+\idea The average of the square is a quadratic polynomial in the weights. Its minimum is where the gradient vanishes, and Selberg's diagonalisation predicts the answer $1/G(y)$.
+\writeup (a) The residues $1$ and $5$ give $1$ each, $2$ and $4$ give $(1+a)^2$, $3$ gives $(1+b)^2$, and $6$ gives $(1+a+b)^2$. So
+\[
+6Q(a,b)=2+2(1+a)^2+(1+b)^2+(1+a+b)^2.
+\]
+This is a sum of squares of affine functions, and it tends to infinity in every direction, so it has a minimum where both partial derivatives vanish:
+\[
+\begin{aligned}\partial_a:&\quad4(1+a)+2(1+a+b)=0,&\text{that is}\quad 3+3a+b&=0;\\\partial_b:&\quad2(1+b)+2(1+a+b)=0,&\text{that is}\quad 2+a+2b&=0.\end{aligned}
+\]
+The first gives $b=-3-3a$. Then $2+a-6-6a=0$, so $a=-\frac45$ and $b=-3+\frac{12}5=-\frac35$. At that point $1+a=\frac15$, $1+b=\frac25$ and $1+a+b=-\frac25$, and
+\[
+Q=\frac16\Bigl(2+\frac2{25}+\frac4{25}+\frac4{25}\Bigr)=\frac16\cdot\frac{60}{25}=\frac25.
+\]
+(b) For the integers $h(2)=1$ and $h(3)=\frac12$, so $G(3)=1+1+\frac12=\frac52$ and $1/G(3)=\frac25$. The formula in the proof of Theorem~\ref{thm:selberg} gives, with $y=3$,
+\[
+\lambda_2=\frac{\mu(2)h(2)}{g(2)G(3)}\cdot1=-\frac{1}{\frac12\cdot\frac52}=-\frac45,\qquad\lambda_3=\frac{\mu(3)h(3)}{g(3)G(3)}\cdot1=-\frac{\frac12}{\frac13\cdot\frac52}=-\frac35.
+\]
+In both cases the inner sum has only the term $m=1$, because $y/d<2$ for $d=2$ and $y/d=1$ for $d=3$. The calculus and the formula agree.
+\end{solution}
+
+\begin{solution}{ch08:ex:triples}
+\idea A sieve problem in which some prime removes every class has no survivors beyond that prime. Such a pattern is called inadmissible.
+\writeup (a) The numbers $n$, $n+2$, $n+4$ are $\equiv n$, $n+2$, $n+1\pmod3$, which are the three classes in some order. So one of them is divisible by $3$. If all three are prime, that one equals $3$. It cannot be $n+2$ or $n+4$, since then $n\le1$, which is not prime. So $n=3$ and the triple is $(3,5,7)$.
+
+(b) Modulo $3$ the product $n(n+2)(n+4)$ is divisible by $3$ for every $n$, so $\rho(3)=3$ and $g(3)=\rho(3)/3=1$. The hypothesis $0<g(p)<1$ fails, $h(3)=g(3)/(1-g(3))$ is undefined, and the main term $X\prod_p(1-g(p))$ has the factor $1-g(3)=0$. The sieve correctly predicts that no element beyond the small ones survives.
+
+(c) Modulo $2$, the product $n(n+2)(n+6)$ is even unless $n$ is odd: one class removed. Modulo $3$, the bad classes are $n\equiv0$ (for $n$ and $n+6$) and $n\equiv1$ (for $n+2$): two classes removed, one survives. For $p\ge5$ the classes $0$, $-2$ and $-6$ are distinct, because $p$ divides none of $2$, $4$ and $6$: three classes removed out of at least five. So $g(p)<1$ for every $p$. Hardy and Littlewood's conjecture predicts infinitely many prime triples $(p,p+2,p+6)$, such as $(5,7,11)$, $(11,13,17)$ and $(17,19,23)$.
+\end{solution}
+
+\begin{solution}{ch08:ex:lsthree}
+\idea A set crowded into few classes modulo $p$ has large Fourier coefficients at $a/p$. With ten squares and $p=3$, everything can be computed by hand.
+\writeup (a) A square $k^2$ is $\equiv0\pmod3$ when $3\mid k$ and $\equiv1$ otherwise. Among $k=1,\dots,10$, the multiples of $3$ are $3,6,9$. So $Z_0=3$, $Z_1=7$ and $Z_2=0$.
+
+(b) $S(1/3)=Z_0+Z_1e(1/3)+Z_2e(2/3)=3+7\bigl(-\frac12+\frac{\sqrt3}2i\bigr)=-\frac12+\frac{7\sqrt3}2i$. So $|S(1/3)|^2=\frac14+\frac{147}4=37$. Since the coefficients are real, $S(2/3)=\overline{S(1/3)}$ and $|S(2/3)|^2=37$. With $|S(0)|^2=10^2=100$,
+\[
+\sum_{a=0}^2|S(a/3)|^2=100+37+37=174=3(3^2+7^2+0^2).
+\]
+(c) The set meets only the classes $0$ and $1$ modulo $3$, so $\omega(3)=1$, and the lemma claims $|S(1/3)|^2+|S(2/3)|^2\ge100\cdot\frac12=50$. The left side is $74$.
 \end{solution}
 
 \section*{Sources and further reading}
@@ -725,11 +952,12 @@ The error is $0$. The allowance in Proposition~\ref{prop:legendre} is $2^{\pi(5)
 \item H.~L.~Montgomery and R.~C.~Vaughan, \emph{The large sieve}, Mathematika 20 (1973), 119--134.
 \item G.~H.~Hardy and J.~E.~Littlewood, \emph{Some problems of ``Partitio numerorum'' III}, Acta Mathematica 44 (1923), 1--70.
 \item T.~R.~Nicely, \emph{Enumeration to $10^{14}$ of the twin primes and Brun's constant}, Virginia Journal of Science 46 (1995), 195--204. Nicely records there how the computation exposed the Pentium division error. The $475$ million dollars is the charge Intel announced, in January 1995, for replacing the processors.
-\item A.~A.~Buchstab, \emph{Asymptotic estimates of a general number-theoretic function}, Matematicheskii Sbornik 2 (44) (1937), 1239--1246; N.~G.~de Bruijn, \emph{On the number of uncancelled elements in the sieve of Eratosthenes}, Indagationes Mathematicae 12 (1950), 247--256. The delay equation for $u>3$, and de Bruijn's limit, are the part taken up in Volume~15.
+\item A.~A.~Buchstab, \emph{Asymptotic estimates of a general number-theoretic function}, Matematicheskii Sbornik 2 (44) (1937), 1239--1246; N.~G.~de Bruijn, \emph{On the number of uncancelled elements in the sieve of Eratosthenes}, Indagationes Mathematicae 12 (1950), 247--256.
 \item J.-R.~Chen, \emph{On the representation of a larger even integer as the sum of a prime and the product of at most two primes}, Scientia Sinica 16 (1973), 157--176.
 \item Y.~Zhang, \emph{Bounded gaps between primes}, Annals of Mathematics 179 (2014), 1121--1174; J.~Maynard, \emph{Small gaps between primes}, Annals of Mathematics 181 (2015), 383--413.
 \item H.~Halberstam and H.-E.~Richert, \emph{Sieve Methods}, Academic Press, 1974. The classical reference.
 \item E.~Bombieri and H.~Davenport, Small differences between prime numbers, \emph{Proc.\ Roy.\ Soc.\ London Ser.\ A} 293 (1966), 1--18 (the factor $4$ for twin primes). J.~Wu, Chen's double sieve, Goldbach's conjecture and the twin prime problem, \emph{Acta Arith.} 114 (2004), 215--273 (the factor about $3.4$).
-\item J.~Friedlander and H.~Iwaniec, \emph{Opera de Cribro}, AMS Colloquium Publications 57, 2010. The account of the constant $2$ in the progression form of Brun--Titchmarsh, and of its relation to Siegel zeros, is the one quoted after Theorem~\ref{thm:bt}.
+\item J.~Friedlander and H.~Iwaniec, \emph{Opera de Cribro}, AMS Colloquium Publications 57, 2010. The parity problem, and the constant $2$ in the progression form of Brun--Titchmarsh and its relation to Siegel zeros.
+\item J.~Friedlander and H.~Iwaniec, \emph{The polynomial $X^2+Y^4$ captures its primes}, Annals of Mathematics 148 (1998), 945--1040.
 \item H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., Springer GTM~74, 2000, Chapters~23 and~27--28 (the large sieve, Bombieri--Vinogradov).
 \end{itemize}

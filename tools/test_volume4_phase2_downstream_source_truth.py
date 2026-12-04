@@ -72,7 +72,7 @@ class TestDownstreamSourceTruth(unittest.TestCase):
 
 
     def test_additional_downstream_number_and_scope_reconciliations(self):
-        modular = source("volume6-crossroads/chapters/ch12-modular.tex")
+        modular = source("volume6-crossroads/chapters/ch13-problems.tex")
         spectral = source("volume12-random-motion/chapters/spectral.tex")
         euler = source("volume15-order-and-chance/chapters/ch11-values.tex")
         logcorr = source("volume12-random-motion/chapters/ch11-logcorrelated.tex")
