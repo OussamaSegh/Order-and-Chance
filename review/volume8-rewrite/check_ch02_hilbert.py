@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Volume 8, Chapter 2: Legendre norms, the best quadratic fit of |x| (ex:legendrefit), the Beta integral of the
+"""Volume 8, Chapter 2 (also the worked examples, workshop and new exercises): Legendre norms, the best quadratic fit of |x| (ex:legendrefit), the Beta integral of the
 Legendre proof, van der Corput's inequality on random data, Szego's kernel bound, kernel ridge regression."""
 from fractions import Fraction as F
 from math import factorial, sqrt, pi
@@ -61,4 +61,43 @@ J = lambda a: np.sum((G @ a - y) ** 2) + lam * a @ G @ a
 a0 = np.linalg.solve(G + lam * np.eye(6), y)
 check_true("Gaussian Gram matrix is positive semi-definite", np.linalg.eigvalsh(G).min() > -1e-12)
 check_true("kernel ridge solution minimises J", all(J(a0) <= J(a0 + 0.1 * rng.normal(size=6)) for _ in range(200)))
+
+# --- numbers introduced in the rewrite ---
+import sympy as sp
+t, x = sp.symbols('t x', real=True)
+check("angle between 1 and x on [0,1]: cos", (1 / 2) / (1 / sqrt(3)), sqrt(3) / 2, 1e-15)
+check_true("best constant for |x| is 1/2, error 1/6, 2/3 = 1/2 + 1/6",
+           (integ([0, 1], 0, 1) * 2 / 2, 2 * integ(mul([-F(1, 2), 1], [-F(1, 2), 1]), 0, 1)) == (F(1, 2), F(1, 6)) and F(2, 3) == F(1, 2) + F(1, 6))
+check_true("box: (2,-1) -> (1,0), angle form c1-1-c2 <= 0 on a grid",
+           all((c1 - 1) - c2 <= 0 for c1 in np.linspace(0, 1, 11) for c2 in np.linspace(0, 1, 11)))
+check("||(2^-n)||_2^2 = 1/3", sum(4.0**-n for n in range(1, 60)), 1 / 3, 1e-15)
+g2 = [F(-1, 3), 0, F(1)]
+check_true("Gram-Schmidt: x^2-1/3 is orthogonal to 1 and x, norm^2 8/45",
+           integ(g2) == 0 and integ(mul(g2, [0, 1])) == 0 and integ(mul(g2, g2)) == F(8, 45))
+n = sp.symbols('n', integer=True, positive=True)
+check_true("sawtooth: coefficient i(-1)^n/n", sp.simplify(sp.integrate(t * sp.exp(-sp.I * n * t), (t, -sp.pi, sp.pi)) / (2 * sp.pi) - sp.I * (-1)**n / n) == 0)
+for N, v in ((1, 1.290), (3, 0.568), (10, 0.190)):
+    check(f"sawtooth mean-square error N={N}", pi**2 / 3 - 2 * sum(1 / k**2 for k in range(1, N + 1)), v, 6e-4)
+check("1/sin(1/2)", 1 / np.sin(0.5), 2.09, 5e-3)
+for N, v in ((10, 0.200), (40, 0.048)):
+    check(f"|average of rotation|, N={N}", abs(sum(np.exp(1j * k) for k in range(N))) / N, v, 6e-4)
+a_, b_ = 3.0, 1.0
+for N in (5, 7):
+    xs = [(a_, b_) if k % 2 == 0 else (b_, a_) for k in range(N)]
+    avg = np.mean(xs, axis=0)
+    check_true(f"swap average, N={N}", np.allclose(avg, [(a_ + b_) / 2 + (a_ - b_) / (2 * N), (a_ + b_) / 2 - (a_ - b_) / (2 * N)]))
+g = [F(2, 3), F(1, 2), F(0)]
+check_true("RN on three points: h = g/(1-g) = (2,1,0)", [q / (1 - q) for q in g] == [2, 1, 0])
+check_true("workshop: (1,2,2) solves x+2y+2z=9 with length 3", 1 + 4 + 4 == 9 and sqrt(1 + 4 + 4) == 3 and sqrt(18) > 4.24)
+check("energy of sin(pi t)", float(sp.integrate((sp.pi * sp.cos(sp.pi * t))**2, (t, 0, 1))), pi**2 / 2, 1e-12)
+check("pi^2/2", pi**2 / 2, 4.93, 5e-3)
+Gm = np.array([[1 / 3, 1 / 3], [1 / 3, 2 / 3]]); ab = np.linalg.solve(Gm, [1, 1])
+check_true("mission: alpha=3, beta=0, energy 3", np.allclose(ab, [3, 0]) and abs(ab @ Gm @ ab - 3) < 1e-12)
+c2t = sp.simplify(sp.integrate(t**2 * sp.cos(n * t), (t, -sp.pi, sp.pi)) / (2 * sp.pi))
+check_true("t^2 coefficients 2(-1)^n/n^2", sp.simplify(c2t - 2 * (-1)**n / n**2) == 0)
+check("zeta(4) via Parseval", (pi**4 / 5 - pi**4 / 9) / 8, pi**4 / 90, 1e-12)
+check("pi^4/90", pi**4 / 90, 1.0823, 5e-5); check("1+1/16+1/81", 1 + 1 / 16 + 1 / 81, 1.0748, 5e-5)
+xx, yy, aa, bb = 0.3, 0.8, 1.7, -0.4
+G2 = np.array([[xx, xx], [xx, yy]]); v = np.array([aa, bb])
+check("two-point energy formula", v @ np.linalg.solve(G2, v), aa**2 / xx + (bb - aa)**2 / (yy - xx), 1e-12)
 finish()

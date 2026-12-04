@@ -5,57 +5,92 @@
 ``I do,'' Alice hastily replied; ``at least---at least I mean what I say---that's the same thing, you know.''
 \upshape(Lewis Carroll, \emph{Alice's Adventures in Wonderland}, 1865)
 \end{center}
-\noindent\emph{Use Volume~1's linear algebra and determinant uniqueness theorem. The identities here support Appendices~\ref{linear:ch:eigen} and~\ref{linear:ch:inner}; Volume~9 uses the area and orientation interpretation.}
+\noindent\emph{This appendix uses the linear algebra of Volume~1, including its theorem that the determinant is the only normalised alternating multilinear form. Its identities are used in Appendices~\ref{linear:ch:eigen} and~\ref{linear:ch:inner}, and Volume~9 uses the reading of determinants as area and orientation.}
 
-Queen Victoria supposedly enjoyed \emph{Alice} so much that she requested its author's next book and received a treatise on determinants. Dodgson himself denied the story. The treatise was real, though, as was his 1866 Royal Society paper on condensation: repeatedly replace adjacent $2\times2$ blocks by their determinants, dividing by an entry from the preceding stage. With nonzero divisors this small operation recovers the full determinant exactly.
+Here is a way to compute a determinant that uses nothing but $2\times2$ determinants. Take
+\[A=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}.
+\]
+Replace each block of four neighbouring entries by its determinant. The top-left block gives $2\cdot2-1\cdot1=3$, and the four blocks together give $\begin{pmatrix}3&1\\1&3\end{pmatrix}$. Do it once more, and divide by the entry in the middle of $A$: $(3\cdot3-1\cdot1)/2=4$. Expand $\det A$ along the first row and you get $2\cdot3-1\cdot2=4$ as well. Figure~\ref{fig:linear-ch02-volume-pyramid} draws the two steps.
 
-Robbins and Rumsey revisited the rule in the early 1980s, replacing $ad-bc$ by $ad+\lambda bc$. Their expansion involved alternating sign matrices, whose entries are $0,1,-1$ and whose nonzero entries alternate along each row and column. The counts begin $1,2,7,42,429,7436$. Mills, Robbins and Rumsey conjectured their product formula in 1983; Zeilberger proved it in 1996, and Kuperberg gave a different proof that year through statistical mechanics.
+The rule is called \emph{condensation}, and its author was Charles Dodgson, better known as Lewis Carroll. A story says that Queen Victoria enjoyed \emph{Alice} so much that she asked for the author's next book and received a treatise on determinants. Dodgson denied it. The treatise was real, though, and so was his 1866 paper to the Royal Society on condensation. With nonzero divisors at every step, the rule gives the full determinant exactly.
 
-Signed volume provides the algebraic starting point. Exterior powers collect the minors measuring lower-dimensional projections; composition then gives Cauchy--Binet. Complementary minors lead to Jacobi's identity and condensation. Finally, a tail-swapping cancellation turns determinants of path counts into counts of disjoint paths, and hence into lozenge-tiling counts.
+The rule had a second life. In the early 1980s Robbins and Rumsey replaced $ad-bc$ by $ad+\lambda bc$ in each step. The expansion that came out was a sum over \emph{alternating sign matrices}: square arrays of $0$, $1$ and $-1$ in which the nonzero entries of every row and column alternate in sign, starting and ending with $1$. Their numbers begin $1,2,7,42,429,7436$. Mills, Robbins and Rumsey conjectured a product formula for them in 1983. Zeilberger proved it in 1996, and Kuperberg gave a different proof the same year, using a model from statistical mechanics.
+
+\begin{figure}[ht]
+\centering\fig{linear-ch02-volume-pyramid}
+\caption{Dodgson's condensation of a $3\times3$ matrix. The first step replaces each $2\times2$ block of neighbours by its determinant. The second does the same and divides by the circled central entry. The single number left, $4$, is $\det A$.}
+\label{fig:linear-ch02-volume-pyramid}
+\end{figure}
+
+Why should such a rule work? The appendix answers with one idea: the determinant is a signed volume. The first section sets up that reading. Exterior powers then keep track of the smaller determinants, the \emph{minors}, which measure the shadows of a parallelogram on coordinate planes; a product of matrices multiplies those lists of minors, which is the Cauchy--Binet formula. Minors of an inverse matrix are complementary minors of the matrix, and condensation is one case of that identity. Last, the permutation expansion of a determinant of path counts cancels in pairs, and what survives counts families of paths that never meet. That counts the tilings of a hexagon by lozenges.
 
 \begin{think}
-A regular lattice hexagon of side two contains $24$ unit triangles. Pair adjacent triangles into lozenges: there are $20$ tilings. The side-three count is $980$, while side ten already gives a $34$-digit integer. Try drawing a few tilings as stacks of cubes. Section~\ref{linear:sec:lgv} converts these counts into binomial determinants; the small cases can then be evaluated exactly.
+A regular hexagon of side two, drawn on the triangular lattice, contains $24$ unit triangles. Pairing neighbouring triangles into lozenges gives $20$ tilings. The hexagon of side three has $980$, and the hexagon of side ten has a number of tilings with $34$ digits. Draw a few tilings of the small hexagon; they look like stacks of cubes in a corner. Section~\ref{linear:sec:lgv} turns these counts into binomial determinants, and the workshop computes the first two.
 \end{think}
 
 \section{Volume and orientation}
 
-Vectors $v_1,\ldots,v_n\in\R^n$ span the parallelepiped $\{\sum_it_iv_i:0\le t_i\le1\}$. Geometric volume suggests three rules: stretching one edge by $\lambda\ge0$ multiplies it by $\lambda$; a shear adding one edge to a multiple of another preserves it; and the coordinate unit cube has volume one. Figure~\ref{linear:fig:shear} shows the planar shear.
+Vectors $v_1,\ldots,v_n\in\R^n$ span the parallelepiped $\{\sum_it_iv_i:0\le t_i\le1\}$. What rules should its volume obey? Three come from geometry. Stretching one edge by a factor $\lambda\ge0$ multiplies the volume by $\lambda$. A shear, which adds a multiple of one edge to another, slides the solid without changing its base or its height, so it keeps the volume; Figure~\ref{linear:fig:shear} shows this in the plane. The unit cube has volume one.
 
-To allow negative scale factors, keep track of orientation and use signed volume. We take multilinearity and alternation as the precise algebraic axioms suggested by these rules; the geometric rules alone have not been used as a proof of multilinearity. Volume~1, Theorem~7.3, says the unique alternating multilinear form normalised at the coordinate basis is
+\begin{examplex}[shearing a box into shape]\label{linear-ch02-volume:ex:box}
+Take $v_1=(1,0,0)$, $v_2=(1,2,0)$ and $v_3=(1,1,3)$ in $\R^3$. Subtract $v_1$ from $v_2$, a shear, and get $(0,2,0)$. Then subtract $v_1$ and $\frac12(0,2,0)$ from $v_3$, two more shears, and get $(0,0,3)$. The solid is now a box with edges $1$, $2$ and $3$, so its volume is $6$. The determinant of the matrix with columns $v_1,v_2,v_3$ is the product of its diagonal entries, $1\cdot2\cdot3=6$, because the matrix is upper triangular. The shears were the column operations that do not change a determinant.
+\end{examplex}
+
+To let the stretching factor be negative, we keep track of orientation and use \emph{signed} volume. We take the algebraic rules suggested by the three geometric ones as our axioms: signed volume is linear in each vector and changes sign when two vectors are swapped. Volume~1, Theorem~7.3, says that there is exactly one alternating multilinear form that equals $1$ on the coordinate basis, namely
 \[D(v_1,\ldots,v_n)=\det(v_1,\ldots,v_n).
 \]
 \begin{figure}[ht]
 \centering
 \fig{linear-ch02-shear}
-\caption{Replacing $v_2$ by $v_2+v_1$ slides the parallelogram along its base: same base, same height, same area. In
-coordinates the area is $|\det(v_1,v_2)|$.}
+\caption{Replacing $v_2$ by $v_2+v_1$ slides the parallelogram along its base: same base, same height, same area. In coordinates the area is $|\det(v_1,v_2)|$.}
 \label{linear:fig:shear}
 \end{figure}
 
 \begin{remark}
-Volume~7, Chapter~9, proves that a linear map scales Lebesgue volume by $|\det T|$, making the geometric interpretation rigorous. Here determinant algebra is the premise; volume is its interpretation.
+Volume~7, Chapter~9, proves that a linear map $T$ multiplies Lebesgue volume by $|\det T|$, which makes the geometric reading rigorous. In this appendix the algebra of determinants is the starting point, and volume is how we read it.
 \end{remark}
 
-The sign of a nonzero determinant distinguishes the two orientations of a real basis. In the plane the positive orientation turns counterclockwise from the first vector to the second.
+The sign of a nonzero determinant tells the two orientations of a real basis apart. In the plane, $\det(v,w)>0$ when you turn counterclockwise, through less than half a turn, from $v$ to $w$. For $v=(1,0)$ and $w=(0,1)$ the determinant is $1$; swap them and it is $-1$. Signed areas are what make the next formula work for any polygon at all.
 
 \begin{example}[the shoelace formula]\label{linear:ex:shoelace}
 For a simple polygon with counterclockwise vertices $p_k=(x_k,y_k)$, $p_{m+1}=p_1$, its area is
 \[\operatorname{area}(P)=\frac12\sum_{k=1}^m\det(p_k,p_{k+1})
  =\frac12\sum_{k=1}^m(x_ky_{k+1}-x_{k+1}y_k).
 \]
-Each summand is the signed area of the triangle from zero to an edge. For a convex polygon containing zero these triangles partition it. In general their signed coverage has multiplicity one inside and zero outside, as given by the boundary's winding number. Integrating that multiplicity gives the same formula, including nonconvex simple polygons. Reversing vertex order reverses its sign; self-intersecting polygons instead give signed winding area. This is why the simplicity and orientation conventions matter in a polygon-area computation.
+Each summand is the signed area of the triangle from the origin to an edge. For a convex polygon containing the origin these triangles partition it. In general, the triangles cover each point inside the polygon with total signed multiplicity one and each point outside with multiplicity zero; that multiplicity is the winding number of the boundary around the point. Integrating it gives the same formula, for nonconvex simple polygons too. Reversing the order of the vertices reverses the sign. For a self-intersecting polygon the formula gives an area weighted by winding numbers instead. That is why simplicity and orientation matter when the formula is used for an area.
 \end{example}
+
+Watch the cancellation on a small nonconvex polygon. The dart with vertices $p_1=(1,1)$, $p_2=(5,1)$, $p_3=(2,2)$, $p_4=(1,5)$, in that counterclockwise order, gives the four determinants
+\[\det(p_1,p_2)=-4,\quad\det(p_2,p_3)=8,\quad\det(p_3,p_4)=8,\quad\det(p_4,p_1)=-4.
+\]
+Half their sum is $4$. Check it another way: the dart is the triangle $(1,1),(5,1),(1,5)$, of area $8$, with the triangle $(5,1),(2,2),(1,5)$, of area $4$, cut out. In Figure~\ref{fig:linear-ch02-volume-dart} the two negative triangles cover the region between the origin and the dart, and the positive triangles cover that region again; it cancels, and only the dart remains.
+
+\begin{figure}[ht]
+\centering\fig{linear-ch02-volume-dart}
+\caption{The shoelace formula on a dart. Each edge and the origin $O$ form a triangle of signed area $\frac12\det(p_k,p_{k+1})$: two triangles have area $-2$ (rust) and two have $+4$ (grey). The overlaps cancel, and the total, $4$, is the area of the dart.}
+\label{fig:linear-ch02-volume-dart}
+\end{figure}
 
 \section{Exterior powers}\label{linear:sec:exterior}
 
-For $k$ vectors in a higher-dimensional space, projected signed volumes form a whole list of minors. An exterior power stores that list as one vector.
+A parallelogram in $\R^3$ has an area, but no single $2\times2$ determinant gives it. What we can compute are the areas of its three shadows on the coordinate planes, each a $2\times2$ minor. An exterior power stores that whole list of minors as one vector.
 
-Choose a basis $e_1,\ldots,e_n$ of $V$. For $1\le k\le n$, form a space $\Lambda^kV$ with basis symbols $e_I$, one for each increasing $k$-subset $I$ of $[n]$. If $M$ is the coordinate matrix of $v_1,\ldots,v_k$, define
-\[v_1\wedge\cdots\wedge v_k=\sum_{|I|=k}\det(M_I)e_I.
+\begin{examplex}[the three shadows of a parallelogram]\label{linear-ch02-volume:ex:shadows}
+Take $v=(1,0,1)$ and $w=(0,1,1)$, the columns of
+\[M=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}.
 \]
-Here $M_I$ takes rows $I$. Also set $\Lambda^0V=\mathbb K$ and $\Lambda^kV=0$ for $k>n$, with empty determinants equal to one. These conventions include the boundary cases of the identities below.
+Keep rows $1,2$, then rows $1,3$, then rows $2,3$. The three $2\times2$ minors are
+\[p_{12}=1\cdot1-0\cdot0=1,\qquad p_{13}=1\cdot1-0\cdot1=1,\qquad p_{23}=0\cdot1-1\cdot1=-1.
+\]
+Each is the signed area of the shadow of the parallelogram on one coordinate plane (Figure~\ref{fig:v8appBminors}). The list $(1,1,-1)$ behaves like a determinant. Swap $v$ and $w$ and every minor changes sign. Replace $v$ by $v+2w$, a shear, and the minors stay $(1,1,-1)$. And if $w$ were a multiple of $v$, all three would be zero.
+\end{examplex}
 
-At $k=1$ the construction returns the original vector; at $k=n$ it is the determinant times $e_{[n]}$. For $k=2,n=3$, its coordinates are $v_1w_2-v_2w_1$, $v_1w_3-v_3w_1$ and $v_2w_3-v_3w_2$, the cross-product coordinates up to order and sign. Their Euclidean squared sum will give parallelogram area squared in Exercise~\ref{linear:ex:lagrangeid}.
+Choose a basis $e_1,\ldots,e_n$ of $V$. For $1\le k\le n$, let $\Lambda^kV$ be a space with a basis of symbols $e_I$, one for each increasing $k$-element subset $I$ of $[n]=\{1,\ldots,n\}$. If $M$ is the $n\times k$ coordinate matrix of $v_1,\ldots,v_k$, define
+\[v_1\wedge\cdots\wedge v_k=\sum_{|I|=k}\det(M_I)e_I,
+\]
+where $M_I$ keeps the rows in $I$. Also set $\Lambda^0V=\mathbb K$ and $\Lambda^kV=0$ for $k>n$, and let the determinant of an empty matrix be $1$. These conventions make the identities below true in the boundary cases.
+
+At $k=1$ the construction returns the vector itself. At $k=n$ there is one minor, so the wedge is $\det(v_1,\ldots,v_n)$ times $e_{[n]}$. At $k=2$ and $n=3$, the coordinates of $v\wedge w$ are $v_1w_2-v_2w_1$, $v_1w_3-v_3w_1$ and $v_2w_3-v_3w_2$: the cross product, up to order and sign. The sum of their squares is the squared area of the parallelogram, as Exercise~\ref{linear:ex:lagrangeid} shows.
 
 \begin{theorem}[exterior powers]\label{linear:thm:exterior}
 \begin{enumerate}[label=(\alph*)]
@@ -65,14 +100,14 @@ At $k=1$ the construction returns the original vector; at $k=n$ it is the determ
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) Each minor is alternating and multilinear in the columns. Coordinate basis columns give one identity minor and zero for every other row set.
+(a) Each minor $\det(M_I)$ is a determinant of the columns of $M_I$, so it is multilinear and alternating in $v_1,\ldots,v_k$. When the columns are $e_{i_1},\ldots,e_{i_k}$ with increasing indices, the rows in $I$ form the identity matrix, and every other set of rows contains a zero row.
 
-(b) The basis forces $\tilde\varphi(e_I)=\varphi(e_{i_1},\ldots,e_{i_k})$. Define it that way. Expanding each $v_j=\sum_im_{ij}e_i$, repeated indices vanish by alternation. The injective index choices group by their image $I$ and permutation. Their signed coefficient sum is $\det(M_I)$, so the expansion is exactly $\sum_I\det(M_I)\tilde\varphi(e_I)$. This proves existence as well as uniqueness, including in characteristic two, where alternation still means vanishing on repeated arguments.
+(b) Linearity and (a) force $\tilde\varphi(e_I)=\varphi(e_{i_1},\ldots,e_{i_k})$, so there is at most one $\tilde\varphi$; define it by this formula. To check the factorisation, write $v_j=\sum_im_{ij}e_i$ and expand $\varphi(v_1,\ldots,v_k)$ by multilinearity. Terms with a repeated basis vector vanish, because $\varphi$ is alternating. The other terms use $k$ distinct indices. Group them by their set $I$ of indices: within one group the indices are a permutation of $i_1<\cdots<i_k$, and reordering the arguments of $\varphi$ multiplies by the sign of the permutation. The coefficient of $\varphi(e_{i_1},\ldots,e_{i_k})$ is then the permutation expansion of $\det(M_I)$. So $\varphi(v_1,\ldots,v_k)=\sum_I\det(M_I)\tilde\varphi(e_I)=\tilde\varphi(v_1\wedge\cdots\wedge v_k)$. The argument works in characteristic two too, where alternating means vanishing whenever two arguments are equal.
 
-(c) Dependence gives zero by multilinearity and alternation. Conversely extend an independent family to a basis. In that basis define $\varphi$ to be the determinant of the first $k$ coordinates of its arguments. It is alternating multilinear and takes value one on $v_1,\ldots,v_k$. Part (b) then makes their wedge nonzero.
+(c) If the family is dependent, one vector is a combination of the others; expanding by multilinearity gives terms with a repeated vector, which vanish. Conversely, extend an independent family to a basis $v_1,\ldots,v_n$. Let $\varphi(x_1,\ldots,x_k)$ be the determinant of the first $k$ coordinates of $x_1,\ldots,x_k$ in that basis. It is alternating and multilinear, and $\varphi(v_1,\ldots,v_k)=1$. By (b), $\tilde\varphi(v_1\wedge\cdots\wedge v_k)=1$, so the wedge is not zero.
 \end{proof}
 
-The universal property also removes the original basis choice: two constructions with that property have mutually inverse maps fixed on all decomposable wedges.
+The definition used a basis, but the result does not depend on it. Two spaces with the property (b) have linear maps to each other that fix every wedge $v_1\wedge\cdots\wedge v_k$, and such wedges span, so the maps are inverse to each other.
 
 \begin{definition}\label{linear:def:compound}
 For linear $f:V\to W$, its \emph{exterior power} $\Lambda^kf$ is specified by
@@ -81,6 +116,8 @@ For linear $f:V\to W$, its \emph{exterior power} $\Lambda^kf$ is specified by
 The universal property supplies the unique linear map. For $A\in M_{m,n}(\mathbb K)$ its \emph{compound matrix} is $C_k(A)=(\det A_{I,J})_{|I|=|J|=k}$, with all index sets increasing.
 \end{definition}
 
+For a $3\times3$ matrix, $C_2(A)$ is the $3\times3$ array of its nine $2\times2$ minors. For the matrix $A$ of the opening, its contiguous minors $3,1,1,3$ are four of those nine entries.
+
 \begin{proposition}\label{linear:prop:compound}
 A matrix $A$ for $f$ induces matrix $C_k(A)$ for $\Lambda^kf$ in the wedge bases. Exterior powers preserve composition and identity:
 \[\Lambda^k(g\circ f)=\Lambda^kg\circ\Lambda^kf,\qquad\Lambda^k\mathrm{id}=\mathrm{id}.
@@ -88,10 +125,17 @@ A matrix $A$ for $f$ induces matrix $C_k(A)$ for $\Lambda^kf$ in the wedge bases
 For an endomorphism of an $n$-dimensional space, $\Lambda^nf$ acts on its one-dimensional space by the scalar $\det f$.
 \end{proposition}
 \begin{proof}
-The image of $e_J$ is the wedge of the $J$ columns of $A$, whose $I$ coefficient is $\det A_{I,J}$. Composition and identity agree on decomposable wedges, which span the exterior space. At top degree only one minor remains, the full determinant.
+The image of $e_J$ under $\Lambda^kf$ is the wedge of the columns of $A$ indexed by $J$. By definition its coefficient on $e_I$ is $\det A_{I,J}$, which is column $J$ of $C_k(A)$. The two sides of the composition rule, and of the identity rule, agree on every wedge $v_1\wedge\cdots\wedge v_k$, and those wedges span, so the linear maps are equal. At $k=n$ there is a single minor, the full determinant.
 \end{proof}
 
-Thus determinant multiplicativity is composition on the top exterior line. Keeping lower-degree coordinates gives the 1812 identity independently found by Binet and Cauchy.
+So the product rule $\det(AB)=\det A\det B$ is the composition rule on the top exterior power, a line. Keeping the lower exterior powers gives a formula found independently by Binet and Cauchy in 1812. Try it first on numbers.
+
+\begin{examplex}[Cauchy--Binet with three middle indices]\label{linear-ch02-volume:ex:cauchybinet}
+Let $A=\begin{pmatrix}1&2&0\\0&1&3\end{pmatrix}$ and $B=\begin{pmatrix}1&0\\1&1\\0&2\end{pmatrix}$. Then $AB=\begin{pmatrix}3&2\\1&7\end{pmatrix}$, with determinant $21-2=19$. Now pick two of the three middle indices $S$, take the columns $S$ of $A$ and the rows $S$ of $B$, and multiply their determinants:
+\[S=\{1,2\}:\ 1\cdot1=1,\qquad S=\{1,3\}:\ 3\cdot2=6,\qquad S=\{2,3\}:\ 6\cdot2=12.
+\]
+The sum is $19$. Neither $A$ nor $B$ is square, yet $\det(AB)$ splits into a sum over the ways of passing through two of the three middle coordinates.
+\end{examplex}
 
 \begin{theorem}[Cauchy--Binet]\label{linear:thm:cauchybinet}
 For $A\in M_{m,n}(\mathbb K)$ and $B\in M_{n,p}(\mathbb K)$, one has $C_k(AB)=C_k(A)C_k(B)$, or entrywise
@@ -102,8 +146,12 @@ In particular, for $A\in M_{k,n}$ and $B\in M_{n,k}$,
 with an empty sum equal to zero when $n<k$.
 \end{theorem}
 \begin{proof}
-Apply the composition proposition to $\mathbb K^p\xrightarrow B\mathbb K^n\xrightarrow A\mathbb K^m$. Taking its matrix gives the formula; if $k>n$, the intermediate exterior space is zero.
+Apply the composition rule to $\mathbb K^p\xrightarrow B\mathbb K^n\xrightarrow A\mathbb K^m$ and write it in the wedge bases: $C_k(AB)=C_k(A)C_k(B)$. The $(I,J)$ entry of the right side is the displayed sum. If $k>n$, the middle space $\Lambda^k\mathbb K^n$ is zero, the sum is empty, and both sides vanish.
 \end{proof}
+
+\begin{think}
+The parallelogram spanned by $(1,0,1)$ and $(0,1,1)$ has three shadows, each of area $1$. Is its own area $1$, $3$, or something else? A shadow is never larger than the object.
+\end{think}
 
 \begin{corollary}[Pythagoras]\label{linear:cor:pythagoras}
 For real $M\in M_{n,k}$,
@@ -112,36 +160,51 @@ For real $M\in M_{n,k}$,
 Thus squared $k$-volume equals the sum of squared projected $k$-volumes on the coordinate $k$-planes.
 \end{corollary}
 \begin{proof}
-Use Cauchy--Binet on $M^{\mathsf T}M$. The algebraic identity is proved here; identifying the square root of the Gram determinant with geometric $k$-volume is established in Appendix~\ref{linear:ch:inner}. For $k=1$ this is ordinary Pythagoras. At $k=2,n=3$, division by four gives the corresponding triangle-area identity, related to de Gua's 1783 theorem.
+Apply Cauchy--Binet to $M^{\mathsf T}M$: the minor $\det(M^{\mathsf T})_{[k],I}$ equals $\det(M_I)$, so each term is a square. The square root of the Gram determinant $\det(M^{\mathsf T}M)$ is the $k$-volume of the parallelepiped spanned by the columns; Appendix~\ref{linear:ch:inner} proves this. For $k=1$ the identity is ordinary Pythagoras, $\|v\|^2=\sum_iv_i^2$. For $k=2$ and $n=3$, dividing by four gives the corresponding identity for the areas of a triangle and its three shadows, which is related to de Gua's theorem of 1783.
 \end{proof}
+
+The answer to the think box is $\sqrt3$. The three shadows have signed areas $1,1,-1$, so the squared area is $1+1+1=3$. The Gram matrix agrees: $M^{\mathsf T}M=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, with determinant $3$. Areas do not add like the shadows, but squared areas do.
+
+\begin{figure}[ht]
+\centering\fig{linear-ch02-volume-shadows}
+\caption{The parallelogram spanned by $v=(1,0,1)$ and $w=(0,1,1)$ and its shadows on the three coordinate planes. Each shadow has area $1$, the absolute value of a $2\times2$ minor. The squares add up to $3$, the Gram determinant, so the parallelogram has area $\sqrt3$.}
+\label{fig:v8appBminors}
+\end{figure}
 
 \section{Minors of the inverse and Dodgson's condensation}\label{linear:sec:condensation}
 
-Write $A_{I,J}$ for selected rows and columns, $I^c$ for their complement in $[n]$, and $s(I)=\sum_{i\in I}i$. Jacobi's 1833 identity extends the inverse cofactor formula from single entries to all minors.
+Write $A_{I,J}$ for the submatrix with rows $I$ and columns $J$, $I^c$ for the complement of $I$ in $[n]$, and $s(I)=\sum_{i\in I}i$. Volume~1 gave each entry of $A^{-1}$ as a cofactor divided by $\det A$. Jacobi's identity of 1833 does the same for every minor of $A^{-1}$. Here is one case with numbers.
+
+\begin{examplex}[a minor of an inverse]\label{linear-ch02-volume:ex:jacobi}
+The matrix $A$ of the opening has determinant $4$ and inverse
+\[A^{-1}=\frac14\begin{pmatrix}3&-2&1\\-2&4&-2\\1&-2&3\end{pmatrix}.
+\]
+Its top-left $2\times2$ minor is $\frac1{16}(3\cdot4-(-2)(-2))=\frac8{16}=\frac12$. The complementary minor of $A$, with rows and columns $1,2$ deleted, is the single entry $a_{33}=2$, and $\frac{2}{\det A}=\frac24=\frac12$. A $2\times2$ minor of the inverse is a $1\times1$ minor of the matrix, divided by the determinant.
+\end{examplex}
 
 \begin{theorem}[Jacobi's complementary minors]\label{linear:thm:jacobi}
 If $A\in GL_n(\mathbb K)$ and $|I|=|J|=k$, then
 \[\det(A^{-1})_{J,I}=(-1)^{s(I)+s(J)}\frac{\det A_{I^c,J^c}}{\det A}.\]
 \end{theorem}
 \begin{proof}
-First take $I=J=[k]$ and block the matrices as $A=\begin{pmatrix}P&Q\\R&S\end{pmatrix}$ and $A^{-1}=\begin{pmatrix}W&X\\Y&Z\end{pmatrix}$. Matrix multiplication gives
+\emph{The corner case.} Take $I=J=[k]$ and split the matrices into blocks, $A=\begin{pmatrix}P&Q\\R&S\end{pmatrix}$ and $A^{-1}=\begin{pmatrix}W&X\\Y&Z\end{pmatrix}$, with $P$ and $W$ of size $k\times k$. The first block column of $AA^{-1}=I$ says $PW+QY=I$ and $RW+SY=0$. Hence
 \[A\begin{pmatrix}W&0\\Y&I\end{pmatrix}=\begin{pmatrix}I&Q\\0&S\end{pmatrix}.
 \]
-Taking block-triangular determinants yields $\det A\det W=\det S$, without assuming $S$ invertible.
+Both block-triangular determinants can be read off, and $\det A\det W=\det S$. This does not need $S$ to be invertible. Since $W=(A^{-1})_{[k],[k]}$ and $S=A_{[k]^c,[k]^c}$, this is the claim.
 
-For general $I,J$, move their indices to the front by order-preserving row and column permutations. The inverse has its corresponding $J,I$ block at the front, so the preceding case applies. Moving $I=\{i_1<\cdots<i_k\}$ requires $\sum_r(i_r-r)=s(I)-k(k+1)/2$ adjacent swaps, and similarly for $J$. Their combined sign is $(-1)^{s(I)+s(J)-k(k+1)}=(-1)^{s(I)+s(J)}$, proving the identity. Empty and full index sets agree with the empty-determinant convention.
+\emph{The general case.} Move the rows in $I$ to the top and the columns in $J$ to the left, keeping their internal order, by a row permutation $\sigma$ and a column permutation $\tau$. The inverse of the permuted matrix is $A^{-1}$ with its rows permuted by $\tau$ and its columns by $\sigma$, so its top-left block is $(A^{-1})_{J,I}$, and the corner case applies. Moving $I=\{i_1<\cdots<i_k\}$ to the top takes $\sum_r(i_r-r)=s(I)-k(k+1)/2$ swaps of adjacent rows, and similarly for $J$. The determinant changes by $(-1)^{s(I)+s(J)-k(k+1)}=(-1)^{s(I)+s(J)}$, because $k(k+1)$ is even. The empty and full index sets agree with the convention that an empty determinant is one.
 \end{proof}
 
-Let $A^i_j$ delete row $i$ and column $j$, and let $A^{1,n}_{1,n}$ delete both corner rows and columns. The $k=1$ identity says $(A^{-1})_{ji}=(-1)^{i+j}\det A^i_j/\det A$. Define $\operatorname{adj}(A)$ by these transposed cofactors; its polynomial version survives without an inverse.
+Let $A^i_j$ delete row $i$ and column $j$, and let $A^{1,n}_{1,n}$ delete the first and last rows and columns. For $k=1$ the theorem says $(A^{-1})_{ji}=(-1)^{i+j}\det A^i_j/\det A$. Define the \emph{adjugate} $\operatorname{adj}(A)$ to be the matrix with these transposed cofactors $(-1)^{i+j}\det A^i_j$ in position $(j,i)$. Then $A^{-1}=\operatorname{adj}(A)/\det A$, and a version without the division survives for every matrix.
 \begin{corollary}[adjugate identity]\label{linear:cor:adjugate}
 For a square matrix over any commutative ring $R$,
 \[A\operatorname{adj}(A)=\operatorname{adj}(A)A=(\det A)I.\]
 \end{corollary}
 \begin{proof}
-Each entry of the difference is an integer-coefficient polynomial $p$ in the matrix entries. It vanishes on invertible rational matrices by Jacobi. Thus $p\det$ vanishes at every rational matrix, including singular ones. A polynomial over an infinite field vanishing everywhere is zero, by induction on its variables. Since the integer polynomial ring is an integral domain, $p=0$. Substitution proves the identity over any commutative ring, and the same argument covers multiplication on either side.
+Treat the $n^2$ entries as variables. Each entry of $A\operatorname{adj}(A)-(\det A)I$ is a polynomial $p$ with integer coefficients in those variables. By Jacobi, $p$ vanishes at every invertible rational matrix. So the product $p\cdot\det$ vanishes at every rational matrix, singular or not. A polynomial over an infinite field that vanishes at every point is the zero polynomial; this follows by induction on the number of variables, since a nonzero polynomial in one variable has finitely many roots. So $p\det=0$ in the polynomial ring with integer coefficients. That ring has no zero divisors, and $\det\ne0$, so $p=0$. Substituting the entries of any matrix over $R$ proves the identity there. The same argument works for $\operatorname{adj}(A)A$.
 \end{proof}
 
-Appendix~\ref{linear:ch:eigen} applies this over $\mathbb K[X]$ for Cayley--Hamilton. Two corner rows and columns give another useful identity, found by Desnanot in small sizes in 1819 and by Jacobi in general.
+Appendix~\ref{linear:ch:eigen} applies this over $\mathbb K[X]$ to prove the Cayley--Hamilton theorem. Taking $I=J=\{1,n\}$ in Jacobi's theorem gives an identity that Desnanot found for small sizes in 1819 and Jacobi proved in general.
 
 \begin{theorem}[Desnanot--Jacobi identity]\label{linear:thm:desnanot}
 For $A\in M_n(\mathbb K)$ with $n\ge2$,
@@ -149,10 +212,12 @@ For $A\in M_n(\mathbb K)$ with $n\ge2$,
 where the empty central minor has determinant one at $n=2$.
 \end{theorem}
 \begin{proof}
-For invertible $A$, Jacobi with $I=J=\{1,n\}$ expresses the corner $2\times2$ inverse minor as $\det A^{1,n}_{1,n}/\det A$. Substituting the four cofactor entries of the inverse gives the numerator on the right divided by $(\det A)^2$. Multiply through to obtain the identity.
+\emph{Invertible $A$.} Jacobi with $I=J=\{1,n\}$ gives $\det(A^{-1})_{\{1,n\},\{1,n\}}=\det A^{1,n}_{1,n}/\det A$; the sign is $(-1)^{2(1+n)}=1$. The left side is the $2\times2$ determinant of the corner entries of $A^{-1}$. By the case $k=1$ those entries are $\det A^1_1/\det A$, $\det A^n_n/\det A$, and, with signs $(-1)^{1+n}$ that cancel in the product, $\det A^n_1/\det A$ and $\det A^1_n/\det A$. So the left side is $(\det A^1_1\det A^n_n-\det A^1_n\det A^n_1)/(\det A)^2$. Multiply by $(\det A)^2$.
 
-For arbitrary $A$ over any field, work over $\mathbb K(t)$. The matrix $A+tI$ is invertible there because its determinant is monic of degree $n$ in $t$. Apply the identity, now an equality of polynomials in $t$, and evaluate at zero. This argument also works when $\mathbb K$ is finite.
+\emph{Any $A$.} Work over the field $\mathbb K(t)$ of rational functions. The matrix $A+tI$ is invertible there, since its determinant is a monic polynomial of degree $n$ in $t$. The identity holds for $A+tI$, and both sides are polynomials in $t$. Setting $t=0$ gives the identity for $A$. This works even when $\mathbb K$ is finite.
 \end{proof}
+
+For the matrix of the opening, the identity reads $4\cdot2=3\cdot3-1\cdot1$: the determinant times the central entry equals the corner-minor determinant. That is the last step of the condensation, before dividing by $2$.
 
 \begin{corollary}[Dodgson's condensation]\label{linear:cor:dodgson}
 For $0\le k\le n$, let $A^{(k)}$ contain the contiguous $k\times k$ minors of $A$, in an $(n-k+1)\times(n-k+1)$ array. Thus $A^{(0)}$ is all ones, $A^{(1)}=A$, and $A^{(n)}=(\det A)$. For $1\le k<n$ and $1\le i,j\le n-k$,
@@ -160,68 +225,98 @@ For $0\le k\le n$, let $A^{(k)}$ contain the contiguous $k\times k$ minors of $A
  =A^{(k)}_{ij}A^{(k)}_{i+1,j+1}-A^{(k)}_{i,j+1}A^{(k)}_{i+1,j}.\]
 \end{corollary}
 \begin{proof}
-Apply Desnanot--Jacobi to the contiguous $(k+1)$ block at $(i,j)$. Its four corner minors are the right-hand entries, and its central minor is the second factor on the left.
+Apply Desnanot--Jacobi to the contiguous $(k+1)\times(k+1)$ block with top-left corner $(i,j)$. Its four corner minors of size $k$ are the four entries of $A^{(k)}$ on the right, and its central minor of size $k-1$ is the second factor on the left.
 \end{proof}
 
-When all required divisors are nonzero, this recurrence computes successive arrays using only $2\times2$ determinants and division. Over integers these divisions are exact because their quotients are minors. A zero divisor can stop the algorithm even for an invertible matrix. Row permutations sometimes fix it. For a universal symbolic repair, replace each entry $a_{ij}$ by $a_{ij}+t_{ij}$, with independent indeterminates, and work in their rational-function field. Every required minor is then a nonzero polynomial, since its highest-degree part is a generic determinant. The final result simplifies to the determinant polynomial, where setting every $t_{ij}=0$ is valid. Perturbing only by $tI$ need not fix off-diagonal zero divisors; an added exercise exhibits this distinction.
+When every divisor is nonzero, the corollary computes the arrays one after another using only $2\times2$ determinants and division. Over the integers the divisions are exact, because each quotient is a minor.
+
+\begin{think}
+The matrix $\begin{pmatrix}1&1&0\\1&0&1\\0&1&1\end{pmatrix}$ has determinant $-2$, so it is invertible. What does condensation do with it?
+\end{think}
+
+Its contiguous $2\times2$ minors are $-1,1,1,-1$, and the last step asks for $((-1)(-1)-1\cdot1)/0=0/0$ (Figure~\ref{fig:v8appBcondense}). The identity is still true, $(-2)\cdot0=0$, but it no longer determines the answer. So a zero divisor can stop the algorithm even for an invertible matrix. Swapping the first two rows puts a $1$ in the centre, and then condensation succeeds and gives $2$; one row swap changes the sign back to $-2$. A repair that always works is symbolic. Replace each entry $a_{ij}$ by $a_{ij}+t_{ij}$, with independent variables $t_{ij}$, and work in the field of rational functions in those variables. Every contiguous minor is then a nonzero polynomial, because its part of highest degree is the determinant of a matrix of distinct variables. Condensation runs to the end, the result is the determinant as a polynomial, and setting every $t_{ij}=0$ is then allowed. Adding the same $t$ to the diagonal only is not enough, since off-diagonal divisors stay zero; Exercise~\ref{ex:v8cBb} shows this.
+
+\begin{figure}[ht]
+\centering\fig{linear-ch02-volume-zerocentre}
+\caption{Condensation stopped by a zero centre. The matrix has determinant $-2$, but its last step divides $0$ by the circled central entry $0$. The Desnanot--Jacobi identity $\det\cdot\,0=0$ holds for every value of the determinant, so it cannot be solved for it.}
+\label{fig:v8appBcondense}
+\end{figure}
 
 \begin{remark}
-Robbins--Rumsey's $\lambda$-determinant changes the subtraction to addition with coefficient $\lambda$. Its expansion is indexed by alternating sign matrices. The Mills--Robbins--Rumsey conjecture counts those matrices by $\prod_{j=0}^{n-1}(3j+1)!/(n+j)!$. Zeilberger's 1996 proof and Kuperberg's six-vertex-model proof establish this quoted enumeration. Bressoud's book explains the history and mathematics; neither proof is a premise of condensation here.
+The $\lambda$-determinant of Robbins and Rumsey replaces the subtraction in condensation by addition with a coefficient $\lambda$. Its expansion is a sum over alternating sign matrices. The Mills--Robbins--Rumsey conjecture says there are $\prod_{j=0}^{n-1}(3j+1)!/(n+j)!$ of them of size $n$; for $n=1,\ldots,6$ the product gives $1,2,7,42,429,7436$. Zeilberger's 1996 proof and Kuperberg's proof through the six-vertex model establish the formula, which we quote. Bressoud's book tells the whole story.
 \end{remark}
 
 \section{Paths that never meet}\label{linear:sec:lgv}
 
-Let a finite directed acyclic graph have edge weights in a commutative ring. Give each directed path the product of its edge weights, and put
+A determinant is a signed sum over permutations, and signs usually make counting harder. Here they make it easier. Start with two paths on a grid.
+
+\begin{examplex}[two paths, $36-16=20$]\label{linear-ch02-volume:ex:twopaths}
+On the square grid, a north-east path takes unit steps east or north. Take sources $A_1=(1,0)$, $A_2=(0,1)$ and sinks $B_1=(3,2)$, $B_2=(2,3)$. A path from $A_1$ to $B_1$ makes $2$ east and $2$ north steps, in any order, so there are $\binom42=6$. Likewise there are $\binom43=4$ paths from $A_1$ to $B_2$, $4$ from $A_2$ to $B_1$, and $6$ from $A_2$ to $B_2$. The matrix of path counts has determinant
+\[\det\begin{pmatrix}6&4\\4&6\end{pmatrix}=36-16=20.
+\]
+What does $20$ count? There are $36$ pairs of paths $A_1\to B_1$, $A_2\to B_2$. A computer check, or a patient hour, shows that exactly $20$ of them share no vertex and $16$ meet. Every one of the $16$ crossed pairs $A_1\to B_2$, $A_2\to B_1$ must meet, because the paths cross over each other. And the $16$ meeting pairs match the $16$ crossed pairs one for one: at the first meeting point, swap the two tails (Figure~\ref{fig:linear-ch02-volume-twopaths}). The determinant subtracts the crossed pairs, which removes exactly the meeting pairs, and leaves the disjoint ones.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{linear-ch02-volume-twopaths}
+\caption{Paths from $A_1,A_2$ to $B_1,B_2$. Left: a disjoint pair. Middle: a pair that first meets at $(1,1)$. Right: the same edges with the tails swapped at $(1,1)$; now $A_1$ ends at $B_2$ and $A_2$ at $B_1$. In the determinant the middle pair counts $+1$ and the right pair $-1$, so they cancel, and $6\cdot6-4\cdot4=20$ counts the disjoint pairs.}
+\label{fig:linear-ch02-volume-twopaths}
+\end{figure}
+
+The same cancellation works in any finite directed graph without cycles. Give its edges weights in a commutative ring, give each directed path the product of its edge weights, and put
 \[e(a,b)=\sum_{P:a\to b}w(P),\]
-including the length-zero path of weight one when $a=b$. For sources $A_i$ and sinks $B_j$, a path system consists of a permutation $\sigma$ and paths $P_i:A_i\to B_{\sigma(i)}$. Its sign is $\varepsilon(\sigma)$ and its weight is the product of path weights. Call it \emph{non-intersecting} when distinct paths share no vertex.
+including the path of length zero, of weight one, when $a=b$. For sources $A_1,\ldots,A_k$ and sinks $B_1,\ldots,B_k$, a \emph{path system} consists of a permutation $\sigma$ and paths $P_i:A_i\to B_{\sigma(i)}$. Its sign is $\varepsilon(\sigma)$, and its weight is the product of the weights of its paths. It is \emph{non-intersecting} when no two of its paths share a vertex.
 
 \begin{theorem}[Lindstr\"om, 1973; Gessel--Viennot, 1985]\label{linear:thm:lgv}
 The matrix $M=(e(A_i,B_j))$ satisfies
 \[\det M=\sum_{\text{non-intersecting }(\sigma,P)}\varepsilon(\sigma)\prod_iw(P_i).\]
 \end{theorem}
 \begin{proof}
-Expanding each product in the permutation formula sums signed weights over all path systems. We cancel the intersecting ones in pairs.
+\emph{Expansion.} In the permutation formula $\det M=\sum_\sigma\varepsilon(\sigma)\prod_ie(A_i,B_{\sigma(i)})$, expand each factor as a sum over paths. The result is the sum of $\varepsilon(\sigma)\prod_iw(P_i)$ over all path systems. We pair off the intersecting systems so that each pair cancels.
 
-Choose a topological ordering of the finite acyclic graph: repeatedly remove a vertex with no incoming edge; such a vertex must exist, since following incoming edges forever in a finite graph would create a cycle. In an intersecting system, take the earliest shared vertex $v$ in this ordering, then the two smallest path indices passing through it. Swap their tails after $v$. Acyclicity ensures the new walks have no repeated vertices and are paths. The edge multiset and weight stay the same, while the two endpoints are exchanged, reversing the permutation sign.
+\emph{A fixed order on vertices.} Order the vertices topologically: repeatedly remove a vertex with no incoming edge. Such a vertex always exists, because following incoming edges backwards forever in a finite graph would return to a vertex and make a cycle. Every edge then goes from an earlier vertex to a later one.
 
-This choice is stable under the swap. All changed vertices after $v$ are later in the topological order, and every prefix through $v$ is unchanged. Thus $v$ is still the earliest shared vertex and the same indices are chosen. Swapping twice restores the system. Each paired contribution sums to zero, also in characteristic two, leaving exactly the stated non-intersecting sum. Figure~\ref{linear:fig:lgv} illustrates the move.
+\emph{The swap.} In an intersecting system, let $v$ be the earliest vertex, in this order, that lies on two of the paths, and among the paths through $v$ take the two with the smallest indices, $i<j$. Swap their parts after $v$. The new walks still have no repeated vertex, since the graph has no cycles, so they are paths. The multiset of edges is the same, so the weight is the same. The endpoints of paths $i$ and $j$ are exchanged, so $\sigma$ is multiplied by a transposition and the sign reverses.
+
+\emph{The swap is an involution.} Every vertex that changed paths comes after $v$ in the topological order, and the parts of all paths up to $v$ are untouched. So $v$ is still the earliest shared vertex, and $i,j$ are still the two smallest indices through it. Swapping again restores the original system. The intersecting systems therefore fall into pairs with opposite contributions, and the pairs cancel, in characteristic two as well. Only the non-intersecting systems remain. Figure~\ref{linear:fig:lgv} shows the move.
 \end{proof}
 \begin{figure}[ht]
 \centering
 \fig{linear-ch02-lgv}
-\caption{The tail swap. Two paths meet at the marked vertex; exchanging what comes after it changes the permutation by a
-transposition and keeps the edges, so the two systems cancel in the determinant.}
+\caption{The tail swap. Two paths meet at the marked vertex. Exchanging what comes after it changes the permutation by a transposition and keeps the edges, so the two systems cancel in the determinant.}
 \label{linear:fig:lgv}
 \end{figure}
 
-When only the identity pairing permits disjoint paths, the determinant becomes their unsigned weighted count. Ordered lattice endpoints provide a useful condition. North-east paths below use unit steps east and north; any fixed endpoint family lies in a finite bounding rectangle, so the finite-graph theorem applies.
+When only the identity permutation allows disjoint paths, the determinant counts them with no signs at all. On the lattice that happens when the endpoints are ordered the right way, as in the two-path example. North-east paths between fixed endpoints stay inside a bounding rectangle, so the theorem for finite graphs applies.
 
 \begin{lemma}\label{linear:lem:planar}
 Suppose lattice sources $A_1,\ldots,A_k$ and sinks $B_1,\ldots,B_k$ each move weakly north-west with increasing index: $x$ does not increase and $y$ does not decrease, with consecutive points distinct. For $i<j$ and $l>m$, every north-east path $A_i\to B_l$ meets every north-east path $A_j\to B_m$. Thus a non-intersecting system must have identity permutation.
 \end{lemma}
 \begin{proof}
-A north-east path visits exactly one vertex on each integer anti-diagonal $s=x+y$ between its endpoints. Write its horizontal coordinate as $x_P(s)$. Successive coordinates change by zero or one.
+\emph{Anti-diagonals.} A north-east path visits exactly one vertex on each anti-diagonal $x+y=s$ between its endpoints, because each step raises $x+y$ by one. Write $x_P(s)$ for the horizontal coordinate of that vertex. From one anti-diagonal to the next, $x_P$ changes by $0$ or $1$.
 
-For paths $P:A_i\to B_l$ and $Q:A_j\to B_m$, their common anti-diagonals range from $s_0=\max(s(A_i),s(A_j))$ to $s_1=\min(s(B_l),s(B_m))$. This range is nonempty: the north-west endpoint inequalities and existence of both paths give $s(A_i)\le s(B_m)$ and $s(A_j)\le s(B_l)$, in addition to the direct endpoint inequalities.
+\emph{A common range.} Take paths $P:A_i\to B_l$ and $Q:A_j\to B_m$, and write $s(\cdot)$ for $x+y$. Their common anti-diagonals run from $s_0=\max(s(A_i),s(A_j))$ to $s_1=\min(s(B_l),s(B_m))$. This range is not empty. Each path exists, so $s(A_i)\le s(B_l)$ and $s(A_j)\le s(B_m)$. The ordering gives the two cross inequalities: $x(A_i)\le x(B_l)\le x(B_m)$ and $y(A_i)\le y(A_j)\le y(B_m)$, so $s(A_i)\le s(B_m)$; and $x(A_j)\le x(A_i)\le x(B_l)$ and $y(A_j)\le y(B_m)\le y(B_l)$, so $s(A_j)\le s(B_l)$.
 
-At $s_0$, $x_P-x_Q\ge0$. If $Q$ starts there, use $x(A_j)\le x(A_i)$; if $P$ starts there, use $y_Q\ge y(A_j)\ge y(A_i)$. At $s_1$, $x_P-x_Q\le0$. If $Q$ ends there, use $x_P\le x(B_l)\le x(B_m)$; if $P$ ends there, use $y_Q\le y(B_m)\le y(B_l)$. This integer difference changes by at most one per anti-diagonal, so it vanishes somewhere. The two vertices there coincide. Finally every nonidentity permutation has an inversion, so the first assertion excludes it in a disjoint system.
+\emph{A sign change.} At $s_0$, $x_P-x_Q\ge0$. If $Q$ starts there, use $x(A_j)\le x(A_i)\le x_P$. If $P$ starts there, then $y_Q\ge y(A_j)\ge y(A_i)$, and on the same anti-diagonal a larger $y$ means a smaller $x$. At $s_1$, $x_P-x_Q\le0$. If $Q$ ends there, use $x_P\le x(B_l)\le x(B_m)$. If $P$ ends there, use $y_Q\le y(B_m)\le y(B_l)$. The integer $x_P-x_Q$ changes by at most one between neighbouring anti-diagonals, so it is zero somewhere in between, and there the two paths share a vertex.
+
+\emph{The permutation.} Every permutation other than the identity has an inversion, $i<j$ with $\sigma(i)>\sigma(j)$, and then paths $i$ and $j$ meet.
 \end{proof}
 
-A path from $(x,y)$ to $(x',y')$ has $\binom{(x'-x)+(y'-y)}{x'-x}$ choices when both increments are non-negative, and none otherwise. Thus ordered path counts produce binomial determinants. Use $\binom nk=0$ when $k<0$ or $k>n$ for $n\ge0$.
+A north-east path from $(x,y)$ to $(x',y')$ is a choice of which of its $(x'-x)+(y'-y)$ steps go east. So there are $\binom{(x'-x)+(y'-y)}{x'-x}$ of them when both increments are non-negative, and none otherwise. Path-count matrices are therefore matrices of binomial coefficients. We use $\binom nk=0$ when $k<0$ or $k>n$, for $n\ge0$.
 
 \begin{example}\label{linear:ex:binomialdet}
-One obtains $\det(\binom{i+j}{i})_{0\le i,j\le n}=1$ by choosing $A_i=(-i,0)$ and $B_j=(0,j)$. The path count has the displayed binomial coefficient, and the planar lemma permits only identity pairing. There is exactly one disjoint system. The zeroth path is the single vertex $(0,0)$. Inductively the $i$th path must stay in column $-i$ until height $i$, since any earlier east step lands on the preceding hook. It then runs east to $(0,i)$. These nested hooks are disjoint and exhaust the possibilities, proving the determinant equals one.
+One obtains $\det(\binom{i+j}{i})_{0\le i,j\le n}=1$ by choosing $A_i=(-i,0)$ and $B_j=(0,j)$. The path count from $A_i$ to $B_j$ is the displayed binomial coefficient, and the planar lemma permits only the identity pairing. There is exactly one disjoint system. The zeroth path is the single vertex $(0,0)$. Inductively, the $i$th path must go north in column $-i$ up to height $i$, because an east step at a lower height lands on the vertical part of the previous path. It then runs east to $(0,i)$. These nested hooks are disjoint and are the only possibility, so the determinant equals one.
 \end{example}
+
+For $n=2$ the matrix is $\begin{pmatrix}1&1&1\\1&2&3\\1&3&6\end{pmatrix}$, and you can check $\det=1\cdot(12-9)-1\cdot(6-3)+1\cdot(3-2)=1$ by hand.
 
 \subsection*{Lozenge tilings}
 
-Let $H(a,b,c)$ be the triangular-lattice hexagon with positive integer side lengths $a,b,c,a,b,c$ and angles $120^\circ$. Draw the length-$c$ sides vertically. A lozenge consists of two unit triangles sharing an edge. Of its three orientations, two have vertical sides; chains of those tiles will encode the tiling in Figure~\ref{linear:fig:lozenge}.
+Let $H(a,b,c)$ be the hexagon on the triangular lattice with positive integer side lengths $a,b,c,a,b,c$ and all angles $120^\circ$. Draw it with the two sides of length $c$ vertical. A \emph{lozenge} is two unit triangles that share an edge. Lozenges come in three orientations, and two of them have a pair of vertical sides. Chains of those tiles will encode a whole tiling, as in Figure~\ref{linear:fig:lozenge}.
 \begin{figure}[ht]
 \centering
 \fig{linear-ch02-lozenge}
-\caption{A lozenge tiling of $H(4,5,3)$, seen as a pile of cubes in a $4\times5\times3$ box. The lozenges with vertical
-edges (shaded) form three chains, one from each unit edge of the left vertical side to the right vertical side; their
-midlines are drawn. The chains never meet, and they determine the tiling.}
+\caption{A lozenge tiling of $H(4,5,3)$, seen as a pile of cubes in a $4\times5\times3$ box. The lozenges with vertical edges (shaded) form three chains, one from each unit edge of the left vertical side to the right vertical side; their midlines are drawn. The chains never meet, and they determine the tiling.}
 \label{linear:fig:lozenge}
 \end{figure}
 
@@ -230,235 +325,297 @@ The number of tilings of $H(a,b,c)$ is
 \[T(a,b,c)=\det\left(\binom{a+b}{a+i-j}\right)_{1\le i,j\le c}.\]
 \end{theorem}
 \begin{proof}
-Start at a unit edge on the left vertical side. The triangle inside belongs to a tile with two vertical sides: that boundary edge cannot be the edge joining its triangles. Leave through the other vertical side and continue. Each tile moves the chain strictly right, ending on the right vertical boundary. There are $c$ chains. Distinct chains cannot share a tile, because its two vertical sides determine its entry and exit. Following any such tile leftwards shows it belongs to one of these chains.
+\emph{Chains.} Start at a unit edge of the left vertical side. The triangle inside it belongs to a tile, and that tile has two vertical sides, since the boundary edge cannot be the edge shared by its two triangles. Leave through the other vertical side and continue. Each tile moves the chain strictly to the right, so the chain ends on the right vertical side. This gives $c$ chains. Two chains cannot share a tile, because a tile's two vertical sides fix where a chain enters and leaves it. Every tile with vertical sides lies on a chain: follow it leftwards until you reach the boundary.
 
-The chains also determine every remaining tile. A triangle outside them must be paired with the triangle across its vertical edge. That neighbour exists, since all vertical boundary edges belong to chains, and it is also outside the chains: a chain using the neighbour would continue across this edge into the first triangle. Thus the unused triangles pair uniquely.
+\emph{The chains determine the tiling.} Take a triangle that lies on no chain. Its tile has no vertical sides, so it is paired with the triangle across its vertical edge. That neighbour exists, since every vertical boundary edge belongs to a chain, and it lies on no chain either: a chain through the neighbour would cross this vertical edge into the first triangle. So the triangles off the chains pair up in exactly one way.
 
-Record a chain at the midpoints of its vertical sides. Its two step directions are $v$, down and right at $30^\circ$, and $u$, up and right at $30^\circ$. In coordinates relative to $v,u$, these are east and north, while the upward vertical displacement is $d=u-v=(-1,1)$. After translating the origin, the left midpoints are $A_i=(-i,i)$ and the right midpoints are $B_j=(a-j,b+j)$. Thus a path $A_i\to B_j$ has $a+i-j$ east steps out of $a+b$, giving the stated matrix entry.
+\emph{Chains as lattice paths.} Record a chain by the midpoints of its vertical sides. Its steps go in two directions: $v$, down and to the right at $30^\circ$, and $u$, up and to the right at $30^\circ$. In coordinates along $v$ and $u$, these steps are east and north, and the upward vertical displacement is $d=u-v=(-1,1)$. After moving the origin, the left midpoints are $A_i=(-i,i)$ and the right midpoints are $B_j=(a-j,b+j)$. A path $A_i\to B_j$ makes $a+i-j$ east steps out of $a+b$, which gives the matrix entry.
 
-Disjoint chains give vertex-disjoint lattice paths. Conversely, identity-paired north-east paths give disjoint chains of vertical-sided lozenges. They stay in the hexagon: each path is its starting midpoint plus at most $a$ steps in direction $v$ and at most $b$ in direction $u$, within the hexagon's three-segment description by the $v,u,d$ directions. The half-edge offsets at the vertical boundaries place the corresponding lozenges inside the same hexagon. Pairing every remaining triangle across its vertical edge then completes the tiling, as above. This construction reverses the chain extraction.
+\emph{Back again.} Disjoint chains give vertex-disjoint lattice paths. Conversely, a system of disjoint north-east paths with the identity pairing gives disjoint chains of vertical-sided lozenges. They stay inside the hexagon: each path is its starting midpoint plus at most $a$ steps in direction $v$ and at most $b$ in direction $u$, and the hexagon is described by those directions and $d$; the half-edge offsets at the vertical sides keep the lozenges inside. Pairing the remaining triangles across their vertical edges then completes the tiling, as shown above, and this undoes the extraction of chains.
 
-Both endpoint lists move north-west. The planar lemma permits only identity pairing, and LGV counts exactly these disjoint systems by the determinant.
+\emph{The count.} Both endpoint lists move north-west with increasing index. The planar lemma allows only the identity pairing, so the Lindstr\"om--Gessel--Viennot theorem counts exactly these systems by the determinant.
 \end{proof}
 
-At $a=b=c=2$ the determinant is $\binom42^2-\binom43\binom41=36-16=20$. There is also a product evaluation, older than the path lemma.
+At $a=b=c=2$ the determinant is $\binom42^2-\binom43\binom41=36-16=20$. It is the matrix of the two-path example, and for a reason: those paths are the chains of the hexagon of side two. There is also a product formula, older than the path argument.
 
 \begin{remark}[MacMahon's formula]
-MacMahon's boxed-plane-partition enumeration, developed in 1896--1916, gives
+MacMahon's count of plane partitions in a box, developed between 1896 and 1916, gives
 \[T(a,b,c)=\prod_{i=1}^a\prod_{j=1}^b\prod_{k=1}^c\frac{i+j+k-1}{i+j+k-2}.
 \]
-We quote the general evaluation; Krattenthaler's survey proves the corresponding binomial determinant formula. The cases $c=1,2$ are proved in Exercise~\ref{linear:ex:hex2}, not inferred from numerical checks. For $a=b=c=3$ the product is $980$. The cube-stack interpretation in Figure~\ref{linear:fig:lozenge} identifies these tilings with plane partitions in a box. Cohn, Larsen and Propp's 1998 limit-shape theorem describes frozen corners and a liquid region whose boundary is a circle for a large regular hexagon. This probabilistic theorem is further context, not part of the determinant proof.
+We quote the general formula; Krattenthaler's survey evaluates the binomial determinant that proves it. Exercise~\ref{linear:ex:hex2} proves the cases $c=1$ and $c=2$. For $a=b=c=3$ the product is $980$. The cube-stack picture of Figure~\ref{linear:fig:lozenge} identifies tilings with plane partitions in a box. For a large regular hexagon, the 1998 theorem of Cohn, Larsen and Propp says that a random tiling is frozen near the six corners and disordered inside a circle, the ``arctic circle''.
 \end{remark}
 
 \begin{beauty}
-For path-count matrices, the permutation expansion has a concrete cancellation. One tail swap pairs every intersecting configuration with a contribution of opposite sign. The survivors are exactly the disjoint configurations. Karlin--McGregor's 1959 probability formulas use a related mechanism for noncolliding walks, one connection between determinants and the random-matrix theory of Volume~12.
+For a matrix of path counts, the permutation expansion has a concrete cancellation. One tail swap pairs each intersecting configuration with another of opposite sign, and the survivors are exactly the disjoint configurations. Karlin and McGregor's 1959 formulas for random walks that never collide use a related mechanism, one of the bridges between determinants and the random matrices of Volume~12.
 \end{beauty}
 
+\section{Workshop: how many ways can you stack cubes in a corner?}\label{linear-ch02-volume:sec:workshop}
+
+Put unit cubes into the corner of a $2\times2\times2$ box. Gravity pulls them down and into the corner, so every cube rests on the floor or on another cube, and leans against a wall or another cube on two sides. How many such stacks are there? Seen from far along the diagonal, each stack is a lozenge tiling of the regular hexagon of side two, so the answer should be $20$. Let us find it the way you would without the theorem.
+
+Small cases first. In a $1\times1\times1$ box the stack is empty or a single cube: $2$ stacks, and the hexagon of side one has $2$ tilings, the two ways to see a cube. In a $1\times1\times c$ box the stack is a single column of height $0,1,\ldots,c$, so there are $c+1$ stacks. Exercise~\ref{linear-ch02-volume:ex:thinhex} checks this against the determinant.
+
+A first attempt draws the tilings of the side-two hexagon. After a dozen pictures it is hard to know whether you have repeated one or missed one. Drawing is not a proof of a count.
+
+Change the point of view. A stack is determined by the heights of its four columns. Write them as an array $\begin{pmatrix}h_{11}&h_{12}\\h_{21}&h_{22}\end{pmatrix}$, with the corner column in the top left. The heights are between $0$ and $2$. Because cubes lean into the corner, heights can only go down as you move away from it: $h_{11}\ge h_{12}$, $h_{11}\ge h_{21}$, $h_{12}\ge h_{22}$ and $h_{21}\ge h_{22}$. Figure~\ref{fig:linear-ch02-volume-cubes} shows four stacks with their arrays. Such an array is a \emph{plane partition}. Now count. Fix the corner height $h_{11}$ and the far height $h_{22}$, with $h_{22}\le h_{11}$; the two middle heights are then free between them, which gives $(h_{11}-h_{22}+1)^2$ choices. Summing over the six pairs,
+\[\underbrace{1}_{(0,0)}+\underbrace{4+1}_{h_{11}=1}+\underbrace{9+4+1}_{h_{11}=2}=20.
+\]
+
 \begin{figure}[ht]
-\centering\fig{appB-rw-minors}
-\caption{For the columns of $M$, the three projected signed areas are $1,1,-1$. Cauchy--Binet adds their squares to the Gram determinant $3$, so the parallelogram has area $\sqrt3$.}
-\label{fig:v8appBminors}
+\centering\fig{linear-ch02-volume-cubes}
+\caption{Four of the $20$ lozenge tilings of the regular hexagon of side two, read as stacks of cubes in a $2\times2\times2$ box. Below each picture is the array of column heights. Heights never increase away from the back corner, and every such array gives exactly one tiling.}
+\label{fig:linear-ch02-volume-cubes}
 \end{figure}
-\begin{figure}[ht]
-\centering\fig{appB-rw-condense}
-\caption{Condensation multiplies the larger minor by the central smaller minor before equating it to a difference of products. The identity holds at a zero central minor, but division there does not determine the larger minor.}
-\label{fig:v8appBcondense}
-\end{figure}
+
+The clean argument is the theorem of this appendix. The chains of the hexagon are the two paths of the example $36-16=20$, and the determinant counts them. MacMahon's product gives the same number:
+\[T(2,2,2)=\frac{2}{1}\cdot\frac{3}{2}\cdot\frac{3}{2}\cdot\frac{4}{3}\cdot\frac{3}{2}\cdot\frac{4}{3}\cdot\frac{4}{3}\cdot\frac{5}{4}=20.
+\]
+Three counts, three points of view: heights, paths, and a product over the cells of the box.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Compute the number of tilings of the regular hexagon of side three from Theorem~\ref{linear:thm:lozenge}.
+
+\textbf{Hint 1.} The matrix is $3\times3$ with entries $\binom{6}{3+i-j}$. \textbf{Hint 2.} Its first row is $\binom63,\binom62,\binom61$.
+
+\textbf{Solution.} The matrix is
+\[\begin{pmatrix}20&15&6\\15&20&15\\6&15&20\end{pmatrix}.
+\]
+Expanding along the first row,
+\[20(400-225)-15(300-90)+6(225-120)=3500-3150+630=980.
+\]
+That agrees with MacMahon's product. The heights method would need all $3\times3$ arrays with entries from $0$ to $3$ that decrease along rows and columns, and there are $980$ of those too.
+
+\section*{What this chapter prepares}
+
+A determinant is a signed volume, and its minors are the signed volumes of shadows. Exterior powers collect the minors into one vector, and composing maps multiplies those vectors: that is Cauchy--Binet, and its square-sum form says that squared areas add over the coordinate shadows. Jacobi's identity turns minors of an inverse into complementary minors, and Dodgson's condensation is the case of two corner rows and columns. Finally, the permutation expansion of a determinant of path counts cancels in pairs, leaving the families of disjoint paths, which count lozenge tilings.
+
+Appendix~\ref{linear:ch:eigen} uses the adjugate identity over polynomials, and Exercise~\ref{linear:ex:charpoly} writes the characteristic polynomial through principal minors. The next question there is which polynomial a matrix satisfies. The matrix $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ has determinant $3$ and trace $4$, and it satisfies $A^2-4A+3I=0$; Cayley--Hamilton says that this always happens. Appendix~\ref{linear:ch:inner} proves that the Gram determinant of Corollary~\ref{linear:cor:pythagoras} is the squared volume.
+
 \section{Exercises}
 \begin{exercise}[$\star$]\label{linear:ex:latticetriangle}
-Use shoelace to find the area with consecutive vertices $(0,0),(4,0),(5,3),(2,5),(-1,2)$. Prove that every integer-coordinate triangle has half-integer area.
+Use the shoelace formula to find the area of the polygon with consecutive vertices $(0,0),(4,0),(5,3),(2,5),(-1,2)$. Prove that every triangle with integer vertices has an area that is a multiple of $\frac12$.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:laplace}
-For $A\in M_n(\mathbb K)$ and $|J|=k$, prove the column-set Laplace expansion
+For $A\in M_n(\mathbb K)$ and $|J|=k$, prove the Laplace expansion along the columns $J$:
 \[\det A=\sum_{|I|=k}(-1)^{s(I)+s(J)}\det A_{I,J}\det A_{I^c,J^c}.\]
-Factor the alternating dependence on the columns in $J$ through an exterior power.
+Treat $\det A$ as an alternating function of the columns in $J$ and factor it through an exterior power.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:lagrangeid}
-(a) Derive $\|a\|^2\|b\|^2-(a\cdot b)^2=\sum_{i<j}(a_ib_j-a_jb_i)^2$ from Cauchy--Binet. Deduce Cauchy--Schwarz and its exact equality condition, including zero vectors. (b) For $v,w\in\R^3$, obtain $\|v\times w\|^2=\|v\|^2\|w\|^2-(v\cdot w)^2$.
+(a) Derive $\|a\|^2\|b\|^2-(a\cdot b)^2=\sum_{i<j}(a_ib_j-a_jb_i)^2$ from Cauchy--Binet. Deduce the Cauchy--Schwarz inequality and its exact equality case, including zero vectors. (b) For $v,w\in\R^3$, obtain $\|v\times w\|^2=\|v\|^2\|w\|^2-(v\cdot w)^2$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:charpoly}
 Expand $\det(XI-A)$ to prove
 \[\det(XI-A)=\sum_{k=0}^n(-1)^k\operatorname{tr}(C_k(A))X^{n-k}.\]
-Thus each coefficient is a signed sum of principal minors.
+So each coefficient is a signed sum of principal minors.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:compoundeig}
-For upper triangular $A$, prove that $C_k(A)$ is upper triangular in lexicographic subset order, with diagonal $\prod_{i\in I}a_{ii}$. Using the earlier complex triangularisation in Chapter~\ref{linear:ch:spectral}, deduce that $C_k(A)$ has eigenvalues $\lambda_{i_1}\cdots\lambda_{i_k}$ for all increasing index choices, with multiplicities.
+For upper triangular $A$, prove that $C_k(A)$ is upper triangular in the lexicographic order of subsets, with diagonal entries $\prod_{i\in I}a_{ii}$. Using complex triangularisation from Chapter~\ref{linear:ch:spectral}, deduce that the eigenvalues of $C_k(A)$ are the products $\lambda_{i_1}\cdots\lambda_{i_k}$ over all increasing index choices, with multiplicities.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:adjadj}
 Prove $\operatorname{adj}(\operatorname{adj}A)=(\det A)^{n-2}A$ for every $n\ge2$, including singular matrices.
 \end{exercise}
 \begin{exercise}[$\star$]\label{linear:ex:dodgson}
-Condense $\begin{pmatrix}1&2&3&4\\2&1&2&3\\3&2&1&2\\4&3&2&1\end{pmatrix}$ exactly by hand. Find an invertible real $3\times3$ matrix where a zero centre stops condensation and give a valid repair.
+Condense $\begin{pmatrix}1&2&3&4\\2&1&2&3\\3&2&1&2\\4&3&2&1\end{pmatrix}$ exactly by hand. Then find an invertible real $3\times3$ matrix for which a zero centre stops condensation, and give a repair.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:plucker}
-For any $4\times2$ matrix, let $p_{ij}$ denote its row-pair minors. Prove $p_{12}p_{34}-p_{13}p_{24}+p_{14}p_{23}=0$ over any field. Conversely realise every nonzero six-tuple satisfying it as the minors of a rank-two matrix, retaining the tuple's original scale. Over $\R$, this represents two-dimensional subspaces of $\R^4$ by points of a quadric in projective five-space; equivalently these are projective lines in projective three-space.
+For any $4\times2$ matrix, let $p_{ij}$ be the minor on rows $i,j$. Prove $p_{12}p_{34}-p_{13}p_{24}+p_{14}p_{23}=0$ over any field. Conversely, show that every nonzero six-tuple satisfying this relation is the list of minors of a rank-two matrix, with the same scale. Over $\R$ this represents the two-dimensional subspaces of $\R^4$ by points of a quadric in projective five-space; equivalently, the lines of projective three-space.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:catalan}
-The Catalan number $C_m=(m+1)^{-1}\binom{2m}m$ counts north-east paths $(0,0)\to(m,m)$ staying below the diagonal. Prove both $\det(C_{i+j})_{0\le i,j\le n}=1$ and $\det(C_{i+j+1})_{0\le i,j\le n}=1$ for every $n\ge0$.
+The Catalan number $C_m=(m+1)^{-1}\binom{2m}m$ counts north-east paths $(0,0)\to(m,m)$ that stay on or below the diagonal. Prove that $\det(C_{i+j})_{0\le i,j\le n}=1$ and $\det(C_{i+j+1})_{0\le i,j\le n}=1$ for every $n\ge0$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:hex2}
-Find a direct count $T(a,b,1)=\binom{a+b}a$ and a closed expression for $T(a,b,2)$. Prove agreement with MacMahon's product in these two cases.
+Find $T(a,b,1)=\binom{a+b}a$ directly, and find a closed form for $T(a,b,2)$. Prove that both agree with MacMahon's product.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:vandermondelgv}
-For increasing non-negative integers $a_1<\cdots<a_k$ and $b_1<\cdots<b_k$, prove $\det(\binom{a_i}{b_j})\ge0$, and show it vanishes exactly when some $a_i<b_i$.
+For increasing non-negative integers $a_1<\cdots<a_k$ and $b_1<\cdots<b_k$, prove $\det(\binom{a_i}{b_j})\ge0$, and show that it vanishes exactly when $a_i<b_i$ for some $i$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{linear:ex:calisson}
-Prove that every tiling of $H(a,b,c)$ contains $ab,bc,ca$ lozenges in its three orientations. Thus a regular side-$n$ hexagon always has $n^2$ of each kind, independently of its tiling.
+Prove that every tiling of $H(a,b,c)$ contains $ab$, $bc$ and $ca$ lozenges of the three orientations. So a regular hexagon of side $n$ always has $n^2$ of each kind, whatever the tiling.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v8cBa}
-\emph{A projected-area calculation.} For $M=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}$, compute every $2\times2$ minor and $\det(M^{\mathsf T}M)$. Find the parallelogram area over $\R$. Over $\mathbb F_3$, show that its columns remain independent although the same Gram determinant is zero. Why does that not contradict the real volume identity?
+\emph{A projected-area calculation.} For $M=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}$, compute every $2\times2$ minor and $\det(M^{\mathsf T}M)$, and find the area of the parallelogram over $\R$. Over $\mathbb F_3$, show that the columns are still independent although the same Gram determinant is zero. Why does that not contradict the real identity?
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cBb}
-\emph{A diagonal perturbation can still fail.} Run the formal condensation setup on $I_4+tI_4$. Identify a required division with zero denominator. Explain why replacing each entry of $I_4$ by $a_{ij}+t_{ij}$, using independent indeterminates, removes every such obstruction over the rational-function field.
+\emph{A diagonal perturbation can still fail.} Run condensation formally on $I_4+tI_4$. Find a division by zero. Explain why replacing each entry $a_{ij}$ of $I_4$ by $a_{ij}+t_{ij}$, with independent variables, removes every such obstruction over the field of rational functions.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cBc}
-\emph{A binomial Vandermonde determinant.} For distinct real $a_1,\ldots,a_k$, interpret $\binom{x}{j}=x(x-1)\cdots(x-j+1)/j!$ as a polynomial and prove
+\emph{A binomial Vandermonde determinant.} For distinct real $a_1,\ldots,a_k$, read $\binom{x}{j}=x(x-1)\cdots(x-j+1)/j!$ as a polynomial in $x$ and prove
 \[\det\left(\binom{a_i}{j-1}\right)_{1\le i,j\le k}
  =\frac{\prod_{i<l}(a_l-a_i)}{\prod_{j=0}^{k-1}j!}.\]
-Use this to prove strict positivity for increasing non-negative integer $a_i$ in this special case of Problem~\ref{linear:ex:vandermondelgv}.
+Use this to prove strict positivity for increasing non-negative integers $a_i$, a special case of Exercise~\ref{linear:ex:vandermondelgv}.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cBd}
 \emph{A tiling recurrence from condensation.} Set $T(a,b,0)=1$. For positive $a,b$ and $c\ge2$, apply Desnanot--Jacobi to the tiling determinant to prove
 \[T(a,b,c)T(a,b,c-2)=T(a,b,c-1)^2
  -T(a+1,b-1,c-1)T(a-1,b+1,c-1).\]
-Here a zero side is allowed in the two latter terms and gives one. Justify this boundary convention from the determinant, and verify the recurrence at $a=b=c=2$ using exact small determinants.
+In the last two terms a side may be zero, and then the value is given by the determinant formula. Show that this value is one, and check the recurrence at $a=b=c=2$ with small determinants.
+\end{exercise}
+\begin{exercise}[$\star$]\label{linear-ch02-volume:ex:projarea}
+\emph{Area from shadows.} Find the area of the parallelogram spanned by $(1,2,2)$ and $(2,1,-2)$ from its three $2\times2$ minors. Check the answer another way.
+\end{exercise}
+\begin{exercise}[$\star\star$]\label{linear-ch02-volume:ex:tridiag}
+\emph{A tridiagonal determinant.} Let $D_n$ be the determinant of the $n\times n$ matrix with $2$ on the diagonal, $1$ just above and below it, and $0$ elsewhere. Use the Desnanot--Jacobi identity to prove $D_nD_{n-2}=D_{n-1}^2-1$ for $n\ge3$, and deduce $D_n=n+1$.
+\end{exercise}
+\begin{exercise}[$\star$]\label{linear-ch02-volume:ex:thinhex}
+\emph{A thin hexagon.} Show that the tiling matrix of $H(1,1,c)$ is the tridiagonal matrix of Exercise~\ref{linear-ch02-volume:ex:tridiag}, so that $T(1,1,c)=c+1$. Explain the answer with cube stacks in a $1\times1\times c$ box.
 \end{exercise}
 
 \section{Hints}
 \begin{hint}{linear:ex:latticetriangle}
-The five determinants sum to an even integer. For a general lattice triangle, translate one vertex to zero.
+The five determinants add up to an even integer. For a general lattice triangle, move one vertex to the origin.
 \end{hint}
 \begin{hint}{linear:ex:laplace}
-Freeze the other columns and evaluate the induced form on each coordinate wedge. Bringing the chosen rows and columns forward determines the sign.
+Freeze the other columns and evaluate the induced form on each coordinate wedge. Moving the chosen rows and columns to the front gives the sign.
 \end{hint}
 \begin{hint}{linear:ex:lagrangeid}
-Use the matrix with columns $a,b$ and identify its Gram determinant.
+Use the matrix with columns $a$ and $b$, and recognise its Gram matrix.
 \end{hint}
 \begin{hint}{linear:ex:charpoly}
-In each column choose either $Xe_j$ or $-A_j$, then group choices by subset size.
+In each column choose either $Xe_j$ or $-A_j$, and group the choices by the number of $-A_j$ taken.
 \end{hint}
 \begin{hint}{linear:ex:compoundeig}
-Every basis vector occurring in $Ae_i$ has index at most $i$. Exterior functoriality preserves similarity.
+Every basis vector that appears in $Ae_i$ has index at most $i$. Exterior powers turn a similarity into a similarity.
 \end{hint}
 \begin{hint}{linear:ex:adjadj}
-Prove it first using inverses, then replace $A$ by $A+tI$ over $\mathbb K(t)$ for the polynomial-identity extension.
+Prove it first for invertible matrices, then replace $A$ by $A+tI$ over $\mathbb K(t)$.
 \end{hint}
 \begin{hint}{linear:ex:dodgson}
-The first minor array has diagonal $-3$ and off-diagonal entries one. A row swap repairs a suitable $3\times3$ example; independent generic entry perturbations give a universal symbolic repair.
+The first array of minors has $-3$ on the diagonal and $1$ elsewhere. A row swap repairs a suitable $3\times3$ example; independent perturbations of every entry repair everything symbolically.
 \end{hint}
 \begin{hint}{linear:ex:plucker}
-Prove the relation by direct row-coordinate cancellation, without dividing by two. When $p_{12}=d\ne0$, start with rows $(1,0),(0,d)$.
+Prove the relation by a cancellation of rows, without dividing by two. When $p_{12}=d\ne0$, start with rows $(1,0)$ and $(0,d)$.
 \end{hint}
 \begin{hint}{linear:ex:catalan}
-Use the region $y\le x$ with sources $(-i,-i)$ and sinks $(j,j)$ or $(j+1,j+1)$. Show disjoint paths are forced to make nested corners.
+Use the region $y\le x$ with sources $(-i,-i)$ and sinks $(j,j)$ or $(j+1,j+1)$. Show that disjoint paths are forced into nested corners.
 \end{hint}
 \begin{hint}{linear:ex:hex2}
-Expand the size-two determinant and telescope the product separately at heights one and two.
+Expand the $2\times2$ determinant, and telescope the product separately at heights one and two.
 \end{hint}
 \begin{hint}{linear:ex:vandermondelgv}
-Take paths from $(0,-a_i)$ to $(b_j,-b_j)$. If all $a_i\ge b_i$, construct disjoint east-then-north corners.
+Take paths from $(0,-a_i)$ to $(b_j,-b_j)$. If every $a_i\ge b_i$, build disjoint paths that go east and then north.
 \end{hint}
 \begin{hint}{linear:ex:calisson}
-Each chain contains exactly $a$ tiles of one kind and $b$ of another. Count total unit triangles for the remainder.
+Each chain contains $a$ tiles of one kind and $b$ of another. Count all unit triangles for the third kind.
 \end{hint}
 \begin{hint}{ex:v8cBa}
-The projected minors are $1,1,-1$. In characteristic three, a nonzero sum of squares may vanish.
+The minors are $1,1,-1$. In characteristic three a sum of nonzero squares can vanish.
 \end{hint}
 \begin{hint}{ex:v8cBb}
-At the third-minor stage, look at the denominator in row two, column three of the original matrix.
+At the stage of $3\times3$ minors, look at the divisor taken from row two, column three of the original matrix.
 \end{hint}
 \begin{hint}{ex:v8cBc}
-Changing from monomials to binomial polynomials is triangular with diagonal $1/j!$.
+Going from the monomials to the binomial polynomials is a triangular change of basis with diagonal $1/j!$.
 \end{hint}
 \begin{hint}{ex:v8cBd}
-The diagonal corner minors keep $a$, while deleting opposite row and column corners changes $a$ to $a+1$ or $a-1$ and keeps $a+b$ fixed.
+The two diagonal corner minors keep $a$. Deleting a row at one end and a column at the other shifts $a$ by one and keeps $a+b$.
+\end{hint}
+\begin{hint}{linear-ch02-volume:ex:projarea}
+The minors are $-3$, $-6$ and $-6$. For the check, compute the lengths and the dot product.
+\end{hint}
+\begin{hint}{linear-ch02-volume:ex:tridiag}
+Deleting the first row and the last column leaves an upper triangular matrix with ones on its diagonal.
+\end{hint}
+\begin{hint}{linear-ch02-volume:ex:thinhex}
+The entries are $\binom{2}{1+i-j}$. In a $1\times1\times c$ box a stack is one column.
 \end{hint}
 
 \section{Solutions}
 \begin{solution}{linear:ex:latticetriangle}
-\idea Integer coordinates make twice the oriented area an integer determinant sum.
-\writeup The five consecutive determinants are $0,12,19,9,0$, with total $40$. The positive orientation gives area $20$. For any lattice triangle, translation gives area $\tfrac12|\det(q-p,r-p)|$, a half-integer.
+\idea Integer coordinates make twice the signed area an integer sum of determinants.
+\writeup The five consecutive determinants are $\det((0,0),(4,0))=0$, $\det((4,0),(5,3))=12$, $\det((5,3),(2,5))=19$, $\det((2,5),(-1,2))=9$ and $\det((-1,2),(0,0))=0$, with total $40$. The vertices go counterclockwise, so the area is $20$. For a lattice triangle $p,q,r$, translate $p$ to the origin. The area is $\frac12|\det(q-p,r-p)|$, and the determinant is an integer.
 \end{solution}
 \begin{solution}{linear:ex:laplace}
-\idea Freeze the unselected columns, then evaluate the remaining alternating form on coordinate wedges.
-\writeup Let $\varphi(x_1,\ldots,x_k)$ be the determinant with these vectors inserted in columns $J$, the others fixed. Exterior factorisation gives $\det A=\sum_I\det A_{I,J}\tilde\varphi(e_I)$. To compute the latter coefficient, move rows $I$ and columns $J$ to the front, retaining their internal order. Their total swap parity is $s(I)+s(J)-k(k+1)$. The resulting matrix has block form $\begin{pmatrix}I_k&*\\0&A_{I^c,J^c}\end{pmatrix}$, proving $\tilde\varphi(e_I)=(-1)^{s(I)+s(J)}\det A_{I^c,J^c}$. Substitution proves the formula.
+\idea Freeze the columns outside $J$, and evaluate the remaining alternating form on coordinate wedges.
+\writeup Let $\varphi(x_1,\ldots,x_k)$ be the determinant of $A$ with the vectors $x_1,\ldots,x_k$ put in the columns $J$ and the other columns unchanged. It is alternating and multilinear, so by Theorem~\ref{linear:thm:exterior}(b) $\det A=\sum_I\det A_{I,J}\tilde\varphi(e_I)$. To find $\tilde\varphi(e_I)$, move the rows $I$ and the columns $J$ to the front, keeping their internal order. The number of adjacent swaps has the parity of $s(I)+s(J)-k(k+1)$, which is that of $s(I)+s(J)$. The resulting matrix is $\begin{pmatrix}I_k&*\\0&A_{I^c,J^c}\end{pmatrix}$, so $\tilde\varphi(e_I)=(-1)^{s(I)+s(J)}\det A_{I^c,J^c}$. Substituting gives the formula.
 \end{solution}
 \begin{solution}{linear:ex:lagrangeid}
-\idea Two columns turn the Gram determinant into a sum of squared two-row minors.
-\writeup (a) For $M=(a\mid b)$, its Gram matrix is $\begin{pmatrix}\|a\|^2&a\cdot b\\a\cdot b&\|b\|^2\end{pmatrix}$. Cauchy--Binet gives the claimed identity. Its non-negative right side proves Cauchy--Schwarz. Equality means every minor vanishes, equivalently rank at most one. Thus the vectors are linearly dependent, including when either is zero; if one is nonzero, the other is its scalar multiple. (b) In three dimensions the minors are exactly the cross-product coordinates up to signs, giving the second identity.
+\idea With two columns, the Gram determinant is a sum of squared $2\times2$ minors.
+\writeup (a) For $M=(a\mid b)$ the Gram matrix is $\begin{pmatrix}\|a\|^2&a\cdot b\\a\cdot b&\|b\|^2\end{pmatrix}$, and Corollary~\ref{linear:cor:pythagoras} gives the identity. Its right side is non-negative, which is Cauchy--Schwarz. Equality means every minor vanishes, that is, $M$ has rank at most one, that is, $a$ and $b$ are linearly dependent. This includes the case where one of them is zero; if one is nonzero, the other is a multiple of it. (b) In $\R^3$ the three minors are the coordinates of $v\times w$ up to sign, so their squares add up to $\|v\times w\|^2$.
 \end{solution}
 \begin{solution}{linear:ex:charpoly}
-\idea Choose one of the two summands in each column and collect the resulting principal minors.
-\writeup Expanding columns $Xe_j-A_j$ gives a term for each subset $S$ of columns chosen from $-A$. The remaining identity columns force the unused row indices, leaving $(-1)^{|S|}X^{n-|S|}\det A_{S,S}$. Summing over $|S|=k$ gives $(-1)^kX^{n-k}\operatorname{tr}(C_k(A))$, including $k=0$ under the empty-minor convention.
+\idea Choose one of the two terms in each column and collect the principal minors that appear.
+\writeup Column $j$ of $XI-A$ is $Xe_j-A_j$. Expanding by multilinearity gives one term for each set $S$ of columns where $-A_j$ is chosen. In the other columns the vector is $Xe_j$; expanding along those columns deletes the matching rows and contributes $X^{n-|S|}$, with no sign since each $e_j$ sits on the diagonal. What remains is $\det(-A)_{S,S}=(-1)^{|S|}\det A_{S,S}$. Summing over $|S|=k$ gives $(-1)^kX^{n-k}\operatorname{tr}(C_k(A))$. The case $k=0$ is $X^n$, by the empty-minor convention.
 \end{solution}
 \begin{solution}{linear:ex:compoundeig}
-\idea A triangular map can only lower wedge indices; its diagonal selections multiply.
-\writeup Write $Ae_i=a_{ii}e_i+w_i$ with $w_i\in\operatorname{span}(e_1,\ldots,e_{i-1})$. Expanding a wedge gives its original $e_I$ with coefficient $\prod_{i\in I}a_{ii}$. Every other nonzero term has an increasing index list componentwise at most $I$, and strictly smaller somewhere, hence lexicographically earlier. This proves triangularity and its diagonal. For complex $A=PTP^{-1}$, the earlier triangularisation and exterior composition give $C_k(A)=C_k(P)C_k(T)C_k(P)^{-1}$. Its eigenvalues are therefore the diagonal products from $T$, counted by the index subsets.
+\idea A triangular map can only lower wedge indices, and the diagonal choices multiply.
+\writeup Write $Ae_i=a_{ii}e_i+w_i$ with $w_i\in\operatorname{span}(e_1,\ldots,e_{i-1})$. Expanding $Ae_{i_1}\wedge\cdots\wedge Ae_{i_k}$ gives $e_I$ with coefficient $\prod_{i\in I}a_{ii}$. Every other nonzero term is $\pm e_{I'}$ where the sorted index list of $I'$ is at most that of $I$ in each place and smaller in one, so $I'$ comes earlier in lexicographic order. This proves triangularity and the diagonal. For complex $A=PTP^{-1}$ with $T$ upper triangular, the composition rule gives $C_k(A)=C_k(P)C_k(T)C_k(P)^{-1}$. The eigenvalues of $C_k(A)$ are therefore the diagonal entries of $C_k(T)$, the products over index subsets.
 \end{solution}
 \begin{solution}{linear:ex:adjadj}
-\idea Prove a polynomial identity on invertible matrices and then specialise a formal invertible perturbation.
-\writeup For invertible $A$, $\operatorname{adj}A=(\det A)A^{-1}$ and $\det(\operatorname{adj}A)=(\det A)^{n-1}$. Applying the same adjugate formula again gives $(\det A)^{n-2}A$. Both sides are polynomial because $n\ge2$. Replace an arbitrary $A$ by $A+tI$ over $\mathbb K(t)$, where it is invertible; the resulting polynomial identity at $t=0$ proves the claim, even over finite fields.
+\idea Prove a polynomial identity for invertible matrices, then specialise a formal invertible perturbation.
+\writeup For invertible $A$, $\operatorname{adj}A=(\det A)A^{-1}$, and $\det(\operatorname{adj}A)=(\det A)^n(\det A)^{-1}=(\det A)^{n-1}$. Applying the same formula to $\operatorname{adj}A$ gives $\operatorname{adj}(\operatorname{adj}A)=(\det A)^{n-1}(\det A)^{-1}A=(\det A)^{n-2}A$. Both sides are polynomials in the entries, because $n\ge2$. For an arbitrary $A$, the matrix $A+tI$ is invertible over $\mathbb K(t)$, so the identity holds there as an identity of polynomials in $t$, and setting $t=0$ proves it for $A$, even over a finite field.
 \end{solution}
 \begin{solution}{linear:ex:dodgson}
-\idea Keep each contiguous-minor array exact and track which interior entry divides the next stage.
-\writeup Direct two-by-two determinants give
+\idea Keep each array of minors exact and watch which entry is the next divisor.
+\writeup The $2\times2$ determinants give
 \[A^{(2)}=\begin{pmatrix}-3&1&1\\1&-3&1\\1&1&-3\end{pmatrix},\qquad
 A^{(3)}=\begin{pmatrix}8&2\\2&8\end{pmatrix}.
 \]
-For example the top-left third minor is $(9-1)/1=8$ and the adjacent one is $(1+3)/2=2$. The final determinant is $(64-4)/(-3)=-20$.
+For example the top-left entry of $A^{(3)}$ is $((-3)(-3)-1\cdot1)/1=8$, dividing by the central entry $a_{22}=1$, and the next one is $((1)(1)-(1)(-3))/2=2$, dividing by $a_{23}=2$. The determinant is $(64-4)/(-3)=-20$, dividing by the central entry $-3$ of $A^{(2)}$.
 
-The real matrix $B=\begin{pmatrix}1&1&0\\1&0&1\\0&1&1\end{pmatrix}$ has determinant $-2$ but central entry zero, so the last division fails. Swap its first two rows: the new centre is one, condensation succeeds, and one sign change recovers the original determinant. More generally the independent-entry perturbation described after Corollary~\ref{linear:cor:dodgson} works over a rational-function field. A diagonal perturbation alone is insufficient in all sizes, as Exercise~\ref{ex:v8cBb} shows.
+The real matrix $B=\begin{pmatrix}1&1&0\\1&0&1\\0&1&1\end{pmatrix}$ has determinant $-2$ and central entry zero, so the last division fails. Swap its first two rows: the new centre is $1$, condensation succeeds and gives $2$, and the swap changes the sign back to $-2$. In general, the perturbation of every entry by an independent variable, described after Corollary~\ref{linear:cor:dodgson}, works over the field of rational functions. A perturbation of the diagonal alone is not enough, as Exercise~\ref{ex:v8cBb} shows.
 \end{solution}
 \begin{solution}{linear:ex:plucker}
-\idea A two-coordinate row identity proves the relation without characteristic restrictions; a nonzero minor then provides coordinates for reconstruction.
-\writeup Let $r_i$ be the two-component rows. Expanding their two coordinates gives $p_{23}r_1-p_{13}r_2+p_{12}r_3=0$. Take its determinant with $r_4$. Bilinearity gives $p_{23}p_{14}-p_{13}p_{24}+p_{12}p_{34}=0$, with no division by two.
+\idea A relation between rows of length two proves the identity in every characteristic; a nonzero minor then gives coordinates for a reconstruction.
+\writeup Let $r_i$ be the rows. For any three vectors in a plane, $p_{23}r_1-p_{13}r_2+p_{12}r_3=0$; check it coordinate by coordinate, where it is the expansion of a $3\times3$ determinant with a repeated column. Take the determinant of this combination with $r_4$. Bilinearity gives $p_{23}p_{14}-p_{13}p_{24}+p_{12}p_{34}=0$, with no division by two.
 
-Conversely assume $d=p_{12}\ne0$. Use rows
-\[(1,0),\quad(0,d),\quad(-p_{23}/d,p_{13}),\quad(-p_{24}/d,p_{14}).\]
-The first five minors have exactly their prescribed values. The last is $(p_{13}p_{24}-p_{23}p_{14})/d=p_{34}$ by the relation. If another minor is nonzero, permute rows to put that pair first, keeping the induced signs on every prescribed coordinate, perform the construction and undo the permutation. A nonzero minor ensures rank two. Scaling all six coordinates represents the same two-plane, while the construction itself has retained the original scale.
+Conversely, suppose $d=p_{12}\ne0$. Use the rows
+\[(1,0),\quad(0,d),\quad(-p_{23}/d,\,p_{13}),\quad(-p_{24}/d,\,p_{14}).\]
+The minors on the row pairs $12,13,14,23,24$ are exactly $d,p_{13},p_{14},p_{23},p_{24}$. The last minor is $(p_{13}p_{24}-p_{23}p_{14})/d$, which equals $p_{34}$ by the relation. If a different coordinate is nonzero, permute the rows to bring that pair first, keeping track of the signs this puts on each coordinate, construct the matrix, and permute back. A nonzero minor makes the rank two. Scaling all six coordinates gives the same two-plane, but the construction keeps the original scale.
 \end{solution}
 \begin{solution}{linear:ex:catalan}
-\idea Catalan entries count paths constrained below the diagonal, and disjoint families are forced into nested corners.
-\writeup Work in a finite bounding region of $y\le x$, with $A_i=(-i,-i)$ and $B_j=(j,j)$. Translation gives path count $C_{i+j}$. Any inverted pairing $i<j$, $l>m$ forces intersection: at anti-diagonal $s=-2i$, the path from $A_i$ has $x=-i$ and the other has $x\ge-i$; at $s=2m$ the path ending at $B_m$ has $x=m$ and the other has $x\ge m$. The difference changes by at most one, so it hits zero. Thus only identity pairing survives LGV.
+\idea Catalan numbers count paths below the diagonal, and disjoint families are forced into nested corners.
+\writeup Work in a finite part of the region $y\le x$, with $A_i=(-i,-i)$ and $B_j=(j,j)$. By translation the number of paths is $C_{i+j}$. An inverted pairing $i<j$, $l>m$ forces a meeting. On the anti-diagonal $s=-2i$ the path from $A_i$ has $x=-i$ and the other path has $x\ge-i$, because it stays below the diagonal. On $s=2m$ the path ending at $B_m$ has $x=m$ and the other has $x\ge m$. The difference of the $x$ coordinates changes by at most one per anti-diagonal and has opposite signs at the two ends, so it is zero somewhere. Only the identity pairing survives.
 
-The zeroth path is the single origin. Inductively, once earlier paths are the corners east from $(-k,-k)$ to $(k,-k)$ then north to $(k,k)$, path $i$ cannot turn north before $x=i$: it would enter the preceding corner. Since its endpoint has $x=i$, it must turn there, determining it uniquely. These corners are disjoint, so the first determinant is one.
+The zeroth path is the single point at the origin. Suppose the earlier paths are the corners that go east from $(-k,-k)$ to $(k,-k)$ and then north to $(k,k)$. Path $i$ cannot turn north before $x=i$, or it would enter the previous corner, and its endpoint has $x=i$, so it turns exactly there. There is one disjoint system, and the first determinant is one.
 
-For the shifted entries use $B_j=(j+1,j+1)$. The same anti-diagonal comparison excludes inverted endpoints. The base path is forced east then north by the diagonal constraint; induction forces the corners east from $(-i,-i)$ to $(i+1,-i)$ then north to $(i+1,i+1)$. There is again one system, giving the second determinant.
+For the shifted entries use $B_j=(j+1,j+1)$. The same comparison excludes inverted pairings. The zeroth path is forced to go east and then north by the diagonal constraint, and induction forces the corners east from $(-i,-i)$ to $(i+1,-i)$ and then north to $(i+1,i+1)$. Again there is one system.
 \end{solution}
 \begin{solution}{linear:ex:hex2}
-\idea Evaluate the first two determinant sizes and telescope the matching product factors.
-\writeup A single chain gives $T(a,b,1)=\binom{a+b}a$. The height-one product telescopes over $j$, then $i$, to $\prod_{i=1}^a(i+b)/i$, the same binomial coefficient. At height two,
+\idea Evaluate the $1\times1$ and $2\times2$ determinants, and telescope the matching layers of MacMahon's product.
+\writeup With one chain, $T(a,b,1)=\binom{a+b}a$. In MacMahon's product at $c=1$, the factor $\prod_j\frac{i+j}{i+j-1}$ telescopes over $j$ to $\frac{i+b}{i}$, and the product over $i$ is $\binom{a+b}a$. At $c=2$,
 \[T(a,b,2)=\binom{a+b}a^2-\binom{a+b}{a+1}\binom{a+b}{a-1}
- =\binom{a+b}a^2\frac{a+b+1}{(a+1)(b+1)}.
+ =\binom{a+b}a^2\frac{a+b+1}{(a+1)(b+1)},
 \]
-Here the neighbouring binomial ratios are $b/(a+1)$ and $a/(b+1)$. The product's second-layer factors telescope to $\prod_{i=1}^a(i+b+1)/(i+1)=\binom{a+b}a(a+b+1)/((a+1)(b+1))$. Multiply by the first layer to prove agreement, including the value $20$ at $a=b=2$.
+using the ratios $\binom{a+b}{a+1}/\binom{a+b}a=\frac{b}{a+1}$ and $\binom{a+b}{a-1}/\binom{a+b}a=\frac{a}{b+1}$, and $1-\frac{ab}{(a+1)(b+1)}=\frac{a+b+1}{(a+1)(b+1)}$. In the product, the layer $k=2$ telescopes over $j$ to $\frac{i+b+1}{i+1}$, and over $i$ to $\binom{a+b}a\frac{a+b+1}{(a+1)(b+1)}$. Multiplying by the first layer gives agreement. At $a=b=2$ the value is $36\cdot\frac{5}{9}=20$.
 \end{solution}
 \begin{solution}{linear:ex:vandermondelgv}
-\idea Interpret the binomial entries as paths and construct a disjoint family whenever every diagonal entry is feasible.
-\writeup Take $A_i=(0,-a_i)$ and $B_j=(b_j,-b_j)$. There are $b_j$ east steps and $a_i-b_j$ north steps, giving $\binom{a_i}{b_j}$. Reversing both endpoint lists makes each move north-west and changes the determinant by the square of a permutation sign, hence leaves it unchanged. The planar lemma and LGV make the determinant a non-negative count with identity pairing. If $a_i<b_i$, that diagonal path is impossible, so the count is zero.
+\idea Read the binomial entries as path counts and build a disjoint family whenever every diagonal entry is possible.
+\writeup Take $A_i=(0,-a_i)$ and $B_j=(b_j,-b_j)$. A path makes $b_j$ east steps and $a_i-b_j$ north steps, so there are $\binom{a_i}{b_j}$. Reversing the order of both lists makes them move north-west, and changes the determinant by the square of a permutation sign, which is $1$. The planar lemma and Theorem~\ref{linear:thm:lgv} make the determinant the number of disjoint systems with the identity pairing, which is non-negative. If $a_i<b_i$ for some $i$, the diagonal path $A_i\to B_i$ does not exist, so the count is zero.
 
-Otherwise let each path go east to $(b_i,-a_i)$, then north to $B_i$. Distinct horizontal parts use different rows and vertical parts use different columns. For $i<j$, the $j$th horizontal segment lies below the $i$th vertical segment, while the $i$th horizontal segment stops before reaching the $j$th column. Therefore the paths are disjoint and contribute at least one, proving strict positivity.
+Otherwise, let path $i$ go east to $(b_i,-a_i)$ and then north to $B_i$. The horizontal parts lie in different rows and the vertical parts in different columns. For $i<j$, the horizontal part of path $j$ lies below the vertical part of path $i$, and the horizontal part of path $i$ stops before the column of path $j$. So the paths are disjoint, the count is at least one, and the determinant is positive.
 \end{solution}
 \begin{solution}{linear:ex:calisson}
-\idea The two chain-step counts fix two orientations; the hexagon's area fixes the third.
-\writeup Each of the $c$ chains has $a$ east and $b$ north steps, so it contains $a$ and $b$ lozenges of the two vertical-sided kinds. Their totals are $ca$ and $cb$. The hexagon splits into three lattice parallelograms, containing $2ab,2bc,2ca$ unit triangles. Every tiling therefore has $ab+bc+ca$ lozenges, leaving $ab$ of the third orientation. At equal side lengths all three totals are $n^2$. David--Tomei's cube-stack picture gives another view of these fixed projected face counts.
+\idea The two step counts of each chain fix two orientations; the area of the hexagon fixes the third.
+\writeup Each of the $c$ chains makes $a$ east and $b$ north steps, so it contains $a$ lozenges of one vertical-sided kind and $b$ of the other. The totals are $ca$ and $cb$. The hexagon splits into three lattice parallelograms with $2ab$, $2bc$ and $2ca$ unit triangles, so every tiling has $ab+bc+ca$ lozenges, and $ab$ of them have the third orientation. When $a=b=c=n$ all three numbers are $n^2$. David and Tomei's cube-stack picture gives another view: the three kinds of lozenges are the faces of the stack seen from the three directions, and their numbers are the areas of the three walls of the box.
 \end{solution}
 \begin{solution}{ex:v8cBa}
-\idea Over the reals a sum of squared minors measures area; in a finite field it need not be positive.
-\writeup The minors are $p_{12}=1,p_{13}=1,p_{23}=-1$. The Gram matrix is $\begin{pmatrix}2&1\\1&2\end{pmatrix}$, with determinant three, equal to $1^2+1^2+(-1)^2$. Thus the real area is $\sqrt3$. Modulo three the columns remain independent because $p_{12}=1$, but the Gram determinant vanishes. Cauchy--Binet still holds as an algebraic identity; the real inference from a zero sum of squares to vanishing of every summand does not apply in $\mathbb F_3$.
+\idea Over the reals a sum of squared minors measures area; in a finite field a sum of squares can vanish.
+\writeup The minors are $p_{12}=1$, $p_{13}=1$ and $p_{23}=-1$. The Gram matrix is $\begin{pmatrix}2&1\\1&2\end{pmatrix}$, with determinant $3=1^2+1^2+(-1)^2$. So the real area is $\sqrt3$. Modulo three the columns are still independent, because $p_{12}=1\ne0$, but the Gram determinant is $3=0$. Cauchy--Binet still holds as an algebraic identity. What fails in $\mathbb F_3$ is the real step from ``a sum of squares is zero'' to ``each square is zero''.
 \end{solution}
 \begin{solution}{ex:v8cBb}
-\idea Formal invertibility of the whole matrix does not guarantee that each interior divisor is nonzero.
-\writeup The matrix $(1+t)I_4$ has zero entry in position $(2,3)$. Computing its contiguous third minor at $(1,2)$ requires division by exactly that entry, so the literal algorithm encounters $0/0$. With independent $t_{ij}$, every contiguous minor has a nonzero generic determinant as its highest-degree part. Each required divisor is consequently nonzero in the rational-function field, and condensation succeeds there. The result is the determinant polynomial before specialising the parameters to zero.
+\idea An invertible matrix can still have a zero among the divisors that condensation uses.
+\writeup The matrix $(1+t)I_4$ has a zero in position $(2,3)$. The $3\times3$ contiguous minor with top-left corner $(1,2)$ is computed by dividing by exactly that entry. The numerator is $A^{(2)}_{12}A^{(2)}_{23}-A^{(2)}_{13}A^{(2)}_{22}$, and $A^{(2)}_{12}=A^{(2)}_{13}=0$, so the algorithm meets $0/0$. With independent variables $t_{ij}$, every contiguous minor has, as its part of highest degree, the determinant of a matrix of distinct variables, which is a nonzero polynomial. So every divisor is nonzero in the field of rational functions, and condensation runs to the end there. The result is the determinant as a polynomial, and the variables can then be set to zero.
 \end{solution}
 \begin{solution}{ex:v8cBc}
 \idea Binomial polynomials have the same degrees as monomials, with known leading coefficients.
-\writeup The change from $1,x,\ldots,x^{k-1}$ to $\binom{x}{0},\ldots,\binom{x}{k-1}$ is triangular with diagonal $1/j!$. Evaluation therefore multiplies the ordinary Vandermonde determinant by $\prod_{j=0}^{k-1}(j!)^{-1}$, yielding the formula. Every factor $a_l-a_i$ is positive for increasing real nodes. For non-negative integer nodes this proves the desired special-case positivity directly; also $a_i\ge i-1=b_i$ in this case.
+\writeup The polynomial $\binom{x}{j}$ has degree $j$ and leading coefficient $1/j!$. So the change from $1,x,\ldots,x^{k-1}$ to $\binom x0,\ldots,\binom x{k-1}$ is a triangular matrix with diagonal $1/0!,\ldots,1/(k-1)!$. The matrix in the exercise is the Vandermonde matrix $(a_i^{j-1})$ times that change of basis. Its determinant is therefore the Vandermonde determinant $\prod_{i<l}(a_l-a_i)$ times $\prod_{j=0}^{k-1}(j!)^{-1}$. For increasing nodes every factor $a_l-a_i$ is positive. With $b_j=j-1$ this is the case of Exercise~\ref{linear:ex:vandermondelgv}; there $a_i\ge i-1=b_i$ holds automatically for increasing non-negative integers, consistent with positivity.
 \end{solution}
 \begin{solution}{ex:v8cBd}
-\idea Removing adjacent corner rows and columns keeps or shifts the binomial parameter by one.
-\writeup Let $M_{ij}=\binom{a+b}{a+i-j}$. Its two diagonal corner minors are both $T(a,b,c-1)$ and its central minor is $T(a,b,c-2)$. The opposite corner minors have lower parameters $a+1+i-j$ and $a-1+i-j$, giving $T(a+1,b-1,c-1)$ and $T(a-1,b+1,c-1)$. Desnanot--Jacobi proves the recurrence. When $a=0$ or $b=0$, the defining matrix is triangular with diagonal one, so its determinant is one; the size-zero case is the empty determinant. At $(2,2,2)$ the recurrence reads $20\cdot1=6^2-4\cdot4$, verified by the one- and two-dimensional determinants already evaluated.
+\idea Deleting rows and columns at the corners keeps the binomial parameter or shifts it by one.
+\writeup Let $M_{ij}=\binom{a+b}{a+i-j}$ for $1\le i,j\le c$. Deleting the first row and column, or the last row and column, leaves a matrix of the same form of size $c-1$, so both diagonal corner minors equal $T(a,b,c-1)$, and the central minor is $T(a,b,c-2)$. Deleting the first row and the last column gives entries $\binom{a+b}{a+1+i-j}$, which is the matrix for $(a+1,b-1)$; deleting the last row and the first column gives $(a-1,b+1)$. Desnanot--Jacobi is the recurrence. When $a=0$ the entries are $\binom{b}{i-j}$, which vanish above the diagonal and equal one on it, so the determinant is one. When $b=0$ the entries are $\binom{a}{a+i-j}$, which vanish below the diagonal and equal one on it, so again the determinant is one. At $(2,2,2)$ the recurrence reads $20\cdot1=6^2-4\cdot4$, using $T(2,2,1)=\binom42=6$ and $T(3,1,1)=T(1,3,1)=\binom43=4$.
+\end{solution}
+\begin{solution}{linear-ch02-volume:ex:projarea}
+\idea Squared areas of the three shadows add up to the squared area.
+\writeup For the columns $(1,2,2)$ and $(2,1,-2)$, the minors on rows $12$, $13$, $23$ are $1\cdot1-2\cdot2=-3$, $1\cdot(-2)-2\cdot2=-6$ and $2\cdot(-2)-2\cdot1=-6$. By Corollary~\ref{linear:cor:pythagoras} the squared area is $9+36+36=81$, so the area is $9$. Check: both vectors have length $3$, and their dot product is $2+2-4=0$. They are perpendicular, so the parallelogram is a $3\times3$ square, of area $9$.
+\end{solution}
+\begin{solution}{linear-ch02-volume:ex:tridiag}
+\idea All four corner minors of a tridiagonal matrix are again tridiagonal or triangular.
+\writeup Call the matrix $T_n$. Deleting the first row and column, or the last row and column, leaves $T_{n-1}$; deleting both leaves $T_{n-2}$. Deleting the first row and the last column leaves the matrix with entries $(T_n)_{r+1,c}$ for $1\le r,c\le n-1$. Its diagonal entries are $(T_n)_{c+1,c}=1$, and below the diagonal the entries $(T_n)_{r+1,c}$ with $r+1-c\ge2$ are zero. So it is upper triangular with ones on the diagonal, and its determinant is $1$. By symmetry the minor with the last row and first column deleted is $1$ too. Desnanot--Jacobi gives $D_nD_{n-2}=D_{n-1}^2-1$ for $n\ge3$. Now $D_1=2$ and $D_2=4-1=3$. If $D_{n-1}=n$ and $D_{n-2}=n-1$, then $D_n=(n^2-1)/(n-1)=n+1$. By induction $D_n=n+1$ for all $n\ge1$; for example $D_4=5$.
+\end{solution}
+\begin{solution}{linear-ch02-volume:ex:thinhex}
+\idea For $a=b=1$ the binomial entries are $\binom2{1+i-j}$, which are $2$, $1$ or $0$.
+\writeup The entry $\binom{2}{1+i-j}$ is $2$ when $i=j$, $1$ when $|i-j|=1$, and $0$ otherwise. So the $c\times c$ tiling matrix is $T_c$, and $T(1,1,c)=D_c=c+1$ by Exercise~\ref{linear-ch02-volume:ex:tridiag}. In a $1\times1\times c$ box a stack of cubes is a single column, whose height can be $0,1,\ldots,c$: that is $c+1$ stacks. MacMahon's product agrees: at $a=b=1$ it is $\prod_{k=1}^c\frac{k+1}{k}=c+1$.
 \end{solution}
 
 \section*{Sources and further reading}

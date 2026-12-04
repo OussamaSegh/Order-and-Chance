@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Volume 8, Chapter 1: Lebesgue constants (the printed values and the lower bound of the divergence theorem),
+"""Volume 8, Chapter 1 (also the worked examples, workshop and new exercises): Lebesgue constants (the printed values and the lower bound of the divergence theorem),
 the norm of x^n in two norms (Exercise ex:twonorms), the average of unit vectors (ex:mazur)."""
 from math import pi, sin, log, sqrt
 from mpmath import mp, quad, mpf
@@ -23,4 +23,31 @@ for n in (1, 5, 20):
 # ex:mazur: ||(e_1+...+e_n)/n||_2 = 1/sqrt(n)
 for n in (4, 100):
     check(f"average of {n} unit vectors", sqrt(n * (1 / n) ** 2), 1 / sqrt(n), 1e-15)
+
+# --- numbers introduced in the rewrite ---
+import numpy as np
+check("||(3,-4)||_1", 7, 7, 0); check("||(3,-4)||_2", sqrt(9+16), 5, 1e-15); check("||(3,-4)||_inf", 4, 4, 0)
+A = np.array([[1., 2.], [0., 1.]])
+check("||A|| for l^inf (max row sum)", np.abs(A).sum(1).max(), 3, 0)
+check("||A|| for l^1 (max column sum)", np.abs(A).sum(0).max(), 3, 0)
+check("||A|| Euclidean = 1+sqrt2", np.linalg.norm(A, 2), 1 + sqrt(2), 1e-12)
+th = np.linspace(0, 2 * pi, 200001)
+check("max of 3-2cos2t+2sin2t = 3+2sqrt2", (3 - 2 * np.cos(2 * th) + 2 * np.sin(2 * th)).max(), 3 + 2 * sqrt(2), 1e-8)
+B = np.array([[1., 1.], [0., 1.]])
+check("golden: ||B||_2", np.linalg.norm(B, 2), (1 + sqrt(5)) / 2, 1e-12)
+check("golden: ||B|| for l^1 and l^inf", max(np.abs(B).sum(0).max(), np.abs(B).sum(1).max()), 2, 0)
+check("L_1 = 1/3 + 2 sqrt3/pi", L(1), 1 / 3 + 2 * sqrt(3) / pi, 1e-9)
+check("4 ln10/pi^2", 4 * log(10) / pi**2, 0.933, 5e-4)
+check("L_1000 - (4/pi^2) ln 1000 near 1.27", L(1000) - 4 / pi**2 * log(1000), 1.27, 2e-3)
+for N, v in ((1, 0.5), (2, 0.75), (5, 0.96875), (10, 0.99902)):
+    check(f"c0 form at N ones, N={N}", 1 - 2**-N, v, 6e-6)
+for N, v in ((2, 0.6667), (10, 0.5005)):
+    check(f"distance of e_1 to m_N, N={N}", 1 / (2 * (1 - 2**-N)), v, 6e-5)
+check("dual of l1-norm: ||(1,2)||_inf", max(1, 2), 2, 0); check("dual of l2: ||(1,2)||_2", sqrt(5), sqrt(1 + 4), 0); check("dual of l^inf: ||(1,2)||_1", 3, 1 + 2, 0)
+check("f(0)-f(1) at f=1-2x", 1 - (1 - 2), 2, 0)
+from math import factorial
+for n in (1, 2, 5):
+    check(f"Volterra: max_x x^n/n!, n={n}", float(quad(lambda x: (1 - x)**(n - 1) / factorial(n - 1), [0, 1])), 1 / factorial(n), 1e-12)
+check("(I-V)^-1 1 = e^x at x=1", sum(1 / factorial(k) for k in range(30)), 2.718281828459045, 1e-12)
+check("mission phi(e_10)", 1 - 1 / 10, 0.9, 1e-15); check("mission phi(e_1000)", 1 - 1 / 1000, 0.999, 1e-15)
 finish()

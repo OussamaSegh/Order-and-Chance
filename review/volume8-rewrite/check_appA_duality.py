@@ -176,4 +176,6 @@ check_true("2+X+X^2 = 2 Q0 + 1 Q1 + (17/6) Q2", sp.expand(2*Q[0] + Q[1] + sp.Rat
 
 # --- the bridge: P -> P'(1) is unbounded for the sup norm on [0,1]
 check_true("X^n has sup 1 on [0,1] and derivative n at 1", all(sp.diff(X**n, X).subs(X, 1) == n for n in range(1, 8)))
+check("area of the image of the unit square under (2x+y, x+2y)", sp.Matrix([[2, 1], [1, 2]]).det(), 3, 0)
+check_true("trace pairing: tr(E21 X) = x12", (sp.Matrix([[0, 0], [1, 0]]) * sp.Matrix(2, 2, sp.symbols('x11 x12 x21 x22'))).trace() == sp.Symbol('x12'))
 finish()

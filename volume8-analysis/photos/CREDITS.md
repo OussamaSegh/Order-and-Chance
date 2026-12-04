@@ -2,7 +2,7 @@
 
 Every photograph in this volume is stored here. Nothing is hotlinked. Captions in the chapters repeat the credit. Print height is capped in `main.tex` at 1.65 in, or at pixel-height/300 when that is shorter, so the short side stays at least 300 pixels per inch.
 
-Five files are byte-for-byte copies of the public-domain portraits already used in Volume 5. Their credits there are the provenance. The hashes below are of the files in this directory.
+Seven files are byte-for-byte copies of public-domain portraits already used in Volumes 1, 5 and 6. Their credits there are the provenance. The hashes below are of the files in this directory.
 
 | File | What it is | Licence | SHA256 |
 | --- | --- | --- | --- |
@@ -11,6 +11,8 @@ Five files are byte-for-byte copies of the public-domain portraits already used 
 | `cauchy.jpg` | Augustin-Louis Cauchy (1789–1857). Illustration from *Das neunzehnte Jahrhundert in Bildnissen*, Berlin, 1901. 280×388. | Public domain | `698c31e9d55daf8fd57d5c7544d36ec0c7eea5341dc8d060ca1f7efa17429907` |
 | `poisson.jpg` | Siméon Denis Poisson (1781–1840). Lithograph by François-Séraphin Delpech, after Nicolas Eustache Maurin. Commons thumbnail, short side 1280. 1280×1920. | Public domain | `8d97a7f3e247117a5fe2ffebce71ec93b4d700d01fea3256d5484d353ace94fa` |
 | `riemann.jpg` | Bernhard Riemann (1826–1866). Photograph, 1863. 824×900. | Public domain | `46a0dca7a7dd957b44d8843517f464ba1e19a3ffd4b395a1c7f20f8c9765835e` |
+| `ramanujan.jpg` | Srinivasa Ramanujan (1887–1920). Passport photograph, 1919. Copy of `volume6-crossroads/photos/ramanujan.jpg`; source [File:Srinivasa Ramanujan - OPC - 1.jpg](https://commons.wikimedia.org/wiki/File:Srinivasa_Ramanujan_-_OPC_-_1.jpg). 960×1315. | Public domain | `04c8b2515745736d0a51db729658c7e3d06f32e51f1caec671b9cf0585e40fce` |
+| `sylvester.jpg` | James Joseph Sylvester (1814–1897). Photograph, nineteenth century. Copy of `volume1-first-principles/photos/sylvester.jpg`, whose credit there is the provenance. 287×400. | Public domain | `b1129001b3b0aff5bb2cc82e1cdc4668032adcd8365c0f84cf9d9dbb37b19d57` |
 
 The remaining files were downloaded from Wikimedia Commons on 13 November 2026. No scene was edited in this book. Kirchhoff and Schwarz are Commons scalings of larger files, because the originals are several thousand pixels on a side. The pixels are that scaling and nothing else.
 

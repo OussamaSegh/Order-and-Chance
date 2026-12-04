@@ -132,4 +132,17 @@ for n in range(1, 9):
     check(f"tridiagonal (2,1) determinant n={n}", Tn.det(), n + 1, 0)
     if n >= 2:
         check(f"deleting row 1, column n gives determinant 1 (n={n})", Tn[1:, :n-1].det(), 1, 0)
+
+# --- added prose numbers
+check_true("binom(i+j,i) 3x3 is [[1,1,1],[1,2,3],[1,3,6]] with det 1",
+           sp.Matrix(3, 3, lambda i, j: comb(i+j, i)) == sp.Matrix([[1, 1, 1], [1, 2, 3], [1, 3, 6]]) and sp.Matrix([[1, 1, 1], [1, 2, 3], [1, 3, 6]]).det() == 1)
+Bs = Bz.extract([1, 0, 2], [0, 1, 2])
+check("zero-centre matrix after a row swap: centre 1, det 2", Bs.det(), 2, 0)
+check_true("its stage-two minors are -1, 1, 1, -1", sp.Matrix(2, 2, lambda i, j: Bz[i:i+2, j:j+2].det()) == sp.Matrix([[-1, 1], [1, -1]]))
+C2 = sp.Matrix([[2, 1], [1, 2]])
+check_true("A^2 - 4A + 3I = 0 for [[2,1],[1,2]]", C2**2 - 4*C2 + 3*sp.eye(2) == sp.zeros(2, 2))
+check("workshop: sum over (h11,h22) of (h11-h22+1)^2", sum((a - b + 1)**2 for a in range(3) for b in range(a + 1)), 20, 0)
+check("MacMahon product at (2,2,2)", mac(2, 2, 2), 20, 0)
+check("expansion of the 980 determinant", 20*(400-225) - 15*(300-90) + 6*(225-120), 980, 0)
+check("first-row expansion of A: 2*3 - 1*2", 2*3 - 1*2, 4, 0)
 finish()

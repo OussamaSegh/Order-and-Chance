@@ -100,4 +100,31 @@ check("figure: 598 + 2 = 2n poles from det(I - uA + 2u^2 I), n = 300", len(r), 6
 # Chernoff algebra: the exponent with r = eps(1 - alpha)/10
 eps, al = sp.symbols("epsilon alpha", positive=True); rr = eps*(1 - al)/10
 check_true("Chernoff exponent = -eps^2 (1-alpha) t/20", sp.simplify(-rr*eps + 5*rr**2/(1 - al) + eps**2*(1 - al)/20) == 0)
+# rewrite: Petersen walk, bit budget, degree 63, Petersen prime cycles, cube N_4
+from fractions import Fraction as Fr
+Pg = nx.petersen_graph(); M = [[Fr(0), Fr(1), Fr(0)], [Fr(1, 3), Fr(0), Fr(2, 3)], [Fr(0), Fr(1, 3), Fr(2, 3)]]
+row = [Fr(1), Fr(0), Fr(0)]; rows = [row]
+for _ in range(8): row = [sum(row[i]*M[i][j] for i in range(3)) for j in range(3)]; rows.append(row)
+check_true("Petersen layer rows t=2..4", rows[2] == [Fr(1, 3), 0, Fr(2, 3)] and rows[3] == [0, Fr(5, 9), Fr(4, 9)] and rows[4] == [Fr(5, 27), Fr(4, 27), Fr(2, 3)])
+check_true("Petersen return formula", all(rows[t][0] == (1 + 5*Fr(1, 3)**t + 4*Fr(-2, 3)**t)/10 for t in range(9)))
+Pm = nx.to_numpy_array(Pg)/3; p8 = np.linalg.matrix_power(Pm, 8)[0]
+check("Petersen TV at t=2", float(sum(abs(rows[2][k] - Fr([1, 3, 6][k], 10)) for k in range(3))/2), 0.3, 1e-12)
+check("Petersen TV at t=8", 0.5*np.abs(p8 - 0.1).sum(), 0.0311, 1e-4); check("bound at t=8", sqrt(10)/2*(2/3)**8, 0.062, 5e-4)
+check_true("layer eigenvalues 1, 1/3, -2/3", np.allclose(sorted(np.linalg.eigvals(np.array(M, dtype=float)).real), [-2/3, 1/3, 1]))
+check("lazy C10 second eigenvalue", 0.5 + 0.5*np.cos(2*pi/10), 0.905, 5e-4)
+check_true("degree 63 is the first with 2 sqrt(d-1) <= d/4", min(dd for dd in range(2, 200) if 2*sqrt(dd - 1) <= dd/4) == 63)
+check("2 sqrt 63 / 64", 2*sqrt(63)/64, 0.248, 5e-4); check("t for (3/4)^t <= 2^-9", 9/np.log2(4/3), 21.7, 0.05); check("bits", 100 + 6*22, 232, 0)
+from collections import Counter
+cyc = Counter(len(c) for c in nx.simple_cycles(Pg.to_directed()) if len(c) > 2)
+check_true("Petersen cycles: 12 pentagons, 10 hexagons, 0 heptagons, 15 octagons, 20 nonagons, no Hamiltonian cycle", {k: v//2 for k, v in cyc.items()} == {5: 12, 6: 10, 8: 15, 9: 20})
+Bp = hashimoto(Pg); Np = {k: round(np.trace(np.linalg.matrix_power(Bp, k))) for k in range(1, 21)}; prp = prims(Np, 20)
+s = [2, 1]; tt = [2, -2]
+for k in range(2, 9): s.append(s[-1] - 2*s[-2]); tt.append(-2*tt[-1] - 2*tt[-2])
+check_true("s_k, t_k table", s[1:8] == [1, -3, -5, 1, 11, 9, -13] and tt[1:8] == [-2, 0, 4, -8, 8, 0, -16] and s[8] == -31 and tt[8] == 32)
+check_true("N_k = 2^k+1+5s_k+4t_k+5(1+(-1)^k)", all(Np[k] == 2**k + 1 + 5*s[k] + 4*tt[k] + 5*(1 + (-1)**k) for k in range(1, 9)))
+check_true("Petersen N_5 = N_6 = 120, N_7 = 0, N_8 = 240", (Np[5], Np[6], Np[7], Np[8]) == (120, 120, 0, 240))
+check("pi(20)", prp[20], 52254, 0); check("pi(10)", prp[10], 120, 0)
+Bc = hashimoto(nx.hypercube_graph(3)); check("cube N_4", round(np.trace(np.linalg.matrix_power(Bc, 4))), 48, 0)
+check("tree a_8 for d = 3", tree_walks(3, 8), 543, 0); check("a_80^(1/80)", tree_walks(3, 80)**(1/80), 2.67, 5e-3)
+A4 = nx.to_numpy_array(nx.complete_graph(4)); check_true("K_4: A^2 - 3I = 2A", np.allclose(A4 @ A4 - 3*np.eye(4), 2*A4))
 finish()
