@@ -1,161 +1,285 @@
 \chapter{The Poisson Clock}
 
 \begin{center}\itshape
-Buses arrive according to a Poisson clock of rate $\lambda$.\\
-At a fixed time, your mean wait is $1/\lambda$, not half the mean gap.
+Buses come every ten minutes on average, at random moments. You arrive at the stop.\\
+Your average wait is ten minutes, not five.
 \end{center}
 
-Suppose the average time between buses is ten minutes. Should a passenger arriving at a fixed time wait five minutes on average? That would be natural if every gap were exactly ten minutes. It is not right for random exponential gaps: a passenger is more likely to land in a long gap than in a short one.
+A shop door opens about six times an hour, and nobody coordinates the customers. How long until the next one comes in? Here is a first model. Cut the hour into $3600$ seconds. In each second, independently, a customer arrives with probability $\frac1{600}$, so that the hour brings $6$ customers on average. The wait for the next customer is a geometric wait, as in Volume~1. It exceeds ten minutes when $600$ seconds in a row bring nobody:
+\[
+ P(\text{wait}>10\text{ minutes})=\Bigl(1-\frac1{600}\Bigr)^{600}\approx0.3676.
+\]
+Now change the grid. With one chance a minute, of probability $\frac1{10}$, the same event has probability $0.9^{10}\approx0.349$. With one chance every ten seconds, of probability $\frac1{60}$, it has probability $(\frac{59}{60})^{60}\approx0.365$. The finer the grid, the closer the answer comes to one number, $e^{-1}\approx0.3679$. Figure~\ref{fig:c10-grid} shows the whole curve settling. The number of customers in the hour behaves the same way: it is binomial$(3600,\frac1{600})$, and Theorem~\ref{thm:poissonlimit} in Chapter~2 says that such a count is nearly Poisson with mean $6$.
 
-We will build the model from independent waiting times, prove the counting rule, and then explain why the passenger's remaining wait is still ten minutes. The same clock will let us combine arrival streams, split one stream into colours, and describe customers waiting for service. Each conclusion depends on the Poisson model, not merely on knowing an average arrival rate.
+\begin{figure}[ht]
+\centering
+\fig{c10-grid}
+\caption{The chance of waiting more than $x$ minutes for a customer, when the hour holds six customers on average. Grey: one chance a minute. Rust: one chance every ten seconds. Charcoal: the limit $e^{-x/10}$. At ten minutes the limit is $e^{-1}$.}
+\label{fig:c10-grid}
+\end{figure}
+
+So there is a limiting object: waits with the survival function $e^{-x/10}$, and counts with a Poisson law. This chapter builds it directly, as a clock that ticks at random moments, and asks what it does.
+
+\begin{think}
+Buses come at random moments like these customers, ten minutes apart on average. You arrive at the stop at noon. What is your average wait? Write down a number before reading on.
+\end{think}
+
+Five minutes is the natural guess. It would be right if the buses came exactly every ten minutes. For the random clock the answer is ten minutes, and the reason is not that buses are late. You are more likely to arrive during a long gap than during a short one. Section~\ref{sec:c10-bus} makes this exact.
+
+Sim\'eon Denis Poisson wrote down the law of rare events in his \emph{Recherches sur la probabilit\'e des jugements} of 1837, as a limit of binomial laws. In 1909 Agner Krarup Erlang, an engineer at the Copenhagen Telephone Company, found that calls arriving at a telephone exchange follow the same law. The queue at the end of this chapter is his kind of question.
+
+% PORTRAIT: Siméon Denis Poisson — the Poisson law (1837), the limit of rare events behind this chapter's clock
+
+The chapter has three parts. A single wait comes first, and its lack of memory. Then the clock: its counts, and where its ticks fall. Then what the clock can do: split into streams, merge with another clock, meet a passenger at a bus stop, and feed a queue.
 
 \section{The exponential law}
 
-A random variable $E$ is exponential of rate $\lambda>0$ when $P(E>t)=e^{-\lambda t}$ for $t\ge0$. It has density $\lambda e^{-\lambda t}$ on $(0,\infty)$ and mean $1/\lambda$.
+The geometric wait of Volume~1 has a striking property. A coin that has failed ten times is no more likely to succeed on the next toss. The wait forgets the failures. The waits in Figure~\ref{fig:c10-grid} come from finer and finer coins, and they keep this property in the limit.
+
+A random variable $E$ is \emph{exponential of rate} $\lambda>0$ when $P(E>t)=e^{-\lambda t}$ for $t\ge0$. Chapter~5 gave its density, $\lambda e^{-\lambda t}$ on $(0,\infty)$, and its mean, $1/\lambda$, and built as many independent exponentials as we like from independent uniforms. The rate is the number of events per unit time. Six customers an hour is a rate of $6$ per hour, or $\frac1{10}$ per minute, and the mean wait is ten minutes.
+
+\begin{examplex}[a wait that forgets]
+Let $E$ be exponential of rate $\frac1{10}$, in minutes. Then $P(E>10)=e^{-1}\approx0.368$ and $P(E>20)=e^{-2}\approx0.135$. Suppose you have already waited ten minutes. The chance of waiting ten more is
+\[
+ P(E>20\mid E>10)=\frac{e^{-2}}{e^{-1}}=e^{-1},
+\]
+the same as the chance of waiting ten minutes from the start. In general $P(E>s+t\mid E>s)=e^{-\lambda(s+t)}/e^{-\lambda s}=e^{-\lambda t}$. After any wait, the remaining wait is a fresh exponential, with mean ten minutes again. A bus that runs on this clock does not become due because you have waited.
+\end{examplex}
+
+Which waiting times forget like this? Write $G(t)=P(T>t)$ for the survival function. Forgetting means $P(T>s+t\mid T>s)=P(T>t)$, that is, $G(s+t)=G(s)G(t)$. The exponential is the only answer.
 
 \begin{proposition}[memorylessness]\label{prop:memoryless}
 Let $T>0$ be a random variable with a continuous survival function $G(t)=P(T>t)$, not almost surely infinite, and with $G(s+t)=G(s)G(t)$ for all $s,t\ge0$. Then $T$ is exponential.
 \end{proposition}
 \begin{proof}
-The equation $G(0)=G(0)^2$ forces $G(0)\in\{0,1\}$. The law $T=0$ almost surely has $G(0)=0$ and is not exponential. The hypothesis that $T>0$ almost surely means $P(T>0)=1$, so $G(0)=1$. If $G(1)=0$, then $G(1/n)^n=0$, so $G(1/n)=0$, and continuity forces $G(0)=0$, which is absurd. If $G(1)=1$, monotonicity and $G(0)=1$ give $G(t)=1$ for $0\le t\le1$. Multiplicativity then gives $G(t)=1$ for every $t\ge0$, so $T$ would be infinite almost surely, contrary to the assumption. So $G(1)=e^{-\lambda}$ for some $\lambda>0$. For an integer $q\ge1$, $G(1)=G(1/q)^q$, hence $G(1/q)=e^{-\lambda/q}$. For an integer $p\ge0$, $G(p/q)=G(1/q)^p=e^{-\lambda p/q}$. Continuity extends the formula from the nonnegative rationals to every $t\ge0$.
+The equation with $s=t=0$ gives $G(0)=G(0)^2$, and $G(0)=P(T>0)=1$.
+
+\emph{The value at $1$.} If $G(1)=0$, then $G(\frac1n)^n=G(1)=0$ for every $n$, so $G(\frac1n)=0$. Continuity would force $G(0)=0$, which is false. If $G(1)=1$, then $G(t)=1$ for $0\le t\le1$, because $G$ is nonincreasing and $G(0)=1$. Multiplicativity then gives $G(t)=1$ for every $t\ge0$, and $T$ would be infinite almost surely. So $0<G(1)<1$, and we can write $G(1)=e^{-\lambda}$ with $\lambda>0$.
+
+\emph{Rational times.} For an integer $q\ge1$, $G(\frac1q)^q=G(1)=e^{-\lambda}$, so $G(\frac1q)=e^{-\lambda/q}$. For an integer $p\ge0$, $G(\frac pq)=G(\frac1q)^p=e^{-\lambda p/q}$.
+
+\emph{All times.} Every $t\ge0$ is a limit of nonnegative rationals, and both $G$ and $e^{-\lambda t}$ are continuous. So $G(t)=e^{-\lambda t}$.
 \end{proof}
 
-The lack of memory is the computation $P(E>s+t\mid E>s)=e^{-\lambda t}$. Take rate $\lambda=1/10$, in units of one per minute. Then $P(E>10)=e^{-1}$. Conditional on having already waited ten minutes, the remaining wait is a fresh copy of $E$, so its mean is still ten minutes. A bus whose gaps are exponential does not become due sooner because you have already waited.
+Two more numbers will be useful. Write $m_k=\mathbb E[E^k]=\int_0^\infty t^k\lambda e^{-\lambda t}\,\dd t$. Integrate by parts with $u=t^k$ and $\dd v=\lambda e^{-\lambda t}\,\dd t$. The boundary terms vanish, because $t^ke^{-\lambda t}\to0$ as $t\to\infty$, so $m_k=\frac k\lambda m_{k-1}$. From $m_0=1$ we get $m_k=k!/\lambda^k$. In particular $\mathbb E[E^2]=2/\lambda^2$, and the variance is $2/\lambda^2-1/\lambda^2=1/\lambda^2$.
 
-\section{Arrival times}
+\section{Counting arrivals}
+
+Now line the waits up. The first customer arrives after a wait $E_1$, the second after a further wait $E_2$, and so on, with independent exponential waits. The arrival times are $T_1=E_1$, $T_2=E_1+E_2$, and in general $T_k=E_1+\cdots+E_k$. The number of arrivals up to time $t$ is a staircase that climbs by one at each $T_k$, drawn in Figure~\ref{fig:c10-staircase}. The questions are about this staircase. How many customers come in the next half hour? Given that three came, when did they come?
+
+\begin{figure}[ht]
+\centering
+\fig{c10-staircase}
+\caption{Below: independent waits $E_1,E_2,\ldots$ laid end to end. Above: the count $N(t)$ of arrivals up to time $t$. It climbs by one at each arrival time $T_k=E_1+\cdots+E_k$.}
+\label{fig:c10-staircase}
+\end{figure}
+
+The first step is the joint law of the arrival times. The waits are independent, so their joint density is the product $\lambda^ne^{-\lambda(e_1+\cdots+e_n)}$ on the region where every $e_i>0$. The arrival times are partial sums. In the new coordinates the exponent is just $-\lambda t_n$.
 
 \begin{lemma}[joint density of the partial sums]\label{lem:gamma}
 Let $E_1,\ldots,E_n$ be independent exponential random variables of rate $\lambda$, and let $T_k=E_1+\cdots+E_k$. The vector $(T_1,\ldots,T_n)$ has density $\lambda^n e^{-\lambda t_n}$ on the simplex $0<t_1<\cdots<t_n$, and density $0$ elsewhere.
 \end{lemma}
 \begin{proof}
-The independent gaps have joint density $\lambda^n\exp(-\lambda(e_1+\cdots+e_n))$ on the positive orthant. To compute the density of the partial sums without assuming a general multivariable change-of-variables theorem, start with a continuous test function $g$ supported in a compact simplex. Integrate successively in $e_n,e_{n-1},\ldots,e_1$. Holding the earlier gaps fixed, substitute $t_k=e_1+\cdots+e_k$ in the corresponding one-variable integral; its derivative with respect to $e_k$ is $1$. The new limits are $t_{k-1}<t_k$, and $e_1+\cdots+e_n=t_n$. The resulting iterated integral is
+Let $g$ be a bounded continuous function of $n$ variables. The expectation of $g(T_1,\ldots,T_n)$ is the iterated integral
 \[
- \int_{0<t_1<\cdots<t_n}g(t_1,\ldots,t_n)\lambda^n e^{-\lambda t_n}\,\dd t_n\cdots\dd t_1.
+ \int_0^\infty\!\!\cdots\!\int_0^\infty g(e_1,e_1+e_2,\ldots,e_1+\cdots+e_n)\,\lambda^ne^{-\lambda(e_1+\cdots+e_n)}\,\dd e_n\cdots\dd e_1.
 \]
-The iterated integral is already the integral of $g$ against $\lambda^n e^{-\lambda t_n}$ over the simplex. That is the joint density. Proposition~\ref{prop:fubini} is the plane case, so it is not cited for a cube of dimension $n\ge3$. Each substitution has derivative $1$ in the variable being replaced.
+Do the integrals from the inside out, one variable at a time. In the innermost integral, $e_1,\ldots,e_{n-1}$ are fixed, and we substitute $t_n=t_{n-1}+e_n$, where $t_{n-1}=e_1+\cdots+e_{n-1}$. This is a shift, with derivative $1$, and the range $e_n>0$ becomes $t_n>t_{n-1}$. Then substitute $t_{n-1}=t_{n-2}+e_{n-1}$ in the next integral, and so on outward. At the end the variables are $t_1,\ldots,t_n$ with $0<t_1<\cdots<t_n$, and the exponent $-\lambda(e_1+\cdots+e_n)$ has become $-\lambda t_n$. The expectation is
+\[
+ \int_{0<t_1<\cdots<t_n}g(t_1,\ldots,t_n)\,\lambda^n e^{-\lambda t_n}\,\dd t_n\cdots\dd t_1,
+\]
+which says that $\lambda^ne^{-\lambda t_n}$ on the simplex is the joint density.
 \end{proof}
 
 \begin{definition}[Poisson process]\label{def:pp}
 Let $E_i$ be i.i.d.\ exponential of rate $\lambda$, let $T_0=0$ and $T_n=E_1+\cdots+E_n$, and set $N(t)=\#\{n\ge1:T_n\le t\}$. This is the Poisson process of rate $\lambda$.
 \end{definition}
 
-The variables $E_i$ have moments of every order. Write $m_k=\mathbb E[E^k]=\int_0^\infty t^k\lambda e^{-\lambda t}\,\dd t$. Integrate by parts, with $u=t^k$ and $\dd v=\lambda e^{-\lambda t}\,\dd t$. The boundary term vanishes at $0$. At infinity it vanishes as well: the series for $e^{\lambda t/2}$ contains $(\lambda t/2)^{k+1}/(k+1)!$, so $t^k e^{-\lambda t}$ is eventually smaller than a constant times $e^{-\lambda t/2}$. Thus $m_k=(k/\lambda)m_{k-1}$. Since $m_0=1$, one has $m_k=k!/\lambda^k$. The fourth moment is $24/\lambda^4$. The exponential distribution function is flat on $(-\infty,0]$, so these gaps are not the strictly increasing case of Proposition~\ref{prop:inverse}, and Theorem~\ref{thm:slln4} is not applied to them.
+We also call it the \emph{Poisson clock} of rate $\lambda$, and the times $T_n$ its \emph{ticks} or \emph{arrivals}. The next theorem says two things. The count in $[0,t]$ has the Poisson law with mean $\lambda t$, which is the name. And once you know how many ticks fell in $[0,t]$, they fell like points thrown uniformly at random: the clock has no favourite moments.
 
 \begin{theorem}[counts and conditional uniformity]\label{thm:uniform}
 For each $t>0$ and integer $n\ge0$, $P(N(t)=n)=e^{-\lambda t}(\lambda t)^n/n!$. Conditional on $N(t)=n$, the arrival times $(T_1,\ldots,T_n)$ are distributed as the order statistics of $n$ independent uniforms on $[0,t]$.
 \end{theorem}
 \begin{proof}
-First consider $n=0$. No arrival by time $t$ means $E_1>t$, with probability $e^{-\lambda t}$, exactly the formula at $n=0$.
+\emph{No arrival.} $N(t)=0$ means $E_1>t$, with probability $e^{-\lambda t}$. That is the formula at $n=0$.
 
-Now let $n\ge1$. The event $\{N(t)=n\}$ is $\{T_n\le t<T_n+E_{n+1}\}$. The gap $E_{n+1}$ is independent of $(T_1,\ldots,T_n)$. For a continuous function $\psi$ of the partial sums, supported on a compact set, Lemma~\ref{lem:gamma} gives $\mathbb E[\psi(T_1,\ldots,T_n)]$. The substitutions in that proof hold the earlier gaps fixed while integrating in the last one. A one-variable integral of a constant times a function of $E_{n+1}$ is the constant times the integral, so a bounded continuous function of $E_{n+1}$ factors off. This is still one variable at a time. It does not call on a cube of dimension greater than $2$. In particular, if $0\le s\le t$,
+From now on $n\ge1$. Write $\Delta_n(u)$ for the simplex $0<t_1<\cdots<t_n\le u$, and $T=(T_1,\ldots,T_n)$. Fix a bounded continuous function $\phi$ of $n$ variables.
+
+\emph{Stage 1: the last wait.} There are exactly $n$ arrivals by time $t$ when $T_n\le t<T_n+E_{n+1}$. The wait $E_{n+1}$ is independent of $E_1,\ldots,E_n$. Fix the first $n$ waits, with $T_n=s\le t$. The chance that $E_{n+1}>t-s$ is $e^{-\lambda(t-s)}$. Doing this innermost integral first gives
 \[
- \mathbb E\bigl[\psi(T_1,\ldots,T_n)\,e^{-\lambda(t-T_n)}\mathbf 1_{\{T_n\le t\}}\bigr]
+ \mathbb E\bigl[\phi(T)\mathbf1_{\{N(t)=n\}}\bigr]=\mathbb E\bigl[\phi(T)\,h(T_n)\bigr],\qquad
+ h(s)=e^{-\lambda(t-s)}\mathbf1_{\{s\le t\}}.
 \]
-is the integral of $\psi(t_1,\ldots,t_n)\lambda^n e^{-\lambda t}$ over the simplex $\Delta_n(t)=\{0<t_1<\cdots<t_n\le t\}$, once the indicator is replaced by a continuous cutoff.
-
-The indicator of $\{T_n\le t\}$ is not one of those test functions. For $\eta\in(0,t)$ let $\chi_\eta(s)$ equal $1$ for $s\le t-\eta$, equal $0$ for $s\ge t$, and fall linearly in between. Then $\chi_\eta(T_n)e^{-\lambda(t-T_n)}$ is continuous in the gaps, and the cutoff in the last arrival keeps every integral finite. The same one-variable substitutions as in Lemma~\ref{lem:gamma} therefore apply. The function differs from the indicator factor only when $t-\eta<T_n\le t$.
-
-Define $V_n(u)$ to be the iterated integral of $1$ over $0<t_1<\cdots<t_n\le u$, one coordinate at a time. Then $V_1(u)=u$, and $V_n(u)=\int_0^u V_{n-1}(s)\,\dd s$. By induction $V_n(u)=u^n/n!$. The same iteration gives $\int_{[0,u]^n}1\,\dd t=u^n$. The $n!$ orderings of the coordinates are disjoint except where two coordinates are equal. Once the other coordinates are fixed, a tie is one value of the remaining coordinate, so it contributes $0$ to the iterated integral. Renaming coordinates gives each ordering the same integral, and that common value is $V_n(u)$. The shell $\Delta_n(t)\setminus\Delta_n(t-\eta)$ therefore has iterated integral $(t^n-(t-\eta)^n)/n!$. The mean value theorem, Volume~1, Chapter~3, gives $t^n-(t-\eta)^n=n\xi^{n-1}\eta$ for some $\xi\in(t-\eta,t)$, hence at most $n t^{n-1}\eta$. The shell is at most $t^{n-1}\eta/(n-1)!$. The integrand is at most $\lambda^n$, so the shell contributes at most $\lambda^n t^{n-1}\eta/(n-1)!$, which tends to $0$ with $\eta$. The probability $P(N(t)=n)$ equals the iterated integral of $\lambda^n e^{-\lambda t}$ over $\Delta_n(t)$, namely $e^{-\lambda t}(\lambda t)^n/n!$.
-
-The same cutoff works for a continuous function $\phi$ on the cube $[0,t]^n$. One has
+\emph{Stage 2: a cutoff.} Lemma~\ref{lem:gamma} needs continuous functions, and $h$ jumps at $s=t$. For $0<\eta<t$, let $\chi_\eta(s)$ be $1$ for $s\le t-\eta$, $0$ for $s\ge t$, and linear in between. The function $\phi(T)\chi_\eta(T_n)e^{-\lambda(t-T_n)}$ is bounded and continuous, and Lemma~\ref{lem:gamma} gives its expectation:
 \[
- \mathbb E\bigl[\phi(T_1,\ldots,T_n)\mathbf 1_{\{N(t)=n\}}\bigr]
- =e^{-\lambda t}\lambda^n\int_{\Delta_n(t)}\phi,
+ \int_{0<t_1<\cdots<t_n}\phi(t_1,\ldots,t_n)\chi_\eta(t_n)e^{-\lambda(t-t_n)}\lambda^ne^{-\lambda t_n}
+ =\lambda^ne^{-\lambda t}\int_{\Delta_n(t)}\phi\,\chi_\eta(t_n).
 \]
-where the integral is again iterated one coordinate at a time. Dividing by $P(N(t)=n)$ gives the average of $\phi$ against $n!\,t^{-n}$ on the simplex. That is the law of the order statistics of $n$ independent uniforms on $[0,t]$: their joint law is the iterated integral of $t^{-n}$ over the cube, the $n!$ orderings share it equally, and the diagonal ties contribute $0$. A count of how many of those points fall in finitely many subintervals is the integral of a function that is constant on the open ordering regions and jumps only on the boundaries. The same shell estimate lets the integral pass to that discontinuous function, and the volumes are the multinomial counts used for the increments below.
+Now let $\eta\to0$. The cutoff changes things only where $t-\eta<t_n\le t$, a thin shell. We need its size. Let $V_n(u)$ be the iterated integral of $1$ over $\Delta_n(u)$. Then $V_1(u)=u$ and $V_n(u)=\int_0^uV_{n-1}(s)\,\dd s$, so by induction $V_n(u)=u^n/n!$. For $a<b$, the part of the simplex with $a<t_n\le b$ therefore has volume $(b^n-a^n)/n!\le b^{n-1}(b-a)/(n-1)!$, by the mean value theorem of Volume~1. On the right side, the cutoff changes the integral by at most $\sup|\phi|$ times the volume of the shell $t-\eta<t_n\le t$, which is at most $t^{n-1}\eta/(n-1)!$. On the left side, it changes the expectation by at most $\sup|\phi|\,P(t-\eta<T_n\le t)$. A continuous tent function that is $1$ on $[t-\eta,t]$ and $0$ outside $(t-2\eta,t+\eta)$ lies above that indicator, and Lemma~\ref{lem:gamma} bounds its expectation by $\lambda^n$ times the volume of $\{t-2\eta<t_n<t+\eta\}$, at most $\lambda^n(t+\eta)^{n-1}3\eta/(n-1)!$. Both changes tend to $0$, so
+\begin{equation}
+ \mathbb E\bigl[\phi(T)\mathbf1_{\{N(t)=n\}}\bigr]=\lambda^ne^{-\lambda t}\int_{\Delta_n(t)}\phi.\tag{$*$}
+\end{equation}
 
-The masses $e^{-\lambda t}(\lambda t)^n/n!$ sum to $1$ by the exponential series, so $N(t)$ is finite almost surely. Intersect these probability-one statements over the positive integers $t$. On that event $N(j)$ is finite for every positive integer $j$, and therefore $T_n\to\infty$ almost surely: otherwise infinitely many arrivals would fall before some integer $j$.
+\emph{Stage 3: the count.} Take $\phi=1$ in $(*)$: $P(N(t)=n)=\lambda^ne^{-\lambda t}V_n(t)=e^{-\lambda t}(\lambda t)^n/n!$.
+
+\emph{Stage 4: where the arrivals fall.} Divide $(*)$ by $P(N(t)=n)$:
+\[
+ \mathbb E\bigl[\phi(T)\mid N(t)=n\bigr]=\frac{n!}{t^n}\int_{\Delta_n(t)}\phi.
+\]
+Compare $n$ independent uniforms on $[0,t]$. Their joint density is $t^{-n}$ on the cube $[0,t]^n$. Sorting them sends each of the $n!$ regions where the coordinates are in a fixed order onto the simplex, without changing volumes, and ties have volume $0$. So the sorted uniforms satisfy the same formula: their law is uniform on the simplex, with density $n!/t^n$. The formula $(*)$ also holds for the indicator of an event such as ``$k_j$ of the points lie in the interval $I_j$'', for finitely many intervals: that indicator jumps only where a coordinate equals an endpoint, and the same cutoff, at a cost of thin shells, passes the formula to it. So counts in subintervals also behave like counts of uniform points.
+
+\emph{Stage 5: finitely many arrivals.} The masses $e^{-\lambda t}(\lambda t)^n/n!$ add to $1$ by the exponential series, so $N(t)$ is finite with probability $1$. Intersect these events over the integers $t=1,2,\ldots$. On the intersection every $N(j)$ is finite, so $T_n\to\infty$: otherwise infinitely many arrivals would fall before some integer $j$.
 \end{proof}
 
-For rate $1$ and $t=1$, the formula says $P(N(1)=0)=P(N(1)=1)=e^{-1}$ and $P(N(1)\ge2)=1-2e^{-1}$. The decimal $e^{-1}=0.36787\ldots$ is that exact value written out.
+\begin{examplex}[the shop in half an hour]
+Customers arrive at rate $6$ per hour. In half an hour the count is Poisson with mean $\lambda t=3$. The chance of nobody is $e^{-3}\approx0.050$. The chance of exactly three customers is $e^{-3}\cdot\frac{3^3}{3!}=4.5e^{-3}\approx0.224$, the most likely single value, shared with $2$. For a clock of rate $1$ and $t=1$, $P(N(1)=0)=P(N(1)=1)=e^{-1}$ and $P(N(1)\ge2)=1-2e^{-1}\approx0.264$.
+\end{examplex}
 
-Conditional on $N(t)=2$, the two arrivals are uniform on the simplex $0<t_1<t_2<t$. That simplex has area $t^2/2$: the square $[0,t]^2$ has area $t^2$, and the two orderings of a pair split it evenly, up to the diagonal of area zero. The earlier arrival exceeds $u$, for $0\le u\le t$, when both points lie in $(u,t]$. The remaining simplex has area $(t-u)^2/2$, so the survival function is $((t-u)/t)^2$. Differentiating the distribution function $1-((t-u)/t)^2$ gives the density $2(t-u)/t^2$ on $[0,t]$. For $t=1$ this is $2(1-u)$.
+\begin{examplex}[two arrivals]
+Suppose exactly two customers came in $[0,t]$. By the theorem, $(T_1,T_2)$ is uniform on the triangle $0<t_1<t_2<t$ of area $\frac{t^2}2$, drawn in Figure~\ref{fig:c10-simplex}. For $t=1$ this is the density $2$ of Proposition~\ref{prop:orderpair} in Chapter~5. Both arrivals fall in the first half $[0,\frac t2]$ on a small triangle of area $\frac12(\frac t2)^2$, so the chance is $\frac14$. That is $(\frac12)^2$, the chance that two independent uniform points both land in the first half. The first arrival is later than $u$ when both points lie in $(u,t]$, a triangle of area $\frac12(t-u)^2$. So $P(T_1>u\mid N(t)=2)=(1-\frac ut)^2$, and differentiating gives the density $2(t-u)/t^2$ on $[0,t]$. Exercise~\ref{ex:firstarrival} does $n$ arrivals.
+\end{examplex}
 
-Both arrivals lie in $[0,t/2]$ on a simplex of area $(t/2)^2/2$. Dividing by $t^2/2$ gives $1/4$. The same fraction is $(1/2)^2$, the chance that two independent uniforms on $[0,t]$ both fall in the first half. The condition $N(t)=2$ has already ordered them.
+\begin{figure}[ht]
+\centering
+\fig{c10-simplex}
+\caption{Given exactly two arrivals in $[0,t]$, the pair $(T_1,T_2)$ is uniform on the shaded triangle. The rust corner, where both arrivals come in the first half, is a quarter of it. The thick triangle at the top right is the event $T_1>u$.}
+\label{fig:c10-simplex}
+\end{figure}
+
+\begin{examplex}[the Erlang law]
+When does the $n$th customer arrive? Integrate the density of Lemma~\ref{lem:gamma} over the first $n-1$ coordinates, with $t_n=s$ fixed. The region $0<t_1<\cdots<t_{n-1}<s$ has volume $s^{n-1}/(n-1)!$, so $T_n$ has density
+\[
+ f_n(s)=\frac{\lambda^ns^{n-1}}{(n-1)!}e^{-\lambda s}\qquad(s>0).
+\]
+For $n=1$ this is the exponential density. For $n=2$ it is $\lambda^2se^{-\lambda s}$, the law of the sum of two waits in Exercise~\ref{ex:twoexp}. The mean of $T_n$ is $n/\lambda$, by adding the means of the waits. Queueing theory calls this the Erlang law. Figure~\ref{fig:c10-erlang} draws it for $n=1,2,3,4$; Exercise~\ref{c10:ex:erlangtail} gets the same density from the counts, through $P(T_n>s)=P(N(s)<n)$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c10-erlang}
+\caption{Densities of the first four arrival times of a clock of rate $1$. The $n$th arrival is most likely near time $n-1$, and its spread grows with $n$.}
+\label{fig:c10-erlang}
+\end{figure}
+
+Now suppose one customer in three buys something. Each customer decides independently. Given that $n$ customers came, the number of buyers is binomial. Chapter~3, Exercise~\ref{ex:thinning}, showed with generating functions that the buyers alone then form a Poisson count. What about the buyers and the others together?
 
 \begin{lemma}[colouring]\label{lem:colouring}
 Let $N$ be Poisson with mean $\mu\ge0$. Fix $k\ge1$ probabilities $p_1,\ldots,p_k\ge0$ with $\sum_{j=1}^k p_j=1$. Conditional on $N=n$, assign each of the $n$ points a colour \emph{independently}, with colour $j$ chosen with probability $p_j$. The resulting colour counts are independent, and colour $j$ is Poisson with mean $\mu p_j$.
 \end{lemma}
 \begin{proof}
-For $n_1+\cdots+n_k=n$,
+Let $n_1+\cdots+n_k=n$. Given $N=n$, the colour counts are multinomial. So
 \[
  P(N_1=n_1,\ldots,N_k=n_k)
  =e^{-\mu}\frac{\mu^n}{n!}\cdot\frac{n!}{n_1!\cdots n_k!}p_1^{n_1}\cdots p_k^{n_k}
- =\prod_{j=1}^k e^{-\mu p_j}\frac{(\mu p_j)^{n_j}}{n_j!},
+ =\prod_{j=1}^k e^{-\mu p_j}\frac{(\mu p_j)^{n_j}}{n_j!}.
 \]
-where $e^{-\mu}=\prod_j e^{-\mu p_j}$. A product of the marginal masses is independence.
+The $n!$ cancels, $\mu^n=\prod_j\mu^{n_j}$, and $e^{-\mu}=\prod_j e^{-\mu p_j}$ because the $p_j$ add to $1$. Summing over all values but one shows that colour $j$ has the Poisson law of mean $\mu p_j$. The joint law is the product of these laws, which is independence.
 \end{proof}
+
+The cancellation is the whole point. A Poisson count is the only kind of count for which the $n!$ of the multinomial disappears like this. With a fixed number of customers, say exactly six, the buyers and the others could not be independent: knowing there were four non-buyers would leave exactly two buyers.
+
+The same lemma answers a question about time. Do the customers of the first half hour tell you anything about those of the second?
 
 \begin{theorem}[independent increments]\label{thm:increments}
 For $0=t_0<\cdots<t_m$, the increments $N(t_j)-N(t_{j-1})$ are independent, and $N(t_j)-N(t_{j-1})$ is Poisson of mean $\lambda(t_j-t_{j-1})$.
 \end{theorem}
 \begin{proof}
-Conditional on $N(t_m)=n$, the points are uniform in $[0,t_m]$ by Theorem~\ref{thm:uniform}. Their counts in the subintervals are multinomial. Lemma~\ref{lem:colouring}, applied to the Poisson number $N(t_m)$, makes those counts independent Poissons. The mean in an interval of length $\ell$ is $\lambda t_m\cdot(\ell/t_m)=\lambda\ell$.
+Conditional on $N(t_m)=n$, Theorem~\ref{thm:uniform} says the arrivals in $[0,t_m]$ fall like $n$ independent uniform points. Each point lands in the interval $(t_{j-1},t_j]$ with probability $(t_j-t_{j-1})/t_m$, independently of the others. So the interval counts are the colour counts of a colouring of the Poisson number $N(t_m)$. Lemma~\ref{lem:colouring} makes them independent Poisson variables, with means $\lambda t_m\cdot(t_j-t_{j-1})/t_m=\lambda(t_j-t_{j-1})$.
 \end{proof}
+
+A busy first half hour says nothing about the second. Figure~\ref{fig:poissonclock} shows the two halves of $[0,2t]$, and also a colouring of the ticks, which the next section uses.
 
 \begin{figure}[ht]
 \centering
 \fig{ch10-poissonclock}
-\caption{A schematic timeline of original arrival points (charcoal) and an independent selection kept after thinning (rust). The dividing mark $t$ separates two disjoint time intervals. Arrival counts on disjoint intervals are independent by Theorem~\ref{thm:increments}; independently colouring each point gives Theorem~\ref{thm:thinning}. Positions and colours here illustrate the mechanism, not simulated or observed data.}
+\caption{Ticks of a Poisson clock on $[0,2t]$. The counts on $(0,t]$ and on $(t,2t]$ are independent Poisson variables. The rust ticks are a random selection of the ticks: by the thinning theorem, they form a Poisson clock of their own.}
 \label{fig:poissonclock}
 \end{figure}
 
 \section{Thinning, inspection, and a queue}
 
+Back at the shop, one customer in three buys something. The buyers arrive at their own random moments. Are those moments a Poisson clock too, and of what rate? And what do the customers who leave empty-handed tell us about the buyers?
+
+\subsection*{Splitting a clock}
+
+\begin{think}
+In one busy hour, eight customers left without buying. Should you expect more buyers than usual in that hour, fewer, or the same number? Guess before reading the theorem.
+\end{think}
+
 \begin{theorem}[thinning]\label{thm:thinning}
 Let $0<p<1$. Keep each arrival of a Poisson process of rate $\lambda$ independently with probability $p$. The kept arrivals form a Poisson process of rate $\lambda p$, independent of the discarded arrivals, which form a Poisson process of rate $\lambda(1-p)$. For $p=0$ or $p=1$ the statement still holds if a rate-$0$ process means the identically zero counting process.
 \end{theorem}
 \begin{proof}
-The definition asks for exponential gaps, so consider the wait $S$ from time $0$, or from a point that has just been kept, until the next kept point. Independent increments and memoryless gaps make the future a fresh copy of the original process. The event $\{S>t\}$ means that every original point in $(0,t]$ was discarded. Conditioning on the original count,
-\[
- P(S>t)=\sum_{n\ge0}e^{-\lambda t}\frac{(\lambda t)^n}{n!}(1-p)^n
- =e^{-\lambda t}e^{\lambda t(1-p)}=e^{-\lambda p t}.
-\]
-Thus $S$ is exponential of rate $\lambda p$. Why are successive kept gaps independent? The index of the first kept arrival is decided by the independent marking coins. Once that index is known, all later original exponential gaps and all later coins are independent of the earlier ones. Repeating the argument at the next kept arrival produces independent copies of the same waiting time. Thus the kept points form a Poisson process of rate $\lambda p$ as defined above. The discarded points obey the same argument with chance $1-p$.
+\emph{The kept clock is a Poisson clock.} Give arrival $i$ a coin $C_i$, equal to $1$ with probability $p$, independent of everything else. The kept arrivals are those with $C_i=1$. Let $K_1$ be the index of the first kept arrival, $K_1+K_2$ the index of the second, and so on. The numbers $K_1,K_2,\ldots$ depend only on the coins, so they are independent geometric numbers, independent of the waits $E_i$. The wait between kept arrivals number $j-1$ and $j$ is the sum of the $E_i$ over the $j$th block of indices, which has length $K_j$. Different blocks use different $E_i$. Given the $K$'s, these block sums are therefore independent, and the law of the $j$th sum depends only on $K_j$. Since the $K_j$ are independent and identically distributed, so are the kept waits $S_1,S_2,\ldots$.
 
-There is one subtlety. Given the original arrival times, the kept and discarded sets are complements and are certainly not independent. We are asserting \emph{unconditional} independence. Split a fixed finite observation window into disjoint intervals. Theorem~\ref{thm:increments} makes their original counts independent. In each interval, Lemma~\ref{lem:colouring} makes the kept and discarded counts independent Poissons. Together these statements give the joint factorisation for every finite family of disjoint interval counts. That is the independence of the two counting processes. Figure~\ref{fig:poissonclock} shows such a split.
+It remains to find the law of $S_1$. The event $\{S_1>t\}$ says that every original arrival in $(0,t]$ was discarded. The coins are independent of the count $N(t)$, so, by Theorem~\ref{thm:uniform},
+\[
+ P(S_1>t)=\sum_{n\ge0}e^{-\lambda t}\frac{(\lambda t)^n}{n!}(1-p)^n
+ =e^{-\lambda t}e^{\lambda t(1-p)}=e^{-\lambda pt}.
+\]
+So the kept waits are independent exponentials of rate $\lambda p$, which is Definition~\ref{def:pp}. The discarded arrivals are kept with coins of probability $1-p$, and the same argument applies.
+
+\emph{The two clocks are independent.} Given the original ticks, the kept and discarded sets are complements, so they are far from independent. The claim is about the two clocks without that knowledge. Cut a finite stretch of time into disjoint intervals. Theorem~\ref{thm:increments} makes the original counts in those intervals independent Poisson variables. The coins in different intervals are independent, and within one interval Lemma~\ref{lem:colouring} splits the count into independent kept and discarded Poisson counts. So the kept and discarded counts on all the intervals are independent, and the joint law of the kept counts is a product with the joint law of the discarded counts. That is independence of the two counting processes.
 \end{proof}
+
+\begin{examplex}[buyers and browsers]
+Customers arrive at rate $6$ per hour, and each buys with probability $\frac13$. The buyers form a Poisson clock of rate $2$ per hour, and the browsers who buy nothing an independent clock of rate $4$. The chance of an hour without a sale is $e^{-2}\approx0.135$. Now the surprise of the think box. Eight browsers in an hour tell you nothing about the buyers: the number of buyers in that hour is still Poisson with mean $2$. A busy hour does bring more customers in total, but the extra customers are, on average, the browsers you already counted. Figure~\ref{fig:c10-thinning} shows one run of a clock split this way.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-thinning}
+\caption{One run of a Poisson clock of rate $2$ over ten time units (top row), with each tick kept with probability $\frac13$ (middle row, coral) or discarded (bottom row). The kept and discarded ticks form independent Poisson clocks of rates $\frac23$ and $\frac43$.}
+\label{fig:c10-thinning}
+\end{figure}
+
+\subsection*{Merging two clocks}
+
+The shop has a second door. Customers come through the front door at rate $\lambda$ and through the back door, independently, at rate $\mu$. Is the stream of all customers again a Poisson clock?
 
 \begin{theorem}[superposition]\label{thm:superpose}
 Let $N$ and $M$ be independent Poisson processes of rates $\lambda$ and $\mu$. Their sum $N+M$ is a Poisson process of rate $\lambda+\mu$.
 \end{theorem}
 \begin{proof}
-Imagine running two independent clocks, one for each stream. The first merged arrival is the smaller of their first exponential waiting times. It exceeds $t$ only if both clocks exceed $t$, so its survival function is
-\[
- e^{-\lambda t}e^{-\mu t}=e^{-(\lambda+\mu)t}.
-\]
-When one clock rings, give it its next independent exponential gap. The other clock's residual is computed from the joint density, not from memorylessness at a deterministic time. Let $E$ and $F$ be the current independent waits, of rates $\lambda$ and $\mu$. For $t>0$ and $r>0$,
-\begin{align*}
- P(E\in\mathrm dt,\,F>E,\,F-E>r)
- &=\lambda e^{-\lambda t}\,e^{-\mu(t+r)}\,\mathrm dt
- =\lambda e^{-(\lambda+\mu)t}\,e^{-\mu r}\,\mathrm dt.
-\end{align*}
-The factor $e^{-\mu r}$ does not depend on $t$. It is the survival function of an exponential of rate $\mu$, and $\lambda e^{-(\lambda+\mu)t}\,\mathrm dt$ is the probability that the first ring is the $\lambda$-clock and falls in $\mathrm dt$. Conditional on that clock ringing first, the residual of $F$ is therefore exponential of rate $\mu$, independent of the ring time. The symmetric integral with the roles reversed shows that if the $\mu$-clock rings first, the residual of $E$ is exponential of rate $\lambda$, again independent of the ring time. The integral is improper only at infinity: on the square $[0,A]^2$ it is an elementary iterated integral, and the probability that either wait exceeds $A$ is at most $e^{-\lambda A}+e^{-\mu A}$, which tends to $0$. Thus, after the ring, the clock that rang draws a fresh independent exponential of its own rate, and the survivor contributes an independent exponential of its own rate. The pair of future waits has the same law as the original pair, and it is independent of the history up to the ring. Repeating this at each merged arrival shows that the merged gaps are independent exponentials of rate $\lambda+\mu$. This is a Poisson process under Definition~\ref{def:pp}.
+Run the two clocks. Let $E$ and $F$ be their current waits, independent exponentials of rates $\lambda$ and $\mu$.
 
-The count on an interval of length $\ell$ is Poisson of mean $(\lambda+\mu)\ell$ by Theorem~\ref{thm:uniform} applied to that process. The same count is the sum of the two original counts. Lemma~\ref{lem:colouring}, read in reverse, recovers the same fact from a single Poisson of mean $(\lambda+\mu)\ell$ coloured red with probability $\lambda/(\lambda+\mu)$: the colour counts are independent Poissons of means $\lambda\ell$ and $\mu\ell$, and their sum is the merged count.
+\emph{The first merged tick.} It comes at $\min(E,F)$, which exceeds $t$ only if both waits do:
+\[
+ P(\min(E,F)>t)=e^{-\lambda t}e^{-\mu t}=e^{-(\lambda+\mu)t}.
+\]
+\emph{What is left after it.} Suppose the $\lambda$-clock rings first, at time $s$. Its next wait is a fresh exponential of rate $\lambda$, independent of everything so far. The other clock's remaining wait is $F-E$. For $s>0$ and $r>0$, the joint density gives
+\[
+ P(E\in\dd s,\ F-E>r)=\lambda e^{-\lambda s}\,e^{-\mu(s+r)}\,\dd s
+ =\lambda e^{-(\lambda+\mu)s}\,\dd s\cdot e^{-\mu r}.
+\]
+The factor $e^{-\mu r}$ does not depend on $s$. So, given that the $\lambda$-clock rang first and when it rang, the remaining wait of the $\mu$-clock is exponential of rate $\mu$. (The integral is improper only at infinity. On a square $[0,A]^2$ it is an ordinary iterated integral, and the chance that either wait exceeds $A$ is at most $e^{-\lambda A}+e^{-\mu A}$, which tends to $0$.) The same computation with the roles exchanged covers the case where the $\mu$-clock rings first.
+
+\emph{Starting again.} After a merged tick the two clocks have current waits that are independent exponentials of rates $\lambda$ and $\mu$, independent of the past, and their later waits are fresh as well. This is the situation at time $0$. Repeating the argument at every merged tick shows that the merged waits are independent exponentials of rate $\lambda+\mu$, which is Definition~\ref{def:pp}.
 \end{proof}
 
-For a check, take $\lambda=1$ and $\mu=2$ on an interval of length $1$. The merged count has mean $3$, and $P(N+M=0)=e^{-3}$. Colouring a Poisson$(3)$ point red with probability $1/3$ returns a Poisson$(1)$ count, which is the first process.
+\begin{examplex}[two doors]
+Take $\lambda=1$ and $\mu=2$ per hour. The merged clock has rate $3$, and the chance of an hour with no customer is $e^{-3}\approx0.050$, the product $e^{-1}\cdot e^{-2}$ of the chances for each door. Go back the other way. Colour each tick of a rate-$3$ clock rust with probability $\frac13$. By Theorem~\ref{thm:thinning} the rust ticks form a clock of rate $1$, and the others an independent clock of rate $2$. Merging and splitting undo each other.
+\end{examplex}
 
-Fix a time $t>0$ in the process that starts at $0$. The residual life is the wait $R_t=T_{N(t)+1}-t$ until the next point.
+\subsection*{The bus stop}\label{sec:c10-bus}
+
+Return to the question of the opening. Buses follow a Poisson clock of rate $\lambda$, which started at time $0$. You arrive at a fixed time $t>0$. Write $R_t=T_{N(t)+1}-t$ for your wait, the \emph{residual life} of the gap you arrived in.
 
 \begin{proposition}[residual life]\label{prop:residual}
 For every $t\ge0$ and $s\ge0$, $P(R_t>s)=e^{-\lambda s}$. The mean wait is $1/\lambda$, whatever the clock already shows.
 \end{proposition}
 \begin{proof}
-The event $\{R_t>s\}$ is the event of no point in $(t,t+s]$. Theorem~\ref{thm:increments} says that increment is Poisson of mean $\lambda s$, so its probability of equalling zero is $e^{-\lambda s}$. The mean of a nonnegative variable is the integral of its tail, $\int_0^\infty e^{-\lambda s}\,\dd s=1/\lambda$.
+You wait more than $s$ exactly when no bus comes in $(t,t+s]$. By Theorem~\ref{thm:increments} that count is Poisson with mean $\lambda s$, and it is $0$ with probability $e^{-\lambda s}$. The mean of a nonnegative variable is the integral of its tail, $\int_0^\infty e^{-\lambda s}\,\dd s=1/\lambda$.
 \end{proof}
 
-The age is different if the process has a beginning. On the half-line the time since the previous point is at most $t$. To give the age the same law, run an independent Poisson process of rate $\lambda$ backward from $0$, and use its points as the past. The forward residual $R$ and the backward age $A$ are then independent exponential variables of rate $\lambda$, by the same empty-interval computation on the two sides.
+So the wait is ten minutes on average when the buses average ten minutes apart. How can that be, when a typical gap is only ten minutes long? Look back as well as forward. The \emph{age} $A_t$ is the time since the last bus. The gap you arrived in has length $A_t+R_t$, and it is longer than a typical gap. Figure~\ref{fig:inspection} shows why: a long gap covers more of the time line, so a fixed moment is more likely to fall in one.
 
 \begin{figure}[ht]
 \centering
 \fig{ch09-inspection}
-\caption{A process that starts at $0$ and is inspected at a later time $t$. The shaded gap is the one that covers $t$: the age $A_t$ lies to the left of $t$, and the residual wait $R_t$ lies to the right. Proposition~\ref{prop:onesidedgap} computes the mean of this half-line gap. The dots are a drawing of the mechanism, not a measured sample.}
+\caption{A Poisson clock started at $0$ and inspected at time $t$. The shaded gap is the one that covers $t$. Its length is the age $A_t$, to the left of $t$, plus the residual wait $R_t$, to the right. Long gaps are easier to land in.}
 \label{fig:inspection}
 \end{figure}
-
-The construction just given is a process on the whole line. The instant it studies can be called $0$. It is not a clock that was started at a finite time and then inspected later.
 
 \begin{proposition}[the gap on the half-line]\label{prop:onesidedgap}
 Let the Poisson process start at $0$, and fix $t>0$. Let $R_t$ be the residual wait, and let $A_t$ be the time since the latest point in $[0,t]$, or $A_t=t$ if there is no such point. Then $R_t$ is exponential of rate $\lambda$ and independent of $A_t$. The age satisfies $P(A_t>x)=e^{-\lambda x}$ for $0\le x<t$, and $P(A_t=t)=e^{-\lambda t}$. The covering length $L_t=A_t+R_t$ therefore obeys
@@ -169,32 +293,42 @@ Let the Poisson process start at $0$, and fix $t>0$. Let $R_t$ be the residual w
 and $\mathbb E[L_t]=(2-e^{-\lambda t})/\lambda$. The antiderivatives are $\int_0^t e^{-\lambda u}(1+\lambda u)\,\dd u=2(1-e^{-\lambda t})/\lambda-te^{-\lambda t}$ and $\int_t^\infty(1+\lambda t)e^{-\lambda u}\,\dd u=e^{-\lambda t}/\lambda+te^{-\lambda t}$. In particular $L_t$ is not the random variable of density $\lambda^2 u e^{-\lambda u}$, whose mean is $2/\lambda$. For each fixed $u$, once $t>u$ the two survival functions agree at that $u$, so $L_t$ converges in law to that length-biased gap as $t\to\infty$. As $t\downarrow0$, $\mathbb E[L_t]\to1/\lambda$.
 \end{proposition}
 \begin{proof}
-The event $\{R_t>s\}$ is an empty interval $(t,t+s]$, and $\{A_t>x\}$ for $0\le x<t$ is an empty interval $(t-x,t]$. Those intervals are disjoint, so independent increments give independence of the two events, and $P(A_t>x)=e^{-\lambda x}$. The atom $\{A_t=t\}$ is $\{N(t)=0\}$, which has probability $e^{-\lambda t}$ and is likewise independent of the future residual. The distribution of $A_t$ therefore has density $\lambda e^{-\lambda a}$ on $(0,t)$ and an atom of mass $e^{-\lambda t}$ at $t$.
+\emph{Age and residual.} The event $\{R_t>s\}$ says that $(t,t+s]$ is empty. For $0\le x<t$, the event $\{A_t>x\}$ says that $(t-x,t]$ is empty. The intervals are disjoint, so Theorem~\ref{thm:increments} makes the events independent, with $P(A_t>x)=e^{-\lambda x}$. The atom $\{A_t=t\}$ is $\{N(t)=0\}$, of probability $e^{-\lambda t}$, and it too is independent of the future. So $A_t$ has density $\lambda e^{-\lambda a}$ on $(0,t)$ and an atom of mass $e^{-\lambda t}$ at $t$, and it is independent of $R_t$.
 
-Since $R_t$ is exponential and independent of $A_t$,
+\emph{The covering length.} Since $R_t>0$, the length exceeds $u$ whenever $A_t\ge u$. Otherwise it needs $R_t>u-A_t$. Because $R_t$ is exponential and independent of $A_t$,
 \[
  P(L_t>u)=P(A_t\ge u)+\mathbb E\bigl[e^{-\lambda(u-A_t)}\mathbf 1_{\{A_t<u\}}\bigr].
 \]
-If $0\le u<t$, then $P(A_t\ge u)=e^{-\lambda u}$, and the expectation is
+If $0\le u<t$, then $P(A_t\ge u)=e^{-\lambda u}$, and the expectation is $\int_0^u \lambda e^{-\lambda a}e^{-\lambda(u-a)}\,\dd a=\lambda u e^{-\lambda u}$. The sum is $e^{-\lambda u}(1+\lambda u)$. If $u=t$, the same integral gives $\lambda te^{-\lambda t}$ and the atom gives $e^{-\lambda t}$, for a total of $(1+\lambda t)e^{-\lambda t}$. If $u>t$, then $A_t\le t<u$ always, and
 \[
- \int_0^u \lambda e^{-\lambda a}e^{-\lambda(u-a)}\,\dd a=\lambda u e^{-\lambda u}.
+ \mathbb E[e^{\lambda A_t}]=\int_0^t\lambda e^{-\lambda a}e^{\lambda a}\,\dd a+e^{-\lambda t}e^{\lambda t}=1+\lambda t,
 \]
-The sum is $e^{-\lambda u}(1+\lambda u)$. If $u=t$, the same integral runs up to $t$ and contributes $\lambda t e^{-\lambda t}$, while $P(A_t\ge t)=e^{-\lambda t}$, and the two pieces add to $(1+\lambda t)e^{-\lambda t}$. If $u>t$, then $A_t\le t<u$, so $P(A_t\ge u)=0$ and
+so $P(L_t>u)=(1+\lambda t)e^{-\lambda u}$.
+
+\emph{The mean.} Integrate the tail, using the two antiderivatives in the statement (integrate $\lambda ue^{-\lambda u}$ by parts):
 \[
- \mathbb E[e^{\lambda A_t}]=\int_0^t\lambda\,\dd a+1=1+\lambda t,
+ \mathbb E[L_t]=\frac{2(1-e^{-\lambda t})}{\lambda}-te^{-\lambda t}+\frac{e^{-\lambda t}}{\lambda}+te^{-\lambda t}=\frac{2-e^{-\lambda t}}{\lambda}.
 \]
-hence $P(L_t>u)=(1+\lambda t)e^{-\lambda u}$. Integrate the tail:
-\[
- \mathbb E[L_t]=\int_0^t e^{-\lambda u}(1+\lambda u)\,\dd u+\int_t^\infty(1+\lambda t)e^{-\lambda u}\,\dd u=\frac{2-e^{-\lambda t}}{\lambda}.
-\]
-The length-biased survival $e^{-\lambda u}(1+\lambda u)$ is larger than $(1+\lambda t)e^{-\lambda u}$ for every $u>t$, so the laws differ. For each fixed $u$, the two survivals are equal as soon as $t>u$. That is convergence in law. The mean tends to $2/\lambda$ because $e^{-\lambda t}\to0$, and it tends to $1/\lambda$ as $t\downarrow0$.
+\emph{Comparisons.} For $u>t$, $e^{-\lambda u}(1+\lambda u)>(1+\lambda t)e^{-\lambda u}$, so the law of $L_t$ differs from the law with survival $e^{-\lambda u}(1+\lambda u)$, whose density is $\lambda^2ue^{-\lambda u}$. For fixed $u$ and $t>u$, the two survival functions agree at $u$, which is convergence in law. The mean tends to $2/\lambda$ as $t\to\infty$ and to $1/\lambda$ as $t\downarrow0$.
 \end{proof}
 
-Their sum $L=A+R$, in the two-sided construction, is the length of the gap that covers the instant. The joint density of $(A,R)$ is $\lambda e^{-\lambda a}\lambda e^{-\lambda r}$ on the positive quadrant. Integrate over $a+r>u$:
+The age is cut short at $t$ because the clock has a beginning. A bus line that has run for a long time has no visible beginning. Model it by a Poisson clock on the whole time line: an independent Poisson clock of rate $\lambda$, run backward from $0$, supplies the past. The empty-interval argument, on the two sides of $0$, makes the age $A$ and the residual $R$ independent exponentials of rate $\lambda$. Their sum $L=A+R$ is the gap that covers time $0$. Its survival function is
 \[
- P(L>u)=\int_0^\infty\lambda e^{-\lambda a}\int_{(u-a)_+}^\infty\lambda e^{-\lambda r}\,\dd r\,\dd a=e^{-\lambda u}(1+\lambda u).
+ P(L>u)=\int_0^\infty\lambda e^{-\lambda a}\int_{(u-a)_+}^\infty\lambda e^{-\lambda r}\,\dd r\,\dd a=e^{-\lambda u}(1+\lambda u),
 \]
-Differentiating $1-e^{-\lambda u}(1+\lambda u)$ gives the density $\lambda^2 u e^{-\lambda u}$. The mean is $\int_0^\infty P(L>u)\,\dd u=2/\lambda$, which is also the sum of the two exponential means. A typical gap, one of the original exponential variables, has mean $1/\lambda$. The covering gap is longer because a long gap covers more of the line. If buses arrive at rate $1/10$ per minute, the mean wait is ten minutes and the mean length of the gap you stepped into is twenty minutes.
+the length-biased law of the proposition, with density $\lambda^2ue^{-\lambda u}$ and mean $2/\lambda$.
+
+\begin{examplex}[the waiting passenger]
+Buses come at rate $\frac1{10}$ per minute on a line that has been running all day. A typical gap between buses is ten minutes long on average. The gap you step into is twenty minutes long on average: the ten minutes since the last bus plus the ten minutes until the next. Your wait is ten minutes. For a line that opened at $6$ a.m., checked at $6{:}05$, the proposition gives $\mathbb E[L_t]=10(2-e^{-1/2})\approx13.9$ minutes, because the age cannot exceed five minutes.
+\end{examplex}
+
+\subsection*{Two clocks race}
+
+The merging proof contained a race. Two independent clocks run, and the first to ring wins. Who wins, and does the winner depend on when the race ends?
+
+\begin{think}
+A clock of rate $1$ and a clock of rate $2$ race. You are told the first ring came very late, after three hours. Is the slow clock now more likely to have been the one that rang?
+\end{think}
 
 \begin{proposition}[two competing clocks]\label{prop:race}
 Let $E$ and $F$ be independent exponentials of positive rates $\lambda$ and $\mu$. Then $\min(E,F)$ is exponential of rate $\lambda+\mu$,
@@ -204,16 +338,23 @@ P(E<F)=\frac{\lambda}{\lambda+\mu},
 and the identity of the winner is independent of the time of the minimum.
 \end{proposition}
 \begin{proof}
-The event $\{\min(E,F)>t\}$ means both clocks have yet to ring, so its probability is $e^{-(\lambda+\mu)t}$. To see who rings first and why that choice is independent of the wait, compute for any $t\ge0$
+The minimum exceeds $t$ when both clocks have yet to ring, with probability $e^{-(\lambda+\mu)t}$. For any $t\ge0$,
 \[
 \begin{aligned}
 P(E<F,\ \min(E,F)>t)
- &=\int_t^\infty \lambda e^{-\lambda u}P(F>u)\,\dd u\\
+ &=\int_t^\infty \lambda e^{-\lambda u}P(F>u)\,\dd u
+ =\int_t^\infty\lambda e^{-(\lambda+\mu)u}\,\dd u\\
  &=\frac{\lambda}{\lambda+\mu}e^{-(\lambda+\mu)t}.
 \end{aligned}
 \]
-At $t=0$ this is $P(E<F)=\lambda/(\lambda+\mu)$. For any $t$ it is this probability times $P(\min(E,F)>t)$, proving independence. The complementary event $F<E$ works in the same way; ties have probability zero.
+At $t=0$ this is $P(E<F)=\lambda/(\lambda+\mu)$. For every $t$ it is $P(E<F)$ times $P(\min(E,F)>t)$, which is the independence. The event $F<E$ works the same way, and ties have probability zero.
 \end{proof}
+
+So the late ring changes nothing. The fast clock rang first with probability $\frac23$, whether the ring came after a minute or after three hours. A late ring tells you both clocks were slow this time, and says nothing about which one was slower.
+
+\subsection*{Rare events}
+
+The opening built the clock from many seconds, each with a tiny chance of an arrival, and Chapter~2 compared binomial counts with Poisson counts one probability at a time. Le Cam's theorem compares the whole laws at once, with an explicit error, and allows the chances to differ. It is measured in the total variation distance of Chapter~9. On a countable set such as $\{0,1,2,\ldots\}$ the distance is still the largest difference $|\mu(A)-\nu(A)|$ over sets $A$, and the proof of Lemma~\ref{lem:coupling}, which uses only events, still gives $\|\mu-\nu\|_{\mathrm{TV}}\le P(X\ne Y)$ for any coupling.
 
 \begin{theorem}[Le Cam]\label{thm:lecam}
 Let $X_1,\ldots,X_m$ be a \emph{finite} collection of independent Bernoulli variables with probabilities $p_i\in[0,1]$, and let $S=\sum_{i=1}^m X_i$. Let $N$ be Poisson with mean $\sum_{i=1}^m p_i$. Then
@@ -222,37 +363,43 @@ Let $X_1,\ldots,X_m$ be a \emph{finite} collection of independent Bernoulli vari
 \]
 \end{theorem}
 \begin{proof}
-We construct one exact coupling for each $i$, using independent auxiliary randomness across indices. Put $p=p_i\in[0,1]$ and draw $N_i\sim\operatorname{Poisson}(p)$. If $N_i\ge1$, let $X_i=1$. If $N_i=0$, let $X_i=1$ with conditional probability
+\emph{One coin against one Poisson count.} Fix $i$, put $p=p_i$, and draw $N_i$ Poisson with mean $p$. If $N_i\ge1$, let $X_i=1$. If $N_i=0$, let $X_i=1$ with probability
 \[
-\alpha_p=\frac{p-(1-e^{-p})}{e^{-p}}.
+\alpha_p=\frac{p-(1-e^{-p})}{e^{-p}},
 \]
-This is a valid probability: $e^{-p}\ge1-p$ implies $\alpha_p\ge0$, and $p\le1$ gives $\alpha_p\le1$. Then
+and $X_i=0$ otherwise, using a separate coin. This is a probability: $e^{-p}\ge1-p$ gives $\alpha_p\ge0$, and $p\le1$ gives $\alpha_p\le1$. Then
 \[
-P(X_i=1)=P(N_i\ge1)+P(N_i=0)\alpha_p=(1-e^{-p})+p-1+e^{-p}=p,
+P(X_i=1)=P(N_i\ge1)+P(N_i=0)\alpha_p=(1-e^{-p})+(p-1+e^{-p})=p,
 \]
-so $X_i$ really is Bernoulli$(p)$, unlike the indicator $\mathbf1_{\{N_i\ge1\}}$, whose success probability would be $1-e^{-p}$. The copies for distinct $i$ are independent by construction.
+so $X_i$ is Bernoulli$(p)$. The two disagree when $N_i=0$ and $X_i=1$, or when $N_i\ge2$. So
+\[
+P(X_i\ne N_i)=e^{-p}\alpha_p+P(N_i\ge2)=(p-1+e^{-p})+\bigl(1-e^{-p}-pe^{-p}\bigr)=p(1-e^{-p})\le p^2,
+\]
+because $1-e^{-p}\le p$.
 
-A discrepancy occurs only when $N_i=0$ but $X_i=1$, or when $N_i\ge2$ (since then $X_i=1\ne N_i$). Its probability is
+\emph{All the coins.} Build these pairs independently for $i=1,\ldots,m$. The $X_i$ are independent Bernoulli variables with the right probabilities. The $N_i$ are independent Poisson variables, and their sum is Poisson with mean $\sum p_i$: Chapter~3 multiplies the generating functions $e^{p_i(s-1)}$ to get $e^{(\sum p_i)(s-1)}$. If $X_i=N_i$ for every $i$, the sums agree, so
 \[
-\begin{aligned}
-P(X_i\ne N_i)&=e^{-p}\alpha_p+P(N_i\ge2)\\
-&=p-1+e^{-p}+1-(1+p)e^{-p}
-=p(1-e^{-p})\le p^2.
-\end{aligned}
+ P\Bigl(\sum_iX_i\ne\sum_iN_i\Bigr)\le\sum_iP(X_i\ne N_i)\le\sum_ip_i^2.
 \]
-If $X_i=N_i$ for every $i$, the sums agree. The event that the sums differ is therefore contained in the union of the coordinate mismatches, even though the converse fails when two mismatches cancel. The union bound gives $P(\sum_iX_i\ne\sum_iN_i)\le\sum_i p_i^2$. Total variation is at most the mismatch probability of any coupling of the sums, and the independent Poisson counts sum to a Poisson variable of parameter $\sum_i p_i$: Chapter~3 multiplies the generating functions of two Poisson variables, and the same product over every index is $e^{(\sum p_i)(s-1)}$.
+The coupling bound finishes the proof.
 \end{proof}
 
-Twenty events of probability $0.02$ have total mean $0.4$. The theorem bounds the distance to Poisson$(0.4)$ by $20\cdot(0.02)^2=0.008$. The same count with one event of probability $0.4$ would give the much weaker bound $0.16$, so the smallness of each $p_i$ is what the square is using.
+\begin{examplex}[misprints]
+A book has $500$ pages, and each page, independently, has a misprint with probability $0.004$. The number of pages with a misprint has mean $2$. Le Cam's theorem says that its law is within $500\cdot(0.004)^2=0.008$ of the Poisson law with mean $2$, for every event at once. So the chance of a book without misprints is $e^{-2}\approx0.135$, to within $0.008$. The squares are what make the bound small: one page with probability $0.4$ and nothing else would have mean $0.4$ but error bound $0.16$.
+\end{examplex}
 
-A Poisson arrival stream can feed a single server. If a customer arrives while the server is busy, that customer waits. Once service is finished, the server takes the next customer. We count both the customer in service and those waiting.
+\subsection*{A queue}
 
-Write $Q(t)$ for the number in the system at time $t$. This is a \emph{continuous-time} Markov chain: knowing $Q(t)$ suffices to describe the next change and its waiting time. It differs from Chapter~9's step-by-step finite chains because jumps now happen at random times and there can be arbitrarily many customers. Exponential memorylessness is what lets us forget how long the current service has already lasted.
+Erlang's problem was a telephone exchange: calls arrive at random, each holds a line for a random time, and the exchange must decide how many lines to build. The simplest version has one server. Customers arrive by a Poisson clock of rate $\lambda$. One server serves them one at a time, and each service takes an exponential time of rate $\mu$, independent of everything else. A customer who arrives while the server is busy waits in line. Let $Q(t)$ be the number of customers in the system, in service or waiting. How long does the line get?
+
+% PORTRAIT: Agner Krarup Erlang — applied the Poisson law to telephone traffic (1909); queueing theory starts with him
+
+At any moment the future of $Q$ depends on the past only through the present count. The arrival clock forgets when it last rang, and the service in progress forgets how long it has lasted. So $Q$ is a Markov chain in continuous time, and it jumps up by one at rate $\lambda$ and down by one at rate $\mu$, except at $0$, where there is nobody to serve. Figure~\ref{fig:queue-rates} shows the rates. This chain has infinitely many states, so Chapter~9's finite theorems do not apply directly. We find its stationary law by hand.
 
 \begin{figure}[ht]
 \centering
 \fig{ch10-queue-rates}
-\caption{The M/M/1 queue moves right by one customer when an arrival occurs (rate $\lambda$), and left by one when a service ends (rate $\mu$). There is no departure from state $0$. The arrow labels are rates per unit time, not probabilities of a single jump.}
+\caption{The single-server queue. An arrival moves the count up by one at rate $\lambda$; a completed service moves it down by one at rate $\mu$. Nothing leaves state $0$ downward. The labels are rates per unit time.}
 \label{fig:queue-rates}
 \end{figure}
 
@@ -260,65 +407,109 @@ Write $Q(t)$ for the number in the system at time $t$. This is a \emph{continuou
 Customers arrive as a Poisson process of rate $\lambda>0$ and require i.i.d.\ exponential service times of rate $\mu>\lambda$, independent also of the arrival process, at one work-conserving server. The number in the system is a continuous-time Markov chain on $\{0,1,2,\ldots\}$. It has stationary distribution $\pi_k=(1-\rho)\rho^k$ with $\rho=\lambda/\mu$, and the stationary mean number in the system is $\rho/(1-\rho)$.
 \end{theorem}
 \begin{proof}
-While the queue holds $k\ge1$ customers, the next event is the earlier of an arrival and a service completion. Proposition~\ref{prop:race} says that wait is exponential of rate $\lambda+\mu$, and the arrival wins with probability $\lambda/(\lambda+\mu)$. From $0$ only an arrival is possible, at rate $\lambda$. Detailed balance $\pi_k\lambda=\pi_{k+1}\mu$ forces $\pi_{k+1}=\rho\pi_k$, so $\pi_k=\pi_0\rho^k$. The sum is $1$ when $\pi_0=1-\rho$. For $|\rho|<1$,
-\[
- \sum_{k\ge0}\rho^k=\frac1{1-\rho}.
-\]
-Let $t=\sum_{k\ge1}k\rho^k$. Then $t-\rho t=\sum_{k\ge1}\rho^k=\rho/(1-\rho)$, so $t=\rho/(1-\rho)^2$. The stationary mean is $(1-\rho)t=\rho/(1-\rho)$. The balance equations give the candidate weights, but we must still prove they stay unchanged over time. Our earlier stationary theorem concerned \emph{finite} chains. Here is a direct argument for this particular countable chain.
+\emph{The candidate.} While $k\ge1$ customers are present, the next event is the earlier of an arrival and a completed service. By Proposition~\ref{prop:race}, the wait for it is exponential of rate $\lambda+\mu$, and the arrival wins with probability $\lambda/(\lambda+\mu)$. From $0$ only an arrival is possible, at rate $\lambda$. Balance the flow across each edge, as in Chapter~9: $\pi_k\lambda=\pi_{k+1}\mu$. This gives $\pi_{k+1}=\rho\pi_k$, so $\pi_k=\pi_0\rho^k$. Since $0<\rho<1$, $\sum_{k\ge0}\rho^k=1/(1-\rho)$, and the weights add to $1$ when $\pi_0=1-\rho$. For the mean, let $s=\sum_{k\ge1}k\rho^k$. Then $s-\rho s=\sum_{k\ge1}\rho^k=\rho/(1-\rho)$, so $s=\rho/(1-\rho)^2$, and the mean is $(1-\rho)s=\rho/(1-\rho)$.
 
-Put $\Lambda=\lambda+\mu$ and use a Poisson clock of rate $\Lambda$ to offer potential jumps. At each tick draw an independent choice: arrival with chance $\lambda/\Lambda$ or service completion with chance $\mu/\Lambda$. From $k\ge1$, the choice moves the queue to $k+1$ or $k-1$. From $0$, an arrival moves to $1$, but a putative service completion leaves the empty system at $0$. These harmless extra ticks make one transition matrix $K$ valid in every state. Independent thinning makes the two kinds of clock ticks have the required rates.
+\emph{One clock for both kinds of event.} We must still show that the candidate is stationary. Put $\Lambda=\lambda+\mu$ and run a Poisson clock of rate $\Lambda$. Mark each tick ``arrival'' with probability $\lambda/\Lambda$ and ``service'' with probability $\mu/\Lambda$, independently. By Theorem~\ref{thm:thinning}, the arrival ticks form a Poisson clock of rate $\lambda$ and the service ticks an independent Poisson clock of rate $\mu$. Let an arrival tick add a customer, and let a service tick end the current service if the server is busy, and do nothing if the system is empty. While the server is busy, the wait until the next service tick is exponential of rate $\mu$, whatever has happened before, so each service lasts an exponential time of rate $\mu$, independent of the arrivals and of the other services. This is the queue of the theorem.
 
-Check stationarity one coordinate at a time. For the empty state, the only ways to land at $0$ in one tick are to stay at $0$ or to move down from $1$:
+\emph{Stationarity at the ticks.} At each tick the count moves by the matrix $K$ with $K(k,k+1)=\lambda/\Lambda$ for $k\ge0$, $K(k,k-1)=\mu/\Lambda$ for $k\ge1$, and $K(0,0)=\mu/\Lambda$. Check $\pi K=\pi$ one state at a time. At $0$, using $\pi_1\mu=\pi_0\lambda$,
 \[
- (\pi K)_0=\frac{\mu}{\Lambda}(\pi_0+\pi_1)
-           =\frac{\mu\pi_0+\lambda\pi_0}{\Lambda}=\pi_0.
+ (\pi K)_0=\frac{\mu}{\Lambda}(\pi_0+\pi_1)=\frac{\mu\pi_0+\lambda\pi_0}{\Lambda}=\pi_0.
 \]
-We used $\pi_1\mu=\pi_0\lambda$. For every $k\ge1$,
+For $k\ge1$, using balance on the two edges at $k$,
 \[
- (\pi K)_k=\frac{\lambda\pi_{k-1}+\mu\pi_{k+1}}{\Lambda}
-          =\frac{\mu\pi_k+\lambda\pi_k}{\Lambda}=\pi_k,
+ (\pi K)_k=\frac{\lambda\pi_{k-1}+\mu\pi_{k+1}}{\Lambda}=\frac{\mu\pi_k+\lambda\pi_k}{\Lambda}=\pi_k.
 \]
-using balance on the two neighbouring edges. Thus $\pi K=\pi$, and repeated multiplication gives $\pi K^n=\pi$ for every integer $n\ge0$. This does not require importing a finite-state existence theorem into a countable setting.
+So $\pi K^n=\pi$ for every $n\ge0$.
 
-At a fixed time $t$, the number of potential ticks is Poisson$(\Lambda t)$ and independent of the choices. Starting with distribution $\pi$, every possible tick count leaves the law equal to $\pi$, so the mixture over the tick count does too. This proves that $\pi$ is stationary for the continuous-time queue. There are only finitely many potential ticks in every finite interval almost surely, so the construction cannot make infinitely many jumps in finite time.
+\emph{Stationarity in continuous time.} Start the queue with law $\pi$, independent of the clock and the marks. At a fixed time $t$, the number of ticks is Poisson with mean $\Lambda t$, independent of the marks, and $Q(t)$ is the state after that many steps of $K$. Each possible number of ticks leaves the law equal to $\pi$, so the mixture over the number of ticks does too. Every finite interval holds finitely many ticks, so the queue never makes infinitely many jumps in finite time.
 \end{proof}
 
-For $\rho=1/2$ the stationary mean is $1$. For $\rho=9/10$ it is $9$, and for $\rho=99/100$ it is $99$. The mean grows as the server approaches saturation. The chain still has a stationary distribution for every $\rho<1$.
+\begin{examplex}[a busy server]
+For $\rho=\frac12$ the stationary mean is $1$ customer. For $\rho=\frac9{10}$ it is $9$, and for $\rho=\frac{99}{100}$ it is $99$. A server that is busy $99\%$ of the time does not have a line of one or two; it has a line of about a hundred. The stationary chance that the server is idle is $\pi_0=1-\rho$, which is exactly the fraction of time it has no work. Figure~\ref{fig:c10-mm1} shows one run at $\rho=\frac12$ and one at $\rho=\frac9{10}$.
+\end{examplex}
 
-The stationary mean is a count of customers. The next calculation is a duration, and the two numbers happen to agree in one example. They are not the same quantity.
+\begin{figure}[ht]
+\centering
+\fig{ch09-mm1}
+\caption{One run of the queue length for $\mu=1$ over $300$ time units. Charcoal: $\lambda=0.5$, stationary mean $1$. Coral: $\lambda=0.9$, stationary mean $9$ (dashed lines). Near saturation the queue makes long excursions far above its mean.}
+\label{fig:c10-mm1}
+\end{figure}
+
+The stationary mean is a count of customers. A manager also wants a duration: once a customer arrives at an empty shop, how long until the shop is empty again?
 
 \begin{proposition}[time to emptiness]\label{prop:emptiness}
 Arrivals have rate $1$ and service has rate $2$. Start with one customer. The mean time until the system is empty is $1$. In stationarity, $\pi_k=2^{-(k+1)}$, the probability of at least two customers is $1/4$, and the flow across the edge from $0$ to $1$ balances: both $\pi_0\cdot 1$ and $\pi_1\cdot 2$ equal $1/2$.
 \end{proposition}
 \begin{proof}
-The stationary formulas are Theorem~\ref{thm:mm1} at $\rho=1/2$. Then $\pi_0=1/2$ and $\pi_1=1/4$, so both sides of the detailed balance across that edge equal $1/2$. The tail is a geometric series,
+\emph{The stationary facts.} Theorem~\ref{thm:mm1} with $\rho=\frac12$ gives $\pi_k=2^{-(k+1)}$. So $\pi_0=\frac12$ and $\pi_1=\frac14$, and both flows across the edge equal $\frac12$. The tail is a geometric series, $\sum_{k\ge2}2^{-(k+1)}=\frac18+\frac1{16}+\cdots=\frac{1/8}{1-1/2}=\frac14$.
+
+\emph{The jump chain.} While a customer is present, the next event is an arrival with probability $\frac13$ and a departure with probability $\frac23$, and the wait for it is exponential of rate $3$, by Proposition~\ref{prop:race}. Let $S_n$ be the number of customers after $n$ events, with $S_0=1$, stopped at $0$. Let $\tau$ be the number of events until $S$ hits $0$, and $\tau_L$ the number until it hits $0$ or a fixed level $L\ge2$.
+
+\emph{Reaching $L$ first.} Let $h_k$ be the chance of hitting $0$ before $L$ from $k$. Then $h_0=1$, $h_L=0$, and $h_k=\frac13h_{k+1}+\frac23h_{k-1}$. Rearranged, $h_{k+1}-h_k=2(h_k-h_{k-1})$, so $h_k-h_{k-1}=2^{k-1}(h_1-h_0)$. Summing, $h_k=1+(h_1-1)(2^k-1)$. The condition $h_L=0$ gives $h_1-1=-1/(2^L-1)$. So from $1$ the chance of reaching $L$ before $0$ is $1/(2^L-1)$.
+
+\emph{The mean number of events.} Let $Q_n=S_{n\wedge\tau_L}+\frac13(n\wedge\tau_L)$. If the walk has stopped, the next step leaves $Q$ unchanged. If not, $S$ moves by $+1$ with probability $\frac13$ and $-1$ with probability $\frac23$, a change of mean $-\frac13$, and the time term adds $\frac13$. So, conditioning on the past as in Chapter~8, $\mathbb E[Q_{n+1}]=\mathbb E[Q_n]$, and $\mathbb E[Q_n]=1$ for every $n$. From any state in $\{1,\ldots,L-1\}$, $L$ consecutive downward steps reach $0$, so each block of $L$ steps ends the game with probability at least $(\frac13)^L$, and $\mathbb E[\tau_L]\le L\cdot3^L<\infty$. The position stays between $0$ and $L$, so $|\mathbb E[S_{n\wedge\tau_L}]-\mathbb E[S_{\tau_L}]|\le L\,P(\tau_L>n)\to0$, while $\mathbb E[n\wedge\tau_L]$ increases to $\mathbb E[\tau_L]$. Letting $n\to\infty$,
 \[
- \sum_{k\ge2}2^{-(k+1)}=2^{-3}+2^{-4}+\cdots=\frac{1/8}{1-1/2}=\frac14.
+ \mathbb E[S_{\tau_L}]+\tfrac13\mathbb E[\tau_L]=1.
 \]
+The position at $\tau_L$ is $L$ with probability $1/(2^L-1)$ and $0$ otherwise, so $\mathbb E[\tau_L]=3\bigl(1-L/(2^L-1)\bigr)$.
 
-The duration needs the jump chain. While at least one customer is present, the next event is an arrival with probability $1/3$ and a departure with probability $2/3$, and the wait for that event is exponential of rate $3$. Let $S_n$ be the number of customers after $n$ jumps, with $S_0=1$, and let the chain stop at $0$. Write $\tau$ for the number of jumps until $S$ hits $0$, and $\tau_L$ for the first time $S$ hits $0$ or a fixed level $L\ge2$.
+\emph{Letting $L$ grow.} The walk reaches $L$ before $0$ with probability $1/(2^L-1)\to0$, so $\tau$ is finite with probability $1$. For each $k$, $P(\tau_L>k)$ increases to $P(\tau>k)$ as $L$ grows, so by the tail-sum formula $\mathbb E[\tau]=\lim_L\mathbb E[\tau_L]=3$.
 
-Let $h_k$ be the probability of hitting $0$ before $L$, starting from $k$. Then $h_0=1$, $h_L=0$, and $h_k=\frac13 h_{k+1}+\frac23 h_{k-1}$. The differences satisfy $h_{k+1}-h_k=2(h_k-h_{k-1})$, so $h_k-h_{k-1}=2^{k-1}(h_1-h_0)$. Summing from $1$ to $k$ and using $h_0=1$ gives $h_k=1+(h_1-1)(2^k-1)$. The condition $h_L=0$ forces $h_1-1=-1/(2^L-1)$, and therefore the probability of hitting $L$ before $0$, starting from $1$, is $1/(2^L-1)$.
-
-Let $Q_n=S_{n\wedge\tau_L}+\frac13(n\wedge\tau_L)$. The same one-step conditioning used for the duration in Chapter~8 shows that $Q_n$ has expectation $1$ for every $n$. At a site already in $\{0,L\}$ the next index does not move $Q$. At an interior site the next step is $+1$ with probability $1/3$ and $-1$ with probability $2/3$, and the conditional expectation of the new value is the old value: the change in position has conditional mean $-1/3$, which cancels the added $\frac13$. From every site in $\{1,\ldots,L-1\}$, one block of $L$ steps hits $\{0,L\}$ with probability at least $(1/3)^L$. The number of failed blocks before the first success is at most geometric with that success probability, so $\mathbb E[\tau_L]\le L/(1/3)^L<\infty$. On $\{\tau_L\le n\}$ the position has already stopped, and it stays between $0$ and $L$, so
+\emph{From events to time.} Before emptiness, event $i$ comes after a wait $H_i$, exponential of rate $3$ with mean $\frac13$, independent of the directions of the moves. The time to emptiness is $\sum_{i=1}^{\tau}H_i$. The event $\{\tau\ge i\}$ is decided by the first $i-1$ moves, so it is independent of $H_i$, and
 \[
- \bigl|\mathbb E[S_{\tau_L\wedge n}]-\mathbb E[S_{\tau_L}]\bigr|\le L\,P(\tau_L>n).
-\]
-The right-hand side tends to $0$, and the expectation of the position passes to the limit. The time $\tau_L\wedge n$ increases to $\tau_L$, so its expectation does too. Therefore
-\[
- \mathbb E[S_{\tau_L}]+\frac13\mathbb E[\tau_L]=1.
-\]
-The position at $\tau_L$ is $L$ only on the event of hitting $L$, so $\mathbb E[S_{\tau_L}]=L/(2^L-1)$ and $\mathbb E[\tau_L]=3\bigl(1-L/(2^L-1)\bigr)$.
-
-As $L$ increases, $\tau_L$ increases to $\tau$. The probability that $\tau$ has not occurred by $\tau_L$ is the probability of hitting $L$, which tends to $0$. Thus $\tau$ is finite. For a nonnegative integer-valued time, the tail sum gives $\mathbb E[\tau]=\sum_{k\ge0}P(\tau>k)$. The same sum for $\tau_L$ is $\mathbb E[\tau_L]$, and $P(\tau_L>k)\uparrow P(\tau>k)$. Therefore $\mathbb E[\tau]=\lim_L\mathbb E[\tau_L]=3$.
-
-Each of those jumps, while the queue is still nonempty, waits an exponential time $H_i$ of rate $3$, mean $1/3$, independent of the direction and of the earlier jumps. The emptiness time is $\sum_{i=1}^{\tau}H_i$. The event $\{\tau\ge i\}$ is decided by the first $i-1$ jumps, so
-\[
- \mathbb E\Bigl[\sum_{i=1}^{\tau}H_i\Bigr]=\sum_{i\ge1}\mathbb E[H_i]\,P(\tau\ge i)=\frac13\mathbb E[\tau]=1.
+ \mathbb E\Bigl[\sum_{i=1}^{\tau}H_i\Bigr]=\sum_{i\ge1}\mathbb E[H_i]\,P(\tau\ge i)=\frac13\mathbb E[\tau]=1.\qedhere
 \]
 \end{proof}
 
-The emptiness time is a duration read from a stopped expectation. The next chapter makes that habit explicit: what remains a fair game after the tosses up to today have been watched, and when one may stop.
+\section{Workshop: who reaches three first?}\label{c10:sec:workshop}
+
+Two independent Poisson clocks run, a rust one of rate $\lambda$ and a charcoal one of rate $\mu$. Which comes first: the third rust tick or the second charcoal tick? Think of two teams scoring goals at random, the first team needing three goals and the second needing two.
+
+\emph{Small cases.} Who ticks first? Proposition~\ref{prop:race} says rust, with probability $p=\lambda/(\lambda+\mu)$. Rust needs two ticks before one charcoal tick? After the first race is won by rust, both clocks start afresh, by the argument in Theorem~\ref{thm:superpose}, so the chance is $p\cdot p=p^2$. With equal rates that is $\frac14$.
+
+\emph{A first attempt.} Use the arrival-time densities. The third rust tick has the Erlang density $\lambda^3s^2e^{-\lambda s}/2$. The charcoal clock has fewer than two ticks by time $s$ with probability $e^{-\mu s}(1+\mu s)$. Take $\lambda=\mu=1$ and integrate, with $\int_0^\infty s^ke^{-2s}\,\dd s=k!/2^{k+1}$:
+\[
+ \int_0^\infty\frac{s^2}2e^{-s}\cdot e^{-s}(1+s)\,\dd s=\frac12\Bigl(\frac2{8}+\frac6{16}\Bigr)=\frac5{16}.
+\]
+It works. But for ten goals against seven it is a long integral, and the answer $\frac5{16}$ looks like a coin-tossing answer. Where are the coins?
+
+\emph{The change of view.} Erase the times and keep the colours. Merge the two clocks. By Theorem~\ref{thm:superpose} the merged ticks form a clock of rate $\lambda+\mu$. Now run the story backward. Take a clock of rate $\lambda+\mu$ and colour each tick rust with probability $p$, independently. Theorem~\ref{thm:thinning} says the rust ticks and the charcoal ticks are independent Poisson clocks of rates $\lambda$ and $\mu$. That is exactly the pair we started with. So we may assume the two clocks were made this way, and then the colours of the merged ticks, read in order, are independent coin tosses with $P(\text{rust})=p$. Figure~\ref{fig:c10-points} shows one run.
+
+\begin{figure}[ht]
+\centering
+\fig{c10-points}
+\caption{Two independent clocks merged into one. Reading only the colours of the merged ticks gives independent tosses, rust with probability $\lambda/(\lambda+\mu)$. Here the third rust tick comes before the second charcoal one.}
+\label{fig:c10-points}
+\end{figure}
+
+\emph{The clean argument.} Look at the first four merged ticks. Among them there are either at least three rust ticks or at least two charcoal ticks, and not both, since $3+2>4$. Rust wins exactly when at least three of the four are rust:
+\[
+ P(\text{rust wins})=\binom43p^3(1-p)+p^4.
+\]
+For equal rates this is $\frac{4+1}{16}=\frac5{16}$, as the integral said. For $\lambda=2$ and $\mu=1$, $p=\frac23$ and the answer is $4\cdot\frac8{27}\cdot\frac13+\frac{16}{81}=\frac{48}{81}=\frac{16}{27}$. The general case, a rust team needing $a$ ticks and a charcoal team needing $b$, is Exercise~\ref{c10:ex:points}.
+
+\begin{beauty}
+These are the numbers of Volume~1's opening. In 1654 Pascal and Fermat divided the stake of a game stopped when one player needed two points and the other three. Fermat imagined four more fair tosses and found the shares $\frac{11}{16}$ and $\frac5{16}$. Here the games are played in continuous time, at random moments, and nobody tosses a coin. Erase the clocks and Fermat's four tosses reappear, with the same answer.
+\end{beauty}
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} A slow clock of rate $1$ and a fast clock of rate $2$ run independently. Find the chance that the slow clock ticks twice before the fast clock ticks twice.
+
+\textbf{Hint 1.} The slow clock wins each merged tick with probability $\frac13$.
+
+\textbf{Hint 2.} Look at the first three merged ticks.
+
+\textbf{Solution.} Among the first three merged ticks there are at least two slow ones or at least two fast ones, and not both. The slow clock wins when at least two of the three are slow:
+\[
+ \binom32\Bigl(\frac13\Bigr)^2\frac23+\Bigl(\frac13\Bigr)^3=\frac6{27}+\frac1{27}=\frac7{27}.
+\]
+Check with a small case: if the slow clock needed only one tick and the fast one only one, the answer would be $\frac13$, and needing two each should make the weaker side's chance smaller. It does: $\frac7{27}<\frac13$.
+
+\section*{What this chapter prepares}
+
+The Poisson clock is built from independent exponential waits, the only waits that forget. Its counts are Poisson, its counts on disjoint intervals are independent, and given their number its ticks fall like uniform points. A clock can be split by independent coins into independent clocks, and two independent clocks merge into one. The bus paradox is the length bias of the gap that covers a fixed moment. Le Cam's theorem says how close rare independent events come to the Poisson law, and the single-server queue has a geometric stationary law that explodes as the server nears saturation.
+
+Look again at the count. At every fixed time, $N(t)-\lambda t$ has mean $0$: the clock runs neither ahead nor behind on average. It behaves like the fortune of a player in a fair game. The proof of Proposition~\ref{prop:emptiness} stopped such a fair quantity at a random time and kept its mean. Stopped at the tenth tick, $N(t)-\lambda t$ gives $\mathbb E[10-\lambda T_{10}]=0$, which is the true statement $\mathbb E[T_{10}]=10/\lambda$. Stopped instead at the first moment when $N(t)-\lambda t$ reaches $1$, it is at least $1$ whenever that moment comes, so its mean is not $0$. Which stopping rules keep a fair game fair? That is the question of Chapter~11, on martingales.
 
 \section{Exercises}
 
@@ -331,7 +522,7 @@ Let $E_1,\ldots,E_m$ be a finite collection of independent exponential variables
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:bus}
-Buses follow a stationary Poisson process on the entire time line, of rate $1/10$ per minute (arrivals have occurred in the past as well as in the future). You arrive at a fixed time. What is your expected wait, and what is the expected length of the gap you occupy?
+Buses follow a Poisson process on the entire time line, of rate $1/10$ per minute, so that buses have come in the past as well as in the future. You arrive at a fixed time. What is your expected wait, and what is the expected length of the gap you arrive in?
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:lecamnum}
@@ -356,25 +547,44 @@ Fix $t>0$. Conditional on exactly $n\ge1$ arrivals in $(0,t]$, show that the fir
  P(T_1>u\mid N(t)=n)=\left(1-\frac ut\right)^n
  \quad(0\le u\le t),
 \]
-and find its conditional mean. Check your answer for $n=1$ and explain why the question has no first arrival when $n=0$.
+and find its conditional mean. Check your answer for $n=1$, and say what changes when $n=0$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c10:ex:shop}
+Customers arrive at a shop as a Poisson clock of rate $6$ per hour. Find the chance that no customer arrives in a given twenty minutes. Given that exactly three customers arrived in an hour, find the chance that all three came in the first half hour.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c10:ex:browsers}
+In the shop of Exercise~\ref{c10:ex:shop}, each customer buys with probability $\frac13$, independently. Find the chance of at least one sale in an hour. Given that eight customers left without buying in that hour, find the expected number of buyers in the same hour. Then find the expected number of buyers given that the hour brought eight customers in total.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c10:ex:points}
+Two independent Poisson clocks have rates $\lambda$ and $\mu$, and $p=\lambda/(\lambda+\mu)$. Show that the $a$th tick of the first clock comes before the $b$th tick of the second with probability
+\[
+ \sum_{k=a}^{a+b-1}\binom{a+b-1}{k}p^k(1-p)^{a+b-1-k}.
+\]
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c10:ex:erlangtail}
+For a Poisson clock of rate $\lambda$, explain why $P(T_n>s)=P(N(s)\le n-1)$. Deduce that $P(T_n>s)=\sum_{k=0}^{n-1}e^{-\lambda s}(\lambda s)^k/k!$, and differentiate to recover the Erlang density $\lambda^ns^{n-1}e^{-\lambda s}/(n-1)!$.
 \end{exercise}
 
 \section{Hints}
 
 \begin{hint}{ex:twoexp}
-Integrate the joint density on $e_1+e_2\le t$, or differentiate the distribution function.
+Integrate the joint density over $e_1+e_2>t$, then differentiate the distribution function.
 \end{hint}
 \begin{hint}{ex:minexp}
-The minimum exceeds $t$ only if every variable does. The identity of the minimiser is a race of the hazards.
+The minimum exceeds $t$ only if every variable does. For the winner, integrate the density of $E_j$ against the chance that all the others are larger.
 \end{hint}
 \begin{hint}{ex:bus}
-The residual life is a fresh exponential. The age of a bi-infinite process has the same law.
+The residual wait is a fresh exponential. On the whole line, the age has the same law.
 \end{hint}
 \begin{hint}{ex:lecamnum}
 Theorem~\ref{thm:lecam} with twenty copies of $p^2$.
 \end{hint}
 \begin{hint}{ex:mm1mean}
-Let $t=\sum k\rho^k$ and compute $t-\rho t$.
+Let $s=\sum k\rho^k$ and compute $s-\rho s$.
 \end{hint}
 \begin{hint}{ex:emptycheck}
 The two sides of the balance are $\pi_0$ times the arrival rate and $\pi_1$ times the service rate. The tail is a geometric series.
@@ -385,48 +595,68 @@ A Poisson$(\lambda+\mu)$ count, coloured with probabilities $\lambda/(\lambda+\m
 \begin{hint}{ex:firstarrival}
 Conditional on the count, forget the order for a moment. The first arrival is later than $u$ exactly when all $n$ uniform points lie in $(u,t]$. Integrate the survival function to get the mean.
 \end{hint}
+\begin{hint}{c10:ex:shop}
+Twenty minutes is a third of an hour. For the second part, use the uniform points of Theorem~\ref{thm:uniform}.
+\end{hint}
+\begin{hint}{c10:ex:browsers}
+Buyers and browsers are independent clocks. Given the total count, colours are independent coins.
+\end{hint}
+\begin{hint}{c10:ex:points}
+Look at the first $a+b-1$ merged ticks, as in the workshop.
+\end{hint}
+\begin{hint}{c10:ex:erlangtail}
+The $n$th tick comes after $s$ exactly when at most $n-1$ ticks fall in $[0,s]$. When you differentiate the sum, it telescopes.
+\end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:twoexp}
-\writeup The joint density is $\lambda e^{-\lambda e_1}\lambda e^{-\lambda e_2}$ on the positive quadrant. The sum $T$ has
+\idea Integrate one variable first; the region is a strip.
+\writeup The joint density is $\lambda e^{-\lambda e_1}\lambda e^{-\lambda e_2}$ on the positive quadrant. For the sum $T$, integrate $e_2$ from $(t-e_1)_+$ to $\infty$, then $e_1$ from $0$ to $\infty$. For $e_1\le t$ the inner integral is $e^{-\lambda(t-e_1)}$, and for $e_1>t$ it is $1$. So
 \[
- P(T>t)=\int_{e_1+e_2>t}\lambda^2 e^{-\lambda(e_1+e_2)}\,\dd e_1\,\dd e_2=e^{-\lambda t}(1+\lambda t),
+ P(T>t)=\int_0^t\lambda e^{-\lambda e_1}e^{-\lambda(t-e_1)}\,\dd e_1+\int_t^\infty\lambda e^{-\lambda e_1}\,\dd e_1=\lambda te^{-\lambda t}+e^{-\lambda t}.
 \]
-by integrating $e_1$ from $0$ to $\infty$ and $e_2$ from $(t-e_1)_+$ . Differentiating the distribution function $1-e^{-\lambda t}(1+\lambda t)$ produces the density $\lambda^2 t e^{-\lambda t}$. The mean is $2/\lambda$ by a further integration, or by adding the two means.
+Differentiating $1-e^{-\lambda t}(1+\lambda t)$ gives $\lambda e^{-\lambda t}(1+\lambda t)-\lambda e^{-\lambda t}=\lambda^2 t e^{-\lambda t}$. The mean is $2/\lambda$, the sum of the two means.
 \end{solution}
 
 \begin{solution}{ex:minexp}
-\writeup $P(\min E_i>t)=\prod e^{-\lambda_i t}=e^{-(\sum\lambda_i)t}$. For $E_j$ to be the smallest at time $t$, it must fall in an infinitesimal interval there while all other clocks exceed $t$. Independence and the densities give the exact integral
+\idea The race of Proposition~\ref{prop:race}, with more runners.
+\writeup $P(\min_iE_i>t)=\prod_ie^{-\lambda_it}=e^{-(\sum_i\lambda_i)t}$. For $E_j$ to be the smallest, it falls at some time $t$ while all the others exceed $t$. By independence,
 \[
 P(E_j<E_i\text{ for all }i\ne j)=\int_0^\infty\lambda_j e^{-\lambda_j t}\prod_{i\ne j}e^{-\lambda_i t}\,\dd t
 =\frac{\lambda_j}{\sum_i\lambda_i}.
 \]
-Ties have probability zero for continuous independent clocks.
+Ties have probability zero for independent variables with densities.
 \end{solution}
 
 \begin{solution}{ex:bus}
-\writeup The forward wait is exponential of rate $1/10$, with mean $10$ minutes. Because the process is defined on the whole time line, the age since the previous arrival also has the exponential law with mean $10$ minutes (apply the no-point probability to the interval $[-t,0]$). Thus the expected length of the gap containing your fixed inspection time is $10+10=20$ minutes. For a process started at time zero, the backward age is truncated and this conclusion would need a different model.
+\idea Look forward for the wait, and both ways for the gap.
+\writeup The forward wait is exponential of rate $\frac1{10}$, with mean $10$ minutes, by Proposition~\ref{prop:residual}. The process runs on the whole line, so the time since the last bus is also exponential with mean $10$: it exceeds $x$ when $[-x,0]$ holds no bus, with probability $e^{-x/10}$. The gap containing your arrival therefore has mean length $10+10=20$ minutes, twice a typical gap. For a line that started at a known time, Proposition~\ref{prop:onesidedgap} gives the smaller mean $10(2-e^{-t/10})$.
 \end{solution}
 
 \begin{solution}{ex:lecamnum}
+\idea Add the squares.
 \writeup Theorem~\ref{thm:lecam} bounds the distance by $20\cdot(0.02)^2=0.008$.
 \end{solution}
 
 \begin{solution}{ex:mm1mean}
-\writeup Let $t=\sum_{k\ge1}k\rho^k$. Then $t-\rho t=\sum_{k\ge1}\rho^k=\rho/(1-\rho)$, so $t=\rho/(1-\rho)^2$. The stationary probability of $k$ customers is $(1-\rho)\rho^k$, so the mean is $(1-\rho)t=\rho/(1-\rho)$.
+\idea Multiply by $\rho$ and subtract, so that the sum becomes geometric.
+\writeup Let $s=\sum_{k\ge1}k\rho^k$, which converges for $|\rho|<1$ by comparison with a geometric series. Then $s-\rho s=\sum_{k\ge1}(k-(k-1))\rho^k=\sum_{k\ge1}\rho^k=\rho/(1-\rho)$, so $s=\rho/(1-\rho)^2$. The term $k=0$ adds nothing. The stationary probability of $k$ customers is $(1-\rho)\rho^k$, so the mean is $(1-\rho)s=\rho/(1-\rho)$.
 \end{solution}
 
 \begin{solution}{ex:emptycheck}
-\writeup $\pi_0=1/2$ and $\pi_1=1/4$. The flow $0\to1$ is $(1/2)\cdot1=1/2$, and the flow $1\to0$ is $(1/4)\cdot2=1/2$. The tail is $\sum_{k\ge2}2^{-(k+1)}=1/8+1/16+\cdots=(1/8)/(1/2)=1/4$.
+\idea Two products and one geometric series.
+\writeup $\pi_0=\frac12$ and $\pi_1=\frac14$. The flow from $0$ to $1$ is $\frac12\cdot1=\frac12$, and the flow from $1$ to $0$ is $\frac14\cdot2=\frac12$. The tail is $\sum_{k\ge2}2^{-(k+1)}=\frac18+\frac1{16}+\cdots=\frac{1/8}{1/2}=\frac14$.
 \end{solution}
 
 \begin{solution}{ex:superpose}
-\writeup Let $N$ be Poisson$(\lambda+\mu)$ and colour each point independently red with probability $\lambda/(\lambda+\mu)$. Lemma~\ref{lem:colouring} says the red and blue counts are independent Poissons of means $\lambda$ and $\mu$, and their sum is $N$.
+\idea Build the two summands by colouring one Poisson count.
+\writeup Let $N$ be Poisson$(\lambda+\mu)$ and colour each point independently rust with probability $\lambda/(\lambda+\mu)$. Lemma~\ref{lem:colouring} says the rust and charcoal counts are independent Poisson variables of means $\lambda$ and $\mu$, and their sum is $N$. Any pair of independent Poisson variables with these means has the same joint law as this pair, so its sum has the law of $N$.
 \end{solution}
 
 \begin{solution}{ex:firstarrival}
-\writeup Conditional on $N(t)=n$, Theorem~\ref{thm:uniform} identifies the $n$ unordered arrival positions with independent uniforms on $[0,t]$. The earliest one exceeds $u$ precisely when all $n$ fall in $(u,t]$. Each has probability $(t-u)/t$ of doing so, hence for $0\le u\le t$,
+\idea All $n$ uniform points must miss $[0,u]$.
+\writeup Conditional on $N(t)=n$, Theorem~\ref{thm:uniform} lets us treat the arrival positions as $n$ independent uniform points on $[0,t]$, sorted. The earliest exceeds $u$ when all $n$ points fall in $(u,t]$, each with probability $(t-u)/t$. So, for $0\le u\le t$,
 \[
 \begin{aligned}
  P(T_1>u\mid N(t)=n)&=\left(1-\frac ut\right)^n,\\
@@ -435,13 +665,38 @@ Ties have probability zero for continuous independent clocks.
  =\frac{t}{n+1}.
 \end{aligned}
 \]
-For $n=1$ the only point is uniform, so the mean is $t/2$. For $n=0$ there is no arrival \emph{in the interval}; the global first arrival $T_1$ exists but lies after $t$.
+For $n=1$ the single point is uniform, with mean $\frac t2$, as the formula says. For $n=0$ there is no arrival in $(0,t]$: the first arrival $T_1$ still exists, but it comes after $t$, and by memorylessness $T_1-t$ is a fresh exponential wait.
+\end{solution}
+
+\begin{solution}{c10:ex:shop}
+\idea A count for the first part, uniform points for the second.
+\writeup In twenty minutes the count is Poisson with mean $6\cdot\frac13=2$, so the chance of no customer is $e^{-2}\approx0.135$. Given three customers in the hour, they fall like three independent uniform points in the hour, and each lands in the first half with probability $\frac12$. All three do so with probability $\frac18$.
+\end{solution}
+
+\begin{solution}{c10:ex:browsers}
+\idea Independent clocks for the first two parts; fixed total for the third.
+\writeup Buyers form a Poisson clock of rate $2$ per hour, so the chance of at least one sale in an hour is $1-e^{-2}\approx0.865$. By Theorem~\ref{thm:thinning} the browsers are independent of the buyers, so eight browsers leave the buyer count Poisson with mean $2$: the expected number of buyers is still $2$. If instead the hour brought eight customers in total, each is a buyer with probability $\frac13$ independently, and the expected number of buyers is $\frac83$. Knowing the browsers tells nothing; knowing the total does.
+\end{solution}
+
+\begin{solution}{c10:ex:points}
+\idea The workshop argument with $a+b-1$ tosses.
+\writeup As in the workshop, the colours of the merged ticks are independent, rust with probability $p$. Among the first $a+b-1$ merged ticks there are either at least $a$ rust ticks or at least $b$ charcoal ticks, and not both, since $a+b>a+b-1$. If at least $a$ are rust, the $a$th rust tick is among them and comes before the $b$th charcoal tick, which is not. If fewer than $a$ are rust, then at least $b$ are charcoal, and the $b$th charcoal tick comes first. So the first clock wins exactly when at least $a$ of $a+b-1$ independent tosses are rust, which is the stated binomial sum. For $a=3$, $b=2$ it is the workshop's formula.
+\end{solution}
+
+\begin{solution}{c10:ex:erlangtail}
+\idea Translate an event about a time into an event about a count.
+\writeup The $n$th tick comes after $s$ exactly when at most $n-1$ ticks lie in $[0,s]$, so $P(T_n>s)=P(N(s)\le n-1)=\sum_{k=0}^{n-1}e^{-\lambda s}(\lambda s)^k/k!$ by Theorem~\ref{thm:uniform}. Differentiate term by term:
+\[
+ \frac{\dd}{\dd s}\Bigl(e^{-\lambda s}\frac{(\lambda s)^k}{k!}\Bigr)=\lambda e^{-\lambda s}\Bigl(\frac{(\lambda s)^{k-1}}{(k-1)!}-\frac{(\lambda s)^k}{k!}\Bigr),
+\]
+where the first term is absent for $k=0$. Summed over $k=0,\ldots,n-1$, the terms telescope to $-\lambda e^{-\lambda s}(\lambda s)^{n-1}/(n-1)!$. The density is minus the derivative of the survival function, $\lambda^ns^{n-1}e^{-\lambda s}/(n-1)!$.
 \end{solution}
 
 \section*{Sources and further reading}
 
 \begin{enumerate}
-\item S.~D.~Poisson, \emph{Recherches sur la probabilit\'e des jugements}, Bachelier, Paris, 1837.
-\item L.~Le Cam, An approximation theorem for the Poisson binomial distribution, \emph{Pacific J.\ Math.} \textbf{10} (1960), 1181--1197. Theorem~\ref{thm:lecam}, in the form proved above.
+\item S.~D.~Poisson, \emph{Recherches sur la probabilit\'e des jugements en mati\`ere criminelle et en mati\`ere civile}, Bachelier, Paris, 1837.
+\item A.~K.~Erlang, Sandsynlighedsregning og telefonsamtaler, \emph{Nyt Tidsskrift for Matematik B} \textbf{20} (1909), 33--39. Poisson arrivals of telephone calls.
+\item L.~Le Cam, An approximation theorem for the Poisson binomial distribution, \emph{Pacific J.\ Math.} \textbf{10} (1960), 1181--1197. Theorem~\ref{thm:lecam}.
 \item W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, Vol.~II, 2nd ed., Wiley, 1971. The comparison of a typical gap with the gap that covers a fixed time.
 \end{enumerate}

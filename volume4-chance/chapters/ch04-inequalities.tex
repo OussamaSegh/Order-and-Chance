@@ -5,28 +5,89 @@ In $1000$ independent fair-coin tosses, Chebyshev's bound on $600$ heads is $1/4
 Hoeffding's bound puts the same event below $2.1\times 10^{-9}$.
 \end{center}
 
-Toss a fair coin independently ten times. Five heads is the average we expect. Getting six does not look surprising. Now make a thousand independent fair tosses. We expect five hundred heads, but how plausible is six hundred? The proportion of heads is still $0.6$ in both experiments. The length of the experiment changes how surprising it is.
+Toss a fair coin ten times. You expect five heads. Six heads is no surprise: at least six heads happen in $386$ of the $1024$ equally likely sequences, more than a third of the time. Now toss it a thousand times. You expect five hundred heads. How surprised should you be by six hundred?
 
-We need inequalities that turn this intuition into a reliable statement. Volume~1, Chapter~10, proved Markov's inequality, Chebyshev's inequality and a \emph{weak law of large numbers}. For pairwise independent variables with common mean $\mu$ and variance $\sigma^2$, it gives
+The proportion of heads is $0.6$ in both experiments. Only the length has changed, and the length changes everything. The exact chance of six hundred heads or more in a thousand tosses is about $1.4\times10^{-10}$, roughly one in seven billion. Your intuition says the event is rare. This chapter says how rare, with proofs that do not need the exact binomial sum.
+
+Volume~1 proved the first tools. Markov's inequality bounds a nonnegative variable by its mean. Chebyshev's inequality bounds a deviation by the variance. The weak law of large numbers follows: for pairwise independent variables with common mean $\mu$ and variance $\sigma^2$,
 \[
- P\bigl(|\overline X_n-\mu|\ge\varepsilon\bigr)
+ \mathbb P\bigl(|\overline X_n-\mu|\ge\varepsilon\bigr)
  \le\frac{\sigma^2}{n\varepsilon^2},
  \qquad \overline X_n=\frac{X_1+\cdots+X_n}{n}.
 \]
-For every fixed $\varepsilon>0$, this probability tends to zero as $n$ grows. That is called \emph{convergence in probability}. It does not yet say what happens along one particular infinite sequence of coin tosses.
+For the thousand tosses this gives $1/40$. It is true, and it is off by a factor of about two hundred million. The bound shrinks like $1/n$. The truth shrinks exponentially.
 
-We will first find a much stronger bound when each variable is bounded. Then we will ask when rare exceptions can happen infinitely often. That leads to a \emph{strong law}, stating that almost every infinite sequence has averages approaching their expected value. Finally we will use the same probability ideas to prove a result about ordinary continuous functions: every such function on a closed interval can be approximated uniformly by polynomials.
+% PORTRAIT: Pafnuty Chebyshev — his inequality is the starting point the chapter improves (a portrait already appears in Volume 1).
 
-\section{Chernoff and Hoeffding}
+Three things follow in turn. First, an exponential bound for sums of bounded independent variables, which brings the thousand tosses down to one in a billion. Second, a rule for deciding whether rare events happen infinitely often along an infinite sequence of tosses. Together they give a \emph{strong law}: for almost every infinite sequence, the running average converges to the mean. Third, a surprise. The weak law, used on a coin with an unknown bias, proves that every continuous function on a closed interval is a uniform limit of polynomials.
 
-Chebyshev uses only the variance, so two very different distributions can receive the same bound. Bounded independent summands give us more information. The useful trick is to apply the familiar Markov inequality not to a sum $S$, but to the nonnegative variable $e^{\lambda S}$. Exponentials turn addition into multiplication:
+\section{Exponential bounds: Chernoff and Hoeffding}
+
+\begin{think}
+In $1000$ fair tosses, Chebyshev says that $600$ heads or more has probability at most $1/40$. Before reading on, guess the true order of magnitude: one in a hundred, one in a million, or one in a billion?
+\end{think}
+
+Every bound in this chapter starts from one picture. Suppose a function $\phi$ is nonnegative and lies above the step $\mathbf 1_{x\ge t}$, so $\phi(x)\ge1$ when $x\ge t$. Then $\mathbf 1_{X\ge t}\le\phi(X)$ at every outcome, and taking expectations gives
 \[
- e^{\lambda(X_1+\cdots+X_n)}
-   =e^{\lambda X_1}\cdots e^{\lambda X_n}.
+ \mathbb P(X\ge t)\le\mathbb E[\phi(X)].
 \]
-For independent variables, the expectation of that product factors. This is why an exponential tail estimate can be much smaller than a variance estimate.
+Markov's inequality uses the line $\phi(x)=x/t$. Chebyshev's uses a parabola centred at the mean. Figure~\ref{fig:c04-steps} draws both, together with a third choice, an exponential $\phi(x)=e^{\lambda(x-t)}$ with $\lambda>0$.
 
-First we prove a one-variable estimate, called Hoeffding's lemma. The \emph{exponential moment} $\mathbb E[e^{\lambda X}]$ exists automatically when $X$ is bounded, because $e^{\lambda X}$ is then bounded too. We use finite or countable probability laws from the earlier chapters; no later theory of continuous probability is assumed.
+\begin{figure}[ht]
+\centering
+\fig{c04-steps}
+\caption{Three functions that lie above the step $\mathbf 1_{x\ge2}$ on $x\ge0$. Each one, averaged over the law of $X$, bounds $\mathbb P(X\ge2)$. The exponential stays close to $0$ to the left of the step, and that is why it can give a much smaller average.}
+\label{fig:c04-steps}
+\end{figure}
+
+The exponential has a special virtue for sums. It turns addition into multiplication:
+\[
+ e^{\lambda(X_1+\cdots+X_n)}=e^{\lambda X_1}\cdots e^{\lambda X_n}.
+\]
+For independent variables, the expectation of that product is the product of the expectations. The bound for a sum of $n$ terms is then the $n$th power of a bound for one term, and $n$th powers of a number below $1$ are exponentially small.
+
+\begin{examplex}[Markov and Chebyshev on one coin]
+Let $S$ be the number of heads in $n$ independent fair tosses, and let $A$ be the event $S\ge 0.6n$. Markov uses only that $S\ge0$ and $\mathbb ES=n/2$:
+\[
+ \mathbb P(A)\le\frac{n/2}{0.6n}=\frac56 .
+\]
+The same fraction holds for every nonnegative variable with that mean, so it cannot improve with $n$.
+
+Chebyshev uses the variance $\operatorname{Var}S=n/4$. Then
+\[
+ \mathbb P(|S-n/2|\ge 0.1n)\le\frac{n/4}{(0.1n)^2}=\frac{1}{0.04n}.
+\]
+The event $A$ lies inside this two-sided event, so the same number bounds $\mathbb P(A)$. At $n=100$ the bound is $1/4$. At $n=1000$ it is $1/40$.
+\end{examplex}
+
+\begin{examplex}[the exact moment of a coin]
+Now use the exponential. For $\lambda>0$, the tosses are independent, so
+\[
+ \mathbb E[e^{\lambda S}]=\Bigl(\frac{1+e^{\lambda}}{2}\Bigr)^n .
+\]
+This is the generating function $\bigl(\frac12+\frac12s\bigr)^n$ of Chapter~3, evaluated at $s=e^\lambda$. Markov's inequality applied to $e^{\lambda S}$, with threshold $e^{\lambda an}$ for some $a\in(\frac12,1)$, gives
+\[
+ \mathbb P(S\ge an)\le e^{-\lambda an}\Bigl(\frac{1+e^{\lambda}}{2}\Bigr)^n
+ =\exp\Bigl(-n\bigl(\lambda a-\ln(1+e^{\lambda})+\ln 2\bigr)\Bigr).
+\]
+Every $\lambda>0$ gives a true bound. Choose the best. Write $\phi(\lambda)=\lambda a-\ln(1+e^{\lambda})$. Then $\phi'(\lambda)=a-e^{\lambda}/(1+e^{\lambda})$ and $\phi''(\lambda)=-e^{\lambda}/(1+e^{\lambda})^2<0$, so the critical point is a maximum. It sits at $e^{\lambda}=a/(1-a)$, which is greater than $1$ because $a>\frac12$. Substituting gives the exponent
+\[
+ D(a\|\tfrac12)=a\ln(2a)+(1-a)\ln\bigl(2(1-a)\bigr),
+\]
+and the bound $\mathbb P(S\ge an)\le e^{-nD(a\|\frac12)}$. At $a=0.6$, $D=0.020135\ldots$. For $n=100$ the bound is $0.1335\ldots$. For $n=1000$ it is $1.799\ldots\times 10^{-9}$. The exact tail at $n=1000$ is $1.364\ldots\times 10^{-10}$. The bound is a factor of thirteen above the truth, where Chebyshev was a factor of two hundred million above it.
+\end{examplex}
+
+This method is usually named after Herman Chernoff, who used it in 1952. Exercise~\ref{ex:chernoffbin} runs it for a coin with any bias $p$.
+
+The exact moment needed the exact law. Often we know much less: only that each summand lies in some interval. A die, a bounded measurement, a vote counted as $0$ or $1$. The next lemma bounds the exponential moment of such a variable using only its range.
+
+\begin{examplex}[one fair sign]
+Let $X$ be $+\frac12$ or $-\frac12$ with probability $\frac12$ each: a fair toss, centred. It lies in $[a,b]=[-\frac12,\frac12]$, so $b-a=1$. Its exponential moment is
+\[
+ \mathbb E[e^{\lambda X}]=\tfrac12e^{\lambda/2}+\tfrac12e^{-\lambda/2}=\cosh(\lambda/2).
+\]
+At $\lambda=2$ this is $\cosh1=1.543\ldots$, and $e^{\lambda^2/8}=e^{1/2}=1.648\ldots$. At $\lambda=4$ it is $\cosh2=3.762\ldots$, against $e^{2}=7.389\ldots$. The lemma below says that the second number always wins.
+\end{examplex}
 
 \begin{lemma}[Hoeffding's lemma]\label{lem:hoeffding}
 Let $X$ satisfy $a\le X\le b$ and $\mathbb E X=0$. Then for every real $\lambda$,
@@ -35,243 +96,342 @@ Let $X$ satisfy $a\le X\le b$ and $\mathbb E X=0$. Then for every real $\lambda$
 \]
 \end{lemma}
 \begin{proof}
-If $a=b$, then $X=0$ since its mean is zero, and both sides of the asserted inequality equal $1$. Assume $a<b$. The exponential is convex, so on $[a,b]$ its graph lies under the chord:
+If $a=b$, then $X$ is the constant $0$, because its mean is $0$, and both sides equal $1$. Assume $a<b$. The mean is $0$, so $a\le0\le b$.
+
+\emph{Under the chord.} The exponential is convex, so on $[a,b]$ its graph lies under the chord joining its endpoints, as in Figure~\ref{fig:c04-chord}:
 \[
- e^{\lambda x}\le\frac{b-x}{b-a}e^{\lambda a}+\frac{x-a}{b-a}e^{\lambda b}.
+ e^{\lambda x}\le\frac{b-x}{b-a}e^{\lambda a}+\frac{x-a}{b-a}e^{\lambda b}\qquad(a\le x\le b).
 \]
-Since $a\le0\le b$ (otherwise the mean cannot be $0$), both weights below are nonnegative and sum to $1$. Take expectations:
+Put $x=X$ and take expectations. Since $\mathbb EX=0$,
 \[
  \mathbb E[e^{\lambda X}]\le\frac{b}{b-a}e^{\lambda a}-\frac{a}{b-a}e^{\lambda b}.
 \]
-The right-hand side is $\mathbb E[e^{\lambda Z}]$, where $Z$ equals $a$ with probability $p_a=b/(b-a)$ and $b$ with probability $p_b=-a/(b-a)$. Set $M(\lambda)=\mathbb E[e^{\lambda Z}]=p_a e^{\lambda a}+p_b e^{\lambda b}$ and $L(\lambda)=\ln M(\lambda)$. Then $L(0)=\ln 1=0$. Differentiating the quotient $M'/M$ gives $L'(0)=\mathbb E Z=0$: the two-point mean is $(ab-ab)/(b-a)=0$. Write
+The weights $p_a=b/(b-a)$ and $p_b=-a/(b-a)$ are nonnegative and add to $1$. So the right-hand side is $\mathbb E[e^{\lambda Z}]$ for the two-point variable $Z$ that equals $a$ with probability $p_a$ and $b$ with probability $p_b$. Its mean is $(ab-ab)/(b-a)=0$. The worst case is the two-point law.
+
+\emph{The two-point law.} Set $M(\lambda)=p_a e^{\lambda a}+p_b e^{\lambda b}$ and $L(\lambda)=\ln M(\lambda)$. Then $L(0)=\ln1=0$, and $L'(0)=M'(0)/M(0)=\mathbb EZ=0$. For the second derivative, write
 \[
- \theta(\lambda)=\frac{p_b e^{\lambda b}}{M(\lambda)},
+ \theta(\lambda)=\frac{p_b e^{\lambda b}}{M(\lambda)},\qquad 1-\theta(\lambda)=\frac{p_a e^{\lambda a}}{M(\lambda)} .
 \]
-so $1-\theta(\lambda)=p_a e^{\lambda a}/M(\lambda)$. The second derivative of $M$ is $M''=a^2 p_a e^{\lambda a}+b^2 p_b e^{\lambda b}$. In the combination $M''M-(M')^2$ the pure squares $a^2 p_a^2 e^{2\lambda a}$ and $b^2 p_b^2 e^{2\lambda b}$ cancel, and the cross terms leave $p_a p_b(a-b)^2 e^{\lambda(a+b)}$. Therefore
+We have $M'=ap_ae^{\lambda a}+bp_be^{\lambda b}$ and $M''=a^2 p_a e^{\lambda a}+b^2 p_b e^{\lambda b}$. In $M''M-(M')^2$ the terms $a^2 p_a^2 e^{2\lambda a}$ and $b^2 p_b^2 e^{2\lambda b}$ cancel, and the cross terms leave $p_a p_b(a^2+b^2-2ab)e^{\lambda(a+b)}=p_ap_b(b-a)^2e^{\lambda(a+b)}$. Therefore
 \[
  L''(\lambda)=\frac{M''M-(M')^2}{M^2}=\theta(\lambda)\bigl(1-\theta(\lambda)\bigr)(b-a)^2.
 \]
-The product $\theta(1-\theta)$ is at most $1/4$, and it is nonnegative, so $0\le L''(\lambda)\le(b-a)^2/4$. Volume~1, Chapter~8, gives the inequality form of Taylor's theorem, which does not locate an intermediate point:
+A product $\theta(1-\theta)$ of two numbers in $[0,1]$ that add to $1$ lies between $0$ and $\frac14$. So $0\le L''(\lambda)\le(b-a)^2/4$ for every $\lambda$.
+
+\emph{Taylor.} Volume~1, Chapter~8, gives the inequality form of Taylor's theorem:
 \[
  \bigl|L(\lambda)-L(0)-L'(0)\lambda\bigr|\le\sup|L''|\cdot\frac{\lambda^2}{2}.
 \]
-The value and the first derivative vanish at $0$, and $L''$ is nonnegative, so $L(\lambda)\le\lambda^2(b-a)^2/8$.
+Here $L(0)=L'(0)=0$, so $L(\lambda)\le\lambda^2(b-a)^2/8$. Exponentiate.
 \end{proof}
-
-The factor $1/8$ is what the bound $\theta(1-\theta)\le1/4$ contributes, with $\theta(\lambda)$ the weight defined above. It is not claimed to be sharp for every law, only for this argument.
-
-\begin{theorem}[Hoeffding's inequality]\label{thm:hoeffding}
-Let $X_1,\ldots,X_n$ be independent bounded random variables in a finite or countable probability model as constructed in the earlier chapters (including finite-digit cylinder experiments), with $a_i\le X_i\le b_i$. Set $S=X_1+\cdots+X_n$. Then for every $t>0$,
-\[
- P(S-\mathbb E S\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_{i=1}^n(b_i-a_i)^2}\Bigr),
-\]
-and the same bound holds for $P(S-\mathbb E S\le -t)$. If $\sum_i(b_i-a_i)^2=0$, both probabilities are zero; in that degenerate case the displayed exponential expression is not used.
-\end{theorem}
-\begin{proof}
-If all $b_i-a_i$ vanish, every $X_i$ is constant, so both tails vanish for $t>0$. Otherwise put $D=\sum_i(b_i-a_i)^2>0$. The moment generating function of a sum of independent variables is the product of the factors, because $e^{\lambda X_i}$ are independent and nonnegative. On a finite model the expectation of the product is a finite sum and factors term by term. On a countable model the same identity is the nonnegative double-sum principle of Volume~1, Chapter~10: both iterated sums equal the supremum of the finite rectangle sums. Lemma~\ref{lem:hoeffding} applied to $X_i-\mathbb E X_i$ gives
-\[
- \mathbb E[e^{\lambda(S-\mathbb ES)}]\le\exp\Bigl(\frac{\lambda^2}{8}\sum_i(b_i-a_i)^2\Bigr).
-\]
-Markov's inequality from Volume~1, applied to the nonnegative variable $e^{\lambda(S-\mathbb ES)}$, yields
-\[
- P(S-\mathbb ES\ge t)=P\bigl(e^{\lambda(S-\mathbb ES)}\ge e^{\lambda t}\bigr)
- \le\exp\Bigl(-\lambda t+\frac{\lambda^2}{8}\sum_i(b_i-a_i)^2\Bigr).
-\]
-The exponent $\psi(\lambda)=-\lambda t+\lambda^2 D/8$ has derivative $-t+\lambda D/4$ and second derivative $D/4>0$, so it is minimised at $\lambda=4t/D>0$. That choice makes the exponent $-2t^2/\sum_i(b_i-a_i)^2$. The lower tail is the same statement for $-X_i$.
-\end{proof}
-
-For independent fair tosses, each summand lies in $\{0,1\}$, so $b_i-a_i=1$ and $\sum(b_i-a_i)^2=n$. If $S$ is the number of heads,
-\[
- P(S\ge n/2+t)\le\exp(-2t^2/n).
-\]
-Take $n=1000$ and $t=100$. Then $600$ heads or more has probability at most $e^{-20}$. Since $e^{-1}<1/2.7<0.371$, one has $e^{-20}<(0.371)^{20}$. The power $(0.371)^{20}$ equals $2.440\ldots\times 10^{-9}$. A direct evaluation gives $e^{-20}=2.061\ldots\times 10^{-9}$. The exact binomial tail $\sum_{k=600}^{1000}\binom{1000}{k}2^{-1000}$ equals $1.364\ldots\times 10^{-10}$, computed by summing in logarithmic scale. Hoeffding is larger than the truth by about a factor of fifteen, and Chebyshev is useless: the variance of $S$ is $250$, so
-\[
- P(|S-500|\ge100)\le\frac{250}{10000}=\frac1{40}.
-\]
-One fortieth is a true sentence and a bad estimate. Notice the events carefully. Chebyshev bounds the \emph{two-sided} event of at least one hundred heads above or below the mean. That automatically bounds the one-sided event of at least six hundred heads. Hoeffding here bounds that one-sided event directly. We have not multiplied its bound by two.
-
-\begin{examplex}[Markov and Chebyshev on one coin]
-Let $S$ be the number of heads in $n$ independent fair tosses, and let $A$ be the event $S\ge 0.6n$. Markov uses only that $S\ge0$ and $\mathbb ES=n/2$. Volume~1 gives $P(A)\le(n/2)/(0.6n)=5/6$. The same fraction would hold for any nonnegative variable with that mean.
-
-Chebyshev uses the variance $\operatorname{Var}S=n/4$. Then
-\[
- P(|S-n/2|\ge 0.1n)\le\frac{n/4}{(0.1n)^2}=\frac{1}{0.04n}.
-\]
-The event $A$ sits inside the two-sided event, so the same number bounds $P(A)$. At $n=100$ the bound is $1/4$. At $n=1000$ it is $1/40$.
-\end{examplex}
-
-\begin{examplex}[Hoeffding and the Bernoulli exponent]
-Hoeffding uses the bounds $0$ and $1$ and independence. It gives $P(A)\le e^{-n/50}$. At $n=100$ this is $e^{-2}=0.1353\ldots$. At $n=1000$ it is $e^{-20}=2.061\ldots\times 10^{-9}$.
-
-The Bernoulli moment is exact, so it can beat that lemma. For $\lambda>0$ and $a\in(1/2,1)$,
-\[
- \mathbb E[e^{\lambda S}]=\Bigl(\frac{1+e^{\lambda}}{2}\Bigr)^n,
-\]
-and Markov's inequality yields
-\[
- P(S\ge an)\le\exp\Bigl(-n\bigl(\lambda a-\ln(1+e^{\lambda})+\ln 2\bigr)\Bigr).
-\]
-Write $\phi(\lambda)=\lambda a-\ln(1+e^{\lambda})$. Then $\phi'(\lambda)=a-e^{\lambda}/(1+e^{\lambda})$ and $\phi''(\lambda)=-e^{\lambda}/(1+e^{\lambda})^2<0$. The critical point is a maximum. It sits at $e^{\lambda}=a/(1-a)$. Substituting produces the exponent
-\[
- D(a\|\tfrac12)=a\ln(2a)+(1-a)\ln\bigl(2(1-a)\bigr).
-\]
-At $a=0.6$, $D=0.020135\ldots$. For $n=100$ the bound is $0.1335\ldots$. For $n=1000$ it is $1.799\ldots\times 10^{-9}$. The exact tail at $n=1000$ is $1.364\ldots\times 10^{-10}$.
-
-A nonnegative variable with a known mean is a job for Markov's inequality. A known variance is a job for Chebyshev's inequality. Independent variables in known intervals are a job for Hoeffding's inequality. Fair Bernoulli trials also have an exact moment, and that moment produces the exponent $D(a\|\tfrac12)$.
-\end{examplex}
 
 \begin{figure}[ht]
 \centering
-\fig{ch04-chernoff}
-\caption{Upper bounds on the one-sided probability $P(S_n/n-1/2\ge 0.1)$ for independent fair coin tosses. The charcoal bars use Chebyshev's (two-sided, hence also one-sided) bound $1/(4n\cdot0.01)$. The rust bars show Hoeffding's one-sided bound $\exp(-2n\cdot0.01)$. At $n=1000$ the latter is $e^{-20}$, too short to see on this scale, while the Chebyshev bar is $0.025$. A two-sided Hoeffding bound would have an additional factor $2$.}
+\fig{c04-chord}
+\caption{On $[a,b]$ the convex curve $e^{\lambda x}$ lies under its chord. Averaging over a law with mean $0$ turns the chord into the two-point law on $\{a,b\}$, so that law has the largest exponential moment.}
+\label{fig:c04-chord}
+\end{figure}
+
+The constant $\frac18$ cannot be lowered. For the fair sign $\pm1$, with $b-a=2$, the lemma says $\cosh\lambda\le e^{\lambda^2/2}$. The two sides are $1+\frac12\lambda^2+\cdots$ and $1+\frac12\lambda^2+\cdots$: they agree to second order at $\lambda=0$. Exercise~\ref{c04:ex:cosh} makes this precise.
+
+\begin{theorem}[Hoeffding's inequality]\label{thm:hoeffding}
+Let $X_1,\ldots,X_n$ be independent bounded random variables, on a finite or countable probability space or on a finite-digit model of Chapter~1, with $a_i\le X_i\le b_i$. Set $S=X_1+\cdots+X_n$. Then for every $t>0$,
+\[
+ \mathbb P(S-\mathbb E S\ge t)\le\exp\Bigl(-\frac{2t^2}{\sum_{i=1}^n(b_i-a_i)^2}\Bigr),
+\]
+and the same bound holds for $\mathbb P(S-\mathbb E S\le -t)$. If $\sum_i(b_i-a_i)^2=0$, every $X_i$ is constant and both probabilities are $0$.
+\end{theorem}
+\begin{proof}
+If every $b_i-a_i$ is $0$, each $X_i$ is constant, and both tails vanish for $t>0$. Otherwise put $D=\sum_i(b_i-a_i)^2>0$, and fix $\lambda>0$.
+
+\emph{One term at a time.} The centred variable $X_i-\mathbb EX_i$ has mean $0$ and lies in $[a_i-\mathbb EX_i,\,b_i-\mathbb EX_i]$, an interval of length $b_i-a_i$. Lemma~\ref{lem:hoeffding} gives $\mathbb E[e^{\lambda(X_i-\mathbb EX_i)}]\le e^{\lambda^2(b_i-a_i)^2/8}$.
+
+\emph{The product.} The variables $e^{\lambda(X_i-\mathbb EX_i)}$ are independent and nonnegative, so the expectation of their product is the product of the expectations. On a finite model this is a finite sum that factors term by term. On a countable model it is the nonnegative double-sum principle of Volume~1, Chapter~10. Hence
+\[
+ \mathbb E[e^{\lambda(S-\mathbb ES)}]\le\exp\Bigl(\frac{\lambda^2D}{8}\Bigr).
+\]
+
+\emph{Markov.} The event $S-\mathbb ES\ge t$ is the event $e^{\lambda(S-\mathbb ES)}\ge e^{\lambda t}$. Markov's inequality gives
+\[
+ \mathbb P(S-\mathbb ES\ge t)\le e^{-\lambda t}\,\mathbb E[e^{\lambda(S-\mathbb ES)}]
+ \le\exp\Bigl(-\lambda t+\frac{\lambda^2D}{8}\Bigr).
+\]
+
+\emph{The best $\lambda$.} The exponent $\psi(\lambda)=-\lambda t+\lambda^2 D/8$ has derivative $-t+\lambda D/4$ and second derivative $D/4>0$. It is smallest at $\lambda=4t/D>0$, where it equals $-4t^2/D+2t^2/D=-2t^2/D$. The lower tail is the same statement for the variables $-X_i$, which lie in $[-b_i,-a_i]$.
+\end{proof}
+
+Now answer the pause. For fair tosses, each summand lies in $\{0,1\}$, so $b_i-a_i=1$ and $\sum_i(b_i-a_i)^2=n$. If $S$ is the number of heads,
+\[
+ \mathbb P(S\ge n/2+t)\le e^{-2t^2/n}.
+\]
+Take $n=1000$ and $t=100$. Then six hundred heads or more has probability at most $e^{-20}=2.06\ldots\times10^{-9}$: about two in a billion. The exact tail is $1.36\ldots\times10^{-10}$, so Hoeffding is about fifteen times too large, and Chebyshev's $1/40$ is about two hundred million times too large. Hoeffding's exponent $2t^2/n=20$ is barely worse than the exact-moment exponent $nD(0.6\|\frac12)=20.1$. It needed only the range of each toss.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-threebounds}
+\caption{Bounds on the chance of at least $0.6n$ heads in $n$ fair tosses, on a logarithmic scale. Chebyshev's bound $25/n$ creeps down. Hoeffding's bound $e^{-n/50}$ falls in a straight line, parallel to the exact tail and a little above it.}
 \label{fig:chernoff}
 \end{figure}
 
-The fair-coin calculation is the case $p=1/2$ of a bound that keeps the success probability. Exercise~\ref{ex:chernoffbin} asks for that extension. The derivative test is the same one written out above.
+Figure~\ref{fig:chernoff} shows the whole range from $n=10$ to $n=1000$. On a logarithmic scale an exponential is a straight line, and the slope is what matters. Chebyshev's curve flattens out. Hoeffding's line has nearly the slope of the exact tail.
 
-Hoeffding answers a question about the \emph{final} sum. Sometimes we care about every partial sum along the way. Imagine watching a fair game after each move, not merely at the last move. A final score near zero does not rule out a large swing earlier. Kolmogorov's inequality bounds the probability that any partial sum crosses a given threshold. Its proof uses a particularly useful idea: separate the outcomes according to the \emph{first} time the threshold is crossed.
+The same estimate has already appeared in this series. Volume~3, in its appendix on the linear algebra method, bounded the chance that $n$ uniform digits from $\{0,1,2\}$ add to at most $2n/3$ by $(574/625)^n$, on the way to the cap-set theorem. That is Markov's inequality applied to $x^S$ with $x=59/100<1$, the lower-tail form of the argument above, and Exercise~\ref{c04:ex:capset} runs it.
 
-The theorem is stated on the finite-digit model already constructed in Chapter~1. That lets us perform every conditioning calculation with finite sums and independent blocks.
+\subsection*{Watching every partial sum}
+
+Hoeffding bounds the \emph{final} sum. Sometimes the whole path matters. Watch a fair game after every move. A final score near zero does not rule out a large lead or deficit along the way, as in Figure~\ref{fig:c04-firstcross}. Kolmogorov's inequality bounds the chance that \emph{any} partial sum crosses a threshold, and it pays nothing extra: the bound is Chebyshev's bound for the last sum alone.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-firstcross}
+\caption{Sixteen fair steps of $\pm1$. The path first reaches the level $t=3$ at step $7$ and ends at $-2$. The proof of Kolmogorov's inequality sorts the outcomes by this first crossing time.}
+\label{fig:c04-firstcross}
+\end{figure}
+
+The proof sorts the outcomes by the \emph{first} time the threshold is crossed. We state it on the finite-digit model of Chapter~1, where each summand reads its own block of digits. Then every conditioning step is a finite sum.
 
 \begin{theorem}[Kolmogorov's inequality]\label{thm:kolmogorov}
 Let $Y_1,\ldots,Y_n$ be independent, each a function of its own finite block of digits in the model of Chapter~1, with $\mathbb E Y_i=0$ and $|Y_i|\le M$. Write $T_k=Y_1+\cdots+Y_k$. Then for every $t>0$,
 \[
- P\Bigl(\max_{1\le k\le n}|T_k|\ge t\Bigr)\le\frac{\mathbb E[T_n^2]}{t^2}=\frac1{t^2}\sum_{i=1}^n\mathbb E[Y_i^2].
+ \mathbb P\Bigl(\max_{1\le k\le n}|T_k|\ge t\Bigr)\le\frac{\mathbb E[T_n^2]}{t^2}=\frac1{t^2}\sum_{i=1}^n\mathbb E[Y_i^2].
 \]
 \end{theorem}
 \begin{proof}
-Let $A_k$ mean that the first crossing of the threshold occurs at time $k$: $|T_1|<t,\ldots,|T_{k-1}|<t$, but $|T_k|\ge t$. The $A_k$ are disjoint, because one path has only one first crossing. Their union is exactly the event $\max_{1\le j\le n}|T_j|\ge t$. The blocks are disjoint, so a bounded function of $Y_1,\ldots,Y_k$ is independent of $Y_j$ for every $j>k$, and the expectation of the product factors. In particular $\mathbb E[T_k\mathbf 1_{A_k}Y_j]=\mathbb E[T_k\mathbf 1_{A_k}]\,\mathbb E[Y_j]=0$. Therefore
+Let $A_k$ be the event that the first crossing happens at time $k$: $|T_1|<t,\ldots,|T_{k-1}|<t$, and $|T_k|\ge t$. A path has at most one first crossing, so the $A_k$ are disjoint. Their union is the event $\max_{k\le n}|T_k|\ge t$.
+
+\emph{The future is independent of the past.} The event $A_k$ and the value $T_k$ are decided by $Y_1,\ldots,Y_k$. The blocks of digits are disjoint, so the bounded variable $T_k\mathbf 1_{A_k}$ is independent of $Y_j$ for each $j>k$, and the expectation of the product factors: $\mathbb E[T_k\mathbf 1_{A_k}Y_j]=\mathbb E[T_k\mathbf 1_{A_k}]\,\mathbb E[Y_j]=0$. Summing over $j$ from $k+1$ to $n$,
 \[
- \mathbb E[T_k\mathbf 1_{A_k}(T_n-T_k)]=\sum_{j=k+1}^n\mathbb E[T_k\mathbf 1_{A_k}Y_j]=0.
+ \mathbb E[T_k\mathbf 1_{A_k}(T_n-T_k)]=0.
 \]
-Expand $T_n=T_k+(T_n-T_k)$ on $A_k$:
+
+\emph{Expand the square on $A_k$.} Write $T_n=T_k+(T_n-T_k)$. The cross term has expectation $0$, so
 \[
  \mathbb E[T_n^2\mathbf 1_{A_k}]
  =\mathbb E[T_k^2\mathbf 1_{A_k}]+\mathbb E[(T_n-T_k)^2\mathbf 1_{A_k}]
- \ge\mathbb E[T_k^2\mathbf 1_{A_k}]\ge t^2 P(A_k),
+ \ge\mathbb E[T_k^2\mathbf 1_{A_k}]\ge t^2\,\mathbb P(A_k),
 \]
-because $|T_k|\ge t$ on $A_k$ and the squared increment has nonnegative expectation. Sum over $k$. The complementary event contributes a nonnegative piece of $\mathbb E[T_n^2]$, so $\mathbb E[T_n^2]\ge t^2 P(\max_k|T_k|\ge t)$. Independence of the centred blocks also gives $\mathbb E[T_n^2]=\sum_i\mathbb E[Y_i^2]$, since the cross terms $\mathbb E[Y_i Y_\ell]$ vanish for $i\ne\ell$.
+because $|T_k|\ge t$ on $A_k$.
+
+\emph{Add.} Summing over $k$, and dropping the nonnegative contribution of the outcomes where no crossing happens,
+\[
+ \mathbb E[T_n^2]\ge\sum_{k=1}^n\mathbb E[T_n^2\mathbf 1_{A_k}]\ge t^2\,\mathbb P\Bigl(\max_{k\le n}|T_k|\ge t\Bigr).
+\]
+Finally $\mathbb E[T_n^2]=\sum_i\mathbb E[Y_i^2]$, since the cross terms $\mathbb E[Y_iY_\ell]=\mathbb E[Y_i]\,\mathbb E[Y_\ell]$ vanish for $i\ne\ell$.
 \end{proof}
 
-Three independent steps of size $\pm1$, each fair, check the constant. There are $8$ outcomes, equally likely. The first step always has absolute value $1$. The second partial sum has absolute value $2$ precisely when the first two signs agree, which is $4$ of the $8$ outcomes. If they disagree, the second partial sum is $0$ and the third is $\pm1$, so the maximum absolute value is $1$. Thus $P(\max_{k\le3}|T_k|\ge2)=1/2$. The variance of $T_3$ is $3$, and the theorem bounds the probability by $3/4$. The inequality is in the right direction, and it is not an equality for this walk.
+\begin{examplex}[three steps]
+Take three independent fair steps of $\pm1$, and $t=2$. There are $8$ equally likely paths. The first partial sum is always $\pm1$. The second is $\pm2$ exactly when the first two steps agree, which happens on $4$ of the $8$ paths. If they disagree, the second partial sum is $0$ and the third is $\pm1$, so the path never reaches $2$. Thus $\mathbb P(\max_{k\le3}|T_k|\ge2)=\frac12$. The theorem bounds this by $\mathbb E[T_3^2]/4=3/4$. The bound holds, with room to spare.
+\end{examplex}
 
-\section{Borel--Cantelli}
+\section{Infinitely often: the Borel--Cantelli lemmas}
 
-Let $A_1,A_2,\ldots$ be events in the uniform-interval model of Chapter~1, each a finite union of half-open intervals whose probability is the sum of their lengths. Finite-bit events satisfy this condition. So do events defined by finitely many successive equal partitions with radices $r_1,r_2,\ldots$, where $r_j\ge2$ may vary: after $m$ stages each prescribed digit string is an interval of length $(r_1\cdots r_m)^{-1}$. These digit coordinates are independent by exactly the cylinder argument of Chapter~1. The proofs below need no probability of arbitrary subsets. Write $A_n\text{ i.o.}$ for the event that \emph{infinitely many} of the events $A_n$ occur. More precisely,
+Toss a fair coin forever. Will the pattern HHH appear infinitely often? Will a run of $k$ heads appear somewhere after toss $2^k$, for infinitely many $k$? These are questions about a whole infinite sequence, and the bounds above speak only about finitely many tosses at a time. The Borel--Cantelli lemmas connect the two. They say when the sum of the probabilities of a sequence of events decides how many of the events happen.
+
+The setting is the uniform-interval model of Chapter~1. Each event $A_n$ below is a finite union of half-open intervals, and its probability is the sum of their lengths. Finite-bit events are of this kind. So are events built from successive equal partitions with radices $r_1,r_2,\ldots$, where each $r_j\ge2$ may differ: after $m$ stages each prescribed string of digits is an interval of length $(r_1\cdots r_m)^{-1}$, and these digits are independent by the cylinder argument of Chapter~1.
+
+Write $A_n\text{ i.o.}$, for \emph{infinitely often}, for the set of outcomes that lie in infinitely many of the $A_n$:
 \[
  A_n\text{ i.o.}=\bigcap_{N=1}^{\infty}\ \bigcup_{n\ge N} A_n.
 \]
-A point belongs to this set exactly when, however far along the sequence we look, some later $A_n$ occurs. Its complement is the set where only finitely many $A_n$ happen.
+A point belongs to this set when, however far along the sequence you look, some later $A_n$ contains it. Its complement is the set of points that lie in only finitely many $A_n$. Neither set need be a finite union of intervals, so we measure it with the outer content $P^*$ of Chapter~1. A statement holds \emph{almost surely} when the set where it fails has outer content $0$: it can be covered by intervals of total length as small as you like.
 
-The Chapter~1 interval model does not assign an ordinary probability to every infinite union or intersection. Here $P^*(E)$ is the \emph{outer content} defined there, and saying $P^*(E)=0$ means that $E$ can be covered by intervals of arbitrarily small total length. That is enough to say a property holds almost surely, without using an unproved general measure theory.
+% PORTRAIT: Émile Borel — proved the first lemma for independent digits in 1909, and with it that almost every number is normal in base 2.
+
+\begin{think}
+Let $A_n$ have probability $1/n^2$. On average, how many of the events $A_1,A_2,\ldots$ happen? Now take probabilities $1/n$ instead. Does your answer change, and what extra information would you want?
+\end{think}
 
 \begin{theorem}[Borel--Cantelli]\label{thm:bc}
 \begin{enumerate}[label=(\alph*)]
-\item If $\sum_n P(A_n)<\infty$, then $P^*(A_n\text{ i.o.})=0$.
-\item If the $A_n$ are mutually independent and $\sum_n P(A_n)=\infty$, then $P^*( (A_n\text{ i.o.})^c )=0$.
+\item If $\sum_n \mathbb P(A_n)<\infty$, then $P^*(A_n\text{ i.o.})=0$.
+\item If the $A_n$ are mutually independent and $\sum_n \mathbb P(A_n)=\infty$, then $P^*\bigl( (A_n\text{ i.o.})^c \bigr)=0$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) If infinitely many events occur, then at least one occurs after every starting index $N$. Hence $A_n\text{ i.o.}\subseteq\bigcup_{n\ge N}A_n$ for every $N$. Proposition~\ref{prop:subadd} gives
+(a) A point that lies in infinitely many $A_n$ lies in some $A_n$ with $n\ge N$, for every $N$. So $A_n\text{ i.o.}\subseteq\bigcup_{n\ge N}A_n$ for every $N$. Countable subadditivity, Proposition~\ref{prop:subadd}, gives
 \[
- P^*\Bigl(\bigcup_{n\ge N}A_n\Bigr)\le\sum_{n\ge N}P(A_n).
+ P^*(A_n\text{ i.o.})\le\sum_{n\ge N}\mathbb P(A_n).
 \]
-The right-hand side tends to $0$ as $N\to\infty$.
+The right-hand side is the tail of a convergent series, so it tends to $0$ as $N\to\infty$.
 
-(b) Mutual independence means that every finite subcollection has probability equal to the product of the probabilities, as in Volume~1, Chapter~10. The complements obey the same product, by a short induction that uses only finite additivity. For one event, $P(A_1^c\cap B)=P(B)-P(A_1\cap B)$ when $B$ is a finite intersection of the other events, and independence replaces $P(A_1\cap B)$ by $P(A_1)P(B)$. The result is $P(B)(1-P(A_1))$. Each new complement repeats the same subtraction. The Chapter~1 model assigns these finite intersections their probabilities. For any $N$ and any $m\ge0$,
+(b) \emph{Complements multiply.} Mutual independence means that every finite subcollection has probability equal to the product of the probabilities, as in Volume~1, Chapter~10. The complements obey the same rule. For one complement, if $B$ is a finite intersection of other events of the family, then $\mathbb P(A_1^c\cap B)=\mathbb P(B)-\mathbb P(A_1\cap B)=\mathbb P(B)-\mathbb P(A_1)\mathbb P(B)=\mathbb P(B)\bigl(1-\mathbb P(A_1)\bigr)$. Each further complement repeats the same subtraction. So for any $N$ and $m\ge0$,
 \[
- P\Bigl(\bigcap_{n=N}^{N+m}A_n^c\Bigr)=\prod_{n=N}^{N+m}(1-P(A_n)).
+ \mathbb P\Bigl(\bigcap_{n=N}^{N+m}A_n^c\Bigr)=\prod_{n=N}^{N+m}\bigl(1-\mathbb P(A_n)\bigr).
 \]
-For $0\le x\le1$, $1-x\le e^{-x}$. Hence the product is at most
+
+\emph{The product goes to $0$.} Since $1-x\le e^{-x}$ for every real $x$, the product is at most
 \[
- \exp\Bigl(-\sum_{n=N}^{N+m}P(A_n)\Bigr).
+ \exp\Bigl(-\sum_{n=N}^{N+m}\mathbb P(A_n)\Bigr),
 \]
-If the series of probabilities diverges, the right-hand side tends to $0$ as $m\to\infty$. The set where none of $A_N,A_{N+1},\ldots$ occurs is contained in every one of those finite intersections, so its outer content is $0$. Call that set $Z_N=\bigcap_{n\ge N}A_n^c$. The event that only finitely many $A_n$ occur is $\bigcup_{N\ge1}Z_N$. Each $Z_N$ has outer content zero, so countable subadditivity (Proposition~\ref{prop:subadd}) gives $P^*(\bigcup_NZ_N)=0$. Thus almost every sequence lies in infinitely many $A_n$.
+which tends to $0$ as $m\to\infty$ because the series diverges.
+
+\emph{Outer content.} Let $Z_N=\bigcap_{n\ge N}A_n^c$, the set where none of $A_N,A_{N+1},\ldots$ happens. It lies inside each finite intersection above. Each finite intersection is a finite union of intervals, which covers itself, so its outer content is at most its probability. Hence $P^*(Z_N)=0$. The set where only finitely many $A_n$ happen is $\bigcup_{N\ge1}Z_N$. Countable subadditivity gives it outer content $0$. So almost every outcome lies in infinitely many $A_n$.
 \end{proof}
 
-Part (a) does not need independence. Part (b) does. For a concrete check, divide independent fair coin tosses into blocks of three. Let $A_m$ mean that block $m$ is HHH. Each $A_m$ has probability $1/8$ and the blocks are independent. Among the first $r$ blocks the chance of seeing \emph{no} HHH is $(7/8)^r$; the chance of no HHH in blocks $N$ through $N+r-1$ is the same. As $r$ grows this probability tends to zero, whatever $N$ was. Hence almost every infinite sequence contains HHH in infinitely many disjoint blocks. Theorem~\ref{thm:bc}(b) proves this fact for any mutually independent event family whose probabilities have a divergent sum.
+\begin{examplex}[HHH, again and again]
+Cut the infinite sequence of fair tosses into consecutive blocks of three, and let $A_m$ be the event that block $m$ reads HHH, as in Figure~\ref{fig:c04-hhhblocks}. Each $A_m$ has probability $\frac18$. Different blocks use different tosses, so the $A_m$ are mutually independent. The series $\sum_m\frac18$ diverges, and part (b) says that almost every sequence has HHH in infinitely many blocks.
 
-The same first digit, repeated, shows why the independence hypothesis cannot be dropped. Let $A_n$ be the event that the first binary digit is $1$, for every $n\ge1$. Then $P(A_n)=1/2$ and $\sum_n P(A_n)=\infty$, but the intersection of any finite subcollection is still that single event, so the events are not independent. The set $A_n\text{ i.o.}$ is exactly $\{b_1=1\}$, which has probability $1/2$. Its complement is $\{b_1=0\}$, which also has probability $1/2$, so the complement does not have outer content $0$. Part (a) does not apply, because the series diverges. Part (b) does not apply, because the events are not independent. Both refusals are necessary.
+You can see the mechanism with numbers. The chance of no HHH in blocks $N$ through $N+r-1$ is $(7/8)^r$, whatever $N$ is. For $r=100$ that is about $1.6\times10^{-6}$. Waiting long enough without HHH is rare from every starting point, and part (b) turns that into a statement about the whole sequence.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c04-hhhblocks}
+\caption{Twenty-four tosses cut into eight blocks of three. Blocks $3$ and $6$ read HHH. Each block does so with probability $\frac18$, and different blocks use different tosses, so the events are independent.}
+\label{fig:c04-hhhblocks}
+\end{figure}
+
+\begin{examplex}[one event, repeated]
+Independence in part (b) cannot be dropped. Let every $A_n$ be the same event: the first binary digit is $1$. Then $\mathbb P(A_n)=\frac12$ and $\sum_n\mathbb P(A_n)=\infty$. But the set $A_n\text{ i.o.}$ is just $\{b_1=1\}$, of probability $\frac12$, and its complement $\{b_1=0\}$ also has probability $\frac12$. Part (b) would claim that the complement has outer content $0$. It fails because these events are as dependent as events can be: the intersection of any of them is the same event again. Part (a) does not apply either, since the series diverges. Between them, the two parts leave this case open, and the answer is neither $0$ nor $1$.
+\end{examplex}
+
+Part (a) needs no independence at all. It is a union bound, applied to tails. Part (b) needs independence, and it gives the converse. For independent events, the sum of the probabilities decides everything: if it is finite, only finitely many events happen, and if it is infinite, infinitely many do, apart from a set of outer content $0$. The pause has its answer. Probabilities $1/n^2$ give finitely many events, whatever the dependence. Probabilities $1/n$ give infinitely many when the events are independent, and Exercise~\ref{ex:bcfinite} builds both families.
 
 \section{The strong law for bounded variables}
 
-The weak law controls each $n$ separately: the probability of an inaccurate average becomes small. The strong law makes a statement about an entire infinite sequence. It says that apart from an exceptional set of outer content zero, there is a point after which \emph{all} the averages stay close to the true mean.
+The weak law speaks about each sample size separately: for each large $n$, an inaccurate average is unlikely. It does not follow one sequence of tosses as it grows. The strong law does. It says that, apart from a set of outer content zero, each infinite sequence has a point after which \emph{all} its averages stay close to the mean.
 
-Why not simply apply Borel--Cantelli to the weak-law bound? For a fixed error tolerance $\varepsilon>0$, Chebyshev gives a probability of order $1/n$, and the harmonic series $\sum 1/n$ diverges. We need to look at a thinner sequence of sample sizes. The square indices $1,4,9,16,\ldots$ are sparse enough to make the error bounds summable, yet close enough to control the averages between them.
+Why not apply Borel--Cantelli directly to the weak law? For a fixed tolerance $\varepsilon>0$, Chebyshev gives a probability of order $1/n$, and the harmonic series $\sum 1/n$ diverges. Part (a) cannot use that. The way out is to look only at a thinner sequence of sample sizes. The squares $1,4,9,16,\ldots$ are sparse enough that $\sum 1/k^2$ converges, and close enough together that the averages between them cannot wander far.
 
 \begin{theorem}[strong law, bounded case]\label{thm:sllnbound}
-Let $X_1,X_2,\ldots$ be independent, identically distributed, and bounded, say $|X_i|\le M$, and suppose each $X_i$ is a function of its own finite block of coordinates in a uniform-interval digit partition as described above, so events determined by finitely many of the $X_i$ are finite unions of intervals. Let $\mu=\mathbb E[X_1]$. Then
+Let $X_1,X_2,\ldots$ be independent, identically distributed, and bounded, say $|X_i|\le M$. Suppose each $X_i$ is a function of its own finite block of coordinates in a uniform-interval digit partition as described above, so events decided by finitely many of the $X_i$ are finite unions of intervals. Let $\mu=\mathbb E[X_1]$. Then
 \[
  \frac{X_1+\cdots+X_n}{n}\to\mu
 \]
 almost surely.
 \end{theorem}
 \begin{proof}
-Write $S_n=X_1+\cdots+X_n$ and $\sigma^2=\operatorname{Var}X_1\le\mathbb E[X_1^2]\le M^2$. Pairwise independence is enough for $\operatorname{Var}S_n=n\sigma^2$, by Volume~1. Chebyshev's inequality gives
-\[
- P\bigl(|S_n/n-\mu|\ge\varepsilon\bigr)\le\frac{\sigma^2}{n\varepsilon^2}.
-\]
-Along $n_k=k^2$ the probabilities sum: $\sum_k\sigma^2/(k^2\varepsilon^2)<\infty$. Each deviation event is a finite union of the cylinder intervals in the assumed digit model, because only $n_k$ of the $X_i$ appear. Theorem~\ref{thm:bc}(a) says that almost surely $|S_{n_k}/n_k-\mu|<\varepsilon$ for all large $k$.
+Write $S_n=X_1+\cdots+X_n$ and $\sigma^2=\operatorname{Var}X_1\le\mathbb E[X_1^2]\le M^2$.
 
-Fill the gaps. If $n_k\le n<n_{k+1}$, then $n_{k+1}-n_k=2k+1$ and
-\begin{align*}
-\Bigl|\frac{S_n}{n}-\mu\Bigr|
-&\le\frac{|S_n-S_{n_k}|}{n}+\Bigl|\frac{S_{n_k}}{n_k}-\mu\Bigr|\frac{n_k}{n}+|\mu|\Bigl|1-\frac{n_k}{n}\Bigr|\\
-&\le M\frac{2k+1}{k^2}+\Bigl|\frac{S_{n_k}}{n_k}-\mu\Bigr|+|\mu|\frac{2k+1}{k^2}.
-\end{align*}
-The deterministic terms tend to $0$. Almost surely the middle term is eventually smaller than $\varepsilon$. So the limsup of $|S_n/n-\mu|$ is at most $\varepsilon$. Let $\varepsilon\downarrow0$ through the sequence $1/m$. A countable union of outer-content-zero sets still has outer content zero, by Proposition~\ref{prop:subadd}.
+\emph{Along the squares.} Independent variables are pairwise independent, so $\operatorname{Var}S_n=n\sigma^2$ by Volume~1, and Chebyshev's inequality gives
+\[
+ \mathbb P\bigl(|S_n/n-\mu|\ge\varepsilon\bigr)\le\frac{\sigma^2}{n\varepsilon^2}.
+\]
+Along $n_k=k^2$ these bounds add up: $\sum_k\sigma^2/(k^2\varepsilon^2)<\infty$. Each deviation event involves only $X_1,\ldots,X_{n_k}$, so it is a finite union of intervals of the digit model. Theorem~\ref{thm:bc}(a) says that, outside a set of outer content $0$, $|S_{n_k}/n_k-\mu|<\varepsilon$ for all large $k$.
+
+\emph{Between the squares.} Let $n_k\le n<n_{k+1}$, so $n-n_k\le n_{k+1}-n_k-1=2k$. Split
+\[
+ \frac{S_n}{n}-\mu=\frac{S_n-S_{n_k}}{n}+\frac{n_k}{n}\Bigl(\frac{S_{n_k}}{n_k}-\mu\Bigr)+\mu\Bigl(\frac{n_k}{n}-1\Bigr).
+\]
+The first term has at most $2k$ summands, each at most $M$ in size, and $n\ge k^2$. The third is at most $|\mu|\,(n-n_k)/n$. Hence
+\[
+\Bigl|\frac{S_n}{n}-\mu\Bigr|\le M\frac{2k}{k^2}+\Bigl|\frac{S_{n_k}}{n_k}-\mu\Bigr|+|\mu|\frac{2k}{k^2}.
+\]
+The outer terms tend to $0$ as $k\to\infty$. Outside the exceptional set, the middle term is eventually below $\varepsilon$. So $\limsup_n|S_n/n-\mu|\le\varepsilon$ there.
+
+\emph{Every tolerance.} Take $\varepsilon=1/m$ for $m=1,2,\ldots$. Each $m$ has an exceptional set of outer content $0$, and their union still has outer content $0$, by Proposition~\ref{prop:subadd}. Outside that union, $\limsup_n|S_n/n-\mu|\le1/m$ for every $m$, so $S_n/n\to\mu$.
 \end{proof}
 
-The square-index idea has a simple picture. We check the average at $n=k^2$, using Borel--Cantelli. Between $k^2$ and $(k+1)^2$, only $2k+1$ additional bounded summands can appear, a vanishing fraction of $k^2$ as $k$ grows. So a large unexplained jump cannot hide in the gap.
+The square-index idea has a simple picture, Figure~\ref{fig:squaregaps}. The averages are checked at $n=k^2$ by Borel--Cantelli. Between $k^2$ and $(k+1)^2$ only $2k+1$ new bounded summands arrive, a vanishing fraction of $k^2$. A large jump cannot hide in the gap.
 
 \begin{figure}[ht]
 \centering
 \fig{ch04-squaregaps}
-\caption{The proof of the bounded strong law checks the square-index sample sizes $4,9,16,25,\ldots$. The gaps contain $5,7,9,\ldots$ new terms. The relative gap $(2k+1)/k^2$ tends to zero, allowing control of all intermediate sample averages. Positions are schematic; the integers and gap lengths are exact.}
+\caption{The proof checks the averages only at the square sample sizes $4,9,16,25,\ldots$. Between them come $5,7,9,\ldots$ new terms. The relative gap $(2k+1)/k^2$ tends to $0$, so the squares control every average in between.}
 \label{fig:squaregaps}
 \end{figure}
 
-For instance, fair coins use binary digits and fair dice use base-$6$ digits as in Chapter~2. More generally, any finite-alphabet law with rational masses has a common denominator $r$ and can be obtained by grouping the $r$ equiprobable base-$r$ digits. An arbitrary bounded law need not be a function of a finite digit block. A Bernoulli variable of parameter $1/\sqrt2$ has an irrational success probability, while every finite union of the digit cylinders has rational probability, so that law lies outside the hypothesis. A Bernoulli variable of parameter $1/3$ is one ternary digit, so it lies inside the hypothesis; what it cannot match is a fixed finite block of fair bits. The digit-partition hypothesis is therefore essential, and the choice of base is part of the hypothesis. The extension to general bounded laws, including variables with densities, requires additional event-model work; no unproved general measure theorem is used here.
+\begin{examplex}[Borel's normal numbers]
+Let $u$ be a uniform point of $[0,1)$ and $b_1,b_2,\ldots$ its binary digits. By Chapter~1 they are independent fair bits, and each $b_i$ is a function of its own digit. The strong law says that for almost every $u$,
+\[
+ \frac{b_1+\cdots+b_n}{n}\to\frac12 .
+\]
+In words: almost every number in $[0,1)$ has, in the long run, as many $1$s as $0$s in its binary expansion. The point $\frac13=0.010101\ldots_2$ is one of them. The point $\frac14=0.01000\ldots_2$ is not, and neither is any number whose expansion ends in zeros. Those exceptions are infinitely many, and together they have outer content $0$. Borel proved this in 1909. It was one of the first theorems to say that \emph{almost every} real number has a property, without exhibiting a messy one.
+\end{examplex}
 
-The hypothesis $|X_i|\le M$ is used to control the gaps between $k^2$ and $(k+1)^2$. A strong law with only $\mathbb E|X_1|<\infty$, and no bound, is proved in Volume~11. It is not a step in this volume.
+Which variables does the theorem cover? Fair coins use binary digits, and fair dice use base-$6$ digits, as in Chapter~2. Any law with finitely many values and rational masses fits: with a common denominator $r$, read the value from one base-$r$ digit, giving each value the right number of the $r$ equally likely digit values. A Bernoulli variable with an irrational parameter, such as $1/\sqrt2$, does not fit, because every finite union of digit intervals has rational length. The base is part of the hypothesis. A Bernoulli variable of parameter $\frac13$ is one ternary digit, but no fixed block of fair bits produces it. Chapter~5 builds variables that use all the digits of a uniform point, and a later volume proves the strong law with no bound at all, only a finite mean.
 
 \section{Bernstein's proof of Weierstrass's theorem}
 
-Here is an unexpected reward for the work on averages. Suppose someone draws a continuous curve on the unit interval. Can a polynomial follow it arbitrarily closely, everywhere at once?
+Here is an unexpected reward for the work on averages. Someone draws a continuous curve over $[0,1]$. Can a polynomial follow it to within $0.001$, everywhere at once? Karl Weierstrass proved in 1885 that the answer is always yes. In 1912 Sergei Bernstein gave a proof by tossing coins.
 
-Think of a binomial variable $S$ with $n$ independent trials and success probability $x$. Its fraction of successes $S/n$ tends to stay near $x$, and Chebyshev quantifies that fact. If we average the values of a continuous function $f$ at the possible fractions $0,1/n,\ldots,1$ using the binomial probabilities, the result should be close to $f(x)$. Crucially, that average is a \emph{polynomial in $x$}.
+% PORTRAIT: Sergei Bernstein — gave the 1912 coin-tossing proof of Weierstrass's approximation theorem.
 
-Let $f$ be continuous on $[0,1]$. The Bernstein polynomial of degree $n$ is
+Take a coin that lands heads with probability $x$, and toss it $n$ times. Let $S$ be the number of heads. The proportion $S/n$ tends to stay near $x$, and Chebyshev says how near. So if $f$ is continuous, the average value of $f(S/n)$ should be close to $f(x)$. That average is
 \[
- B_n(f)(x)=\sum_{k=0}^n f\Bigl(\frac kn\Bigr)\binom{n}{k}x^k(1-x)^{n-k}.
+ B_n(f)(x)=\mathbb E[f(S/n)]=\sum_{k=0}^n f\Bigl(\frac kn\Bigr)\binom{n}{k}x^k(1-x)^{n-k},
 \]
-If $S$ is binomial with parameters $n$ and $x$, then $B_n(f)(x)=\mathbb E[f(S/n)]$.
+and for fixed $n$ it is a \emph{polynomial in $x$} of degree at most $n$. It uses only the $n+1$ values $f(0),f(1/n),\ldots,f(1)$. It is called the \emph{Bernstein polynomial} of degree $n$.
+
+\begin{think}
+What is $B_n(f)$ when $f(x)=x$? When $f$ is a constant $c$? Each answer is one line, and both are the polynomial you would hope for.
+\end{think}
 
 \begin{theorem}[Weierstrass, via Bernstein]\label{thm:weierstrass}
 If $f$ is continuous on $[0,1]$, then $B_n(f)\to f$ uniformly on $[0,1]$.
 \end{theorem}
 \begin{proof}
-Continuity on a closed bounded interval gives uniform continuity and a bound $|f|\le M$, both proved in Volume~1, Chapter~3. Fix $\varepsilon>0$. Uniform continuity gives one distance $\delta>0$ that works for \emph{every} pair $x,y\in[0,1]$: if $|y-x|<\delta$, then $|f(y)-f(x)|<\varepsilon$. Then
+A continuous function on a closed bounded interval is bounded and uniformly continuous, by Volume~1, Chapter~3. Let $|f|\le M$. Fix $\varepsilon>0$. Uniform continuity gives one $\delta>0$ that works for \emph{every} pair $x,y\in[0,1]$: if $|y-x|<\delta$, then $|f(y)-f(x)|<\varepsilon$.
+
+Fix $x\in[0,1]$ and let $S$ be binomial with parameters $n$ and $x$. Split the outcomes according to whether $S/n$ is within $\delta$ of $x$:
 \begin{align*}
 |B_n(f)(x)-f(x)|
 &=\bigl|\mathbb E[f(S/n)-f(x)]\bigr|\\
-&\le\varepsilon\,P(|S/n-x|<\delta)+2M\,P(|S/n-x|\ge\delta).
+&\le\varepsilon\,\mathbb P(|S/n-x|<\delta)+2M\,\mathbb P(|S/n-x|\ge\delta).
 \end{align*}
-The binomial variance is $nx(1-x)\le n/4$, so Chebyshev's inequality yields $P(|S/n-x|\ge\delta)\le 1/(4n\delta^2)$. For every $n>M/(2\varepsilon\delta^2)$ the second term is smaller than $\varepsilon$, uniformly in $x$. The first term is at most $\varepsilon$. Since $\varepsilon$ is arbitrary, apply the argument with $\varepsilon=\eta/2$ for any desired uniform tolerance $\eta>0$.
+The variance of $S$ is $nx(1-x)\le n/4$, so Chebyshev's inequality gives $\mathbb P(|S/n-x|\ge\delta)\le 1/(4n\delta^2)$, whatever $x$ is. So
+\[
+ |B_n(f)(x)-f(x)|\le\varepsilon+\frac{M}{2n\delta^2}.
+\]
+For every $n>M/(2\varepsilon\delta^2)$ the right side is below $2\varepsilon$, for all $x$ at once. Since $\varepsilon>0$ was arbitrary, $B_n(f)\to f$ uniformly.
 \end{proof}
 
-Polynomials are therefore dense in the continuous functions on a segment, in the uniform norm. Volume~6 cites this theorem when it approximates a continuous weight. The proof above is the one that citation points to.
+The answers to the pause: if $f(x)=x$, then $B_n(f)(x)=\mathbb E[S/n]=x$, and if $f=c$, then $B_n(f)=c$. Bernstein's polynomials reproduce straight lines exactly. Curvature is what they smooth out, as the next example shows.
+
+\begin{examplex}[a corner at $\frac12$]
+Let $f(x)=|x-\frac12|$, a V with its corner at $\frac12$. At $x=\frac12$, $S$ is binomial$(4,\frac12)$, with masses $1,4,6,4,1$ over $16$. The distances $|k/4-\frac12|$ are $\frac12,\frac14,0,\frac14,\frac12$. So
+\[
+ B_4(f)(\tfrac12)=\frac{1\cdot\frac12+4\cdot\frac14+6\cdot0+4\cdot\frac14+1\cdot\frac12}{16}=\frac{3}{16}=0.1875,
+\]
+while $f(\frac12)=0$. The polynomial cannot make the corner: near $\frac12$ the coin's proportion lands on either side, and the average of $f$ is pulled up. Figure~\ref{fig:bernstein} shows the errors at $\frac12$ for $n=4$, $16$ and $64$: about $0.188$, $0.098$ and $0.050$. Each fourfold increase of $n$ roughly halves the error, because the spread of $S/n$ is $1/(2\sqrt n)$.
+\end{examplex}
 
 \begin{figure}[ht]
 \centering
 \fig{ch04-bernstein}
-\caption{Bernstein polynomials of $f(x)=|x-\tfrac12|$ for $n=4$, $16$, and $64$. The black V is $f$. At $x=\tfrac12$ the degree-$4$ polynomial equals $\mathbb E[|S/4-\tfrac12|]=3/16=0.1875$, where $S$ is binomial$(4,\tfrac12)$; the label on that curve rounds the value to $0.188$. The curves are the binomial formula, not a sample of tosses.}
+\caption{Bernstein polynomials of $f(x)=|x-\frac12|$, the black V, for $n=4$, $16$ and $64$. They close in on the corner slowly: the error at $\frac12$ roughly halves each time $n$ is multiplied by four.}
 \label{fig:bernstein}
 \end{figure}
 
-The value $3/16$ is a direct count. The masses of $S$ are $1,4,6,4,1$ over $16$, and the distances $|k/4-1/2|$ are $1/2,1/4,0,1/4,1/2$. The expectation is $(1\cdot\tfrac12+4\cdot\tfrac14+4\cdot\tfrac14+1\cdot\tfrac12)/16=3/16$. The curves for $n=16$ and $n=64$ sit closer to the V. That is Theorem~\ref{thm:weierstrass} at one continuous function.
+\begin{beauty}
+The statement has no chance in it. A continuous curve is drawn, and a polynomial follows it everywhere to within any tolerance. The proof imagines a coin with bias $x$ and asks where its proportion of heads lands. The weak law, a fact about gambling, becomes a fact about functions. The polynomial even says where to look: $B_n(f)$ reads $f$ only at the $n+1$ points $k/n$, and weights them by the chance that the coin lands there.
+\end{beauty}
 
-The exponential bounds above control one $n$. Chapter~5 gives a density to a point on the line, and Chapter~7 returns to the entropy of a finite alphabet once the bell curve is in place.
+\section{Workshop: is this coin fair?}
+
+A friend tosses a coin $1000$ times and gets $560$ heads. Is the coin biased, or is the friend just unlucky?
+
+\emph{Small cases.} Start with ten tosses and six heads. The chance of exactly six heads from a fair coin is $\binom{10}6/2^{10}=210/1024\approx0.205$. The chance of six or more is $386/1024\approx0.377$. Nobody would call that suspicious.
+
+\emph{A failed attempt.} For a thousand tosses, compute the chance of exactly $560$ heads: $\binom{1000}{560}2^{-1000}\approx1.9\times10^{-5}$. That looks damning. But the chance of exactly $500$ heads, the most likely count, is only about $0.025$. With a thousand and one possible counts, every single count is unlikely. A small probability for the outcome you saw says nothing by itself. The question has to compare $560$ with the outcomes that are at least as far from the mean.
+
+\emph{The change of view.} Ask for the tail: how likely is a fair coin to give $560$ heads or more? Figure~\ref{fig:c04-coinfair} draws the whole law. The count $560$ sits far out on the right, where the bars have vanished into the axis.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-coinfair}
+\caption{The law of the number of heads in $1000$ fair tosses. The tallest bar, at $500$, is only about $0.025$. The rust bars from $560$ on are drawn at their true height and cannot be seen; together they carry about $8.3\times10^{-5}$.}
+\label{fig:c04-coinfair}
+\end{figure}
+
+\emph{The clean argument.} Chebyshev gives $\mathbb P(|S-500|\ge60)\le250/3600\approx0.069$. One chance in fifteen would not convince a sceptic. Hoeffding, with $t=60$ and $n=1000$, gives
+\[
+ \mathbb P(S\ge560)\le e^{-2\cdot60^2/1000}=e^{-7.2}\approx7.5\times10^{-4}.
+\]
+A biased coin would also be suspected after $440$ heads or fewer, so count both tails: the chance that a fair coin lands at least $60$ away from $500$ is at most $2e^{-7.2}\approx1.5\times10^{-3}$. Either something with odds below two in a thousand happened, or the coin is not fair. The exact one-sided tail is about $8.3\times10^{-5}$, ten times smaller still, but the bound already settles the matter, and it took one line.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} A pollster asks $n$ people a yes-or-no question, each chosen independently, and reports the proportion of yes answers. How large must $n$ be so that, with probability at least $0.95$, the reported proportion is within $0.03$ of the true one? Answer with Chebyshev and with Hoeffding.
+
+\textbf{Hint 1.} Each answer is $0$ or $1$, with unknown mean $p$, so its variance is at most $\frac14$. \textbf{Hint 2.} The error is two-sided. Hoeffding bounds each side by $e^{-2n\varepsilon^2}$.
+
+\textbf{Solution.} Let $\varepsilon=0.03$. Chebyshev gives $\mathbb P(|S/n-p|\ge\varepsilon)\le1/(4n\varepsilon^2)$, and this is at most $0.05$ when $n\ge1/(4\cdot0.0009\cdot0.05)\approx5556$. Hoeffding gives the bound $2e^{-2n\varepsilon^2}$, which is at most $0.05$ when $2n\varepsilon^2\ge\ln40$, that is, $n\ge\ln40/0.0018\approx2049.4$. So $2050$ people suffice, fewer than half of Chebyshev's $5556$. Neither answer depends on the size of the population, because the people are chosen independently.
+
+\section*{What this chapter prepares}
+
+Chebyshev gave bounds that shrink like $1/n$. The exponential moment gave bounds that shrink like $e^{-cn}$, and Hoeffding's inequality needs only the range of each summand. Borel--Cantelli turned summable probabilities into almost-sure statements, and the square indices turned the weak law into a strong law. Along the way a coin of unknown bias proved that polynomials approximate every continuous function.
+
+Every variable in this chapter was a function of finitely many digits of a uniform point. A uniform point itself uses all of its digits. Break a stick of length $1$ at a uniform point. What is the chance that the break lands exactly at the middle? It is $0$, and so is the chance of every other single point. Yet the longer piece has an average length, and that average is $\frac34$. Chapter~5 builds the language for such questions, where probabilities live on intervals and averages are integrals.
 
 \section{Exercises}
 
@@ -284,7 +444,7 @@ Let $S$ be binomial$(n,p)$ with $0<p<a<1$. Prove
 \[
  P(S\ge an)\le\exp\bigl(-n D(a\|p)\bigr),
 \]
-where $D(a\|p)=a\ln(a/p)+(1-a)\ln((1-a)/(1-p))$. Apply Markov's inequality to $e^{\lambda S}$ and maximise the resulting exponent in $\lambda>0$. Check that $p=1/2$ recovers the bound in the example above.
+where $D(a\|p)=a\ln(a/p)+(1-a)\ln((1-a)/(1-p))$. Apply Markov's inequality to $e^{\lambda S}$ and maximise the resulting exponent in $\lambda>0$. Check that $p=1/2$ recovers the bound of the example on the exact moment of a coin.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:bcfinite}
@@ -310,6 +470,33 @@ Throw $n\ge3$ balls independently and uniformly into $n$ bins.
 \item Show that a given bin receives at least $k$ balls with probability at most $\binom nk n^{-k}\le 1/k!\le(e/k)^k$.
 \item Deduce that the fullest bin has fewer than $k_n=\lceil 3\ln n/\ln\ln n\rceil$ balls with probability at least $1-1/n$.
 \end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c04:ex:bernsteinV}
+Compute $B_2(f)$ for $f(x)=|x-\frac12|$, and find the largest value of $|B_2(f)(x)-f(x)|$ on $[0,1]$. Compare with $B_4(f)(\frac12)=\frac3{16}$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c04:ex:cosh}
+\begin{enumerate}[label=(\alph*)]
+\item Compare the two power series term by term to show that $\cosh\lambda\le e^{\lambda^2/2}$ for every real $\lambda$. This is Lemma~\ref{lem:hoeffding} for a fair sign $\pm1$, proved without calculus.
+\item Show that no constant $c<\frac12$ satisfies $\cosh\lambda\le e^{c\lambda^2}$ for all $\lambda$. So the constant $\frac18$ in Lemma~\ref{lem:hoeffding} cannot be lowered.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c04:ex:blocks}
+Toss a fair coin forever, and cut the tosses into consecutive blocks.
+\begin{enumerate}[label=(\alph*)]
+\item Let block $k$ have length $k$, for $k=1,2,\ldots$, and let $A_k$ be the event that block $k$ is all heads. Show that almost surely only finitely many $A_k$ happen.
+\item Now let block $k$ have length $\lfloor\log_2k\rfloor$, for $k=2,3,\ldots$, and let $B_k$ be the event that it is all heads. Show that almost surely infinitely many $B_k$ happen.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c04:ex:capset}
+Let $D_1,\ldots,D_n$ be independent and uniform on $\{0,1,2\}$, and let $S=D_1+\cdots+D_n$. Show that for every $x\in(0,1)$,
+\[
+ \mathbb P(S\le 2n/3)\le\Bigl(\frac{1+x+x^2}{3x^{2/3}}\Bigr)^n .
+\]
+Evaluate the base at $x=\frac12$. The mean of $S$ is $n$, so this is a lower tail.
 \end{exercise}
 
 \section{Hints}
@@ -338,6 +525,19 @@ If $r=\lfloor(1+\varepsilon)\log_2 n\rfloor$, use a union bound over at most $n$
 Bound the upper tail by the ways to choose $k$ balls. For the fullest bin, the function $\psi(u)=(\ln u+1-\ln3)/u$ has its largest value at $u=3$.
 \end{hint}
 
+\begin{hint}{c04:ex:bernsteinV}
+Only $f(0)$, $f(\frac12)$ and $f(1)$ enter, and $f(\frac12)=0$.
+\end{hint}
+\begin{hint}{c04:ex:cosh}
+(a) Show $(2k)!\ge2^kk!$. (b) Compare $1+\frac12\lambda^2$ with $e^{c\lambda^2}$ for small $\lambda$, using $e^u\le1+u+u^2$ for $0\le u\le1$.
+\end{hint}
+\begin{hint}{c04:ex:blocks}
+Different blocks use different tosses. Compare $\sum2^{-k}$ with $\sum1/k$.
+\end{hint}
+\begin{hint}{c04:ex:capset}
+For $0<x<1$, $S\le 2n/3$ is the same event as $x^S\ge x^{2n/3}$. Apply Markov's inequality, and Proposition~\ref{prop:pgfsum} of Chapter~3 to $\mathbb E[x^S]$.
+\end{hint}
+
 \section{Solutions}
 
 \begin{solution}{ex:markovsharp}
@@ -360,12 +560,12 @@ The critical point is a maximum. Setting $\phi'(\lambda)=0$ gives $e^{\lambda}=a
 \[
  \phi(\lambda)=a\ln\frac{a}{p}+(1-a)\ln\frac{1-a}{q}=D(a\|p).
 \]
-Thus $P(S\ge an)\le\exp(-n D(a\|p))$. If $p=1/2$, then $D(a\|\tfrac12)=a\ln(2a)+(1-a)\ln(2(1-a))$, which is the exponent in the example.
+Thus $P(S\ge an)\le\exp(-n D(a\|p))$. If $p=1/2$, then $D(a\|\tfrac12)=a\ln(2a)+(1-a)\ln(2(1-a))$, which is the exponent in the example on the exact moment of a coin.
 \end{solution}
 
 \begin{solution}{ex:bcfinite}
 \idea The harmonic series diverges and the square series converges. Independence is required only for the divergent half.
-\writeup At stage $n\ge2$ split each interval from stage $n-1$ into $n$ equal half-open subintervals, and let $d_n\in\{0,\ldots,n-1\}$ record which subinterval contains the uniform point. Every prescribed string of digits up to stage $m$ determines an interval of length $1/m!$, so any finite selection of the $d_n$ is independent and $P(d_n=0)=1/n$. The event $A_n=\{d_n=0\}$ is a finite union of intervals. Since $\sum_{n\ge1}1/n$ diverges, Borel--Cantelli (b) shows that almost every point lies in infinitely many $A_n$. For the second family set $B_1=\Omega$, then split each interval at stage $n\ge2$ into $n^2$ equal parts. The resulting independent digits give cylinder events $B_n$ with $P(B_n)=1/n^2$. The $n=1$ stage is deterministic in both constructions; only the radices for $n\ge2$ must be at least two. Since $\sum_{n\ge1}1/n^2$ converges, Borel--Cantelli (a) shows that almost every point lies in only finitely many $B_n$. Both constructions use interval lengths, not an assumed infinite product measure.
+\writeup At stage $n\ge2$ split each interval from stage $n-1$ into $n$ equal half-open subintervals, and let $d_n\in\{0,\ldots,n-1\}$ record which subinterval contains the uniform point. Every prescribed string of digits up to stage $m$ determines an interval of length $1/m!$, so any finite selection of the $d_n$ is independent and $P(d_n=0)=1/n$. The event $A_n=\{d_n=0\}$ is a finite union of intervals. Since $\sum_{n\ge1}1/n$ diverges, Borel--Cantelli (b) shows that almost every point lies in infinitely many $A_n$. For the second family set $B_1=\Omega$, then split each interval at stage $n\ge2$ into $n^2$ equal parts. The resulting independent digits give cylinder events $B_n$ with $P(B_n)=1/n^2$. The $n=1$ stage is deterministic in both constructions; only the radices for $n\ge2$ must be at least two. Since $\sum_{n\ge1}1/n^2$ converges, Borel--Cantelli (a) shows that almost every point lies in only finitely many $B_n$. Both constructions use only lengths of intervals.
 \end{solution}
 
 \begin{solution}{ex:bernstein2}
@@ -391,7 +591,7 @@ Let $s=\lceil(1-\varepsilon)\log_2 n\rceil$ and place $m=\lfloor n/s\rfloor$ dis
  m\,n^{-(1-\varepsilon)}\ge\frac{n^\varepsilon}{2s}
  \ge\frac{n^\varepsilon}{2((1-\varepsilon)\log_2n+1)}\longrightarrow\infty.
 \]
-The inequality $1-u\le e^{-u}$ now bounds the failure probability by $\exp(-m n^{-(1-\varepsilon)}/2)\to0$. Hence $P(R_n<s)\to0$. If $(1-\varepsilon)\log_2 n$ is not an integer, then $R_n\le(1-\varepsilon)\log_2 n$ is the same event as $R_n<s$, because $R_n$ is an integer and $s$ is the next integer. If $(1-\varepsilon)\log_2 n$ is an integer $L$, the same block argument with $\varepsilon$ replaced by $\varepsilon/2$ gives $P(R_n<s')\to0$ for $s'=\lceil(1-\varepsilon/2)\log_2 n\rceil$. For all large $n$ one has $s'\ge L+1$, so $\{R_n\le L\}\subset\{R_n<s'\}$. In either case $P(R_n\le(1-\varepsilon)\log_2 n)\to0$. Together with the upper tail, $R_n/\log_2 n\to1$ in probability. A run that straddles two blocks is not needed: the argument never claims that every long run sits inside a block.
+The inequality $1-u\le e^{-u}$ now bounds the failure probability by $\exp(-m n^{-(1-\varepsilon)}/2)\to0$. Hence $P(R_n<s)\to0$. If $(1-\varepsilon)\log_2 n$ is not an integer, then $R_n\le(1-\varepsilon)\log_2 n$ is the same event as $R_n<s$, because $R_n$ is an integer and $s$ is the next integer. If $(1-\varepsilon)\log_2 n$ is an integer $L$, the same block argument with $\varepsilon$ replaced by $\varepsilon/2$ gives $P(R_n<s')\to0$ for $s'=\lceil(1-\varepsilon/2)\log_2 n\rceil$. For all large $n$ one has $s'\ge L+1$, so $\{R_n\le L\}\subset\{R_n<s'\}$. In either case $P(R_n\le(1-\varepsilon)\log_2 n)\to0$. Together with the upper tail, $R_n/\log_2 n\to1$ in probability.
 \end{solution}
 
 
@@ -419,11 +619,42 @@ The real number $\kappa=3\ln n/\ln\ln n$ therefore satisfies
 Hence $\kappa(\ln\kappa-1)\ge(3\ln n/\ln\ln n)\cdot(2/3)\ln\ln n=2\ln n$. The map $t\mapsto t(\ln t-1)$ has derivative $\ln t>0$ for $t>1$, so it is increasing on $[3,\infty)$. The ceiling $k_n$ is an integer at least $\kappa$, and $\kappa=3\ln n/\ln\ln n\ge3$ for every $n\ge3$, so $k_n(\ln k_n-1)\ge2\ln n$. Part~(a) and the union over bins finish the proof.
 \end{solution}
 
+\begin{solution}{c04:ex:bernsteinV}
+\idea Three sample points, and the middle one contributes nothing.
+\writeup $B_2(f)(x)=\frac12(1-x)^2+0\cdot2x(1-x)+\frac12x^2=\frac12\bigl((1-x)^2+x^2\bigr)=\frac12-x+x^2$. For $0\le x\le\frac12$, $f(x)=\frac12-x$, so the error is $x^2$, largest at $x=\frac12$, where it is $\frac14$. By the symmetry $x\mapsto1-x$, the same holds on $[\frac12,1]$. The largest error is $\frac14$, at the corner. With $n=4$ it drops to $\frac3{16}$.
+\end{solution}
+
+\begin{solution}{c04:ex:cosh}
+\idea Both sides are even power series. Term by term, the left one has larger denominators.
+\writeup (a) $\cosh\lambda=\sum_{k\ge0}\lambda^{2k}/(2k)!$ and $e^{\lambda^2/2}=\sum_{k\ge0}\lambda^{2k}/(2^kk!)$, and all terms are nonnegative. Pair the factors of $(2k)!$ as $(2k)(2k-1)\cdots2\cdot1=\prod_{j=1}^{k}(2j)(2j-1)$. Each pair is at least $2j$, so $(2k)!\ge\prod_{j=1}^k2j=2^kk!$. Each term of the first series is at most the matching term of the second. With $X=\pm1$, $a=-1$, $b=1$, this is the lemma's bound $e^{\lambda^2(b-a)^2/8}=e^{\lambda^2/2}$.
+
+(b) Suppose $c<\frac12$. We may take $c\ge0$, since a smaller $c$ only makes the inequality harder. For $0<|\lambda|\le1$, put $u=c\lambda^2\in[0,1]$. The series gives $e^u=1+u+\sum_{k\ge2}u^k/k!\le1+u+u^2\sum_{k\ge2}1/k!=1+u+(e-2)u^2\le1+u+u^2$. Also $\cosh\lambda\ge1+\frac12\lambda^2$. If $\cosh\lambda\le e^{c\lambda^2}$, then $1+\frac12\lambda^2\le1+c\lambda^2+c^2\lambda^4$, that is, $\frac12-c\le c^2\lambda^2$. That fails once $\lambda^2<(\frac12-c)/c^2$, or for every $\lambda$ if $c=0$. In Lemma~\ref{lem:hoeffding} the exponent is $\lambda^2(b-a)^2/8=\lambda^2/2$ for this variable, so replacing $\frac18$ by anything smaller would give $c<\frac12$.
+\end{solution}
+
+\begin{solution}{c04:ex:blocks}
+\idea Disjoint blocks give independent events, and Borel--Cantelli compares the two series.
+\writeup Each event depends on finitely many tosses, so it is a finite-bit event, and events about different blocks are mutually independent, because the blocks use different binary digits (Chapter~1).
+
+(a) $\mathbb P(A_k)=2^{-k}$, and $\sum_k2^{-k}=1<\infty$. Theorem~\ref{thm:bc}(a) gives $P^*(A_k\text{ i.o.})=0$: almost surely only finitely many blocks are all heads.
+
+(b) For $k\ge2$ the length $L_k=\lfloor\log_2k\rfloor$ is at least $1$, and $2^{L_k}\le k$. So $\mathbb P(B_k)=2^{-L_k}\ge1/k$, and $\sum_k\mathbb P(B_k)=\infty$. The $B_k$ are independent, so Theorem~\ref{thm:bc}(b) shows that almost surely infinitely many blocks are all heads. Runs of length about $\log_2k$, at the $k$th block, keep coming forever.
+\end{solution}
+
+\begin{solution}{c04:ex:capset}
+\idea Markov's inequality on $x^S$ with $x<1$ bounds a lower tail, and the generating function of a sum is a power.
+\writeup Since $0<x<1$, the map $y\mapsto x^y$ is decreasing, so $S\le2n/3$ exactly when $x^S\ge x^{2n/3}$. Markov's inequality gives
+\[
+ \mathbb P(S\le2n/3)\le\frac{\mathbb E[x^S]}{x^{2n/3}} .
+\]
+One digit has generating function $(1+x+x^2)/3$, and by Proposition~\ref{prop:pgfsum} the sum has its $n$th power. This gives the bound. At $x=\frac12$ the base is $\frac{7/4}{3\cdot2^{-2/3}}=\frac7{12}\,2^{2/3}\approx0.926$, so $\mathbb P(S\le2n/3)\le(0.926)^n$. Volume~3 chose $x=\frac{59}{100}$ and got $\frac{574}{625}=0.9184$.
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{enumerate}
 \item J.~Bernoulli, \emph{Ars Conjectandi}, Basel, 1713. The weak law for frequencies, proved there by direct binomial estimates.
 \item P.~L.~Chebyshev, Des valeurs moyennes, \emph{J.\ Math.\ Pures Appl.} (2) \textbf{12} (1867), 177--184. The inequality Volume~1 uses.
+\item H.~Chernoff, A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations, \emph{Ann.\ Math.\ Statist.} \textbf{23} (1952), 493--507. The exponential moment and the optimised exponent.
 \item W.~Hoeffding, Probability inequalities for sums of bounded random variables, \emph{J.\ Amer.\ Statist.\ Assoc.} \textbf{58} (1963), 13--30. Theorem~\ref{thm:hoeffding}.
 \item \'E.~Borel, Les probabilit\'es d\'enombrables et leurs applications arithm\'etiques, \emph{Rend.\ Circ.\ Mat.\ Palermo} \textbf{27} (1909), 247--271. The first lemma, for independent digits. F.~P.~Cantelli, Sulla probabilit\`a come limite della frequenza, \emph{Atti Accad.\ Naz.\ Lincei} \textbf{26} (1917), 39--45, removed the independence hypothesis from that half.
 \item S.~Bernstein, D\'emonstration du th\'eor\`eme de Weierstrass fond\'ee sur le calcul des probabilit\'es, \emph{Comm.\ Soc.\ Math.\ Kharkov} \textbf{13} (1912), 1--2. Theorem~\ref{thm:weierstrass}.

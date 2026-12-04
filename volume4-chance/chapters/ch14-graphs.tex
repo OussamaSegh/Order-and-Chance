@@ -1,82 +1,166 @@
-\chapter{Random Graphs and the Search for Structure}
+\chapter{Random Graphs and the Birth of the Giant}
 
 \begin{center}\itshape
 Join each pair of $n$ vertices with probability $c/n$.\\
-If $c<1$, with high probability every component has size $O(\log n)$.
+Below $c=1$ every piece is small. Above it, one piece holds a fixed share of all the vertices.
 \end{center}
 
-The probabilistic method of Chapter~13 proved that an object exists. This chapter asks what a typical object looks like. ``With high probability'' still means that the probability tends to $1$ as $n\to\infty$.
+Take sixty dots. For each of the $1770$ pairs, toss a biased coin and draw the edge on heads. Make the chance of heads $c/60$. Then each dot expects about $c$ neighbours, and the whole picture expects about $30c$ edges. Figure~\ref{fig:c14-samples} shows three outcomes.
+
+\begin{figure}[ht]
+\centering
+\fig{c14-samples}
+\caption{Three random graphs on $60$ vertices, each edge present with probability $c/60$, drawn one connected piece at a time. The largest piece is rust. At $c=\frac12$ the graph is a dust of small trees. At $c=1$ the largest piece is a long tree. At $c=2$ one piece holds $48$ of the $60$ vertices and contains cycles; the rest is a few isolated dots.}
+\label{fig:c14-samples}
+\end{figure}
+
+The three pictures differ in one number. At $c=\frac12$ the largest piece has $6$ vertices. At $c=2$ it has $48$. Doubling $c$ twice did not double the largest piece twice; it changed what the graph looks like. Sixty dots are few, so look at a million. One sample at $c=\frac12$ has largest piece $37$. One sample at $c=2$ has largest piece $797{,}799$, about four fifths of the graph, and the second largest piece has $17$ vertices. Figure~\ref{fig:giant} shows the same jump for $20{,}000$ vertices and every $c$ from $0$ to $3$.
+
+Paul Erd\H os and Alfr\'ed R\'enyi studied this model in a series of papers from 1959 on. Their 1960 paper, \emph{On the evolution of random graphs}, found the jump at $c=1$. Edgar Gilbert introduced the same coin-per-edge model in 1959. The last chapter used random graphs as tools to prove that something exists. This chapter studies the random graph itself.
+
+% PORTRAIT: Alfréd Rényi — with Erdős he founded the theory of random graphs and found the jump at c=1 (1960)
+
+We prove three things. Below $c=1$, with probability tending to $1$, every piece has at most a constant times $\ln n$ vertices. Near $p=1/n$, triangles appear with a probability that the first and second moments pin between $1/7$ and $1/6$ at $c=1$. And above $c=1$, with probability tending to $1$, some piece has a fixed fraction of all the vertices. The last proof is the workshop. It uses a depth-first search, a count of questions, and Chebyshev's inequality from Volume~1.
 
 \section{The Erd\H os--R\'enyi graph}
 
-Start with $n$ labelled dots. For each of the $\binom n2$ unordered pairs, flip a separate coin whose chance of heads is $p$. Draw the edge if it lands heads. The resulting graph is denoted $G(n,p)$. Edges are independent because their coins are independent. Connected components are the groups of vertices joined by paths of present edges.
+What does a typical graph on $n$ labelled vertices look like, when each edge is there by an independent coin? To ask that precisely, we need the model and its words.
 
-For a small check, $G(4,1/8)$ has six possible edges. Its probability of having no edge is $(7/8)^6$, and its expected number of edges is $6/8=3/4$. No drawing tells us what every random graph looks like, so we ask for probability bounds instead.
+\begin{definitionx}[the random graph $G(n,p)$]
+Let $n\ge1$ and $0\le p\le1$. Take the vertex set $\{1,\ldots,n\}$. For each of the $\binom n2$ pairs, toss an independent coin that shows heads with probability $p$, and put in the edge on heads. The random graph is called $G(n,p)$. Its \emph{components} are its connected pieces: two vertices lie in the same component when a path of edges joins them. Write $C(v)$ for the component of the vertex $v$, and $|C(v)|$ for its number of vertices. A statement holds \emph{with high probability} if its probability tends to $1$ as $n\to\infty$.
+\end{definitionx}
 
-The choice $p=c/n$ makes the expected degree of a vertex $(n-1)c/n=c(1-1/n)$, close to $c$ when $n$ is large. The value $c=1$ is therefore a natural boundary: below it an exploration discovers fewer than one new neighbour per processed vertex \emph{on average}. We must turn that intuition into a bound that works simultaneously for all components.
+Every graph on $\{1,\ldots,n\}$ is a possible outcome. A fixed graph with $e$ edges has probability $p^e(1-p)^{\binom n2-e}$. For $p=\frac12$ all $2^{\binom n2}$ graphs are equally likely.
 
-\begin{theorem}[subcritical components]\label{thm:subcrit}
-If $p=c/n$ with $0<c<1$, then with high probability every component of $G(n,p)$ has at most $A\log n$ vertices, for a constant $A=A(c)$.
-\end{theorem}
-\begin{proof}
-A component on exactly $k$ vertices contains a spanning tree, and it has no edge leaving its vertex set. The trees on a fixed labelled set of $k\ge2$ vertices are in bijection with the words of length $k-2$ on that set. Lemma~\ref{lem:tree} gives every such tree at least two leaves. To encode, delete the smallest leaf and record its neighbour, and repeat until two vertices remain. A vertex $v$ appears in the word exactly $\deg(v)-1$ times. For two vertices the word is empty and each degree is $1$. Deleting a leaf $\ell$ attached to $v$ writes $v$ and leaves a tree in which the degree of $v$ has fallen by one. By induction $v$ appears $\deg(v)-2$ times in the remaining word, so $\deg(v)-1$ times in all, the other remaining vertices keep the same count, and $\ell$ appears never, which is $\deg(\ell)-1$. The labels missing from the word are therefore exactly the leaves. The smallest leaf is the smallest missing label, and the first letter is its neighbour. To reverse a word, read from the left. At each letter the unread suffix still includes that letter. The smallest label that does not occur in this suffix, and that has not yet been used as a leaf, is joined to the letter. The letter is then dropped from the suffix. The two labels never used as leaves are joined at the end. On a tree this undoes the encoding, because the label just restored is the smallest current leaf and the letter is the neighbour the encoding recorded. Starting from an arbitrary word, the same steps build a graph $T$. For the empty word the two remaining labels are joined by one edge. At a longer word the first chosen label does not occur in the word, so the remaining word is a word on the other labels. By induction the rest of the decoding is a tree on those labels, and its code is the remaining word. The new vertex is joined by one edge to a vertex of that tree, so $T$ is a tree. The leaves of $T$ are that new vertex together with the leaves of the smaller tree, except the neighbour just used if that neighbour had been a leaf. None of these leaves occurs in the original word, and the new vertex is the smallest label missing from the word, so it is the smallest leaf of $T$. Encoding $T$ therefore begins with the same leaf and the same neighbour. By induction the code of $T$ is the original word. Each map undoes the other. On the labels $\{1,2,3,4\}$, the word $(1,1)$ joins $2$ and then $3$ to $1$, and the last edge joins $1$ to $4$: the star centred at $1$. There are $k^{k-2}$ words, and therefore $k^{k-2}$ such trees. Let $N_k$ be the number of vertex sets of size $k$ that span a connected subgraph and have no edge leaving the set. A union bound over those trees gives
-\[
- \mathbb E[N_k]\le\binom{n}{k}k^{k-2}p^{k-1}(1-p)^{k(n-k)}.
-\]
-The series for $e^k$ contains the term $k^k/k!$, so $k!\ge(k/e)^k$ and $\binom{n}{k}\le n^k/k!\le(en/k)^k$ for $k\ge1$. With $p=c/n$ and $(1-p)^{k(n-k)}\le\exp(-ck(1-k/n))$,
-\[
- \mathbb E[N_k]\le\frac{n}{ck^2}\bigl(ce^{1-c}\bigr)^k\exp\bigl(ck^2/n\bigr).
-\]
-The function $\ln c+1-c$ has derivative $1/c-1$ and a maximum value $0$ at $c=1$, so $\rho=ce^{1-c}<1$ for $0<c<1$. For $k\le n^{1/3}$ the exponential factor is at most $2$ once $n$ is large. Thus $\mathbb E[N_k]\le(2n/(ck^2))\rho^k$. The sum of these bounds from $k=\lceil A\ln n\rceil$ to $n^{1/3}$ tends to $0$ when $A>1/\ln(1/\rho)$. Components larger than $n^{1/3}$ lie outside this estimate. The exploration below controls every size.
+\begin{examplex}[four vertices]
+$G(4,1/8)$ has six possible edges. It has no edge at all with probability $(7/8)^6\approx0.449$. Its expected number of edges is $6/8=3/4$. Vertex $1$ is isolated when its three edges are absent, with probability $(7/8)^3\approx0.670$. No single drawing tells what every outcome looks like. The questions are about probabilities.
+\end{examplex}
 
-Explore the component of a fixed vertex by breadth-first search. Let $x_i$ be the number of new vertices found when the $i$th vertex of the component is processed. Begin with one vertex in the queue. After $t$ vertices have been processed, the queue holds $1-t+\sum_{i=1}^t x_i$ vertices. The component has at least $k\ge2$ vertices exactly when this queue is still positive after every one of the first $k-1$ processings. In particular it holds at least one vertex after $k-1$ processings, so $\sum_{i=1}^{k-1}x_i\ge k-1$. On a step that occurs, $x_i$ counts the unseen vertices joined to the vertex being processed. At most $n-1$ vertices are unseen, and each remaining edge is present independently with probability $c/n$. If $m$ vertices are unseen, add $n-m$ further independent trials of probability $c/n$, and let $Z_i$ be the total number of successes. If the step is never reached, let $Z_i$ be a fresh copy of $\operatorname{Bin}(n,c/n)$. Conditionally on the history, each $Z_i$ has this binomial law, so the $Z_i$ are i.i.d. Whenever the step occurs, the extra trials contribute a nonnegative count and $Z_i\ge x_i$. On the event that the component has size at least $k$, the first $k-1$ steps occur, and $\sum_{i=1}^{k-1}Z_i\ge k-1$.
+\begin{examplex}[degrees at $p=c/n$]
+In $G(n,c/n)$ the degree of a fixed vertex counts heads among $n-1$ independent coins, so it is binomial with mean $(n-1)c/n$, close to $c$. A vertex is isolated with probability
+\[
+ \Bigl(1-\frac cn\Bigr)^{n-1}\longrightarrow e^{-c}.
+\]
+For $c=2$ that is $e^{-2}\approx0.135$. So on average about $13.5\%$ of the vertices are alone, however large $n$ is: about $135{,}000$ of a million. Chapter~2 met the same limit: the degree law tends to the Poisson law with mean $c$.
+\end{examplex}
 
-For any $\theta>0$, apply the exponential Markov inequality to this sum of independent binomial variables. The moment generating function of one $Z_i$ is $\bigl(1+(c/n)(e^\theta-1)\bigr)^n$, and $1+u\le e^u$, so
-\[
-\begin{aligned}
-P(|C(v)|\ge k)&\le e^{-\theta(k-1)}\Bigl(1+\frac cn(e^\theta-1)\Bigr)^{n(k-1)}\\
-&\le\exp\bigl(-(k-1)[\theta-c(e^\theta-1)]\bigr).
-\end{aligned}
-\]
-Choose the explicit value $\theta=\ln(1/c)>0$. Then
-\[
- a=\theta-c(e^\theta-1)=\ln(1/c)-(1-c)=c-1-\ln c=-\ln\rho>0,
-\]
-because $\rho=ce^{1-c}<1$. (Differentiating in $\theta$ shows this is also the best exponent furnished by this exponential bound.) A union bound over all $n$ vertices yields
-\[
-P(\exists\text{ component of size}\ge k)\le n e^{-a(k-1)}.
-\]
-Taking $k=\lceil A\ln n\rceil$ with $A>1/a=1/(-\ln\rho)$ gives
-\[
- P(\exists\text{ component of size}\ge \lceil A\ln n\rceil)
- \le e^a n^{1-aA}\longrightarrow0.
-\]
-The same bound holds for every integer $k\ge2$. The spanning-tree count is a separate estimate of the expected number of components of one size $k\le n^{1/3}$.
-\end{proof}
+\subsection*{Exploring a component}
 
+To find the component of $v$, explore it. Start with $v$. Ask, one pair at a time, whether an edge leads from an explored vertex to a vertex not yet seen. Each ``yes'' adds a vertex. Figure~\ref{fig:exploration} shows three layers of such an exploration.
 
 \begin{figure}[ht]
 \centering
 \fig{ch14-exploration}
-\caption{Three layers of one breadth-first exploration, rooted at $v$. Charcoal marks vertices already processed. Rust marks the queue, which is the current frontier. Each new vertex is counted only once, even if several edges lead to it. The independent binomial variables in the proof dominate the number of new discoveries. The picture is schematic, not a random sample.}
+\caption{Three layers of a breadth-first exploration rooted at $v$. Charcoal rings are vertices already processed; rust vertices form the queue, still to be processed. A vertex joins the queue the first time an edge reaches it, and it is never counted twice.}
 \label{fig:exploration}
 \end{figure}
 
-The constant $A$ depends only on $c$, explicitly through $\rho=ce^{1-c}$. The proof uses both the expected number of isolated connected sets and an independent exploration bound that controls \emph{every} component size. It does not identify a giant component for $c>1$. Exercise~\ref{ex:giant} gives a positive lower bound on the probability that one vertex has a linear component, and stops there. The survival probability of Theorem~\ref{thm:extinction} is the candidate for the fraction of vertices in that component; the limit of the fraction is not proved.
+The point of exploring is that each answer is a fresh coin. The pair asked about depends on the earlier answers, but it is a pair nobody has asked about before. The next lemma makes that precise. In it, the procedure may also toss extra coins of its own. That helps when we want every round of questions to have the same length.
 
-The exploration bound is a finite inequality, not only a limit. Take $c=1/2$. Then $\theta=\ln 2$ and
+\begin{lemmax}[fresh questions]
+Let $L\ge1$. Run a procedure on $G(n,p)$ for exactly $L$ steps. At each step it either asks whether some pair is an edge, never asking about the same pair twice, or it tosses a new independent coin that shows $1$ with probability $p$. Which of the two it does, and which pair it asks about, depends only on the answers already received. Between steps it may do any bookkeeping that depends on those answers. Let $A_1,\ldots,A_L$ be the answers, with $1$ for an edge or a head. Then $A_1,\ldots,A_L$ are independent, each equal to $1$ with probability $p$.
+\end{lemmax}
+\begin{proof}
+Fix a list $a=(a_1,\ldots,a_L)$ of zeros and ones. Feed the answers $a_1,a_2,\ldots$ to the procedure on paper. Its choices are then fixed: some steps ask about pairs $e_1,e_2,\ldots$, all different, and the other steps toss coins number $1,2,\ldots$ of a fresh supply. The real run produces the answers $a$ exactly when each of those pairs has the prescribed status and each of those coins shows the prescribed value. Indeed, if the real answers agree with $a$ up to some step, the real procedure makes the same next choice as the paper one. These are conditions on distinct pairs and distinct coins, which are independent. So
 \[
- a=\ln 2-\tfrac12,\qquad
- e^{-a(k-1)}=2^{-(k-1)}e^{(k-1)/2}.
+ P(A=a)=p^{\#\{i:a_i=1\}}(1-p)^{\#\{i:a_i=0\}},
 \]
-Chapter~13 records $e<3$, so $e^{1/2}<\sqrt3$. And $(7/4)^2=49/16>48/16=3$, hence $\sqrt3<7/4$ and $e^{1/2}<7/4$. Therefore
-\[
- P(\exists\text{ a component of size}\ge k)
- \le n\Bigl(\frac78\Bigr)^{k-1}
-\]
-for every $n\ge1$ and every $k\ge2$. The right side tends to $0$ once $k$ grows like a constant times $\ln n$, because $7/8<1$. For this one value of $c$ the constant in the exponent is visible: each extra vertex multiplies the bound by $7/8$.
+which is the law of $L$ independent coins.
+\end{proof}
 
-Two other quantities illuminate what the theorem does and does not say. The size of the component of one vertex can be bounded by comparing successive layers of a breadth-first exploration with a branching process. That first-moment comparison does not identify a giant component. The number of triangles is a sum of indicators as well, and at $p=c/n$ its mean tends to a constant, so the first moment neither erases triangles nor forces one to exist. The second moment separates those two failures.
+\begin{think}
+At $c=\frac12$, a vertex has on average half a neighbour. Each neighbour found has on average about half a new neighbour, and so on. For a graph with a million vertices, guess the size of the largest component. Ten? A hundred? A thousand?
+\end{think}
+
+The guess of branching gives a geometric series. One vertex, then about $\frac12$, then about $\frac14$: an expected component of about $1+\frac12+\frac14+\cdots=2$ vertices. That is the typical vertex. The largest of a million components is the question, and it is a question about rare events. The theorem bounds it by a constant times $\ln n$.
+
+\begin{theorem}[subcritical components]\label{thm:subcrit}
+If $p=c/n$ with $0<c<1$, then with high probability every component of $G(n,p)$ has at most $A\ln n$ vertices, for a constant $A=A(c)$. Any $A>1/(c-1-\ln c)$ will do.
+\end{theorem}
+\begin{proof}
+\emph{The exploration.} Fix a vertex $v$ and an integer $k\ge2$. Explore $C(v)$ breadth first. Keep a queue, which starts as $v$ alone, and a set of seen vertices, which starts as $\{v\}$. In round $i$, take the $i$th vertex that entered the queue, if there is one. Ask about every pair from it to an unseen vertex; each ``yes'' marks that vertex seen and puts it at the end of the queue. If $m$ pairs were asked, toss $n-m$ extra coins, so that the round has exactly $n$ steps. If there is no $i$th vertex, toss $n$ coins. Run $k-1$ rounds. By the lemma the $n(k-1)$ answers are independent coins with probability $c/n$.
+
+Let $x_i$ be the number of new vertices found in round $i$, and $Z_i$ the number of ones among all $n$ answers of round $i$. Then $x_i\le Z_i$, and $Z_1+\cdots+Z_{k-1}$, a count of heads in $n(k-1)$ independent coins, is binomial with parameters $n(k-1)$ and $c/n$.
+
+Each vertex of $C(v)$ is processed in one round, so there are exactly $|C(v)|$ rounds with a vertex. If $|C(v)|\ge k$, then rounds $1$ to $k-1$ all have a vertex, and round $k$ does too. After $k-1$ rounds the seen set, which has $1+x_1+\cdots+x_{k-1}$ vertices, therefore has at least $k$. So
+\[
+ P(|C(v)|\ge k)\le P(x_1+\cdots+x_{k-1}\ge k-1)\le P(Z_1+\cdots+Z_{k-1}\ge k-1).
+\]
+
+\emph{The exponential bound.} Write $S=Z_1+\cdots+Z_{k-1}$ and $p=c/n$. For $\theta>0$, Markov's inequality applied to $e^{\theta S}$, as in Chapter~4, gives
+\[
+ P(S\ge k-1)\le e^{-\theta(k-1)}\,\mathbb E[e^{\theta S}]=e^{-\theta(k-1)}\bigl(1+p(e^\theta-1)\bigr)^{n(k-1)}.
+\]
+The expectation factors because the coins are independent. With $1+u\le e^u$,
+\[
+ P(S\ge k-1)\le\exp\bigl(-(k-1)\bigl[\theta-c(e^\theta-1)\bigr]\bigr).
+\]
+Choose $\theta=\ln(1/c)$, positive because $c<1$. Then $c(e^\theta-1)=1-c$, and the bracket is
+\[
+ a=\ln\frac1c-(1-c)=c-1-\ln c.
+\]
+The function $h(x)=x-1-\ln x$ has $h(1)=0$ and $h'(x)=1-1/x<0$ for $0<x<1$, so $h(c)>0$. Thus $a>0$ and $P(|C(v)|\ge k)\le e^{-a(k-1)}$.
+
+\emph{All vertices at once.} A component with at least $k$ vertices contains some vertex $v$ with $|C(v)|\ge k$. Add over the $n$ vertices:
+\[
+ P(\text{some component has at least }k\text{ vertices})\le ne^{-a(k-1)}.
+\]
+Take $A>1/a$ and $k=\lceil A\ln n\rceil$. Then $k-1\ge A\ln n-1$, and the bound is at most $e^a n^{1-aA}$, which tends to $0$. Outside this event every component has fewer than $k$ vertices, so at most $A\ln n$.
+\end{proof}
+
+\begin{examplex}[$c=\frac12$, one million vertices]
+At $c=\frac12$ the exponent is $a=\ln2-\frac12\approx0.193$, so any $A>5.18$ works. The bound is also a finite inequality. Here $e^{-a}=2e^{-1/2}$. Chapter~13 showed $e<3$, so $e^{1/2}<\sqrt3$, and $(7/4)^2=49/16>3$ gives $\sqrt3<7/4$. So $e^{-a}<\frac12\cdot\frac74=\frac78$ and
+\[
+ P(\text{some component has at least }k\text{ vertices})\le n\Bigl(\frac78\Bigr)^{k-1}
+\]
+for every $n\ge1$ and $k\ge2$. At $n=10^6$ and $k=139$ the right side is about $0.0099$. With probability above $99\%$, no component of $G(10^6,\frac1{2}\cdot10^{-6})$ has $139$ vertices. Samples show largest components of $35$ to $38$, so the bound is generous but of the right kind: logarithmic, not a power of $n$.
+\end{examplex}
+
+\subsection*{Counting trees}
+
+Most small components are trees. Which trees, and how many? A component on $k$ given vertices that is a tree is one of the trees on those $k$ labels, so we need to count labelled trees. On $3$ labels there are $3$ trees, a path with each label in the middle. On $4$ labels there are $16$: $12$ paths and $4$ stars. The pattern $3=3^1$, $16=4^2$ continues.
+
+\begin{lemmax}[Cayley's count]
+For $k\ge2$, there are exactly $k^{k-2}$ trees on a given set of $k$ labelled vertices.
+\end{lemmax}
+\begin{proof}
+\emph{Encoding.} Order the labels. Given a tree on $k\ge3$ labels, remove its smallest leaf, write down that leaf's neighbour, and encode the smaller tree in the same way. Stop when two vertices remain. The result is a word of length $k-2$ in the labels. Figure~\ref{fig:c14-prufer} encodes a tree on seven labels.
+
+\emph{Degrees.} Each vertex $u$ appears in the word exactly $\deg u-1$ times. For two vertices the word is empty and both degrees are $1$. In a longer tree, the removed leaf has degree $1$ and does not appear later. Its neighbour is written once and loses one degree. Every other vertex keeps its degree. Induction does the rest. In particular, the leaves are exactly the labels missing from the word.
+
+\emph{Decoding.} Given a word $w=(w_1,\ldots,w_{k-2})$ on the $k$ labels, let $\ell$ be the smallest label missing from $w$. Join $\ell$ to $w_1$, delete $\ell$ from the label set and $w_1$ from the front of the word, and decode the rest in the same way. When the word is empty, join the two remaining labels.
+
+\emph{Each undoes the other.} Encoding a tree first removes its smallest leaf, which is the smallest label missing from its word, and writes the neighbour $w_1$. Decoding makes the same first edge, and the rest of the word is the code of the smaller tree. By induction on $k$, decoding the code of a tree gives the tree back. In the other direction, take any word $w$. The label $\ell$ does not occur in $w$, so $(w_2,\ldots,w_{k-2})$ is a word on the other labels. By induction it decodes to a tree $T'$ whose code it is. Adding the edge $\ell w_1$ hangs a leaf on $T'$, so the result $T$ is a tree. In $T$, the degree of each label other than $\ell$ is one more than the number of its appearances in $w$, by the degree fact for $T'$ and the extra edge at $w_1$. So the leaves of $T$ are the labels missing from $w$, and the smallest is $\ell$. Encoding $T$ removes $\ell$, writes $w_1$, and then encodes $T'$. So the code of $T$ is $w$.
+
+The two maps are inverse bijections between trees and words. There are $k^{k-2}$ words.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\fig{c14-prufer}
+\caption{Encoding a tree on seven labels. At each step the smallest leaf (rust) is removed and its neighbour written down. The word $(6,3,6,3,6)$ has length $7-2=5$. Vertex $6$ has degree $4$ and appears three times; vertex $3$ has degree $3$ and appears twice; the leaves never appear.}
+\label{fig:c14-prufer}
+\end{figure}
+
+\begin{examplex}[how many small trees]
+A set of $k$ vertices is a component that is a tree when its edges form one of the $k^{k-2}$ trees, it has no other edge inside, and no edge leaves it. These events are disjoint for different trees, so the expected number of tree components with $k$ vertices is
+\[
+ \binom nk k^{k-2}p^{k-1}(1-p)^{\binom k2-(k-1)+k(n-k)}.
+\]
+At $p=c/n$, divide by $n$ and let $n\to\infty$ with $k$ fixed. The factor $\binom nk p^{k-1}/n$ tends to $c^{k-1}/k!$, and the power of $1-p$ tends to $e^{-ck}$. So the expected number of tree components of size $k$ is about $n\,k^{k-2}c^{k-1}e^{-ck}/k!$, and the expected share of the vertices that lie in them is about
+\[
+ \frac{k^{k-1}c^{k-1}e^{-ck}}{k!}.
+\]
+At $c=\frac12$ this is $0.607$ for $k=1$, $0.184$ for $k=2$, and $0.084$ for $k=3$. At $c=2$ the shares for all $k$ together add to only about $0.203$. The other four fifths of the vertices are not in small trees. They are in the giant.
+\end{examplex}
+
+\subsection*{Triangles}
+
+Trees have no cycles. When does the first cycle of length three appear? A triangle needs three edges on three vertices, so the expected number of triangles is $\binom n3p^3$. At $p=c/n$ this tends to $c^3/6$, a constant. A constant mean leaves both outcomes open: triangles might be there with probability near $c^3/6$, or they might be concentrated on rare graphs with many triangles. Proposition~\ref{prop:second} of Chapter~13 decides between the two.
+
+\begin{think}
+At $c=1$ a large random graph expects $\frac16$ of a triangle. Is the chance of at least one triangle close to $\frac16$, or could it be $\frac1{100}$, with all the triangles crowded into a few rare graphs?
+\end{think}
 
 \begin{theorem}[triangles]\label{thm:triangles}
 Let $T$ be the number of triangles in $G(n,p)$, and write $\lambda=c^3/6$ for a fixed $c>0$. If $p=c/n$, then
@@ -89,77 +173,165 @@ Let $T$ be the number of triangles in $G(n,p)$, and write $\lambda=c^3/6$ for a 
 If instead $np\to\infty$ with $0<p\le1$, then $P(T>0)\to1$. If $np\to0$, then $P(T=0)\to1$.
 \end{theorem}
 \begin{proof}
-A set of three vertices spans a triangle with probability $p^3$, so $\mathbb E[T]=\binom{n}{3}p^3$ by linearity. For $p=c/n$ this is $c^3 n(n-1)(n-2)/(6n^3)\to\lambda$.
+\emph{The mean.} For each set $A$ of three vertices let $I_A$ indicate that all three edges of $A$ are present. Then $P(I_A=1)=p^3$ and $T=\sum_AI_A$, so $\mathbb E[T]=\binom n3p^3$. At $p=c/n$ this is $c^3n(n-1)(n-2)/(6n^3)\to\lambda$.
 
-Let $I_A$ be the indicator that the triple $A$ is a triangle. Then $\operatorname{Var}(I_A)=p^3(1-p^3)$. If two triples share no vertex, they determine six edges. If they share exactly one vertex, they still determine six edges: the three edges of one triple meet that vertex and the two other vertices of that triple, which are not the other triple's vertices. In both cases no edge lies in both triples, so the indicators are functions of disjoint sets of edges and the covariance is zero. If they share two vertices, they share exactly one edge and together use five edges, so $\mathbb E[I_AI_B]=p^5$ and
+\emph{The variance.} Write $\operatorname{Var}(T)=\sum_A\operatorname{Var}(I_A)+\sum_{A\ne B}\operatorname{Cov}(I_A,I_B)$, the second sum over ordered pairs. Each $\operatorname{Var}(I_A)=p^3(1-p^3)$. If $A$ and $B$ share at most one vertex, they share no edge. The indicators are functions of disjoint sets of coins, so they are independent and the covariance is $0$. If they share two vertices, they share exactly one edge and together use five edges, so $\mathbb E[I_AI_B]=p^5$ and $\operatorname{Cov}(I_A,I_B)=p^5-p^6$. The unordered pairs of triples sharing two vertices number $\binom n2\binom{n-2}2$: choose the shared pair, then the two other vertices. Each appears twice among ordered pairs. Therefore
 \[
- \operatorname{Cov}(I_A,I_B)=p^5-p^6=p^5(1-p).
+ \operatorname{Var}(T)=\binom{n}{3}p^3(1-p^3)+2\binom{n}{2}\binom{n-2}{2}p^5(1-p).
 \]
-The number of unordered pairs of triples that share an edge is $\binom{n}{2}\binom{n-2}{2}$: choose the shared pair, then the two private vertices. Each such pair contributes twice to the variance, once in each order. Therefore
-\begin{align*}
- \operatorname{Var}(T)
- &=\binom{n}{3}p^3(1-p^3)
- +2\binom{n}{2}\binom{n-2}{2}p^5(1-p).
-\end{align*}
-The second term equals
-\[
- \frac{n(n-1)(n-2)(n-3)}{2}\,p^5(1-p)
- \le\frac{c^5}{2n}
-\]
-when $p=c/n$. It tends to $0$. The first term is $\mathbb E[T](1-p^3)\to\lambda$. Hence $\mathbb E[T^2]=\operatorname{Var}(T)+(\mathbb E[T])^2\to\lambda+\lambda^2$. Proposition~\ref{prop:second} gives $P(T>0)\ge(\mathbb E[T])^2/\mathbb E[T^2]$, so the liminf is at least $\lambda/(1+\lambda)$. Markov's inequality gives $P(T>0)\le\min\bigl(1,\mathbb E[T]\bigr)$, so the limsup is at most $\min(1,\lambda)$.
+The second term is $\frac{n(n-1)(n-2)(n-3)}2p^5(1-p)\le\frac{n^4p^5}2$.
 
-If $np\to0$, then $\mathbb E[T]=\binom{n}{3}p^3\le(np)^3/6\to0$, and $P(T>0)\le\mathbb E[T]\to0$. If $np\to\infty$ and $p\le1$, the same variance formula yields
+\emph{At $p=c/n$.} The second term is at most $c^5/(2n)\to0$, and the first is $\mathbb E[T](1-p^3)\to\lambda$. So $\mathbb E[T^2]=\operatorname{Var}(T)+(\mathbb E[T])^2\to\lambda+\lambda^2$. Proposition~\ref{prop:second} gives $P(T>0)\ge(\mathbb E[T])^2/\mathbb E[T^2]$, whose limit is $\lambda/(1+\lambda)$. Markov's inequality gives $P(T>0)=P(T\ge1)\le\mathbb E[T]$, and a probability is at most $1$; the limit of the bound is $\min(1,\lambda)$.
+
+\emph{When $np\to0$.} Then $\mathbb E[T]\le(np)^3/6\to0$, and $P(T>0)\le\mathbb E[T]\to0$.
+
+\emph{When $np\to\infty$.} For $n\ge21$ one has $\binom n3\ge n^3/7$: the inequality $7(n-1)(n-2)\ge6n^2$ rearranges to $n(n-21)+14\ge0$. So $\mathbb E[T]\ge n^3p^3/7$, and $\operatorname{Var}(T)\le\mathbb E[T]+n^4p^5/2$. Then
 \[
- \operatorname{Var}(T)\le\mathbb E[T]+n^4 p^5,
+ \frac{\operatorname{Var}(T)}{(\mathbb E[T])^2}\le\frac1{\mathbb E[T]}+\frac{n^4p^5/2}{n^6p^6/49}\le\frac7{n^3p^3}+\frac{49}{2n^2p}\to0,
 \]
-because $2\binom{n}{2}\binom{n-2}{2}\le n^4/2$ and $p^5(1-p)\le p^5$, up to replacing $n^4/2$ by $n^4$ for a convenient bound. Also $\binom{n}{3}\ge n^3/7$ for every integer $n\ge21$. The comparison $7(n-1)(n-2)\ge6n^2$ rearranges to $n^2-21n+14\ge0$, and $n(n-21)+14\ge14>0$ for every such $n$. At $n=21$ the same comparison is $21\cdot20\cdot19/6=1330\ge1323=21^3/7$. Thus $\mathbb E[T]\ge n^3 p^3/7$ for every such $n$. Then
-\[
- \frac{\operatorname{Var}(T)}{(\mathbb E[T])^2}
- \le\frac{7}{n^3 p^3}+\frac{7^2}{n^2 p}\to0,
-\]
-since $n^2 p=n\cdot(np)\to\infty$. Proposition~\ref{prop:second} forces $P(T=0)\to0$.
+because $np\to\infty$ and $n^2p=n\cdot np\to\infty$. The Chebyshev form of Proposition~\ref{prop:second} gives $P(T=0)\to0$.
 \end{proof}
 
-For $c=1$ one has $\lambda=1/6$. The probability of at least one triangle therefore satisfies
+\begin{examplex}[$c=1$]
+At $c=1$, $\lambda=\frac16$, and the theorem gives
 \[
  \frac17\le\liminf P(T>0)\le\limsup P(T>0)\le\frac16.
 \]
-A mean near $1/6$ is compatible with a probability near $1/6$: the triangles are not hiding in a rare spike. The first moment alone cannot say this, because it does not control $\mathbb E[T^2]$.
+A mean of $\frac16$ comes with a probability between $0.142$ and $0.167$. The triangles are not hiding in a rare spike. Figure~\ref{fig:c14-triangleband} draws the window for every $c$. It is narrow when $c$ is small, and above $c=6^{1/3}\approx1.82$ the upper bound is the trivial $1$.
+\end{examplex}
 
-The same first moment gives a bound at a fixed $n$, with no limit. For $n=6$ and $p=1/6$,
+\begin{figure}[ht]
+\centering
+\fig{c14-triangleband}
+\caption{Where the limiting probability of a triangle in $G(n,c/n)$ must lie. The charcoal curve is the second-moment floor $\lambda/(1+\lambda)$; the rust curve is the Markov ceiling $\min(1,\lambda)$, with $\lambda=c^3/6$. At $c=1$ the window is $[\frac17,\frac16]$.}
+\label{fig:c14-triangleband}
+\end{figure}
+
+The limit is a statement about large $n$. For one fixed $n$ the first moment still gives a number. For $n=6$ and $p=\frac16$, $\mathbb E[T]=\binom63/216=20/216=5/54$, so $P(T\ge1)\le5/54\approx0.093$. That is a bound for six vertices, not the limit $\frac16$.
+
+Four-cycles behave the same way at first. Four labelled vertices carry $3$ different $4$-cycles, so the expected number of $4$-cycles is $3\binom n4p^4$, which tends to $c^4/8$ at $p=c/n$. If $np\to0$ the mean tends to $0$ and there are no $4$-cycles with high probability. A floor like the triangle theorem's would need the variance of the $4$-cycle count, which we do not compute here.
+
+Below $c=1$, then, every component is small and almost every vertex sits in a small tree. Above $c=1$ the tree shares stop adding up to $1$, and Figure~\ref{fig:giant} shows where the rest has gone. The proof that the rest really sits in one large piece is the workshop.
+
+\begin{figure}[ht]
+\centering
+\fig{ch12-giant}
+\caption{One sample of $G(n,c/n)$ with $n=20{,}000$ for each $c$ from $0.05$ to $3$. The dots are the share of vertices in the largest component; the coral dots on the axis are the second largest. Below $c=1$ both stay near $0$. Above it the largest follows the curve $\rho(c)$, the survival probability of a branching process with Poisson offspring of mean $c$ from Chapter~3, while the second largest stays tiny.}
+\label{fig:giant}
+\end{figure}
+
+\section{Workshop: where does the giant come from?}
+
+Figure~\ref{fig:giant} makes a claim: for $c>1$ one component holds a fixed share of the vertices. The curve is the survival probability $\rho(c)$ of a branching process: $1-\rho$ is the smallest root of $s=e^{c(s-1)}$, the extinction equation of Chapter~3 for the Poisson law. At $c=2$, $\rho\approx0.797$. We want a proof of the weaker claim that \emph{some} component has a fixed share, with probability tending to $1$.
+
+\emph{Small cases.} At $c=2$ and $n=60$ the largest component had $48$ vertices. At $n=10^6$ it had $797{,}799$. In both cases the second largest was tiny. So the giant is unique and its share settles. Neither fact is what we prove; we prove existence.
+
+\emph{A first attempt: follow one vertex.} Explore $C(v)$ breadth first. While fewer than $\delta n$ vertices have been seen, each processed vertex has at least $(1-\delta)n$ unseen vertices to ask about. So the exploration grows at least as fast as a branching process whose offspring is binomial with mean close to $c(1-\delta)$. If $c(1-\delta)>1$, that process survives with positive probability, and when it survives $C(v)$ reaches $\delta n$ vertices. Exercise~\ref{ex:giant} carries this out. The result is $P(|C(v)|\ge\delta n)\ge\alpha$ for a fixed $\alpha>0$.
+
+That is a positive probability, not a high one, and it cannot be improved for one vertex: $v$ is isolated with probability about $e^{-c}$. Trying every vertex does not help either. A union bound adds probabilities of bad events; here we would need to multiply probabilities of failures, and the failures of different vertices are far from independent.
+
+\begin{think}
+Before reading on: which search would you run to find a long path, one that explores layer by layer, or one that always goes as deep as it can?
+\end{think}
+
+\emph{The change of view.} Stop following one vertex. Explore the whole graph, depth first, and count the questions. Depth-first search keeps a stack of vertices, and the stack has a useful shape: each vertex on it was found from the one below it. The stack is a path in the graph. A long stack is a large component. So the question becomes: why must the stack, at some moment, be long?
+
+Here is the search. Keep three sets: $S$, the vertices finished; $U$, the stack; $T$, the vertices untouched. Start with all vertices in $T$. Repeat until every vertex is in $S$:
+\begin{itemize}
+\item if the stack is empty, move the smallest vertex of $T$ onto it;
+\item otherwise let $u$ be the top of the stack. If some vertex of $T$ has not yet been asked about with $u$, ask about the smallest such pair $uw$. On ``yes'', move $w$ onto the top of the stack;
+\item otherwise move $u$ from the stack to $S$.
+\end{itemize}
+Figure~\ref{fig:c14-dfs} shows a moment of the search. Three facts drive the proof. Each ``yes'' moves a new vertex out of $T$, and vertices never return to $T$, so $|S|+|U|$ is at least the number of ``yes'' answers so far. The stack grows only by a ``yes'' or by a restart on an empty stack, so $|U|$ is at most $1$ plus the number of ``yes'' answers so far. And when $u$ moves to $S$, every vertex then in $T$ has been asked about with $u$. Since $T$ only shrinks, every pair from the current $S$ to the current $T$ has been asked: the number of questions so far is at least $|S|\,|T|$.
+
+\begin{figure}[ht]
+\centering
+\fig{c14-dfs}
+\caption{A moment in the depth-first search. $S$ is finished, $U$ is the stack, $T$ is untouched. The stack is a path, each vertex found from the one below it. Every pair from $S$ to $T$ has already been asked about and answered ``no'', so the questions asked so far number at least $|S|\,|T|$.}
+\label{fig:c14-dfs}
+\end{figure}
+
+Now the count. Ask about $\varepsilon n^2/2$ pairs. About $\varepsilon n/2$ answers are ``yes'', a little more because $p$ is a little more than $1/n$. So $|S|+|U|$ is a little more than $\varepsilon n/2$. If the stack were short, $S$ alone would hold a little more than $\varepsilon n/2$ vertices, while $T$ still held almost $n$. Then $|S|\,|T|$ would exceed $\varepsilon n^2/2$, more questions than were asked. The stack must be long.
+
+\begin{theoremx}[a component of linear size]
+Let $c>1$ and put $\varepsilon=\min(c-1,\tfrac1{10})$. With high probability, $G(n,c/n)$ contains a path with at least $\varepsilon^2n/5$ vertices. In particular it has a component with at least $\varepsilon^2n/5$ vertices.
+\end{theoremx}
+\begin{proof}
+\emph{Reduction to $p=(1+\varepsilon)/n$.} Take $G=G(n,c/n)$ and keep each of its edges by an independent coin of probability $q=(1+\varepsilon)/c\le1$. Each pair is in the kept graph $G'$ with probability $\frac cn\cdot q=\frac{1+\varepsilon}n$, and the pairs use disjoint sets of independent coins, so $G'$ is $G(n,(1+\varepsilon)/n)$. A path in $G'$ is a path in $G$. So it is enough to prove the theorem for $p=(1+\varepsilon)/n$, with $0<\varepsilon\le\frac1{10}$.
+
+\emph{The count of answers.} Let $N_0=\lceil\varepsilon n^2/2\rceil$; for $n\ge3$ this is at most $\binom n2$. Run the depth-first search on $G(n,p)$. It never asks about a pair twice: it asks about $uw$ only while $u$ is the top of the stack and $w$ is in $T$; afterwards either $w$ has left $T$ for good, or $u$ never asks about $w$ again, and $w$ can ask about $u$ only from the stack, when $u$ is no longer in $T$. After it stops, toss fresh coins of probability $p$ until $\binom n2$ answers are on the list. By the lemma on fresh questions the answers $A_1,A_2,\ldots$ are independent coins. Let $X=A_1+\cdots+A_{N_0}$. It is binomial with mean $\mu=N_0p$, and $\varepsilon(1+\varepsilon)n/2\le\mu\le\varepsilon(1+\varepsilon)n/2+1$. Put $\eta=\varepsilon^2/200$, and let $E$ be the event
 \[
- \mathbb E[T]=\binom63\Bigl(\frac16\Bigr)^3=\frac{20}{216}=\frac5{54},
+ \Bigl|X-\frac{\varepsilon(1+\varepsilon)n}2\Bigr|\le\eta n.
 \]
-so $P(T\ge1)\le5/54$. The limit $\lambda=1/6$ is a statement about large $n$. It is not this probability.
-
-Four-cycles have the same three regimes and a weaker conclusion. On four labelled vertices there are $(4-1)!/2=3$ distinct cycles. Thus if $X$ counts copies of $C_4$,
+Outside $E$, $|X-\mu|>\eta n-1$. Chebyshev's inequality, with $\operatorname{Var}(X)\le\mu\le n/10$ for large $n$, gives
 \[
- \mathbb E[X]=\binom n4\cdot 3p^4.
+ P(E^c)\le\frac{n/10}{(\eta n-1)^2}\longrightarrow0.
 \]
-When $p=c/n$ the mean tends to $c^4/8$. When $np\to0$, one has $n^4p^4\to0$, so $\mathbb E[X]\to0$ and $P(X>0)\to0$. When $n^4p^4\to\infty$ the mean tends to infinity. That does not prove $P(X>0)\to1$. The proof for triangles used the variance. The same second-moment work is not done here for four-cycles.
+From now on assume $E$ holds and $n$ is large. Since $\varepsilon(1+\varepsilon)/2\le0.055$ and $\eta\le0.00005$, we have $X\le0.05505\,n\le0.06n-1$.
 
-The size of one component is a different count. Exercise~\ref{ex:susceptibility} bounds its expectation, while the more demanding Exercise~\ref{ex:giant} develops the branching-process comparison above the threshold $c=1$ without pretending to prove the full giant-component theorem. Exercise~\ref{ex:trianglecount} asks what a first moment can and cannot say about small cycles.
+\emph{Step 1: the search is still running after $N_0$ questions, with $|S|<n/3$.} Suppose that, when the search has asked $N_0$ questions or stopped, whichever comes first, $|S|\ge n/3$. Look at the first moment when $|S|=\lceil n/3\rceil$. At that moment at most $N_0$ questions have been asked, so at most $X$ answers were ``yes'', and $|U|\le1+X\le0.06n$. Then $|T|=n-|S|-|U|\ge n-\frac n3-1-0.06n\ge0.6n-1$, and the questions so far number at least
+\[
+ |S|\,|T|\ge\frac n3(0.6n-1)=0.2n^2-\frac n3.
+\]
+But $N_0\le0.05n^2+1$, which is smaller for $n\ge4$. This contradiction shows $|S|<n/3$. The search has not stopped, since it stops only when $S$ holds all $n$ vertices. So exactly $N_0$ questions have been asked, with exactly $X$ ``yes'' answers.
 
-The point to carry into the exercises is this: we have proved logarithmic components for $c<1$, but only a partial statement above $1$. A familiar phase-transition picture is not a substitute for the missing high-probability argument.
+\emph{Step 2: the stack is long.} At this moment write $s=|S|$, $u=|U|$ and $t=|T|=n-s-u$. Then $s<n/3$, $s+u\ge X$, and $st\le N_0$. Suppose $u<\varepsilon^2n/5$. Then
+\[
+ s> X-\frac{\varepsilon^2n}5\ge\Bigl(\frac\varepsilon2+\frac{3\varepsilon^2}{10}-\eta\Bigr)n=:a.
+\]
+The function $g(x)=x(n-x-\varepsilon^2n/5)$ is a downward parabola, so on the interval $[a,n/3]$ its smallest value is at an end, and $st\ge g(s)$ because $u<\varepsilon^2n/5$. At the right end, $g(n/3)\ge\frac n3\bigl(\frac{2n}3-\frac n{500}\bigr)>0.2n^2>N_0$. At the left end, use $n-a-\varepsilon^2n/5\ge(1-\frac\varepsilon2-\frac{\varepsilon^2}2)n$:
+\[
+ \frac{g(a)}{n^2}\ge\Bigl(\frac\varepsilon2+\frac{3\varepsilon^2}{10}\Bigr)\Bigl(1-\frac\varepsilon2-\frac{\varepsilon^2}2\Bigr)-\eta
+ =\frac\varepsilon2+\frac{\varepsilon^2}{20}-\frac{2\varepsilon^3}5-\frac{3\varepsilon^4}{20}-\frac{\varepsilon^2}{200}.
+\]
+For $\varepsilon\le\frac1{10}$, $\frac{2\varepsilon^3}5\le\frac{\varepsilon^2}{25}$ and $\frac{3\varepsilon^4}{20}\le\frac{3\varepsilon^2}{2000}$, so
+\[
+ \frac{g(a)}{n^2}\ge\frac\varepsilon2+\Bigl(\frac1{20}-\frac1{25}-\frac3{2000}-\frac1{200}\Bigr)\varepsilon^2=\frac\varepsilon2+\frac{7\varepsilon^2}{2000}.
+\]
+Hence $g(a)\ge\varepsilon n^2/2+7\varepsilon^2n^2/2000$, which exceeds $N_0\le\varepsilon n^2/2+1$ once $n$ is large. Either way $st>N_0$, a contradiction. So $u\ge\varepsilon^2n/5$.
+
+\emph{Finish.} The stack is a path in $G(n,p)$ with at least $\varepsilon^2n/5$ vertices, and all of them lie in one component. This holds on $E$ for all large $n$, and $P(E)\to1$.
+\end{proof}
+
+\begin{examplex}[$c=1.1$]
+Here $\varepsilon=\frac1{10}$, so the search asks $n^2/20$ questions and expects about $0.055n$ yes answers. The theorem promises a path with $n/500$ vertices: $2{,}000$ vertices when $n=10^6$. The samples above $c=1$ in Figure~\ref{fig:giant} say much more: at $c=1.1$ the largest component has about $0.176n$ vertices, which is $\rho(1.1)$. The proof gives the right shape, a share of $n$ that does not shrink, with a poor constant. Its error bound, from Chebyshev, falls like $1/n$, so it bites only for very large graphs.
+\end{examplex}
+
+\begin{beauty}
+The coins are the same on both sides of $c=1$. Nothing in the model knows about the number $1$. Yet below it every component is logarithmic, and above it a path of linear length appears with probability tending to $1$. The two proofs are cousins. Below $1$, an exploration that finds on average fewer than one new vertex per step dies quickly, and an exponential Markov bound says how quickly. Above $1$, a search that finds more than one new vertex per step cannot keep its finished set small without asking too many questions. Chance, averaged over many independent coins, has produced a structure that no single coin contains.
+\end{beauty}
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Run the depth-first search on the graph with vertices $1,\ldots,6$ and edges $13$, $34$, $15$, $26$. Count the questions it asks, the ``yes'' answers, and the largest size of the stack. Check after each move that the number of questions is at least $|S|\,|T|$.
+
+\textbf{Hint 1.} The first moves are: put $1$ on the stack, ask $12$ (no), ask $13$ (yes, push $3$), ask $32$ (no), ask $34$ (yes, push $4$). \textbf{Hint 2.} When $4$ moves to $S$, the questions $42$, $45$, $46$ have all been asked.
+
+\textbf{Solution.} After $13$, $34$, the search asks $42$, $45$, $46$ (all no) and moves $4$ to $S$; then $35$, $36$ (no) and moves $3$ to $S$; then $15$ (yes, push $5$), $52$, $56$ (no), moves $5$ to $S$; asks $16$ (no) and moves $1$ to $S$. The stack is empty, so $2$ goes on it; $26$ is yes; then $6$ and $2$ move to $S$. In all: $14$ questions, $4$ yes answers, one for each edge, and a largest stack of $3$, the path $1,3,4$. When $1$ moves to $S$, $S=\{1,3,4,5\}$ and $T=\{2,6\}$, so $|S|\,|T|=8$, and $13$ questions have been asked. The two components are $\{1,3,4,5\}$ and $\{2,6\}$.
+
+\section*{What this chapter prepares}
+
+This chapter is the last of the book, and it used almost all of it. The model is a list of independent coins, the first object of Chapter~1. The degrees tend to the Poisson law of Chapter~2. The exponential Markov bound behind the small components is the Chernoff idea of Chapter~4. The curve that the giant follows is the extinction equation of Chapter~3. The triangle window is the second moment of Chapter~13, and the giant itself was found with Chebyshev's inequality from Volume~1.
+
+Look back at the path. Part~I gave chance a language: outcomes, laws, generating functions. Part~II proved its laws: averages settle, sums become bell-shaped, and information can be measured. Part~III set chance in motion, in walks, chains, the Poisson clock, martingales and Brownian motion, where a fair game and a wandering path were handled with the same tools. Part~IV turned it into a tool. A random colouring proved that a good colouring exists. A random graph, made of nothing but independent coins, grew one connected piece that holds most of its vertices. Chance did not destroy structure. Averaged over many independent choices, it produced it.
+
+One theme ran through every part: a statement about one random outcome is weak, and a statement about many is strong. The law of large numbers, the central limit theorem, the concentration bounds and the giant component all say the same thing in different dialects. When many independent pieces add up, the total is close to predictable. That is the logic of uncertainty.
 
 \section{Exercises}
 
 \begin{exercise}[$\star\star$]\label{ex:connectivity}
-Let $p=(\ln n+\omega(n))/n$ and assume $0\le p\le1$ for all sufficiently large $n$ (otherwise $G(n,p)$ is not defined). If $\omega\to+\infty$, show that $G(n,p)$ has no isolated vertex with high probability. If $\omega\to-\infty$ while $p>0$, show that an isolated vertex exists with high probability. State separately what happens at $p=0$.
+Let $p=(\ln n+\omega(n))/n$ and assume $0\le p\le1$ for all large $n$, so that $G(n,p)$ is defined. If $\omega\to+\infty$, show that $G(n,p)$ has no isolated vertex with high probability. If $\omega\to-\infty$ while $p>0$, show that an isolated vertex exists with high probability. Say separately what happens when $p=0$.
 \end{exercise}
-
 
 \begin{exercise}[$\star\star\star$]\label{ex:giant}
-Let $p=c/n$ with $c>1$, and fix a vertex $v$. Show that there exist $\delta>0$ and $\alpha>0$, depending only on $c$, such that $P(|C(v)|\ge\delta n)\ge\alpha$ for every large $n$. The bound asked for is a positive lower bound for every large $n$. It is not the claim that a linear component exists with probability tending to $1$.
+Let $p=c/n$ with $c>1$, and fix a vertex $v$. Show that there exist $\delta>0$ and $\alpha>0$, depending only on $c$, such that $P(|C(v)|\ge\delta n)\ge\alpha$ for every large $n$. The bound asked for is a positive lower bound for every large $n$, for one fixed vertex.
 \end{exercise}
-
 
 \begin{exercise}[$\star$]\label{ex:trianglecount}
 Let $T$ be the number of triangles in $G(n,p)$. Show that
 \[
  \mathbb E[T]=\binom n3 p^3.
 \]
-Deduce that if $p=o(1/n)$, the graph contains no triangle with high probability. Explain why the same first-moment calculation, at $p=c/n$ for fixed $c>0$, does not prove that a triangle exists with high probability.
+Deduce that if $np\to0$, the graph has no triangle with high probability. Explain why the same first-moment calculation, at $p=c/n$ for fixed $c>0$, does not prove that a triangle exists with high probability.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:susceptibility}
@@ -167,125 +339,151 @@ In $G(n,c/n)$ with $0<c<1$, fix a vertex $v$. Prove $\mathbb E|C(v)|\le1/(1-c)$ 
 \[
  P(|C(v)|\ge k)\le\frac{1}{(1-c)k},\qquad k\ge1.
 \]
-Why is this bound alone insufficient to establish Theorem~\ref{thm:subcrit} by a union bound over all $n$ vertices?
+Why is this bound alone not enough to prove Theorem~\ref{thm:subcrit} by a union bound over all $n$ vertices?
 \end{exercise}
 
 \begin{exercise}[$\star\star\star$]\label{ex:criticalisolated}
-Fix a real $t$ and take $p=(\ln n+t)/n$ for sufficiently large $n$. Let $I$ count isolated vertices. Show that
+Fix a real $t$ and take $p=(\ln n+t)/n$ for large $n$. Let $I$ count isolated vertices. Show that
 \[
  \mathbb E[I]\longrightarrow\alpha=e^{-t},
  \qquad
  \mathbb E[I(I-1)]\longrightarrow\alpha^2.
 \]
-Use Cauchy--Schwarz and Markov's inequality to deduce
+Use Proposition~\ref{prop:second} and Markov's inequality to deduce
 \[
  \frac{\alpha}{1+\alpha}
  \le\liminf_{n\to\infty}P(I>0)
  \le\limsup_{n\to\infty}P(I>0)
  \le\min(1,\alpha).
 \]
-Do not assert a limiting probability of $1-e^{-\alpha}$ without a further argument. The letter $\lambda$ is already the triangle mean $c^3/6$.
+These are bounds, not the limit itself, which needs a further argument.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:trianglesecond}
-In the proof of Theorem~\ref{thm:triangles}, the unordered pairs of triples that share an edge are counted by $\binom{n}{2}\binom{n-2}{2}$. Explain why those two triples determine five distinct edges, and why two triples that share at most one vertex have covariance zero. For $c=1$, compute $\lambda$ and the numerical bounds on $\liminf P(T>0)$ and $\limsup P(T>0)$.
+In the proof of Theorem~\ref{thm:triangles}, the unordered pairs of triples that share an edge are counted by $\binom{n}{2}\binom{n-2}{2}$. Explain why those two triples use five distinct edges, and why two triples that share at most one vertex have covariance zero. For $c=1$, compute $\lambda$ and the numerical bounds on $\liminf P(T>0)$ and $\limsup P(T>0)$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c14:ex:small}
+In $G(10,1/5)$, compute the expected number of edges, the probability that vertex $1$ is isolated, and the expected number of isolated vertices. Then compute the expected number of triangles.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c14:ex:monotone}
+Let $0\le p'\le p\le1$. Keep each edge of $G(n,p)$ by an independent coin of probability $p'/p$ (when $p>0$). Show that the kept graph is $G(n,p')$. Deduce that the probability that $G(n,p)$ has a component with at least $k$ vertices does not decrease as $p$ grows.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c14:ex:cycles}
+Let $k\ge3$. Show that $K_n$ contains $n(n-1)\cdots(n-k+1)/(2k)$ cycles of length $k$. Deduce that in $G(n,c/n)$ the expected number of $k$-cycles tends to $c^k/(2k)$. For $0<c<1$, show that the expected number of vertices that lie on some cycle stays bounded as $n\to\infty$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c14:ex:dfs}
+In the depth-first search of the workshop, prove that the stack is always a path in the graph, and that every pair from $S$ to $T$ has been asked about. Why could breadth-first search not replace depth-first search in the workshop's proof?
 \end{exercise}
 
 \section{Hints}
 
 \begin{hint}{ex:connectivity}
-The expected number of isolated vertices is $n(1-p)^{n-1}$.
+The expected number of isolated vertices is $n(1-p)^{n-1}$. For $0\le p\le\frac12$, $p\le-\ln(1-p)\le p+p^2$.
 \end{hint}
 
 \begin{hint}{ex:giant}
-While fewer than $\delta n$ vertices have been seen, at least $\lfloor n(1-\delta)\rfloor$ vertices remain unexplored. Discarding any further trials leaves a $\mathrm{Bin}(\lfloor n(1-\delta)\rfloor,p)$ lower bound on the number of fresh neighbours. That law is a Galton--Watson offspring distribution whose mean exceeds $1$.
+While fewer than $\delta n$ vertices have been seen, at least $m=\lfloor n(1-\delta)\rfloor$ vertices remain unseen. Keep only $m$ of the questions of each round. Compare the generating function $(1-\frac cn(1-s))^m$ with $e^{-\mu'(1-s)}$ for a constant $\mu'>1$.
 \end{hint}
-
 
 \begin{hint}{ex:trianglecount}
-Indicate each three-element vertex set that spans all three edges; independence is needed for the three edges within one triangle, not between different triangles.
+Use one indicator for each three-element vertex set. Independence is needed only for the three edges inside one triangle.
 \end{hint}
 \begin{hint}{ex:susceptibility}
-Let $L_j$ be the number of vertices at distance exactly $j$ from $v$. Conditional on the explored layers, each member of the next frontier reveals at most $n$ fresh edges, each of probability $c/n$.
+Let $L_j$ be the number of vertices at distance exactly $j$ from $v$. Given the explored layers, each vertex of the newest layer asks at most $n$ fresh questions, each a yes with probability $c/n$.
 \end{hint}
 \begin{hint}{ex:criticalisolated}
-Two specified vertices are both isolated when $2n-3$ edges are absent. For any nonnegative variable $I$, $(\mathbb E I)^2\le \mathbb E[I^2]P(I>0)$.
+Two given vertices are both isolated when $2n-3$ edges are absent.
 \end{hint}
 \begin{hint}{ex:trianglesecond}
-The shared pair is one edge. Each triple needs two further edges to its private vertex. Disjoint edge sets multiply.
+The shared pair is one edge. Each triple needs two more edges to its own third vertex. Disjoint sets of edges are independent.
+\end{hint}
+\begin{hint}{c14:ex:small}
+There are $45$ pairs and $120$ triples.
+\end{hint}
+\begin{hint}{c14:ex:monotone}
+A pair is kept when its edge coin and its keeping coin both succeed. A component of the kept graph lies inside a component of $G(n,p)$.
+\end{hint}
+\begin{hint}{c14:ex:cycles}
+A cycle of length $k$ is a sequence of $k$ distinct vertices, up to the $k$ starting points and $2$ directions. For the last part, $\sum_kk\cdot c^k/(2k)$ converges when $c<1$.
+\end{hint}
+\begin{hint}{c14:ex:dfs}
+Look at what the stack looks like just after a push and just after a pop.
 \end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:connectivity}
-\writeup Let $I$ be the number of isolated vertices. Then $\mathbb E[I]=n(1-p)^{n-1}\le n\exp(-(n-1)p)$. If $\omega\to+\infty$, this tends to $0$, so Markov's inequality gives $P(I\ge1)\to0$. If $p=0$ for some $n$, every vertex is isolated and the lower-regime conclusion is immediate for those $n$; assume $p>0$ in the calculation that follows. If $\omega\to-\infty$ and $0<p\le1$, the formula for $p$ implies $0<p\le\ln n/n$ for large $n$, so $-\ln(1-p)=p+O(p^2)$ and $n p^2=O((\ln n)^2/n)\to0$, hence
-\[
- \ln\mathbb E[I]=\ln n-(n-1)(-\ln(1-p))=-\omega+o(1)\to+\infty.
-\] For the second moment, two distinct vertices are both isolated when $2n-3$ specific edges are absent, so $\mathbb E[I(I-1)]=n(n-1)(1-p)^{2n-3}$. Hence
-\[
- \frac{\mathbb E[I(I-1)]}{\mathbb E[I]^2}=\Bigl(1-\frac1n\Bigr)(1-p)^{-1}.
-\]
-The right side equals $1+O(p+1/n)=1+O((\ln n)/n)$. Therefore $\mathrm{Var}(I)/\mathbb E[I]^2\to0$ once $\mathbb E[I]\to\infty$, and Chebyshev's inequality yields $P(I=0)\to0$.
-\end{solution}
+\idea Count isolated vertices. The first moment kills them when the mean tends to $0$. When the mean tends to infinity, the second moment shows they exist.
+\writeup Let $I$ be the number of isolated vertices, so $\mathbb E[I]=n(1-p)^{n-1}$. If $p=0$ every vertex is isolated, so for those $n$ an isolated vertex certainly exists. Assume $p>0$.
 
+If $\omega\to+\infty$: with $1-p\le e^{-p}$,
+\[
+ \mathbb E[I]\le n e^{-(n-1)p}=\exp\bigl(\ln n-(\ln n+\omega)+p\bigr)\le e\cdot e^{-\omega}\to0,
+\]
+and Markov's inequality gives $P(I\ge1)\to0$.
+
+If $\omega\to-\infty$: for large $n$, $0<p\le\ln n/n\le\frac12$. The function $\ln(1-x)+x+x^2$ is $0$ at $x=0$ and has derivative $x(1-2x)/(1-x)\ge0$ on $[0,\frac12]$, so $-\ln(1-p)\le p+p^2$. Then
+\[
+ \ln\mathbb E[I]=\ln n+(n-1)\ln(1-p)\ge\ln n-np-np^2=-\omega-np^2.
+\]
+Since $np^2\le(\ln n)^2/n\to0$, $\mathbb E[I]\to\infty$. Two distinct vertices are both isolated when $2n-3$ given edges are absent, so $\mathbb E[I(I-1)]=n(n-1)(1-p)^{2n-3}$ and
+\[
+ \frac{\mathbb E[I(I-1)]}{\mathbb E[I]^2}=\frac{1-1/n}{1-p}.
+\]
+So $\operatorname{Var}(I)/\mathbb E[I]^2=\frac{1-1/n}{1-p}-1+\frac1{\mathbb E[I]}=\frac{p-1/n}{1-p}+\frac1{\mathbb E[I]}\to0$, and Chebyshev's inequality, in the form of Proposition~\ref{prop:second}, gives $P(I=0)\to0$.
+\end{solution}
 
 \begin{solution}{ex:giant}
-\idea While the explored set is still a small fraction of the graph, breadth-first search dominates a supercritical Galton--Watson process.
-\writeup Fix $\delta>0$ with $\mu=c(1-\delta)>1$, and set $m=\lfloor n(1-\delta)\rfloor$. Breadth-first search from $v$ inspects, at the $i$th discovered vertex, the edges from that vertex into the yet unexplored set. Those edges have not been looked at before, and the edge indicators are independent, so the number of new neighbours is a binomial random variable. While fewer than $\delta n$ vertices have been discovered, at least $m$ vertices remain unexplored. Split those trials into a block of $m$ and a leftover block. The number of new neighbours is the sum of a $\operatorname{Bin}(m,c/n)$ count and an independent nonnegative count from the leftover. Discard the leftover. The retained counts are exactly the offspring of a Galton--Watson process $Z$ with that binomial law, and they are at most the true numbers of new neighbours. Therefore, up to the first time $\delta n$ vertices are seen, the component of $v$ is at least as large as the progeny of $Z$. If that progeny is at least $\delta n$, then $|C(v)|\ge\delta n$.
+\idea While the explored set is still a small part of the graph, breadth-first search grows at least as fast as a branching process with mean above $1$.
+\writeup Choose $\delta>0$ with $\mu=c(1-\delta)>1$, put $\mu'=(1+\mu)/2$, and let $m=\lfloor n(1-\delta)\rfloor$. For large $n$, $mc/n\ge\mu-c/n\ge\mu'$.
 
-The probability generating function of the offspring law is $f_n(s)=(1-c/n+(c/n)s)^m$. For $s\in[0,1]$ set $u=(c/n)(1-s)$, so $\ln f_n(s)=m\ln(1-u)$. For large $n$ one has $0\le u\le1/2$. The function $\ln(1-u)+u$ has derivative $-u/(1-u)\le0$ and value $0$ at $u=0$, so $\ln(1-u)\le -u$. The function $\ln(1-u)+u+u^2$ has derivative $u(1-2u)/(1-u)\ge0$ on this range and value $0$ at $u=0$, so $\ln(1-u)\ge -u-u^2$. Thus $m\ln(1-u)$ lies between $-mu-mu^2$ and $-mu$. Here $mu=(mc/n)(1-s)$ and $mc/n\to\mu$, while $mu^2\le c^2/n\to0$, both uniformly in $s$. Therefore $f_n(s)\to f(s)=\exp(\mu(s-1))$ uniformly on $[0,1]$. Let $\eta_n$ be the extinction probability of $Z$, the smallest root of $s=f_n(s)$ in $[0,1]$, and let $\eta$ be the smallest root of $s=f(s)$. Theorem~\ref{thm:extinction} gives $\eta<1$ because the Poisson$(\mu)$ mean is $\mu>1$. The value $1$ satisfies $f(1)=1$. It is not a limit of $\eta_n$. Indeed $f_n'(1)=mc/n\to\mu>1$, and $f_n''(s)=m(m-1)(c/n)^2(1-c(1-s)/n)^{m-2}$ is bounded uniformly for $s\in[0,1]$ and large $n$. Taylor's formula at $1$ therefore provides a fixed $\varepsilon>0$ such that $f_n(s)<s$ for $s\in(1-\varepsilon,1)$ and all large $n$. Since $f_n(0)>0$, the continuous function $f_n(s)-s$ is positive at $0$ and negative somewhere in $(1-\varepsilon,1)$, so its smallest zero $\eta_n$ is at most $1-\varepsilon$.
+Explore $C(v)$ breadth first, as in the proof of Theorem~\ref{thm:subcrit}. In round $i$, while fewer than $\delta n$ vertices are seen, at least $m$ vertices are unseen. Count as $R_i$ the yes answers among the first $m$ questions of the round, and let $x_i\ge R_i$ be all the yes answers. If the round has fewer than $m$ questions, or no vertex to process, use fresh coins to complete a block of $m$. By the lemma on fresh questions, $R_1,R_2,\ldots$ are independent binomial counts with parameters $m$ and $c/n$. Use them as the offspring numbers, in order, of a branching process.
 
-The derivative of $\exp(\mu(s-1))-s$ is $\mu\exp(\mu(s-1))-1$. The series $e^\mu=1+\mu+\mu^2/2+\cdots$ gives $e^\mu>\mu$ for $\mu>0$, so $\mu e^{-\mu}<1$ and this derivative is negative at $s=0$. At $s=1$ it equals $\mu-1>0$. It is strictly increasing, so it has one zero in $[0,1]$. Thus $\exp(\mu(s-1))-s$ decreases and then increases, and it has at most two zeros in $[0,1]$. One zero is $s=1$. Theorem~\ref{thm:extinction} supplies a zero in $[0,1)$ and names the smallest one $\eta$, so that is the only root in $[0,1)$. Every limit point $L$ of $\eta_n$ satisfies $L=f(L)$, because $f_n$ converges to $f$ uniformly on $[0,1]$ and $\eta_n=f_n(\eta_n)$. The Taylor bound forces $L\le1-\varepsilon<1$, hence $L=\eta$. Therefore $\eta_n\to\eta$. Let $W$ be the total progeny of $Z$, including the root. A process that survives has infinite progeny, so $P(W\ge\delta n)\ge P(W=\infty)=1-\eta_n$. Therefore $P(|C(v)|\ge\delta n)\ge1-\eta_n$, which is at least $(1-\eta)/2$ for every large $n$.
+If $|C(v)|<\delta n$, the exploration ends after $|C(v)|$ rounds, and in every round $x_i\ge R_i$. So the branching process, which grows no faster, also runs out of individuals within $|C(v)|$ rounds, and its total size is below $\delta n$. Hence $P(|C(v)|\ge\delta n)$ is at least the probability that the branching process has at least $\delta n$ individuals. That happens if generation $\lceil\delta n\rceil$ is not empty, since each generation before it then has at least one individual.
+
+Let $f_n(s)=(1-\frac cn(1-s))^m$ be the generating function of the offspring law and $g(s)=e^{-\mu'(1-s)}$, the generating function of the Poisson law with mean $\mu'$. For $s\in[0,1]$, $1-x\le e^{-x}$ gives $f_n(s)\le e^{-m\frac cn(1-s)}\le g(s)$. Chapter~3 writes the probability that generation $j$ is empty as the $j$-fold iterate $f_n^{(j)}(0)$. Since $f_n\le g$ and $g$ is increasing, induction gives $f_n^{(j)}(0)\le g^{(j)}(0)$, and $g^{(j)}(0)$ increases to the extinction probability $\eta'$ of the Poisson process. Theorem~\ref{thm:extinction} gives $\eta'<1$, because $\mu'>1$. So generation $\lceil\delta n\rceil$ is nonempty with probability at least $1-\eta'$, and
+\[
+ P(|C(v)|\ge\delta n)\ge\alpha=1-\eta'>0
+\]
+for all large $n$.
 \end{solution}
 
-
 \begin{solution}{ex:trianglecount}
-\idea Write the count as a sum of indicators and apply the first-moment inequality.
-\writeup For each three-element set $A$ of vertices, let $J_A$ indicate that all three edges within $A$ are present. The three edge decisions are independent, so $P(J_A=1)=p^3$. With $T=\sum_{|A|=3}J_A$, linearity gives $\mathbb E[T]=\binom n3p^3$; the indicators for two triangles need not be independent. If $np\to0$, then $\mathbb E[T]\le (np)^3/6\to0$. Markov's inequality for the nonnegative integer $T$ yields $P(T\ge1)\le\mathbb E[T]\to0$.
+\idea Write the count as a sum of indicators and use the first moment.
+\writeup For each three-element set $A$ of vertices, let $J_A$ indicate that its three edges are present. The three edge coins are independent, so $P(J_A=1)=p^3$. With $T=\sum_AJ_A$, linearity gives $\mathbb E[T]=\binom n3p^3$; the indicators of different triangles need not be independent. If $np\to0$, then $\mathbb E[T]\le(np)^3/6\to0$, and Markov's inequality for the nonnegative integer $T$ gives $P(T\ge1)\le\mathbb E[T]\to0$.
 
-At $p=c/n$, the expectation instead tends to $c^3/6>0$. A bounded, positive mean is not a lower bound on the probability that a count is positive: a count could, in principle, take very large values on very rare outcomes. Thus the expectation formula alone neither proves that a triangle exists with high probability nor determines the limiting probability of the event.
+At $p=c/n$, the mean tends to $c^3/6>0$. A bounded positive mean does not bound $P(T>0)$ from below: a count could be large on rare outcomes and $0$ otherwise, like the spike in Figure~\ref{fig:c13-spike}. The first moment alone does not even prove that a triangle appears with positive limiting probability. The second moment does, in Theorem~\ref{thm:triangles}.
 \end{solution}
 
 \begin{solution}{ex:susceptibility}
-\idea In the subcritical regime the expected number of newly discovered vertices shrinks by a factor at most $c$ per breadth-first generation.
-\writeup Start with $L_0=1$. Explore all edges from the current layer into vertices not yet discovered, assigning each new vertex to the first edge that discovers it. Because fresh edge indicators in $G(n,c/n)$ are independent of the exploration history, the conditional expected number of successful edges from layer $j$ is at most $cL_j$: each of its vertices has at most $n$ such potential edges, each with probability $c/n$. The number of distinct newly discovered vertices is no larger than the number of successful edges. Let $\mathcal F_j$ contain the exploration history \emph{through discovery of} layer $j$, before exposing edges from that layer to new vertices. Therefore
+\idea Below $c=1$ the expected size of each breadth-first layer shrinks by a factor at most $c$.
+\writeup Let $L_0=1$. Explore the edges from layer $j$ to vertices not yet seen. Each vertex of the layer asks at most $n$ fresh questions, each a yes with probability $c/n$, independently of what has been seen. The new vertices number at most the yes answers. Given everything seen through layer $j$, the expected size of layer $j+1$ is therefore at most $cL_j$. Taking expectations, $\mathbb E[L_{j+1}]\le c\,\mathbb E[L_j]$, so $\mathbb E[L_j]\le c^j$. The layers partition $C(v)$, and there are at most $n$ of them, so
 \[
- \mathbb E[L_{j+1}\mid\mathcal F_j]\le cL_j
- \quad\text{and hence}\quad
- \mathbb E[L_j]\le c^j.
+ \mathbb E|C(v)|=\sum_{j\ge0}\mathbb E[L_j]\le\sum_{j\ge0}c^j=\frac1{1-c}.
 \]
-The layers partition $C(v)$, and there are at most $n$ nonempty layers. Linearity and the geometric series give
-\[
- \mathbb E|C(v)|=\sum_{j\ge0}\mathbb E[L_j]
- \le\sum_{j\ge0}c^j=\frac1{1-c}.
-\]
-Markov yields the stated tail bound. A union bound over all $n$ vertices, taken at $k=A\ln n$, is at most $n/((1-c)A\ln n)$. For any fixed $A$ this quantity tends to infinity, so the bound does not force the probability of a component that large to tend to $0$. The estimate $n e^{-a(k-1)}$ in the proof of Theorem~\ref{thm:subcrit} does tend to $0$.
+Markov's inequality gives the tail bound. A union bound over $n$ vertices at $k=A\ln n$ gives at most $n/((1-c)A\ln n)$, which tends to infinity, so it proves nothing. The exponential bound $ne^{-a(k-1)}$ in the proof of Theorem~\ref{thm:subcrit} does tend to $0$.
 \end{solution}
 
 \begin{solution}{ex:criticalisolated}
-\idea Compute the first two factorial moments, then bound the probability of a positive count without assuming any Poisson limit.
-\writeup A vertex is isolated when its $n-1$ incident edges are absent, so
+\idea Compute the first two factorial moments, then bound $P(I>0)$ from both sides.
+\writeup A vertex is isolated when its $n-1$ edges are absent, so $\mathbb E[I]=n(1-p)^{n-1}$. As in the solution of Exercise~\ref{ex:connectivity}, $p\le-\ln(1-p)\le p+p^2$ for large $n$, and $np^2\to0$, so
 \[
- \mathbb E[I]=n(1-p)^{n-1}.
+ \ln\mathbb E[I]=\ln n+(n-1)\ln(1-p)=\ln n-(\ln n+t)+o(1)=-t+o(1).
 \]
-Since $p=(\ln n+t)/n$, the expansion $\ln(1-p)=-p+O(p^2)$ and $np^2\to0$ give
+For two distinct vertices, the absent edges are the edge between them and the $2(n-2)$ edges to the others, $2n-3$ in all. So
 \[
- \ln\mathbb E[I]=\ln n-(n-1)p+O(np^2)=-t+o(1),
+ \mathbb E[I(I-1)]=n(n-1)(1-p)^{2n-3}=\mathbb E[I]^2\,\frac{1-1/n}{1-p}\longrightarrow\alpha^2.
 \]
-and the first limit follows. For two distinct vertices, the forbidden edges are their common edge and the $2(n-2)$ edges from them to the other vertices, a total of $2n-3$. Thus
-\[
- \mathbb E[I(I-1)]=n(n-1)(1-p)^{2n-3}\longrightarrow e^{-2t}=\alpha^2.
-\]
-Consequently $\mathbb E[I^2]=\mathbb E[I(I-1)]+\mathbb E[I]\to\alpha^2+\alpha$. Cauchy--Schwarz applied to $I\mathbf1_{\{I>0\}}$ gives
-\[
- (\mathbb E I)^2\le\mathbb E[I^2]P(I>0),
-\]
-so $\liminf P(I>0)\ge\alpha^2/(\alpha^2+\alpha)=\alpha/(1+\alpha)$. Markov gives $P(I>0)\le\min(1,\mathbb E I)$, hence the upper bound. We have obtained two genuine bounds in the critical window, not the exact limiting law.
+Then $\mathbb E[I^2]=\mathbb E[I(I-1)]+\mathbb E[I]\to\alpha^2+\alpha$. Proposition~\ref{prop:second} gives $\liminf P(I>0)\ge\alpha^2/(\alpha^2+\alpha)=\alpha/(1+\alpha)$. Markov gives $P(I>0)\le\min(1,\mathbb E[I])$, whose limit is $\min(1,\alpha)$.
 \end{solution}
 
 \begin{solution}{ex:trianglesecond}
-\idea Five edges, not six, because the shared pair is counted once. The constant $\lambda$ is then an arithmetic substitution.
-\writeup Choose the two triples that share exactly two vertices. Those two vertices determine one edge. Each triple contains one further vertex, and each of those vertices is joined to both members of the pair, which is four more edges. No other edge is required, and the private vertices are distinct, so the five edges are distinct. If the triples share no vertex, or only one, they have no edge in common. Each indicator is a function of its own three edges, and those two sets of edges are disjoint, so the indicators are independent and the covariance is zero. For $c=1$, $\lambda=1/6$. Theorem~\ref{thm:triangles} then gives
+\idea Five edges, not six, because the shared pair is counted once.
+\writeup Two triples that share two vertices share the edge between them. Each triple has a third vertex of its own, joined to both shared vertices: four more edges. The third vertices are distinct, so the five edges are distinct. If the triples share at most one vertex, no edge lies in both, since an edge in both would need both of its ends in both. Each indicator is a function of its own three edge coins, these sets of coins are disjoint, so the indicators are independent and the covariance is $0$. For $c=1$, $\lambda=1/6$, and Theorem~\ref{thm:triangles} gives
 \[
  \frac{1/6}{1+1/6}=\frac17
  \le\liminf P(T>0)
@@ -294,10 +492,34 @@ so $\liminf P(I>0)\ge\alpha^2/(\alpha^2+\alpha)=\alpha/(1+\alpha)$. Markov gives
 \]
 \end{solution}
 
-Volume~5 is \emph{Calculation}, and its subtitle is \emph{From Formula to Insight}. It takes the generating function of Chapter~3 and asks for a remainder you can write down. One infinite sequence of tosses, one Gaussian limit, one path, and one existence proof by expectation: those are the four shapes this book has used. The primes are not among them yet.
+\begin{solution}{c14:ex:small}
+\writeup There are $\binom{10}2=45$ pairs, so the expected number of edges is $45/5=9$. Vertex $1$ is isolated when its $9$ edges are absent: $(4/5)^9\approx0.134$. By linearity, the expected number of isolated vertices is $10(4/5)^9\approx1.34$. There are $\binom{10}3=120$ triples, each a triangle with probability $(1/5)^3=1/125$, so the expected number of triangles is $120/125=0.96$.
+\end{solution}
+
+\begin{solution}{c14:ex:monotone}
+\writeup If $p'=0$ the kept graph has no edges, which is $G(n,0)$. Otherwise, a pair is in the kept graph when its edge coin (probability $p$) and its keeping coin (probability $p'/p$) both succeed, which has probability $p'$. Different pairs use disjoint sets of independent coins, so the kept indicators are independent. The kept graph is therefore $G(n,p')$. It is a subgraph of $G(n,p)$, so each of its components lies inside a component of $G(n,p)$. If the kept graph has a component with at least $k$ vertices, so does $G(n,p)$. Hence $P(G(n,p')\text{ has one})\le P(G(n,p)\text{ has one})$.
+\end{solution}
+
+\begin{solution}{c14:ex:cycles}
+\idea Count cycles as sequences, divide by the symmetries, then take the mean.
+\writeup A sequence of $k$ distinct vertices $(v_1,\ldots,v_k)$ determines the cycle $v_1v_2\cdots v_kv_1$. There are $n(n-1)\cdots(n-k+1)$ sequences. The same cycle comes from $k$ starting points and $2$ directions, and from no other sequence, so there are $n(n-1)\cdots(n-k+1)/(2k)$ cycles. A cycle is present when its $k$ edges are, with probability $p^k$. At $p=c/n$,
+\[
+ \frac{n(n-1)\cdots(n-k+1)}{2k}\cdot\frac{c^k}{n^k}\le\frac{c^k}{2k},
+\]
+and for fixed $k$ the left side tends to $c^k/(2k)$, since each factor $(n-i)/n$ tends to $1$. A vertex on some cycle lies on a cycle of some length $k$, and each $k$-cycle has $k$ vertices. So the expected number of vertices on cycles is at most $\sum_{k\ge3}k\cdot c^k/(2k)=\sum_{k\ge3}c^k/2=c^3/(2(1-c))$ for every $n$, a bound that does not depend on $n$.
+\end{solution}
+
+\begin{solution}{c14:ex:dfs}
+\writeup A vertex goes onto a nonempty stack only after a yes answer for the pair joining it to the top, so it is adjacent to the vertex below it. A restart puts a vertex on an empty stack. A move to $S$ removes the top and leaves the rest as it was. So by induction on the moves, consecutive vertices of the stack are adjacent, and since all are distinct the stack is a path. A vertex $u$ moves to $S$ only when every vertex then in $T$ has been asked about with $u$. Vertices never enter $T$, so every pair from $u$ to a later member of $T$ was asked. This holds for every $u$ in $S$.
+
+Breadth-first search processes vertices in order of discovery, and its queue is not a path: the queue of Figure~\ref{fig:exploration} is a layer of the tree, whose vertices may be far apart. A long queue does not give a long path: it can be one wide layer of a bushy tree. The theorem asks for a path, and only the depth-first stack supplies one for free. Depth-first search turns ``many vertices found but not finished'' into ``a long path''.
+\end{solution}
 
 \section*{Sources and further reading}
 
 \begin{enumerate}
 \item P.~Erd\H os and A.~R\'enyi, On the evolution of random graphs, \emph{Publ.\ Math.\ Inst.\ Hungar.\ Acad.\ Sci.} \textbf{5} (1960), 17--61. The component transition at $p=1/n$.
+\item E.~N.~Gilbert, Random graphs, \emph{Ann.\ Math.\ Statist.} \textbf{30} (1959), 1141--1144. The model with one coin per edge.
+\item M.~Krivelevich and B.~Sudakov, The phase transition in random graphs: a simple proof, \emph{Random Structures Algorithms} \textbf{43} (2013), 131--138. The depth-first argument of the workshop.
+\item H.~Pr\"ufer, Neuer Beweis eines Satzes \"uber Permutationen, \emph{Arch.\ Math.\ Phys.}, 3rd series, \textbf{27} (1918). The word that counts labelled trees.
 \end{enumerate}

@@ -1,341 +1,518 @@
-\chapter{Generating Functions and Random Families}
+\chapter{Generating Functions and Family Trees}
 
 \begin{center}\itshape
-A family name dies out, or it does not. The probability is the smallest root of $s=f(s)$,\\
-where $f$ is the generating function of the number of children.
+A surname dies out, or it does not. The chance that it dies is the smallest solution\\
+of one equation, $s=f(s)$, where $f$ records how many sons a man has.
 \end{center}
 
-A random variable has a list of probabilities. In Chapter~2, we used that list to calculate an average. Suppose instead that we want the entire law of the sum of twenty independent variables. Writing out every possible outcome is possible, but it becomes a long multiplication problem. A clever way to organise that multiplication is to attach the probability of $X=k$ to the symbol $s^k$.
+Roll two fair dice. How many of the thirty-six ordered rolls add up to $7$? Volume~1 answered by listing them, and there are six. Here is a second way to find the same six, and it will still work for twenty dice.
 
-This produces a function whose coefficients are probabilities. For independent sums, the functions multiply: the ordinary rule $s^i s^j=s^{i+j}$ keeps track of adding the two values. The function also helps when the number of summands is random. Then multiplication becomes composition.
-
-Francis Galton asked a related question in 1873: why can a family name disappear even when each generation may have many children? Henry William Watson studied the question using the same kind of function. We will build the tool with a tiny example first, then follow it all the way to extinction and to a familiar counting problem involving balanced paths.
-
-\section{The probability generating function}
-
-Choose uniformly from four tickets marked $0$, $1$, $1$, and $2$. Let $X$ be the number written on the ticket. Its law is
+Write one die as a polynomial, one term for each face:
 \[
- P(X=0)=\tfrac14,\qquad P(X=1)=\tfrac12,\qquad P(X=2)=\tfrac14.
+ s+s^2+s^3+s^4+s^5+s^6.
 \]
-Attach a term $p_k s^k$ to each possible value $k$, then add. We obtain
+Multiply two copies. Each term of the product is $s^i\cdot s^j=s^{i+j}$, one term for each ordered roll $(i,j)$. The exponents add exactly as the faces do. So the coefficient of $s^7$ in the product counts the rolls with total $7$. Figure~\ref{fig:c03-dicegrid} lays out the thirty-six products. Six of them are $s^7$, and one is $s^2$.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-dicegrid}
+\caption{Multiplying $s+\cdots+s^6$ by itself. The cell in row $i$ and column $j$ is $s^i s^j=s^{i+j}$. The six rust cells all equal $s^7$, so the coefficient of $s^7$ is the number of rolls with total $7$.}
+\label{fig:c03-dicegrid}
+\end{figure}
+
+Three dice are the same multiplication once more. Galileo was asked why gamblers saw a total of $10$ more often than a total of $9$, when each total can be split into three faces in six ways. Volume~1 settled it by counting ordered triples: $27$ against $25$. Those two numbers are the coefficients of $s^{10}$ and $s^9$ in $(s+\cdots+s^6)^3$, and an example below reads them off without a list.
+
+Divide each face's term by $6$, and the polynomial carries probabilities instead of counts. That object, a function whose coefficients are a probability law, is the tool of this chapter. Adding independent variables multiplies their functions. Adding a \emph{random number} of them puts one function inside another.
+
+That second rule answers a question Francis Galton put to the readers of the \emph{Educational Times} in 1873. The families of men who had been prominent in earlier centuries seemed to die out surprisingly often. Was that a sign of decline, or can chance alone end a surname? Suppose each man has $0$, $1$, $2$, \ldots\ sons with fixed probabilities, independently of everyone else. What is the chance that, some generation, nobody carries the name? The clergyman Henry William Watson replied with generating functions. His argument contained a slip, and the correct answer is one of the cleanest results in probability: the chance of extinction is the smallest solution of $s=f(s)$.
+
+% PORTRAIT: Francis Galton — posed the surname-extinction problem in the Educational Times, 1873.
+
+The chapter ends with no chance at all. The same algebra counts the balanced paths of Chapter~1, and then waits for two heads in a row.
+
+\section{A probability law as a function}
+
+Choose uniformly from four tickets marked $0$, $1$, $1$ and $2$. Let $X$ be the number on the ticket. Its law is
+\[
+ \mathbb P(X=0)=\tfrac14,\qquad \mathbb P(X=1)=\tfrac12,\qquad \mathbb P(X=2)=\tfrac14.
+\]
+Attach a term $p_k s^k$ to each possible value $k$, and add:
 \[
  f(s)=\tfrac14+\tfrac12s+\tfrac14s^2.
 \]
-This polynomial records all three probabilities. The constant term is the chance of $0$; the coefficient of $s^2$ is the chance of $2$. At $s=1$ the terms add to $1$, the total probability. Figure~\ref{fig:lawpoly} shows the correspondence.
+This polynomial holds all three probabilities. The constant term is the chance of $0$. The coefficient of $s^2$ is the chance of $2$. At $s=1$ the terms add to $1$, the total probability. Figure~\ref{fig:lawpoly} shows the bookkeeping.
 
 \begin{figure}[ht]
 \centering
 \fig{ch03-lawpoly}
-\caption{The three values of $X$ become three powers of $s$, with coefficients equal to their probabilities. This is an exact calculation for four tickets labelled $0,1,1,2$, not a fitted curve.}
+\caption{Each value of $X$ becomes a power of $s$, and its probability becomes the coefficient. For four tickets marked $0,1,1,2$ the result is $f(s)=\frac14+\frac12s+\frac14s^2$, and $f(1)=1$.}
 \label{fig:lawpoly}
 \end{figure}
 
-In general, let $X$ take values in $\{0,1,2,\ldots\}$, and write $p_k=P(X=k)$. Its \emph{probability generating function}, abbreviated \emph{PGF}, is
+In general, let $X$ take values in $\{0,1,2,\ldots\}$, and write $p_k=\mathbb P(X=k)$. Its \emph{probability generating function}, or \emph{PGF}, is
 \[
  f(s)=\mathbb E[s^X]=\sum_{k\ge0}p_k s^k,\qquad 0\le s\le1.
 \]
-At $s=0$, interpret $s^0=1$, including the term $0^0$ in this formal expression: thus $f(0)=p_0$. At $s=1$, $f(1)=\sum_kp_k=1$. For $0\le s<1$, every term satisfies $0\le p_ks^k\le p_k$, so the series converges, even when $X$ has infinitely many possible values. A PGF is an ordinary numerical function on $[0,1]$; we will justify every differentiation of an infinite series before using it.
+Read $s^0$ as $1$, also when $s=0$. Then $f(0)=p_0$, and $f(1)=\sum_kp_k=1$. For $0\le s\le1$ every term satisfies $0\le p_ks^k\le p_k$, so the series converges even when $X$ has infinitely many possible values. A PGF is an ordinary function on $[0,1]$, and every limit taken with it below is checked.
 
-To use the endpoint $s=1$, we should first know that $f(s)$ approaches $1$ as $s$ approaches $1$. Choose $K$ so that the leftover probability $\sum_{k>K}p_k$ is small. Then, for $0\le s\le1$,
+The first check is continuity. Take $0\le u<v\le1$ and any cut-off $K$. Each difference $v^k-u^k$ is nonnegative, and it is at most $k(v-u)$, because $v^k-u^k=(v-u)(v^{k-1}+v^{k-2}u+\cdots+u^{k-1})$ and each of the $k$ terms in the bracket is at most $1$. So
 \[
- 0\le f(1)-f(s)\le\sum_{k=0}^Kp_k(1-s^k)+\sum_{k>K}p_k.
+ 0\le f(v)-f(u)=\sum_kp_k(v^k-u^k)\le (v-u)\sum_{k=0}^{K}kp_k+\sum_{k>K}p_k .
 \]
-There are only finitely many terms in the first sum; each tends to $0$ as $s\uparrow1$. The second sum stays small because the total mass equals $1$. Thus $f(s)\to1=f(1)$. The same comparison with powers proves continuity at every point of $[0,1)$, or one may use the uniformly convergent geometric tail on each $[0,r]$ with $r<1$. This is not an informal exchange of an infinite sum and a limit.
+Given $\varepsilon>0$, choose $K$ with $\sum_{k>K}p_k<\varepsilon$. The masses add to $1$, so such a $K$ exists. Then the right side is below $2\varepsilon$ as soon as $v-u$ is small enough. Thus $f$ is continuous on all of $[0,1]$. In particular $f(s)\to f(1)=1$ as $s\uparrow1$.
 
-Our next goal is to recover the probabilities from the function. Ordinary polynomials reveal their coefficients through derivatives at $0$. The same is true here, but we must justify differentiating the series. At $0$, derivatives mean right-hand derivatives; on $(0,1)$, they are ordinary two-sided derivatives.
+Can we read the law back from the function? For the tickets, $f'(s)=\tfrac12+\tfrac12s$ and $f''(s)=\tfrac12$. Then $f'(0)=\tfrac12=p_1$ and $f''(0)/2=\tfrac14=p_2$. Derivatives at $0$ return the coefficients, as for any polynomial. For an infinite series the same is true, and the proof has to justify differentiating term by term. At $0$, derivatives mean right-hand derivatives. On $(0,1)$ they are ordinary two-sided derivatives.
 
 \begin{proposition}[the masses are the derivatives at $0$]\label{prop:pgfcoeff}
 For every integer $k\ge0$ and every $s\in[0,1)$,
 \[
  f^{(k)}(s)=\sum_{n\ge k}n(n-1)\cdots(n-k+1)\,p_n s^{n-k},
 \]
-with the $k=0$ case equal to $f(s)$. In particular $p_k=f^{(k)}(0)/k!$.
+where the case $k=0$ is $f(s)$ itself. In particular $p_k=f^{(k)}(0)/k!$.
 \end{proposition}
 \begin{proof}
-The case $k=0$ is the series for $f$. Suppose the formula holds for some $k\ge0$, and write $h$ for its right-hand side. The summand of index $n=k$ is the constant $k!\,p_k$. Every later summand has degree $m=n-k\ge1$.
-
-The comparison series does not involve the unknown masses. For $0\le r<1$ and $n\ge k+1$ set
+We argue by induction on $k$. The case $k=0$ is the definition of $f$. Assume the formula for some $k\ge0$, and call its right-hand side $h(s)$. Write $c_n=n(n-1)\cdots(n-k+1)\,p_n$ for the coefficients, with the empty product equal to $1$ when $k=0$. The term $n=k$ is the constant $k!\,p_k$, so it does not affect any difference quotient. We must show that $h$ has derivative
 \[
- d_n(r)=n(n-1)\cdots(n-k)\,r^{n-k-1}.
+ L(s)=\sum_{n\ge k+1}c_n\,(n-k)\,s^{n-k-1}
 \]
-When $k=0$ the product is the single factor $n$. For $k\ge1$ it runs from $n$ down to $n-k$, which is $k+1$ positive factors once $n\ge k+1$. The ratio $d_{n+1}(r)/d_n(r)=(n+1)/(n-k)\cdot r$ tends to $r<1$, so $\sum_{n\ge k+1}d_n(r)$ converges by the ratio test in Volume~1, Chapter~3. Since $0\le p_n\le1$, the differentiated series at any point of $[0,r]$ is dominated by the same numerical series.
+at each $s\in[0,1)$, as a two-sided derivative when $s>0$ and a right-hand one when $s=0$.
 
-Fix $0\le s<1$ and $t_0$ with $s<t_0<1$. For $s<t\le t_0$ and $m\ge1$,
-\[
- \frac{t^m-s^m}{t-s}=\sum_{j=0}^{m-1}t^{m-1-j}s^j\le m t_0^{m-1},
-\]
-because each of the $m$ summands is at most $t_0^{m-1}$. For $m=1$ both sides equal $1$. The difference quotient of $h$ is a sum, over $n\ge k+1$ only, of nonnegative terms. For $k\ge1$ the term of index $n$ equals $p_n$ times the falling product of $k$ factors, $n(n-1)\cdots(n-k+1)$, times the difference quotient of $t^{n-k}$. That quotient has $m=n-k$ and is at most $m t_0^{m-1}$, so the term is at most $p_n\, n(n-1)\cdots(n-k)\,t_0^{n-k-1}=p_n d_n(t_0)$. For $k=0$ the falling product is empty and equals $1$, and the term is $p_n(t^n-s^n)/(t-s)\le p_n n t_0^{n-1}=p_n d_n(t_0)$. As $t\downarrow s$ that term decreases to
-\[
- \beta_n=n(n-1)\cdots(n-k)\,p_n s^{n-k-1},
-\]
-and $\beta_n\le d_n(t_0)$. Let $Q(t)$ be the quotient and let $L=\sum_{n\ge k+1}\beta_n$, which converges by the comparison just made. Fix $\varepsilon>0$ and choose $K\ge k$ so that $\sum_{n>K}d_n(t_0)<\varepsilon$. Then, for every $t\in(s,t_0]$,
-\begin{align*}
-|Q(t)-L|
-&\le\sum_{n>K}d_n(t_0)
- +\Bigl|\sum_{n=k+1}^{K}\bigl(\text{term}_n(t)-\beta_n\bigr)\Bigr|
- +\sum_{n>K}d_n(t_0).
-\end{align*}
-The middle sum is finite, so it tends to $0$ as $t\downarrow s$. Hence $\limsup_{t\downarrow s}|Q(t)-L|\le 2\varepsilon$. As $\varepsilon$ is arbitrary, the right-hand derivative of $h$ at $s$ equals $L$.
+\emph{A series that dominates.} For $0\le r<1$ put $d_n(r)=n(n-1)\cdots(n-k)\,r^{n-k-1}$, for $n\ge k+1$. The ratio $d_{n+1}(r)/d_n(r)=r\,(n+1)/(n-k)$ tends to $r<1$, so $\sum_{n\ge k+1}d_n(r)$ converges by the ratio test of Volume~1, Chapter~3. Since $0\le p_n\le1$, we have $c_n(n-k)\le n(n-1)\cdots(n-k)$.
 
-Now let $s\in(0,1)$ and $0\le u<s$. The same algebra with the increment running up to $s$ gives
+\emph{Difference quotients of powers.} For $m\ge1$ and distinct $t,s$ in $[0,r]$,
 \[
- \frac{s^m-u^m}{s-u}=\sum_{j=0}^{m-1}s^{m-1-j}u^j\le m s^{m-1}.
+ q_m(t)=\frac{t^m-s^m}{t-s}=\sum_{j=0}^{m-1}t^{m-1-j}s^j .
 \]
-The resulting quotient $Q_-(u)$ has terms at most $d_n(s)$, and $\sum d_n(s)$ converges because $s<1$. The identical three-term split, with $u\uparrow s$, shows that the left-hand derivative equals the same series $L$. Thus on $(0,1)$ the derivative is two-sided, and at $0$ only the right-hand derivative is asserted. In both cases it equals the series in the statement at order $k+1$.
+Each of the $m$ terms lies between $0$ and $r^{m-1}$, so $0\le q_m(t)\le m\,r^{m-1}$. As $t\to s$, the finite sum $q_m(t)$ tends to $m\,s^{m-1}$.
 
-At $s=0$ the order-$k$ series reduces to the constant term. The falling product $n(n-1)\cdots(n-k+1)$ at $n=k$ equals $k!$, so $f^{(k)}(0)=k!\,p_k$.
+\emph{The limit.} Fix $s\in[0,1)$ and choose $r$ with $s<r<1$. For $t\in[0,r]$ with $t\ne s$, the difference quotient of $h$ is
+\[
+ Q(t)=\frac{h(t)-h(s)}{t-s}=\sum_{n\ge k+1}c_n\,q_{n-k}(t),
+\]
+and its $n$th term lies between $0$ and $c_n(n-k)r^{n-k-1}\le d_n(r)$. Likewise the $n$th term of $L(s)$ lies between $0$ and $d_n(r)$, so $L(s)$ converges. Fix $\varepsilon>0$ and choose $K\ge k+1$ with $\sum_{n>K}d_n(r)<\varepsilon$. Then
+\[
+ |Q(t)-L(s)|\le\Bigl|\sum_{n=k+1}^{K}c_n\bigl(q_{n-k}(t)-(n-k)s^{n-k-1}\bigr)\Bigr|+2\varepsilon .
+\]
+The first sum has finitely many terms, and each tends to $0$ as $t\to s$. So $|Q(t)-L(s)|<3\varepsilon$ for every $t\ne s$ in $[0,r]$ close enough to $s$. When $s>0$, such $t$ lie on both sides of $s$. When $s=0$ they lie to the right. Hence $h'(s)=L(s)$, which is the formula at order $k+1$.
+
+At $s=0$ every term with $n>k$ vanishes, and the term $n=k$ is $k!\,p_k$. So $f^{(k)}(0)=k!\,p_k$.
 \end{proof}
+
+Two functions on $[0,1]$ that are equal as generating functions therefore come from the same law, because the derivatives at $0$ recover every $p_k$. A generating function is a complete description of the law, not a summary.
+
+The derivatives near $s=1$ hold the moments.
 
 \begin{proposition}[mean from the derivative]\label{prop:pgfmean}
-The limit $\lim_{s\uparrow1}f'(s)$ equals $\mathbb E[X]$, in $[0,\infty]$.
+The limit $\lim_{s\uparrow1}f'(s)$ equals $\mathbb E[X]$, as a number in $[0,\infty]$.
 \end{proposition}
 \begin{proof}
-Proposition~\ref{prop:pgfcoeff} gives $f'(s)=\sum_{k\ge1}kp_k s^{k-1}$ for $s\in[0,1)$. For $s\in(0,1)$ the terms $k p_k s^{k-1}$ increase to $k p_k$ as $s\uparrow1$. Since every term is nonnegative, $f'(s)\le\sum_{k\ge1}kp_k=\mathbb E[X]$. For every fixed $K$, $f'(s)\ge\sum_{k=1}^K kp_k s^{k-1}$, whose limit is $\sum_{k=1}^K kp_k$. Taking the supremum over $K$ gives the matching lower bound, even when the mean is infinite, by the nonnegative-series convention of Volume~1.
+Proposition~\ref{prop:pgfcoeff} gives $f'(s)=\sum_{k\ge1}kp_k s^{k-1}$ for $s\in[0,1)$. Each term increases with $s$, and every term is nonnegative, so $f'$ is nondecreasing and $f'(s)\le\sum_{k\ge1}kp_k=\mathbb E[X]$. For a fixed $K$, $f'(s)\ge\sum_{k=1}^K kp_k s^{k-1}$, and that finite sum tends to $\sum_{k=1}^K kp_k$ as $s\uparrow1$. Taking the supremum over $K$ gives the matching lower bound. This holds also when the mean is infinite, with the convention for nonnegative series from Volume~1.
 \end{proof}
 
-In particular, if $\mathbb E[X]<\infty$, the difference quotient $(f(1)-f(s))/(1-s)$ equals $f'(\xi_s)$ for some $\xi_s\in(s,1)$, by the mean value theorem in Volume~1, Chapter~3. That quotient tends to $\mathbb E[X]$, so the left-hand derivative $f'(1)$ exists and equals the mean.
+If $\mathbb E[X]<\infty$, more is true. The mean value theorem of Volume~1, Chapter~3, applied on $[s,1]$, gives $(f(1)-f(s))/(1-s)=f'(\xi_s)$ for some $\xi_s\in(s,1)$. As $s\uparrow1$, also $\xi_s\uparrow1$, so the quotient tends to $\mathbb E[X]$. The left-hand derivative $f'(1)$ therefore exists and equals the mean. We write $f'(1)$ for it from now on.
 
-Thus two functions on $[0,1]$ that agree as probability generating functions come from the same law: the derivatives at $0$ recover every $p_k$.
+\begin{examplex}[waiting for a six]
+Roll a fair die until the first six. Let $Y$ count the rolls \emph{before} it. Then $\mathbb P(Y=k)=\frac16\bigl(\frac56\bigr)^k$ for $k=0,1,2,\ldots$: first $k$ rolls that are not six, then a six. The geometric series of Volume~1 gives
+\[
+ f_Y(s)=\sum_{k\ge0}\frac16\Bigl(\frac{5s}6\Bigr)^k=\frac{1/6}{1-5s/6}=\frac1{6-5s}.
+\]
+The denominator is at least $1$ on $[0,1]$. Differentiate: $f_Y'(s)=5/(6-5s)^2$, so $f_Y'(1)=5$. On average there are five rolls before the six, and six rolls in all. An infinite list of masses is held by one fraction, and one derivative gives the mean.
 
-The derivative can also recover a mean without listing the whole law. For example, let $G$ count trials until the first success, each trial succeeding independently with probability $p\in(0,1]$. The variable $Y=G-1$ counts failures before that success, so
+The same reading works for the Poisson law of Chapter~2. Its function is
 \[
- P(Y=k)=p(1-p)^k,\qquad k=0,1,2,\ldots.
+ e^{\lambda(s-1)}=e^{-\lambda}\sum_{k\ge0}\frac{(\lambda s)^k}{k!},
 \]
-The geometric-series identity from Volume~1 gives
-\[
- f_Y(s)=\sum_{k\ge0}p(1-p)^ks^k=\frac{p}{1-(1-p)s}.
-\]
-The denominator is positive for $0\le s\le1$, even when $p=1$. Differentiate and evaluate at $s=1$:
-\[
- \mathbb E[Y]=f_Y'(1)=\frac{1-p}{p}.
-\]
-This is the geometric waiting-time mean $\mathbb E[G]=1/p$ in a different form, because $G=Y+1$. The series is infinite, but an ordinary rational function holds every mass. For the Poisson function $e^{\lambda(s-1)}=e^{-\lambda}\sum_{k\ge0}(\lambda s)^k/k!$, the Taylor coefficient of $s^k$ is $e^{-\lambda}\lambda^k/k!$, which is the Poisson mass. The function was built from the masses, and the derivatives give them back.
+and the coefficient of $s^k$ is $e^{-\lambda}\lambda^k/k!$, the Poisson mass. The function was built from the masses, and the derivatives give them back.
+\end{examplex}
+
+The second derivative brings the variance.
 
 \begin{proposition}[variance from the second derivative]\label{prop:pgfvar}
-The limit $\lim_{s\uparrow1}f''(s)$ equals $\mathbb E[X(X-1)]$, in $[0,\infty]$. If that limit and $\mathbb E[X]$ are both finite, then $f''(1)$ exists as a left derivative and
+The limit $\lim_{s\uparrow1}f''(s)$ equals $\mathbb E[X(X-1)]$, as a number in $[0,\infty]$. If that limit and $\mathbb E[X]$ are both finite, then $f''(1)$ exists as a left derivative and
 \[
  \operatorname{Var}X=f''(1)+f'(1)-\bigl(f'(1)\bigr)^2.
 \]
 \end{proposition}
 \begin{proof}
-Proposition~\ref{prop:pgfcoeff} gives $f''(s)=\sum_{n\ge2}n(n-1)p_n s^{n-2}$ on $[0,1)$. The proof of Proposition~\ref{prop:pgfmean} applies to this series: the terms increase to $n(n-1)p_n$, so $\lim_{s\uparrow1}f''(s)=\mathbb E[X(X-1)]$. Assume that limit and $\mathbb E[X]$ are finite. The paragraph after Proposition~\ref{prop:pgfmean} then says that the left-hand derivative $f'(1)$ exists and equals the mean, and that $f'(s)\to f'(1)$ as $s\uparrow1$. For $s\in(0,1)$ the mean value theorem in Volume~1, Chapter~3, supplies $\xi_s\in(s,1)$ with
+Proposition~\ref{prop:pgfcoeff} gives $f''(s)=\sum_{n\ge2}n(n-1)p_n s^{n-2}$ on $[0,1)$. The proof of Proposition~\ref{prop:pgfmean} applies word for word: the terms increase to $n(n-1)p_n$, so $\lim_{s\uparrow1}f''(s)=\mathbb E[X(X-1)]$. Now assume that limit and $\mathbb E[X]$ are finite. The paragraph after Proposition~\ref{prop:pgfmean} says that $f'(1)$ exists and equals the mean, and Proposition~\ref{prop:pgfmean} says that $f'(s)\to f'(1)$ as $s\uparrow1$. So $f'$ is continuous on $[s,1]$ and differentiable on $(s,1)$. The mean value theorem gives $\xi_s\in(s,1)$ with
 \[
  \frac{f'(1)-f'(s)}{1-s}=f''(\xi_s).
 \]
-As $s\uparrow1$ one has $\xi_s\uparrow1$, so the right-hand side tends to $\mathbb E[X(X-1)]$. Thus the left-hand derivative $f''(1)$ exists and equals that limit. Then $\mathbb E[X^2]=\mathbb E[X(X-1)]+\mathbb E[X]$, and the variance identity is the definition in Chapter~2.
+As $s\uparrow1$, the right side tends to $\mathbb E[X(X-1)]$. So the left-hand derivative $f''(1)$ exists and equals that limit. Finally $\mathbb E[X^2]=\mathbb E[X(X-1)]+\mathbb E[X]$, and the variance is $\mathbb E[X^2]-(\mathbb E X)^2$, as in Chapter~2.
 \end{proof}
 
+Check it on the tickets. There $f'(1)=\frac12+\frac12=1$ and $f''(1)=\frac12$. The formula gives $\frac12+1-1=\frac12$. Directly, $\mathbb E[X^2]=\frac12\cdot1+\frac14\cdot4=\frac32$, and $\frac32-1^2=\frac12$.
+
 \begin{example}[three laws]\label{ex:pgfexamples}
-A Bernoulli variable of parameter $p$ has $f(s)=1-p+ps$. A binomial count of $n$ trials has $f(s)=(1-p+ps)^n$, by the binomial theorem. A Poisson variable of parameter $\lambda$ has
+A Bernoulli variable of parameter $p$ has $f(s)=1-p+ps$. A binomial count of $n$ trials has $f(s)=(1-p+ps)^n$, by the binomial theorem applied to $\sum_k\binom nk p^k(1-p)^{n-k}s^k$. A Poisson variable of parameter $\lambda$ has
 \[
  f(s)=\sum_{k\ge0}e^{-\lambda}\frac{\lambda^k}{k!}s^k=e^{\lambda(s-1)}.
 \]
-Differentiating the Poisson function gives $f'(s)=\lambda e^{\lambda(s-1)}$ and $f''(s)=\lambda^2 e^{\lambda(s-1)}$, so $f'(1)=\lambda$ and $f''(1)=\lambda^2$. Proposition~\ref{prop:pgfvar} returns $\operatorname{Var}X=\lambda^2+\lambda-\lambda^2=\lambda$, which matches Volume~1. For the binomial function, $f'(s)=np(1-p+ps)^{n-1}$ and $f''(s)=n(n-1)p^2(1-p+ps)^{n-2}$. At $s=1$ the variance formula becomes
+For the Poisson function, $f'(s)=\lambda e^{\lambda(s-1)}$ and $f''(s)=\lambda^2 e^{\lambda(s-1)}$, so $f'(1)=\lambda$ and $f''(1)=\lambda^2$. Proposition~\ref{prop:pgfvar} gives $\operatorname{Var}X=\lambda^2+\lambda-\lambda^2=\lambda$, as in Volume~1. For the binomial function, $f'(s)=np(1-p+ps)^{n-1}$ and $f''(s)=n(n-1)p^2(1-p+ps)^{n-2}$. At $s=1$ the variance formula becomes
 \[
  n(n-1)p^2+np-(np)^2=np(1-p).
 \]
 \end{example}
 
-\section{Sums}
+\section{Sums become products}
 
-Two independent fair coins, scored as $0$ or $1$, have four outcomes of mass $1/4$. The sum is $0$, $1$, or $2$ with masses $1/4$, $1/2$, $1/4$. Each coin has generating function $\tfrac12+\tfrac12 s$, and the product is
+Two independent fair coins, scored $0$ or $1$, have four outcomes of mass $\frac14$. Their sum is $0$, $1$ or $2$, with masses $\frac14$, $\frac12$, $\frac14$. That is the law of the tickets. Each coin has generating function $\frac12+\frac12 s$, and
 \[
- \Bigl(\tfrac12+\tfrac12 s\Bigr)^2=\tfrac14+\tfrac12 s+\tfrac14 s^2,
+ \Bigl(\tfrac12+\tfrac12 s\Bigr)^2=\tfrac14+\tfrac12 s+\tfrac14 s^2.
 \]
-the generating function of the sum. The next proposition is this multiplication with the masses left general.
+The product is the generating function of the sum. The two middle products $\frac12\cdot\frac12s$ and $\frac12s\cdot\frac12$ are the outcomes HT and TH. The next proposition is the same multiplication with general masses.
 
 \begin{proposition}[independent sums]\label{prop:pgfsum}
-If $X$ and $Y$ are independent and nonnegative integer valued, the generating function of $X+Y$ is the product of the generating functions. The same holds for any finite independent sum.
+If $X$ and $Y$ are independent and take nonnegative integer values, the generating function of $X+Y$ is the product of their generating functions. The same holds for any finite independent sum.
 \end{proposition}
 \begin{proof}
-Independence gives $P(X=i,Y=j)=P(X=i)P(Y=j)$. Therefore
+Independence gives $\mathbb P(X=i,Y=j)=\mathbb P(X=i)\,\mathbb P(Y=j)$. Group the outcomes by the pair of values:
 \[
- \mathbb E[s^{X+Y}]=\sum_{i,j}P(X=i)P(Y=j)s^{i+j}=\mathbb E[s^X]\,\mathbb E[s^Y].
+ \mathbb E[s^{X+Y}]=\sum_{i,j\ge0}\mathbb P(X=i)\,\mathbb P(Y=j)\,s^{i}s^{j}=\mathbb E[s^X]\,\mathbb E[s^Y].
 \]
-The double sum is absolutely convergent for $s\in[0,1]$, so the product of the sums is the sum of the products.
+For $s\in[0,1]$ every term is nonnegative, so the double sum may be summed in either order, by the nonnegative double-sum principle of Volume~1. For more summands, use induction: $X_1+\cdots+X_{n-1}$ is independent of $X_n$.
 \end{proof}
 
-A binomial count is a sum of $n$ independent Bernoulli variables, and $(1-p+ps)^n$ is the product of the factors $1-p+ps$. A sum of independent Poisson variables of parameters $\lambda$ and $\mu$ has generating function $e^{\lambda(s-1)}e^{\mu(s-1)}=e^{(\lambda+\mu)(s-1)}$, which is the Poisson$(\lambda+\mu)$ function. That is the generating-function proof of Exercise~\ref{ex:twopoisson}.
+A binomial count is a sum of $n$ independent Bernoulli variables, and $(1-p+ps)^n$ is the product of the $n$ factors $1-p+ps$. Two independent Poisson variables of parameters $\lambda$ and $\mu$ have $e^{\lambda(s-1)}e^{\mu(s-1)}=e^{(\lambda+\mu)(s-1)}$, which is the Poisson$(\lambda+\mu)$ function. That is a one-line proof of Exercise~\ref{ex:twopoisson}.
 
-The product becomes a composition when the number of summands is itself random. Take $N$ with masses $P(N=0)=\tfrac12$, $P(N=1)=P(N=2)=\tfrac14$, and let each summand be a fair Bernoulli, independent of $N$ and of the other summand. The generating function of $N$ is $g(u)=\tfrac12+\tfrac14 u+\tfrac14 u^2$, and $f(s)=\tfrac12+\tfrac12 s$, so
+\begin{think}
+Galileo's gamblers listed the ways to make $9$ with three dice as $\{6,2,1\}$, $\{5,3,1\}$, $\{5,2,2\}$, $\{4,4,1\}$, $\{4,3,2\}$, $\{3,3,3\}$, and the ways to make $10$ as $\{6,3,1\}$, $\{6,2,2\}$, $\{5,4,1\}$, $\{5,3,2\}$, $\{4,4,2\}$, $\{4,3,3\}$. Six each. Before reading on, how many ordered rolls does $\{3,3,3\}$ stand for? How many does $\{6,2,1\}$?
+\end{think}
+
+\begin{examplex}[Galileo's three dice]
+The polynomial of one die is $s(1+s+\cdots+s^5)$, so the polynomial of three dice is $s^3(1+s+\cdots+s^5)^3$. The coefficient of $s^{10}$ is the coefficient of $s^7$ in $(1+s+\cdots+s^5)^3$. That is the number of triples $(x,y,z)$ of integers in $\{0,\ldots,5\}$ with $x+y+z=7$, where $x$ is the first face minus $1$, and so on.
+
+Drop the upper limit $5$ for a moment. The number of triples of nonnegative integers with $x+y+z=k$ is
+\[
+ \sum_{x=0}^{k}(k-x+1)=(k+1)+k+\cdots+1=\frac{(k+1)(k+2)}2 ,
+\]
+because once $x$ is chosen, $y$ runs from $0$ to $k-x$ and $z$ is forced. For $k=7$ that is $36$. Now remove the triples with a coordinate of $6$ or more. If $x\ge6$, write $x=6+x'$. Then $x'+y+z=1$, which has $3$ solutions. The same holds for $y$ and for $z$, and no triple has two coordinates of $6$ or more, since $6+6>7$. So the coefficient of $s^{10}$ is $36-9=27$. For $s^9$ the same count with $k=6$ gives $28-3\cdot1=25$.
+
+The probabilities are $27/216=0.125$ and $25/216\approx0.116$. The polynomial reading of the subtraction is $(1+s+\cdots+s^5)^3=(1-s^6)^3/(1-s)^3$, and the $-3$ is the middle coefficient of $(1-s^6)^3=1-3s^6+3s^{12}-s^{18}$. The answer to the pause: $\{3,3,3\}$ is one ordered roll, while $\{6,2,1\}$ is six. The gamblers' lists counted shapes, and the dice roll ordered triples.
+\end{examplex}
+
+The product becomes a composition when the number of summands is itself random.
+
+\begin{examplex}[a random number of coins]
+First choose $N$ with masses $\mathbb P(N=0)=\frac12$ and $\mathbb P(N=1)=\mathbb P(N=2)=\frac14$. Then toss $N$ fair coins, independently of $N$ and of one another, and let $S$ be the number of heads. The function of $N$ is $g(u)=\frac12+\frac14 u+\frac14 u^2$, and the function of one coin is $f(s)=\frac12+\frac12 s$. Put $f$ inside $g$:
 \begin{align*}
  g(f(s))
  &=\tfrac12+\tfrac14\Bigl(\tfrac12+\tfrac12 s\Bigr)+\tfrac14\Bigl(\tfrac12+\tfrac12 s\Bigr)^2\\
  &=\tfrac12+\tfrac18+\tfrac18 s+\tfrac1{16}\bigl(1+2s+s^2\bigr)
  =\tfrac{11}{16}+\tfrac14 s+\tfrac1{16}s^2.
 \end{align*}
-The same masses come from listing the outcomes. The case $N=0$ contributes $\tfrac12$ to $\{S=0\}$. The case $N=1$ contributes $\tfrac18$ to $\{S=0\}$ and $\tfrac18$ to $\{S=1\}$. The case $N=2$ contributes $\tfrac1{16}$, $\tfrac18$, and $\tfrac1{16}$ to $\{S=0,1,2\}$. Adding gives $11/16$, $1/4$, and $1/16$.
-
-\begin{proposition}[random sums]\label{prop:randomsum}
-Let $N$ be nonnegative and integer valued. Conditional on $N=n$, draw $n$ independent, identically distributed nonnegative integer-valued variables with a fixed common law that does not depend on $n$. Let $S$ be their sum, with $S=0$ when $n=0$. If $g$ is the generating function of $N$ and $f$ is the generating function of one summand, then $S$ has generating function $g(f(s))$.
-\end{proposition}
-\begin{proof}
-Condition on $N=n$. For $n=0$, $\mathbb E[s^S\mid N=0]=1$. For $n\ge1$, independence and Proposition~\ref{prop:pgfsum} give $\mathbb E[s^S\mid N=n]=f(s)^n$. Therefore
-\[
- \mathbb E[s^S]=\sum_{n\ge0}P(N=n)f(s)^n=g\bigl(f(s)\bigr).
-\]
-We can construct the experiment by first sampling $N$ and then taking exactly $N$ draws. A record of the outcome is a finite-length list $(n,x_1,\ldots,x_n)$ of nonnegative integers. The possible records form a countable set: for each $n$ there are countably many lists of length $n$, and there are countably many possible $n$. Assign each record its conditional product mass multiplied by $P(N=n)$. The masses add to $\sum_n P(N=n)=1$, since every conditional law adds to $1$. Thus this is a nonnegative sum on a countable space, not an unproved infinite product.
+Now list the outcomes instead. The case $N=0$ gives $S=0$ with mass $\frac12$. The case $N=1$ gives $S=0$ and $S=1$ with mass $\frac18$ each. The case $N=2$ gives $S=0,1,2$ with masses $\frac1{16},\frac18,\frac1{16}$. Adding, $\mathbb P(S=0)=\frac{11}{16}$, $\mathbb P(S=1)=\frac14$ and $\mathbb P(S=2)=\frac1{16}$. The composition did the listing.
+\end{examplex}
 
 \begin{think}
-If $N=0$, what should the empty sum contribute to the generating function? It must contribute $s^0=1$, even at $s=0$. This is why the constant term of $g(f(s))$ includes the case of zero summands.
+If $N=0$, the sum is empty. What should an empty sum contribute to $\mathbb E[s^S]$? It contributes $s^0=1$, even at $s=0$. That is why the constant term of $g(f(s))$ above starts with the whole mass $\frac12$ of $\{N=0\}$.
 \end{think}
+
+\begin{proposition}[random sums]\label{prop:randomsum}
+Let $N$ take nonnegative integer values. Given $N=n$, draw $n$ independent nonnegative integer-valued variables with one fixed common law, the same for every $n$. Let $S$ be their sum, with $S=0$ when $n=0$. If $g$ is the generating function of $N$ and $f$ is the generating function of one summand, then $S$ has generating function $g(f(s))$.
+\end{proposition}
+\begin{proof}
+First, the experiment needs a home. A record of one run is a finite list $(n,x_1,\ldots,x_n)$ of nonnegative integers: the value of $N$, then the summands. For each $n$ there are countably many lists of length $n$, and there are countably many $n$, so the records form a countable set. Give the record the mass $\mathbb P(N=n)\,q_{x_1}\cdots q_{x_n}$, where $q_x$ is the common law of a summand. For each $n$ the product masses add to $1$, so all masses add to $\sum_n\mathbb P(N=n)=1$. This countable space is the model.
+
+Now group the records by the value of $N$. For $n=0$ the sum is empty and $s^S=1$. For $n\ge1$, Proposition~\ref{prop:pgfsum} gives the conditional contribution $f(s)^n$. Therefore
+\[
+ \mathbb E[s^S]=\sum_{n\ge0}\mathbb P(N=n)f(s)^n=g\bigl(f(s)\bigr).
+\]
+All terms are nonnegative, so the grouping is allowed.
 \end{proof}
 
-If $N$ is Poisson of parameter $\lambda$, then $g(u)=e^{\lambda(u-1)}$ and the sum has generating function $e^{\lambda(f(s)-1)}$. Exercise~\ref{ex:thinning} is the case in which each summand is a Bernoulli trial that decides whether a point is kept.
+If $N$ is Poisson with parameter $\lambda$, then $g(u)=e^{\lambda(u-1)}$, and the random sum has generating function $e^{\lambda(f(s)-1)}$. Exercise~\ref{ex:thinning} is the case where each summand is a Bernoulli trial that decides whether a point is kept.
 
-\section{Galton--Watson extinction}
+\section{Will the surname survive?}
 
-Start with one individual, the founder. Each individual independently has $0$, $1$, $2$, or more children according to the same law $P(X=k)=p_k$, with generating function $f$. Children make up generation $1$, grandchildren generation $2$, and so on. Write $Z_n$ for the number of individuals in generation $n$, so $Z_0=1$. If $Z_n=m$, the next generation counts the children of those $m$ individuals; it is a sum of $m$ independent copies of $X$.
+Start with one man, the founder. Each man, independently of all others, has $k$ sons with probability $p_k$, where $k=0,1,2,\ldots$, and $f$ is the generating function of that law. His sons form generation $1$, their sons generation $2$, and so on. Write $Z_n$ for the number of men in generation $n$, so $Z_0=1$. If $Z_n=m$, then $Z_{n+1}$ is the total number of sons of those $m$ men, a sum of $m$ independent copies of the law $(p_k)$. This is the \emph{Galton--Watson process}. Daughters are left out because, in Galton's setting, only sons passed the name on.
 
-Every individual has a finite number of children, because $X$ takes finite nonnegative integer values. By induction, every \emph{fixed} generation is finite. The entire family tree may nevertheless continue forever. Once a generation is empty, every later one is empty too. The \emph{extinction probability} $\eta$ is the chance that the population reaches zero in some finite generation.
-
-When the number of children is random, a large average generation does not guarantee that every branch survives. The distinction is the point of the next theorem.
+Every man has finitely many sons, so by induction every \emph{fixed} generation is finite. The whole family tree can still go on forever. Once a generation is empty, every later one is empty too. The \emph{extinction probability} $\eta$ is the chance that the name is gone at some finite generation.
 
 \begin{figure}[ht]
 \centering
 \fig{ch03-familytree}
-\caption{A possible family tree in the $0$-or-$2$-children model. One first-generation branch ends, while the other divides into two independent subfamilies. This is one possible outcome, not an observed frequency.}
+\caption{A possible start in the model where each man has $0$ or $2$ sons. One son of the founder has no sons, and that branch ends. The other has two, and each of them starts a family of his own, with the same law.}
 \label{fig:familytree}
 \end{figure}
 
-The picture is one outcome. The size of a generation has a mean whether or not that outcome dies.
+Figure~\ref{fig:familytree} is one possible start. Whatever the tree does, the size of a generation has an average, and that average is easy.
 
 \begin{proposition}[generation means]\label{prop:genmean}
-Let $m=\mathbb E[X]$ be finite. Then $\mathbb E[Z_n]=m^n$ for every $n\ge0$. If the mean of $X$ is infinite, then $\mathbb E[Z_1]=\infty$.
+Let $m=\mathbb E[X]$ be the mean number of sons, and suppose it is finite. Then $\mathbb E[Z_n]=m^n$ for every $n\ge0$. If the mean is infinite, then $\mathbb E[Z_1]=\infty$.
 \end{proposition}
 \begin{proof}
-The case $n=0$ is $\mathbb E[Z_0]=1$. Given $Z_n=k$, generation $n+1$ is a sum of $k$ independent copies of $X$, so its conditional mean is $km$. Therefore
+For $n=0$, $\mathbb E[Z_0]=1$. Given $Z_n=k$, generation $n+1$ is a sum of $k$ independent copies of $X$, so its conditional mean is $km$. Grouping by the value of $Z_n$,
 \[
- \mathbb E[Z_{n+1}]=\sum_{k\ge0}P(Z_n=k)\,km=m\,\mathbb E[Z_n],
+ \mathbb E[Z_{n+1}]=\sum_{k\ge0}\mathbb P(Z_n=k)\,km=m\,\mathbb E[Z_n],
 \]
-and $\mathbb E[Z_n]=m^n$ follows by induction. If $\sum_k kp_k=\infty$, the same split at $n=0$ gives $\mathbb E[Z_1]=\infty$.
+and $\mathbb E[Z_n]=m^n$ follows by induction. If $\sum_k kp_k=\infty$, then $Z_1$ is one copy of $X$, and $\mathbb E[Z_1]=\infty$.
 \end{proof}
 
 \begin{think}
-Each person has two children with probability $2/3$ and none with probability $1/3$. The mean number of children is $4/3$, so $\mathbb E[Z_n]=(4/3)^n$ grows. Must the surname survive?
+Each man has two sons with probability $\frac23$ and none with probability $\frac13$. The mean is $\frac43$, so $\mathbb E[Z_n]=(4/3)^n$ grows without bound. Must the surname survive? Guess a number for the chance that it dies.
 \end{think}
 
+Before the theorem, work one family by hand.
+
+\begin{examplex}[two generations by hand]
+Let each man have no sons with probability $\frac14$, one son with probability $\frac14$, and two sons with probability $\frac12$. The mean is $\frac14+2\cdot\frac12=\frac54$. So $f(s)=\frac14+\frac14s+\frac12s^2$.
+
+What is the chance that the name is gone by generation $2$? List the family trees in which nobody is left in generation $2$. Figure~\ref{fig:c03-twogen} draws them.
+\begin{itemize}
+\item The founder has no sons: probability $\frac14$.
+\item He has one son, and that son has none: probability $\frac14\cdot\frac14=\frac1{16}$.
+\item He has two sons, and neither has a son: probability $\frac12\cdot\bigl(\frac14\bigr)^2=\frac1{32}$.
+\end{itemize}
+The total is $\frac{8}{32}+\frac{2}{32}+\frac{1}{32}=\frac{11}{32}$.
+
+Now look at $f(f(0))$. First $f(0)=\frac14$, the chance that one man has no sons. Then
+\[
+ f\bigl(\tfrac14\bigr)=\tfrac14+\tfrac14\cdot\tfrac14+\tfrac12\cdot\bigl(\tfrac14\bigr)^2=\tfrac{11}{32}.
+\]
+The three terms of $f(\frac14)$ are the three trees, in the same order. The power of $\frac14$ is the number of sons who must each end their own line. The generating function did the listing, and it will keep doing it: $f(f(f(0)))$ is the chance that the name is gone by generation $3$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-twogen}
+\caption{The three family trees with nobody left in generation $2$, for $0$, $1$ or $2$ sons with probabilities $\frac14,\frac14,\frac12$. A rust dot is a man with no sons. Their probabilities are the three terms of $f(\frac14)$.}
+\label{fig:c03-twogen}
+\end{figure}
+
 \begin{theorem}[extinction]\label{thm:extinction}
-The extinction probability $\eta$ is the smallest root of $s=f(s)$ in $[0,1]$. If $\mathbb E[X]\le1$ and $P(X=1)<1$, then $\eta=1$. If $\mathbb E[X]>1$, then $\eta<1$.
+The extinction probability $\eta$ is the smallest root of $s=f(s)$ in $[0,1]$. If $\mathbb E[X]\le1$ and $\mathbb P(X=1)<1$, then $\eta=1$. If $\mathbb E[X]>1$, then $\eta<1$.
 \end{theorem}
 \begin{proof}
-Let $\eta_n=P(Z_n=0)$. Then $\eta_0=0$ and $\eta_1=p_0=f(0)$. Conditioning on the first generation, $Z_n$ is the sum of $Z_1$ independent copies of a process with the same law, so $\eta_{n}=f(\eta_{n-1})$ for $n\ge1$. Since $f$ is increasing on $[0,1]$ and $\eta_1=f(0)\ge0=\eta_0$, induction gives $\eta_n\le\eta_{n+1}\le1$. The limit $L=\lim\eta_n$ satisfies $L=f(L)$ by continuity of $f$.
-
-To justify that this limit is the chance of eventual extinction, do not invoke an unproved rule for arbitrary infinite events. Let $D_j$ mean that the population first becomes zero in generation $j$. The events $D_1,D_2,\ldots$ are disjoint and each is decided by a finite family tree. Thus $\eta_n=\sum_{j=1}^nP(D_j)$. We \emph{define} the probability of eventual extinction by the convergent nonnegative series
+\emph{The recursion.} Let $\eta_n=\mathbb P(Z_n=0)$. Then $\eta_0=0$ and $\eta_1=p_0=f(0)$. Condition on $Z_1=k$. The $k$ sons start $k$ independent families, each with the law of the whole process. Generation $n$ is empty exactly when each of those $k$ families is empty $n-1$ generations later, which has probability $\eta_{n-1}^k$. So
 \[
- \eta=\sum_{j=1}^{\infty}P(D_j)=\lim_{n\to\infty}\eta_n.
+ \eta_n=\sum_{k\ge0}p_k\,\eta_{n-1}^k=f(\eta_{n-1}),\qquad n\ge1,
 \]
-The sum converges because every partial sum is at most $1$. Its value is $L$. We have defined this particular countable event from disjoint first-extinction times, not assumed countable additivity for every subset of an infinite sample space.
+exactly as in the example above.
 
-Now let $r\in[0,1]$ be any root of $s=f(s)$. Then $\eta_0=0\le r$, and if $\eta_{n-1}\le r$ then $\eta_n=f(\eta_{n-1})\le f(r)=r$. So $L\le r$. The limit is the smallest root.
+\emph{The limit.} The function $f$ is nondecreasing on $[0,1]$, because its coefficients are nonnegative. Since $\eta_1\ge0=\eta_0$, induction gives $\eta_n\le\eta_{n+1}\le1$: if $\eta_{n-1}\le\eta_n$ then $f(\eta_{n-1})\le f(\eta_n)$. A nondecreasing bounded sequence has a limit $L$. Continuity of $f$ gives $L=f(L)$.
 
-It remains to locate that root. The function $f(s)-s$ has $f(1)-1=0$. Suppose $\mathbb E[X]=m$ exists in $[0,\infty]$. If $m>1$, then the nonnegative-series identity $(1-f(s))/(1-s)=\sum_{k\ge1}p_k(1+s+\cdots+s^{k-1})$ tends to $m$ as $s\uparrow1$ (by the same finite-partial-sum argument as Proposition~\ref{prop:pgfmean}), so $1-f(s)>1-s$ for $s$ close to $1$, that is $f(s)<s$ on a left neighbourhood of $1$. Combined with $f(0)\ge0$, the intermediate-value theorem supplies a root in $[0,1)$. The smallest root is then strictly less than $1$, so $\eta<1$.
-
-If $m<1$, the same expansion gives
+\emph{The limit is the extinction probability.} Extinction, if it happens, happens at a first generation. Let $D_j$ be the event that generation $j$ is the first empty one. These events are disjoint, and each is decided by the first $j$ generations, a finite family tree. Generation $n$ is empty exactly when one of $D_1,\ldots,D_n$ happened, so $\eta_n=\sum_{j=1}^n\mathbb P(D_j)$. The probability of eventual extinction is the sum of this nonnegative series,
 \[
- \frac{1-f(s)}{1-s}=\sum_{k\ge1}p_k(1+s+\cdots+s^{k-1})\le\sum_{k\ge1}kp_k=m<1
+ \eta=\sum_{j=1}^{\infty}\mathbb P(D_j)=\lim_{n\to\infty}\eta_n=L .
 \]
-for $s\in[0,1)$, so $f(s)>s$. There is no root in $[0,1)$, and $\eta=1$.
+The partial sums are at most $1$, so the series converges.
 
-If $m=1$ and $P(X=1)<1$, then for $s\in[0,1)$,
+\emph{It is the smallest root.} Let $r\in[0,1]$ be any root of $s=f(s)$. Then $\eta_0=0\le r$, and if $\eta_{n-1}\le r$ then $\eta_n=f(\eta_{n-1})\le f(r)=r$. So every $\eta_n\le r$, and $L\le r$.
+
+\emph{Where the smallest root lies.} Let $m=\mathbb E[X]\in[0,\infty]$. Always $f(1)=1$. For $s\in[0,1)$, the identity $1-s^k=(1-s)(1+s+\cdots+s^{k-1})$ gives
 \[
- \frac{1-f(s)}{1-s}=\sum_{k\ge1}p_k(1+s+\cdots+s^{k-1}).
+ \frac{1-f(s)}{1-s}=\sum_{k\ge1}p_k\,(1+s+\cdots+s^{k-1}).
 \]
-Each inner sum is at most $k$, and it is strictly smaller than $k$ whenever $k\ge2$. The hypothesis $P(X=1)<1$ together with mean $1$ forces some $p_k>0$ for a $k\ne1$. The case of mass only at $0$ and $1$ with mean $1$ is $p_1=1$, which is excluded. So the displayed average is strictly less than $\sum k p_k=1$, hence $f(s)>s$ on $[0,1)$. There is no root in $[0,1)$, and $\eta=1$.
+Each inner sum is at most $k$, and it increases to $k$ as $s\uparrow1$.
 
-The exception is worth checking. If every individual has exactly one child, then $P(X=1)=1$ and $f(s)=s$. Every $s\in[0,1]$ is a fixed point, but the \emph{smallest} is $0$. The population stays equal to $1$ forever, and $\eta=0$, even though the mean equals $1$. This is why the theorem explicitly excludes the deterministic one-child law from its critical-extinction conclusion.
+If $m>1$, the argument of Proposition~\ref{prop:pgfmean} shows that this quotient tends to $m$ as $s\uparrow1$. So for $s$ close to $1$ the quotient exceeds $1$, that is, $f(s)<s$. At $s=0$, $f(0)-0\ge0$. The function $f(s)-s$ is continuous, so the intermediate value theorem gives a root in $[0,1)$. The smallest root is less than $1$, and $\eta<1$.
 
-At the other boundary, if everyone has no children, then $f(s)=1$ and its only fixed point is $1$: the line dies immediately. If every individual has two children, then $f(s)=s^2$ and its smallest fixed point is $0$: the line never dies. The fixed-point rule handles both extremes without an approximation.
+If $m<1$, the quotient is at most $\sum_kkp_k=m<1$ for every $s\in[0,1)$, so $1-f(s)<1-s$, that is, $f(s)>s$. There is no root in $[0,1)$, and $\eta=1$.
+
+If $m=1$ and $\mathbb P(X=1)<1$, some $p_k$ with $k\ge2$ is positive. Indeed, if all the mass sat on $\{0,1\}$, the mean would be $p_1$, and $p_1=1$ is excluded. For that $k$ and $s<1$, the inner sum $1+s+\cdots+s^{k-1}$ is strictly less than $k$. So the quotient is strictly less than $\sum_kkp_k=1$, and again $f(s)>s$ on $[0,1)$. The only root is $1$, and $\eta=1$.
 \end{proof}
 
-When $m<1$ the generation means give a second proof that does not locate the root. Proposition~\ref{prop:genmean} gives $\mathbb E[Z_n]=m^n$. On the event $\{Z_n>0\}$ one has $Z_n\ge1$, so $P(Z_n>0)\le m^n$. If $0\le m<1$, then $m^n\to0$. The extinction probabilities $\eta_n=P(Z_n=0)$ therefore tend to $1$, which is the conclusion $\eta=1$. This uses only the mean of a single generation. It does not pass a limit inside the infinite family of events $\{Z_n>0\}$. The same means stay large when $m\ge1$, and that does not decide extinction. One child for certain has $m=1$ and $\eta=0$. The next two examples are a supercritical law, where the name survives with positive probability, and a critical law, where it dies almost surely.
+The excluded case is worth a look. If every man has exactly one son, then $f(s)=s$. Every point of $[0,1]$ is a root, but the \emph{smallest} is $0$. The name passes from father to son forever, and $\eta=0$, although the mean is $1$. At the two other extremes, no sons at all gives $f(s)=1$, whose only root is $1$: the name ends at once. Two sons always gives $f(s)=s^2$, whose smallest root is $0$: the name never ends. The fixed-point rule handles all three without a special argument.
 
-Chapter~14 uses the same branching count on a sparse random graph. There a first-moment count of spanning trees bounds the expected number of components of one fixed size only while that size is at most $n^{1/3}$. The conclusion that every component has size $O(\log n)$ is the later exploration estimate. The survival probability $1-\eta$ is the natural guess for the fraction of vertices in a giant component. What that chapter proves in that direction is a positive lower bound on the chance that one fixed vertex lies in a linear-sized component.
+\begin{beauty}
+The question is about an infinite random tree: will it ever stop growing? The answer is where a curve meets a straight line. Draw $f$ on $[0,1]$. It starts at height $p_0$, it is convex because its coefficients are nonnegative, and it ends at $(1,1)$ with slope $m$. If the slope at the end is at most $1$, the curve stays above the diagonal and meets it only at $1$. If the slope is larger, the curve must dip below the diagonal before it arrives, and it crosses once on the way. Everything about the infinite tree that decides survival is in that one picture.
+\end{beauty}
 
-\begin{example}[two children or none]\label{ex:binary}
-Suppose $P(X=0)=1-p$ and $P(X=2)=p$, with $0<p\le1$. Then $f(s)=1-p+ps^2$ and $\mathbb E[X]=2p$. The fixed-point equation is
+Watson's reply found the right equation, and then concluded that every surname dies out eventually. His mistake was to take the root $1$ when a smaller root existed. Ir\'en\'ee-Jules Bienaym\'e had already stated the correct rule in 1845, that extinction is certain exactly when the mean is at most one, in a short note that gives no proof. Galton and Watson did not know of it.
+
+When $m<1$ the generation means give a second proof that needs no roots. On the event $\{Z_n>0\}$ one has $Z_n\ge1$, so Proposition~\ref{prop:genmean} gives $\mathbb P(Z_n>0)\le\mathbb E[Z_n]=m^n$. That tends to $0$, so $\eta_n\to1$. When $m\ge1$ the means say nothing about extinction. One son for certain has $m=1$ and $\eta=0$. The next two examples are a growing law, where the name survives with positive probability, and a balanced law, where it dies with probability $1$.
+
+\begin{example}[two sons or none]\label{ex:binary}
+Suppose $\mathbb P(X=0)=1-p$ and $\mathbb P(X=2)=p$, with $0<p\le1$. Then $f(s)=1-p+ps^2$ and $\mathbb E[X]=2p$. The fixed-point equation factors:
 \[
  f(s)-s=1-p+ps^2-s=(1-s)\bigl(1-p(1+s)\bigr).
 \]
-The roots are $s=1$ and, when $p>0$, $s=(1-p)/p$. If $p\le1/2$, then $(1-p)/p\ge1$, so the smallest root in $[0,1]$ is $1$ and the line dies almost surely. If $p>1/2$, the smallest root is $(1-p)/p<1$. For $p=2/3$ that root is $1/2$.
+The roots are $s=1$ and $s=(1-p)/p$. If $p\le\frac12$, then $(1-p)/p\ge1$, so the smallest root in $[0,1]$ is $1$, and the name dies with probability $1$. If $p>\frac12$, the smallest root is $(1-p)/p<1$. For $p=\frac23$ that root is $\frac12$.
 
-That answers the question above. The mean generation size grows like $(4/3)^n$, and still $P(Z_n=0)$ increases to $1/2$. The lines that are still alive carry the mean: since $P(Z_n>0)\to1/2$,
+That answers the pause above. The mean generation size grows like $(4/3)^n$, and still $\mathbb P(Z_n=0)$ increases to $\frac12$. Half the time the name dies. The families that survive carry the whole mean: since $\mathbb P(Z_n>0)\to\frac12$,
 \[
- \mathbb E[Z_n\mid Z_n>0]=\frac{(4/3)^n}{P(Z_n>0)}
+ \mathbb E[Z_n\mid Z_n>0]=\frac{(4/3)^n}{\mathbb P(Z_n>0)}
 \]
-is asymptotic to $2\,(4/3)^n$. Growth of the expectation is not the same event as survival.
+is asymptotic to $2\,(4/3)^n$. A growing average is not the same thing as survival.
 \end{example}
 
 \begin{example}[three equally likely family sizes]\label{ex:thirds}
-Let $p_0=p_1=p_2=\tfrac13$. Then $f(s)=(1+s+s^2)/3$ and
+Let $p_0=p_1=p_2=\frac13$. Then $f(s)=(1+s+s^2)/3$ and
 \[
  f'(s)=\frac{1+2s}3,\qquad f'(1)=1.
 \]
-Also $p_1=\tfrac13<1$. Theorem~\ref{thm:extinction} gives $\eta=1$. The same conclusion is the factorisation
+Also $p_1=\frac13<1$, so Theorem~\ref{thm:extinction} gives $\eta=1$. The factorisation
 \[
- f(s)-s=\frac{1-2s+s^2}3=\frac{(1-s)^2}3,
+ f(s)-s=\frac{1-2s+s^2}3=\frac{(1-s)^2}3
 \]
-so $f(s)>s$ on $[0,1)$ and the only root in $[0,1]$ is $1$. Exercise~\ref{ex:lotka} uses the masses $\tfrac14,\tfrac12,\tfrac14$. Both laws are critical and not degenerate: $f(1)=f'(1)=1$ and $P(X=1)<1$, so both fixed-point equations have a double root at $1$. The masses differ, and the reason for the double root is the same.
+shows the same thing: $f(s)>s$ on $[0,1)$, and the only root in $[0,1]$ is $1$. Exercise~\ref{ex:lotka} uses the masses $\frac14,\frac12,\frac14$. Both laws have $f(1)=f'(1)=1$ and $\mathbb P(X=1)<1$, so in both the curve touches the diagonal at $1$ without crossing, and $1$ is a double root.
 \end{example}
 
-The proof of the theorem builds $\eta$ as the limit of $\eta_{n+1}=f(\eta_n)$ starting at $\eta_0=0$. Figure~\ref{fig:cobweb} draws that staircase for two laws with offspring in $\{0,1,2\}$.
+\begin{examplex}[ten generations of one surname]
+Return to the law $\frac14,\frac14,\frac12$ of the hand computation, with mean $\frac54$. Its fixed-point equation is
+\[
+ \tfrac14+\tfrac14s+\tfrac12s^2=s,\qquad\text{that is,}\qquad 2s^2-3s+1=(2s-1)(s-1)=0 .
+\]
+The smallest root is $\eta=\frac12$. The founder's name survives forever with probability $\frac12$.
+
+The recursion $\eta_n=f(\eta_{n-1})$ shows how the deaths arrive. The first values are $\eta_1=\frac14$, $\eta_2=\frac{11}{32}$ and $\eta_3=\frac{809}{2048}$. In decimals, generation by generation,
+\[
+ 0.250,\ 0.344,\ 0.395,\ 0.427,\ 0.448,\ 0.462,\ 0.472,\ 0.480,\ 0.485,\ 0.489 .
+\]
+Most of the deaths come early, while the family is small. A quarter of the names are gone after one generation. After ten, the expected number of men is $(5/4)^{10}\approx9.3$, yet almost half of the names are already gone. The surviving families average about $9.3/0.511\approx18$ men. Figure~\ref{fig:c03-twofates} sets the two sequences side by side.
+
+One founder is a fragile start. Ten unrelated founders with the same name start ten independent families, and the name disappears only if all ten do. That has probability $\eta^{10}=2^{-10}$, about one in a thousand.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-twofates}
+\caption{One surname, two sequences, for $0$, $1$ or $2$ sons with probabilities $\frac14,\frac14,\frac12$. Left: the chance $\eta_n$ that the name is gone by generation $n$, climbing to $\frac12$. Right: the expected number of men, $(5/4)^n$, which grows without bound.}
+\label{fig:c03-twofates}
+\end{figure}
+
+Figure~\ref{fig:tree} is one run of the same family, drawn for seven generations. Five men have no sons. One of them is a son of the founder, so from generation $1$ on, the founder's other son carries the whole name. For three generations the family hangs on two men. By generation $7$ there are eleven men, and from there the name is very likely safe: with eleven men alive, all eleven lines must fail, which has probability $2^{-11}$.
+
+\begin{figure}[ht]
+\centering
+\fig{ch03-tree}
+\caption{One possible family over seven generations, for $0$, $1$ or $2$ sons with probabilities $\frac14,\frac14,\frac12$. A rust dot is a man with no sons. One of the founder's two sons ends his line at once; the other carries the name to eleven men in generation $7$.}
+\label{fig:tree}
+\end{figure}
+
+The proof built $\eta$ as the limit of $\eta_{n+1}=f(\eta_n)$ from $\eta_0=0$. Figure~\ref{fig:cobweb} draws that staircase for two laws on $\{0,1,2\}$. On the right is the law of the last example. Its first corners are $\frac14$, $\frac{11}{32}$ and $\frac{809}{2048}$, and the staircase stops at the root $\frac12$. On the left, $f(s)=\frac12+\frac14 s+\frac14 s^2$ has mean $\frac34$, and the corners $\frac12$, $\frac{11}{16}$, $\frac{809}{1024}$ climb towards $1$.
 
 \begin{figure}[ht]
 \centering
 \fig{ch03-cobweb}
-\caption{The curve is $f$, the dashed line is the diagonal, and the staircase is the iteration $\eta_{n+1}=f(\eta_n)$ from $\eta_0=0$. Left: masses $\tfrac12,\tfrac14,\tfrac14$, mean $\tfrac34$, and the staircase climbs to $1$. Right: masses $\tfrac14,\tfrac14,\tfrac12$, mean $\tfrac54$, and the staircase stops at the smaller root $\tfrac12$. Computed curves, not sampled trees.}
+\caption{The curve is $f$, the dashed line is the diagonal, and the rust staircase is $\eta_{n+1}=f(\eta_n)$ from $\eta_0=0$. Left: masses $\frac12,\frac14,\frac14$, mean $\frac34$; the staircase climbs to $1$. Right: masses $\frac14,\frac14,\frac12$, mean $\frac54$; the staircase stops at the smaller root $\frac12$.}
 \label{fig:cobweb}
 \end{figure}
 
-On the right, $f(s)=\tfrac14+\tfrac14 s+\tfrac12 s^2$. The first three values are $\eta_1=\tfrac14$, $\eta_2=f(\tfrac14)=\tfrac{11}{32}$, and $\eta_3=f(\tfrac{11}{32})=\tfrac{809}{2048}$. These are the first three corners of the drawn staircase, and they sit below the root $\tfrac12$. On the left, $f(s)=\tfrac12+\tfrac14 s+\tfrac14 s^2$, and the first three values are $\tfrac12$, $\tfrac{11}{16}$, and $\tfrac{809}{1024}$, already past $0.79$ on the way to $1$.
+Chapter~14 meets the same branching count again, when it explores a sparse random graph one vertex at a time.
 
-\section{Catalan numbers}
+\section{Counting without chance: the Catalan numbers}
 
-A generating function is useful even when no probability appears. Its coefficients can count objects rather than carry probability masses. The method is the same: translate a combinatorial decomposition into an algebraic equation. Here is an example already familiar from the ballot problem of Chapter~1.
+A generating function does not need probabilities. Its coefficients can be counts, as for the dice at the start of the chapter. The method stays the same: turn a way of cutting objects into pieces into an equation between functions. Here is a count already met in the ballot problem of Chapter~1.
 
-Let $C_0=1$ and, for $n\ge1$, let $C_n$ be the number of \emph{Dyck paths} of semilength $n$ from Exercise~\ref{ex:catalan}. Write $X$ for an up-step and $Y$ for a down-step. A Dyck path has $n$ steps of each kind, never goes below its starting height, and returns to that height. The empty path is counted by $C_0=1$. For semilength $3$ there are exactly five paths:
+Write $X$ for an up-step and $Y$ for a down-step. A \emph{Dyck path} of semilength $n$ has $n$ steps of each kind, never goes below its starting height, and ends where it started. Let $C_n$ be the number of them, as in Exercise~\ref{ex:catalan}, with $C_0=1$ for the empty path. For semilength $3$ there are exactly five:
 \[
  XXXYYY,\quad XXYXYY,\quad XXYYXY,\quad XYXXYY,\quad XYXYXY.
 \]
-Each stays nonnegative and ends at height $0$. There is no sixth.
+Each stays at height $0$ or above and ends at $0$. There is no sixth. Figure~\ref{fig:c03-dyck3} draws them.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-dyck3}
+\caption{The five Dyck paths of semilength $3$. The rust dot is the first return to height $0$. Below each path, the semilengths of the piece inside the first arch and of the piece after it: $(2,0)$ twice, $(1,1)$ once, $(0,2)$ twice, and $2+1+2=5$.}
+\label{fig:c03-dyck3}
+\end{figure}
+
+\begin{think}
+$C_0=1$, $C_1=1$, $C_2=2$, $C_3=5$. Guess $C_4$ before you read the recurrence. Then check your guess against the rule below.
+\end{think}
+
+A nonempty Dyck path starts with $X$. Follow it until it first comes back to height $0$. That step is a $Y$. Between the opening $X$ and this $Y$ sits a Dyck path, raised by one level, possibly empty. After this $Y$ sits another Dyck path. The cut is reversible: any Dyck path $A$ and any Dyck path $B$ give the path $X\,A\,Y\,B$, whose first return is the $Y$ just written. If $A$ has semilength $i$, then $B$ has semilength $n-1-i$. Therefore
+\[
+ C_n=\sum_{i=0}^{n-1}C_i\,C_{n-1-i},\qquad n\ge1.
+\]
+Check it against Figure~\ref{fig:c03-dyck3}: $C_3=C_0C_2+C_1C_1+C_2C_0=2+1+2=5$. The next value is $C_4=C_0C_3+C_1C_2+C_2C_1+C_3C_0=5+2+2+5=14$.
 
 \begin{figure}[ht]
 \centering
 \fig{ch03-contour}
-\caption{A plane tree on $9$ vertices and the contour walk around it, a Dyck path of $16$ steps, so of semilength $8$. The path first returns to the axis at step $6$, and that step is a $Y$. Between the opening $X$ and this $Y$ is a Dyck path of semilength $2$. After the $Y$ is a Dyck path of semilength $5$. Those two paths are the factors $C_2$ and $C_5$ in the recurrence for $C_8$.}
+\caption{A plane tree on $9$ vertices and the walk around its outline, a Dyck path of $16$ steps. The path first returns to the axis at step $6$. Inside that first arch is a Dyck path of semilength $2$; after it, one of semilength $5$. They are the factors $C_2$ and $C_5$ in one term of the recurrence for $C_8$.}
 \label{fig:contour}
 \end{figure}
 
-A nonempty Dyck path starts with $X$. After that opening step, the first time the tallies of $X$ and $Y$ match again is a later step, and that step is a $Y$. Between the opening $X$ and that $Y$ sits a Dyck path, possibly empty. After that $Y$ sits another. Figure~\ref{fig:contour} is one plane tree. Its contour first returns to the axis at step $6$, and that step is a $Y$. The four steps between the opening $X$ and this $Y$ are a Dyck path of semilength $2$. The ten steps after the $Y$ are a Dyck path of semilength $5$. The walk up to the return, opening $X$ and closing $Y$ included, is a Dyck path of semilength $3$, which is not one of the two factors. Therefore
+Figure~\ref{fig:contour} shows the same cut on a longer path. Walk around a plane tree, and write $X$ each time you go down an edge and $Y$ each time you come back up. The result is a Dyck path. Its first return to the axis is the moment the walk comes back from the first subtree. The four steps inside the first arch form a Dyck path of semilength $2$. The ten steps after the return form one of semilength $5$.
+
+Now let the generating function do the algebra. Every Dyck path of semilength $n$ is a string of $2n$ letters, so $0\le C_n\le\binom{2n}{n}\le4^n$. Hence the series $c(x)=\sum_{n\ge0}C_nx^n$ converges absolutely for $|x|<\frac14$, and we may multiply it by itself and collect terms there. Multiply the recurrence by $x^n$ and add over $n\ge1$. The right side is $x$ times the coefficient of $x^{n-1}$ in $c(x)^2$. So
 \[
- C_n=\sum_{i=0}^{n-1}C_i C_{n-1-i},\qquad n\ge1.
+ c(x)-1=x\,c(x)^2 .
 \]
-Since $0\le C_n\le\binom{2n}{n}\le4^n$, the series $c(x)=\sum_{n\ge0}C_nx^n$ converges absolutely for $|x|<1/4$. We may multiply its series and collect terms there. Multiply the recurrence by $x^n$ and sum:
+For $x\ne0$ with $|x|<\frac14$, the quadratic $xc^2-c+1=0$ has the two solutions $(1\pm\sqrt{1-4x})/(2x)$, with the positive square root. Which one is $c(x)$? Rationalise the minus sign:
 \[
- c(x)-1=x\,c(x)^2.
+ \frac{1-\sqrt{1-4x}}{2x}=\frac{1-(1-4x)}{2x\bigl(1+\sqrt{1-4x}\bigr)}=\frac{2}{1+\sqrt{1-4x}} .
 \]
-The quadratic equation $x c^2-c+1=0$ has solutions $(1\pm\sqrt{1-4x})/(2x)$ for $x\ne0$ and $|x|<1/4$, where the square root denotes the positive root. Rationalise the minus sign:
-\[
- \frac{1-\sqrt{1-4x}}{2x}=\frac{1-(1-4x)}{2x\bigl(1+\sqrt{1-4x}\bigr)}=\frac{2}{1+\sqrt{1-4x}}.
-\]
-The right-hand side tends to $1$ as $x\to0$ from either side. The plus sign is $(1+\sqrt{1-4x})/(2x)$, which is unbounded as $x\to0$. Thus the generating function, which stays bounded near $0$, is
+This tends to $1$ as $x\to0$. The plus sign gives $(1+\sqrt{1-4x})/(2x)$, which is unbounded near $0$. But $c(x)$ stays close to $c(0)=1$ near $0$, because it is a convergent power series. So
 \[
  c(x)=\frac{1-\sqrt{1-4x}}{2x},\qquad 0<|x|<\frac14,
 \]
-and $c(0)=1$. Exercise~\ref{ex:binseries} identifies the series of $(1-4x)^{-1/2}$ and recovers $C_n=\binom{2n}{n}/(n+1)$ from this formula, which matches the count in Chapter~1.
+and $c(0)=1$. Exercise~\ref{ex:binseries} expands $(1-4x)^{-1/2}$ and recovers the closed formula $C_n=\binom{2n}{n}/(n+1)$ of Chapter~1. For $n=4$ it gives $70/5=14$, as the recurrence did.
 
-As a check, the recurrence gives $C_1=C_0C_0=1$, $C_2=C_0C_1+C_1C_0=2$, and $C_3=C_0C_2+C_1C_1+C_2C_0=5$. Those are the paths just listed. Exercise~\ref{ex:binseries} turns the generating function into the exact closed formula $C_n=\binom{2n}{n}/(n+1)$.
+The first-return cut will come back in the random walks of Chapter~8, where the path is no longer counted but walked.
 
-This chapter used one idea three ways: coefficients hold a probability law, products count independent sums, and compositions describe families that reproduce at random. A generating function can also encode deterministic objects, as the Catalan paths show. The first-return decomposition will appear again in Chapter~8's random walks. Before studying random motion, Chapter~4 asks a different question: when many independent outcomes are added, how strongly can their sum depart from its expected value?
+\section{Workshop: how long until two heads in a row?}
+
+Toss a fair coin until two heads appear in a row, and let $T$ be the number of tosses. The first H takes $2$ tosses on average. A tempting guess is that two in a row take $2+2=4$. Test the guess before trusting it.
+
+\emph{Small cases.} The game ends at toss $n$ when tosses $n-1$ and $n$ are heads, and no earlier pair was. List the strings.
+\begin{itemize}
+\item $n=2$: \texttt{HH}. One string, probability $\frac14$.
+\item $n=3$: \texttt{THH}. One string, probability $\frac18$.
+\item $n=4$: \texttt{TTHH}, \texttt{HTHH}. Two strings, probability $\frac2{16}$.
+\item $n=5$: \texttt{TTTHH}, \texttt{THTHH}, \texttt{HTTHH}. Three strings, probability $\frac3{32}$.
+\end{itemize}
+The counts $1,1,2,3$ look like the start of the Fibonacci numbers. Figure~\ref{fig:c03-hhwait} continues the list to $n=13$.
+
+\emph{A failed attempt.} If the mean were $4$, the sum $\sum_n n\,\mathbb P(T=n)$ would be $4$. Its first eleven terms, from $n=2$ to $n=12$, already add to more than $4.4$, and every later term is positive. The guess is wrong. The reason is in the strings: after an H, a T does not leave you where you were. It sends you back to the very start, and the H is wasted.
+
+\emph{The change of view.} Look at the first toss, not the last. Let $c_n$ count the strings of length $n$ whose first \texttt{HH} ends at toss $n$.
+\begin{itemize}
+\item If the first toss is T, it cannot be part of any \texttt{HH}. The other $n-1$ tosses must form a string whose first \texttt{HH} ends at its end: $c_{n-1}$ ways.
+\item If the first two tosses are \texttt{HT}, the T again breaks every pair, and the other $n-2$ tosses form one of $c_{n-2}$ strings.
+\item If the first two tosses are \texttt{HH}, the game is over, so $n=2$.
+\end{itemize}
+So $c_1=0$, $c_2=1$, and $c_n=c_{n-1}+c_{n-2}$ for $n\ge3$. These are the Fibonacci numbers: $c_n=F_{n-1}$, with $F_1=F_2=1$. The guess from the small cases is now a fact.
+
+\emph{The clean argument.} Put $a_n=\mathbb P(T=n)=c_n/2^n$. The recurrence becomes $a_n=\frac12a_{n-1}+\frac14a_{n-2}$ for $n\ge3$. Let $G(s)=\sum_{n\ge2}a_ns^n$ for $s\in[0,1]$. The events $\{T=n\}$ are disjoint, so $\sum_n a_n\le1$ and the series converges. Multiply the recurrence by $s^n$ and add over $n\ge3$:
+\[
+ G(s)-\tfrac14s^2=\tfrac12s\,G(s)+\tfrac14s^2\,G(s).
+\]
+The denominator $4-2s-s^2$ is decreasing on $[0,1]$ and equals $1$ at $s=1$, so it is positive, and
+\[
+ G(s)=\frac{s^2}{4-2s-s^2}.
+\]
+At $s=1$ this is $1$, and the continuity argument at the start of the chapter, which used only that the coefficients have a finite sum, gives $\sum_na_n=G(1)=1$. So two heads in a row do come, with probability $1$, and $G$ is the generating function of the law of $T$. Differentiate:
+\[
+ G'(s)=\frac{2s(4-2s-s^2)+s^2(2+2s)}{(4-2s-s^2)^2}=\frac{8s-2s^2}{(4-2s-s^2)^2},
+\]
+so $G'(1)=6$. By Proposition~\ref{prop:pgfmean}, $\mathbb E[T]=6$. The wasted heads cost two extra tosses on average.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-hhwait}
+\caption{The law of the number of tosses $T$ until two heads in a row. Above each bar is the number of strings of $n$ tosses that first show \texttt{HH} at toss $n$: the Fibonacci numbers. Each bar is that count divided by $2^n$, and the mean is $6$.}
+\label{fig:c03-hhwait}
+\end{figure}
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Toss until the pattern \texttt{HT} appears, and let $U$ be the number of tosses. Find $\mathbb P(U=n)$ and $\mathbb E[U]$. Before you start, explain in one sentence why the answer should differ from the answer for \texttt{HH}.
+
+\textbf{Hint 1.} After the first H, a T finishes the game and an H changes nothing: you still have an H. Nothing is ever wasted. \textbf{Hint 2.} A string whose first \texttt{HT} ends at toss $n$ looks like some T's, then some H's, then one T.
+
+\textbf{Solution.} The string is $\texttt T^a\texttt H^b\texttt T$ with $a\ge0$, $b\ge1$ and $a+b=n-1$. There are $n-1$ choices of $b$, so $\mathbb P(U=n)=(n-1)/2^n$ for $n\ge2$. With $u=s/2$,
+\[
+ \mathbb E[s^U]=\sum_{n\ge2}(n-1)u^n=\frac{u^2}{(1-u)^2},
+\]
+because $\sum_{n\ge2}(n-1)u^{n}=u^2\sum_{j\ge0}(j+1)u^j$ and $\sum_{j\ge0}(j+1)u^j=(1-u)^{-2}$ by multiplying two geometric series. The derivative in $u$ is $2u/(1-u)^3$, which is $8$ at $u=\frac12$. The derivative in $s$ is half of that, so $\mathbb E[U]=4$. Here the guess $2+2$ is right, because the wait for the H and the wait for the T are two separate geometric waits.
+
+\section*{What this chapter prepares}
+
+A probability law is now a function. Products of these functions add independent variables. Composition adds a random number of them. One composition, repeated, follows a family tree, and the smallest root of $s=f(s)$ decides whether the tree lives forever. The same algebra counted Dyck paths and waited for two heads in a row.
+
+Every generating function in this chapter was used on $[0,1]$. The next chapter evaluates one beyond that interval. For the number $S$ of heads in $n$ fair tosses, $\mathbb E[e^{\lambda S}]$ is the generating function $\bigl(\frac12+\frac12s\bigr)^n$ at $s=e^\lambda$. That number answers a question that the variance answers badly. In $1000$ fair tosses, how likely are $600$ heads or more? Chebyshev's inequality from Volume~1 says at most $1/40$. The truth is below one in a billion, and Chapter~4 proves a bound of that size.
 
 \section{Exercises}
 
 \begin{exercise}[$\star$]\label{ex:thinning}
-Each point of a Poisson$(\lambda)$ count is kept with probability $p$, independently. Show that the number kept is Poisson$(\lambda p)$.
+Each point of a Poisson$(\lambda)$ count is kept with probability $p$, independently. Show that the number of points kept is Poisson$(\lambda p)$.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:golden}
-In Example~\ref{ex:binary} with $p=2/3$, the extinction probability is $1/2$. Check the fixed-point equation numerically at $s=1/2$, and compute the mean number of children.
+In Example~\ref{ex:binary} with $p=2/3$, the extinction probability is $1/2$. Check the fixed-point equation at $s=1/2$, and compute the mean number of sons.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:lotka}
@@ -343,18 +520,18 @@ Take $p_0=1/4$, $p_1=1/2$, $p_2=1/4$. Find the extinction probability and the me
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:randomsumvar}
-Under the hypotheses of Proposition~\ref{prop:randomsum}, assume $\mathbb E[X_1^2]$ and $\mathbb E[N^2]$ are finite. Show that $\mathbb E[S]=\mathbb E[N]\,\mathbb E[X_1]$ and
+Under the hypotheses of Proposition~\ref{prop:randomsum}, assume $\mathbb E[X_1^2]$ and $\mathbb E[N^2]$ are finite, where $X_1$ is one summand. Show that $\mathbb E[S]=\mathbb E[N]\,\mathbb E[X_1]$ and
 \[
  \operatorname{Var}S=\mathbb E[N]\,\operatorname{Var}X_1+\operatorname{Var}N\,(\mathbb E[X_1])^2.
 \]
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:progeny}
-Let $T=Z_0+Z_1+\cdots$ be the total progeny in a Galton--Watson process, including the founder, and let $h(s)=\mathbb E[s^T\mathbf 1_{T<\infty}]$. Show that $h(s)=s f(h(s))$ for $s\in[0,1]$.
+Let $T=Z_0+Z_1+\cdots$ be the total number of men in a Galton--Watson family, founder included, and let $h(s)=\mathbb E[s^T\mathbf 1_{T<\infty}]$. Show that $h(s)=s f(h(s))$ for $s\in[0,1]$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:firstpassage}
-A walk on the integers starts at $0$ and steps $+1$ with probability $p\in(0,1)$ and $-1$ with probability $q=1-p$, independently. Let $\tau$ be the first time the walk reaches $+1$, or $\infty$ if it never does. Let $F(s)=\mathbb E[s^\tau\mathbf 1_{\tau<\infty}]$. Show that $F(s)=ps+qs F(s)^2$ for $s\in[0,1)$, and that $P(\tau<\infty)=\min(1,p/q)$.
+A walk on the integers starts at $0$ and steps $+1$ with probability $p\in(0,1)$ and $-1$ with probability $q=1-p$, independently. Let $\tau$ be the first time the walk reaches $+1$, or $\infty$ if it never does. Let $F(s)=\mathbb E[s^\tau\mathbf 1_{\tau<\infty}]$. Show that $F(s)=ps+qs F(s)^2$ for $s\in[0,1)$, and that $\mathbb P(\tau<\infty)=\min(1,p/q)$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:binseries}
@@ -368,16 +545,15 @@ Let $a_n=\binom{2n}{n}$ and $g(x)=\sum_{n\ge0}a_n x^n$ for $|x|<1/4$.
 \end{exercise}
 
 \begin{exercise}[$\star\star\star$]\label{ex:poissongw}
-Let the offspring law be Poisson$(c)$ with $c>1$, and let $\rho=1-\eta$ be the survival probability. Show that $\rho$ is the unique root in $(0,1]$ of $1-\rho=e^{-c\rho}$, and that $\rho\sim 2(c-1)$ as $c\downarrow1$.
+Let the law of the number of sons be Poisson$(c)$ with $c>1$, and let $\rho=1-\eta$ be the survival probability. Show that $\rho$ is the unique root in $(0,1]$ of $1-\rho=e^{-c\rho}$, and that $\rho\sim 2(c-1)$ as $c\downarrow1$.
 \end{exercise}
-
 
 \begin{exercise}[$\star\star$]\label{pb:sicherman}
 Find every pair of dice with six faces each, every face a positive integer, repetitions allowed, such that the sum of one independent throw of each die has the same law as the sum of two ordinary dice. Ordinary faces are $1,2,3,4,5,6$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{pb:loaded}
-Two dice have faces $1,2,\ldots,n$, with $n\ge2$. The first shows $i$ with probability $p_i$ and the second shows $j$ with probability $q_j$, independently. Show that their sum cannot be uniform on $\{2,3,\ldots,2n\}$. For $n=6$, give one proof from real roots and one from the inequality below, which in fact works for every $n\ge2$.
+Two dice have faces $1,2,\ldots,n$, with $n\ge2$. The first shows $i$ with probability $p_i$ and the second shows $j$ with probability $q_j$, independently. Show that their sum cannot be uniform on $\{2,3,\ldots,2n\}$. For $n=6$, give two proofs: one from real roots of polynomials, and one from the arithmetic--geometric mean inequality applied to the extreme coefficients. The second proof works for every $n\ge2$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{pb:subsetsum}
@@ -388,10 +564,26 @@ Let $p$ be an odd prime.
 \end{enumerate}
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c03:ex:threedice}
+Use the polynomial $(s+\cdots+s^6)^3$ to find the probabilities that three fair dice total $11$ and $12$. Explain why these equal the probabilities of $10$ and $9$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c03:ex:familysize}
+In a Galton--Watson family with mean number of sons $m<1$, show that the expected number of men in generations $0$ through $n$ is $(1-m^{n+1})/(1-m)$, so it stays below $1/(1-m)$. For the masses $\frac12,\frac14,\frac14$ of Figure~\ref{fig:cobweb}, find that bound, and bound the chance that the name is still alive in generation $10$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c03:ex:geomsons}
+Let $\mathbb P(X=k)=(1-a)a^k$ for $k=0,1,2,\ldots$, with $0<a<1$. Find the generating function, the mean, and the extinction probability of the Galton--Watson process with this law of sons. Evaluate them at $a=\frac23$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c03:ex:hhh}
+Toss a fair coin until three heads appear in a row, and let $T$ be the number of tosses. Find the generating function of $T$ and show that $\mathbb E[T]=14$.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:thinning}
-Condition on the Poisson count. Each point of a Poisson count is kept with probability $p$, so the exponent $\lambda(s-1)$ becomes $\lambda p(s-1)$.
+Condition on the Poisson count. Given $n$ points, the number kept is binomial. The exponent $\lambda(s-1)$ becomes $\lambda p(s-1)$.
 \end{hint}
 \begin{hint}{ex:golden}
 Substitute $s=1/2$ into $1-p+ps^2$.
@@ -400,24 +592,22 @@ Substitute $s=1/2$ into $1-p+ps^2$.
 The equation $s=(1+s)^2/4$ has a double root at $1$. The mean is $1$, and the law is not concentrated at $1$.
 \end{hint}
 \begin{hint}{ex:randomsumvar}
-Differentiate $g(f(s))$, or condition on $N$ and use $\mathbb E[S\mid N]=N\mathbb E[X_1]$.
+Condition on $N$, and use $\mathbb E[S\mid N]=N\,\mathbb E[X_1]$ and $\operatorname{Var}(S\mid N)=N\operatorname{Var}X_1$.
 \end{hint}
 \begin{hint}{ex:progeny}
-The founder contributes the factor $s$, and each of their children starts an independent copy of the total progeny. Remember that the indicator $\mathbf 1_{T<\infty}$ counts only finite trees.
+The founder contributes the factor $s$, and each of his sons starts an independent copy of the whole family. The indicator $\mathbf 1_{T<\infty}$ keeps only finite trees.
 \end{hint}
 \begin{hint}{ex:firstpassage}
-The first step is $+1$, and then $\tau=1$, or the first step is $-1$ and the walk must reach $0$ and then $+1$, two independent copies of $\tau$.
+Either the first step is $+1$, and then $\tau=1$, or it is $-1$, and the walk must climb from $-1$ to $0$ and then from $0$ to $+1$: two independent copies of $\tau$.
 \end{hint}
 \begin{hint}{ex:binseries}
 The ratio $a_n/a_{n-1}$ is the coefficient relation that $(1-4x)g'=2g$ asks for. Then differentiate $(1-4x)^{1/2}g(x)$.
 \end{hint}
 \begin{hint}{ex:poissongw}
-Set $\rho=1-s$ in $s=e^{c(s-1)}$. For the near-critical slope, first show $\rho(c)\to0$ as $c\downarrow1$, then use the second-order Taylor expansion of $e^{-c\rho}$. Direct implicit differentiation at the critical point is singular and is not a proof of the asymptotic.
+Set $\rho=1-s$ in $s=e^{c(s-1)}$. For the behaviour near $c=1$, first show $\rho\to0$ as $c\downarrow1$, then expand $e^{-c\rho}$ to second order with a remainder that is uniform in $c$.
 \end{hint}
-
-
 \begin{hint}{pb:sicherman}
-The ordinary generating function factors as $x(1+x)(1+x+x^2)(1-x+x^2)$. Peel those factors with the polynomial form of Bézout's identity. The value at $1$ counts the faces.
+The ordinary die factors as $x(1+x)(1+x+x^2)(1-x+x^2)$. Share those factors between two dice with the polynomial form of B\'ezout's identity. The value at $1$ counts the faces.
 \end{hint}
 \begin{hint}{pb:loaded}
 For the root proof, a real polynomial of degree $5$ has a real root, while $1+x+\cdots+x^{10}$ does not. For the inequality, the two extreme coefficients are $p_1q_1$ and $p_nq_n$, and the middle coefficient contains $p_1q_n+p_nq_1$.
@@ -425,73 +615,85 @@ For the root proof, a real polynomial of degree $5$ has a real root, while $1+x+
 \begin{hint}{pb:subsetsum}
 Average $\omega^{j\cdot\text{sum}}$ over the $p$th roots of unity. On $\{1,\ldots,2p\}$ each residue appears twice.
 \end{hint}
+\begin{hint}{c03:ex:threedice}
+Count the triples in $\{0,\ldots,5\}$ with sum $8$ or $9$, as in Galileo's example. For the symmetry, replace each face $x$ by $7-x$.
+\end{hint}
+\begin{hint}{c03:ex:familysize}
+Add the means $\mathbb E[Z_k]=m^k$. For the second part, $Z_{10}\ge1$ on the event that the name is alive.
+\end{hint}
+\begin{hint}{c03:ex:geomsons}
+The generating function is a geometric series. The fixed-point equation becomes a quadratic with the root $1$.
+\end{hint}
+\begin{hint}{c03:ex:hhh}
+Condition on how the string begins: \texttt T, \texttt{HT}, \texttt{HHT} or \texttt{HHH}. Count strings first, as in the workshop, then pass to the generating function.
+\end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:thinning}
-\idea A binomial thinning of a Poisson generating function is a shift of the exponent.
-\writeup Given $N=n$, the number kept is binomial$(n,p)$, with generating function $(1-p+ps)^n$. Remove the conditioning:
+\idea Thinning a Poisson count multiplies its parameter by $p$. In the generating function this is a change in the exponent.
+\writeup Given $N=n$, the number kept is binomial$(n,p)$, with generating function $(1-p+ps)^n$. This is the random sum of Proposition~\ref{prop:randomsum}, with $g(u)=e^{\lambda(u-1)}$ and $f(s)=1-p+ps$. So
 \[
- \sum_{n\ge0}e^{-\lambda}\frac{\lambda^n}{n!}(1-p+ps)^n=\exp\bigl(\lambda(1-p+ps)-\lambda\bigr)=\exp(\lambda p(s-1)).
+ \sum_{n\ge0}e^{-\lambda}\frac{\lambda^n}{n!}(1-p+ps)^n=\exp\bigl(\lambda(1-p+ps)-\lambda\bigr)=\exp\bigl(\lambda p(s-1)\bigr).
 \]
-That is the Poisson$(\lambda p)$ function.
+That is the Poisson$(\lambda p)$ function, and Proposition~\ref{prop:pgfcoeff} says the function determines the law.
 \end{solution}
 
 \begin{solution}{ex:golden}
-\idea One substitution checks a root. The mean is the derivative, or a direct sum.
-\writeup With $p=2/3$, $f(1/2)=1-2/3+(2/3)(1/4)=1/3+1/6=1/2$. The mean is $2p=4/3>1$, in agreement with survival probability $1-1/2=1/2$.
+\idea One substitution checks a root. The mean is $2p$.
+\writeup With $p=2/3$, $f(1/2)=1-2/3+(2/3)(1/4)=1/3+1/6=1/2$. So $\frac12$ is a root, and Example~\ref{ex:binary} shows it is the smaller one. The mean is $2p=4/3>1$, which matches a positive survival probability $1-1/2=1/2$.
 \end{solution}
 
 \begin{solution}{ex:lotka}
-\idea The mean equals $1$ and the distribution is not a single child for certain, so Theorem~\ref{thm:extinction} gives extinction probability $1$.
-\writeup $f(s)=\tfrac14+\tfrac12 s+\tfrac14 s^2=\bigl((1+s)/2\bigr)^2$. Then $f'(s)=(1+s)/2$ and $f'(1)=1$. Since $p_1=1/2<1$, the theorem yields $\eta=1$. The equation $s=f(s)$ is $(1-s)^2=0$, a double root at $1$, so there is no smaller root in $[0,1)$.
+\idea The mean is $1$ and the law is not one son for certain, so Theorem~\ref{thm:extinction} gives extinction with probability $1$.
+\writeup $f(s)=\frac14+\frac12 s+\frac14 s^2=\bigl((1+s)/2\bigr)^2$. Then $f'(s)=(1+s)/2$ and $f'(1)=1$. Since $p_1=1/2<1$, the theorem gives $\eta=1$. Directly, $s=f(s)$ is $4s=(1+s)^2$, that is $(1-s)^2=0$: a double root at $1$, and no root in $[0,1)$.
 \end{solution}
 
 \begin{solution}{ex:randomsumvar}
 \idea Condition on $N$. The conditional mean is linear in $N$, and the conditional variance is $N$ times one variance.
-\writeup Given $N=n$, $S$ is a sum of $n$ independent copies, so $\mathbb E[S\mid N=n]=n\mu$ and $\operatorname{Var}(S\mid N=n)=n\sigma^2$, where $\mu=\mathbb E[X_1]$ and $\sigma^2=\operatorname{Var}X_1$. Therefore $\mathbb E[S]=\mathbb E[\mathbb E[S\mid N]]=\mu\mathbb E[N]$. The law of total variance, which is the computation
+\writeup Write $\mu=\mathbb E[X_1]$ and $\sigma^2=\operatorname{Var}X_1$. Given $N=n$, $S$ is a sum of $n$ independent copies, so $\mathbb E[S\mid N=n]=n\mu$ and $\operatorname{Var}(S\mid N=n)=n\sigma^2$. Averaging over $N$, $\mathbb E[S]=\mu\,\mathbb E[N]$. For the second moment,
 \[
- \mathbb E[S^2]=\mathbb E\bigl[\mathbb E[S^2\mid N]\bigr]=\mathbb E\bigl[\operatorname{Var}(S\mid N)+(\mathbb E[S\mid N])^2\bigr]
- =\sigma^2\mathbb E[N]+\mu^2\mathbb E[N^2],
+ \mathbb E[S^2]=\sum_n\mathbb P(N=n)\bigl(n\sigma^2+n^2\mu^2\bigr)=\sigma^2\,\mathbb E[N]+\mu^2\,\mathbb E[N^2].
 \]
-gives $\operatorname{Var}S=\sigma^2\mathbb E[N]+\mu^2\mathbb E[N^2]-\mu^2(\mathbb E[N])^2=\mathbb E[N]\sigma^2+(\mathbb E[X_1])^2\operatorname{Var}N$.
+Subtract $(\mathbb E S)^2=\mu^2(\mathbb E N)^2$:
+\[
+ \operatorname{Var}S=\sigma^2\,\mathbb E[N]+\mu^2\bigl(\mathbb E[N^2]-(\mathbb E N)^2\bigr)=\mathbb E[N]\operatorname{Var}X_1+(\mathbb E[X_1])^2\operatorname{Var}N.
+\]
+All the sums have nonnegative terms or converge absolutely, because the second moments are finite.
 \end{solution}
 
 \begin{solution}{ex:progeny}
-\idea One individual, then a random number of independent copies of the same total.
-\writeup If the founder has $k$ children, the total progeny is $1$ plus $k$ independent copies of $T$. The whole tree is finite exactly when each child starts a finite tree. If the founder has no children, the product over children is the empty product, equal to $1$. If there are $k$ children, independence multiplies the $k$ copies' contributions $h(s)$. The founder contributes the extra factor $s$:
+\idea One man, then a random number of independent copies of the same total.
+\writeup If the founder has $k$ sons, the total is $1$ plus the totals of $k$ independent families, each a copy of $T$. The whole tree is finite exactly when each son's family is finite. If $k=0$, the product over sons is empty and equals $1$. If $k\ge1$, independence multiplies the $k$ contributions $h(s)$. The founder adds the factor $s$:
 \[
- \mathbb E[s^T\mathbf 1_{T<\infty}]=\sum_{k\ge0}p_k s\,\bigl(h(s)\bigr)^k=s f\bigl(h(s)\bigr).
+ \mathbb E[s^T\mathbf 1_{T<\infty}]=\sum_{k\ge0}p_k\, s\,\bigl(h(s)\bigr)^k=s f\bigl(h(s)\bigr).
 \]
 \end{solution}
 
 \begin{solution}{ex:firstpassage}
-\idea One step up finishes the wait. One step down leaves two successive climbs, each distributed as $\tau$.
-\writeup With probability $p$ the first step is $+1$ and $\tau=1$. With probability $q$ the first step is $-1$. To get from $-1$ to $+1$, the walk must first reach $0$, then reach $+1$. Each climb has the same distribution as $\tau$ by translation of the independent-step model. Why may we multiply their generating functions? Partition the outcomes by the finite length and the exact steps of the first climb. Given each such finite record, the unused later steps still follow the original independent law. Summing over those records shows that the second climb is independent of the first. If the first climb never finishes, the total $\tau$ is infinite and contributes zero for $0\le s<1$. Therefore
+\idea One step up finishes the wait. One step down leaves two climbs in succession, each distributed as $\tau$.
+\writeup With probability $p$ the first step is $+1$ and $\tau=1$. With probability $q$ it is $-1$. To get from $-1$ to $+1$, the walk must first reach $0$, then reach $+1$. Each climb has the law of $\tau$, because the steps are independent and the walk does not depend on where it starts. Why may we multiply their generating functions? Split the outcomes by the exact steps of the first climb, a finite record when the climb finishes. Given each such record, the later steps still have the original independent law. Summing over those records shows that the second climb is independent of the first. If the first climb never finishes, $\tau=\infty$, which contributes $0$ for $0\le s<1$. Therefore
 \[
  F(s)=ps\cdot1+qs\,F(s)\,F(s).
 \]
-The quadratic $qs F^2-F+ps=0$ gives $F(s)=\bigl(1-\sqrt{1-4pqs^2}\bigr)/(2qs)$ for $q>0$, taking the root that vanishes at $s=0$. Let $s\uparrow1$. Then $P(\tau<\infty)=F(1-)$ equals the smaller of $1$ and the value $(1-|p-q|)/(2q)$. If $p\ge q$, then $|p-q|=p-q$ and $(1-(p-q))/(2q)=(1-p+q)/(2q)=(2q)/(2q)=1$. If $p<q$, then $|p-q|=q-p$ and $(1-(q-p))/(2q)=(1-q+p)/(2q)=(2p)/(2q)=p/q$. So $P(\tau<\infty)=\min(1,p/q)$.
+For $0<s<1$ the quadratic $qs F^2-F+ps=0$ has the roots $\bigl(1\pm\sqrt{1-4pqs^2}\bigr)/(2qs)$. The root with the plus sign is larger than $1$: this is clear if $2qs\le1$, and otherwise squaring shows that $\sqrt{1-4pqs^2}>2qs-1$ is equivalent to $4qs>4qs^2$, which holds because $s<1$. Since $0\le F(s)\le1$, $F(s)=\bigl(1-\sqrt{1-4pqs^2}\bigr)/(2qs)$. Let $s\uparrow1$. Then $\mathbb P(\tau<\infty)=\lim_{s\uparrow1}F(s)=(1-|p-q|)/(2q)$, because $1-4pq=(p-q)^2$. If $p\ge q$, this is $(1-p+q)/(2q)=2q/(2q)=1$. If $p<q$, it is $(1-q+p)/(2q)=2p/(2q)=p/q$. So $\mathbb P(\tau<\infty)=\min(1,p/q)$.
 \end{solution}
 
 \begin{solution}{ex:binseries}
-\idea The central binomial coefficients satisfy a first-order ratio. That ratio is a differential equation, and the equation has one bounded solution.
+\idea The central binomial coefficients satisfy a first-order ratio. That ratio is a differential equation, and the equation has one solution with value $1$ at $0$.
 \writeup (a) For $n\ge1$,
 \[
  \frac{a_n}{a_{n-1}}=\frac{(2n)!}{(n!)^2}\cdot\frac{((n-1)!)^2}{(2n-2)!}=\frac{(2n)(2n-1)}{n^2}=\frac{2(2n-1)}{n}.
 \]
-Hence $n a_n=2(2n-1)a_{n-1}=(4n-2)a_{n-1}$. On $|x|<1/4$ the ratio test gives a positive radius of convergence $1/4$, because $a_n/a_{n-1}\to4$. The differentiated series needs its own check. Volume~1 does not prove termwise differentiation of a general power series, and the bound $p_n\le1$ in Proposition~\ref{prop:pgfcoeff} does not cover $a_n=\binom{2n}{n}$. For $|x|\le r<1/4$ and for an increment small enough that $|x|$ and $|x+h|$ are at most some $r'$ with $r<r'<1/4$, the difference quotient of $x^n$ is at most $n(r')^{n-1}$. The series $\sum n a_n (r')^{n-1}$ converges: the ratio of successive terms tends to $4r'<1$. The tail argument in the proof of Proposition~\ref{prop:pgfcoeff} therefore differentiates $g$ term by term on $|x|\le r$. The coefficient of $x^{n-1}$ in $(1-4x)g'(x)$ is $n a_n-4(n-1)a_{n-1}=(4n-2)a_{n-1}-4(n-1)a_{n-1}=2a_{n-1}$, which is the coefficient of $x^{n-1}$ in $2g(x)$.
+Hence $n a_n=(4n-2)a_{n-1}$. Since $a_n/a_{n-1}\to4$, the series $g$ converges for $|x|<1/4$. To differentiate it term by term, fix $r<r'<1/4$. For $|x|\le r$ and $|x+h|\le r'$, the difference quotient of $x^n$ is at most $n(r')^{n-1}$ in absolute value, and $\sum n a_n (r')^{n-1}$ converges, since the ratio of successive terms tends to $4r'<1$. The tail argument in the proof of Proposition~\ref{prop:pgfcoeff} therefore applies, with $d_n=na_n(r')^{n-1}$ as the dominating series, and differentiates $g$ term by term on $|x|\le r$. The coefficient of $x^{n-1}$ in $(1-4x)g'(x)$ is $n a_n-4(n-1)a_{n-1}=(4n-2)a_{n-1}-(4n-4)a_{n-1}=2a_{n-1}$, which is the coefficient of $x^{n-1}$ in $2g(x)$.
 
-(b) Let $u(x)=(1-4x)^{1/2}g(x)$ for $|x|<1/4$. Differentiating the product and using $g'=2g/(1-4x)$ gives
-\begin{align*}
- u'
- &=(-2)(1-4x)^{-1/2}g+(1-4x)^{1/2}\cdot\frac{2g}{1-4x}\\
- &=(-2)(1-4x)^{-1/2}g+2(1-4x)^{-1/2}g\\
- &=0.
-\end{align*}
-So $u$ is constant. At $x=0$ it equals $1$. Therefore $g(x)=(1-4x)^{-1/2}$.
+(b) Let $u(x)=(1-4x)^{1/2}g(x)$ for $|x|<1/4$. The product rule and $g'=2g/(1-4x)$ give
+\[
+ u'=-2(1-4x)^{-1/2}g+(1-4x)^{1/2}\cdot\frac{2g}{1-4x}=-2(1-4x)^{-1/2}g+2(1-4x)^{-1/2}g=0.
+\]
+So $u$ is constant, and $u(0)=1$. Therefore $g(x)=(1-4x)^{-1/2}$.
 
-(c) 
+(c)
 \[
  \binom{-1/2}{j}=\frac{\bigl(-\tfrac12\bigr)\bigl(-\tfrac32\bigr)\cdots\bigl(\tfrac12-j\bigr)}{j!}
  =\frac{(-1)^j\,1\cdot3\cdot5\cdots(2j-1)}{2^j\,j!}.
@@ -500,26 +702,27 @@ Multiply by $(-4)^j=(-1)^j 2^{2j}$:
 \[
  \binom{-1/2}{j}(-4)^j=\frac{2^j\,1\cdot3\cdots(2j-1)}{j!}.
 \]
-And $\binom{2j}{j}=(2j)!/(j!)^2$ equals the same quantity, because $(2j)!=2^j j!\,1\cdot3\cdots(2j-1)$.
+And $\binom{2j}{j}=(2j)!/(j!)^2$ is the same number, because $(2j)!=\bigl(2\cdot4\cdots2j\bigr)\bigl(1\cdot3\cdots(2j-1)\bigr)=2^j j!\,1\cdot3\cdots(2j-1)$.
 
 (d) From the chapter, $xc(x)=(1-\sqrt{1-4x})/2$. Differentiate:
 \[
  \frac{\mathrm d}{\mathrm dx}\bigl(xc(x)\bigr)=\frac{1}{\sqrt{1-4x}}=g(x).
 \]
-Since $0\le C_n\le4^n$, the same ratio test shows that $\sum (n+1)C_n r^n$ converges for every $r<1/4$. The argument of part~(a) therefore differentiates the series $xc(x)=\sum_{n\ge0}C_n x^{n+1}$ term by term, and the derivative is $\sum_{n\ge0}(n+1)C_n x^n$. Comparing coefficients with $g$ gives $(n+1)C_n=\binom{2n}{n}$.
+Since $0\le C_n\le4^n$, the series $\sum (n+1)C_n (r')^n$ converges for every $r'<1/4$, so the argument of part~(a) differentiates $xc(x)=\sum_{n\ge0}C_n x^{n+1}$ term by term. The derivative is $\sum_{n\ge0}(n+1)C_n x^n$. Two power series that agree near $0$ have the same coefficients, because the derivatives at $0$ recover them, as in Proposition~\ref{prop:pgfcoeff}. So $(n+1)C_n=\binom{2n}{n}$.
 \end{solution}
 
 \begin{solution}{ex:poissongw}
-\idea The Poisson generating function is exponential, so the fixed-point equation is transcendental and still elementary.
-\writeup Here $f(s)=\exp(c(s-1))$. The equation $s=f(s)$ is $s=e^{c(s-1)}$. Set $\rho=1-s$. Then $1-\rho=\exp(-c\rho)$. At $\rho=0$ both sides equal $1$. The derivative of the right side at $0$ is $-c e^{0}=-c$, and the derivative of the left side is $-1$. For $c>1$ the graphs meet again in $(0,1)$: consider $\phi(\rho)=e^{-c\rho}-(1-\rho)$. Then $\phi(0)=0$, $\phi'(0)=1-c<0$, so $\phi$ is negative just to the right of $0$, and $\phi(1)=e^{-c}>0$, so a root exists in $(0,1)$. Uniqueness: $\phi''(\rho)=c^2 e^{-c\rho}>0$, so $\phi'$ has at most one zero and $\phi$ has at most two zeros. One is at $0$, so there is exactly one in $(0,1)$. Theorem~\ref{thm:extinction} says $\eta$ is the smallest root of $s=f(s)$ in $[0,1]$, hence $\eta=1-\rho$ for this $\rho$, and the survival probability is $\rho$.
+\idea The Poisson generating function is an exponential, so the fixed-point equation is transcendental, and still elementary.
+\writeup Here $f(s)=e^{c(s-1)}$. Put $\rho=1-s$. Then $s=f(s)$ becomes $1-\rho=e^{-c\rho}$. Let $\phi(\rho)=e^{-c\rho}-(1-\rho)$ on $[0,1]$. Then $\phi(0)=0$ and $\phi'(0)=1-c<0$, so $\phi$ is negative just to the right of $0$. Also $\phi(1)=e^{-c}>0$. The intermediate value theorem gives a root in $(0,1)$. Since $\phi''(\rho)=c^2 e^{-c\rho}>0$, $\phi'$ is increasing and has at most one zero, so $\phi$ has at most two zeros. One is at $0$, so there is exactly one in $(0,1)$, and $\rho=1$ is not a root. By Theorem~\ref{thm:extinction}, $\eta$ is the smallest root of $s=f(s)$, which corresponds to the largest root $\rho$ of $\phi$. So the survival probability is this unique $\rho\in(0,1)$.
 
-For the near-critical slope, avoid differentiating the root branch at the singular point $c=1$. Instead expand $e^{-c\rho}=1-c\rho+c^2\rho^2/2+O(\rho^3)$ for $c\in[1,2]$ and $\rho\in[0,1]$, with a uniform remainder. Then $1-\rho=1-c\rho+c^2\rho^2/2+O(\rho^3)$, so $\rho(c-1)=c^2\rho^2/2+O(\rho^3)$. For $\rho\ne0$, $c-1=c^2\rho/2+O(\rho^2)$. As $c\downarrow1$, $\rho\to0$: any subsequential limit $r\in[0,1]$ would solve $1-r=e^{-r}$, whose only solution is $r=0$ (since $e^{-r}>1-r$ for $r>0$). The Taylor remainder is uniform for $c\in[1,2]$ and $0\le\rho\le1$, so the preceding identity then gives $\rho\sim2(c-1)$.
+For the behaviour near $c=1$, work with the equation itself. Taylor's theorem with remainder gives $e^{-c\rho}=1-c\rho+\frac12c^2\rho^2+R$ with $|R|\le\frac16c^3\rho^3\le\frac86\rho^3$ for $c\in[1,2]$ and $\rho\in[0,1]$. Substituting into $1-\rho=e^{-c\rho}$ gives $\rho(c-1)=\frac12c^2\rho^2+R$. Divide by $\rho>0$: $c-1=\frac12c^2\rho+O(\rho^2)$, uniformly in $c\in[1,2]$.
+
+It remains to see that $\rho\to0$ as $c\downarrow1$. If not, some sequence $c_j\downarrow1$ has $\rho(c_j)\to r>0$ along a subsequence, since all values lie in $[0,1]$. Passing to the limit in $1-\rho=e^{-c\rho}$ gives $1-r=e^{-r}$. But $e^{-r}>1-r$ for $r>0$, because $e^{-r}-(1-r)$ is $0$ at $0$ and has derivative $1-e^{-r}>0$. So $\rho\to0$, and then $c-1=\frac12\rho\,(1+o(1))$, that is, $\rho\sim2(c-1)$.
 \end{solution}
-
 
 \begin{solution}{pb:sicherman}
 \idea A die is a polynomial with nonnegative integer coefficients. The sum of two independent dice multiplies the polynomials, so the question is how the ordinary square factors.
-\writeup Let the faces be $a_1,\ldots,a_6$ and set $A(x)=\sum_i x^{a_i}$. Then $A$ has nonnegative integer coefficients, $A(1)=6$, and $A(0)=0$ because every face is positive. If $B$ is the polynomial of the second die, equal sum-laws mean equal numbers of ways to make each total, hence
+\writeup Let the faces be $a_1,\ldots,a_6$ and set $A(x)=\sum_i x^{a_i}$. Then $A$ has nonnegative integer coefficients, $A(1)=6$, and $A(0)=0$ because every face is positive. If $B$ is the polynomial of the second die, equal laws of the sum mean equal numbers of ways to make each total, hence
 \[
  A(x)B(x)=(x+x^2+\cdots+x^6)^2.
 \]
@@ -527,15 +730,15 @@ The identity
 \[
  x+\cdots+x^6=x(1+x)(1+x+x^2)(1-x+x^2)
 \]
-is a direct multiplication: $(1+x)(1-x+x^2)=1+x^3$, and $(1+x^3)(1+x+x^2)=1+x+\cdots+x^5$. The factors $1+x$, $1+x+x^2$ and $1-x+x^2$ are irreducible over $\R$. The first has degree $1$. Each quadratic has discriminant $1-4=-3<0$, so it has no real root. Volume~1, Chapter~6, proves that a real quadratic with negative discriminant is irreducible over $\R$.
+is a direct multiplication: $(1+x)(1-x+x^2)=1+x^3$, and $(1+x^3)(1+x+x^2)=1+x+\cdots+x^5$. The factors $1+x$, $1+x+x^2$ and $1-x+x^2$ are irreducible over $\R$. The first has degree $1$. Each quadratic has discriminant $1-4=-3<0$, so it has no real root, and Volume~1, Chapter~6, proves that such a quadratic is irreducible over $\R$.
 
-Let $D$ be any one of these monic irreducible factors. Volume~1, Chapter~6, gives a monic gcd of two polynomials, equal either to $1$ or to $D$ because $D$ is irreducible. If $D$ does not divide $A$, that gcd is $1$, and the Bézout identity in the same chapter says $D$ divides $B$. Any other irreducible real factor of $A$ would divide the product, hence would divide one of these four factors and would equal it. Peeling therefore writes
+Let $D$ be any one of these monic irreducible factors. Volume~1, Chapter~6, gives a monic gcd of two polynomials. The gcd of $D$ and $A$ is either $1$ or $D$, because $D$ is irreducible. If $D$ does not divide $A$, that gcd is $1$, and the B\'ezout identity of the same chapter shows that $D$ divides $B$. Any other irreducible real factor of $A$ would divide the product, hence would divide one of these four factors and would equal it. Sharing the factors therefore writes
 \[
  A(x)=\lambda x^a(1+x)^b(1+x+x^2)^c(1-x+x^2)^d
 \]
 with $0\le a,b,c,d\le2$, and $B$ carries the complementary exponents. The displayed factors are monic, so $\lambda$ is the leading coefficient of $A$, a positive integer. The leading coefficient of $B$ is $1/\lambda$, also a positive integer, so $\lambda=1$.
 
-Evaluate at $x=1$. The four factors take the values $1$, $2$, $3$ and $1$, so $A(1)=2^b3^c=6$. Thus $b=c=1$. Since $A(0)=0$ and $B(0)=0$, both dice contribute at least one factor $x$, so $a=1$. Only $d\in\{0,1,2\}$ remains. If $d=1$, both dice are ordinary. If $d=0$,
+Evaluate at $x=1$. The four factors take the values $1$, $2$, $3$ and $1$, so $A(1)=2^b3^c=6$. Thus $b=c=1$, and likewise for $B$. Since $A(0)=0$ and $B(0)=0$, each die takes one factor $x$, so $a=1$. Only $d\in\{0,1,2\}$ remains. If $d=1$, both dice are ordinary. If $d=0$,
 \[
  A(x)=x(1+x)(1+x+x^2)=x+2x^2+2x^3+x^4,
 \]
@@ -543,23 +746,23 @@ the faces $1,2,2,3,3,4$. The complementary polynomial $B(x)=x+x^3+x^4+x^5+x^6+x^
 \end{solution}
 
 \begin{solution}{pb:loaded}
-\idea Multiply the probability generating functions. A uniform sum on $2,\ldots,2n$ has a generating function with no real root of the kind an odd-degree factor would force, and its middle coefficient is too small for the extreme ones.
+\idea Multiply the probability generating functions. The uniform sum has a generating function with no real root, which an odd-degree factor would force, and its middle coefficient is too small for its extreme ones.
 \writeup Write $A(x)=\sum_{i=1}^n p_i x^{i-1}$ and $B(x)=\sum_{j=1}^n q_j x^{j-1}$. A uniform sum on $\{2,\ldots,2n\}$ would mean
 \[
  A(x)B(x)=\frac{1+x+\cdots+x^{2n-2}}{2n-1}.
 \]
 
-For $n=6$ the right-hand side has degree $10$, so both factors on the left have degree exactly $5$. A real polynomial of odd degree tends to opposite infinities at the two ends of the line, so the intermediate-value theorem supplies a real root. But for $x\ne1$,
+\emph{Roots, for $n=6$.} The right-hand side has degree $10$, and each factor on the left has degree at most $5$, so both have degree exactly $5$. A real polynomial of odd degree tends to opposite infinities at the two ends of the line, so the intermediate value theorem gives it a real root. But for $x\ne1$,
 \[
  1+x+\cdots+x^{10}=\frac{x^{11}-1}{x-1},
 \]
-whose roots are the non-real eleventh roots of unity. At $x=1$ the value is $11\ne0$. There is no real root, and the factorisation is impossible.
+whose roots are the non-real eleventh roots of unity, and at $x=1$ the value is $11\ne0$. There is no real root, so the factorisation is impossible.
 
-For every $n\ge2$, compare coefficients. The constant term and the coefficient of $x^{2n-2}$ give $p_1q_1=p_nq_n=1/(2n-1)$, so all four numbers are positive. The coefficient of $x^{n-1}$ on the right is $1/(2n-1)$. On the left it contains the two summands $p_1q_n$ and $p_nq_1$, and the other summands are nonnegative. The two-term AM--GM inequality of Volume~1, Chapter~9, gives
+\emph{AM--GM, for every $n\ge2$.} Compare coefficients. The constant term and the coefficient of $x^{2n-2}$ give $p_1q_1=p_nq_n=1/(2n-1)$, so all four numbers are positive. The coefficient of $x^{n-1}$ on the right is $1/(2n-1)$. On the left it contains the two terms $p_1q_n$ and $p_nq_1$, and the other terms are nonnegative. The two-term AM--GM inequality of Volume~1, Chapter~9, gives
 \[
  p_1q_n+p_nq_1\ge2\sqrt{p_1q_n\cdot p_nq_1}=2\sqrt{p_1q_1\cdot p_nq_n}=\frac2{2n-1}>\frac1{2n-1}.
 \]
-The middle coefficient is therefore strictly larger than the uniform value.
+The middle coefficient is therefore larger than the uniform value, a contradiction.
 \end{solution}
 
 \begin{solution}{pb:subsetsum}
@@ -568,13 +771,13 @@ The middle coefficient is therefore strictly larger than the uniform value.
 \[
  \frac1p\sum_{j=0}^{p-1}\omega^{js}
 \]
-equals $1$ if $p$ divides $s$ and equals $0$ otherwise.
+equals $1$ if $p$ divides $s$ and $0$ otherwise.
 
-(a) Sum over all subsets $A\subseteq\{1,\ldots,p\}$:
+(a) Sum over all subsets $A\subseteq\{1,\ldots,p\}$. The count is
 \[
  \frac1p\sum_{j=0}^{p-1}\prod_{a=1}^p\bigl(1+\omega^{ja}\bigr).
 \]
-The term $j=0$ is $2^p$. If $j\not=0$, then $\omega^j$ is a primitive $p$th root, and as $a$ runs through $1,\ldots,p$ the powers $\omega^{ja}$ run through every $p$th root of unity once. The polynomial identity $(X^p-1)/(X-1)=\prod_{\varepsilon\ne1}(X-\varepsilon)$ at $X=-1$ equals $((-1)^p-1)/(-2)=1$, since $p$ is odd. The left side at $X=-1$ is also $\prod_{\varepsilon\ne1}(-1-\varepsilon)=(-1)^{p-1}\prod_{\varepsilon\ne1}(1+\varepsilon)$. The sign $(-1)^{p-1}$ is $1$, so $\prod_{\varepsilon\ne1}(1+\varepsilon)=1$. The missing root $\varepsilon=1$ contributes a factor $2$, and $\prod_{\varepsilon^p=1}(1+\varepsilon)=2$. There are $p-1$ nonzero $j$, so the count is
+The term $j=0$ is $2^p$. If $j\ne0$, then $\omega^j$ is a primitive $p$th root, and as $a$ runs through $1,\ldots,p$ the powers $\omega^{ja}$ run through every $p$th root of unity once. The identity $(X^p-1)/(X-1)=\prod_{\varepsilon\ne1}(X-\varepsilon)$ at $X=-1$ gives $((-1)^p-1)/(-2)=1$, since $p$ is odd. The same product at $X=-1$ is $\prod_{\varepsilon\ne1}(-1-\varepsilon)=(-1)^{p-1}\prod_{\varepsilon\ne1}(1+\varepsilon)$, and $(-1)^{p-1}=1$. So $\prod_{\varepsilon\ne1}(1+\varepsilon)=1$. The root $\varepsilon=1$ adds a factor $2$, so $\prod_{\varepsilon^p=1}(1+\varepsilon)=2$. There are $p-1$ nonzero $j$, and the count is
 \[
  \frac{2^p+2(p-1)}p=\frac{2^p-2}p+2.
 \]
@@ -584,21 +787,72 @@ For $p=3$ this is $4$: the empty set, $\{3\}$, $\{1,2\}$ and $\{1,2,3\}$.
 \[
  \prod_{a=1}^{2p}(1+y\,\omega^{ja})=\Biggl(\prod_{\varepsilon^p=1}(1+y\varepsilon)\Biggr)^2
 \]
-when $j\not=0$, and equals $(1+y)^{2p}$ when $j=0$. The same average, keeping the coefficient of $y^p$, counts the $p$-element subsets. For $j=0$ that coefficient is $\binom{2p}p$. For $j\not=0$, put $Z=-1/y$. Then $1+y\varepsilon=-y(Z-\varepsilon)$, so
+when $j\ne0$, and it equals $(1+y)^{2p}$ when $j=0$. The same average, keeping the coefficient of $y^p$, counts the $p$-element subsets. For $j=0$ that coefficient is $\binom{2p}p$. For $j\ne0$ and $y\ne0$, put $Z=-1/y$. Then $1+y\varepsilon=-y(Z-\varepsilon)$, so
 \[
  \prod_{\varepsilon^p=1}(1+y\varepsilon)=(-y)^p(Z^p-1).
 \]
-Since $p$ is odd, $(-y)^p=-y^p$ and $Z^p=(-1/y)^p=-y^{-p}$, and the right side equals $1+y^p$. Its square is $1+2y^p+y^{2p}$, with coefficient $2$ on $y^p$. Therefore the number is
+Since $p$ is odd, $(-y)^p=-y^p$ and $Z^p=-y^{-p}$, and the right side equals $1+y^p$. This polynomial identity also holds at $y=0$. Its square is $1+2y^p+y^{2p}$, with coefficient $2$ on $y^p$. Therefore the number is
 \[
  \frac1p\Bigl(\binom{2p}p+2(p-1)\Bigr)=\frac{\binom{2p}p-2}p+2.
 \]
 For $p=5$, $\binom{10}5=252$ and the count is $52$.
 \end{solution}
 
+\begin{solution}{c03:ex:threedice}
+\idea The coefficient of $s^{11}$ in $s^3(1+\cdots+s^5)^3$ counts triples in $\{0,\ldots,5\}$ with sum $8$.
+\writeup Without the upper limit, the number of triples of nonnegative integers with sum $k$ is $(k+1)(k+2)/2$. For $k=8$ that is $45$. A triple with $x\ge6$ corresponds to $x'+y+z=2$, which has $6$ solutions, and the same for $y$ and $z$. No triple has two coordinates of $6$ or more. So the coefficient of $s^{11}$ is $45-18=27$. For $s^{12}$, $k=9$: $55-3\cdot10=25$, since $x'+y+z=3$ has $10$ solutions, and again no two coordinates can both be $6$ or more. So $\mathbb P(11)=27/216$ and $\mathbb P(12)=25/216$.
+
+The map $(a,b,c)\mapsto(7-a,7-b,7-c)$ is a bijection of the $216$ ordered rolls, and it sends a total $t$ to $21-t$. It pairs $11$ with $10$ and $12$ with $9$. So the counts agree: $27$ and $25$.
+\end{solution}
+
+\begin{solution}{c03:ex:familysize}
+\idea Expectation is linear, and Proposition~\ref{prop:genmean} gives each term.
+\writeup By Proposition~\ref{prop:genmean},
+\[
+ \mathbb E[Z_0+\cdots+Z_n]=1+m+\cdots+m^n=\frac{1-m^{n+1}}{1-m}<\frac1{1-m}.
+\]
+For the masses $\frac12,\frac14,\frac14$ the mean is $m=\frac14+2\cdot\frac14=\frac34$, so the bound is $4$: on average, fewer than four men ever carry the name, founder included. On the event $\{Z_{10}>0\}$ one has $Z_{10}\ge1$, so $\mathbb P(Z_{10}>0)\le\mathbb E[Z_{10}]=(3/4)^{10}\approx0.056$.
+\end{solution}
+
+\begin{solution}{c03:ex:geomsons}
+\idea A geometric law has a fractional generating function, and its fixed-point equation is a quadratic with $1$ as one root.
+\writeup The generating function is
+\[
+ f(s)=\sum_{k\ge0}(1-a)(as)^k=\frac{1-a}{1-as}.
+\]
+Then $f'(s)=a(1-a)/(1-as)^2$, so the mean is $f'(1)=a/(1-a)$. For $s\in[0,1]$, $s=f(s)$ means $s(1-as)=1-a$, that is,
+\[
+ as^2-s+(1-a)=(s-1)\bigl(as-(1-a)\bigr)=0.
+\]
+The roots are $1$ and $(1-a)/a$. If $a\le\frac12$, then $(1-a)/a\ge1$ and $\eta=1$; this matches the theorem, since the mean $a/(1-a)$ is at most $1$ and $\mathbb P(X=1)<1$. If $a>\frac12$, then $\eta=(1-a)/a<1$. At $a=\frac23$: $f(s)=1/(3-2s)$, the mean is $2$, and $\eta=\frac12$. Check: $f(\frac12)=1/2$.
+\end{solution}
+
+\begin{solution}{c03:ex:hhh}
+\idea Splitting by the beginning of the string gives a three-term recurrence, and the recurrence gives the generating function.
+\writeup Let $c_n$ count the strings of length $n$ whose first \texttt{HHH} ends at toss $n$. If the string begins with \texttt T, \texttt{HT} or \texttt{HHT}, that beginning cannot belong to any \texttt{HHH}, and the rest is a string counted by $c_{n-1}$, $c_{n-2}$ or $c_{n-3}$. If it begins with \texttt{HHH}, then $n=3$. So $c_1=c_2=0$, $c_3=1$, and $c_n=c_{n-1}+c_{n-2}+c_{n-3}$ for $n\ge4$. With $a_n=\mathbb P(T=n)=c_n/2^n$,
+\[
+ a_n=\tfrac12a_{n-1}+\tfrac14a_{n-2}+\tfrac18a_{n-3}\qquad(n\ge4).
+\]
+Let $G(s)=\sum_{n\ge3}a_ns^n$ on $[0,1]$; the series converges because $\sum a_n\le1$. Multiply by $s^n$ and add over $n\ge4$:
+\[
+ G(s)-\tfrac18s^3=\Bigl(\tfrac12s+\tfrac14s^2+\tfrac18s^3\Bigr)G(s).
+\]
+The factor $D(s)=1-\frac12s-\frac14s^2-\frac18s^3$ is decreasing and $D(1)=\frac18$, so it is positive on $[0,1]$, and
+\[
+ G(s)=\frac{s^3/8}{D(s)}=\frac{s^3}{8-4s-2s^2-s^3}.
+\]
+At $s=1$ this is $1$, so by continuity $\sum a_n=1$: three heads in a row come with probability $1$. For the mean, write $G=N/D$ with $N=s^3/8$. At $s=1$: $N=\frac18$, $N'=\frac38$, $D=\frac18$, $D'=-\frac12-\frac12-\frac38=-\frac{11}8$. So
+\[
+ G'(1)=\frac{N'D-ND'}{D^2}=\frac{\frac3{64}+\frac{11}{64}}{\frac1{64}}=14,
+\]
+and Proposition~\ref{prop:pgfmean} gives $\mathbb E[T]=14$. The pattern continues: $2$ for one head, $6$ for two, $14$ for three, which is $2^{k+1}-2$ for $k$ heads.
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{enumerate}
-\item F.~Galton, Problem 4001, \emph{Educational Times} \textbf{26} (1 April 1873), 17. The surname question. H.~W.~Watson’s solution is in the same journal, 1 August 1873.
+\item F.~Galton, Problem 4001, \emph{Educational Times} \textbf{26} (1 April 1873), 17. The surname question. H.~W.~Watson's solution is in the same journal, 1 August 1873.
 \item H.~W.~Watson and F.~Galton, On the probability of the extinction of families, \emph{Journal of the Anthropological Institute} \textbf{4} (1875), 138--144. The functional equation in print.
+\item I.-J.~Bienaym\'e, De la loi de multiplication et de la dur\'ee des familles, \emph{Soci\'et\'e Philomathique de Paris, Extraits des proc\`es-verbaux} (1845), 37--39. The correct criterion, stated without proof.
 \item W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~I, 3rd ed., Wiley, 1968, Chapter~XI for generating functions, and Chapter~XII for extinction and the total progeny.
 \end{enumerate}

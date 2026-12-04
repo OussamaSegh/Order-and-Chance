@@ -1,15 +1,34 @@
 \chapter{Martingales and Fair Games}
 
 \begin{center}\itshape
-A fair fortune, revealed step by step, is a martingale.\\
-Stopping at a bounded time preserves the expectation. Stopping at the first win of one unit does not.
+A monkey types one random capital letter every second. On average,\\
+its first ABRACADABRA arrives after $26^{11}+26^4+26$ seconds. A casino explains the $26^4+26$.
 \end{center}
 
-\section{Finite partitions}
+Here is a betting system that seems to beat a fair coin. Bet $1$ on heads. If you lose, bet $2$. If you lose again, bet $4$. Keep doubling until the first head, then walk away. When the head comes, it pays back every earlier loss and one unit more, because $1+2+4+\dots+2^{k-1}=2^k-1$. In eighteenth-century France this system had a name. It was called a \emph{martingale}.
 
-Toss two independent fair coins and let $X$ count the heads. Before either toss, its expected value is $1$. After the first toss, the expected total is $3/2$ if that toss was a head, but only $1/2$ if it was a tail. A conditional expectation is the mean predicted from information in hand, not from information that will be revealed tomorrow.
+Now give the gambler a real wallet, with $7$ units in it. She can afford the stakes $1$, $2$ and $4$, and no more. Three tails in a row have probability $1/8$, and then she has lost all $7$ units. Otherwise she leaves with one unit more than she came with. Her expected gain is
+\[
+ \frac78\cdot1-\frac18\cdot7=0.
+\]
+Check the same count with $15$ units in the wallet. She wins $1$ with probability $15/16$ and loses $15$ with probability $1/16$. The mean is $0$ again. The system turns many small wins into one rare, large loss. It does not change the average.
 
-A \emph{partition} cuts the outcomes into disjoint events, called \emph{atoms}, whose union is the whole sample space. After the first toss, the two atoms are \emph{first H} and \emph{first T}. We know which atom happened but not which outcome inside it. Let $\mathcal P=\{A_1,\ldots,A_m\}$ be any finite partition whose atoms all have positive probability. We assume $X$ is integrable, meaning $\mathbb E|X|<\infty$ so that its positive and negative expected values are both finite.
+This chapter proves that no stopping rule can do better, as long as the game is fair and the rule has a deadline. Jean Ville took the gambler's word for the mathematical object in 1939, and Joseph Doob built the theory in the following years. The object is a fortune that is fair from every moment on. Its rules say when you may stop, how high it can climb, how often it can swing, and when it must settle. The ruin probabilities of Chapter~8 return as quick corollaries. The payoff at the end is a pair of surprises. The monkey's wait for ABRACADABRA comes out of a casino in a few lines. An urn that reinforces its own luck settles at a level that is uniformly random.
+
+% PORTRAIT: Joseph L. Doob — built the theory of martingales: stopping, maximal inequalities, upcrossings, convergence (Stochastic Processes, 1953).
+
+\section{What you know, and what you expect}
+
+Toss two independent fair coins and let $X$ count the heads. Before either toss, its expected value is $1$. After the first toss, you know more. If the first toss was a head, the total is $1$ or $2$ with equal chances, so the expected total is $3/2$. If it was a tail, the expected total is $1/2$. Figure~\ref{fig:c11-twotoss} draws the three moments: before, after one toss, after both. Information arrives, and the best prediction changes with it.
+
+\begin{figure}[ht]
+\centering
+\fig{c11-twotoss}
+\caption{Two fair tosses and the number of heads. At time $0$ you know nothing, and the prediction is $1$. At time $1$ the outcomes split into two shaded atoms, with predictions $3/2$ and $1/2$. Their average, with weights $1/2$, is the old prediction $1$.}
+\label{fig:c11-twotoss}
+\end{figure}
+
+A \emph{partition} cuts the outcomes into disjoint events, called \emph{atoms}, whose union is the whole sample space. After the first toss, the two atoms are \emph{first H} and \emph{first T}. You know which atom happened, but not which outcome inside it. Let $\mathcal P=\{A_1,\ldots,A_m\}$ be a finite partition whose atoms all have positive probability. Let $X$ be \emph{integrable}: $\mathbb E|X|<\infty$, so that its positive and negative parts both have finite expectation.
 
 \begin{definition}[conditional expectation]\label{def:condexp}
 On each atom $A_j$ of $\mathcal P$, set
@@ -17,58 +36,98 @@ On each atom $A_j$ of $\mathcal P$, set
  \mathbb E[X\mid\mathcal P]
  =\frac{\mathbb E[X\mathbf1_{A_j}]}{P(A_j)}.
 \]
-The right side is one number. The whole conditional expectation is a random variable, constant on each atom.
+The right side is one number for each atom. So the conditional expectation $\mathbb E[X\mid\mathcal P]$ is a random variable, constant on each atom.
 \end{definition}
 
-Multiply the average on each atom by its probability and add:
+On each atom, the conditional expectation is the ordinary average of $X$ over that atom. Multiply the average on each atom by the atom's probability and add:
 \[
  \mathbb E[\mathbb E[X\mid\mathcal P]]
  =\sum_j P(A_j)\frac{\mathbb E[X\mathbf1_{A_j}]}{P(A_j)}
  =\mathbb E[X].
 \]
-Every outcome appears in exactly one summand. The two-toss example checks this: $(1/2)(3/2)+(1/2)(1/2)=1$.
+Every outcome appears in exactly one summand. The two tosses check it: $(1/2)(3/2)+(1/2)(1/2)=1$.
 
-A partition $\mathcal Q$ \emph{refines} $\mathcal P$ if every atom of $\mathcal Q$ lies inside an atom of $\mathcal P$. It gives us more information. Suppose a coarse atom $A$ is the union of fine atoms $B_1,\ldots,B_r$. Averaging the finer conditional means within $A$ gives
+\begin{examplex}[a die, and its parity]
+Roll a fair die and let $X$ be the number shown. Let $\mathcal P$ have the two atoms \emph{even} and \emph{odd}. On the even atom, $\mathbb E[X\mid\mathcal P]=(2+4+6)/3=4$. On the odd atom it is $(1+3+5)/3=3$. So $\mathbb E[X\mid\mathcal P]$ is the random variable that equals $4$ when the roll is even and $3$ when it is odd. Its mean is $\tfrac12\cdot4+\tfrac12\cdot3=7/2$, which is $\mathbb E X$.
+
+Refine the information. Let $\mathcal Q$ have the four atoms $\{2,4\}$, $\{6\}$, $\{1,3\}$ and $\{5\}$. The conditional means are $3$, $6$, $2$ and $5$. Inside the even atom, the two pieces $\{2,4\}$ and $\{6\}$ have weights $2/3$ and $1/3$, and $\tfrac23\cdot3+\tfrac13\cdot6=4$. The finer predictions average back to the coarser one.
+\end{examplex}
+
+The last line of the example is general. A partition $\mathcal Q$ \emph{refines} $\mathcal P$ if every atom of $\mathcal Q$ lies inside an atom of $\mathcal P$. It carries more information. Suppose a coarse atom $A$ is the union of fine atoms $B_1,\ldots,B_r$. Averaging the finer conditional means within $A$ gives
 \[
  \frac1{P(A)}\sum_{i=1}^r P(B_i)
  \frac{\mathbb E[X\mathbf1_{B_i}]}{P(B_i)}
  =\frac{\mathbb E[X\mathbf1_A]}{P(A)}.
 \]
-Thus $\mathbb E[\mathbb E[X\mid\mathcal Q]\mid\mathcal P]
-=\mathbb E[X\mid\mathcal P]$. This \emph{tower property} says that receiving fine information and then forgetting it leaves the coarse average. Here it is nothing more than a finite sum. The same finite sum is linear and monotone: if $X\le Y$ then the conditional average of $X$ is at most that of $Y$, and constants factor out. If $Z$ is already constant on the atoms of $\mathcal P$, then $\mathbb E[ZX\mid\mathcal P]=Z\,\mathbb E[X\mid\mathcal P]$, because on each atom $Z$ is a number and comes out of the average. These are the rules used when a later chapter writes a general conditional expectation: on a finite partition they are the average just defined.
+Thus $\mathbb E[\mathbb E[X\mid\mathcal Q]\mid\mathcal P]=\mathbb E[X\mid\mathcal P]$. This is the \emph{tower property}. Receive fine information, then forget it, and you are left with the coarse average. On a finite partition it is a finite sum.
 
-For $X$ with finite second moment, there is a geometric interpretation. Any variable $Z$ constant on the atoms satisfies $\mathbb E[(X-\mathbb E[X\mid\mathcal P])Z]=0$, by the same calculation atom by atom. In the inner product $\mathbb E[UV]$ from Volume~1, the conditional average is therefore the orthogonal projection onto the finite-dimensional space of variables constant on these atoms. We use the elementary averaging rule rather than the geometry in the stopping proofs.
+Three more rules follow from the same finite sums. Conditional expectation is linear. It is monotone: if $X\le Y$, then $\mathbb E[X\mid\mathcal P]\le\mathbb E[Y\mid\mathcal P]$. And what is already known comes out of the average. If $Z$ is constant on the atoms of $\mathcal P$, then
+\[
+ \mathbb E[ZX\mid\mathcal P]=Z\,\mathbb E[X\mid\mathcal P],
+\]
+because on each atom $Z$ is a number. A later volume builds conditional expectation for general information. The rules it keeps are these.
+
+There is also a picture. Suppose $\mathbb E[X^2]<\infty$. Any variable $Z$ constant on the atoms satisfies $\mathbb E[(X-\mathbb E[X\mid\mathcal P])Z]=0$, by the same calculation atom by atom. In the inner product $\langle U,V\rangle=\mathbb E[UV]$, the error $X-\mathbb E[X\mid\mathcal P]$ is perpendicular to every variable constant on the atoms. So $\mathbb E[X\mid\mathcal P]$ is the orthogonal projection of $X$ onto that finite-dimensional space, as in Figure~\ref{fig:c11-projection}. By Pythagoras, it is the best prediction in square mean: any other $Z$ constant on the atoms has $\mathbb E[(X-Z)^2]=\mathbb E[(X-\mathbb E[X\mid\mathcal P])^2]+\mathbb E[(\mathbb E[X\mid\mathcal P]-Z)^2]$. The stopping proofs below use only the averaging rule. The picture explains why it is the right rule.
+
+\begin{figure}[ht]
+\centering
+\fig{ch10-projection}
+\caption{The shaded plane is the space of variables constant on the atoms of $\mathcal P$. The conditional expectation is the foot of the perpendicular from $X$. Any other point $Z$ of the plane is farther from $X$.}
+\label{fig:c11-projection}
+\end{figure}
 
 \section{Martingales and stopping}
+
+A gambler cannot change the coin. She can change her stake, and she can choose when to leave. Can a rule for leaving turn a fair game into a favourable one? The doubling system says yes, if the wallet is bottomless. The count with $7$ units said no. To decide, first say exactly what a fair game is, and what a rule for leaving is allowed to know.
 
 \begin{definition}[martingale]\label{def:mart}
 Let $\mathcal P_0,\mathcal P_1,\ldots$ be finite partitions, each refining the previous one. A random variable $X_n$ is \emph{adapted} when it is constant on each atom of $\mathcal P_n$: its value is known from the information at time $n$. An adapted sequence is a \emph{martingale} when every $X_n$ has $\mathbb E|X_n|<\infty$ and
 \[
  \mathbb E[X_{n+1}\mid\mathcal P_n]=X_n
 \]
-for each $n$. Knowing the present information does not change the expected fortune on the next step.
+for each $n$. Whatever you know now, the expected fortune one step later is the fortune you hold.
 \end{definition}
 
-For example, let $\xi_1,\xi_2,\ldots$ be independent fair signs, each equally likely to be $1$ or $-1$, and put $S_0=0$ and $S_n=\xi_1+\cdots+\xi_n$. At time $n$ our partition records the first $n$ signs. The new sign has conditional mean zero, so
+The first example is the fair walk of Chapter~8. Let $\xi_1,\xi_2,\ldots$ be independent fair signs, each equally likely to be $1$ or $-1$, and put $S_0=0$ and $S_n=\xi_1+\cdots+\xi_n$. At time $n$ the partition records the first $n$ signs. The new sign has conditional mean zero, so
 \[
  \mathbb E[S_{n+1}\mid\mathcal P_n]
  =S_n+\mathbb E[\xi_{n+1}\mid\mathcal P_n]=S_n.
 \]
-The fair walk is a martingale. More generally, suppose a gambler chooses a bounded stake $H_{n+1}$ after seeing the first $n$ signs but \emph{before} seeing sign $n+1$. Then $H_{n+1}\xi_{n+1}$ still has conditional mean zero. Such a stake is called \emph{predictable}. Choosing the stake after seeing the next sign would break the argument.
+The fair walk is a martingale.
+
+Stakes come next. Suppose the gambler chooses a bounded stake $H_{n+1}$ after seeing the first $n$ signs, and \emph{before} seeing sign $n+1$. Such a stake is called \emph{predictable}. Then $H_{n+1}$ is constant on the atoms of $\mathcal P_n$, and it comes out of the conditional average: $\mathbb E[H_{n+1}\xi_{n+1}\mid\mathcal P_n]=H_{n+1}\cdot0=0$. Her fortune $\sum_{k\le n}H_k\xi_k$ is again a martingale. A stake chosen after seeing the next sign would break the argument. That gambler is not betting. She is reading tomorrow's newspaper.
+
+\begin{examplex}[the doubling system as a martingale]
+Take the stakes $H_k=2^{k-1}$ as long as every earlier toss was a tail, and $H_k=0$ after the first head. Each $H_k$ depends only on the first $k-1$ tosses, so it is predictable. The fortune $Y_n=\sum_{k\le n}H_k\xi_k$ is a martingale. After $n$ tosses, $Y_n=1$ unless all $n$ tosses were tails, in which case $Y_n=-(2^n-1)$. Check the mean directly:
+\[
+ \mathbb E[Y_n]=\bigl(1-2^{-n}\bigr)\cdot1-2^{-n}\bigl(2^n-1\bigr)=0.
+\]
+For $n=3$ this is the wallet of $7$ units in the opening. The fortune is $1$ with probability $7/8$ and $-7$ with probability $1/8$.
+\end{examplex}
+
+A rule for leaving is a random time. It must decide to stop using only what has happened so far.
 
 \begin{definition}[stopping time]\label{def:stopping}
-An integer-valued random variable $\tau$, possibly infinite, is a \emph{stopping time} for the partitions $\mathcal P_n$ when, for every integer $k\ge0$, the event $\{\tau\le k\}$ belongs to $\mathcal P_k$. Then $\{\tau\ge k\}=\{\tau\le k-1\}^c$ belongs to $\mathcal P_{k-1}$. A bound $\tau\le N$ does not give this by itself. For example, fix $N\ge1$ and define a \emph{random time} $\tau$ to equal $N$ if $X_N>0$, and $0$ otherwise. In general this is not a stopping time: $\{\tau\ge1\}=\{X_N>0\}$ need not be decided at time $0$. For the one-step fair walk $X_0=0$, $X_1=\pm1$ with equal probabilities, choosing $N=1$ gives $\{\tau\le0\}=\{X_1=-1\}$, which depends on the first sign and is not an atom union of the time-$0$ partition. This clock uses tomorrow's information to decide whether to play today.
+An integer-valued random variable $\tau$, possibly infinite, is a \emph{stopping time} for the partitions $\mathcal P_n$ when, for every integer $k\ge0$, the event $\{\tau\le k\}$ is a union of atoms of $\mathcal P_k$. Then $\{\tau\ge k\}=\{\tau\le k-1\}^c$ is a union of atoms of $\mathcal P_{k-1}$: the decision to play the $k$th round is made with the information at time $k-1$.
 \end{definition}
+
+A deadline alone does not make a stopping time. Fix $N\ge1$ and let $\tau=N$ if $X_N>0$, and $\tau=0$ otherwise. Then $\tau\le N$, but the decision to stop at once depends on $X_N$, which is not known at time $0$. For the one-step fair walk, with $X_0=0$ and $X_1=\pm1$ and $N=1$, the event $\{\tau\le0\}$ is $\{X_1=-1\}$. It depends on the first sign, and it is not a union of atoms of the time-$0$ partition, which has the single atom $\Omega$. This clock uses tomorrow's information to decide whether to play today.
+
+\begin{think}
+Start the fair walk at $0$. Stop at the first time it reaches $+2$, or at time $4$ if it has not. When you stop at $+2$, you have won two units. Guess the mean of the stopped position before you read on. Is it positive?
+\end{think}
+
+The guess ``positive'' is natural, and wrong. The theorem below says the mean is $0$. The next example checks it path by path.
 
 \begin{theorem}[optional stopping]\label{thm:os}
 If $X_n$ is a martingale and $\tau$ is a stopping time with $\tau\le N$ for a fixed integer $N$, then $\mathbb E[X_\tau]=\mathbb E[X_0]$.
 \end{theorem}
 \begin{proof}
-Since $\tau\le N$,
+Since $\tau\le N$, the stopped fortune is the start plus the increments that were actually played:
 \[
  X_\tau=X_0+\sum_{k=1}^N (X_k-X_{k-1})\mathbf 1_{\{\tau\ge k\}}.
 \]
-Definition~\ref{def:stopping} puts $\{\tau\ge k\}$ in $\mathcal P_{k-1}$. Therefore
+Definition~\ref{def:stopping} makes $\mathbf 1_{\{\tau\ge k\}}$ constant on the atoms of $\mathcal P_{k-1}$. It comes out of the conditional average, so
 \[
  \mathbb E\bigl[(X_k-X_{k-1})\mathbf 1_{\{\tau\ge k\}}\bigr]
  =\mathbb E\bigl[\mathbf 1_{\{\tau\ge k\}}\,\mathbb E[X_k-X_{k-1}\mid\mathcal P_{k-1}]\bigr]=0,
@@ -76,53 +135,77 @@ Definition~\ref{def:stopping} puts $\{\tau\ge k\}$ in $\mathcal P_{k-1}$. Theref
 because the inner conditional expectation vanishes. Each of the $N$ summands has mean zero, and $\mathbb E[X_\tau]=\mathbb E[X_0]$.
 \end{proof}
 
-\begin{examplex}[winning one unit]
-Let $S_n$ be a fair walk and let $\tau$ be the first time $S_n=1$. Then $S_\tau=1$ and $\mathbb E[S_\tau]=1\ne0$. The time $\tau$ is almost surely finite, and the reason is the ruin probability, not the higher-dimensional statement of Theorem~\ref{thm:polya}. For each integer $N\ge1$, Theorem~\ref{thm:ruin} applies to the barriers $-N$ and $+1$ after shifting the labels by $N$: the probability of hitting $+1$ before $-N$, starting from $0$, is $N/(N+1)$. After the same shift, Proposition~\ref{prop:duration} says the game on the finite board ends almost surely. On $\{\tau=\infty\}$ the walk never reaches $+1$, so when that game ends it has ended at $-N$. The paths that hit neither barrier are the paths on which the finite game never ends, and that set has probability $0$. Thus $P(\tau=\infty)$ is at most the probability $1/(N+1)$ of hitting $-N$ first. That probability tends to $0$ as $N$ grows, so $\tau$ is finite almost surely. It is not bounded by any deterministic clock. Theorem~\ref{thm:os} does not apply.
+The stopping rule is a predictable stake in disguise: stake $1$ while $\tau\ge k$, and $0$ afterwards. The proof is the sentence about predictable stakes, summed $N$ times.
+
+\begin{examplex}[sixteen paths]
+Stop the fair walk at the first visit to $+2$, or at time $4$. Figure~\ref{fig:c11-stopped} lists the outcomes. There are $2^4=16$ equally likely sign sequences. Four of them start with two ups and stop at $+2$ at time $2$. Two more, up--down--up--up and down--up--up--up, reach $+2$ at time $4$. The remaining ten never reach $+2$: five end at $0$, four at $-2$, and one at $-4$. The mean of the stopped position is
+\[
+ \frac{6\cdot2+5\cdot0+4\cdot(-2)+1\cdot(-4)}{16}=\frac{12-8-4}{16}=0.
+\]
+The six winning paths are paid for by the ten losing ones. Start the same rule at $1$ instead. Then ten sequences stop at $+2$, two end at $1$, three at $-1$, and one at $-3$. The mean is $(20+2-3-3)/16=1$, the starting height.
 \end{examplex}
 
-Two further hypotheses restore the mean without a deterministic bound. Both are proved by returning to the bounded time $\tau\wedge n$.
+\begin{figure}[ht]
+\centering
+\fig{c11-stopped}
+\caption{The fair walk from $0$, stopped at the first visit to $+2$ (rust) or at time $4$. The labels count sign sequences out of $16$. Six reach $+2$; ten end at $0$, $-2$ or $-4$. The stopped positions average to $0$.}
+\label{fig:c11-stopped}
+\end{figure}
+
+Remove the deadline and the theorem can fail. This is the doubling system again, with a single unit stake.
+
+\begin{examplex}[winning one unit]
+Let $S_n$ be a fair walk and let $\tau$ be the first time $S_n=1$. Then $S_\tau=1$, so $\mathbb E[S_\tau]=1\ne0$.
+
+First, $\tau$ is finite almost surely. Fix an integer $N\ge1$. Theorem~\ref{thm:ruin}, applied to the barriers $-N$ and $+1$ after shifting the labels by $N$, says that the walk from $0$ hits $+1$ before $-N$ with probability $N/(N+1)$. After the same shift, Proposition~\ref{prop:duration} says this finite game ends almost surely. On $\{\tau=\infty\}$ the walk never reaches $+1$, so when the game ends it ends at $-N$. Thus $P(\tau=\infty)\le1/(N+1)$ for every $N$, and $P(\tau=\infty)=0$.
+
+So $\tau$ is finite, but no deterministic clock bounds it, and Theorem~\ref{thm:os} does not apply.
+\end{examplex}
+
+Two further hypotheses restore the mean without a deadline. Both proofs return to the bounded time $\tau\wedge n=\min(\tau,n)$ and let $n$ grow.
 
 \begin{theorem}[further sufficient conditions]\label{thm:os2}
-Let $X_n$ be a martingale and let $\tau$ be a stopping time. Each hypothesis below is sufficient for $\mathbb E[X_\tau]=\mathbb E[X_0]$. None is asserted to be necessary.
+Let $X_n$ be a martingale and let $\tau$ be a stopping time. Each hypothesis below is enough for $\mathbb E[X_\tau]=\mathbb E[X_0]$.
 \begin{enumerate}
 \item $\tau\le N$ for a fixed integer $N$. This is Theorem~\ref{thm:os}.
 \item Every step satisfies $|X_k-X_{k-1}|\le c$ for a fixed $c$, and $\mathbb E[\tau]<\infty$.
 \item $|X_{\tau\wedge n}|\le M$ for every $n$ and one finite constant $M$, and $\tau$ is finite almost surely.
 \end{enumerate}
-Under (3), a finite value of $\mathbb E[\tau]$ is not required. The uniform bound and almost-sure finiteness are enough.
 \end{theorem}
 \begin{proof}
-In (2), $P(\tau>n)\le\mathbb E[\tau]/n$, so $\tau$ is finite almost surely. On that event the path from $X_0$ to $X_\tau$ is a sum of at most $\tau$ steps, so $|X_\tau-X_0|\le c\tau$. Hence $\mathbb E|X_\tau|\le\mathbb E|X_0|+c\,\mathbb E[\tau]$ and $X_\tau$ is integrable. Also $X_{\tau\wedge n}\to X_\tau$ almost surely. The two variables agree on $\{\tau\le n\}$. On $\{\tau>n\}$ their difference is the sum of the steps from time $n$ to time $\tau$, at most $c(\tau-n)$ in absolute value. Therefore
+\emph{Condition (2).} Markov's inequality gives $P(\tau>n)\le\mathbb E[\tau]/n$, so $\tau$ is finite almost surely. On that event the path from $X_0$ to $X_\tau$ is a sum of at most $\tau$ steps, so $|X_\tau-X_0|\le c\tau$. Hence $\mathbb E|X_\tau|\le\mathbb E|X_0|+c\,\mathbb E[\tau]$, and $X_\tau$ is integrable. Compare $X_\tau$ with $X_{\tau\wedge n}$. The two agree on $\{\tau\le n\}$. On $\{\tau>n\}$ their difference is the sum of the steps from time $n$ to time $\tau$, at most $c(\tau-n)$ in absolute value. Therefore
 \[
  \bigl|\mathbb E[X_\tau]-\mathbb E[X_{\tau\wedge n}]\bigr|
  \le c\sum_{k\ge1}P(\tau\ge n+k)
  =c\sum_{j>n}P(\tau\ge j).
 \]
-The sum is the tail of the convergent series $\mathbb E[\tau]=\sum_{j\ge1}P(\tau\ge j)$, so it tends to $0$. Theorem~\ref{thm:os} gives $\mathbb E[X_{\tau\wedge n}]=\mathbb E[X_0]$. The expectations converge, and $\mathbb E[X_\tau]=\mathbb E[X_0]$.
+The right side is the tail of the convergent series $\mathbb E[\tau]=\sum_{j\ge1}P(\tau\ge j)$, so it tends to $0$. Theorem~\ref{thm:os} gives $\mathbb E[X_{\tau\wedge n}]=\mathbb E[X_0]$ for every $n$. Let $n\to\infty$.
 
-In (3) the bound passes to the limit, so $|X_\tau|\le M$ and $X_\tau$ is integrable. Again $X_{\tau\wedge n}\to X_\tau$ almost surely, because $\tau$ is finite. On $\{\tau>n\}$ the difference of the two variables is at most $2M$. Almost-sure finiteness means $P(\tau>n)\to0$, and
+\emph{Condition (3).} Since $\tau$ is finite almost surely, $X_{\tau\wedge n}=X_\tau$ once $n\ge\tau$, and the bound passes to the limit: $|X_\tau|\le M$. On $\{\tau>n\}$ the two variables differ by at most $2M$, and almost-sure finiteness means $P(\tau>n)\to0$. So
 \[
- \bigl|\mathbb E[X_\tau]-\mathbb E[X_{\tau\wedge n}]\bigr|\le 2M\,P(\tau>n)\to0.
+ \bigl|\mathbb E[X_\tau]-\mathbb E[X_{\tau\wedge n}]\bigr|\le 2M\,P(\tau>n)\to0,
 \]
-The same application of Theorem~\ref{thm:os} finishes the argument. The series for $\mathbb E[\tau]$ is not used.
+and Theorem~\ref{thm:os} finishes the argument as before. This case needs no finite mean for $\tau$.
 \end{proof}
 
-These are sufficient conditions. The first-win time shows that one natural list is not enough, and it does not show that a finite mean is required in every case. The steps are bounded by $1$, and $\tau$ is finite almost surely by the ruin comparison above, but $S_\tau=1$. If $\mathbb E[\tau]$ were finite, condition (2) would give mean $0$. Therefore $\mathbb E[\tau]$ is not finite. Condition (3) is also unavailable: before the walk hits $+1$ it is unbounded below, so no single $M$ satisfies $|S_{\tau\wedge n}|\le M$ for every $n$. A uniform bound on the stopped position would have kept the mean equal to the start even if the waiting time had infinite expectation. This path has no such bound.
+Hold the first-win time up against the list. The steps are bounded by $1$, and $\tau$ is finite almost surely, yet $S_\tau=1$. If $\mathbb E[\tau]$ were finite, condition (2) would give mean $0$. So $\mathbb E[\tau]=\infty$: the walk wins its unit for sure, but on average it takes forever. Condition (3) fails too. Before the walk reaches $+1$ it can sink arbitrarily low, so no single $M$ bounds $|S_{\tau\wedge n}|$. That is the bottomless wallet of the opening, written as a missing constant.
 
-A barrier supplies both (2) and (3). Let the fair walk start at $1$ and stop at $0$ or at $3$. The stopped position stays in $\{0,1,2,3\}$, so $|S_{\tau\wedge n}|\le 3$. Theorem~\ref{thm:ruin} gives probability $1/3$ of hitting $3$, and the stopped position has mean $3\cdot(1/3)=1$. Proposition~\ref{prop:duration} gives mean duration $1\cdot(3-1)=2$, which is finite, and the steps have size $1$. Condition (2) applies. Condition (3) also applies, because the bound $3$ and the finite mean together give almost-sure finiteness. Either one is enough for the mean $1$. The same number is the starting fortune.
-
-A fair walk started at $0$, forced to stop by a fixed time, keeps the mean. Stop at the first time it reaches $+2$, or at time $4$ if it has not. There are $2^4=16$ equally likely sequences of steps. Exactly $6$ of them hit $+2$. The other $10$ are still elsewhere at time $4$. The average of the sixteen stopped positions is $0$, which is the starting height, as Theorem~\ref{thm:os} requires. The stopped position is not almost surely $2$. The walk in the previous paragraph starts at $1$. Stopped by the same rule, it hits $+2$ on $10$ of the $16$ paths, and the average of the stopped positions is $1$.
+A pair of barriers supplies both conditions. Let the fair walk start at $1$ and stop at $0$ or at $3$. The stopped position stays in $\{0,1,2,3\}$, so condition (3) holds with $M=3$. Proposition~\ref{prop:duration} gives mean duration $1\cdot(3-1)=2$, and the steps have size $1$, so condition (2) holds as well. Either one gives $\mathbb E[S_\tau]=1$. Write $p$ for the probability of stopping at $3$. Then $3p+0\cdot(1-p)=1$, so $p=1/3$. That is the ruin probability of Theorem~\ref{thm:ruin}, read off from fairness in one line.
 
 \section{Upcrossings}
 
-An upcrossing of $[a,b]$, where $a<b$, begins when the path is at most $a$ and ends at its first later visit to a level at least $b$. The next upcrossing does not begin until that arrival has occurred. Figure~\ref{fig:upcross} draws one walk of sixty steps. The shaded stretches are three completed crossings of the band from $-1$ up to $2$, ending at times $8$, $32$ and $50$.
+How can a fair fortune fail to settle down? Not by drifting, because its mean is fixed. It must keep swinging, and it must swing across some band, from below $a$ to above $b$, infinitely often. So count the swings.
+
+An \emph{upcrossing} of $[a,b]$, where $a<b$, begins when the path is at most $a$ and ends at its first later visit to a level at least $b$. The next upcrossing cannot begin until that arrival has occurred. Figure~\ref{fig:upcross} draws one walk of sixty steps. The shaded stretches are three completed crossings of the band from $-1$ up to $2$, ending at times $8$, $32$ and $50$.
 
 \begin{figure}[ht]
 \centering
 \fig{ch10-upcross}
-\caption{One fair-walk path. The dashed lines are the levels $-1$ and $2$. Each shaded block is a completed upcrossing of that band: the path is at or below $-1$ and later reaches $2$. This path completes three such crossings. It is a single sequence of steps, not a histogram.}
+\caption{One fair-walk path, with the levels $a=-1$ and $b=2$ dashed. Each shaded block is a completed upcrossing: the path is at or below $-1$ and later reaches $2$. The trader of the proof holds the stock exactly during the shaded blocks. This path completes three crossings.}
 \label{fig:upcross}
 \end{figure}
+
+Think of a trader who watches a fair price. She buys one share whenever the price is at or below $a$, and sells as soon as it reaches $b$. Each completed swing earns her at least $b-a$. Her strategy is a predictable stake, so her total gain is a fair game with mean zero. The swings must therefore be paid for by a loss, and the only possible loss is the swing she is still holding at the end. That is the whole proof.
 
 \begin{theorem}[upcrossings]\label{thm:upcross}
 Let $X_n$ be a martingale and let $a<b$. Write $U_n$ for the number of upcrossings of $[a,b]$ completed by time $n$: each upcrossing is one turn of the path from a value $\le a$ up to a value $\ge b$, and the next one cannot start until that arrival at $\ge b$ has occurred. Then
@@ -131,22 +214,28 @@ Let $X_n$ be a martingale and let $a<b$. Write $U_n$ for the number of upcrossin
 \]
 \end{theorem}
 \begin{proof}
-The switch starts off. After $X_{k-1}$ is known, and before the increment that produces $X_k$, set the switch as follows. If $X_{k-1}\le a$, turn it on. If $X_{k-1}\ge b$, turn it off. If $a<X_{k-1}<b$, leave it as it was. Let $H_k\in\{0,1\}$ be that setting. It is a function of $X_0,\ldots,X_{k-1}$. The accumulated gain
+\emph{The strategy.} The switch starts off. After $X_{k-1}$ is known, and before the increment that produces $X_k$, set the switch as follows. If $X_{k-1}\le a$, turn it on. If $X_{k-1}\ge b$, turn it off. If $a<X_{k-1}<b$, leave it as it was. Let $H_k\in\{0,1\}$ be that setting. It is a function of $X_0,\ldots,X_{k-1}$, so it is predictable. The accumulated gain
 \[
  Y_n=\sum_{k=1}^n H_k(X_k-X_{k-1})
 \]
-has mean zero: each summand has conditional mean zero given $\mathcal P_{k-1}$.
+has mean zero, because each summand has conditional mean zero given $\mathcal P_{k-1}$.
 
-While the switch is on, the telescoping sum of increments equals the current position minus the position $X_{\mathrm{on}}$ at which the switch last turned on, and $X_{\mathrm{on}}\le a$. Each time the switch turns off at a later date, the path has already been at least $b$, so that completed piece is at least $b-a$. The switch looks at $X_{k-1}$, so a crossing that first reaches $b$ at time $n$ is still marked on inside the sum: the decision before the last step has not yet seen the arrival. That piece is nevertheless a completed upcrossing, and its gain $X_n-X_{\mathrm{on}}$ is at least $b-a$. The only unfinished piece is the one present when the switch is still on and $X_n<b$. Its gain is $X_n-X_{\mathrm{on}}\ge X_n-a\ge-(a-X_n)_+$. If the switch is off at time $n$, there is no unfinished piece, and $-(a-X_n)_+\le0$. In every case
+\emph{The gain, path by path.} While the switch is on, the sum of the increments since it last turned on equals the current position minus the position $X_{\mathrm{on}}$ at that moment, and $X_{\mathrm{on}}\le a$. A stretch of holding that has reached a level $\ge b$ is a completed upcrossing, and its gain is at least $b-a$. This includes a crossing that first reaches $b$ exactly at time $n$: the switch still reads on, because it looks at $X_{n-1}$, but the gain $X_n-X_{\mathrm{on}}$ is already at least $b-a$. The only unfinished stretch is one still held at time $n$ with $X_n<b$. Its gain is $X_n-X_{\mathrm{on}}\ge X_n-a\ge-(a-X_n)_+$. If no such stretch exists, the bound $-(a-X_n)_+\le0$ costs nothing. In every case
 \[
  Y_n\ge (b-a)U_n-(a-X_n)_+.
 \]
 Take expectations and use $\mathbb E[Y_n]=0$.
 \end{proof}
 
-For the fair walk, $a=-1$ and $b=1$, the inequality says $2\mathbb E[U_n]\le\mathbb E[(-1-S_n)_+]$. The positive part is at most $|S_n|+1$, and $\mathbb E[S_n^2]=n$, so $\mathbb E|S_n|\le\sqrt n$. Hence $\mathbb E[U_n]\le(\sqrt n+1)/2$. In a hundred steps the expected number of crossings of $[-1,1]$ is at most $11/2$.
+\begin{examplex}[four steps, counted]
+Take the fair walk, the band $[-1,1]$, and $n=4$. An upcrossing needs the walk to visit $-1$ and then $+1$, which takes at least three steps. Within four steps it happens only along down--up--up, followed by either sign. That is $2$ sequences out of $16$, so $\mathbb E[U_4]=1/8$. On the right side, $(-1-S_4)_+$ is $3$ when $S_4=-4$ (one sequence), $1$ when $S_4=-2$ (four sequences), and $0$ otherwise. So $\mathbb E[(-1-S_4)_+]=7/16$. The theorem promises $2\cdot\tfrac18\le\tfrac7{16}$, that is, $\tfrac14\le\tfrac7{16}$. True, with room to spare.
+\end{examplex}
+
+For longer walks, bound the right side instead of computing it. For the band $[-1,1]$ the inequality says $2\mathbb E[U_n]\le\mathbb E[(-1-S_n)_+]$. The positive part is at most $|S_n|+1$, and $\mathbb E|S_n|\le\sqrt{\mathbb E[S_n^2]}=\sqrt n$. Hence $\mathbb E[U_n]\le(\sqrt n+1)/2$. In a hundred steps, the expected number of crossings of $[-1,1]$ is at most $11/2$. The fair walk swings, but its swings grow like $\sqrt n$, not like $n$. When the right side stays bounded for all $n$, the number of swings stays finite. Section~\ref{c11:sec:abra} turns that remark into a convergence theorem.
 
 \section{Square-summable martingales}
+
+Two questions about a fair fortune remain. How high can it climb along the way? And if its total movement is finite in square mean, must it settle? Both answers start from one fact: the steps of a martingale are perpendicular.
 
 \begin{proposition}[orthogonal increments]\label{prop:orthinc}
 If $(X_n)$ is a martingale with $\mathbb E[X_k^2]<\infty$ for every $k\ge0$, then for $m<n$
@@ -157,27 +246,35 @@ If $(X_n)$ is a martingale with $\mathbb E[X_k^2]<\infty$ for every $k\ge0$, the
 \]
 \end{proposition}
 \begin{proof}
-The product $(X_n-X_m)X_m$ has conditional expectation $X_m\,\mathbb E[X_n-X_m\mid\mathcal P_m]=0$ given $\mathcal P_m$, so its mean is zero. Expand $\mathbb E[X_n^2]=\mathbb E[(X_0+\sum_{k=1}^n(X_k-X_{k-1}))^2]$. Cross terms between an increment and the sum of earlier positions vanish by the same conditioning, and distinct increments are orthogonal for the same reason.
+The product is integrable by Cauchy--Schwarz. Applying the martingale property one step at a time, with the tower property, gives $\mathbb E[X_n\mid\mathcal P_m]=X_m$. Given $\mathcal P_m$ the factor $X_m$ is known, so the product $(X_n-X_m)X_m$ has conditional expectation $X_m\,\mathbb E[X_n-X_m\mid\mathcal P_m]=0$, and its mean is zero. For the second identity, expand $\mathbb E[X_n^2]=\mathbb E[(X_0+\sum_{k=1}^n(X_k-X_{k-1}))^2]$. A cross term pairs an increment $X_k-X_{k-1}$ with $X_0$ or with an earlier increment. The earlier factor is known at time $k-1$, and the same conditioning kills the term.
 \end{proof}
+
+For the fair walk, every step has mean square $1$, and the identity reads $\mathbb E[S_n^2]=n$. That is the variance of Chapter~2, recovered without independence. Only fairness was used.
+
+\begin{examplex}[a harmonic series with random signs]
+Let $\varepsilon_k$ be independent fair signs and $M_n=\sum_{k\le n}\varepsilon_k/k$. Each new term has conditional mean zero, so $M_n$ is a martingale, and its steps have mean squares $1/k^2$. Proposition~\ref{prop:orthinc} gives
+\[
+ \mathbb E[M_n^2]=\sum_{k=1}^n\frac1{k^2}\le2-\frac1n<2,
+\]
+by the induction in Volume~1 that proves $\sum_{k\le n}1/k^2\le2-1/n$. The ordinary harmonic series diverges. With random signs, the square mean stays below $2$ forever. Does the random series converge? The fair walk has steps of mean square $1$, and it never settles. Here the steps shrink fast enough that their squares add up to less than $2$.
+\end{examplex}
+
+The next proposition says that the square-summable steps make the martingale Cauchy in square mean.
 
 \begin{proposition}[square-mean Cauchy criterion]\label{prop:l2cauchy}
 If $X_n$ is a martingale and $\sum_{k\ge1}\mathbb E[(X_k-X_{k-1})^2]<\infty$, then $\sup_{n>m}\mathbb E[(X_n-X_m)^2]\to0$ as $m\to\infty$.
 \end{proposition}
 \begin{proof}
-Write $D_k=X_k-X_{k-1}$. The hypothesis makes each $D_k$ square-integrable, even if $X_0$ itself has no finite second moment. For $j<k$, the earlier increment $D_j$ is known from the partition $\mathcal P_{k-1}$, while
-$\mathbb E[D_k\mid\mathcal P_{k-1}]=0$. Therefore $\mathbb E[D_jD_k]=0$. This product has finite expectation by Cauchy--Schwarz, so the conditioning step is legitimate.
-For $n>m$, the finite sum $X_n-X_m=D_{m+1}+\cdots+D_n$ is square-integrable. Expanding its square and cancelling these cross terms gives
+Write $D_k=X_k-X_{k-1}$. The hypothesis makes each $D_k$ square-integrable, even if $X_0$ itself has no finite second moment. For $j<k$, the earlier increment $D_j$ is constant on the atoms of $\mathcal P_{k-1}$, while $\mathbb E[D_k\mid\mathcal P_{k-1}]=0$. The product $D_jD_k$ has finite expectation by Cauchy--Schwarz, so the conditioning step applies, and $\mathbb E[D_jD_k]=0$. For $n>m$, the finite sum $X_n-X_m=D_{m+1}+\cdots+D_n$ is square-integrable. Expand its square and drop these cross terms:
 \[
- \mathbb E[(X_n-X_m)^2]=\sum_{k=m+1}^n\mathbb E[D_k^2].
+ \mathbb E[(X_n-X_m)^2]=\sum_{k=m+1}^n\mathbb E[D_k^2]\le\sum_{k>m}\mathbb E[D_k^2].
 \]
-The tail of the convergent series of nonnegative terms tends to $0$, uniformly in $n>m$. We did not have to assume $X_0\in L^2$: the conclusion is about \emph{differences} of the martingale.
+The right side is the tail of a convergent series of nonnegative terms, so it tends to $0$, uniformly in $n>m$. Only differences of the martingale appear, so $X_0$ needs no second moment.
 \end{proof}
 
-The fair walk fails the hypothesis: each step has mean square $1$, so $\mathbb E[(S_n-S_m)^2]=n-m$, which does not tend to $0$. The walk keeps moving by order $\sqrt n$. Theorem~\ref{thm:L2conv} turns the Cauchy criterion into an actual limit, once Doob's maximal inequality is available.
+The fair walk fails the hypothesis: $\mathbb E[(S_n-S_m)^2]=n-m$, which does not tend to $0$. The random harmonic series satisfies it. Being Cauchy in square mean is not yet a limit, path by path. To get one, we need to control the whole stretch of the path between two times, not just its two ends. That is the job of Doob's maximal inequality.
 
-The pattern argument later in the chapter does not use this criterion. It uses a deterministic bound on the wealth and passes to the limit by monotone convergence of the bounded stopping times.
-
-Call a sequence $Y_k$ a \emph{submartingale} when it is adapted to the same finite partitions, each $Y_k$ is integrable, and $\mathbb E[Y_{k+1}\mid\mathcal P_k]\ge Y_k$. A martingale is a submartingale. If $X_k$ is a martingale, the conditional law on each atom of the next partition is a finite convex combination of the child values. Volume~1's Jensen inequality, in the inequalities chapter, applied to $|x|$ and to $x^2$ on that combination, gives $\mathbb E[|X_{k+1}|\mid\mathcal P_k]\ge|X_k|$ and, when the square is integrable, $\mathbb E[X_{k+1}^2\mid\mathcal P_k]\ge X_k^2$. That is the conditional form of $f(\mathbb E[X])\le\mathbb E[f(X)]$. Absolute values and squares of martingales are submartingales.
+Call a sequence $Y_k$ a \emph{submartingale} when it is adapted to the same finite partitions, each $Y_k$ is integrable, and $\mathbb E[Y_{k+1}\mid\mathcal P_k]\ge Y_k$: a game that is fair or better. A martingale is a submartingale. Absolute values and squares of martingales are submartingales too. Indeed, on each atom of $\mathcal P_k$ the conditional law of $X_{k+1}$ is a finite convex combination of the values on the child atoms. Jensen's inequality from Volume~1, applied to the convex functions $|x|$ and $x^2$ on that combination, gives $\mathbb E[|X_{k+1}|\mid\mathcal P_k]\ge|X_k|$ and, when the square is integrable, $\mathbb E[X_{k+1}^2\mid\mathcal P_k]\ge X_k^2$.
 
 \begin{theorem}[Doob]\label{thm:doob}
 Let $Y_k$ be a nonnegative submartingale on finite partitions, and write $Y_n^*=\max_{k\le n}Y_k$. For every $a>0$,
@@ -192,25 +289,38 @@ If in addition $\mathbb E[Y_n^2]<\infty$, then $\mathbb E[(Y_n^*)^2]\le 4\,\math
 \]
 If instead $M_k$ is a nonnegative supermartingale, so that $\mathbb E[M_{k+1}\mid\mathcal P_k]\le M_k$, then $a\,P(\max_{k\le n}M_k\ge a)\le\mathbb E[M_0]$.
 \end{theorem}
+
+Compare the first inequality with Markov's inequality from Chapter~4, which says $a\,P(Y_n\ge a)\le\mathbb E[Y_n]$. Doob's version puts the \emph{maximum} over the whole run on the left, at no extra cost. The proof stops the process at the first moment it reaches $a$.
+
 \begin{proof}
-Let $\tau$ be the first time among $0,\ldots,n$ at which $Y$ reaches height $a$, or $n$ if it never does. On $A=\{Y_n^*\ge a\}$ one has $Y_\tau\ge a$. The difference after $\tau$ is
+\emph{The tail bound.} Let $\tau$ be the first time among $0,\ldots,n$ at which $Y$ reaches height $a$, or $n$ if it never does. This is a stopping time bounded by $n$. On $A=\{Y_n^*\ge a\}$ one has $Y_\tau\ge a$. The change after $\tau$ is
 \[
  Y_n-Y_\tau=\sum_{k=1}^n\mathbf 1_{\{\tau<k\}}(Y_k-Y_{k-1}).
 \]
-The event $\{\tau<k\}=\{\tau\le k-1\}$ belongs to $\mathcal P_{k-1}$, and the conditional mean of the increment is nonnegative, so each summand has nonnegative expectation. Thus $\mathbb E[Y_n]\ge\mathbb E[Y_\tau]$. On the complement of $A$ one has $\tau=n$, so $Y_n-Y_\tau$ vanishes there and $\mathbb E[Y_n\mathbf 1_A]\ge\mathbb E[Y_\tau\mathbf 1_A]\ge a\,P(A)$. That is the first inequality. The terminal second moment is not required for it.
+The event $\{\tau<k\}=\{\tau\le k-1\}$ is a union of atoms of $\mathcal P_{k-1}$, and the conditional mean of the increment is nonnegative, so each summand has nonnegative expectation, and $\mathbb E[Y_n-Y_\tau]\ge0$. On the complement of $A$ one has $\tau=n$, so $Y_n-Y_\tau=0$ there. Hence $\mathbb E[(Y_n-Y_\tau)\mathbf 1_A]=\mathbb E[Y_n-Y_\tau]\ge0$, and $\mathbb E[Y_n\mathbf 1_A]\ge\mathbb E[Y_\tau\mathbf 1_A]\ge a\,P(A)$. Since $Y_n\ge0$, also $\mathbb E[Y_n]\ge\mathbb E[Y_n\mathbf 1_A]$. That is the first inequality, in the stronger form $a\,P(Y_n^*\ge a)\le\mathbb E[Y_n\mathbf 1_{\{Y_n^*\ge a\}}]$.
 
-For a nonnegative supermartingale the conditional mean of each increment is at most zero. The sum displayed above runs after the stopping time and would bound $\mathbb E[M_n]$ by $\mathbb E[M_\tau]$. The tail bound uses the sum that starts at time $0$,
+\emph{The supermartingale case.} Now each increment has conditional mean at most zero. Use the sum that starts at time $0$,
 \[
  M_\tau-M_0=\sum_{k=1}^n\mathbf 1_{\{\tau\ge k\}}(M_k-M_{k-1}).
 \]
-The event $\{\tau\ge k\}$ belongs to $\mathcal P_{k-1}$, so each summand has expectation at most zero and $\mathbb E[M_\tau]\le\mathbb E[M_0]$. On $\{\max_{k\le n}M_k\ge a\}$ the stopped value is at least $a$, and elsewhere it is nonnegative, so $a$ times that probability is at most $\mathbb E[M_0]$.
+The event $\{\tau\ge k\}$ is a union of atoms of $\mathcal P_{k-1}$, so each summand has expectation at most zero and $\mathbb E[M_\tau]\le\mathbb E[M_0]$. On $\{\max_{k\le n}M_k\ge a\}$ the stopped value is at least $a$, and elsewhere it is nonnegative. So $a$ times that probability is at most $\mathbb E[M_0]$.
 
-For the square, $Y$ takes finitely many values, because it is constant on the atoms of a finite partition. For a nonnegative number $y$, $\int_0^\infty 2\lambda\mathbf 1_{\{y\ge\lambda\}}\,\dd\lambda=y^2$, so
+\emph{The square.} The variable $Y_n^*$ takes finitely many values, because it is constant on the atoms of a finite partition. For a number $y\ge0$, $\int_0^\infty 2\lambda\mathbf 1_{\{y\ge\lambda\}}\,\dd\lambda=y^2$. Average over the finitely many values:
 \[
  \mathbb E[(Y_n^*)^2]=\int_0^\infty 2\lambda\,P(Y_n^*\ge\lambda)\,\dd\lambda.
 \]
-The first inequality, in the strengthened form $\lambda P(Y_n^*\ge\lambda)\le\mathbb E[Y_n\mathbf 1_{\{Y_n^*\ge\lambda\}}]$, replaces the integrand by $2\mathbb E[Y_n\mathbf 1_{\{Y_n^*\ge\lambda\}}]$. Integrating in $\lambda$ and using the same layer-cake identity produces $2\mathbb E[Y_n Y_n^*]$. Cauchy--Schwarz bounds that product by $2\sqrt{\mathbb E[Y_n^2]}\sqrt{\mathbb E[(Y_n^*)^2]}$. If the second square root is positive, divide by it and square both sides. The two claims for $|X|$ are the same statements applied to the nonnegative submartingale $|X|$, together with $\mathbb E[|X_n|]\le\sqrt{\mathbb E[X_n^2]}$ and the square bound for $X^2$ in the probability form: $a^2 P(\max|X_k|\ge a)=a^2 P(\max X_k^2\ge a^2)\le\mathbb E[X_n^2]$.
+The stronger form of the tail bound replaces the integrand by at most $2\mathbb E[Y_n\mathbf 1_{\{Y_n^*\ge\lambda\}}]$. Integrating in $\lambda$, with the same identity $\int_0^\infty\mathbf 1_{\{y\ge\lambda\}}\,\dd\lambda=y$, produces $2\mathbb E[Y_n Y_n^*]$. Cauchy--Schwarz bounds that by $2\sqrt{\mathbb E[Y_n^2]}\sqrt{\mathbb E[(Y_n^*)^2]}$. If the second square root is positive, divide by it and square. If it is zero, there is nothing to prove.
+
+\emph{The martingale case.} Apply the tail bound to the nonnegative submartingale $X^2$: $a^2P(\max_k|X_k|\ge a)=a^2 P(\max_k X_k^2\ge a^2)\le\mathbb E[X_n^2]$. Apply the square bound to the nonnegative submartingale $|X|$.
 \end{proof}
+
+\begin{examplex}[a hundred tosses]
+For the fair walk, $\mathbb E[S_{100}^2]=100$. Doob's inequality gives
+\[
+ P\Bigl(\max_{k\le100}|S_k|\ge20\Bigr)\le\frac{100}{20^2}=\frac14.
+\]
+Chebyshev's inequality gives the same $1/4$ for the endpoint alone, $P(|S_{100}|\ge20)$. Doob says the whole path, all hundred and one positions, obeys the bound that Chebyshev gave to a single position. The next theorem sharpens the endpoint bound for bounded steps. It gives $P(S_{100}\ge30)\le e^{-900/200}=e^{-4.5}\approx0.011$.
+\end{examplex}
 
 \begin{theorem}[Azuma]\label{thm:azuma}
 If $X_k$ is a martingale adapted to finite partitions and $|X_k-X_{k-1}|\le c_k$ with fixed $c_k\ge0$, then for $t>0$ and $\sum_{k=1}^n c_k^2>0$,
@@ -220,41 +330,117 @@ P(X_n-X_0\ge t)\le\exp\bigl(-t^2/(2\sum_{k=1}^n c_k^2)\bigr).
 If all $c_k=0$, then $X_n=X_0$ and the probability is $0$ for $t>0$.
 \end{theorem}
 \begin{proof}
-On each atom the increment $D_k=X_k-X_{k-1}$ has conditional mean $0$ and lies in $[-c_k,c_k]$, an interval of length at most $2c_k$. Lemma~\ref{lem:hoeffding}, applied on each atom, gives $\mathbb E[e^{\lambda D_k}\mid\mathcal P_{k-1}]\le\exp(\lambda^2c_k^2/2)$. Multiply by the preceding $\mathcal P_{k-1}$-measurable factor, take expectations, and iterate to obtain
+On each atom of $\mathcal P_{k-1}$, the increment $D_k=X_k-X_{k-1}$ has conditional mean $0$ and lies in $[-c_k,c_k]$, an interval of length $2c_k$. Lemma~\ref{lem:hoeffding}, applied on each atom, gives $\mathbb E[e^{\lambda D_k}\mid\mathcal P_{k-1}]\le\exp(\lambda^2c_k^2/2)$ for every real $\lambda$. The factor $e^{\lambda(X_{k-1}-X_0)}$ is constant on those atoms, so it comes out:
+\[
+ \mathbb E\bigl[e^{\lambda(X_k-X_0)}\bigr]
+ =\mathbb E\bigl[e^{\lambda(X_{k-1}-X_0)}\,\mathbb E[e^{\lambda D_k}\mid\mathcal P_{k-1}]\bigr]
+ \le e^{\lambda^2c_k^2/2}\,\mathbb E\bigl[e^{\lambda(X_{k-1}-X_0)}\bigr].
+\]
+Iterate from $k=n$ down to $k=1$:
 \[
 \mathbb E[e^{\lambda(X_n-X_0)}]\le \exp\bigl(\tfrac12\lambda^2\sum_{k=1}^n c_k^2\bigr).
 \]
-Markov's inequality followed by $\lambda=t/\sum c_k^2$ proves the stated bound when the denominator is positive. If every $c_k=0$, the martingale is constant and the upper-tail probability is $0$ for $t>0$.
+For $\lambda>0$, Markov's inequality gives $P(X_n-X_0\ge t)\le e^{-\lambda t}\,\mathbb E[e^{\lambda(X_n-X_0)}]$. The choice $\lambda=t/\sum c_k^2$ minimises the exponent $-\lambda t+\frac12\lambda^2\sum c_k^2$ and gives the stated bound. If every $c_k=0$, the martingale is constant and the probability is $0$.
 \end{proof}
 
-\section{ABRACADABRA}
+Azuma's inequality is Hoeffding's inequality of Chapter~4 without independence. The steps may depend on the past in any way, as long as each one is fair and bounded. It is the tool to reach for when a random object is revealed one piece at a time, and each piece may depend on the pieces before it.
+
+\section{ABRACADABRA, and where a fair fortune settles}\label{c11:sec:abra}
+
+A monkey sits at a typewriter with $26$ capital letters. Every second it strikes one key, uniformly at random, independently of everything before. How long, on average, until it first types a given word? Start with words of two letters, and compare AB with AA.
+
+\begin{think}
+At any given position, the chance that the next two letters are AB is $1/26^2=1/676$. The chance that they are AA is also $1/676$. Do you expect to wait equally long for the first AB and the first AA? If not, which comes first on average?
+\end{think}
+
+\begin{examplex}[waiting for AB, by hand]
+Track the monkey's progress, as in Figure~\ref{fig:c11-chains}. Either the last letter typed is A, or it is not. Write $e$ for the expected number of further letters needed when the last letter is not A, and $f$ when it is A. At the start, no letter has been typed, which counts as ``not A''.
+
+From ``not A'', the next letter is A with probability $1/26$, and otherwise progress is still zero. From ``A'', the next letter is B with probability $1/26$, and the word is done. It is A again with probability $1/26$, and the monkey is still one letter in. Any of the other $24$ letters sends it back to zero. Each step costs one letter, so
+\[
+ e=1+\tfrac1{26}f+\tfrac{25}{26}e,\qquad
+ f=1+\tfrac1{26}f+\tfrac{24}{26}e.
+\]
+The first equation gives $e=26+f$. Put that into the second: $\tfrac{25}{26}f=1+\tfrac{24}{26}(26+f)=25+\tfrac{24}{26}f$, so $f/26=25$ and $f=650$. Hence $e=676=26^2$.
+
+These equations condition on the first letter and treat the rest as a fresh copy, as in Volume~1's geometric waiting time. That step needs the expectations to be finite. They are. Split the letters into disjoint pairs. Each pair is AB with probability $1/676$, independently, so the probability of no AB among the first $2m$ letters is at most $(1-1/676)^m$. The tail sum $\sum_jP(\tau>j)$ is then at most $2\sum_m(1-1/676)^m=2\cdot676$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c11-chains}
+\caption{Progress towards AB and towards AA, one random letter at a time. The only difference is what happens after an A that is not followed by the target letter. For AB, a second A keeps the progress. For AA, every miss sends the monkey back to the start.}
+\label{fig:c11-chains}
+\end{figure}
+
+\begin{examplex}[waiting for AA, by hand]
+Now the target is AA. From ``not A'' nothing changes: $e=1+\tfrac1{26}f+\tfrac{25}{26}e$, so again $e=26+f$. From ``A'', the next letter is A with probability $1/26$ and the word is done. Any other letter, $25$ of them, sends the monkey back to zero:
+\[
+ f=1+\tfrac{25}{26}e=1+\tfrac{25}{26}(26+f)=26+\tfrac{25}{26}f.
+\]
+So $f=676$ and $e=702=26^2+26$. The word AA takes $26$ seconds longer on average.
+\end{examplex}
+
+The answer to the question in the box is AB. Why should AA be slower, when each position is equally likely to complete either word? Because copies of AA can overlap. In AAA, two copies share a letter. Over a long text both words occur equally often, about once in $676$ positions. But the copies of AA tend to come in clumps, and a clump counts only once when you are waiting for the first copy. The time between clumps is longer.
+
+Solving equations works for two letters. For ABRACADABRA it would need eleven unknowns. Here is a way to read the answer off the word.
+
+\begin{examplex}[a fair casino, for two letters]
+Open a casino next to the monkey. Before each letter, one new gambler arrives with $1$ unit. She bets it on the first letter of the target word, at fair odds: if that letter comes, she receives $26$, and otherwise she loses her unit. If she wins, she bets all $26$ on the second letter of the word, again at fair odds. Every bet is fair, so the casino's takings form a martingale.
+
+Stop when AB first appears, at time $\tau$. The gambler who arrived just before the A has won twice and holds $26^2=676$. The gambler who arrived just before the B bet on A and lost. Every earlier gambler has lost too. To hold money after two letters she would have had to see a complete AB before time $\tau$, and there was none. So the gamblers hold $676$ in total, and they paid in $\tau$ units, one each. Fairness says that, on average, what was paid in equals what is held: $\mathbb E[\tau]=676$.
+
+For AA, the same gambler holds $676$. But the gambler who arrived just before the last letter bet on A and won. She holds $26$. Now $\mathbb E[\tau]=676+26=702$. The extra $26$ is the overlap, written as a gambler.
+\end{examplex}
+
+Both answers agree with the hand computations. The casino replaced eleven unknowns by one question: which gamblers are still holding money at the moment the word first appears? For ABRACADABRA, Figure~\ref{fig:c11-borders} answers it.
 
 \begin{theorem}[waiting for a word]\label{thm:monkey}
 Independent uniform letters from an alphabet of $26$ symbols produce the word ABRACADABRA at a mean time $26^{11}+26^4+26=3670344487444778$.
 \end{theorem}
 \begin{proof}
-A casino accepts one new gambler, with stake $1$, at each integer time. The gambler starting at time $k$ predicts the successive letters of the target word. After $r$ correct guesses their fortune is $26^r$; one wrong guess makes it $0$. After a full successful match the gambler stops guessing, but keeps the prize as a constant, banked fortune on every later step; after a loss the fortune remains $0$. For any unfinished gambler, the next correct letter has probability $1/26$, and the stake increases by a factor $26$ on success or becomes zero on failure. Thus each existing gambler's conditional expected fortune is unchanged, whether active, banked or bankrupt. Let $W_t$ be the sum of the fortunes of everyone who has entered by time $t$, including all banked prizes. One new gambler contributes a fresh $1$ stake each time. Therefore $\mathbb E[W_{t+1}\mid\mathcal P_t]=W_t+1$, so $M_t=W_t-t$ really is a martingale.
+\emph{The casino is fair.} At each integer time the casino admits one new gambler, with stake $1$. The gambler who enters at time $k$ bets on the successive letters of the target word, starting with the letter at time $k+1$. After $r$ correct guesses her fortune is $26^r$. One wrong guess makes it $0$. After a full match she stops betting and keeps her prize, unchanged, at every later time. After a loss her fortune stays $0$. For a gambler still betting, the next letter is correct with probability $1/26$, and her fortune is multiplied by $26$ on success and becomes $0$ on failure. So each gambler's conditional expected fortune is unchanged, whether she is betting, has banked a prize, or has lost. Let $W_t$ be the total fortune of everyone who has entered by time $t$, counting banked prizes. Each step brings in a fresh stake of $1$. Therefore $\mathbb E[W_{t+1}\mid\mathcal P_t]=W_t+1$, and $M_t=W_t-t$ is a martingale.
 
-The first occurrence time $\tau$ is almost surely finite: in disjoint blocks of eleven letters, the word appears with probability $26^{-11}$ independently, so $P(\tau>11m)\le(1-26^{-11})^m\to0$. For $N\ge1$, put $T_N=\min(\tau,N)$. This is a bounded stopping time, so Theorem~\ref{thm:os} applied to $M$ gives
+\emph{The wait is finite.} Let $\tau$ be the first time the word is completed. In disjoint blocks of eleven letters, each block is ABRACADABRA with probability $26^{-11}$, independently. So $P(\tau>11m)\le(1-26^{-11})^m\to0$, and $\tau$ is finite almost surely.
+
+\emph{Stop at a deadline, then remove it.} For $N\ge1$, put $T_N=\min(\tau,N)$. This is a bounded stopping time, and Theorem~\ref{thm:os} applied to $M$ gives
 \[
  \mathbb E[W_{T_N}]=\mathbb E[T_N].
 \]
-We must justify passing to the unbounded time rather than simply invoking optional stopping there. At any time before the first occurrence, a surviving gambler must have started among the last eleven letters: an older gambler either lost or completed the target, which would already have stopped the clock. At $\tau$ the same bound holds, including the completed gambler. Each fortune is at most $26^{11}$, so $0\le W_{T_N}\le 11\cdot26^{11}$ and $0\le W_\tau\le 11\cdot26^{11}$. On $\{\tau\le N\}$ one has $T_N=\tau$, so the two wealths agree. Therefore
+To let $N$ grow, bound the wealth. At any time before the first completion, a gambler still holding money must have entered within the last eleven letters: an older gambler has either lost or completed the word, which would already have stopped the clock. At $\tau$ the same holds, the completed gambler included. Each fortune is at most $26^{11}$, so $0\le W_{T_N}\le 11\cdot26^{11}$ and $0\le W_\tau\le 11\cdot26^{11}$. On $\{\tau\le N\}$ one has $T_N=\tau$, so the two wealths agree there. Therefore
 \[
  \bigl|\mathbb E[W_\tau]-\mathbb E[W_{T_N}]\bigr|
  =\bigl|\mathbb E[(W_\tau-W_{T_N})\mathbf 1_{\{\tau>N\}}]\bigr|
- \le 11\cdot26^{11}\,P(\tau>N).
+ \le 11\cdot26^{11}\,P(\tau>N),
 \]
-The block estimate above gives $P(\tau>N)\to0$, so $\mathbb E[W_{T_N}]\to\mathbb E[W_\tau]$. For the nonnegative integer $\tau$, $\mathbb E[\min(\tau,N)]=\sum_{k=1}^N P(\tau\ge k)$, which increases to $\sum_{k\ge1}P(\tau\ge k)=\mathbb E[\tau]$. The optional-stopping identity says that this partial expectation equals $\mathbb E[W_{T_N}]$. Hence $\mathbb E[\tau]=\mathbb E[W_\tau]$, and the common value is finite.
+which tends to $0$. On the other side, $\mathbb E[\min(\tau,N)]=\sum_{k=1}^N P(\tau\ge k)$ increases to $\sum_{k\ge1}P(\tau\ge k)=\mathbb E[\tau]$. Since $\mathbb E[W_{T_N}]=\mathbb E[T_N]$ for every $N$, the limits agree: $\mathbb E[\tau]=\mathbb E[W_\tau]$, and the common value is finite.
 
-At the first completed ABRACADABRA the surviving gamblers are exactly those matching suffixes that are also prefixes. The full eleven-letter word pays $26^{11}$, the suffix ABRA of length four pays $26^4$, and the suffix A of length one pays $26$. There are no other proper prefix--suffix matches, so $W_\tau=26^{11}+26^4+26$ deterministically. Therefore
+\emph{Read off the wealth.} At the first completion, a gambler still holds money exactly when every letter she has seen matched the word so far. The letters she has seen are an ending of ABRACADABRA, so she survives exactly when that ending is also a beginning of the word. The endings of lengths $1$ to $10$ are A, RA, BRA, ABRA, DABRA, ADABRA, CADABRA, ACADABRA, RACADABRA and BRACADABRA. A beginning starts with A, so only A, ABRA, ADABRA and ACADABRA are candidates. A and ABRA are beginnings. ADABRA and ACADABRA fail at the second letter, which is not B. Together with the whole word, three gamblers survive, holding $26^{11}$, $26^4$ and $26$. So $W_\tau=26^{11}+26^4+26$ on every path, and
 \[
- \mathbb E[\tau]=26^{11}+26^4+26.
+ \mathbb E[\tau]=26^{11}+26^4+26.\qedhere
 \]
-The stopping step is valid because we proved the bound and passed through $T_N$, not because unbounded optional stopping holds in general.
 \end{proof}
 
-A pattern with no nonempty proper prefix equal to a suffix has mean waiting time equal to the single leading power. The difference is visible with two fair-coin patterns: HT has only its full two-letter border, so its expected wait is $2^2=4$ tosses, while HH also has the one-letter border H and has expected wait $2^2+2=6$. The overlap means a recent success can be the beginning of another attempt. The casino proof works because we first stop at a bounded time and only then justify the limiting expectation. An unbounded stopping time is not fair by default.
+\begin{figure}[ht]
+\centering
+\fig{c11-borders}
+\caption{The moment ABRACADABRA is first completed. Three gamblers still hold money: the one who entered eleven letters ago, the one who has seen ABRA, and the one who has seen the last A. Every other gambler has lost. The expected wait is their total, $26^{11}+26^4+26$.}
+\label{fig:c11-borders}
+\end{figure}
+
+The proof never claims that optional stopping holds for every unbounded time. It stops at the deadline $N$, where Theorem~\ref{thm:os} applies, and then uses the bound on the wealth to let $N$ grow. That is condition (3) of Theorem~\ref{thm:os2} in disguise, with the wealth in place of the martingale's position.
+
+The same count works for any word. Its expected wait is the sum of $26^\ell$ over the lengths $\ell$ of its endings that are also beginnings, the whole word included. A word with no such overlap, like ABCD, waits exactly $26^4$. Exercise~\ref{ex:pattern} proves this. The overlaps cost time. With a fair coin, HT has only its full two-letter overlap and waits $2^2=4$ tosses on average. HH also has the one-letter overlap H, and waits $2^2+2=6$.
+
+\begin{beauty}
+Count what the casino did. An expected waiting time, which looks like an infinite sum over all possible texts, was read off from a finite fact about one word: which of its endings are also beginnings. No equation was solved. Fairness converted ``how long, on average'' into ``how much is on the table at the end'', and the word itself said how much. Shuo-Yen Robert Li published the casino argument in 1980, and David Williams made the monkey famous in his book \emph{Probability with Martingales}.
+\end{beauty}
+
+\subsection*{Where a fair fortune settles}
+
+Return to the harmonic series with random signs. Its square mean stays below $2$, and Proposition~\ref{prop:l2cauchy} makes it Cauchy in square mean. Does the sum actually converge, for almost every sequence of signs? The upcrossing count says how a fair fortune could fail to settle. Doob's inequality controls how far it can stray between two times. Together they give the answer.
+
+The theorems below need ``almost every outcome''. The finite partitions of this chapter are the binary-digit experiments of Chapter~1, realised on the unit interval, and ``almost surely'' means off a set of outer content zero. That is why the atoms are taken to be finite unions of half-open intervals.
 
 \begin{theorem}[$L^2$ convergence]\label{thm:L2conv}
 Let $X_n$ be a martingale on refining finite partitions of the Chapter~1 unit interval, \emph{each atom a finite union of half-open intervals}, with $\sup_n\mathbb E[X_n^2]<\infty$. This includes finite-digit experiments and their refining interval partitions. Then there is a square-integrable limit $X_\infty$ such that $X_n\to X_\infty$ almost surely and $\mathbb E[(X_n-X_\infty)^2]\to 0$. For every atom $A$ of $\mathcal P_n$,
@@ -264,111 +450,171 @@ Let $X_n$ be a martingale on refining finite partitions of the Chapter~1 unit in
 which is the statement $X_n=\mathbb E[X_\infty\mid\mathcal P_n]$.
 \end{theorem}
 \begin{proof}
-Proposition~\ref{prop:orthinc} gives $\mathbb E[X_n^2]=\mathbb E[X_0^2]+\sum_{k=1}^n\mathbb E[D_k^2]$ with $D_k=X_k-X_{k-1}$, so the hypothesis is exactly $\sum_k\mathbb E[D_k^2]<\infty$. Write $r_m$ for the tail of that series. Proposition~\ref{prop:l2cauchy} says $\mathbb E[(X_n-X_m)^2]\le r_m$ whenever $n>m$.
+\emph{Setup.} Proposition~\ref{prop:orthinc} gives $\mathbb E[X_n^2]=\mathbb E[X_0^2]+\sum_{k=1}^n\mathbb E[D_k^2]$ with $D_k=X_k-X_{k-1}$, so the hypothesis says exactly that $\sum_k\mathbb E[D_k^2]<\infty$. Write $r_m$ for the tail $\sum_{k>m}\mathbb E[D_k^2]$. Proposition~\ref{prop:l2cauchy} says $\mathbb E[(X_n-X_m)^2]\le r_m$ whenever $n>m$.
 
-Choose integers $n_j$ with $r_{n_j}\le 2^{-4j}$. Theorem~\ref{thm:doob} applied to the martingale $(X_{n_j+k}-X_{n_j})_{k\ge0}$, with threshold $2^{-j}$, yields
+\emph{Almost-sure convergence.} Choose integers $n_1<n_2<\cdots$ with $r_{n_j}\le 2^{-4j}$. Theorem~\ref{thm:doob}, applied to the martingale $(X_{n_j+k}-X_{n_j})_{k\ge0}$ with threshold $2^{-j}$, gives for every horizon $N$
 \[
  P\Bigl(\max_{n_j\le k\le N}|X_k-X_{n_j}|\ge 2^{-j}\Bigr)\le 2^{2j}r_{n_j}\le 2^{-2j}.
 \]
-For each fixed $j$ let $A_j$ be the union of these events over all horizons $N$. The events increase with $N$, and each is a finite union of intervals because every $\mathcal P_n$ atom is such a union. As in the length argument of Proposition~\ref{prop:modes}, their increasing union is, up to countably many endpoints of outer content zero, an open set; its outer content equals the limit of the probabilities of its finite stages. Thus $P^*(A_j)\le2^{-2j}$. With arbitrary measurable finite partitions on a general probability space this step would instead require the measure-theoretic continuity-from-below theorem, which has not been assumed here. A double sum over the pairs $(j,N)$ diverges, so Borel--Cantelli is not applied to that family. The set where infinitely many $A_j$ occur is covered by $\bigcup_{j\ge J}A_j$, whose outer content is at most $\sum_{j\ge J}2^{-2j}$. The tail tends to $0$. Almost surely, only finitely many $A_j$ occur. On that set, for all large $j$ the whole path from time $n_j$ onward stays within $2^{-j}$ of $X_{n_j}$. Two such values differ by at most $2^{1-j}$. The subsequence $X_{n_j}$ is therefore Cauchy, and the values between $n_j$ and $n_{j+1}$ stay close to it. Hence $X_n$ converges to a finite limit $X_\infty$ except on a set of outer content zero. Set $X_\infty=0$ on that set.
+For each fixed $j$, let $A_j$ be the union of these events over all horizons $N$. The events increase with $N$, and each is a finite union of intervals because every atom is. Their increasing union is, up to countably many endpoints of outer content zero, an open set. As in the length argument of Proposition~\ref{prop:modes}, its outer content equals the limit of the probabilities of its finite stages. Thus $P^*(A_j)\le2^{-2j}$. The set where infinitely many $A_j$ occur lies in $\bigcup_{j\ge J}A_j$ for every $J$, whose outer content is at most $\sum_{j\ge J}2^{-2j}$. That tail tends to $0$, so almost surely only finitely many $A_j$ occur. On that set, for all large $j$, the whole path from time $n_j$ onward stays within $2^{-j}$ of $X_{n_j}$. Then $|X_{n_{j+1}}-X_{n_j}|\le2^{-j}$, so the subsequence $X_{n_j}$ is Cauchy, and the values between $n_j$ and $n_{j+1}$ stay within $2^{-j}$ of it. Hence $X_n$ converges to a finite limit $X_\infty$ except on a set of outer content zero. Set $X_\infty=0$ on that set.
 
-The square-mean bound passes to the limit by truncation, not by summing the series of absolute increments inside the expectation. Fix $j$ and write $Y_m=X_{n_m}-X_{n_j}$ for $m>j$. Proposition~\ref{prop:l2cauchy} gives $\mathbb E[Y_m^2]\le r_{n_j}$. Let $Y$ be the almost-sure limit $X_\infty-X_{n_j}$, with the value $-X_{n_j}$ on the exceptional set where $X_\infty$ was set to $0$. Fix $M>0$ and set $\phi_M(y)=\min(y^2,M)$. Then $0\le\phi_M(Y_m)\le M$, and $\phi_M(Y_m)$ is constant on the atoms of $\mathcal P_{n_m}$. Off the exceptional set, $Y_m\to Y$, so $\phi_M(Y_m)\to\phi_M(Y)$.
+\emph{The square-mean bound passes to the limit.} This is done by truncation. Fix $j$ and write $Y_m=X_{n_m}-X_{n_j}$ for $m>j$. Proposition~\ref{prop:l2cauchy} gives $\mathbb E[Y_m^2]\le r_{n_j}$. Let $Y$ be the almost-sure limit $X_\infty-X_{n_j}$, with the value $-X_{n_j}$ on the exceptional set where $X_\infty$ was set to $0$. Fix $M>0$ and set $\phi_M(y)=\min(y^2,M)$. Then $0\le\phi_M(Y_m)\le M$, $\phi_M(Y_m)$ is constant on the atoms of $\mathcal P_{n_m}$, and off the exceptional set $\phi_M(Y_m)\to\phi_M(Y)$.
 
-Fix $\varepsilon>0$ and let $O_N$ be the set where $\sup_{a,b\ge N}|\phi_M(Y_a)-\phi_M(Y_b)|>\varepsilon$. Each pairwise set is a finite union of intervals, so $O_N$ is a countable union of intervals. A point that lies in every $O_N$ is not Cauchy for $\phi_M(Y_m)$. Off the exceptional set the sequence converges, so the intersection of the $O_N$ sits inside that set. The length argument of Proposition~\ref{prop:modes} gives $P^*(O_N)\to0$. Off $O_N$, and off the exceptional set, $|\phi_M(Y_m)-\phi_M(Y)|\le\varepsilon$ for every $m\ge N$. On $O_N$ both values lie in $[0,M]$. Enlarge $O_N$ by a cover of the exceptional set of total length less than $\varepsilon$, and drop endpoints as in Proposition~\ref{prop:modes}. The comparison functions, equal to $\phi_M(Y_m)$ or to a value in $[0,M]$, are constant on countably many disjoint intervals whose lengths sum to $1$. Integrating value times length shows that the expectations $\mathbb E[\phi_M(Y_m)]$ and the integral of the limit comparison differ by at most $\varepsilon+M(P^*(O_N)+\varepsilon)$. Sending $N\to\infty$ and then $\varepsilon\downarrow0$ identifies a value $\mathbb E[\phi_M(Y)]$, and $\mathbb E[\phi_M(Y_m)]\to\mathbb E[\phi_M(Y)]$.
+Fix $\varepsilon>0$ and let $O_N$ be the set where $\sup_{a,b\ge N}|\phi_M(Y_a)-\phi_M(Y_b)|>\varepsilon$. Each pairwise set is a finite union of intervals, so $O_N$ is a countable union of intervals. A point that lies in every $O_N$ is a point where $\phi_M(Y_m)$ is not Cauchy. Off the exceptional set the sequence converges, so the intersection of the $O_N$ lies inside that set. The length argument of Proposition~\ref{prop:modes} gives $P^*(O_N)\to0$. Off $O_N$, and off the exceptional set, $|\phi_M(Y_m)-\phi_M(Y)|\le\varepsilon$ for every $m\ge N$. On $O_N$ both values lie in $[0,M]$. Enlarge $O_N$ by a cover of the exceptional set of total length less than $\varepsilon$, and drop endpoints as in Proposition~\ref{prop:modes}. The comparison functions, equal to $\phi_M(Y_m)$ or to a value in $[0,M]$, are constant on countably many disjoint intervals whose lengths sum to $1$. Integrating value times length shows that $\mathbb E[\phi_M(Y_m)]$ and the integral of the limit comparison differ by at most $\varepsilon+M(P^*(O_N)+\varepsilon)$. Send $N\to\infty$ and then $\varepsilon\downarrow0$. This defines a value $\mathbb E[\phi_M(Y)]$, and $\mathbb E[\phi_M(Y_m)]\to\mathbb E[\phi_M(Y)]$.
 
-Since $\phi_M(y)\le y^2$, one has $\mathbb E[\phi_M(Y_m)]\le\mathbb E[Y_m^2]\le r_{n_j}$, so $\mathbb E[\phi_M(Y)]\le r_{n_j}$. As $M$ increases through the positive integers, $\phi_M(Y)$ increases to $Y^2$ at every finite $Y$, hence almost surely. The expectations increase and stay at most $r_{n_j}$. Their supremum is $\mathbb E[Y^2]$ in the same truncation sense, and $\mathbb E[(X_\infty-X_{n_j})^2]\le r_{n_j}$.
+Since $\phi_M(y)\le y^2$, one has $\mathbb E[\phi_M(Y_m)]\le\mathbb E[Y_m^2]\le r_{n_j}$, so $\mathbb E[\phi_M(Y)]\le r_{n_j}$. As $M$ increases through the positive integers, $\phi_M(Y)$ increases to $Y^2$ at every point where $Y$ is finite, hence almost surely. The expectations increase and stay at most $r_{n_j}$. Their supremum is $\mathbb E[Y^2]$ in the same truncation sense, so $\mathbb E[(X_\infty-X_{n_j})^2]\le r_{n_j}$.
 
-The same comparison with $\min(|Y|,M)$ in place of $\phi_M$, using $(\mathbb E[\min(|Y_m|,M)])^2\le\mathbb E[\min(|Y_m|,M)^2]\le r_{n_j}$ on each finite partition by the finite Cauchy--Schwarz inequality of Volume~1, Chapter~9, gives $\mathbb E|X_\infty-X_{n_j}|\le\sqrt{r_{n_j}}$. For a general time $n$ with $n_j\le n$,
+\emph{Square mean and first mean.} Repeat the comparison with $\min(|Y|,M)$ in place of $\phi_M$. On each finite partition, the finite Cauchy--Schwarz inequality of Volume~1 gives $(\mathbb E[\min(|Y_m|,M)])^2\le\mathbb E[\min(|Y_m|,M)^2]\le r_{n_j}$. So $\mathbb E|X_\infty-X_{n_j}|\le\sqrt{r_{n_j}}$. For a general time $n\ge n_j$,
 \[
  \mathbb E|X_n-X_\infty|
  \le\mathbb E|X_n-X_{n_j}|+\mathbb E|X_\infty-X_{n_j}|
  \le2\sqrt{r_{n_j}},
 \]
-and the square-mean Cauchy criterion gives $\mathbb E[(X_n-X_\infty)^2]\le 2r_{n_j}+2r_{n_j}$. Both tend to $0$ as $j\to\infty$.
+and, using $(u+v)^2\le2u^2+2v^2$ with the square-mean Cauchy criterion, $\mathbb E[(X_n-X_\infty)^2]\le 2r_{n_j}+2r_{n_j}$. Both bounds tend to $0$ as $j\to\infty$.
 
-Finally let $A$ be an atom of $\mathcal P_n$ and let $m\ge n$. The martingale identity says $\mathbb E[X_m\mathbf 1_A]=\mathbb E[X_n\mathbf 1_A]$. The function $\mathbf 1_A$ is constant on intervals. The $L^1$ bound just proved gives $|\mathbb E[X_m\mathbf 1_A]-\mathbb E[X_\infty\mathbf 1_A]|\le\mathbb E|X_m-X_\infty|\to0$, where the expectation of the limit is the truncation limit above. The two sides of the martingale identity are equal for every $m$, so they equal $\mathbb E[X_\infty\mathbf 1_A]$.
+\emph{The conditional-expectation identity.} Let $A$ be an atom of $\mathcal P_n$ and let $m\ge n$. The martingale property and the tower property give $\mathbb E[X_m\mathbf 1_A]=\mathbb E[X_n\mathbf 1_A]$. The function $\mathbf 1_A$ is constant on intervals, and the first-mean bound gives $|\mathbb E[X_m\mathbf 1_A]-\mathbb E[X_\infty\mathbf 1_A]|\le\mathbb E|X_m-X_\infty|\to0$, where the expectation of the limit is the truncation limit above. The left side of the martingale identity does not depend on $m$, so it equals $\mathbb E[X_\infty\mathbf 1_A]$.
 \end{proof}
 
-The restriction to interval atoms specifies what has actually been proved using Chapter~1's outer content. On a later, countably additive probability space, with a general filtration and the corresponding version of Doob's maximal inequality, the same argument gives the standard $L^2$ martingale convergence theorem without the interval restriction: the increasing-union step uses ordinary continuity of probability from below. Volumes~7 and~11 develop that broader probability framework. This paragraph does not invoke it in the proof above.
+On a countably additive probability space, with general information and the corresponding form of Doob's inequality, the same argument proves the standard $L^2$ martingale convergence theorem. The increasing-union step then uses continuity of probability from below. A later volume builds that framework. Every martingale in this chapter lives on the interval partitions above, so the theorem as proved covers them all.
 
-For a concrete series, let $\varepsilon_k$ be independent fair signs and let $\sum a_k^2<\infty$. The partial sums $M_n=\sum_{k\le n}a_k\varepsilon_k$ are a finite-partition martingale on the binary digits of Chapter~1, and $\mathbb E[M_n^2]=\sum_{k\le n}a_k^2$ stays bounded. Theorem~\ref{thm:L2conv} says the series converges almost surely and in square mean. The harmonic series with random signs, $\sum\varepsilon_n/n$, is the case $a_n=1/n$.
+For a concrete series, let $\varepsilon_k$ be independent fair signs and let $\sum a_k^2<\infty$. The partial sums $M_n=\sum_{k\le n}a_k\varepsilon_k$ form a finite-partition martingale on the binary digits of Chapter~1, and $\mathbb E[M_n^2]=\sum_{k\le n}a_k^2$ stays bounded. Theorem~\ref{thm:L2conv} says that the series converges almost surely and in square mean. The harmonic series with random signs, $\sum\varepsilon_n/n$, is the case $a_n=1/n$. It converges for almost every choice of signs.
+
+\subsection*{P\'olya's urn}
+
+An urn holds one red ball and one blue ball. Draw a ball, look at it, and put it back together with one more ball of the same colour. Repeat. Each red draw makes the next red draw more likely. Does the urn drift towards all red, or all blue? Or does it settle somewhere in between?
+
+\begin{examplex}[two draws, by hand]
+The first draw is red with probability $1/2$. After a red, the urn holds two reds and one blue, so a second red has probability $2/3$. After a blue, a red has probability $1/3$. The four histories have probabilities
+\[
+ \text{RR}:\ \tfrac12\cdot\tfrac23=\tfrac13,\qquad
+ \text{RB}:\ \tfrac12\cdot\tfrac13=\tfrac16,\qquad
+ \text{BR}:\ \tfrac12\cdot\tfrac13=\tfrac16,\qquad
+ \text{BB}:\ \tfrac13.
+\]
+The number of red balls after two draws is $3$, $2$ or $1$, each with probability $1/3$. The two mixed histories have the same probability, although the colours came in different orders. The proportion of red, $R_2/4$, has mean $\tfrac13\cdot\tfrac34+\tfrac13\cdot\tfrac24+\tfrac13\cdot\tfrac14=\tfrac12$, the starting proportion.
+\end{examplex}
+
+\begin{think}
+After a thousand draws, is the proportion of red close to $1/2$? Look at Figure~\ref{fig:polya} only after you have guessed.
+\end{think}
 
 \begin{theorem}[P\'olya's urn]\label{thm:polyaurn}
 An urn starts with one red ball and one blue ball. At each step a ball is drawn uniformly and replaced together with another ball of the same colour. Let $R_n$ be the number of red balls present after $n$ draws, and let $M_n=R_n/(n+2)$. Then $M_n$ is a martingale, $P(R_n=k)=1/(n+1)$ for $k=1,\ldots,n+1$, and $M_n$ converges almost surely to a limit that is uniform on $[0,1]$. Any particular sequence of $n$ draws with $j$ reds has probability $j!(n-j)!/(n+1)!$, so the sequence of colours is exchangeable: a finite permutation does not change its probability.
 \end{theorem}
 \begin{proof}
-After $n$ draws the urn holds $n+2$ balls, of which $R_n$ are red. The next draw is red with conditional probability $M_n$, so $\mathbb E[R_{n+1}\mid\mathcal P_n]=R_n+M_n=R_n(n+3)/(n+2)$ and $\mathbb E[M_{n+1}\mid\mathcal P_n]=M_n$. The partition records the finite colour history. The interval-partition condition of Theorem~\ref{thm:L2conv} is genuinely satisfied here. Start with $[0,1)$ as one interval. After $n$ draws, represent each finite colour history by its own half-open interval of length equal to its probability. If its urn contains $R$ red balls among $n+2$ balls, subdivide that interval into two adjacent half-open pieces of relative lengths $R/(n+2)$ and $(n+2-R)/(n+2)$, labelled red and blue. Each new history is still represented by one interval; its length is exactly the product of the preceding history probability and the conditional draw probability. The partitions refine and all their atoms have positive length. Thus this urn is a martingale on the interval partitions required by the convergence theorem, without assuming a general measure on arbitrary infinite events.
+\emph{A martingale on intervals.} After $n$ draws the urn holds $n+2$ balls, of which $R_n$ are red. The next draw is red with conditional probability $M_n$, so $\mathbb E[R_{n+1}\mid\mathcal P_n]=R_n+M_n=R_n(n+3)/(n+2)$, and $\mathbb E[M_{n+1}\mid\mathcal P_n]=M_n$. Here $\mathcal P_n$ records the colour history of the first $n$ draws. These partitions can be laid out as interval partitions, as Theorem~\ref{thm:L2conv} requires. Start with $[0,1)$ as one interval. After $n$ draws, each colour history has its own half-open interval, of length equal to its probability. If its urn contains $R$ red balls among $n+2$, cut that interval into two adjacent half-open pieces of relative lengths $R/(n+2)$ and $(n+2-R)/(n+2)$, labelled red and blue. Each new history is again one interval, of length equal to the old probability times the conditional draw probability. The partitions refine, and every atom has positive length.
 
-A prescribed sequence with $j$ reds has successive red factors $1,2,\ldots,j$ and blue factors $1,2,\ldots,n-j$, in the order the colours appear, over denominators $2,3,\ldots,n+1$. The product is $j!(n-j)!/(n+1)!$. There are $\binom nj$ such sequences, and $\binom nj j!(n-j)!=n!$, so each value $R_n=j+1$ has probability $1/(n+1)$.
+\emph{The exact law.} A prescribed sequence with $j$ reds has red numerators $1,2,\ldots,j$ and blue numerators $1,2,\ldots,n-j$, in the order the colours appear, over the denominators $2,3,\ldots,n+1$. The product is $j!(n-j)!/(n+1)!$, whatever the order. There are $\binom nj$ such sequences, and $\binom nj j!(n-j)!=n!$, so the value $R_n=j+1$ has probability $n!/(n+1)!=1/(n+1)$.
 
-The proportion $M_n$ lies in $[0,1]$, so $\mathbb E[M_n^2]\le 1$. Theorem~\ref{thm:L2conv} gives an almost sure, square-mean limit $M_\infty$. Chebyshev's inequality then yields $P(|M_n-M_\infty|\ge\delta)\le\mathbb E[(M_n-M_\infty)^2]/\delta^2\to0$.
+\emph{Convergence.} The proportion $M_n$ lies in $[0,1]$, so $\mathbb E[M_n^2]\le 1$. Theorem~\ref{thm:L2conv} gives an almost-sure and square-mean limit $M_\infty$. Chebyshev's inequality then gives $P(|M_n-M_\infty|\ge\delta)\le\mathbb E[(M_n-M_\infty)^2]/\delta^2\to0$ for every $\delta>0$.
 
-The explicit count gives $P(M_n\le x)\to x$ for each $x\in[0,1]$: the number of admissible $k\le x(n+2)$ is $x(n+2)+O(1)$, and dividing by $n+1$ leaves $x$. To identify the limit, fix a continuous function $g$ on $[0,1]$. Uniform continuity gives $\delta$ so that $|u-v|<\delta$ implies $|g(u)-g(v)|<\varepsilon$. Split $\mathbb E|g(M_n)-g(M_\infty)|$ into the event $|M_n-M_\infty|<\delta$, where the difference of $g$ is less than $\varepsilon$, and the complementary event, whose contribution is at most $2\sup|g|$ times a probability that tends to $0$. Thus $\mathbb E[g(M_n)]\to\mathbb E[g(M_\infty)]$. On the other hand $M_n$ is uniform on the $n+1$ grid points $\{1/(n+2),\ldots,(n+1)/(n+2)\}$, so
+\emph{Identifying the limit.} Fix a continuous function $g$ on $[0,1]$, and let $\varepsilon>0$. Uniform continuity gives $\delta$ such that $|u-v|<\delta$ implies $|g(u)-g(v)|<\varepsilon$. Split $\mathbb E|g(M_n)-g(M_\infty)|$ over the event $|M_n-M_\infty|<\delta$, where the difference is less than $\varepsilon$, and its complement, which contributes at most $2\sup|g|$ times a probability that tends to $0$. Thus $\mathbb E[g(M_n)]\to\mathbb E[g(M_\infty)]$. On the other hand, $M_n$ is uniform on the $n+1$ grid points $1/(n+2),\ldots,(n+1)/(n+2)$, so
 \[
  \mathbb E[g(M_n)]=\frac{1}{n+1}\sum_{k=1}^{n+1}g\Bigl(\frac{k}{n+2}\Bigr)
  =\frac{n+2}{n+1}\cdot\frac{1}{n+2}\sum_{k=1}^{n+1}g\Bigl(\frac{k}{n+2}\Bigr).
 \]
-The sum is a Riemann sum of mesh $1/(n+2)$ that omits one interval of that width. The factor $(n+2)/(n+1)$ tends to $1$. The omitted interval's contribution tends to $0$, because $g$ is continuous on a compact interval and therefore bounded, so the truncated sum tends to the integral. Thus $\mathbb E[g(M_n)]\to\int_0^1 g$, and $\mathbb E[g(M_\infty)]=\int_0^1 g$ for every continuous $g$ on $[0,1]$.
+The last sum is a Riemann sum of mesh $1/(n+2)$ with one term missing. The factor $(n+2)/(n+1)$ tends to $1$, and the missing term is at most $\sup|g|/(n+2)$, because $g$ is continuous on a closed bounded interval and therefore bounded. So $\mathbb E[g(M_n)]\to\int_0^1 g$, and $\mathbb E[g(M_\infty)]=\int_0^1 g$ for every continuous $g$ on $[0,1]$.
 
-To recover the distribution function without assuming an unproved general uniqueness theorem for measures, fix $0<x<1$ and $0<\eta<\min(x,1-x)$. Let $g^-_\eta$ be $1$ on $[0,x-\eta]$, decrease linearly from $1$ to $0$ on $[x-\eta,x]$, and vanish on $[x,1]$. Let $g^+_\eta$ be $1$ on $[0,x]$, decrease linearly to $0$ on $[x,x+\eta]$, and vanish thereafter. Both functions are continuous and
+\emph{The distribution function.} Fix $0<x<1$ and $0<\eta<\min(x,1-x)$. Let $g^-_\eta$ be $1$ on $[0,x-\eta]$, decrease linearly from $1$ to $0$ on $[x-\eta,x]$, and vanish on $[x,1]$. Let $g^+_\eta$ be $1$ on $[0,x]$, decrease linearly to $0$ on $[x,x+\eta]$, and vanish after that. Both functions are continuous, and
 \[
  g^-_\eta(y)\le\mathbf1_{\{y\le x\}}\le g^+_\eta(y)
  \qquad(0\le y\le1).
 \]
-Since $\int_0^1g^-_\eta\ge x-\eta$ and $\int_0^1g^+_\eta\le x+\eta$, the expectation identity just proved gives
+Since $\int_0^1g^-_\eta\ge x-\eta$ and $\int_0^1g^+_\eta\le x+\eta$, the identity just proved gives
 \[
  x-\eta\le P(M_\infty\le x)\le x+\eta.
 \]
-Letting $\eta\downarrow0$ proves $P(M_\infty\le x)=x$. At $x=0$, the corresponding upper continuous cutoff supported on $[0,\eta]$ bounds $P(M_\infty=0)$ by $\eta$, hence that atom is zero. At $x=1$, $P(M_\infty\le1)=1$ because every $M_n\in[0,1]$ and so is its almost-sure limit. Outside $[0,1]$ the distribution function is $0$ or $1$, respectively. Thus $M_\infty$ is uniform on $[0,1]$.
+Letting $\eta\downarrow0$ proves $P(M_\infty\le x)=x$. At $x=0$, a continuous cutoff that is $1$ at $0$ and vanishes beyond $\eta$ bounds $P(M_\infty=0)$ by $\eta$, so that probability is zero. At $x=1$, $P(M_\infty\le1)=1$, because every $M_n$ lies in $[0,1]$ and so does the limit. Thus $M_\infty$ is uniform on $[0,1]$.
 \end{proof}
+
+% PORTRAIT: George Pólya — introduced the urn with Florian Eggenberger in 1923, as a model of contagion.
 
 \begin{figure}[ht]
 \centering
 \fig{ch10-polya}
-\caption{Twenty simulated runs of P\'olya's urn, each of $1000$ draws. The vertical axis is the red proportion $M_n$. Each path settles, but the level it settles at is random and is different from run to run. The picture is a sample of the model in Theorem~\ref{thm:polyaurn}, not a histogram of the limit law.}
+\caption{Twenty runs of P\'olya's urn, each of $1000$ draws. The vertical axis is the red proportion $M_n$. Every run settles, and the levels where they settle are spread across the whole interval, as a uniform limit predicts.}
 \label{fig:polya}
 \end{figure}
 
-Early luck is reinforced and never forgotten. The proportion settles at a random height because the colour sequence is exchangeable and the explicit count is uniform, not because the urn is the Galton--Watson process of Chapter~3. That process gives every individual an independent family. Here the next ball is drawn from the urn already built.
+Early luck is reinforced and never forgotten. One red draw at the start shifts the urn from $1/2$ to $2/3$. A hundred draws later, one more ball barely moves the proportion. So each run settles, at a level fixed mostly by its first few draws. Florian Eggenberger and George P\'olya proposed the urn in 1923 as a model of contagion: each case of a disease makes the next case more likely.
+
+\subsection*{Without a second moment}
+
+Theorem~\ref{thm:L2conv} needed a bounded square mean. A martingale can have a bounded first mean and an unbounded square mean. Does it still settle? The upcrossing inequality was designed for this question, and it needs only the first mean.
 
 \begin{theorem}[almost sure convergence]\label{thm:asconv}
 Let $X_n$ be a martingale on finite partitions of the unit interval into finitely many half-open intervals, with $\sup_n\mathbb E|X_n|<\infty$. Then $X_n$ converges almost surely to an integrable limit. The expectation of that limit is at most the same supremum.
 \end{theorem}
 \begin{proof}
-Let $K=\sup_n\mathbb E|X_n|$. The absolute value $|X_n|$ is a nonnegative submartingale, so Theorem~\ref{thm:doob} gives $a\,P(\max_{k\le n}|X_k|\ge a)\le\mathbb E|X_n|\le K$. The event $\{\max_{k\le n}|X_k|\ge a\}$ is a union of atoms of the finest partition used up to time $n$, hence a finite union of intervals. These events increase with $n$. Their union is a countable union of intervals. Dropping endpoints, which have outer content zero, makes it open, so Proposition~\ref{prop:modes} identifies its outer content with the sum of the lengths of its disjoint open pieces. Those pieces are exhausted by the finite unions, so the outer content equals $\lim_n P(\max_{k\le n}|X_k|\ge a)\le K/a$. Therefore $P^*(\sup_n|X_n|=\infty)=0$.
+\emph{The path stays finite.} Let $K=\sup_n\mathbb E|X_n|$. The absolute value $|X_n|$ is a nonnegative submartingale, so Theorem~\ref{thm:doob} gives $a\,P(\max_{k\le n}|X_k|\ge a)\le\mathbb E|X_n|\le K$. The event $\{\max_{k\le n}|X_k|\ge a\}$ is a union of atoms of the finest partition used up to time $n$, hence a finite union of intervals. These events increase with $n$. Their union is a countable union of intervals. Dropping endpoints, which have outer content zero, makes it open, so Proposition~\ref{prop:modes} identifies its outer content with the sum of the lengths of its disjoint open pieces. Those pieces are exhausted by the finite unions, so the outer content equals $\lim_n P(\max_{k\le n}|X_k|\ge a)\le K/a$. Letting $a\to\infty$ gives $P^*(\sup_n|X_n|=\infty)=0$.
 
-Theorem~\ref{thm:upcross} bounds the expected number of upcrossings of a band $[a,b]$ by $(K+|a|)/(b-a)$, because $(a-X_n)_+\le|X_n|+|a|$. For each fixed $N$, $\{U_n\ge N\}$ increases to $\{U_\infty\ge N\}$, and the same length comparison gives $P^*(U_\infty\ge N)\le(K+|a|)/((b-a)N)$. Hence $P^*(U_\infty=\infty)=0$. A countable union over rational endpoints $a<b$ still has outer content zero, by Proposition~\ref{prop:subadd}. Off that set the path cannot oscillate across any rational band, so $\liminf X_n=\limsup X_n$ in $[-\infty,+\infty]$. The first paragraph forbids the values $\pm\infty$. Thus $X_n$ converges to a finite limit $X_\infty$ almost surely. Set $X_\infty=0$ on the exceptional set. That set has outer content zero, so it does not change the integrals below.
+\emph{The path stops swinging.} Since $(a-X_n)_+\le|X_n|+|a|$, Theorem~\ref{thm:upcross} bounds the expected number of upcrossings of a band $[a,b]$ by $(K+|a|)/(b-a)$, for every $n$. For each fixed $N$, the events $\{U_n\ge N\}$ increase with $n$ to $\{U_\infty\ge N\}$, and the same length comparison gives $P^*(U_\infty\ge N)\le(K+|a|)/((b-a)N)$. Hence $P^*(U_\infty=\infty)=0$. A countable union over rational endpoints $a<b$ still has outer content zero, by Proposition~\ref{prop:subadd}. Off that set, the path crosses no rational band infinitely often. If $\liminf X_n<\limsup X_n$, some rational band would lie strictly between them and be crossed infinitely often. So $\liminf X_n=\limsup X_n$ in $[-\infty,+\infty]$. The first step rules out the values $\pm\infty$. Thus $X_n$ converges to a finite limit $X_\infty$ almost surely. Set $X_\infty=0$ on the exceptional set, which has outer content zero.
 
-It remains to check that the limit is integrable, with mean at most $K$. Fix $M>0$ and set $Z_n=\min(|X_n|,M)$. Then $0\le Z_n\le M$, each $Z_n$ is constant on the atoms of a finite interval partition, and $Z_n\to Z=\min(|X_\infty|,M)$ almost surely. Fix $\varepsilon>0$ and write
+\emph{The limit is integrable.} Fix $M>0$ and set $Z_n=\min(|X_n|,M)$. Then $0\le Z_n\le M$, each $Z_n$ is constant on the atoms of a finite interval partition, and $Z_n\to Z=\min(|X_\infty|,M)$ almost surely. Fix $\varepsilon>0$ and write
 \[
  O_N=\bigl\{\sup_{n,m\ge N}|Z_n-Z_m|>\varepsilon\bigr\}=\bigcup_{n,m\ge N}\{|Z_n-Z_m|>\varepsilon\}.
 \]
-Each set in the union is a finite union of interval atoms, so $O_N$ is a countable union of intervals. The sets $O_N$ decrease. A point that lies in every $O_N$ has tails that are not Cauchy, so $Z_n$ does not converge there. That point sits in the exceptional set already assigned outer content zero. The length argument in the proof of Proposition~\ref{prop:modes} therefore gives $P^*(O_N)\to0$: it uses only that the sets are countable unions of intervals and that their intersection has outer content zero.
+Each set in the union is a finite union of interval atoms, so $O_N$ is a countable union of intervals. The sets $O_N$ decrease. At a point of every $O_N$ the sequence $Z_n$ is not Cauchy, so it does not converge, and the point lies in the exceptional set of outer content zero. The length argument in the proof of Proposition~\ref{prop:modes} uses only that the sets are countable unions of intervals whose intersection has outer content zero. It gives $P^*(O_N)\to0$.
 
-On the complement of $O_N$, $|Z_n-Z_m|\le\varepsilon$ whenever $n,m\ge N$. The difference $Z_n-Z_m$ is constant on each atom of the common refinement. If that constant exceeds $\varepsilon$, the whole atom lies in $O_N$, and on every atom the absolute value is at most $M$. Adding value times length therefore puts the absolute value inside the expectation:
+Off $O_N$, $|Z_n-Z_m|\le\varepsilon$ whenever $n,m\ge N$. The difference $Z_n-Z_m$ is constant on each atom of the common refinement. If that constant exceeds $\varepsilon$ in absolute value, the whole atom lies in $O_N$, and on every atom the absolute value is at most $M$. Adding value times length gives
 \[
  \mathbb E|Z_n-Z_m|\le\varepsilon+M\,P^*(O_N).
 \]
-That estimate makes the numbers $\mathbb E[Z_n]$ Cauchy. The integral of the pointwise limit is a second statement, and it uses the same split against $Z$ itself. Fix $n\ge N$. Off $O_N$ and off the exceptional set where $X_\infty$ was defined to be $0$, the tail lies in an interval of length $\varepsilon$, so $|Z_n-Z|\le\varepsilon$. On $O_N$ both values lie in $[0,M]$. The exceptional set has outer content zero. Enlarge $O_N$ by a cover of that set of total length less than $\varepsilon$, and claim the sandwich only off the enlarged set:
+So the numbers $\mathbb E[Z_n]$ form a Cauchy sequence. It remains to identify their limit as an integral of $Z$, by the same split. Fix $n\ge N$. Off $O_N$ and off the exceptional set, the tail of the sequence lies within $\varepsilon$ of $Z_n$, so $|Z_n-Z|\le\varepsilon$. On $O_N$ both values lie in $[0,M]$. Enlarge $O_N$ by a cover of the exceptional set of total length less than $\varepsilon$. Off the enlarged set,
 \[
  Z_n-\varepsilon-M\mathbf 1_{O_N}\le Z\le Z_n+\varepsilon+M\mathbf 1_{O_N}.
 \]
-Drop endpoints, as in the proof of Proposition~\ref{prop:modes}, and decompose the enlarged $O_N$ into disjoint open intervals whose lengths add to $P^*(O_N)+\varepsilon$. The function $Z_n$ is constant on finitely many intervals. Splitting each interval of $O_N$ at those finitely many endpoints leaves a countable family of disjoint subintervals. On each subinterval the two comparison functions are constant. Define the integral of either comparison to be the sum of value times length. The sum converges absolutely: the values are bounded by $M+\varepsilon$ and the lengths add to $1$. The integral of the constant $\varepsilon$ is $\varepsilon$, and the integral of $M\mathbf 1_{O_N}$ is at most $M(P^*(O_N)+\varepsilon)$. Hence the two comparison integrals differ from
+Drop endpoints, as in the proof of Proposition~\ref{prop:modes}, and write the enlarged $O_N$ as a union of disjoint open intervals whose lengths add to at most $P^*(O_N)+\varepsilon$. The function $Z_n$ is constant on finitely many intervals. Cutting each interval of $O_N$ at those finitely many endpoints leaves a countable family of disjoint subintervals, and on each of them the two comparison functions are constant. Define the integral of either comparison as the sum of value times length. The sum converges absolutely, because the values are bounded by $M+\varepsilon$ and the lengths add to $1$. The integral of the constant $\varepsilon$ is $\varepsilon$, and the integral of $M\mathbf 1_{O_N}$ is at most $M(P^*(O_N)+\varepsilon)$. Hence the two comparison integrals lie within $M\varepsilon$ of
 \[
  \mathbb E[Z_n]-\varepsilon-M\,P^*(O_N)
  \qquad\text{and}\qquad
- \mathbb E[Z_n]+\varepsilon+M\,P^*(O_N)
+ \mathbb E[Z_n]+\varepsilon+M\,P^*(O_N).
 \]
-by at most $M\varepsilon$. Any integral assigned to $Z$ has to lie between them, because off the enlarged null cover $Z$ lies between the comparisons, and a null cover does not change a length integral. The gap is $2(\varepsilon+M\,P^*(O_N))+2M\varepsilon$. Let $N\to\infty$, so that $P^*(O_N)\to0$, and then let $\varepsilon\downarrow0$. The gap tends to $0$, so the upper and lower integrals of $Z$ agree. Their common value is $\mathbb E[Z]=\mathbb E[\min(|X_\infty|,M)]$, and
+Any integral assigned to $Z$ lies between them, because off the enlarged set $Z$ lies between the comparisons, and a set of outer content zero does not change a length integral. The gap is at most $2(\varepsilon+M\,P^*(O_N))+2M\varepsilon$. Let $N\to\infty$, so that $P^*(O_N)\to0$, and then let $\varepsilon\downarrow0$. The gap tends to $0$, so the upper and lower integrals of $Z$ agree. Their common value is $\mathbb E[Z]=\mathbb E[\min(|X_\infty|,M)]$, and
 \[
  \bigl|\mathbb E[Z_n]-\mathbb E[Z]\bigr|\le\varepsilon+M\,P^*(O_N)+M\varepsilon
 \]
-for every $n\ge N$. In particular $\mathbb E[Z_n]\to\mathbb E[Z]$. Each $\mathbb E[Z_n]$ is at most $K$, so the expectation of the truncation is at most $K$. Sending $M$ through the positive integers, the truncations increase to $|X_\infty|$ and these expectations stay at most $K$. Hence $\mathbb E|X_\infty|\le K$.
+for every $n\ge N$. In particular $\mathbb E[Z_n]\to\mathbb E[Z]$. Each $\mathbb E[Z_n]$ is at most $\mathbb E|X_n|\le K$, so $\mathbb E[\min(|X_\infty|,M)]\le K$. As $M$ increases through the positive integers, the truncations increase to $|X_\infty|$, and their expectations stay at most $K$. Hence $\mathbb E|X_\infty|\le K$.
 \end{proof}
 
-Theorem~\ref{thm:L2conv} is the square-mean strengthening. It needs the second-moment hypothesis and returns convergence in square mean as well as the conditional-expectation identity. Uniform integrability, which upgrades almost sure convergence to convergence in $L^1$ for a general filtration, is left to Volume~11.
+The theorem gives almost-sure convergence and nothing more. The doubling fortune shows why. Stop it at the first head, so that it is $1$ from then on. It converges almost surely to $1$, and $\mathbb E|Y_n|=(1-2^{-n})+2^{-n}(2^n-1)<2$ stays bounded. But $\mathbb E[Y_n]=0$ for every $n$, while the limit has mean $1$. The mean was lost in the rare, enormous debts. Theorem~\ref{thm:L2conv} prevents that loss with a second moment. The general condition that prevents it, uniform integrability, belongs to a later volume.
 
-Chapter~12 will replace the sequence of fair steps by a continuously moving path built from Gaussian increments. We will see which martingale ideas survive when the clock is no longer an integer.
+\section{Workshop: how long does a fair walk take to leave a strip?}\label{c11:sec:workshop}
+
+A fair walk starts at $0$ and stops when it first reaches $-a$ or $b$, for positive integers $a$ and $b$. How long does it take, on average? Chapter~8 answered this with a recurrence. Here is how a martingale finds the answer, the way you might find it yourself.
+
+\emph{Small cases.} If $a=b=1$, the first step ends the game, so the mean is $1$. Next take $a=1$ and $b=2$. The walk can be at $0$ or at $1$ before it stops. Write $e_0$ and $e_1$ for the mean remaining times from those two points. From $0$, a step down ends the game and a step up moves to $1$. From $1$, a step up ends the game and a step down returns to $0$. So
+\[
+ e_0=1+\tfrac12e_1,\qquad e_1=1+\tfrac12e_0.
+\]
+Substitute: $e_0=1+\tfrac12(1+\tfrac12e_0)=\tfrac32+\tfrac14e_0$, so $e_0=2$. Now take $a=b=2$, with interior points $-1$, $0$, $1$. By symmetry $e_{-1}=e_1=1+\tfrac12e_0$, and $e_0=1+\tfrac12e_1+\tfrac12e_{-1}=2+\tfrac12e_0$, so $e_0=4$. The data $1$, $2$, $4$ for $(a,b)=(1,1)$, $(1,2)$, $(2,2)$ suggest $ab$. A guess is a suspect, not a verdict. The next step is to look for a reason.
+
+\emph{A failed attempt.} The walk $S_n$ is a martingale, and the stopped position is bounded by $\max(a,b)$, so condition (3) of Theorem~\ref{thm:os2} gives $\mathbb E[S_\tau]=0$ once $\tau$ is known to be finite. Write $p$ for the probability of exiting at $b$. Then $pb-(1-p)a=0$, so $p=a/(a+b)$. That is the exit \emph{place}. The time $\tau$ does not appear anywhere in $\mathbb E[S_\tau]=0$. Fairness of the position cannot see the clock.
+
+\emph{The change of view.} Find a fair game that contains the clock. Try $S_n^2$. Given the first $n$ signs,
+\[
+ \mathbb E[S_{n+1}^2\mid\mathcal P_n]=\mathbb E[(S_n+\xi_{n+1})^2\mid\mathcal P_n]=S_n^2+2S_n\cdot0+1=S_n^2+1.
+\]
+The square grows by exactly $1$ per step, on average. So $S_n^2-n$ is a martingale. Its clock term is exactly what we want to average.
+
+\emph{The clean argument.} Stop at the bounded time $\tau\wedge n$. Theorem~\ref{thm:os} gives $\mathbb E[S_{\tau\wedge n}^2]=\mathbb E[\tau\wedge n]$. The left side is at most $c^2$, with $c=\max(a,b)$, because the stopped walk never leaves $[-a,b]$. So $\mathbb E[\tau\wedge n]=\sum_{k=1}^nP(\tau\ge k)\le c^2$ for every $n$, and the increasing limit gives $\mathbb E[\tau]\le c^2$. In particular $\tau$ is finite almost surely. Now let $n\to\infty$ on the left. The two squares $S^2_{\tau\wedge n}$ and $S^2_\tau$ agree on $\{\tau\le n\}$ and differ by at most $c^2$ elsewhere, so their means differ by at most $c^2P(\tau>n)\to0$. Therefore
+\[
+ \mathbb E[\tau]=\mathbb E[S_\tau^2]=b^2\cdot\frac{a}{a+b}+a^2\cdot\frac{b}{a+b}=\frac{ab(a+b)}{a+b}=ab.
+\]
+Check: $a=1$, $b=2$ gives $2$, and $a=b=2$ gives $4$. The walk started at $1$ between barriers $0$ and $3$ is the case $a=1$, $b=2$, and Proposition~\ref{prop:duration} gave the same mean $2$. A strip of width $2a$ centred at the start takes $a^2$ steps to leave. That is the walk's square-root law in one line: to travel distance $a$, it needs about $a^2$ steps.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} A walk steps up with probability $p=2/3$ and down with probability $q=1/3$. It starts at $0$ and stops at $-2$ or $2$. Find the probability that it stops at $2$, using a martingale, and without solving a recurrence.
+
+\textbf{Hint 1.} $S_n$ is no longer a martingale. Look for a number $r$ such that $r^{S_n}$ is. \textbf{Hint 2.} You need $p\,r+q\,r^{-1}=1$. One root is $r=1$, which is useless. The other is $r=q/p=1/2$.
+
+\textbf{Solution.} With $r=1/2$, $\mathbb E[r^{S_{n+1}}\mid\mathcal P_n]=r^{S_n}(\tfrac23\cdot\tfrac12+\tfrac13\cdot2)=r^{S_n}$, so $M_n=2^{-S_n}$ is a martingale. Before stopping, $S_n\in\{-1,0,1\}$, so the stopped $M$ stays between $1/4$ and $4$. The walk is finite almost surely, because four consecutive up-steps from anywhere in the strip force an exit, and disjoint blocks of four steps are all up with probability $(2/3)^4$ each, independently. Condition (3) of Theorem~\ref{thm:os2} applies. Write $x$ for the probability of stopping at $2$. Then $x\cdot2^{-2}+(1-x)\cdot2^{2}=2^0=1$, so $4-\tfrac{15}4x=1$ and $x=4/5$. Check it against Theorem~\ref{thm:ruin}: a fair coin would give $1/2$. The bias $2/3$ against $1/3$ makes the upper barrier four times as likely as the lower one.
+
+\section*{What this chapter prepares}
+
+A fair game is now a precise object. A martingale is a fortune whose next expected value, given everything known, is the present value. Stopping at a deadline keeps the mean, and the doubling system shows what goes wrong without one. The upcrossing inequality counts swings, Doob's inequality controls the maximum, and Azuma's inequality bounds the tail when the steps are bounded. Together they force fair fortunes with bounded means to settle: the random harmonic series converges, and P\'olya's urn settles at a uniform random level. The casino turned the monkey's wait into a sum over the overlaps of a word.
+
+Every clock in this chapter ticked in whole steps. The workshop found that a fair walk needs about $a^2$ steps to travel distance $a$. Shrink the steps to size $1/\sqrt n$ and take $n$ of them in each unit of time. The walk then travels a distance of order $1$ in time $1$, and the picture stops changing as $n$ grows. What is left is a path that moves continuously, never smoothly, with independent normal increments. The next chapter constructs it. It is the motion that Robert Brown saw in 1827, through a microscope, in particles from grains of pollen.
 
 \section{Exercises}
 
@@ -392,6 +638,38 @@ Apply Theorem~\ref{thm:azuma} to the fair walk and compare the bound with Theore
 For a pattern of length $\ell$ on an alphabet of size $q$, with no proper prefix equal to a suffix, show that the mean waiting time is $q^\ell$.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c11:ex:doubling}
+\emph{A wallet of fifteen.} A gambler with $15$ units plays the doubling system on a fair coin: stakes $1$, $2$, $4$, $8$ until the first head, and she leaves after the first head or after four tails. Find the law of her final gain, check that its mean is $0$, and say which theorem of this chapter predicts the $0$ without any computation.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c11:ex:coins}
+Toss a fair coin until HH first appears, and separately until HT first appears. Find both expected waiting times twice: by first-step equations, as in the AB and AA examples, and by the casino.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c11:ex:abra}
+Find the mean waiting time for the monkey to type ABRA, and for it to type ABCD. Which ending of ABRA makes the difference?
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c11:ex:urn}
+A P\'olya urn starts with two red balls and one blue ball, and each drawn ball is returned with one more of its colour. Show that the red proportion $M_n=R_n/(n+3)$ is a martingale with mean $2/3$. Compute the probabilities of the histories RB and BR for the first two draws, and check that they are equal.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c11:ex:cubic}
+Let $S_n$ be the fair walk.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $S_n^3-3nS_n$ is a martingale.
+\item Let $\tau$ be the first time the walk from $0$ reaches $-1$ or $2$. Using the workshop, $P(S_\tau=2)=1/3$ and $\mathbb E[\tau]=2$. Show that $\mathbb E[\tau S_\tau]=2/3$, and deduce that $\mathbb E[\tau\mid S_\tau=2]=8/3$ and $\mathbb E[\tau\mid S_\tau=-1]=5/3$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c11:ex:biased}
+A walk steps up with probability $p$ and down with probability $q=1-p$, where $p\ne1/2$. It starts at $k$ and stops at $0$ or $N$, with $0<k<N$. Show that $(q/p)^{S_n}$ is a martingale, and deduce that the probability of stopping at $N$ is
+\[
+ \frac{1-(q/p)^k}{1-(q/p)^N}.
+\]
+Check the answer against the mission of the workshop.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:tower}
@@ -401,52 +679,116 @@ On a coarse atom $A$, use the weights $P(B_i)/P(A)$ of its finer pieces. Write o
 The steps have size $1$. Compare the stopped mean with the starting point.
 \end{hint}
 \begin{hint}{ex:stopmean}
-Write down why $\tau$ is a stopping time bounded by $10$. To disprove $S_\tau=2$ almost surely, exhibit a particular ten-step path that never reaches $2$.
+Say why $\tau$ is a stopping time bounded by $10$. To show $S_\tau$ is not always $2$, exhibit a ten-step path that never reaches $2$.
 \end{hint}
 \begin{hint}{ex:azumacoin}
-Steps change the walk by $1$.
+Each step changes the walk by $1$.
 \end{hint}
 \begin{hint}{ex:pattern}
-Only one gambler is still winning at the end.
+At the first completion, which gamblers can still hold money?
+\end{hint}
+\begin{hint}{c11:ex:doubling}
+She loses everything only on four tails. The time she leaves is at most $4$.
+\end{hint}
+\begin{hint}{c11:ex:coins}
+For HT, a tail after an H finishes, and a head after an H keeps the progress. For HH, a tail after an H sends you back to the start.
+\end{hint}
+\begin{hint}{c11:ex:abra}
+List the endings of each word that are also beginnings.
+\end{hint}
+\begin{hint}{c11:ex:urn}
+The next draw is red with probability $R_n/(n+3)$.
+\end{hint}
+\begin{hint}{c11:ex:cubic}
+(a) Expand $(S_n+\xi)^3$ and use $\xi^2=1$, $\xi^3=\xi$. (b) Stop at $\tau\wedge n$. Before $\tau$ the walk stays in $\{0,1\}$, and $\mathbb E[\tau]<\infty$ controls the clock term.
+\end{hint}
+\begin{hint}{c11:ex:biased}
+Compute $p(q/p)+q(p/q)$. The stopped martingale is bounded.
 \end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:tower}
 \writeup Let $A$ be an atom of $\mathcal P$. Because $\mathcal Q$ refines $\mathcal P$, there are disjoint fine atoms $B_1,\ldots,B_r$ with union $A$. On $B_i$ the fine conditional mean is
-$m_i=\mathbb E[X\mathbf1_{B_i}]/P(B_i)$. Its weight, conditional on $A$, is $P(B_i)/P(A)$. Therefore the conditional mean of the fine conditional mean on $A$ equals
+$m_i=\mathbb E[X\mathbf1_{B_i}]/P(B_i)$. Its weight, conditional on $A$, is $P(B_i)/P(A)$. So the average of the fine conditional mean over $A$ is
 \[
  \sum_{i=1}^r\frac{P(B_i)}{P(A)}m_i
  =\frac1{P(A)}\sum_{i=1}^r\mathbb E[X\mathbf1_{B_i}]
  =\frac{\mathbb E[X\mathbf1_A]}{P(A)}.
 \]
-The last expression is precisely the value of $\mathbb E[X\mid\mathcal P]$ on $A$. This holds for every coarse atom, proving the tower property.
+The last expression is the value of $\mathbb E[X\mid\mathcal P]$ on $A$. This holds for every coarse atom, which proves the tower property.
 \end{solution}
 
 \begin{solution}{ex:barrier}
-\writeup Theorem~\ref{thm:ruin} gives probability $2/3$ of hitting $3$. The stopped position therefore has mean $3\cdot(2/3)=2$. Proposition~\ref{prop:duration} gives mean duration $2\cdot(3-2)=2$. The steps are bounded by $1$ and the mean duration is finite, so sufficient condition (2) of Theorem~\ref{thm:os2} applies. The stopped position also stays in $\{0,1,2,3\}$, so the uniform bound in condition (3) applies once almost-sure finiteness is known. Either condition returns mean $2$, the value at the start.
+\writeup Theorem~\ref{thm:ruin} gives probability $2/3$ of hitting $3$, so the stopped position has mean $3\cdot(2/3)=2$. Proposition~\ref{prop:duration} gives mean duration $2\cdot(3-2)=2$. The steps are bounded by $1$ and the mean duration is finite, so condition (2) of Theorem~\ref{thm:os2} applies. The stopped position also stays in $\{0,1,2,3\}$, and the finite mean makes $\tau$ finite almost surely, so condition (3) applies as well. Either condition returns mean $2$, the starting value. Read backwards, fairness alone gives the ruin probability: $3p=2$.
 \end{solution}
 
 \begin{solution}{ex:stopmean}
-\writeup Theorem~\ref{thm:os} applies because $\tau\le 10$, so the expectation is $0$. The walk can stay inside $\{-1,0,1\}$ for ten steps, an event of positive probability, and then $S_\tau=S_{10}\ne2$.
+\writeup The event $\{\tau\le k\}$ is decided by the first $k$ signs, and $\tau\le10$. Theorem~\ref{thm:os} applies, so $\mathbb E[S_\tau]=\mathbb E[S_0]=0$. The path that alternates down, up, down, up, \dots{} for ten steps stays in $\{-1,0\}$. It has probability $2^{-10}>0$, and on it $S_\tau=S_{10}=0\ne2$.
 \end{solution}
 
 \begin{solution}{ex:azumacoin}
-\writeup The differences are bounded by $1$, so Theorem~\ref{thm:azuma} gives $\exp(-t^2/(2n))$. Theorem~\ref{thm:hoeffding} for summands in an interval of length $2$ gives the same exponent, because $\sum(b_i-a_i)^2=4n$ and $-2t^2/(4n)=-t^2/(2n)$.
+\writeup The differences are bounded by $c_k=1$, so Theorem~\ref{thm:azuma} gives $P(S_n\ge t)\le\exp(-t^2/(2n))$. Theorem~\ref{thm:hoeffding}, for independent summands in an interval of length $2$, gives the same exponent, because $\sum(b_i-a_i)^2=4n$ and $-2t^2/(4n)=-t^2/(2n)$. Nothing is lost by dropping independence here: the walk's steps are independent, but Azuma only used that each one is fair and bounded.
 \end{solution}
 
 \begin{solution}{ex:pattern}
-\writeup Restart the casino construction of Theorem~\ref{thm:monkey} with an alphabet of size $q$ and a target of length $\ell$. Disjoint length-$\ell$ blocks have a fixed positive chance $q^{-\ell}$ to match, so the waiting time is finite almost surely. Stop the total-wealth-minus-number-of-stakes martingale at $\tau\wedge N$. Before the first match at most $\ell$ gamblers can remain active, each worth at most $q^\ell$, and the same bound holds at $\tau$. On $\{\tau\le N\}$ the stopped wealth equals the wealth at $\tau$. Therefore
+\idea Rerun the casino of Theorem~\ref{thm:monkey} with $q$ letters and a target of length $\ell$. The only change is the count at the end.
+\writeup Disjoint blocks of length $\ell$ match the pattern with probability $q^{-\ell}$ each, independently, so the waiting time $\tau$ is finite almost surely. Stop the martingale ``total wealth minus number of stakes'' at $\tau\wedge N$. Before the first match at most $\ell$ gamblers hold money, each at most $q^\ell$, and the same bound holds at $\tau$. On $\{\tau\le N\}$ the stopped wealth equals the wealth at $\tau$. Therefore
 \[
- \bigl|\mathbb E[W_\tau]-\mathbb E[W_{\tau\wedge N}]\bigr|\le \ell q^\ell\,P(\tau>N).
+ \bigl|\mathbb E[W_\tau]-\mathbb E[W_{\tau\wedge N}]\bigr|\le \ell q^\ell\,P(\tau>N)\to0.
 \]
-The right side tends to $0$. The optional-stopping identity gives $\mathbb E[W_{\tau\wedge N}]=\mathbb E[\tau\wedge N]$, and $\mathbb E[\tau\wedge N]=\sum_{k=1}^N P(\tau\ge k)$ increases to $\mathbb E[\tau]$. Hence $\mathbb E[\tau]=\mathbb E[W_\tau]$. At the first completion only the gambler who started $\ell$ letters earlier still holds wealth: a different winning gambler would require a proper suffix equal to a prefix, contrary to the hypothesis. Its fortune is $q^\ell$, hence the mean waiting time is $q^\ell$.
+Optional stopping at the bounded time gives $\mathbb E[W_{\tau\wedge N}]=\mathbb E[\tau\wedge N]$, and $\mathbb E[\tau\wedge N]=\sum_{k=1}^N P(\tau\ge k)$ increases to $\mathbb E[\tau]$. Hence $\mathbb E[\tau]=\mathbb E[W_\tau]$. At the first completion, a gambler other than the one who entered $\ell$ letters earlier could hold money only if a proper ending of the pattern were also a beginning, which the hypothesis forbids. The remaining gambler holds $q^\ell$, so $\mathbb E[\tau]=q^\ell$.
+\end{solution}
+
+\begin{solution}{c11:ex:doubling}
+\idea The gambler stops at a random time no later than $4$. Optional stopping at a deadline says the mean gain is $0$ before you compute anything.
+\writeup If the first head comes at toss $k\le4$, she has lost $1+2+\dots+2^{k-2}=2^{k-1}-1$ and then wins $2^{k-1}$, so her gain is $1$. This has probability $1-2^{-4}=15/16$. With probability $1/16$ all four tosses are tails, and she has lost $1+2+4+8=15$. The mean is $\tfrac{15}{16}-\tfrac{15}{16}=0$. Her fortune is a martingale, being a predictable stake on a fair coin, and the time she leaves is a stopping time bounded by $4$. Theorem~\ref{thm:os} gives mean gain $0$.
+\end{solution}
+
+\begin{solution}{c11:ex:coins}
+\idea Two states are enough: ``last toss was H'' or not. The casino counts the overlaps of the pattern with itself.
+\writeup \emph{HT by equations.} Let $e$ be the mean remaining time from ``not H'' and $f$ from ``H''. Then $e=1+\tfrac12f+\tfrac12e$ and $f=1+\tfrac12f+\tfrac12\cdot0$, since after an H a head keeps you at H and a tail finishes. So $f=2$ and $e=2+f=4$. \emph{HH by equations.} Now $f=1+\tfrac12\cdot0+\tfrac12e$, since after an H a tail sends you back. With $e=2+f$ this gives $f=1+1+\tfrac12f$, so $f=4$ and $e=6$. The expectations are finite by the block argument: disjoint pairs of tosses match with probability $1/4$ each.
+
+\emph{By the casino.} At the first HT, the gambler who entered two tosses earlier holds $2^2=4$, and the gambler who entered one toss earlier bet on H and saw T, so she holds $0$. The mean wait is $4$. At the first HH, the gambler who entered one toss earlier bet on H and won, so she holds $2$, and the mean wait is $4+2=6$.
+\end{solution}
+
+\begin{solution}{c11:ex:abra}
+\idea Apply the reading of Theorem~\ref{thm:monkey} to each word.
+\writeup The endings of ABRA are A, RA, BRA and ABRA. The endings that are also beginnings are A and ABRA. So the mean wait for ABRA is $26^4+26=457002$. ABCD has endings D, CD, BCD and ABCD, and only the whole word is a beginning. Its mean wait is $26^4=456976$, the case $q=26$, $\ell=4$ of Exercise~\ref{ex:pattern}. The extra $26$ for ABRA comes from the ending A, which is also its first letter.
+\end{solution}
+
+\begin{solution}{c11:ex:urn}
+\idea The urn after $n$ draws holds $n+3$ balls. Repeat the one-line computation of Theorem~\ref{thm:polyaurn}.
+\writeup Given the history, the next draw is red with probability $M_n=R_n/(n+3)$, so $\mathbb E[R_{n+1}\mid\mathcal P_n]=R_n+M_n=R_n(n+4)/(n+3)$, and dividing by $n+4$ gives $\mathbb E[M_{n+1}\mid\mathcal P_n]=M_n$. The mean is constant, so it equals $M_0=2/3$. For the histories, $P(\text{RB})=\tfrac23\cdot\tfrac14=\tfrac16$ and $P(\text{BR})=\tfrac13\cdot\tfrac24=\tfrac16$. The numerators are the same two numbers, $2$ and $1$, in the other order, over the same denominators $3$ and $4$.
+\end{solution}
+
+\begin{solution}{c11:ex:cubic}
+\idea A martingale with a clock term $3nS_n$ links the time to the exit place. Finite mean duration lets the clock pass to the limit.
+\writeup (a) With $\xi=\xi_{n+1}$, $(S_n+\xi)^3=S_n^3+3S_n^2\xi+3S_n\xi^2+\xi^3=S_n^3+3S_n^2\xi+3S_n+\xi$. Given $\mathcal P_n$, the terms with a single factor $\xi$ have mean zero, so $\mathbb E[S_{n+1}^3\mid\mathcal P_n]=S_n^3+3S_n$. Also $\mathbb E[3(n+1)S_{n+1}\mid\mathcal P_n]=3(n+1)S_n$. Subtract: $\mathbb E[S_{n+1}^3-3(n+1)S_{n+1}\mid\mathcal P_n]=S_n^3-3nS_n$.
+
+(b) Write $Q_n=S_n^3-3nS_n$. Theorem~\ref{thm:os} gives $\mathbb E[Q_{\tau\wedge n}]=0$. For $k<\tau$ the walk lies in $\{0,1\}$, and $|S_\tau|\le2$, so $|Q_{\tau\wedge n}|\le8+6\tau$. The variables $Q_{\tau\wedge n}$ and $Q_\tau$ agree on $\{\tau\le n\}$, so
+\[
+ |\mathbb E[Q_\tau]-\mathbb E[Q_{\tau\wedge n}]|\le\mathbb E[(16+12\tau)\mathbf 1_{\{\tau>n\}}].
+\]
+The right side is the tail of the convergent nonnegative series $\sum_t(16+12t)P(\tau=t)$, which converges because $\mathbb E[\tau]=2$. So $\mathbb E[Q_\tau]=0$, that is, $\mathbb E[S_\tau^3]=3\mathbb E[\tau S_\tau]$. Now $\mathbb E[S_\tau^3]=8\cdot\tfrac13+(-1)\cdot\tfrac23=2$, so $\mathbb E[\tau S_\tau]=2/3$. Write $u=\mathbb E[\tau\mathbf 1_{\{S_\tau=2\}}]$ and $v=\mathbb E[\tau\mathbf 1_{\{S_\tau=-1\}}]$. Then $2u-v=2/3$ and $u+v=2$. Adding, $3u=8/3$, so $u=8/9$ and $v=10/9$. Dividing by the probabilities $1/3$ and $2/3$ gives $\mathbb E[\tau\mid S_\tau=2]=8/3$ and $\mathbb E[\tau\mid S_\tau=-1]=5/3$. The walks that escape upwards take longer, because they have farther to go.
+\end{solution}
+
+\begin{solution}{c11:ex:biased}
+\idea This is the mission of the workshop with general numbers. The key is the second root $r=q/p$ of $pr+qr^{-1}=1$.
+\writeup Put $r=q/p$. Given $\mathcal P_n$, $\mathbb E[r^{S_{n+1}}\mid\mathcal P_n]=r^{S_n}(pr+qr^{-1})=r^{S_n}(q+p)=r^{S_n}$, so $r^{S_n}$ is a martingale. The walk stops in finite time almost surely: from any point of the strip, $N$ consecutive up-steps force an exit, and disjoint blocks of $N$ steps are all up with probability $p^N>0$, independently. Before stopping, $0<S_n<N$, so the stopped martingale lies between $\min(1,r^N)$ and $\max(1,r^N)$. Condition (3) of Theorem~\ref{thm:os2} applies. With $x$ the probability of stopping at $N$,
+\[
+ x\,r^N+(1-x)\,r^0=r^k,\qquad\text{so}\qquad x=\frac{1-r^k}{1-r^N},
+\]
+which is the stated formula; the denominator is nonzero because $r\ne1$. In the mission, shift the strip $[-2,2]$ to $[0,4]$: $k=2$, $N=4$ and $r=1/2$. The formula gives $(1-\tfrac14)/(1-\tfrac1{16})=\tfrac34\cdot\tfrac{16}{15}=\tfrac45$.
 \end{solution}
 
 \section*{Sources and further reading}
 
 \begin{enumerate}
-\item J.~L.~Doob, \emph{Stochastic Processes}, Wiley, 1953. Theorem~\ref{thm:doob} and Theorem~\ref{thm:L2conv} in the finite-partition form used here.
-\item D.~Williams, \emph{Probability with Martingales}, Cambridge University Press, 1991. The casino proof of Theorem~\ref{thm:monkey}.
+\item J.~Ville, \emph{\'Etude critique de la notion de collectif}, Gauthier-Villars, 1939. The word martingale enters probability theory.
+\item J.~L.~Doob, \emph{Stochastic Processes}, Wiley, 1953. Theorem~\ref{thm:doob} and Theorem~\ref{thm:L2conv}, here in a finite-partition form.
+\item F.~Eggenberger and G.~P\'olya, \"Uber die Statistik verketteter Vorg\"ange, \emph{Zeitschrift f\"ur Angewandte Mathematik und Mechanik} \textbf{3} (1923), 279--289. The urn as a model of contagion.
 \item G.~P\'olya, Sur quelques points de la th\'eorie des probabilit\'es, \emph{Annales de l'Institut Henri Poincar\'e} \textbf{1} (1930), 117--161. The urn of Theorem~\ref{thm:polyaurn}.
+\item S.-Y.~R.~Li, A martingale approach to the study of occurrence of sequence patterns in repeated experiments, \emph{Annals of Probability} \textbf{8} (1980), 1171--1176. The casino argument for patterns.
+\item D.~Williams, \emph{Probability with Martingales}, Cambridge University Press, 1991. The monkey and ABRACADABRA.
 \end{enumerate}

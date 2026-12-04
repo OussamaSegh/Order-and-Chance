@@ -56,9 +56,10 @@ A few part names were adjusted so the part matches the chapters that actually si
 | 3 | Rings and Modules | Rings and ideals, modules over a PID |
 | 3 | Fields and Galois Theory | Field extensions, finite fields (with Hadamard matrices), Galois theory |
 | 3 | Groups as Matrices | Representations and characters, quaternions, symmetry diagonalises (Chapter 13), then Appendix A positive matrices and Appendix B the linear algebra method |
-| 4 Chance | Discrete Probability | Counting, discrete laws, generating functions, inequalities |
-| 4 | Limit Theorems | Continuous distributions, the central limit theorem |
-| 4 | Random Structures | Walks through the probabilistic method, then the combinatorics appendices. Martingales and Brownian motion stay here because they follow the walks. |
+| 4 Chance | The Language of Chance | Probability spaces, random variables, generating functions (Ch. 1–3) |
+| 4 | The Laws of Uncertainty | Concentration and the laws of large numbers, continuous chance, the central limit theorem, entropy (Ch. 4–7) |
+| 4 | Chance in Motion | Random walks, Markov chains, the Poisson clock, martingales, Brownian motion (Ch. 8–12) |
+| 4 | Chance Reveals Structure | The probabilistic method, random graphs (Ch. 13–14), then Appendix A extremal problems and Ramsey theory, a Field Guide to Chance and an afterword |
 | 5 Calculation | Series and Products | Finite differences, generating functions, series |
 | 5 | Integrals and Transforms | Integrals through complex analysis. The requested name was “Integrals and Asymptotics”; Fourier sits in this block, and the asymptotic chapter follows zeta. |
 | 5 | The Zeta Function | Zeta, asymptotics, the Hardy–Ramanujan formula, the arithmetic-geometric mean |
