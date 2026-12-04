@@ -194,7 +194,7 @@ class CrossVolumeCitations(unittest.TestCase):
         self.assertIn("eigenvalues and traces (Volume~1, Chapter~7)", gauss_sum)
         self.assertNotIn("Vandermonde determinants (Volume~3)", gauss_sum)
         trig = (root / "volume8-analysis/chapters/linear-ch01-duality.tex").read_text(encoding="utf-8")
-        self.assertIn("orthonormal, hence independent; Volume~5, Chapter~6", trig)
+        self.assertIn("orthonormal for the circle integral of Volume~5, Chapter~6, hence independent", trig)
         self.assertNotIn("Volume~3 or Volume~4", trig)
         moments = (root / "volume15-order-and-chance/chapters/ra-symmoments.tex").read_text(encoding="utf-8")
         self.assertIn("Volume~3, Corollary~7.7", moments)

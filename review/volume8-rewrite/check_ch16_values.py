@@ -55,4 +55,49 @@ K = lambda x: cosh(min(x, y))*cosh(L - max(x, y))/sinh(L)
 check("K_y(y) = cosh y cosh(L-y)/sinh L <= coth L", max(K(t) for t in np.linspace(0, L, 201)), max(cosh(t)*cosh(L - t)/sinh(L) for t in [y]), 1e-12)
 check("sup_y K_y(y) = coth L (at the ends)", max(cosh(t)*cosh(L - t)/sinh(L) for t in np.linspace(0, L, 2001)), cosh(L)/sinh(L), 1e-12)
 check("K_(L/2)(L/2) = (1/2) coth(L/2)", cosh(L/2)**2/sinh(L), 0.5*cosh(L/2)/sinh(L/2), 1e-12)
+
+# --- numbers introduced in the rewrite ---
+from math import asin, gcd, floor
+check("Dirichlet kernel N=5, theta=1/10", abs(np.sin(5*pi*0.1)/np.sin(pi*0.1)), 3.236, 5e-4)
+check_true("Dirichlet kernel bound min(N,1/(2||theta||)) holds for N=8 on a grid",
+    all(abs(np.sin(8*pi*th)/np.sin(pi*th)) <= min(8, 1/(2*th)) + 1e-12 for th in np.linspace(1e-4, 0.5, 2000)))
+U3 = np.array([[cos(2*pi*r/3), np.sin(2*pi*r/3)] for r in range(3)])
+check("three directions: sum u u^T = (3/2) I", np.abs(U3.T @ U3 - 1.5*np.eye(2)).max(), 0, 1e-12)
+check("three directions: absolute Gram row sum 2", np.abs(U3 @ U3.T).sum(1).max(), 2, 1e-12)
+check("linear kernel: int ((1+3x)/2)^2 = 2", quad(lambda x: ((1+3*x)/2)**2, -1, 1)[0], 2, 1e-12)
+check("max p(1) for linear p with int p^2 = 1 is sqrt 2", 4/(2*sqrt(2)), 1.41, 0.005)
+check("K_2(x,1) squared norm 9/2", quad(lambda x: ((15*x*x+6*x-3)/4)**2, -1, 1)[0], 4.5, 1e-12)
+check("K_2(0,0) = 9/8", 0.5 + 2.5*0.25, 9/8, 1e-15)
+B = lambda x: x - floor(x) - 0.5
+check("int B(2x)B(3x) = 1/72", quad(lambda x: B(2*x)*B(3*x), 0, 1, points=[j/6 for j in range(7)], limit=200)[0], 1/72, 1e-12)
+check("int B(2x)B(4x) = 1/24", quad(lambda x: B(2*x)*B(4*x), 0, 1, points=[j/4 for j in range(5)], limit=200)[0], 1/24, 1e-12)
+c4 = [round(sum(np.cos(2*pi*a*n/4) for a in (1, 3))) for n in range(1, 5)]
+check_true("c_4(n) = 0,-2,0,2 and mean of c_4^2 is phi(4) = 2", c4 == [0, -2, 0, 2] and sum(c*c for c in c4)/4 == 2)
+r = 0.25
+check("Euler factor p=2, sigma=2: centre 16/15", 1/(1 - r*r), 16/15, 1e-15); check("radius 4/15", r/(1 - r*r), 4/15, 1e-15)
+check("largest turn arcsin(1/4) in degrees", np.degrees(asin(0.25)), 14.5, 0.05)
+check("theta_2 = arcsin 2^-sigma0 in degrees", np.degrees(asin(2**-1.19234733718619)), 26, 0.5)
+check("zeta(sigma) = 2 at sigma", mp.findroot(lambda s: mp.zeta(s) - 2, 1.7), 1.729, 5e-4)
+check("zeta(1.5)", float(mp.zeta(1.5)), 2.612, 5e-4)
+A15 = sum(mp.asin(mp.mpf(p)**-1.5) - mp.mpf(p)**-1.5 for p in primerange(2, 10**5)) + mp.primezeta(1.5)
+check("A(1.5)", float(A15), 0.859, 5e-4)
+def count(s):
+    tot = 0.0
+    for k, p in enumerate(primerange(2, 10**4), 1):
+        tot += asin(p**-s)
+        if tot > pi/2: return k, p
+check_true("sigma=1: eleven primes, up to 31", count(1.0) == (11, 31))
+check_true("sigma=1.1: thirty-three primes, up to 137", count(1.1) == (33, 137))
+rng = np.random.default_rng(1); ps = np.array(list(primerange(2, 20000)), dtype=float)
+v = np.concatenate([np.abs(np.exp(-np.log(1 - ps**-2*np.exp(2j*pi*rng.random((4000, len(ps))))).sum(1))) for _ in range(10)])
+check("random Euler product at sigma=2: P(|Z| > 1.5) about one per cent", (v > 1.5).mean(), 0.01, 0.002)
+check("random Euler product at sigma=2: P(|Z| > 1) about 47 per cent", (v > 1).mean(), 0.47, 0.01)
+G3 = np.array([[gcd(m, n)**2/(m*n) for n in (1, 2, 3)] for m in (1, 2, 3)])
+check("3x3 gcd matrix: det 2/3", np.linalg.det(G3), 2/3, 1e-12)
+check("int (B(x)+B(2x)+B(3x))^2 = 5/12", quad(lambda x: (B(x)+B(2*x)+B(3*x))**2, 0, 1, points=[j/6 for j in range(7)], limit=200)[0], 5/12, 1e-12)
+w = np.exp(2j*pi/3); Ut = [np.array([1, 0])] + [np.array([1/sqrt(3), sqrt(2/3)*w**k]) for k in (1, 2, 3)]
+check("tetrahedron in C^2: all |<u_r,u_s>|^2 = 1/3", max(abs(abs(np.vdot(Ut[s], Ut[r]))**2 - 1/3) for r in range(4) for s in range(4) if r != s), 0, 1e-12)
+check("tetrahedron frame operator = 2I", np.abs(sum(np.outer(u, u.conj()) for u in Ut) - 2*np.eye(2)).max(), 0, 1e-12)
+A5 = {0, 1}; cor = [len(A5 & {(a - n) % 5 for a in A5}) for n in range(5)]
+check_true("cycle m=5, A={0,1}: overlaps 2,1,0,0,1", cor == [2, 1, 0, 0, 1])
 finish()

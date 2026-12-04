@@ -1,29 +1,62 @@
 \chapter{Expanders and Ramanujan Graphs}\label{ch:expanders}
 
 \begin{center}\itshape
-A sparse network can have no cheap cut. Its eigenvalues tell us when,\\
-and a zeta function records the same constraint through its poles.
+Give every node of a network three links and no more.\\
+Can a million nodes still be wired so that no cheap cut splits them?
 \end{center}
 
-Give every vertex only a fixed number of neighbours. Can the resulting network still connect large pieces so thoroughly that no small collection of edges separates them? The preceding chapter answered this through a spectral gap. Now we ask how to build such graphs, what a walk gains from the gap, and why the number $2\sqrt{d-1}$ keeps appearing.
+Start with ten vertices and fifteen edges. The Petersen graph in Figure~\ref{fig:ch09-expanders-petersen} gives each vertex exactly three neighbours. Put a token on the top vertex $v$ and move it to a uniformly chosen neighbour, again and again. After one step the token sits on one of the three neighbours of $v$. After two steps it is back at $v$ with probability $\frac13$, and at each of the six far vertices with probability $\frac19$. After eight steps every vertex carries probability within a few hundredths of $\frac1{10}$.
 
-Two 1973 papers approached sparse networks differently. Pinsker proved the existence of concentrators using randomness; Margulis gave an explicit construction using group actions. An existence argument and an explicit construction solve different problems: the former says a suitable graph is available, while the latter specifies one. Later constructions by Lubotzky, Phillips and Sarnak, and independently Margulis, reached the tree's spectral bound using number theory. Their name, \emph{Ramanujan graphs}, recalls the modular-form eigenvalue estimate behind the construction.
+Now do the same on a ring of ten vertices, each joined to its two neighbours, and let the token stay put half the time so that it does not just alternate sides. After eight steps it is still far from uniform. After twenty steps it has not finished either. Figure~\ref{fig:ch09-expanders-mixing} draws the two races. The Petersen graph has only one more edge per vertex than the ring, and it wins easily.
 
-The tree gives both a counting problem and a limiting distribution. Its return-walk counts are moments of the Kesten--McKay law. Large graphs whose fixed-radius neighbourhoods are mostly trees have the same limiting law. Closed walks with immediate reversals forbidden give a different count, assembled by Ihara into a zeta function. Bass's determinant formula then turns its poles back into adjacency eigenvalues. The Ramanujan bound becomes a Riemann hypothesis for that zeta function, with a corresponding estimate for primitive cycles.
+The previous chapter located the reason in the spectrum. The adjacency eigenvalues of the Petersen graph are $3$, then $1$ five times, then $-2$ four times. Apart from the trivial $3$, the largest absolute value is $2$. The theorem of Alon and Boppana says that a large $3$-regular graph cannot push that value much below $2\sqrt2=2.83$. The Petersen graph is already under the bar. A regular graph of degree $d$ whose nontrivial eigenvalues all lie in $[-2\sqrt{d-1},2\sqrt{d-1}]$ is called a \emph{Ramanujan graph}. This chapter asks what such a graph is good for, why the number $2\sqrt{d-1}$ appears, and how to find such graphs.
 
-There is a recent answer to how often the bound holds. Huang, McKenzie and Yau's December 2024 preprint proves that, for each fixed $d\ge3$, a uniformly random simple $d$-regular graph is Ramanujan with limiting probability about $69\%$ as the admissible vertex count tends to infinity. The result concerns both edges of the spectrum, not only $\lambda_2$. It settled a long-running question discussed by Alon and Sarnak; Sloman's 2025 account tells the story. We quote this result, rather than assuming its random-matrix proof.
+\begin{figure}[ht]
+\centering
+\fig{ch09-expanders-petersen}
+\caption{The Petersen graph seen from the top vertex $v$. Its three neighbours (rust) are at distance $1$. The other six vertices are at distance $2$. The labels are the probabilities after two steps of the walk from $v$: $\frac13$ at $v$, $0$ at each neighbour, $\frac19$ at each far vertex. The thick edges form a tree. Up to distance $2$ the graph looks exactly like the infinite tree in which every vertex has three neighbours. The dashed edges close up cycles of length $5$.}
+\label{fig:ch09-expanders-petersen}
+\end{figure}
+
+The story has two beginnings in 1973. Pinsker proved that good sparse networks exist by choosing the wiring at random. Margulis wrote down an explicit wiring, using a group action. An existence proof says a good graph is out there. A construction hands you one. In 1988 Lubotzky, Phillips and Sarnak, and independently Margulis, built graphs that meet the tree bound $2\sqrt{d-1}$ exactly, using number theory. The name \emph{Ramanujan graphs} recalls the estimate on modular forms behind their proof. A recent answer to ``how often?'' is surprising. In a preprint of December 2024, Huang, McKenzie and Yau proved that for each fixed $d\ge3$ a uniformly random $d$-regular graph is Ramanujan with probability tending to about $69\%$ as the number of vertices grows. This settled a question that Alon and Sarnak had discussed for decades. Sloman's 2025 article tells the story. Its proof uses random-matrix theory far beyond this book.
+
+\portrait{ramanujan}{Srinivasa Ramanujan (1887--1920). Passport photograph, 1919. Public domain, via Wikimedia Commons.}
+
+Here is what the chapter needs. A spectral gap makes a walk forget its start quickly, and that saves random bits in algorithms. Counting walks that return home on the infinite tree explains the number $2\sqrt{d-1}$: those counts are the moments of an explicit probability law, the Kesten--McKay law. Walks that never turn straight back are counted by Ihara's zeta function, and Bass's determinant formula ties its poles to the adjacency eigenvalues. Then ``Ramanujan'' becomes a Riemann hypothesis, and a prime number theorem for cycles follows with a square-root error.
 
 \begin{reminder}[spectral bounds already available]
 For adjacency eigenvalues $d=\lambda_1\ge\cdots\ge\lambda_n$, put $\lambda=\max(|\lambda_2|,|\lambda_n|)$. Cheeger's inequality gives $h(G)\ge(d-\lambda_2)/2$ (Theorem~\ref{spectral:thm:cheeger}), and the mixing lemma bounds $|e(S,T)-d|S||T|/n|$ by $\lambda\sqrt{|S||T|}$ (Lemma~\ref{spectral:lem:mixing}). Alon--Boppana gives $\lambda_2\ge2\sqrt{d-1}-o(1)$ for fixed degree and growing size (Theorem~\ref{spectral:thm:alonboppana}). Connectedness makes $d$ simple, and bipartiteness is equivalent to the occurrence of $-d$ (Exercise~\ref{linear:ex:bipartite}; also Exercise~\ref{ex:bipartiteeig} below).
 \end{reminder}
 
-\section{Spectral gap and mixing}
+\section{How fast a walk forgets its start}
 
-Here $G$ is finite, connected and $d$-regular with $d>0$. The usual walk has transition matrix $P=A/d$. Set $\alpha=\lambda/d$. On $\mathbf1^\perp$, the norm of $P$ is $\alpha$. Let $J=\mathbf1\mathbf1^{\mathsf T}/n$ denote projection onto constants; within this chapter $J$ includes the factor $1/n$. Subtracting the constant component gives
+Throughout this section $G$ is finite, connected and $d$-regular with $d>0$. The walk moves to a uniform neighbour at each step, so its transition matrix is $P=A/d$. Put $\alpha=\lambda/d$. For the Petersen graph, $\alpha=2/3$. The first example follows the walk there exactly, and shows where the number $\frac23$ enters.
+
+\begin{examplex}[the Petersen walk, layer by layer]\label{ch09-expanders:ex:petersenwalk}
+Sort the vertices of the Petersen graph by their distance from $v$: one vertex at distance $0$, three at distance $1$, six at distance $2$. The graph has no cycle of length $3$ or $4$. So each neighbour of $v$ has one edge back to $v$ and two edges out to distance $2$. Each far vertex has one edge to distance $1$ and two edges to other far vertices. Starting from $v$, the walk therefore spreads its probability evenly inside each layer, and only the three layer totals matter. Write them as a row $(p_0,p_1,p_2)$. One step multiplies the row by
+\[
+M=\begin{pmatrix}0&1&0\\ \frac13&0&\frac23\\ 0&\frac13&\frac23\end{pmatrix}.
+\]
+Starting from $(1,0,0)$, the rows are
+\[
+(1,0,0),\quad(0,1,0),\quad\bigl(\tfrac13,0,\tfrac23\bigr),\quad\bigl(0,\tfrac59,\tfrac49\bigr),\quad\bigl(\tfrac5{27},\tfrac4{27},\tfrac23\bigr).
+\]
+The uniform law gives the layers $(\frac1{10},\frac3{10},\frac6{10})$. At $t=2$ the total variation distance, defined below, is
+\[
+\tfrac12\Bigl(\bigl|\tfrac13-\tfrac1{10}\bigr|+\bigl|0-\tfrac3{10}\bigr|+\bigl|\tfrac23-\tfrac6{10}\bigr|\Bigr)=\tfrac12\cdot\tfrac{7+9+2}{30}=\tfrac3{10}.
+\]
+Every vertex of the Petersen graph looks like every other, so the return probability is the average of the diagonal of $P^t$, which is $\operatorname{tr}(P^t)/10$. The eigenvalues of $P$ are $1$, then $\frac13$ five times, then $-\frac23$ four times. Hence
+\[
+\Pr(X_t=v)=\frac{1+5\cdot3^{-t}+4\cdot(-\frac23)^t}{10}.
+\]
+At $t=3$ this is $\frac1{10}(1+\frac5{27}-\frac{32}{27})=0$, as the third row says. At $t=4$ it is $\frac1{10}\cdot\frac{81+5+64}{81}=\frac5{27}$, as the fourth row says. The slowest term is $(-\frac23)^t=(-\alpha)^t$.
+\end{examplex}
+
+The general statement replaces this exact calculation by one inequality. Let $J=\mathbf1\mathbf1^{\mathsf T}/n$ denote projection onto constants; within this chapter $J$ includes the factor $1/n$. On $\mathbf1^\perp$ the norm of $P$ is $\alpha$. Subtracting the constant component gives
 \begin{equation}\label{eq:pje}
 P=J+E,\qquad EJ=JE=0,\qquad\|E\|=\alpha.
 \end{equation}
-For probability vectors $p,u$, their total variation distance is $\|p-u\|_{\mathrm{TV}}=\tfrac12\sum_x|p(x)-u(x)|$; it measures the largest difference in probabilities assigned to an event.
+For probability vectors $p,u$, their total variation distance is $\|p-u\|_{\mathrm{TV}}=\tfrac12\sum_x|p(x)-u(x)|$. It is the largest difference between the probabilities that $p$ and $u$ assign to one event.
 
 \begin{proposition}[mixing]\label{prop:mixing}
 Starting from any probability law $p_0$, the walk's law $p_t$ satisfies
@@ -36,16 +69,25 @@ $t\ge\log(\sqrt n/(2\varepsilon))/\log(1/\alpha)$
 suffices for distance at most $\varepsilon$.
 \end{proposition}
 \begin{proof}
-Exercise~\ref{spectral:ex:walkmixing} gives $\|p_t-u\|_2\le\alpha^t\|p_0-u\|_2\le\alpha^t$ for every initial law. Cauchy--Schwarz gives $\|p_t-u\|_1\le\sqrt n\|p_t-u\|_2$, proving the bound. Here $\alpha>0$, since $A$ has trace zero and a positive eigenvalue $d$. Taking logarithms proves the stated step count when $\alpha<1$.
+Exercise~\ref{spectral:ex:walkmixing} gives $\|p_t-u\|_2\le\alpha^t\|p_0-u\|_2\le\alpha^t$ for every initial law. Cauchy--Schwarz gives $\|p_t-u\|_1\le\sqrt n\|p_t-u\|_2$, and halving proves the bound. Here $\alpha>0$, because $A$ has trace zero and a positive eigenvalue $d$, so some other eigenvalue is negative. Taking logarithms gives the step count when $\alpha<1$.
 \end{proof}
 
-On a family with $\alpha\le1-\varepsilon_0$, a fixed total variation error requires $O(\log n)$ steps. This order cannot be improved for point starts and fixed degree: after $t$ steps the possible locations number at most $d^t$, so the complement of the support still has uniform mass at least $1-d^t/n$. For comparison, the lazy cycle mixes on the order of $n^2$ steps, and the lazy $k$-cube on the order of $k\log k$. Laziness is essential to these comparisons when the underlying graph is bipartite.
+For the Petersen graph the bound is $\frac{\sqrt{10}}2(\frac23)^t$. At $t=8$ it gives $0.062$, while the exact distance is $0.031$. Figure~\ref{fig:ch09-expanders-mixing} shows the two curves running parallel: the bound has the right rate and loses only a constant factor.
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-expanders-mixing}
+\caption{Distance to uniform, on a logarithmic scale, for a walk started at one vertex. Rust: the Petersen graph, computed exactly. Dashed: the bound $\frac{\sqrt{10}}2(\frac23)^t$ of Proposition~\ref{prop:mixing}. The two lines have the same slope, $\log\frac23$. Grey: the lazy walk on a $10$-cycle, which still has distance $0.087$ after twenty steps. Its second eigenvalue is $\frac12+\frac12\cos\frac{2\pi}{10}=0.905$.}
+\label{fig:ch09-expanders-mixing}
+\end{figure}
+
+On a family with $\alpha\le1-\varepsilon_0$, a fixed total variation error therefore needs only $O(\log n)$ steps. No walk on a graph of fixed degree can do better from a point start. After $t$ steps the token can be at no more than $d^t$ vertices, so the uniform law gives the unreachable vertices mass at least $1-d^t/n$. For comparison, the lazy cycle on $n$ vertices needs on the order of $n^2$ steps, and the lazy walk on the $k$-dimensional cube needs on the order of $k\log k$. The laziness matters in both comparisons, because the cycle of even length and the cube are bipartite, and a usual walk on them alternates sides forever.
 
 \section{Saving random bits}
 
-Suppose an algorithm uses a $k$-bit seed and fails only for seeds in a set $B$ containing at most half the $2^k$ possibilities. For a one-sided error, independent repetition can fail only when every chosen seed is bad. Expander walks replace independent seeds by correlated ones while keeping that event unlikely. This use of walks goes back to Ajtai, Koml\'os and Szemer\'edi.
+Suppose an algorithm uses a $k$-bit seed and fails only for seeds in a set $B$ that contains at most half of the $2^k$ possibilities. Suppose also that the error is one-sided: a run can wrongly say ``no'', but never wrongly ``yes''. Repeat with independent seeds, and the answer is wrong only if every seed is bad. Ten repetitions give error at most $2^{-10}$ and cost $10k$ random bits. Ajtai, Koml\'os and Szemer\'edi saw that the seeds need not be independent. A walk on an expander produces correlated seeds that still rarely stay inside $B$.
 
-Place the seeds on a $d$-regular graph, choose a uniform start and take $t$ steps. If $d$ is a power of two, the walk uses exactly $k+t\log_2d$ random bits: $k$ for the first vertex, then $\log_2d$ for each uniform neighbour. For a general degree, exact uniform choices need a different bit-accounting convention; Exercise~\ref{ex:amplify} addresses this point.
+Place the seeds on the vertices of a $d$-regular graph, choose a uniform start, and take $t$ steps. If $d$ is a power of two, the walk uses exactly $k+t\log_2d$ random bits: $k$ for the first vertex, then $\log_2d$ for each uniform neighbour. For other degrees an exact uniform choice needs a different bit count; Exercise~\ref{ex:amplify} explains why.
 
 \begin{proposition}[hitting property]\label{prop:hitting}
 Let $B\subseteq V$ have size $\beta n$, and start the walk uniformly. For every non-negative integer $t$,
@@ -54,15 +96,31 @@ Let $B\subseteq V$ have size $\beta n$, and start the walk uniformly. For every 
 \]
 \end{proposition}
 \begin{proof}
-Let $\Pi$ multiply coordinates by $\mathbf1_B$. The sum of the probabilities of all paths staying inside $B$ is
+Let $\Pi$ multiply each coordinate by $\mathbf1_B$. Adding the probabilities of all paths that stay inside $B$ gives
 \[
 \frac1n\mathbf1_B^{\mathsf T}(\Pi P\Pi)^t\mathbf1_B.
 \]
-This formula also holds at $t=0$. From~\eqref{eq:pje}, $\Pi P\Pi=\Pi J\Pi+\Pi E\Pi$. The first term is the rank-one matrix $\mathbf1_B\mathbf1_B^{\mathsf T}/n$, of norm $\beta$; the second has norm at most $\alpha$. Bounding the quadratic expression by the operator norm gives
+This also holds at $t=0$. From~\eqref{eq:pje}, $\Pi P\Pi=\Pi J\Pi+\Pi E\Pi$. The first term is the rank-one matrix $\mathbf1_B\mathbf1_B^{\mathsf T}/n$, whose norm is $|B|/n=\beta$. The second has norm at most $\alpha$. Bounding the quadratic expression by the operator norm gives at most
 $n^{-1}\|\mathbf1_B\|^2(\beta+\alpha)^t=\beta(\beta+\alpha)^t$.
 \end{proof}
 
-When $\beta\le1/2$ and $\alpha\le1/4$, this gives error at most $(3/4)^t$. The number of random bits grows as $k+O(t)$ for a fixed degree with uniform sampling implemented correctly. Two-sided errors require control of how many bad seeds are visited, rather than whether every seed is bad. A Chernoff estimate supplies that control.
+The bound says nothing unless $\beta+\alpha<1$. On the Petersen graph, take $B$ to be the outer five-cycle of Figure~\ref{fig:ch09-expanders-petersen}. Then $\beta=\frac12$ and $\alpha=\frac23$, so the bound is $\frac12(\frac76)^t$, which is useless. The truth is $\frac12(\frac23)^t$, because two of the three neighbours of an outer vertex are outer. A useful walk needs a much smaller $\alpha$, and so a larger degree.
+
+\begin{think}
+With $\beta\le\frac12$ we would like $\alpha\le\frac14$, so that the error is at most $\frac12(\frac34)^t$. How large must the degree be, for a graph with very many vertices?
+\end{think}
+
+Alon--Boppana answers. A large $d$-regular graph has $\lambda\ge2\sqrt{d-1}-o(1)$, so $\alpha\le\frac14$ needs $2\sqrt{d-1}\le d/4$. Squaring, $64(d-1)\le d^2$, which first holds at $d=63$. At $d=62$ the left side $2\sqrt{61}=15.62$ exceeds $62/4=15.5$. Exercise~\ref{ch09-expanders:ex:degree63} checks the details. A Ramanujan graph of degree $64$ has $\alpha\le2\sqrt{63}/64=0.248$, and $64=2^6$ makes each step cost exactly six bits.
+
+\begin{examplex}[a bit budget]\label{ch09-expanders:ex:bitbudget}
+Take a one-sided algorithm with seeds of $k=100$ bits, at most half of them bad. We want error at most $2^{-10}$. Independent repetition needs ten runs and $1000$ random bits. Now put the seeds on a $64$-regular graph with $\alpha\le\frac14$, and answer ``yes'' if any visited seed says ``yes''. By Proposition~\ref{prop:hitting} the error is at most $\frac12(\frac34)^t$. We need $(\frac34)^t\le2^{-9}$, that is $t\ge9/\log_2\frac43=21.7$. So $t=22$ steps suffice, and the walk uses
+\[
+100+6\cdot22=232
+\]
+random bits, under a quarter of $1000$. The price is time: the algorithm runs $23$ times instead of $10$. For longer seeds the saving grows, because the cost of the walk does not depend on $k$ beyond the first vertex.
+\end{examplex}
+
+Two-sided errors need more. If the algorithm can err in both directions, we take a majority vote, and we must control \emph{how many} bad seeds the walk visits, not just whether it visits only bad ones. A Chernoff estimate supplies that control.
 
 \begin{theorem}[expander Chernoff bound]\label{thm:expchernoff}
 Let $f:V\to[0,1]$ have uniform mean $\mu$, and let the walk start uniformly. Set $S_t=\sum_{i=1}^tf(X_i)$. If $\alpha<1$, then for every $0<\varepsilon\le1$,
@@ -73,57 +131,78 @@ Let $f:V\to[0,1]$ have uniform mean $\mu$, and let the walk start uniformly. Set
 The same bound holds for $\Pr(S_t\le(\mu-\varepsilon)t)$.
 \end{theorem}
 
-The exponent has the same dependence on $t$ and $\varepsilon$ as Hoeffding's independent-sample bound (Volume~4, Theorem~4.2), with a loss governed by the gap $1-\alpha$. Gillman's work established concentration for expander walks; the following argument proves the particular constant stated here.
+The exponent depends on $t$ and $\varepsilon$ just as in Hoeffding's bound for independent samples (Volume~4, Theorem~4.2). The walk pays a factor $1-\alpha$, the spectral gap. Gillman first proved concentration of this kind for expander walks. The argument below gives the constant $20$ in a few lines.
 
 \begin{proof}
-Choose $0<r\le(1-\alpha)/4$ and let $D$ be diagonal with entries $e^{rf(x)}$. Define the non-negative row vector $w_k=u^{\mathsf T}(PD)^k$. Summing path weights shows that $w_k(x)=\mathbb E[e^{rS_k}\mathbf1_{X_k=x}]$. Its mass $a_k=\sum_xw_k(x)$ is therefore the exponential moment. Split
+\emph{Setup.} Choose $0<r\le(1-\alpha)/4$ and let $D$ be diagonal with entries $e^{rf(x)}$. Define the non-negative row vector $w_k=u^{\mathsf T}(PD)^k$. Summing over paths shows that $w_k(x)=\mathbb E[e^{rS_k}\mathbf1_{X_k=x}]$. Its mass $a_k=\sum_xw_k(x)$ is therefore the exponential moment $\mathbb E[e^{rS_k}]$. Split
 \[
 w_k=a_ku^{\mathsf T}+w_k^\perp,\qquad
 \sum_xw_k^\perp(x)=0,\qquad b_k=\sqrt n\|w_k^\perp\|_2.
 \]
 Put $s=e^r-1$ and $m=n^{-1}\sum_xe^{rf(x)}$.
 
-\emph{One step.} Multiplication by $P$ preserves the constant part and sends the remainder to $z=w_k^\perp P$, with zero mass and $\|z\|_2\le\alpha\|w_k^\perp\|_2$. Now multiply by $D$. The constant part has mass $ma_k$; after removing that mass its norm is at most $a_ks/\sqrt n$, because both $e^{rf(x)}$ and $m$ lie in $[1,e^r]$. The other part has mass
+\emph{One step.} Multiplication by $P$ keeps the constant part and sends the remainder to $z=w_k^\perp P$, which has zero mass and $\|z\|_2\le\alpha\|w_k^\perp\|_2$. Now multiply by $D$. The constant part becomes a vector of mass $ma_k$. After removing that mass, its norm is at most $a_ks/\sqrt n$, because both $e^{rf(x)}$ and $m$ lie in $[1,e^r]$. The other part has mass
 $\sum_xz(x)(e^{rf(x)}-1)$,
-whose absolute value is at most $\sqrt n\,s\|z\|_2$. Orthogonal projection onto zero-mass rows does not increase norm, so its remaining part has norm at most $\|zD\|_2\le e^r\|z\|_2$. Hence
+whose absolute value is at most $\sqrt n\,s\|z\|_2$. Orthogonal projection onto zero-mass rows does not increase norm, so what remains of it has norm at most $\|zD\|_2\le e^r\|z\|_2$. Hence
 \[
 a_{k+1}\le ma_k+s\alpha b_k,\qquad
 b_{k+1}\le sa_k+e^r\alpha b_k,
 \qquad a_0=1,\ b_0=0.
 \]
 
-\emph{An invariant bound.} For $r\le1$, the exponential series gives $s\le r+r^2$. Our choice of $r\le1/4$ improves this to $s\le5r/4$. It follows that $e^r\alpha\le\alpha+5\alpha(1-\alpha)/16\le(1+\alpha)/2$. Since $m\ge1$, we obtain $m-e^r\alpha\ge(1-\alpha)/2$.
-Put $\kappa=2s/(1-\alpha)$ and $\Lambda=m+s\alpha\kappa$. Induction gives $a_k\le\Lambda^k$ and $b_k\le\kappa\Lambda^k$. The first recurrence preserves this pair of bounds directly; the second does so because
+\emph{An invariant bound.} For $r\le1$ the exponential series gives $s\le r+r^2$. Our choice $r\le1/4$ improves this to $s\le5r/4$. It follows that $e^r\alpha\le\alpha+5\alpha(1-\alpha)/16\le(1+\alpha)/2$. Since $m\ge1$, we obtain $m-e^r\alpha\ge(1-\alpha)/2$.
+Put $\kappa=2s/(1-\alpha)$ and $\Lambda=m+s\alpha\kappa$. Induction gives $a_k\le\Lambda^k$ and $b_k\le\kappa\Lambda^k$. The first recurrence keeps this pair of bounds directly. The second keeps it because
 $\kappa(\Lambda-e^r\alpha)\ge\kappa(1-\alpha)/2=s$.
 
-\emph{Estimate the growth.} Convexity on $[0,1]$ gives $e^{rx}\le1+xs$, so
+\emph{The growth rate.} Convexity on $[0,1]$ gives $e^{rx}\le1+xs$, so
 $m\le1+\mu s\le e^{\mu r+r^2}$.
 Also $s\alpha\kappa=2s^2\alpha/(1-\alpha)\le4r^2/(1-\alpha)$. As $e^{\mu r+r^2}\ge1$,
 \[
 \Lambda\le e^{\mu r+r^2}\left(1+\frac{4r^2}{1-\alpha}\right)
 \le\exp\left(\mu r+\frac{5r^2}{1-\alpha}\right).
 \]
-Markov's inequality now gives
+Markov's inequality applied to $e^{rS_t}$ now gives
 \[
 \Pr(S_t\ge(\mu+\varepsilon)t)
 \le\exp\left(-r\varepsilon t+\frac{5r^2t}{1-\alpha}\right).
 \]
-Take $r=\varepsilon(1-\alpha)/10$, within the allowed range. The exponent becomes $-(1-\alpha)\varepsilon^2t/20$. Applying the upper-tail result to $1-f$ proves the lower-tail assertion.
+Take $r=\varepsilon(1-\alpha)/10$, which is in the allowed range. The exponent becomes $-(1-\alpha)\varepsilon^2t/10+(1-\alpha)\varepsilon^2t/20=-(1-\alpha)\varepsilon^2t/20$. Applying the upper-tail result to $1-f$ proves the lower tail.
 \end{proof}
 
 \begin{think}
-The proof follows the mass and the zero-mass remainder separately. What information would disappear if we used only $\|PD\|\le e^r$? That bound forgets both the mean $\mu$ and the contraction $\alpha$ on the remainder. The two recurrences retain them.
+The proof follows the mass and the zero-mass remainder separately. What would be lost if we used only $\|PD\|\le e^r$? That single bound forgets both the mean $\mu$ and the contraction $\alpha$ on the remainder, and it gives nothing better than $\mathbb E[e^{rS_t}]\le e^{rt}$. The two recurrences keep both pieces of information.
 \end{think}
 
 \begin{remark}
-The constant $20$ leaves room for improvement. Work by Healy and by Chung, Lam, Liu and Mitzenmacher gives sharper estimates and extensions. For a nonuniform start, a common extra factor is the $L^2(u)$ norm of the density $p_0/u$; specifying the measure in that norm matters. Expander walks have been used for error amplification and pseudorandom computation. Reingold's logarithmic-space algorithm for undirected connectivity is another application of expander constructions, rather than a consequence of this concentration bound alone.
+The constant $20$ is far from optimal. Healy, and Chung, Lam, Liu and Mitzenmacher, prove sharper estimates and extensions. For a start that is not uniform, a common extra factor is the $L^2(u)$ norm of the density $p_0/u$; the measure in that norm has to be stated. Expander walks are used for error reduction and pseudorandom computation. Reingold's algorithm deciding undirected connectivity in logarithmic space also uses expander constructions, though not through this concentration bound.
 \end{remark}
 
-\section{The spectral measure of the tree}
+\section{Counting returns on the tree}
 
-Fix the infinite $d$-regular tree $T_d$ and a vertex $o$. Count closed walks of length $k$ starting at $o$, calling the result $a_k$. These counts will be the moments of a probability measure. No infinite-dimensional spectral theorem is needed to identify it.
+The number $2\sqrt{d-1}$ belongs to the infinite $d$-regular tree $T_d$. Fix a vertex $o$ of $T_d$ and let $a_k$ be the number of closed walks of length $k$ that start and end at $o$. On $T_3$, a walk of length $2$ goes out and back in $3$ ways, so $a_2=3$. All walks of length $2r$ number $3^{2r}$. How many of them come home?
 
-A walk is \emph{non-backtracking} when it never immediately reverses its preceding edge. Write $A_k(x,y)$ for the number of such walks of length $k$ from $x$ to $y$. All matrix products below are locally finite, so each entry involves only finitely many neighbours even on the infinite tree.
+\begin{think}
+Guess the growth of $a_{2r}$ on $T_3$. Is it like $3^{2r}$, like $2^{2r}$, or something in between? A returning walk of length $2r$ takes $r$ steps away from $o$ and $r$ steps back.
+\end{think}
+
+Count roughly. Away from $o$, a step outward has $d-1$ choices and a step back has only one. So a returning walk with a given up-and-down pattern has about $(d-1)^r$ choices. The patterns are paths of length $2r$ that never go below zero, and there are about $4^r$ of them. Together, $a_{2r}$ grows like $4^r(d-1)^r=(2\sqrt{d-1})^{2r}$, up to factors that do not change the rate. For $d=3$ the rate per step is $2\sqrt2=2.83$, between $2$ and $3$. Figure~\ref{fig:ch09-expanders-treegrowth} shows the exact counts creeping up to it. The rest of this section makes the count exact. It identifies a probability measure whose moments are the numbers $a_k$, without any infinite-dimensional spectral theorem.
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-expanders-treegrowth}
+\caption{The root $a_{2r}^{1/(2r)}$ of the number of returning walks on the $3$-regular tree, for $2r\le80$. The exact counts begin $a_2=3$, $a_4=15$, $a_6=87$, $a_8=543$. The roots rise slowly towards $2\sqrt2=2.83$ (rust), well below $3$, the growth rate of all walks (grey). At length $80$ the root is still only $2.67$, because polynomial factors fade slowly under a $2r$-th root.}
+\label{fig:ch09-expanders-treegrowth}
+\end{figure}
+
+The exact count uses walks that never turn straight back. A walk is \emph{non-backtracking} when it never immediately reverses its preceding edge. Write $A_k(x,y)$ for the number of such walks of length $k$ from $x$ to $y$. All matrix products below are locally finite, so each entry involves only finitely many terms, even on the infinite tree.
+
+\begin{examplex}[non-backtracking walks on $K_4$]\label{ch09-expanders:ex:k4nb}
+In the complete graph $K_4$, $A=\mathbf1\mathbf1^{\mathsf T}-I$ and $d=3$. Then $A^2=2\cdot\mathbf1\mathbf1^{\mathsf T}+I$: between two distinct vertices there are $2$ walks of length two, one through each other vertex, and from a vertex back to itself there are $3$, one out and back along each edge. Those $3$ walks are exactly the ones that backtrack. Removing them gives
+\[
+A_2=A^2-3I=2A.
+\]
+So two non-backtracking walks of length two join any two distinct vertices, and none returns. The next lemma does the same bookkeeping at every length.
+\end{examplex}
 
 \begin{lemma}[non-backtracking polynomials]\label{lem:nbpoly}
 On a finite or infinite $d$-regular graph,
@@ -134,14 +213,28 @@ A_{k+1}=AA_k-(d-1)A_{k-1}\quad(k\ge2).
 In particular $A_k=q_k(A)$ for monic degree-$k$ polynomials determined by $q_0=1$, $q_1=x$, $q_2=x^2-d$ and $q_{k+1}=xq_k-(d-1)q_{k-1}$ for $k\ge2$.
 \end{lemma}
 \begin{proof}
-Append one edge to a non-backtracking length-$k$ walk. A forbidden extension reverses its last edge. Removing those last two steps leaves a length-$(k-1)$ non-backtracking walk. For $k\ge2$, each such shortened walk can be extended out and back in $d-1$ ways, since the outward edge must avoid its previous edge. When $k=1$, there is no previous edge, giving $d$ choices instead. Thus $A_kA=A_{k+1}+(d-1)A_{k-1}$ for $k\ge2$ and $A^2=A_2+dI$. Inductively each $A_k$ is a polynomial in $A$, hence commutes with it, giving the stated order of factors and the monic recurrence.
+Append one edge to a non-backtracking walk of length $k$. The extension is forbidden only when it reverses the last edge. Removing those last two steps leaves a non-backtracking walk of length $k-1$. For $k\ge2$, each such shortened walk can be extended out and back in $d-1$ ways, since the outward edge must avoid the edge it just used. When $k=1$ there is no previous edge, which gives $d$ choices instead. Thus $A_kA=A_{k+1}+(d-1)A_{k-1}$ for $k\ge2$ and $A^2=A_2+dI$. By induction each $A_k$ is a polynomial in $A$, so it commutes with $A$. That gives the stated order of factors and the monic recurrence.
 \end{proof}
 
-On a tree a non-backtracking walk cannot repeat a vertex: a first repetition would form a cycle. Therefore
+On a tree a non-backtracking walk can never repeat a vertex: its first repeated vertex would close a cycle. Therefore
 \begin{equation}\label{eq:treenb}
 q_k(A)(o,o)=0\qquad(k\ge1).
 \end{equation}
-This vanishing determines all the ordinary return counts, because each $q_k$ has leading term $x^k$.
+This vanishing determines every ordinary return count, because $q_k$ has leading term $x^k$.
+
+\begin{examplex}[returns on $T_3$ from the polynomials]\label{ch09-expanders:ex:t3returns}
+For $d=3$ the recurrence gives $q_2=x^2-3$, $q_3=x^3-5x$ and $q_4=x^4-7x^2+6$. Write $L(x^k)=a_k$. Equation~\eqref{eq:treenb} says $L(q_2)=0$, so $a_2=3$. It says $L(q_4)=0$, so
+\[
+a_4=7a_2-6=21-6=15.
+\]
+Count directly to check. A returning walk of length four has distance pattern $0,1,0,1,0$ or $0,1,2,1,0$, as in Figure~\ref{fig:v8c07returns}. The first pattern has $3\cdot3=9$ walks, the second $3\cdot2=6$. The total is $15$. One more round of the recurrence gives $a_6=87$ (Exercise~\ref{ex:treemoments}). The polynomials carry the bookkeeping; no walk is listed.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{ch07-rw-returns}
+\caption{A return walk of length four on a tree has distance pattern $0,1,0,1,0$ or $0,1,2,1,0$. The patterns contribute $d^2$ and $d(d-1)$ walks respectively, which gives $a_4=d(2d-1)$. For $d=3$ that is $9+6=15$.}
+\label{fig:v8c07returns}
+\end{figure}
 
 \begin{theorem}[Kesten, 1959]\label{thm:kestenmeasure}
 For $d\ge3$, the number $a_k$ of length-$k$ closed walks from a fixed vertex of $T_d$ is
@@ -153,20 +246,20 @@ where the probability measure $\nu_d$ has density
 \]
 \end{theorem}
 \begin{proof}
-Define the linear functional $L$ on polynomials by $L(x^k)=a_k$. Equation~\eqref{eq:treenb} gives $L(q_0)=1$ and $L(q_k)=0$ for $k\ge1$. Since the $q_k$ are monic of consecutive degrees, they form a polynomial basis. It suffices to check the same identities by integration against the proposed density.
+\emph{What must be checked.} Define the linear functional $L$ on polynomials by $L(x^k)=a_k$. Equation~\eqref{eq:treenb} gives $L(q_0)=1$ and $L(q_k)=0$ for $k\ge1$. The $q_k$ are monic of degrees $0,1,2,\ldots$, so they form a basis of the polynomials, and these values determine $L$. It is enough to show that integration against the proposed density gives the same values: mass $1$, and $\int q_k\dd\nu_d=0$ for $k\ge1$.
 
-Put $\sigma=\sqrt{d-1}$, $\rho=\sigma^{-2}<1$, and substitute $x=2\sigma\cos\theta$, $0\le\theta\le\pi$. Expanding the denominator gives
+\emph{A change of variable.} Put $\sigma=\sqrt{d-1}$ and $\rho=\sigma^{-2}<1$, and substitute $x=2\sigma\cos\theta$ with $0\le\theta\le\pi$. Since $d=\sigma^2+1$, expanding gives
 \[
 d^2-4\sigma^2\cos^2\theta
-=\sigma^4|1-\rho e^{2i\theta}|^2,
+=\sigma^4|1-\rho e^{2i\theta}|^2.
 \]
-because $d=\sigma^2+1$. Including the Jacobian transforms the density into
+Including the Jacobian, the density becomes
 \[
 \frac{2d}{\pi(d-1)}
 \frac{\sin^2\theta}{|1-\rho e^{2i\theta}|^2}\dd\theta.
 \]
 
-Define $U_j$ by $U_j(\cos\theta)=\sin((j+1)\theta)/\sin\theta$ and $U_{-1}=0$. The sine addition formula gives $U_{j+1}(z)=2zU_j(z)-U_{j-1}(z)$, so these are polynomials. Checking $k=1,2$ and then using this recurrence proves
+\emph{The polynomials in the new variable.} Define $U_j$ by $U_j(\cos\theta)=\sin((j+1)\theta)/\sin\theta$, and $U_{-1}=0$. The sine addition formula gives $U_{j+1}(z)=2zU_j(z)-U_{j-1}(z)$, so these are polynomials. Checking $k=1,2$ and then using this recurrence proves
 \[
 q_k(2\sigma\cos\theta)=\sigma^k(U_k-\rho U_{k-2})(\cos\theta),\quad k\ge1.
 \]
@@ -175,7 +268,8 @@ Consequently
 \sin\theta\,q_k(2\sigma\cos\theta)
 =\sigma^k\operatorname{Im}\left(e^{i(k-1)\theta}(e^{2i\theta}-\rho)\right).
 \]
-The quotient needed for integration has a uniformly convergent geometric expansion:
+
+\emph{The integrals vanish.} The quotient we must integrate has a uniformly convergent geometric expansion:
 \[
 \frac{e^{2i\theta}-\rho}{|1-\rho e^{2i\theta}|^2}
 =\frac1{e^{-2i\theta}-\rho}
@@ -187,68 +281,89 @@ Termwise integration is therefore valid, and for $k\ge1$ it gives
 \frac{2d\sigma^k}{\pi(d-1)}
 \sum_{j\ge0}\rho^j\int_0^\pi\sin\theta\sin((k+1+2j)\theta)\dd\theta=0.
 \]
-Each sine frequency in the second factor is at least $2$, orthogonal to $\sin\theta$ on $[0,\pi]$.
+Each frequency $k+1+2j$ is at least $2$, and $\sin m\theta$ is orthogonal to $\sin\theta$ on $[0,\pi]$ for $m\ge2$.
 
-For the mass, multiply the two geometric series to obtain
+\emph{The mass is one.} Multiply the two geometric series to obtain
 \[
 \frac1{|1-\rho e^{2i\theta}|^2}
 =\frac1{1-\rho^2}\sum_{j\in\Z}\rho^{|j|}e^{2ij\theta}.
 \]
-Uniform convergence again allows integration. Since $\sin^2\theta=(1-\cos2\theta)/2$, only frequencies $0,2,-2$ contribute, giving integral $\pi/(2(1+\rho))$. Multiplying by $2d/(\pi(d-1))$ yields $1$, because $1+\rho=d/(d-1)$. The density is non-negative with mass one, and its polynomial integrals agree with $L$, as required.
+Uniform convergence again allows integration. Since $\sin^2\theta=(1-\cos2\theta)/2$, only the frequencies $0,2,-2$ contribute, and the integral is $\pi/(2(1+\rho))$. Multiplying by $2d/(\pi(d-1))$ gives $1$, because $1+\rho=d/(d-1)$. The density is non-negative with mass one, and its polynomial integrals agree with $L$.
 \end{proof}
 
-This is the \emph{Kesten--McKay law}. Its density is positive in the interior of $[-R,R]$, where $R=2\sqrt{d-1}$. Thus its even moments have root growth $a_{2r}^{1/(2r)}\to R$: the upper bound is $R$, and any interval near $R$ with positive mass gives the matching lower limit. Exercise~\ref{ex:v8c07c} writes out that argument. The return probabilities $p_{2r}=a_{2r}/d^{2r}$ consequently have root limit $R/d$.
+This measure is the \emph{Kesten--McKay law}. Its density is positive inside $[-R,R]$, where $R=2\sqrt{d-1}$. So its even moments have root growth $a_{2r}^{1/(2r)}\to R$. The upper bound is $R$ because the measure lives on $[-R,R]$. The lower bound comes from any interval near $R$ with positive mass. Exercise~\ref{ex:v8c07c} writes out that argument. The return probabilities $p_{2r}=a_{2r}/d^{2r}$ therefore have root limit $R/d$, which is $2\sqrt2/3=0.943$ for $d=3$. The rough count before Figure~\ref{fig:ch09-expanders-treegrowth} was right.
 
-This return-growth description is one meaning of the tree's spectral radius. Chapter~\ref{ch:operators} develops the operator language behind the name. For the line $T_2$, the return count is $\binom{2r}{r}$, whose $2r$th root tends to $2$, giving the same formula at degree two. For $T_{2k}$, the walk also describes the free group on $k$ generators; Volume~12, Chapter~8 proves the return radius by Schur's test and a Catalan lower bound. Rescaling $\nu_d$ by $\sqrt{d-1}$ gives the semicircle limit in Exercise~\ref{ex:kmsemicircle}, connected with Volume~12, Chapter~9.
+This growth rate of returns is one meaning of the phrase ``spectral radius of the tree''. Chapter~\ref{ch:operators} develops the operator language behind it. For the line $T_2$, the return count is $\binom{2r}{r}$, whose $2r$-th root tends to $2$, the same formula at degree two. For $T_{2k}$, the walk also describes the free group on $k$ generators; Volume~12, Chapter~8 proves the return radius by Schur's test and a Catalan lower bound. Rescaling $\nu_d$ by $\sqrt{d-1}$ gives the semicircle limit of Exercise~\ref{ex:kmsemicircle}, connected with Volume~12, Chapter~9. Figure~\ref{fig:ch09-expanders-kmdensities} shows the rescaled densities flattening into the semicircle as $d$ grows.
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-expanders-kmdensities}
+\caption{The Kesten--McKay densities after the substitution $x=\sqrt{d-1}\,y$, for $d=3$, $4$ and $10$, against the semicircle density $\frac1{2\pi}\sqrt{4-y^2}$ (dashed). For small $d$ the density piles up near the edges $y=\pm2$. As $d$ grows the extra factor $d(d-1)/(d^2-(d-1)y^2)$ tends to $1$, and the curves approach the semicircle.}
+\label{fig:ch09-expanders-kmdensities}
+\end{figure}
+
+Large finite graphs inherit this law when they look like the tree near most vertices. The Petersen graph of Figure~\ref{fig:ch09-expanders-petersen} looks like $T_3$ up to distance $2$ from every vertex. McKay's theorem asks for the same thing at every fixed radius, for most vertices.
 
 \begin{theorem}[McKay, 1981]\label{thm:mckay}
 Fix $d\ge3$. Suppose $G_N$ is a sequence of $d$-regular graphs on $N\to\infty$ vertices such that, for every fixed radius $r$, the fraction of vertices whose radius-$r$ ball contains a cycle tends to zero. Then the empirical spectral measures
 $N^{-1}\sum_i\delta_{\lambda_i(A(G_N))}$ converge weakly to $\nu_d$.
 \end{theorem}
 \begin{proof}
-Fix a non-negative integer $k$ and choose $r\ge k$. At a vertex with a cycle-free radius-$r$ ball, that ball agrees with the tree up to depth $r$: every vertex below the boundary has all $d$ neighbours inside the ball. A closed walk of length $k$ stays at distance at most $k/2$ from its start. Its count there is therefore $a_k$.
-At any other vertex the count is between zero and $d^k$; also $a_k\le d^k$. Taking the trace gives the bound
+Fix a non-negative integer $k$ and choose $r\ge k$. At a vertex whose radius-$r$ ball has no cycle, that ball agrees with the tree up to depth $r$: every vertex inside the boundary has all $d$ neighbours inside the ball. A closed walk of length $k$ stays within distance $k/2$ of its start. So the number of closed walks of length $k$ from that vertex is $a_k$.
+At any other vertex the count is between zero and $d^k$, and also $a_k\le d^k$. Taking the trace gives
 \[
 \left|\frac1N\sum_i\lambda_i^k-a_k\right|
 \le2d^k\frac{\#\{x:B(x,r)\text{ contains a cycle}\}}N\longrightarrow0.
 \]
-All eigenvalues lie in $[-d,d]$ by the row-sum bound, and $\nu_d$ is supported there too. Polynomial integrals converge by the moment calculation. Uniform polynomial approximation on this interval, as proved by Weierstrass, then gives convergence of integrals of every continuous function there. This is weak convergence, since all measures share this compact support.
+All eigenvalues lie in $[-d,d]$ by the row-sum bound, and $\nu_d$ lives there too. So integrals of polynomials converge. Weierstrass's theorem approximates every continuous function on $[-d,d]$ uniformly by polynomials, and that gives convergence of the integral of every continuous function. All the measures live on one compact interval, so this is weak convergence.
 \end{proof}
 
-For uniformly random regular graphs, fixed-length cycle counts remain bounded in probability; more precisely, each length-$\ell$ count converges to a Poisson law of mean $(d-1)^\ell/(2\ell)$, a result of Bollob\'as. A fixed-radius cyclic ball lies within bounded distance of a cycle of bounded length. Thus the fraction of such balls tends to zero in probability, giving the Kesten--McKay limit for random graphs. A histogram illustrates the limit but does not prove it.
+For uniformly random $d$-regular graphs, the number of cycles of each fixed length $\ell$ stays bounded in probability. More precisely, Bollob\'as proved that it converges to a Poisson law of mean $(d-1)^\ell/(2\ell)$. A ball of fixed radius that contains a cycle lies within bounded distance of a cycle of bounded length. So the fraction of such balls tends to zero in probability, and random regular graphs obey the Kesten--McKay law. The left panel of Figure~\ref{fig:kestenmckay} compares the two for one random graph.
 
 \begin{corollary}\label{cor:serre}
 Under Theorem~\ref{thm:mckay}'s hypothesis, for each $\varepsilon>0$ there is $c(\varepsilon,d)>0$ such that, for all sufficiently large $N$, at least that fraction of the eigenvalues is at least $2\sqrt{d-1}-\varepsilon$.
 \end{corollary}
 \begin{proof}
-Let $R=2\sqrt{d-1}$. Choose a continuous function $g$ taking values in $[0,1]$, zero on $(-\infty,R-\varepsilon]$ and one on $[R-\varepsilon/2,\infty)$. The positive density near $R$ gives $a=\int g\dd\nu_d>0$. Weak convergence makes the empirical integral at least $a/2$ eventually. Since $g$ vanishes below the threshold and never exceeds one, that integral is bounded by the desired fraction. Take $c=a/2$.
+Let $R=2\sqrt{d-1}$. Choose a continuous function $g$ with values in $[0,1]$, equal to zero on $(-\infty,R-\varepsilon]$ and to one on $[R-\varepsilon/2,\infty)$. The density of $\nu_d$ is positive near $R$, so $a=\int g\dd\nu_d>0$. Weak convergence makes the empirical integral at least $a/2$ for large $N$. That integral is at most the fraction of eigenvalues above $R-\varepsilon$, because $g$ vanishes below that point and never exceeds one. Take $c=a/2$.
 \end{proof}
 
-The top edge of the tree's spectrum attracts a positive fraction of the eigenvalues under this local-tree hypothesis. Serre proved a broader result for all fixed-degree regular graphs; the present corollary proves the version needed here. A Ramanujan graph allows no nontrivial eigenvalue beyond either tree edge, a stronger requirement than convergence of the empirical measure.
+So a positive fraction of the eigenvalues crowd near the top edge of the tree's spectrum. Serre proved a version of this for every family of regular graphs of fixed degree, without the local-tree hypothesis. A Ramanujan graph asks for more: no nontrivial eigenvalue may pass either edge at all.
 
 \begin{figure}[ht]
 \centering
 \fig{ch09-kestenmckay}
 \caption{Left: histogram of the $3000$ eigenvalues of a random $4$-regular graph and the Kesten--McKay density $\nu_4$ (rust), supported on $[-2\sqrt3,2\sqrt3]$; the trivial eigenvalue $4$ is the isolated dot. Right: the
 poles $u$ of the Ihara zeta function of a random $3$-regular graph on $300$ vertices (Section~\ref{sec:ihara}). The trivial poles $u=1$ and $u=\frac12$ (coral) lie on the real axis, and so do the poles $\pm1$ of the factor $(1-u^2)^{m-n}$ (not drawn); all the others lie on the circle
-$|u|=\frac1{\sqrt2}$: this graph is Ramanujan, its zeta function satisfies the Riemann hypothesis.}
+$|u|=\frac1{\sqrt2}$: this graph is Ramanujan, and its zeta function satisfies the Riemann hypothesis.}
 \label{fig:kestenmckay}
 \end{figure}
 
 \section{Ihara's zeta function}\label{sec:ihara}
 
-Ihara introduced his zeta function in 1966 while studying groups over $p$-adic fields. It counts closed geodesics. On a graph, a geodesic is represented by a walk without immediate reversals, including at the join between its last and first edges. Serre, Sunada, Hashimoto and Bass developed the graph formulation and its determinant identities. We can prove the identities using finite matrices.
+Returning walks led to $2\sqrt{d-1}$. Non-backtracking closed walks lead further, to a zeta function. Ihara introduced it in 1966 while studying groups over $p$-adic fields. It counts closed geodesics. On a graph, a geodesic is a closed walk that never turns straight back, including at the join between its last edge and its first. Serre, Sunada, Hashimoto and Bass developed the graph version and its determinant identities. Every proof below uses finite matrices only.
 
-For this section let $G$ be a finite connected simple graph, with $n$ vertices and $m$ edges. Each edge supplies two orientations. Write $o(e)$ and $t(e)$ for the origin and terminus of an oriented edge, and $\bar e$ for its reverse. Define the $2m\times2m$ non-backtracking matrix by
+For this section let $G$ be a finite connected simple graph with $n$ vertices and $m$ edges. Each edge has two orientations. Write $o(e)$ and $t(e)$ for the origin and terminus of an oriented edge, and $\bar e$ for its reverse. Define the $2m\times2m$ non-backtracking matrix, or Hashimoto matrix, by
 \[
 B(e,f)=\begin{cases}1,&t(e)=o(f),\ f\ne\bar e,\\0,&\text{otherwise}.\end{cases}
 \]
-A cycle of length $k$ is a sequence $(e_1,\ldots,e_k)$ with $B(e_i,e_{i+1})=1$, using cyclic indices. These are rooted oriented cycles, counted by $N_k=\operatorname{tr}B^k$. Identify sequences differing by a cyclic rotation, but keep the two directions distinct. A class is \emph{primitive} if it is not a repeated traversal of a shorter cycle. Let $\pi(k)$ count primitive classes of length $k$. The Euler product is
+Figure~\ref{fig:ch09-expanders-hashimoto} draws the rule at one vertex. A cycle of length $k$ is a sequence $(e_1,\ldots,e_k)$ with $B(e_i,e_{i+1})=1$, with indices read cyclically. These are rooted oriented cycles, and their number is $N_k=\operatorname{tr}B^k$. Identify sequences that differ by a cyclic rotation, but keep the two directions apart. A class is \emph{primitive} if it is not a shorter cycle traversed several times. Let $\pi(k)$ count primitive classes of length $k$; they play the role of primes.
+
+\begin{figure}[ht]
+\centering
+\fig{ch09-expanders-hashimoto}
+\caption{The rule behind the matrix $B$, at a vertex of degree $4$. An oriented edge $e$ arrives at $t(e)$. It may be followed by any of the $3$ edges $f_1,f_2,f_3$ that leave $t(e)$, but not by its own reverse $\bar e$. In a $(q+1)$-regular graph every row of $B$ therefore has exactly $q$ ones.}
+\label{fig:ch09-expanders-hashimoto}
+\end{figure}
+
+\begin{examplex}[rooted and primitive cycles of the cube]\label{ch09-expanders:ex:cubecycles}
+The cube graph has $8$ vertices, $12$ edges and no triangles, so $N_1=N_2=N_3=0$. Its shortest cycles are the $6$ square faces. A rooted oriented cycle of length $4$ chooses a face, one of its $2$ directions, and one of its $4$ edges to start from. Every closed non-backtracking walk of length $4$ is of this kind. One that repeated a vertex would split there into two closed pieces, each containing a cycle of length at least $4$, and would have length at least $8$. So $N_4=6\cdot2\cdot4=48$. The rotations of one oriented face give the same class, so $\pi(4)=6\cdot2=12$, and $N_4=4\pi(4)$. Bass's determinant formula, proved below, recovers $48$ from the eigenvalues alone.
+\end{examplex}
+
+The Euler product collects one factor per primitive class:
 \[
 Z_G(u)=\prod_{[P]}(1-u^{\ell(P)})^{-1}
-=\prod_{k\ge1}(1-u^k)^{-\pi(k)},
+=\prod_{k\ge1}(1-u^k)^{-\pi(k)}.
 \]
-with one factor for each primitive class.
 
 \begin{proposition}\label{prop:iharadet}
 In a neighbourhood of $u=0$,
@@ -259,18 +374,20 @@ Z_G(u)=\det(I-uB)^{-1}.
 In particular its continuation is the reciprocal of a polynomial.
 \end{proposition}
 \begin{proof}
-Each rooted cycle has a least period $\ell$ dividing its length $k$, found from the subgroup of rotations fixing its edge sequence. Its first $\ell$ edges form a primitive cycle. A primitive class of length $\ell$ gives exactly $\ell$ distinct rooted cycles whenever $\ell\mid k$, not $k$ distinct ones. Hence
+\emph{Counting by periods.} Each rooted cycle has a least period $\ell$ dividing its length $k$, read off from the rotations that fix its edge sequence. Its first $\ell$ edges form a primitive cycle. A primitive class of length $\ell$ gives exactly $\ell$ distinct rooted cycles of length $k$ whenever $\ell\mid k$, not $k$ of them. Hence
 \begin{equation}\label{eq:nkpi}
 N_k=\sum_{\ell\mid k}\ell\pi(\ell).
 \end{equation}
-Let $b$ be the maximum row sum of $B$, taking $b=0$ if there are no oriented edges. We have $N_k\le2m b^k$. For $|u|<1/\max(1,b)$, absolute convergence justifies expanding and regrouping the logarithms of the product:
+
+\emph{The logarithm.} Let $b$ be the largest row sum of $B$, taking $b=0$ if there are no oriented edges. Then $N_k\le2m b^k$. For $|u|<1/\max(1,b)$, absolute convergence lets us expand the logarithms of the product and regroup:
 \[
 \log Z_G(u)=\sum_{\ell\ge1}\pi(\ell)\sum_{j\ge1}\frac{u^{j\ell}}j
 =\sum_{k\ge1}\frac{u^k}{k}\sum_{\ell\mid k}\ell\pi(\ell).
 \]
-Triangularise $B$ over $\C$, using the argument preceding Theorem~\ref{linear:thm:spectral}, and call its eigenvalues $\eta_i$. Triangular matrices give $\operatorname{tr}B^k=\sum_i\eta_i^k$ and $\det(I-uB)=\prod_i(1-u\eta_i)$. Expanding each logarithm near zero yields
+
+\emph{The determinant.} Triangularise $B$ over $\C$, by the argument before Theorem~\ref{linear:thm:spectral}, and call its eigenvalues $\eta_i$. For a triangular matrix, $\operatorname{tr}B^k=\sum_i\eta_i^k$ and $\det(I-uB)=\prod_i(1-u\eta_i)$. Expanding each logarithm near zero gives
 $\sum_k\operatorname{tr}(B^k)u^k/k=-\log\det(I-uB)$.
-Exponentiation proves the identity.
+Exponentiating proves the identity.
 \end{proof}
 
 \begin{theorem}[Ihara, 1966; Bass, 1992]\label{thm:bass}
@@ -281,36 +398,52 @@ For a $(q+1)$-regular graph,
 If $m<n$, interpret the right side as a rational expression with its removable factors cancelled; the resulting identity holds at every $u$.
 \end{theorem}
 \begin{proof}
-Let $S,T$ be the $n\times2m$ origin and terminus incidence matrices, and let $R$ reverse oriented edges. Checking their entries gives
+\emph{Incidence matrices.} Let $S,T$ be the $n\times2m$ origin and terminus incidence matrices: $S(v,e)=1$ when $o(e)=v$, and $T(v,e)=1$ when $t(e)=v$. Let $R$ reverse oriented edges. Checking entries gives
 \[
 ST^{\mathsf T}=A,\qquad TT^{\mathsf T}=(q+1)I,
 \qquad SR=T,\qquad B=T^{\mathsf T}S-R.
 \]
-Put $M=I+uR$. Each pair of orientations contributes a block $\begin{pmatrix}1&u\\u&1\end{pmatrix}$, so $\det M=(1-u^2)^m$ and $M^{-1}=(I-uR)/(1-u^2)$ for $u^2\ne1$.
-We also need $\det(I-XY)=\det(I-YX)$ for rectangular compatible $X,Y$. Eliminate either diagonal block in $\begin{pmatrix}I&X\\Y&I\end{pmatrix}$; the two resulting determinants prove this identity.
-Taking $W=SM^{-1}T^{\mathsf T}$, factor and apply it to get
+Put $M=I+uR$. Each pair of opposite orientations contributes a block $\begin{pmatrix}1&u\\u&1\end{pmatrix}$, so $\det M=(1-u^2)^m$ and $M^{-1}=(I-uR)/(1-u^2)$ for $u^2\ne1$.
+
+\emph{Moving to $n\times n$.} We also need $\det(I-XY)=\det(I-YX)$ for rectangular $X,Y$ of compatible sizes. Eliminate either diagonal block of $\begin{pmatrix}I&X\\Y&I\end{pmatrix}$; the two resulting determinants prove the identity.
+With $W=SM^{-1}T^{\mathsf T}$, factor out $M$ and apply it:
 \[
 \begin{aligned}
 \det(I-uB)&=\det(M-uT^{\mathsf T}S)\\
 &=(1-u^2)^m\det(I_n-uW).
 \end{aligned}
 \]
-The incidence identities give $W=(A-u(q+1)I)/(1-u^2)$. Multiplying the last determinant by $(1-u^2)^n$ therefore yields $\det(I-uA+qu^2I)$. This proves the formula away from $u=\pm1$. If $m\ge n$, both sides are polynomials, so the identity holds everywhere. If $m<n$, the equality away from those two points shows that all apparent singularities of the rational expression are removable, with its extension equal to the polynomial on the left.
+
+\emph{Finish.} The incidence identities give $W=(A-u(q+1)I)/(1-u^2)$. Multiplying the last determinant by $(1-u^2)^n$ therefore yields $\det(I-uA+qu^2I)$. This proves the formula away from $u=\pm1$. If $m\ge n$, both sides are polynomials, so the identity holds everywhere. If $m<n$, the equality away from those two points shows that the apparent singularities of the rational expression are removable, and its extension equals the polynomial on the left.
 \end{proof}
 
-For degree $q+1\ge2$, we have $m\ge n$. Each adjacency eigenvalue $\lambda_j$ contributes a factor
+For degree $q+1\ge2$ we have $m=n(q+1)/2\ge n$. Each adjacency eigenvalue $\lambda_j$ contributes a factor
 $1-\lambda_ju+qu^2=(1-\mu_ju)(1-\mu'_ju)$,
-where $\mu_j,\mu'_j$ solve $z^2-\lambda_jz+q=0$. Comparing characteristic factors gives the eigenvalues of $B$: these pairs and $m-n$ additional copies of each of $1,-1$. Thus
+where $\mu_j,\mu'_j$ are the roots of $z^2-\lambda_jz+q=0$. Comparing factors gives the eigenvalues of $B$: these pairs, and $m-n$ further copies of each of $1$ and $-1$. Thus
 \begin{equation}\label{eq:nkspec}
 N_k=\sum_{j=1}^n(\mu_j^k+\mu_j'^k)+(m-n)(1+(-1)^k).
 \end{equation}
-The degree restriction here prevents a negative number of additional eigenvalues; the determinant identity itself also covered the lower-degree cases.
+The degree condition only prevents a negative number of extra eigenvalues; the determinant identity itself covered every degree.
 
 \section{The Riemann hypothesis for graphs}
 
-Take a connected $(q+1)$-regular graph with $q\ge2$. It is \emph{Ramanujan} when every adjacency eigenvalue apart from $q+1$ and, in the bipartite case, $-(q+1)$ lies in $[-2\sqrt q,2\sqrt q]$. The trivial positive eigenvalue gives factor
+Take a connected $(q+1)$-regular graph with $q\ge2$. It is \emph{Ramanujan} when every adjacency eigenvalue other than $q+1$, and other than $-(q+1)$ in the bipartite case, lies in $[-2\sqrt q,2\sqrt q]$. The trivial eigenvalue $q+1$ gives the factor
 $1-(q+1)u+qu^2=(1-u)(1-qu)$,
-so its poles occur at $u=1,1/q$. Under $u=q^{-s}$ these correspond to $s=0,1$, with repetitions in the imaginary direction. The circle $|u|=q^{-1/2}$ corresponds to the vertical line $\operatorname{Re}s=1/2$.
+so it puts poles at $u=1$ and $u=1/q$. Under $u=q^{-s}$ these become $s=0$ and $s=1$, repeated in the imaginary direction. The circle $|u|=q^{-1/2}$ becomes the vertical line $\operatorname{Re}s=1/2$.
+
+\begin{examplex}[the cube, from its spectrum]\label{ch09-expanders:ex:cubebass}
+The cube is $3$-regular, so $q=2$, with $n=8$ and $m=12$. Its adjacency eigenvalues are $3$, $1$ three times, $-1$ three times, and $-3$. All the nontrivial ones have absolute value $1\le2\sqrt2$, so the cube is Ramanujan. Bass's quadratics are:
+\begin{itemize}
+\item $\lambda=3$: $z^2-3z+2$, roots $2$ and $1$;
+\item $\lambda=-3$: roots $-2$ and $-1$;
+\item $\lambda=\pm1$: $z^2\mp z+2$, two complex roots of modulus $\sqrt2$.
+\end{itemize}
+For $z^2-z+2$ the power sums $s_k=\mu^k+\bar\mu^k$ obey $s_k=s_{k-1}-2s_{k-2}$ with $s_0=2$, $s_1=1$, so $s_2=-3$ and $s_4=s_2^2-2\cdot2^2=1$. The quadratic $z^2+z+2$ has the same $s_4$. Then~\eqref{eq:nkspec}, with $m-n=4$, gives
+\[
+N_4=(16+1)+(16+1)+3\cdot1+3\cdot1+4\cdot2=48,
+\]
+matching the count of square faces in the earlier example. The poles of $Z_G$ are at $u=\pm1$, at $u=\pm\frac12$, and at the twelve reciprocals of the complex roots, all of modulus $\frac1{\sqrt2}$.
+\end{examplex}
 
 \portrait{riemann}{Bernhard Riemann (1826--1866). Photograph, 1863. Public domain.}
 
@@ -318,12 +451,14 @@ so its poles occur at $u=1,1/q$. Under $u=q^{-s}$ these correspond to $s=0,1$, w
 A connected $(q+1)$-regular graph with $q\ge2$ is Ramanujan if and only if every pole of $Z_G(u)$ in the annulus $1/q<|u|<1$ lies on $|u|=q^{-1/2}$. Equivalently, after putting $u=q^{-s}$, all poles in $0<\operatorname{Re}s<1$ lie on $\operatorname{Re}s=1/2$.
 \end{theorem}
 \begin{proof}
-Bass's formula makes $Z_G$ the reciprocal of a polynomial with factors $1-u^2$ and $1-\lambda u+qu^2$. There are no numerator zeros to cancel their roots. The trivial eigenvalues $\lambda=\pm(q+1)$ give roots of modulus $1$ or $1/q$, on the annulus boundaries.
-For $|\lambda|\le2\sqrt q$, the quadratic roots are conjugate, or a repeated real root, with product $1/q$. Both have modulus $1/\sqrt q$.
-If $2\sqrt q<|\lambda|<q+1$, replace $u$ by $-u$ when $\lambda<0$. The polynomial becomes $qu^2-|\lambda|u+1$. It has two distinct positive roots. It is positive at $1/q$ and at $1$, with respective values $(q+1-|\lambda|)/q$ and $q+1-|\lambda|$. Its vertex lies strictly between these points and has negative value. Both roots therefore lie inside $(1/q,1)$, and their product $1/q$ puts one on either side of $1/\sqrt q$. They produce poles off the critical circle. These cases exhaust all eigenvalues by the row-sum bound, proving both directions.
+Bass's formula makes $Z_G$ the reciprocal of a polynomial whose factors are $1-u^2$ and $1-\lambda u+qu^2$. There is no numerator to cancel their roots. The trivial eigenvalues $\lambda=\pm(q+1)$ give roots of modulus $1$ or $1/q$, on the edges of the annulus.
+
+\emph{Small eigenvalues.} For $|\lambda|\le2\sqrt q$, the two roots are complex conjugates, or one repeated real root, with product $1/q$. Both have modulus $1/\sqrt q$.
+
+\emph{Large eigenvalues.} If $2\sqrt q<|\lambda|<q+1$, replace $u$ by $-u$ when $\lambda<0$. The polynomial becomes $qu^2-|\lambda|u+1$, which has two distinct positive roots. It is positive at $1/q$ and at $1$, with values $(q+1-|\lambda|)/q$ and $q+1-|\lambda|$. Its vertex lies strictly between these points and has a negative value. Both roots therefore lie in $(1/q,1)$, and their product $1/q$ puts one on each side of $1/\sqrt q$. They give poles off the critical circle. By the row-sum bound these cases cover every eigenvalue, which proves both directions.
 \end{proof}
 
-For the ordinary Riemann zeta function, a square-root-scale error in prime counting is tied to its Riemann hypothesis (Volume~6, Theorem~7.10). The graph analogue follows from the finite spectral formula and the divisor identity for primitive cycles.
+For the Riemann zeta function, a square-root error in counting primes is tied to its Riemann hypothesis (Volume~6, Theorem~7.10). For graphs the link is a few lines long: the finite formula~\eqref{eq:nkspec} and the divisor identity~\eqref{eq:nkpi} do all the work.
 
 \begin{theorem}[prime number theorem for graphs]\label{thm:graphpnt}
 Let $G$ be a connected nonbipartite Ramanujan $(q+1)$-regular graph on $n$ vertices, with $q\ge2$. For every integer $k\ge2$,
@@ -332,43 +467,51 @@ Let $G$ be a connected nonbipartite Ramanujan $(q+1)$-regular graph on $n$ verti
 \]
 \end{theorem}
 \begin{proof}
-In~\eqref{eq:nkspec}, the top adjacency eigenvalue contributes $q^k+1$. All other pairs have $|\mu_j|=|\mu'_j|=\sqrt q$, since there is no eigenvalue $-(q+1)$. Also $m-n=n(q-1)/2$. For $k\ge2$ these observations give
+\emph{The main term.} In~\eqref{eq:nkspec}, the top eigenvalue $q+1$ contributes $q^k+1$. Every other pair has $|\mu_j|=|\mu'_j|=\sqrt q$, since there is no eigenvalue $-(q+1)$. Also $m-n=n(q-1)/2$. For $k\ge2$, using $q^{k/2}\ge q$, these give
 \[
 |N_k-q^k|\le1+2(n-1)q^{k/2}+n(q-1)\le3nq^{k/2}.
 \]
-Equation~\eqref{eq:nkpi} says that $k\pi(k)$ is $N_k$ minus the contributions of proper divisors. That subtraction is non-negative and at most $\sum_{\ell\le k/2}N_\ell$. A rooted non-backtracking cycle of length $\ell$ chooses its first oriented edge in $2m$ ways and its remaining steps in at most $q^{\ell-1}$ ways. Therefore
+
+\emph{The shorter periods.} Equation~\eqref{eq:nkpi} says that $k\pi(k)$ is $N_k$ minus the contributions of the proper divisors of $k$. That subtraction is non-negative and at most $\sum_{\ell\le k/2}N_\ell$. A rooted non-backtracking cycle of length $\ell$ chooses its first oriented edge in $2m$ ways and each later step in at most $q$ ways. Therefore
 \[
 \sum_{\ell\le k/2}N_\ell
+\le2m\sum_{\ell\le k/2}q^{\ell-1}
 \le\frac{2m}{q-1}q^{k/2}
 =\frac{n(q+1)}{q-1}q^{k/2}\le3nq^{k/2}.
 \]
-Combining the two errors and dividing by $k$ proves the bound.
+Adding the two errors and dividing by $k$ proves the bound.
 \end{proof}
 
 \begin{beauty}
-A primitive cycle supplies an Euler-product factor, and a matrix eigenvalue supplies a quadratic determinant factor. Bass's identity makes them descriptions of the same function. Its critical circle is then a quadratic-root calculation, while its primitive-cycle count follows by separating the largest spectral term from the rest. The analogy with primes has an exact formula behind it.
+A primitive cycle supplies an Euler factor, and an adjacency eigenvalue supplies a quadratic factor of a determinant. Bass's identity says the two products are the same function. The critical circle is then a fact about the roots of a quadratic, and the count of primitive cycles follows by separating the largest term from the rest. The analogy with the primes has an exact formula behind it.
 \end{beauty}
 
-\section{Ramanujan graphs}
+\section{Building Ramanujan graphs}
 
-Alon--Boppana forbids a fixed improvement below $2\sqrt q$ along a growing family. Ramanujan graphs reach that bound for every nontrivial eigenvalue. The results below describe ways to obtain them. Their construction proofs use additional mathematics and are not premises for any proof in this chapter.
+Alon--Boppana forbids any fixed improvement on $2\sqrt q$ along a growing family. Ramanujan graphs meet that bound for every nontrivial eigenvalue. The constructions below are quoted with their sources. Their proofs use number theory, combinatorics or random-matrix theory well beyond this book, and no proof in this chapter depends on them.
 
-A Cayley graph turns a generating set into edges: each group element is joined to its products with the generators. This connects a finite network to the algebra of the group. Cayley's name belongs here as well as to matrix identities.
+A Cayley graph turns a group and a set of generators into a network: each group element is joined to its products with the generators. The algebra of the group then controls the spectrum of the graph. Cayley's name belongs here as well as to matrix identities.
 
 \portrait{cayley}{Arthur Cayley (1821--1895). Photograph by Herbert Rose Barraud, before 1883. Public domain, via Wikimedia Commons.}
 
 \begin{remark}[explicit constructions]
-Fix a prime $p\equiv1\pmod4$, and choose a distinct sufficiently large prime $\ell\equiv1\pmod4$. The LPS construction begins with the $p+1$ integer solutions of
+Fix a prime $p\equiv1\pmod4$, and choose a different, sufficiently large prime $\ell\equiv1\pmod4$. The construction of Lubotzky, Phillips and Sarnak begins with the $p+1$ integer solutions of
 $a_0^2+a_1^2+a_2^2+a_3^2=p$
-for which $a_0>0$ is odd and $a_1,a_2,a_3$ are even. Jacobi's four-square formula gives this count. A quaternion representation sends these solutions to projective matrices over $\mathbf F_\ell$, closed under inverses. Joining group elements by multiplication with these generators defines the associated Cayley graph, of degree $p+1$. Choosing $\ell$ sufficiently large avoids coincidences of generators or loops. The relevant group is $\mathrm{PSL}_2$ or $\mathrm{PGL}_2$, according to the quadratic-residue case.
+for which $a_0>0$ is odd and $a_1,a_2,a_3$ are even. Jacobi's four-square formula gives this count. For $p=5$ the six solutions are $(1,\pm2,0,0)$, $(1,0,\pm2,0)$ and $(1,0,0,\pm2)$. Quaternions turn these solutions into projective matrices over $\mathbf F_\ell$, closed under inverses. Joining group elements by multiplication with these generators gives a Cayley graph of degree $p+1$. Taking $\ell$ large avoids coincidences among the generators and loops. The group is $\mathrm{PSL}_2$ or $\mathrm{PGL}_2$ over $\mathbf F_\ell$, according to whether $p$ is a square modulo $\ell$.
 
-The nontrivial graph eigenvalues are related to Hecke eigenvalues of weight-two modular forms, giving the bound $2\sqrt p$. Eichler's theorem, using Weil's theorem for curves, supplies the case needed here; Deligne proved the broader Ramanujan conjecture. The bipartite LPS families have girth at least $(4/3)\log_p N$ up to an additive constant. Margulis obtained such families independently, and Morgenstern extended the construction to prime-power $q$ and degree $q+1$. Davidoff, Sarnak and Valette's book in the sources develops the LPS construction with its hypotheses in full.
+The nontrivial eigenvalues of the graph are related to Hecke eigenvalues of modular forms of weight two, and that gives the bound $2\sqrt p$. Eichler's theorem, which uses Weil's theorem for curves, supplies the case needed; Deligne later proved the general Ramanujan conjecture. The bipartite LPS families have girth at least $(4/3)\log_pN$ up to an additive constant, where $N$ is the number of vertices. Margulis found such families independently, and Morgenstern extended the construction to every prime power $q$ and degree $q+1$. The book of Davidoff, Sarnak and Valette in the sources gives the LPS construction with all its hypotheses.
 \end{remark}
 
 \begin{remark}[existence for all degrees, and random graphs]
-Marcus, Spielman and Srivastava's 2013 work gives bipartite Ramanujan families in every degree $d\ge3$, through signings and interlacing families of polynomials. Their method also led to the solution of Kadison--Singer. Exercise~\ref{ex:v8c07d} explains the elementary spectral relation between a signing and its double cover; finding an appropriate signing is the deeper step.
-Friedman's theorem gives near-Ramanujan bounds with probability tending to one for fixed degree. Huang, McKenzie and Yau's 2024 preprint identifies the edge fluctuations at scale $N^{-2/3}$, with degree-dependent normalisation, and proves their limiting Tracy--Widom laws and asymptotic independence. These yield the approximately $69\%$ limiting Ramanujan probability quoted at the start, for uniformly random simple graphs and each fixed $d\ge3$.
+Marcus, Spielman and Srivastava (2013) proved that bipartite Ramanujan families exist in every degree $d\ge3$. Their tools are signings and interlacing families of polynomials, and the same method later solved the Kadison--Singer problem. Figure~\ref{fig:v8c07cover} shows the elementary half of the idea: a signing of a graph defines a double cover whose spectrum is the old spectrum together with the spectrum of the signed matrix (Exercise~\ref{ex:v8c07d}). The deep step is to find a signing whose new eigenvalues are small.
+Friedman's theorem gives near-Ramanujan bounds with probability tending to one for fixed degree. Huang, McKenzie and Yau's 2024 preprint finds the fluctuations of the extreme eigenvalues at scale $N^{-2/3}$, with a normalisation depending on the degree, and proves that they follow Tracy--Widom laws and are asymptotically independent. That yields the limiting Ramanujan probability of about $69\%$ stated at the start, for uniformly random simple $d$-regular graphs with fixed $d\ge3$.
 \end{remark}
+
+\begin{figure}[ht]
+\centering\fig{ch07-rw-cover}
+\caption{A negative sign on one edge of a triangle makes that edge cross between the two sheets of a double cover. The resulting graph is a six-cycle. Vectors that agree on the two sheets see the original spectrum $2,-1,-1$. Vectors that change sign between the sheets see the signed matrix, with spectrum $-2,1,1$.}
+\label{fig:v8c07cover}
+\end{figure}
 
 \begin{remark}[Cayley graphs of $\mathrm{SL}_2(\mathbf F_p)$]
 For odd primes $p$, use the four generators
@@ -376,26 +519,57 @@ For odd primes $p$, use the four generators
 S=\left\{\begin{pmatrix}1&\pm1\\0&1\end{pmatrix},
 \begin{pmatrix}1&0\\\pm1&1\end{pmatrix}\right\}.
 \]
-They give connected $4$-regular graphs on $p(p^2-1)$ vertices, as Exercise~\ref{ex:sl2gen} proves. These graphs have a spectral gap uniform in $p$, obtained from Selberg's $3/16$ theorem for the modular surfaces by a comparison with the finite graphs. Lubotzky's book explains the transfer. The generators merge in pairs at $p=2$, so the simple graph then has degree $2$, not $4$.
-Bourgain and Gamburd proved uniform expansion for reductions of a fixed finite symmetric integer generating set whose subgroup is Zariski dense in $\mathrm{SL}_2$, for sufficiently large primes. Their argument uses additive combinatorics. Uniform expansion does not assert the sharp Ramanujan bound; when using a one-sided gap for walks, laziness supplies convergence as in Exercise~\ref{ex:v8c06d}.
+They give connected $4$-regular graphs on $p(p^2-1)$ vertices, as Exercise~\ref{ex:sl2gen} proves. For $p=3$ that is $24$ vertices, for $p=5$ it is $120$. These graphs have a spectral gap that does not shrink as $p$ grows. The proof compares them with the modular surfaces and uses Selberg's $3/16$ theorem; Lubotzky's book explains the transfer. At $p=2$ the generators merge in pairs, so the simple graph has degree $2$, not $4$.
+Bourgain and Gamburd proved uniform expansion for the reductions modulo large primes of any fixed finite symmetric set of integer matrices that generates a Zariski-dense subgroup of $\mathrm{SL}_2$. Their argument uses additive combinatorics. Uniform expansion is weaker than the sharp Ramanujan bound. When only a one-sided gap is known, a lazy walk still converges, as in Exercise~\ref{ex:v8c06d}.
 \end{remark}
 
-\section{Beyond finite spectra}
+\section{Workshop: how many prime cycles does the Petersen graph have?}
 
-Sparse graphs have supplied several different uses for a gap: mixing a walk, avoiding a set of bad seeds, and concentrating sample averages. Return counts on the tree then fixed the scale of a possible gap. Ihara's product and Bass's determinant formula connected that scale to poles and primitive cycles. The construction results go further than these finite-matrix proofs, and have been stated with their sources rather than used without proof.
+The Petersen graph opened the chapter. Its primitive non-backtracking cycles are the ``primes'' of Ihara's zeta function. Let us count them, first by hand and then by the formula, and compare with the prime number theorem for graphs.
 
-The next chapter leaves finite matrices for bounded operators. In infinite dimension the spectrum can contain values that are not eigenvalues at all. We will need to distinguish failure of invertibility from the existence of an eigenvector before carrying the spectral story onward.
+\emph{Small cases by hand.} The Petersen graph has no cycle of length $3$ or $4$, so $N_1=N_2=N_3=N_4=0$. It has pentagons: the outer one, the inner star, and others. Each vertex lies on $6$ pentagons. Indeed, a pentagon through $v$ uses two of the three edges at $v$, in $3$ ways, and for each choice there are $2$ ways to close it up. Counting pairs (vertex, pentagon) gives $10\cdot6=5\cdot(\text{number of pentagons})$, so there are $12$ pentagons. Each has $2$ directions, so $\pi(5)=24$ and $N_5=5\cdot24=120$.
+
+\emph{A failed attempt.} Next come hexagons, then cycles of length $7$, $8$, $9$. Listing them by hand goes badly: there are $10$ hexagons, then none of length $7$, then $15$ of length $8$ and $20$ of length $9$, and an honest count of each needs a careful search. Worse, at length $10$ something new happens. The Petersen graph has no cycle through all ten vertices, a famous fact. Yet closed geodesics of length $10$ exist. One of them runs round the outer pentagon and then round a second pentagon that shares two consecutive edges with it. It repeats vertices without ever turning straight back. Counting simple cycles is the wrong job.
+
+\emph{The change of view.} Bass's formula counts all closed geodesics at once. Here $q=2$, $n=10$, $m=15$, so $m-n=5$. The eigenvalue $3$ gives roots $2$ and $1$. The eigenvalue $1$, five times, gives the roots of $z^2-z+2$, with power sums $s_k$. The eigenvalue $-2$, four times, gives the roots of $z^2+2z+2$, namely $-1\pm i$, with power sums $t_k$. Then~\eqref{eq:nkspec} reads
+\[
+N_k=2^k+1+5s_k+4t_k+5\bigl(1+(-1)^k\bigr),
+\]
+where $s_k=s_{k-1}-2s_{k-2}$ from $s_0=2$, $s_1=1$, and $t_k=-2t_{k-1}-2t_{k-2}$ from $t_0=2$, $t_1=-2$. The first values are
+\[
+\begin{array}{c|rrrrrrr}
+k&1&2&3&4&5&6&7\\\hline
+s_k&1&-3&-5&1&11&9&-13\\
+t_k&-2&0&4&-8&8&0&-16
+\end{array}
+\]
+At $k=5$: $N_5=32+1+55+32+0=120$, as counted by hand. At $k=7$: $N_7=128+1-65-64+0=0$. The large terms cancel exactly, and that is why the Petersen graph has no $7$-cycle.
+
+\emph{The clean argument.} Every closed geodesic shorter than $10$ is a simple cycle traversed once. Suppose such a geodesic visits some vertex twice. Cut it there into two closed walks. Neither piece turns back except perhaps where it was cut. If the edges of one piece formed a tree, the walk would turn back at its vertex farthest from the cut, which is not the cut point. So each piece contains a cycle, of length at least $5$, and the geodesic has length at least $10$. Below length $10$, then, $\pi(k)$ is twice the number of $k$-cycles, and the divisor identity~\eqref{eq:nkpi} turns the formula into exact counts. Figure~\ref{fig:ch09-expanders-primes} compares $\pi(k)$ with $2^k/k$ up to $k=24$. At $k=20$ the count is $\pi(20)=52\,254$, against $2^{20}/20=52\,428.8$. The difference, $175$, is far inside the error $6\cdot10\cdot2^{10}/20=3072$ allowed by Theorem~\ref{thm:graphpnt}.
 
 \begin{figure}[ht]
-\centering\fig{ch07-rw-returns}
-\caption{A length-four return walk on a tree has distance pattern $0,1,0,1,0$ or $0,1,2,1,0$. The patterns contribute $d^2$ and $d(d-1)$ walks, respectively, giving $a_4=d(2d-1)$.}
-\label{fig:v8c07returns}
+\centering
+\fig{ch09-expanders-primes}
+\caption{The number $\pi(k)$ of primitive closed geodesics of length $k$ in the Petersen graph (rust dots), against $2^k/k$ (black), on a logarithmic scale. The dotted curves are the bounds $\frac{2^k}k\pm\frac{60\cdot2^{k/2}}k$ of the prime number theorem for graphs; the lower one is drawn where it is positive. Lengths $1$ to $4$ and $7$ have $\pi(k)=0$ and are not drawn. For small $k$ the error dominates. By $k=15$ the dots sit on the line.}
+\label{fig:ch09-expanders-primes}
 \end{figure}
-\begin{figure}[ht]
-\centering\fig{ch07-rw-cover}
-\caption{A negative sign on one triangle edge makes that edge cross between the two sheets of a double cover. The resulting graph is a six-cycle. Sheet-symmetric vectors retain the original spectrum; sheet-antisymmetric vectors see the signed matrix.}
-\label{fig:v8c07cover}
-\end{figure}
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Compute $N_6$ for the Petersen graph from the formula, and deduce the number of hexagons.
+
+\textbf{Hint 1.} Read $s_6$ and $t_6$ from the table. \textbf{Hint 2.} The only divisors of $6$ below $6$ are $1$, $2$ and $3$, and $N_1=N_2=N_3=0$.
+
+\textbf{Solution.} With $s_6=9$ and $t_6=0$,
+\[
+N_6=64+1+45+0+10=120.
+\]
+The divisor identity gives $6\pi(6)=N_6-\pi(1)-2\pi(2)-3\pi(3)=120$, so $\pi(6)=20$. Length $6$ is below $10$, so each primitive class is a hexagon with a direction, and there are $20/2=10$ hexagons. A check by inspection: the outer pentagon and the inner star are joined by five spokes, and every hexagon uses exactly two of them. Between its two spokes it runs along an outer path and an inner path of total length $4$. For two adjacent spokes $i,i+1$ the outer path is the single edge from $i$ to $i+1$ and the inner path has length $3$. For two spokes two apart, the inner path is a single edge of the star and the outer path goes the long way round, with length $3$. Each of the $5$ adjacent pairs and each of the $5$ pairs two apart gives one hexagon. That accounts for all $10$.
+
+\section*{What this chapter prepares}
+
+A spectral gap is a promise about walks. Proposition~\ref{prop:mixing} turned it into fast mixing, and the hitting and Chernoff bounds turned it into a way of saving random bits. The infinite tree then explained the threshold $2\sqrt{d-1}$: its return counts are the moments of the Kesten--McKay law, which large locally tree-like graphs inherit. Ihara's zeta function counts closed geodesics, and Bass's formula turns its poles into adjacency eigenvalues. A Ramanujan graph is exactly one whose zeta function satisfies a Riemann hypothesis, and its prime cycles then obey a prime number theorem with a square-root error.
+
+Every spectrum in this chapter came from a finite matrix, apart from the tree, which we handled through moments. The tree's adjacency operator acts on square-summable functions on infinitely many vertices, and there the meaning of ``spectrum'' has to change. The simplest example is the shift on $\ell^2$, which moves every coordinate one place to the right. It keeps every length and has no eigenvalue at all, yet $S-\lambda I$ fails to be invertible for every $|\lambda|\le1$. The next question is what the spectrum of an operator should mean when eigenvectors are missing, and Chapter~\ref{ch:operators} answers it with invertibility.
 
 \section{Exercises}
 
@@ -403,7 +577,7 @@ The next chapter leaves finite matrices for bounded operators. In infinite dimen
 For a connected $d$-regular graph with $d>0$, prove that $-d$ occurs in the adjacency spectrum exactly when the graph is bipartite. Show that a usual walk started at a vertex then fails to converge to uniform. For the lazy transition $(I+P)/2$, locate every nonconstant eigenvalue in $[0,(1+\lambda_2/d)/2]$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:amplify}
-A $k$-bit randomised algorithm always answers ``no'' on a no instance, and answers ``yes'' on at least half its seeds on a yes instance. Put the $2^k$ seeds on a $d$-regular graph with $\alpha\le1/4$. When $d$ is a power of two, design an amplification using $k+t\log_2d$ random bits and error at most $(3/4)^t$. For other degrees, explain the obstruction to a fixed exact bit budget for uniform neighbour choices, and give a uniform rejection sampler with expected fewer than $2\lceil\log_2d\rceil$ bits per step.
+A $k$-bit randomised algorithm always answers ``no'' on a no instance, and answers ``yes'' on at least half its seeds on a yes instance. Put the $2^k$ seeds on a $d$-regular graph with $\alpha\le1/4$. When $d$ is a power of two, design an amplification using $k+t\log_2d$ random bits and error at most $(3/4)^t$. For other degrees, explain why no fixed number of fair bits gives an exactly uniform neighbour, and give a uniform rejection sampler with expected fewer than $2\lceil\log_2d\rceil$ bits per step.
 \end{exercise}
 \begin{exercise}[$\star$]\label{ex:treemoments}
 Count the tree's length-four return walks to obtain $d(2d-1)$. Recover the count from $\int q_4\dd\nu_d=0$, using the polynomial recurrence. Continue to length six and prove $a_6=d(5d^2-6d+2)$.
@@ -437,6 +611,15 @@ Let a probability measure be supported on $[-R,R]$, with $R>0$, and give positiv
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8c07d}
 Sign each edge of a graph by $+1$ or $-1$, and write $A_s$ for its signed adjacency matrix. Form a double cover on $(v,0),(v,1)$: a positive edge joins equal sheet indices, and a negative edge joins opposite indices. Prove that the cover's spectrum, with multiplicities, is the union of the spectra of $A$ and $A_s$. Work out a triangle with one negative edge and identify its cover.
+\end{exercise}
+\begin{exercise}[$\star$]\label{ch09-expanders:ex:degree63}
+Show that a family of $d$-regular graphs with growing vertex counts can have $\alpha\le\frac14$ for all its members only if $d\ge63$. Check that a nonbipartite Ramanujan graph of degree $63$ or $64$ has $\alpha\le\frac14$.
+\end{exercise}
+\begin{exercise}[$\star\star$]\label{ch09-expanders:ex:layers}
+For the walk on the Petersen graph started at $v$, prove that at every time the probability is the same at all vertices of one distance layer. Find the eigenvalues of the layer matrix $M$ of the first example of this chapter, and derive the return probability $\frac1{10}\bigl(1+5\cdot3^{-t}+4(-\frac23)^t\bigr)$ from $M$ alone, without the trace.
+\end{exercise}
+\begin{exercise}[$\star$]\label{ch09-expanders:ex:octagons}
+Continue the table of the workshop to $k=8$. Compute $N_8$ for the Petersen graph and deduce that it has exactly $15$ cycles of length $8$.
 \end{exercise}
 
 \section{Hints}
@@ -477,25 +660,34 @@ Bound the moment above by $R^{2r}$ and below by $(R-\delta)^{2r}$ times a fixed 
 \begin{hint}{ex:v8c07d}
 Write the cover matrix using the positive-edge adjacency $A_+$ and the negative-edge adjacency $A_-$. Test vectors of the forms $(x,x)$ and $(x,-x)$.
 \end{hint}
+\begin{hint}{ch09-expanders:ex:degree63}
+Alon--Boppana gives $\lambda\ge\lambda_2\ge2\sqrt{d-1}-o(1)$. Square the inequality $2\sqrt{d-1}\le d/4$.
+\end{hint}
+\begin{hint}{ch09-expanders:ex:layers}
+Use the neighbour counts $1,0,2$ and $0,1,2$ from the example, and induction on $t$. For the eigenvalues, test $1$, $\frac13$ and $-\frac23$ in the characteristic polynomial. The return probability is then $A+B\,3^{-t}+C(-\frac23)^t$; use $t=0,1,2$.
+\end{hint}
+\begin{hint}{ch09-expanders:ex:octagons}
+Two more rows of each recurrence give $s_8=-31$ and $t_8=32$. Only $1$, $2$ and $4$ divide $8$ properly.
+\end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:bipartiteeig}
-\idea The negative extreme eigenvector identifies the two sides; laziness moves that eigenvalue to zero.
-\writeup Exercise~\ref{linear:ex:bipartite} proves that a connected graph has $-\lambda_1$ in its spectrum exactly when it is bipartite. Here $\lambda_1=d$. For a point start in a bipartite graph, all mass lies on one side at each time, alternating sides. Regularity makes the two sides equally large, because each has $|E|/d$ vertices. Thus the total variation distance from uniform is at least $1/2$ at every step. A uniform initial law is already stationary; the failure assertion concerns the specified point start.
-The lazy eigenvalues are $(1+\lambda_i/d)/2$. Since $-d\le\lambda_i\le d$ and the constant eigenvalue $d$ is simple, every nonconstant one lies between zero and $(1+\lambda_2/d)/2<1$. Hence the lazy walk converges from every starting law.
+\idea The eigenvector for $-d$ identifies the two sides; laziness moves that eigenvalue to zero.
+\writeup Exercise~\ref{linear:ex:bipartite} proves that a connected graph has $-\lambda_1$ in its spectrum exactly when it is bipartite. Here $\lambda_1=d$. For a point start in a bipartite graph, all mass lies on one side at each time, and the side alternates. Regularity makes the two sides equally large, because each has $|E|/d$ vertices. So the total variation distance from uniform is at least $1/2$ at every step. A uniform start is already stationary; the failure concerns the point start.
+The lazy eigenvalues are $(1+\lambda_i/d)/2$. Since $-d\le\lambda_i\le d$ and the eigenvalue $d$ is simple, every nonconstant one lies between zero and $(1+\lambda_2/d)/2<1$. Hence the lazy walk converges from every starting law.
 \end{solution}
 
 \begin{solution}{ex:amplify}
-\idea A one-sided procedure fails only if the walk never visits a successful seed.
-\writeup Choose $X_0$ uniformly, take $t$ uniform-neighbour steps, and run the algorithm at each visited seed. Answer yes if any run does, otherwise no. On a no instance there is no erroneous yes. On a yes instance the bad set has $\beta\le1/2$, so the hitting estimate gives error at most $\beta(\beta+\alpha)^t\le\tfrac12(3/4)^t$.
-If $d=2^b$, the initial seed costs $k$ bits and each step costs exactly $b$, giving the requested budget. If $d$ has an odd factor, a uniform choice among $d$ outcomes cannot be implemented from any fixed finite number $b$ of fair bits: each outcome probability is an integer multiple of $2^{-b}$, whereas $1/d$ is not. In particular, rounding $\log_2d$ upward does not solve this exact sampling problem.
-For general non-power-of-two $d$, draw a uniform $b$-bit integer with $b=\lceil\log_2d\rceil$; accept values $0,\ldots,d-1$ and otherwise retry independently. Conditional on acceptance all $d$ outcomes are equally likely. The acceptance probability is $d/2^b>1/2$, so the expected number of trials is $2^b/d<2$. The expected bits per step are therefore $b2^b/d<2b$. Sampling terminates almost surely and preserves the same error estimate, with this expected rather than fixed bit budget.
+\idea A one-sided procedure fails only if the walk never visits a good seed.
+\writeup Choose $X_0$ uniformly, take $t$ uniform-neighbour steps, and run the algorithm at each visited seed. Answer yes if any run does, otherwise no. On a no instance there is no wrong yes. On a yes instance the bad set has $\beta\le1/2$, so the hitting estimate gives error at most $\beta(\beta+\alpha)^t\le\tfrac12(3/4)^t$.
+If $d=2^b$, the first seed costs $k$ bits and each step costs exactly $b$, giving the requested budget. If $d$ has an odd factor, a uniform choice among $d$ outcomes cannot come from any fixed finite number $b$ of fair bits: each outcome would have probability an integer multiple of $2^{-b}$, but $1/d$ is not such a multiple. Rounding $\log_2d$ up does not fix this.
+For such $d$, draw a uniform $b$-bit integer with $b=\lceil\log_2d\rceil$; accept the values $0,\ldots,d-1$ and otherwise retry independently. Given acceptance, all $d$ outcomes are equally likely. The acceptance probability is $d/2^b>1/2$, so the expected number of trials is $2^b/d<2$, and the expected number of bits per step is $b2^b/d<2b$. Sampling stops with probability one and keeps the same error estimate, with an expected rather than fixed bit budget.
 \end{solution}
 
 \begin{solution}{ex:treemoments}
-\idea Count distance patterns, then extract moments from monic polynomial identities.
-\writeup A four-step return either returns after two steps and leaves again, in $d^2$ ways, or travels to distance two and returns along the same path, in $d(d-1)$ ways. Their sum is $2d^2-d$.
+\idea Count distance patterns, then read moments off monic polynomial identities.
+\writeup A four-step return either comes back after two steps and leaves again, in $d^2$ ways, or travels to distance two and returns along the same path, in $d(d-1)$ ways. The sum is $2d^2-d$.
 The recurrence gives
 \[
 q_3=x^3-(2d-1)x,\qquad
@@ -513,73 +705,73 @@ Applying $L(q_6)=0$ gives
 a_6=(5d-4)(2d^2-d)-(6d^2-9d+3)d+d(d-1)^2
 =d(5d^2-6d+2).
 \]
-At degree three the counts are $a_4=15$ and $a_6=87$, obtained here by exact identities.
+At degree three the counts are $a_4=15$ and $a_6=87$.
 \end{solution}
 
 \begin{solution}{ex:kmsemicircle}
-\idea The rescaled density differs from a semicircle by a multiplier tending uniformly to one.
+\idea The rescaled density differs from a semicircle by a factor that tends uniformly to one.
 \writeup The substitution gives density
 \[
 \frac{d(d-1)}{d^2-(d-1)y^2}\,
 \frac{\sqrt{4-y^2}}{2\pi}\mathbf1_{|y|\le2}.
 \]
-On $[-2,2]$ the denominator is at least $(d-2)^2$, and the rational multiplier tends uniformly to $1$. Thus densities, integrals of bounded continuous functions, and every fixed moment converge on this compact interval.
+On $[-2,2]$ the denominator is at least $(d-2)^2$, and the rational factor tends uniformly to $1$. So densities, integrals of bounded continuous functions, and every fixed moment converge on this compact interval.
 For the limiting even moment, write $J_k=\int_0^\pi\cos^{2k}\theta\dd\theta$. Integration by parts gives $J_{k+1}=(2k+1)J_k/(2k+2)$ and $J_0=\pi$, so $J_k/\pi=4^{-k}\binom{2k}{k}$. The substitution $y=2\cos\theta$ gives
 \[
 \frac1{2\pi}\int_{-2}^2y^{2k}\sqrt{4-y^2}\dd y
 =\frac{2\cdot4^k}{\pi}(J_k-J_{k+1})
 =\frac1{k+1}\binom{2k}{k}.
 \]
-The rescaled moment is $a_{2k}/(d-1)^k$, proving the desired Catalan limit. The counting counterpart is that each distance pattern of a returning tree walk is a Dyck path; its $k$ outward choices have leading count $d^k$ as $d$ grows, with $k$ fixed.
+The rescaled moment is $a_{2k}/(d-1)^k$, which proves the Catalan limit. In counting terms, each distance pattern of a returning tree walk is a Dyck path, and its $k$ outward choices number about $d^k$ as $d$ grows with $k$ fixed.
 \end{solution}
 
 \begin{solution}{ex:cycleihara}
 \idea Each direction around the cycle supplies one primitive class.
-\writeup A non-backtracking walk on $C_n$ must continue in its chosen direction. A closed one traverses the full cycle some positive number of times. There are therefore exactly two primitive classes, each of length $n$, giving $Z=(1-u^n)^{-2}$.
-For the determinant proof, $q=1$ and $m=n$. Put $\omega=e^{2\pi i/n}$. The adjacency eigenvalues give
+\writeup A non-backtracking walk on $C_n$ must keep its direction. A closed one goes round the whole cycle some positive number of times. So there are exactly two primitive classes, each of length $n$, and $Z=(1-u^n)^{-2}$.
+For the determinant, $q=1$ and $m=n$. Put $\omega=e^{2\pi i/n}$. The adjacency eigenvalues $\omega^j+\omega^{-j}$ give
 \[
 \begin{aligned}
 \det(I-uB)&=\prod_{j=0}^{n-1}(1-u\omega^j)(1-u\omega^{-j})\\
 &=(1-u^n)^2.
 \end{aligned}
 \]
-Each of the two products is $1-u^n$, by factorisation over the $n$th roots of unity. This polynomial calculation is valid for complex $u$ as well as real $u$.
+Each of the two products is $1-u^n$, by factorisation over the $n$th roots of unity. This polynomial calculation holds for complex $u$ as well as real $u$.
 \end{solution}
 
 \begin{solution}{ex:k4}
 \idea Each adjacency eigenvalue supplies two non-backtracking eigenvalues through Bass's quadratic.
-\writeup The adjacency spectrum is $3,-1,-1,-1$. Since $1\le2\sqrt2$, the graph is Ramanujan. Here $q=2$, $n=4$, $m=6$. The eigenvalue $3$ supplies roots $2,1$, and each $-1$ supplies roots $z,\bar z$ of $z^2+z+2=0$. Add two further copies of each of $1,-1$ because $m-n=2$. This lists all $12$ eigenvalues with multiplicity.
-The quadratic gives $z^3=2-z$ and $z^4=3z+2$. Since $z+\bar z=-1$, we get $z^3+\bar z^3=5$ and $z^4+\bar z^4=1$. Taking traces gives $N_3=8+1+3\cdot5=24$ and $N_4=16+1+3\cdot1+4=24$. A simple graph has no non-backtracking cycles of length one or two, so the divisor identity gives $\pi(3)=24/3=8$ and $\pi(4)=24/4=6$. Directly, the four triangles have two orientations each, and the three undirected Hamiltonian four-cycles have two orientations each.
+\writeup The adjacency spectrum is $3,-1,-1,-1$. Since $1\le2\sqrt2$, the graph is Ramanujan. Here $q=2$, $n=4$, $m=6$. The eigenvalue $3$ supplies roots $2,1$, and each $-1$ supplies roots $z,\bar z$ of $z^2+z+2=0$. Add two further copies of each of $1,-1$ because $m-n=2$. That lists all $12$ eigenvalues with multiplicity.
+The quadratic gives $z^3=2-z$ and $z^4=3z+2$. Since $z+\bar z=-1$, we get $z^3+\bar z^3=5$ and $z^4+\bar z^4=1$. Taking traces gives $N_3=8+1+3\cdot5=24$ and $N_4=16+1+3\cdot1+4=24$. A simple graph has no non-backtracking cycles of length one or two, so the divisor identity gives $\pi(3)=24/3=8$ and $\pi(4)=24/4=6$. Directly, the four triangles have two orientations each, and the three undirected four-cycles through all vertices have two orientations each.
 \end{solution}
 
 \begin{solution}{ex:irregularbass}
 \idea Keep the degree matrix in the incidence proof instead of replacing it by a scalar.
-\writeup With the same $S,T,R,M$, we now have $TT^{\mathsf T}=Q+I$. All other incidence identities remain valid, giving
+\writeup With the same $S,T,R,M$, we now have $TT^{\mathsf T}=Q+I$. All other incidence identities still hold, so
 \[
 SM^{-1}T^{\mathsf T}=\frac{A-u(Q+I)}{1-u^2}.
 \]
-Consequently the numerator matrix for $I-uSM^{-1}T^{\mathsf T}$ is
+The numerator matrix for $I-uSM^{-1}T^{\mathsf T}$ is therefore
 $(1-u^2)I-uA+u^2(Q+I)=I-uA+u^2Q$.
-Multiplying its determinant by $\det M=(1-u^2)^m$ supplies the claimed factor $(1-u^2)^{m-n}$. The equality first holds for $u^2\ne1$; the left polynomial identifies the removable extension at the remaining points, including trees where $m-n=-1$.
+Multiplying its determinant by $\det M=(1-u^2)^m$ supplies the factor $(1-u^2)^{m-n}$. The equality first holds for $u^2\ne1$; the polynomial on the left identifies the removable extension at the remaining points, including trees, where $m-n=-1$.
 \end{solution}
 
 \begin{solution}{ex:sl2gen}
 \idea Every determinant-one matrix can be reduced to the identity by the two kinds of row addition.
-\writeup The first column can be any non-zero vector, giving $p^2-1$ choices. For a fixed first column, the equation making the determinant $1$ is a nonzero linear equation in the second column's two coordinates, with $p$ solutions. Thus the group order is $p(p^2-1)$.
-Let $g=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ have determinant one. Left multiplication by $U^x$ adds $x$ times row two to row one; multiplication by $L^y$ adds $y$ times row one to row two. Powers realise every field coefficient because the field is $\mathbf F_p$. If $c\ne0$, choose $x$ so that $a+xc=1$. Next use a lower row addition to make the lower-left entry zero. Determinant one then forces the lower-right entry to be one. A final upper row addition removes the upper-right entry. If initially $c=0$, then $a\ne0$ and multiplication by $L$ first makes the lower-left entry non-zero. We have reduced $g$ to $I$, proving generation for every prime. The undirected Cayley graph is therefore connected. For $p\ge3$ the four elements $U,U^{-1},L,L^{-1}$ are distinct and nonidentity, giving degree four.
+\writeup The first column can be any non-zero vector, giving $p^2-1$ choices. For a fixed first column, the condition that the determinant is $1$ is a nonzero linear equation in the two entries of the second column, with $p$ solutions. So the group has $p(p^2-1)$ elements.
+Let $g=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ have determinant one. Left multiplication by $U^x$ adds $x$ times row two to row one; multiplication by $L^y$ adds $y$ times row one to row two. Powers give every coefficient in $\mathbf F_p$. If $c\ne0$, choose $x$ so that $a+xc=1$. Next use a lower row addition to make the lower-left entry zero. Determinant one then forces the lower-right entry to be one. A final upper row addition removes the upper-right entry. If $c=0$ at the start, then $a\ne0$, and multiplication by $L$ first makes the lower-left entry non-zero. We have reduced $g$ to $I$, which proves generation for every prime. The undirected Cayley graph is therefore connected. For $p\ge3$ the four elements $U,U^{-1},L,L^{-1}$ are distinct and not the identity, giving degree four.
 \end{solution}
 
 \begin{solution}{ex:v8c07a}
 \idea Staying inside the chosen pair has the same conditional probability at every step.
-\writeup The uniform start lands in $B$ with probability $1/2$. From either vertex of $B$, just one of the three neighbours belongs to $B$, so the conditional probability of staying for the next step is $1/3$. The exact path-sum probability is $(1/2)(1/3)^t$. The proposition gives $(1/2)(1/2+1/3)^t=(1/2)(5/6)^t$. It is a valid but looser upper bound; the compression in this example has norm $1/3$, whereas the triangle estimate used in the proposition only bounds it by $5/6$.
+\writeup The uniform start lands in $B$ with probability $1/2$. From either vertex of $B$, just one of the three neighbours is in $B$, so the chance of staying for one more step is $1/3$. The exact probability is $(1/2)(1/3)^t$. The proposition gives $(1/2)(1/2+1/3)^t=(1/2)(5/6)^t$. That is a valid but looser bound: here $\Pi P\Pi$ has norm $1/3$, while the triangle inequality used in the proof only bounds it by $5/6$.
 \end{solution}
 
 \begin{solution}{ex:v8c07b}
-\idea Keep both trivial adjacency eigenvalues; bipartiteness contributes an additional extreme pair.
-\writeup Exercise~\ref{ex:v8c05a} gives adjacency spectrum $3,-3,0,0,0,0$. The nontrivial zeros lie within the Ramanujan interval for $q=2$. Bass's pairs are $2,1$ from $3$, $-2,-1$ from $-3$, and $i\sqrt2,-i\sqrt2$ each four times from the zeros. Since $m=9,n=6$, add three copies each of $1,-1$. This totals $18$ eigenvalues.
+\idea Keep both trivial adjacency eigenvalues; bipartiteness adds an extreme pair.
+\writeup Exercise~\ref{ex:v8c05a} gives adjacency spectrum $3,-3,0,0,0,0$. The nontrivial zeros lie in the Ramanujan interval for $q=2$. Bass's pairs are $2,1$ from $3$, then $-2,-1$ from $-3$, and $i\sqrt2,-i\sqrt2$ four times from the zeros. Since $m=9$ and $n=6$, add three copies each of $1,-1$. That makes $18$ eigenvalues.
 Their fourth powers sum to
 $16+1+16+1+4(4+4)+3(1+1)=72$.
-There are no cycles of length one or two, so $\pi(4)=N_4/4=18$. Directly, choose two vertices in each part in $\binom32^2=9$ ways to specify an undirected four-cycle, then choose either orientation. Every walk alternates parts, so no odd-length walk is closed, and all odd $N_k$ and $\pi(k)$ vanish.
+There are no cycles of length one or two, so $\pi(4)=N_4/4=18$. Directly, choose two vertices in each part in $\binom32^2=9$ ways to fix an undirected four-cycle, then choose one of two orientations. Every walk alternates parts, so no walk of odd length is closed, and all odd $N_k$ and $\pi(k)$ vanish.
 \end{solution}
 
 \begin{solution}{ex:v8c07c}
@@ -588,8 +780,8 @@ There are no cycles of length one or two, so $\pi(4)=N_4/4=18$. Directly, choose
 \[
 (R-\delta)c_\delta^{1/(2r)}\le m_{2r}^{1/(2r)}\le R.
 \]
-The fixed factor tends to one. Taking lower limits and then letting $\delta$ decrease to zero proves convergence to $R$.
-For the tree measure $R=2\sqrt{d-1}$ and $m_{2r}=a_{2r}$. Dividing by $d$ after taking roots gives $p_{2r}^{1/(2r)}\to2\sqrt{d-1}/d$. At degree three this is $2\sqrt2/3$.
+The fixed factor $c_\delta^{1/(2r)}$ tends to one. Taking lower limits and then letting $\delta$ decrease to zero proves convergence to $R$.
+For the tree measure $R=2\sqrt{d-1}$ and $m_{2r}=a_{2r}$. Dividing by $d$ after taking roots gives $p_{2r}^{1/(2r)}\to2\sqrt{d-1}/d$. At degree three this is $2\sqrt2/3=0.943$.
 \end{solution}
 
 \begin{solution}{ex:v8c07d}
@@ -599,10 +791,35 @@ For the tree measure $R=2\sqrt{d-1}$ and $m_{2r}=a_{2r}$. Dividing by $d$ after 
 \widetilde A=\begin{pmatrix}A_+&A_-\\A_-&A_+\end{pmatrix},
 \qquad A=A_++A_-,\quad A_s=A_+-A_-.
 \]
-The isometries $x\mapsto(x,x)/\sqrt2$ and $x\mapsto(x,-x)/\sqrt2$ have orthogonal images filling the cover's space. The first intertwines $A$ with $\widetilde A$, and the second intertwines $A_s$ with it. Thus orthonormal eigenbases on these subspaces prove the spectral union, including multiplicities.
+The isometries $x\mapsto(x,x)/\sqrt2$ and $x\mapsto(x,-x)/\sqrt2$ have orthogonal images that fill the cover's space. The first intertwines $A$ with $\widetilde A$, and the second intertwines $A_s$ with it. Orthonormal eigenbases on the two images therefore prove the union of spectra, with multiplicities.
 For a triangle with edges $12,23$ positive and $31$ negative, the cover runs
 $(1,0),(2,0),(3,0),(1,1),(2,1),(3,1),(1,0)$,
-with no further edges, so it is $C_6$. The original triangle has spectrum $2,-1,-1$. Its signed matrix has characteristic polynomial $(z+2)(z-1)^2$, giving $-2,1,1$. The union is precisely the six-cycle spectrum $2,1,1,-1,-1,-2$.
+with no further edges, so it is $C_6$. The triangle has spectrum $2,-1,-1$. Its signed matrix has characteristic polynomial $(z+2)(z-1)^2$, giving $-2,1,1$. The union is exactly the six-cycle spectrum $2,1,1,-1,-1,-2$.
+\end{solution}
+
+\begin{solution}{ch09-expanders:ex:degree63}
+\idea Alon--Boppana sets a floor under $\alpha$, and the floor falls below $\frac14$ only at degree $63$.
+\writeup By Alon--Boppana, $\lambda\ge\lambda_2\ge2\sqrt{d-1}-o(1)$ as the number of vertices grows. If $2\sqrt{d-1}>d/4$, then for large graphs $\lambda_2>d/4$ and $\alpha>\frac14$. So we need $2\sqrt{d-1}\le d/4$. Both sides are positive for $d\ge2$, and squaring gives $64(d-1)\le d^2$, that is, $d^2-64d+64\ge0$. The roots of $d^2-64d+64$ are $32\pm\sqrt{960}$, about $1.02$ and $62.98$. For an integer $d\ge2$ the inequality therefore holds exactly when $d\ge63$. Check: at $d=62$, $2\sqrt{61}=15.62>15.5$; at $d=63$, $2\sqrt{62}=15.748\le15.75$.
+A nonbipartite Ramanujan graph has $\lambda\le2\sqrt{d-1}$. At $d=63$ this gives $\alpha\le15.748/63<\frac14$, and at $d=64$ it gives $\alpha\le2\sqrt{63}/64=0.248$.
+\end{solution}
+
+\begin{solution}{ch09-expanders:ex:layers}
+\idea Equal neighbour counts keep the law flat on each layer; then a three-state chain carries everything.
+\writeup Each vertex at distance $1$ from $v$ has one neighbour at distance $0$ and two at distance $2$, since a neighbour at distance $1$ would close a triangle. Each vertex at distance $2$ has exactly one neighbour at distance $1$, since two would close a four-cycle through $v$, and so two neighbours at distance $2$. Suppose that at time $t$ the probability is $c_k$ at every vertex of layer $k$. A vertex $x$ of layer $j$ then receives $\frac13\sum_kn_{jk}c_k$, where $n_{jk}$ is its number of neighbours in layer $k$. This depends only on $j$, so the claim passes from $t$ to $t+1$. It holds at $t=0$.
+The characteristic polynomial of $M$ is $-x^3+\frac23x^2+\frac59x-\frac29$. Substituting $x=1$, $\frac13$, $-\frac23$ gives $0$ each time, so these are the three eigenvalues. Hence $p_0(t)=A+B\,3^{-t}+C(-\frac23)^t$ for constants $A,B,C$. The values $p_0(0)=1$, $p_0(1)=0$, $p_0(2)=\frac13$ give
+\[
+A+B+C=1,\qquad A+\tfrac B3-\tfrac{2C}3=0,\qquad A+\tfrac B9+\tfrac{4C}9=\tfrac13.
+\]
+The solution is $A=\frac1{10}$, $B=\frac12$, $C=\frac25$, which is the stated formula. The constant $\frac1{10}$ is the uniform probability, as it must be.
+\end{solution}
+
+\begin{solution}{ch09-expanders:ex:octagons}
+\idea The spectral formula counts closed geodesics; below length $10$ they are cycles.
+\writeup The recurrences give $s_8=s_7-2s_6=-13-18=-31$ and $t_8=-2t_7-2t_6=32$. Then
+\[
+N_8=256+1+5\cdot(-31)+4\cdot32+5\cdot2=240.
+\]
+The proper divisors of $8$ are $1$, $2$ and $4$, and $N_1=N_2=N_4=0$, so $\pi(1)=\pi(2)=\pi(4)=0$ and $8\pi(8)=240$, giving $\pi(8)=30$. By the workshop, a closed geodesic of length $8<10$ is a cycle traversed once. Each cycle gives two primitive classes, one per direction. So there are $15$ cycles of length $8$.
 \end{solution}
 
 \section*{Sources and further reading}
@@ -611,7 +828,7 @@ with no further edges, so it is $C_6$. The original triangle has spectrum $2,-1,
 \item \emph{History.} M.~S.~Pinsker, ``On the complexity of a concentrator'', \emph{7th International Teletraffic Conference}, Stockholm, 1973, 318/1--318/4. G.~A.~Margulis, ``Explicit constructions of concentrators'', \emph{Problemy
 Peredachi Informatsii} 9:4 (1973), 71--80. Y.~Ihara, ``On discrete subgroups of the two by two projective linear group over $\mathfrak p$-adic fields'', \emph{Journal of the Mathematical Society of Japan} 18 (1966), 219--235.
 T.~Sunada, ``L-functions in geometry and some applications'', \emph{Lecture Notes in Mathematics} 1201 (1986), 266--284. H.~Bass, ``The Ihara--Selberg zeta function of a tree lattice'', \emph{International Journal of Mathematics} 3
-(1992), 717--797. B.~D.~McKay, ``The expected eigenvalue distribution of a large regular graph'', \emph{Linear Algebra and its Applications} 40 (1981), 203--216. A.~Lubotzky, R.~Phillips and P.~Sarnak, ``Ramanujan graphs'',
+(1992), 717--797. H.~Kesten, ``Symmetric random walks on groups'', \emph{Transactions of the AMS} 92 (1959), 336--354. B.~D.~McKay, ``The expected eigenvalue distribution of a large regular graph'', \emph{Linear Algebra and its Applications} 40 (1981), 203--216. A.~Lubotzky, R.~Phillips and P.~Sarnak, ``Ramanujan graphs'',
 \emph{Combinatorica} 8 (1988), 261--277.
 \item \emph{Randomness.} M.~Ajtai, J.~Koml\'os and E.~Szemer\'edi, ``Deterministic simulation in LOGSPACE'', \emph{Proceedings of the 19th ACM Symposium on Theory of Computing} (1987), 132--140. D.~Gillman, ``A Chernoff bound for
 random walks on expander graphs'', \emph{SIAM Journal on Computing} 27 (1998), 1203--1220.

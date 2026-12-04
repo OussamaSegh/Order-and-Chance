@@ -73,4 +73,46 @@ check("degree of a in G_2", G2.degree("a"), 5, 0)
 check_true("G_2 has at most one common neighbour per pair", all(len(set(G2[u]) & set(G2[v])) <= 1 for u, v in combinations(G2, 2)))
 # Schwenk: -3 is not a Petersen eigenvalue; 5 + 5 > 9
 check_true("-3 not in Petersen spectrum", not np.any(np.isclose(spec(P), -3)))
+
+# --- numbers added in the rewrite ---
+check_true("K_4 spectrum 3,-1,-1,-1; 6 edges, 4 triangles", np.allclose(spec(nx.complete_graph(4)), [3,-1,-1,-1]) and (27-3)//6 == 4)
+S5 = nx.star_graph(4); C = nx.cycle_graph(4); C.add_node(99)
+check_true("K_{1,4} and C_4 + K_1 are cospectral (2,0,0,0,-2)", np.allclose(spec(S5), [2,0,0,0,-2]) and np.allclose(spec(C), [2,0,0,0,-2]))
+check("C_4 + K_1 is not regular: average degree", 8/5, 1.6, 1e-12)
+for n in (4, 6):
+    Pn = list(combinations(range(n), 2)); found = 0
+    for m in range(1 << len(Pn)):
+        G = nx.Graph(); G.add_nodes_from(range(n)); G.add_edges_from(p for i, p in enumerate(Pn) if m >> i & 1)
+        found += all(len(set(G[u]) & set(G[v])) == 1 for u, v in Pn)
+    check(f"friendship graphs on {n} labelled vertices", found, 0, 0)
+check("2^15 graphs on six labelled vertices", 2**15, 32768, 0)
+check_true("seven guests: 3 + (r-s) sqrt 2 = 0 has no integer solution", all(abs(3 + d*sqrt(2)) > 1e-9 for d in range(-6, 7)))
+check_true("pentagon: srg multiplicities 2, 2", np.allclose(mult(5, 2, 0, 1), (2, 2)))
+check("Hoffman bound for C_5 = sqrt 5", 5 * 2*np.cos(np.pi/5) / (2 + 2*np.cos(np.pi/5)), sqrt(5), 1e-12)
+for n in range(3, 40):
+    lam = min(np.linalg.eigvalsh(nx.to_numpy_array(nx.cycle_graph(n)))); b = n * (-lam) / (2 - lam)
+    check_true(f"C_{n}: floor of Hoffman bound = floor(n/2)", int(np.floor(b + 1e-9)) == n // 2)
+check("Petersen chromatic number lower bound 1 + 3/2 rounds up to 3", int(np.ceil(1 + 3/2)), 3, 0)
+x = np.array([0, 0, 1, -1]); lhs = x[0]*(x[1]+x[2]+x[3]) + x[1]*(x[2]+x[3])
+check_true("K_4 two-star attempt: vector (0,0,1,-1) shows the missing edge 34", lhs == 0 and sum(x[i]*x[j] for i, j in combinations(range(4), 2)) == -1)
+Q3 = nx.hypercube_graph(3)
+check("min over 5-sets of Q_3 of max induced degree", min(max(dict(Q3.subgraph(S).degree()).values()) for S in combinations(Q3, 5)), 2, 0)
+pth = [(0,0,0),(0,0,1),(0,1,1),(1,1,1),(1,1,0)]
+check("max degree of the printed induced path 000,001,011,111,110", max(dict(Q3.subgraph(pth).degree()).values()), 2, 0)
+check("C(8,5)", comb(8, 5), 56, 0)
+check("min cut between halves of Q_3", min(nx.cut_size(Q3, S) for S in combinations(Q3, 4)), 4, 0)
+check("face of Q_3 cut", nx.cut_size(Q3, [v for v in Q3 if v[0] == 0]), 4, 0)
+check("even words of Q_3 cut", nx.cut_size(Q3, [v for v in Q3 if sum(v) % 2 == 0]), 12, 0)
+check("vertex plus neighbours in Q_3 cut", nx.cut_size(Q3, [(0,0,0),(0,0,1),(0,1,0),(1,0,0)]), 6, 0)
+for n in range(1, 6):
+    Q = nx.hypercube_graph(n); V = list(Q)
+    if n <= 4:
+        check(f"min cut between halves of Q_{n} = 2^(n-1)", min(nx.cut_size(Q, S) for S in combinations(V, 2**(n-1))), 2**(n-1), 0)
+check("Petersen: min cut of a 5-set", min(nx.cut_size(P, S) for S in combinations(P, 5)), 5, 0)
+check("Petersen outer pentagon cut", nx.cut_size(P, range(5)), 5, 0)
+check("C(10,5)", comb(10, 5), 252, 0)
+mt7, mu7 = mult(50, 7, 0, 1); check("Moore 7: m_2", mt7, 28, 1e-9); check("Moore 7: m_-3", mu7, 21, 1e-9)
+sp7 = [7] + [2]*28 + [-3]*21
+check("Moore 7: trace", sum(sp7), 0, 0); check("Moore 7: edges", sum(v*v for v in sp7)/2, 175, 0); check("Moore 7: triangles", sum(v**3 for v in sp7), 0, 0)
+check("Moore 7: Hoffman bound", 50*3/(7+3), 15, 0)
 finish()

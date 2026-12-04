@@ -79,4 +79,68 @@ r = np.array([-f(mu[i]) / gp(i) for i in range(3)]); c = lam.sum() - mu.sum()
 check_true("bordered: r_i > 0", np.all(r > 0))
 M = np.zeros((4, 4)); M[:3, :3] = np.diag(mu); M[:3, 3] = np.sqrt(r); M[3, :3] = np.sqrt(r); M[3, 3] = c
 check_true("bordered matrix has the prescribed spectrum", np.allclose(ev(M), lam))
+# --- numbers added in the rewrite ---
+# opening: x^T A x = 2 + sin 2theta for A = (2 1;1 2)
+A2 = np.array([[2., 1], [1, 2]])
+for th in (0.0, 0.3, pi / 4, -pi / 4, 2.0):
+    x = np.array([cos(th), sin(th)]); check(f"opening quotient at {th}", x @ A2 @ x, 2 + sin(2 * th), 1e-12)
+check_true("A e1 = (2,1)", np.allclose(A2 @ [1, 0], [2, 1]))
+# rotation example
+R = np.array([[0, -1], [1, 0]], complex)
+check_true("R(1,-i) = i(1,-i)", np.allclose(R @ [1, -1j], 1j * np.array([1, -1j])))
+check_true("R(1,i) = -i(1,i)", np.allclose(R @ [1, 1j], -1j * np.array([1, 1j])))
+check_true("(1,-i) orthogonal to (1,i)", abs(np.vdot([1, 1j], [1, -1j])) < 1e-12)
+N = np.array([[1., 1], [0, 1]])
+check_true("shear NN* and N*N", np.allclose(N @ N.T, [[2, 1], [1, 1]]) and np.allclose(N.T @ N, [[1, 1], [1, 2]]))
+# square root example
+S = 0.5 * np.array([[sqrt(3) + 1, sqrt(3) - 1], [sqrt(3) - 1, sqrt(3) + 1]])
+check_true("sqrt(A)^2 = A", np.allclose(S @ S, A2))
+# plane through diag(3,2,1)
+D = np.diag([3., 2, 1]); P = np.column_stack([np.array([1, -1, 0]) / sqrt(2), np.array([1, 1, -2]) / sqrt(6)])
+B = P.T @ D @ P
+check_true("compression matrix", np.allclose(B, [[2.5, 1 / (2 * sqrt(3))], [1 / (2 * sqrt(3)), 1.5]]))
+check("compression top eigenvalue", ev(B)[0], 2 + 1 / sqrt(3), 1e-12); check("compression ~2.577", ev(B)[0], 2.577, 5e-4)
+check("compression bottom eigenvalue", ev(B)[1], 2 - 1 / sqrt(3), 1e-12); check("compression ~1.423", ev(B)[1], 1.423, 5e-4)
+# turning one summand
+for th in np.linspace(0, pi, 13):
+    u = np.array([cos(th), sin(th)]); M = np.diag([2., 0]) + 2 * np.outer(u, u)
+    check_true(f"eigenvalues 2+-2|cos| at {th:.2f}", np.allclose(ev(M), [2 + 2 * abs(cos(th)), 2 - 2 * abs(cos(th))]))
+# Birkhoff example
+Sd = np.array([[.5, .5, 0], [.5, .25, .25], [0, .25, .75]]); Cc = np.abs(np.subtract.outer(range(3), range(3)))
+check_true("S doubly stochastic", np.allclose(Sd.sum(0), 1) and np.allclose(Sd.sum(1), 1))
+check("cost of S", (Cc * Sd).sum(), 1.5, 1e-12)
+S1 = np.array([[1, 0, 0], [0, .75, .25], [0, .25, .75]]); check("cost after first cycle", (Cc * S1).sum(), 0.5, 1e-12)
+check_true("majorisation (2,2,2) < (3,2,1)", majorised(np.array([2., 2, 2]), np.array([3., 2, 1])))
+Mh = np.array([[2., 1, 0], [1, 2, 0], [0, 0, 2]]); check_true("hexagon centre matrix has spectrum (3,2,1)", np.allclose(ev(Mh), [3, 2, 1]))
+for ph in (0.2, 0.7, 1.3):
+    Q = np.eye(3); Q[:2, :2] = [[cos(ph), -sin(ph)], [sin(ph), cos(ph)]]
+    Mr = Q @ np.diag([3., 1, 2]) @ Q.T
+    check_true(f"rotated diagonal at {ph}", np.allclose(np.diag(Mr), [1 + 2 * cos(ph) ** 2, 1 + 2 * sin(ph) ** 2, 2]))
+# pairing example
+check("||diag(3,1) - (2 1;1 2)||_F^2", np.linalg.norm(np.diag([3., 1]) - A2) ** 2, 4, 1e-12)
+check("||diag(1,-1) - R||_F^2", np.linalg.norm(np.diag([1., -1]) - R) ** 2, 4, 1e-12)
+check("pairing 1-i, -1+i", abs(1 - 1j) ** 2 + abs(-1 + 1j) ** 2, 4, 1e-12)
+# workshop: stars
+for n in (2, 3, 4, 10, 101):
+    St = np.zeros((n, n)); St[0, 1:] = St[1:, 0] = 1
+    e = ev(St); check(f"star on {n} vertices: lambda_1", e[0], sqrt(n - 1), 1e-9)
+    check_true(f"star on {n}: middle eigenvalues zero", np.allclose(e[1:-1], 0))
+    x = np.ones(n); x[0] = sqrt(n - 1); check_true(f"star eigenvector on {n}", np.allclose(St @ x, sqrt(n - 1) * x))
+check("star 101: average degree", 200 / 101, 1.98, 5e-3)
+for n in (3, 4, 7):
+    K = np.ones((n, n)) - np.eye(n); check_true(f"K_{n} spectrum", np.allclose(ev(K), [n - 1] + [-1] * (n - 1)))
+# exercise locate
+T = np.array([[4., 1, 0], [1, 3, 1], [0, 1, 2]]); e = ev(T)
+check_true("T eigenvalues 3+-sqrt3, 3", np.allclose(e, [3 + sqrt(3), 3, 3 - sqrt(3)]))
+check_true("T bounds", e[0] >= (7 + sqrt(5)) / 2 and (7 - sqrt(5)) / 2 <= e[1] <= (5 + sqrt(5)) / 2 and e[2] <= (5 - sqrt(5)) / 2)
+check_true("corners", np.allclose(ev(T[:2, :2]), [(7 + sqrt(5)) / 2, (7 - sqrt(5)) / 2]) and np.allclose(ev(T[1:, 1:]), [(5 + sqrt(5)) / 2, (5 - sqrt(5)) / 2]))
+# exercise bipartite
+for a, b in ((1, 9), (2, 8), (3, 5)):
+    K = np.zeros((a + b, a + b)); K[:a, a:] = 1; K[a:, :a] = 1; e = ev(K)
+    check_true(f"K_{a},{b} spectrum", np.allclose(e, [sqrt(a * b)] + [0] * (a + b - 2) + [-sqrt(a * b)]))
+# bordered example numbers r = (9/4, 3, 15/4), c = 1
+check_true("bordered residues", np.allclose(r, [9 / 4, 3, 15 / 4]) and abs(c - 1) < 1e-12)
+# path n=5 and n=4
+check_true("A_5 and A_4 spectra", np.allclose(ev(np.diag(np.ones(4), 1) + np.diag(np.ones(4), -1)), [sqrt(3), 1, 0, -1, -sqrt(3)]))
+check("ex:v8c03d shift at 0.1", sqrt(1.01) - 1, 0.005, 2e-4)
 finish()
