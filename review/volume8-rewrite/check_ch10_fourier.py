@@ -89,4 +89,21 @@ check("int xi^2 sinc^4 = 1/(2 pi^2)", 2*quad(lambda x: np.sin(pi*x)**4/(pi**4*x*
 check("int xi^2 (2/(1+4pi^2 xi^2))^2 = 1/(4 pi^2)", quad(lambda x: x*x*4/(1+4*pi*pi*x*x)**2, -np.inf, np.inf)[0], 1/(4*pi*pi), 1e-10)
 check("Cauchy P(|X|<=1) = 1/2", 2/pi*np.arctan(1), 0.5, 1e-15)
 check("uniform sum: triangle density has char. function (sin t/t)^2 at t=1.3", quad(lambda s: (2-abs(s))/4*np.cos(1.3*s), -2, 2)[0], (np.sin(1.3)/1.3)**2, 1e-12)
+# round 2: opening integrals, Gibbs, jump value, truncation energy
+from scipy.special import erfc as _erfc, sici as _sici
+_s = lambda x: np.sinc(x)
+check("int_{-10}^{10} sinc^2", quad(lambda x: _s(x)**2, -10, 10, limit=2000)[0], 0.9899, 1e-4)
+check("int_{-100}^{100} sinc^2", quad(lambda x: _s(x)**2, -100, 100, limit=4000)[0], 0.9990, 1e-4)
+check("int_{-10}^{10} |sinc|", 2*quad(lambda x: abs(_s(x)), 0, 10, limit=2000)[0], 2.11, 5e-3)
+check("int_{-100}^{100} |sinc|", 2*quad(lambda x: abs(_s(x)), 0, 100, limit=8000)[0], 3.04, 5e-3)
+check("growth per decade (4/pi^2) ln 10", 4/pi**2*log(10), 0.93, 5e-3)
+for _R, _v in [(5, .0202), (20, .0051)]: check(f"sinc energy outside [-{_R},{_R}]", 1-quad(lambda x: _s(x)**2, -_R, _R, limit=4000)[0], _v, 1e-4)
+check_true("jump value within 2e-10 of 1/2 at eps=0.4", 0.5*_erfc(sqrt(pi)/0.4) < 2e-10)
+_xs = np.linspace(0.3, 0.5, 20001)
+for _R in (5, 20):
+    _v = (_sici(2*pi*_R*(_xs+.5))[0]-_sici(2*pi*_R*(_xs-.5))[0])/pi
+    check_true(f"Gibbs peak near 1.09 at R={_R}", 1.085 < _v.max() < 1.105)
+check("||sinc||_4 = (2/3)^(1/4)", (2/3)**.25, 0.904, 5e-4)
+check("Gaussian ratio at p=4/3", (4/3)**.375/4**.125, 0.937, 5e-4)
+check("sum over odd n of n^-4", pi**4/96, 1.01468, 1e-5)
 finish()

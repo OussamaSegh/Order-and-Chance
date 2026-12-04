@@ -100,4 +100,21 @@ check("tetrahedron in C^2: all |<u_r,u_s>|^2 = 1/3", max(abs(abs(np.vdot(Ut[s], 
 check("tetrahedron frame operator = 2I", np.abs(sum(np.outer(u, u.conj()) for u in Ut) - 2*np.eye(2)).max(), 0, 1e-12)
 A5 = {0, 1}; cor = [len(A5 & {(a - n) % 5 for a in A5}) for n in range(5)]
 check_true("cycle m=5, A={0,1}: overlaps 2,1,0,0,1", cor == [2, 1, 0, 0, 1])
+# round 2
+import mpmath as _mp
+_ps = list(primerange(2, 40)); _run = np.cumsum([np.arcsin(1/p) for p in _ps])
+check("sigma=1 running sums after 2..29 (max deviation)", float(np.abs(_run[:10] - np.array([0.524, 0.863, 1.065, 1.208, 1.299, 1.376, 1.435, 1.488, 1.531, 1.566])).max()), 0, 6e-4)
+check("sigma=1 running sum after 31", _run[10], 1.598, 6e-4)
+_ps2 = list(primerange(2, 140)); _r2 = np.cumsum([np.arcsin(p**-1.1) for p in _ps2])
+check("sigma=1.1 sum after 131", _r2[_ps2.index(131)], 1.5690, 6e-5); check("sigma=1.1 sum after 137", _r2[_ps2.index(137)], 1.5735, 6e-5)
+check_true("mean-value constant (2pi+4)/(pi-1) < 5", (2*pi + 4)/(pi - 1) < 5)
+_u, _v = 0.3, 0.45
+check("Euler factor sum h_k^2", sum(((_u**(k+1) - _v**(k+1))/(_u - _v))**2 for k in range(200)), (1 + _u*_v)/((1 - _u**2)*(1 - _v**2)*(1 - _u*_v)), 1e-12)
+from math import gcd as _g
+_N = 3000; _S = sum(_g(m, n)**2/(m*n) for m in range(1, _N + 1) for n in range(1, _N + 1))
+check_true(f"Franel: S(N)/N near 3 at N = 3000 ({_S/_N:.3f})", abs(_S/_N - 3) < 0.05)
+_IN = lambda N: 2*N + 2 - float(_mp.harmonic(N + 1)) - 2*N*log(N + 1) + 2*float(_mp.loggamma(N + 1))
+check("I_N -> log(2 pi) - gamma", _IN(10**6), log(2*pi) - float(_mp.euler), 1e-5)
+check("arcsin(p^-sigma0) at p=2 is about 26 degrees", np.degrees(np.arcsin(2**-1.19234733718619)), 25.95, 0.01)
+
 finish()

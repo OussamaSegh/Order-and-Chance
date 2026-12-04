@@ -143,4 +143,8 @@ check_true("bordered residues", np.allclose(r, [9 / 4, 3, 15 / 4]) and abs(c - 1
 # path n=5 and n=4
 check_true("A_5 and A_4 spectra", np.allclose(ev(np.diag(np.ones(4), 1) + np.diag(np.ones(4), -1)), [sqrt(3), 1, 0, -1, -sqrt(3)]))
 check("ex:v8c03d shift at 0.1", sqrt(1.01) - 1, 0.005, 2e-4)
+# round 2: opening box answered at once: all-ones 3x3 has diagonal (1,1,1) and spectrum (3,0,0)
+import numpy as _np
+_ev = sorted(_np.linalg.eigvalsh(_np.ones((3, 3))), reverse=True)
+check_true("all-ones 3x3 spectrum (3,0,0)", _np.allclose(_ev, [3, 0, 0]))
 finish()

@@ -88,4 +88,6 @@ a, b, c, d, e = sp.symbols("a b c d e"); check_true("det = a^2 e", sp.Matrix([[a
 Ac = sp.Matrix([[2, 1], [1, 2]]); Bc = sp.Matrix([[0, 1], [1, 0]]); check_true("A, B commute", Ac*Bc == Bc*Ac)
 check_true("nilcount: 7 partitions of 6 with parts <= 3", sum(1 for p in sp.utilities.iterables.partitions(6) if max(p) <= 3) == 7)
 check_true("v8cCb: squared block sizes", sorted(sum([[ -(-m//2), m//2] for m in (4, 3, 2, 1)], []), reverse=True)[:7] == [2, 2, 2, 1, 1, 1, 1])
+# --- round 2: x^2+y^2=0 over F_3 has one solution, not three
+check("solutions of x^2+y^2=0 over F_3", sum(1 for x in range(3) for y in range(3) if (x * x + y * y) % 3 == 0), 1, 0)
 finish()

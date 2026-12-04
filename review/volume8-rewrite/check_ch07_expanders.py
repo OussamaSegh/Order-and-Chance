@@ -127,4 +127,11 @@ check("pi(20)", prp[20], 52254, 0); check("pi(10)", prp[10], 120, 0)
 Bc = hashimoto(nx.hypercube_graph(3)); check("cube N_4", round(np.trace(np.linalg.matrix_power(Bc, 4))), 48, 0)
 check("tree a_8 for d = 3", tree_walks(3, 8), 543, 0); check("a_80^(1/80)", tree_walks(3, 80)**(1/80), 2.67, 5e-3)
 A4 = nx.to_numpy_array(nx.complete_graph(4)); check_true("K_4: A^2 - 3I = 2A", np.allclose(A4 @ A4 - 3*np.eye(4), 2*A4))
+# round 2: lazy C_10 distances quoted in the opening
+_A = np.zeros((10, 10))
+for _i in range(10): _A[_i, (_i+1) % 10] = _A[_i, (_i-1) % 10] = 1
+_p = np.zeros(10); _p[0] = 1; _tv = {}
+for _t in range(1, 21):
+    _p = _p @ ((np.eye(10) + _A/2)/2); _tv[_t] = 0.5*abs(_p - 0.1).sum()
+check("lazy C_10 TV at t=8", _tv[8], 0.29, 5e-3); check("lazy C_10 TV at t=20", _tv[20], 0.087, 5e-4)
 finish()

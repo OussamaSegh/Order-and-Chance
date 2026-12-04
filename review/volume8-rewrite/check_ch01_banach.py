@@ -50,4 +50,7 @@ for n in (1, 2, 5):
     check(f"Volterra: max_x x^n/n!, n={n}", float(quad(lambda x: (1 - x)**(n - 1) / factorial(n - 1), [0, 1])), 1 / factorial(n), 1e-12)
 check("(I-V)^-1 1 = e^x at x=1", sum(1 / factorial(k) for k in range(30)), 2.718281828459045, 1e-12)
 check("mission phi(e_10)", 1 - 1 / 10, 0.9, 1e-15); check("mission phi(e_1000)", 1 - 1 / 1000, 0.999, 1e-15)
+# round 2: L_N reaches 10 near N = 2e9 (from the asymptotic 4/pi^2 ln N + 1.27)
+Nten = __import__('math').exp((10 - 1.2706) * pi**2 / 4)
+check_true("(4/pi^2) ln N + 1.2706 = 10 at N about two billion", 1.5e9 < Nten < 3e9)
 finish()

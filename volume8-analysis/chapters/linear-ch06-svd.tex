@@ -12,8 +12,10 @@ The two numbers $\sqrt{45}=3\sqrt5$ and $\sqrt5$ are the largest and smallest st
 The same trick answers a practical question. A grey-scale photograph is a matrix of brightness values. Nearby pixels repeat one another, so most of those numbers carry little new information. The singular values say how many numbers a picture needs for a given error, and which numbers to keep.
 
 \begin{think}
-You have a $1000\times1000$ grey-scale picture and room for $50{,}000$ numbers. Which information should survive? A rank-$24$ truncation stores $48{,}024$ numbers. Theorem~\ref{linear:thm:eckartyoung} proves it is optimal among matrices of that rank for two precise error measures.
+You have a $1000\times1000$ grey-scale picture and room for $50{,}000$ numbers, one twentieth of it. Would you keep every twentieth pixel? What else could you keep?
 \end{think}
+
+Keeping pixels throws detail away blindly. A better plan stores whole patterns. A column of $1000$ numbers, a row of $1000$ numbers and one weight make $2001$ numbers, and their product is a full $1000\times1000$ picture of rank one. Twenty-four such layers fit the budget, with $48{,}024$ numbers. Which twenty-four layers to keep is exactly what the singular values decide, and Theorem~\ref{linear:thm:eckartyoung} proves that their choice cannot be beaten.
 
 Eugenio Beltrami found the decomposition in 1873, for a bilinear form $x^{\mathsf T}Ay$. Rotate the $x$-coordinates and the $y$-coordinates independently, and the form becomes $\sum_i\sigma_ix_iy_i$. Camille Jordan found it again in 1874, on his own. Sylvester returned to it in 1889. Schmidt's 1907 work on integral equations proved the first best-approximation theorem, and Eckart and Young proved the matrix version in 1936, for factor analysis in psychology. Stewart's history in the sources traces these separate discoveries.
 
@@ -22,7 +24,7 @@ Eugenio Beltrami found the decomposition in 1873, for a bilinear form $x^{\maths
 
 Computers made the old theorem a daily tool. Golub and Kahan published a stable way to compute it in 1965. In October 2006 Netflix offered a million dollars for a better way to predict film ratings. Its table had about $480{,}000$ users and $17{,}770$ films, with about $100$ million ratings, so only about one entry in a hundred was filled. A low-rank model gave each user and each film a short vector and predicted a rating by an inner product. Simon Funk's public account of this idea spread it during the competition, and matrix factorisation was one of the main ingredients of the team that won in 2009. Predicting missing entries needs an assumption beyond the decomposition, and Exercise~\ref{linear:ex:matrixcompletion} shows what one assumption buys.
 
-The chapter builds the decomposition from the spectral theorem and reads off its geometry. Then each section uses it for one job: a polar form that splits a matrix into a turn and a stretch, the sizes of a matrix, the best approximation of lower rank, the least squares solution of smallest length, the best-fitting subspace for data, the sensitivity of a linear system, and the best rigid alignment of two point clouds.
+The chapter builds the decomposition from the spectral theorem applied to $A^*A$. After that, each section asks one practical question of the same three factors: a turn, a stretch, and another turn.
 
 \section{The decomposition}
 
@@ -122,12 +124,8 @@ The dilation carries Hermitian eigenvalue inequalities over to rectangular matri
 
 A complex number splits as $z=e^{i\theta}|z|$: a stretch by $|z|$, then a turn by $\theta$. Matrices have the same split, with the stretch along perpendicular axes.
 
-\begin{think}
-Can every square matrix be written as a unitary turn times a positive semidefinite stretch? Is the split unique? Try $\operatorname{diag}(1,0)$.
-\end{think}
-
 \begin{examplex}[a stretch, then a quarter turn]\label{linear-ch06-svd:exm:polar}
-Let $A=\bigl(\begin{smallmatrix}0&-2\\1&0\end{smallmatrix}\bigr)$. Then $A^{\mathsf T}A=\operatorname{diag}(1,4)$, whose positive square root is $P=\operatorname{diag}(1,2)$. Now $W=AP^{-1}=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$, the quarter turn. So $A=WP$: first stretch $e_2$ by $2$, then turn by a right angle. The eigenvalues of $A$ are $\pm i\sqrt2$, both of modulus $\sqrt2$, while its singular values are $2$ and $1$. Their product is $2=|\det A|$ in both cases. The eigenvalues average the two stretches; they do not show them.
+Let $A=\bigl(\begin{smallmatrix}0&-2\\1&0\end{smallmatrix}\bigr)$. Then $A^{\mathsf T}A=\operatorname{diag}(1,4)$, whose positive square root is $P=\operatorname{diag}(1,2)$. Now $W=AP^{-1}=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$, the quarter turn. So $A=WP$: first stretch $e_2$ by $2$, then turn by a right angle. The eigenvalues of $A$ are $\pm i\sqrt2$, both of modulus $\sqrt2$, while its singular values are $2$ and $1$. Their product is $2=|\det A|$ in both cases. The eigenvalues sit at the geometric mean $\sqrt2$ of the two stretches. They do not show the stretches themselves.
 \end{examplex}
 
 \begin{theorem}[polar decomposition]\label{linear:thm:polar}
@@ -143,7 +141,11 @@ The first factor is unitary, and the second is positive semidefinite. Any factor
 A positive semidefinite square root is unique. If $P^2=S$, then $P$ commutes with $S$, so it preserves each eigenspace of $S$. On the eigenspace for $s\ge0$, diagonalise the Hermitian restriction of $P$. Its eigenvalues are non-negative numbers whose squares equal $s$, so that restriction is $\sqrt{s}\,I$. This fixes $P$ on every eigenspace of $S$. When $A$ is invertible, $P$ is invertible too, and $W=AP^{-1}$ is determined.
 \end{proof}
 
-The box has its answer. Every square matrix splits, the stretch is unique, and the turn is unique when $A$ is invertible. For $\operatorname{diag}(1,0)$ the stretch is $P=\operatorname{diag}(1,0)$, and both $W=I$ and $W=\operatorname{diag}(1,-1)$ work, because the second axis is crushed before it is turned.
+\begin{think}
+The theorem promises a unique turn only when $A$ is invertible. Find two different turns $W$ with $\operatorname{diag}(1,0)=WP$. Why is the turn free here?
+\end{think}
+
+The stretch is forced: $P=\sqrt{A^*A}=\operatorname{diag}(1,0)$. Both $W=I$ and $W=\operatorname{diag}(1,-1)$ then work, because the second axis is crushed to zero before it is turned, and a turn of the zero vector is invisible. Any $W$ that fixes $e_1$ will do.
 
 The polar form also says something about the shape of the set of invertible real matrices with $\det A>0$. Take such an $A=WP$. Then $\det W=1$. Exercise~\ref{linear:ex:realnormal} gives orthogonal coordinates in which $W$ is made of rotation blocks and scalar blocks $1$ and $-1$. There is an even number of $-1$ blocks; pair them as rotations by $\pi$. Turn every angle gradually from zero to its final value to get a path $W_t$ from $I$ to $W$. The matrices $P_t=(1-t)I+tP$ are positive definite, because $P$ is. So $W_tP_t$ joins $I$ to $A$ through invertible matrices of positive determinant. This set is therefore path connected.
 
@@ -156,7 +158,7 @@ Three sizes of a matrix recur. Let $p=\min(m,n)$ and include zero singular value
 $\|A\|_F=(\sum_{i,j}|a_{ij}|^2)^{1/2}=(\operatorname{tr}A^*A)^{1/2}=(\sum_i\sigma_i^2)^{1/2}$.
 \item For $1\le k\le p$, the \emph{Ky Fan $k$-norm} is $\|A\|_{(k)}=\sum_{i=1}^k\sigma_i$. At $k=p$ it is the \emph{nuclear norm}, also called the trace norm, written $\|A\|_*$.
 \end{itemize}
-For the opening matrix, $\|A\|=3\sqrt5\approx6.71$, $\|A\|_F=\sqrt{9+16+25}=\sqrt{50}\approx7.07$, which matches $\sqrt{45+5}$, and $\|A\|_*=4\sqrt5\approx8.94$. Multiplying on either side by a unitary matrix does not change the singular values, so all these sizes are \emph{unitarily invariant}. The Ky Fan quantities are clearly positive and homogeneous. Their triangle inequality needs an argument.
+For the opening matrix, $\|A\|=3\sqrt5\approx6.71$, $\|A\|_F=\sqrt{9+16+25}=\sqrt{50}\approx7.07$, which matches $\sqrt{45+5}$, and $\|A\|_*=4\sqrt5\approx8.94$. Multiplying on either side by a unitary matrix does not change the singular values, so all these sizes are \emph{unitarily invariant}. The Ky Fan quantities are positive for $A\ne0$, and multiplying $A$ by $c$ multiplies them by $|c|$. Their triangle inequality needs an argument.
 
 \begin{proposition}\label{linear:prop:kyfannorm}
 For $1\le k\le p$ and matrices $A,B$ of the same size,
@@ -228,11 +230,11 @@ The error of every truncation can be read off the same list. For singular values
 
 \begin{figure}[ht]
 \centering\fig{ch04-rw-budget}
-\caption{For singular values $8,4,2,1$, a rank-$k$ truncation leaves the squared Frobenius error shown in coral. Each retained direction removes its own squared singular value from the error.}
+\caption{For singular values $8,4,2,1$, a rank-$k$ truncation leaves the squared Frobenius error shown by the rust stems. Each retained direction removes its own squared singular value from the error.}
 \label{fig:v8c04budget}
 \end{figure}
 
-Back to the opening photograph. One singular triple of a $1000\times1000$ matrix costs $1000+1000+1=2001$ numbers. Twenty-four triples cost $48{,}024$; twenty-five cost $50{,}025$ and break the budget. No matrix of rank at most $24$ has smaller operator or Frobenius error than $A_{24}$. These error measures are not the same as what the eye notices, and image formats such as JPEG optimise other features.
+Back to the opening photograph. One singular triple of a $1000\times1000$ matrix costs $1000+1000+1=2001$ numbers. Twenty-four triples cost $48{,}024$. Twenty-five cost $50{,}025$ and break the budget. No matrix of rank at most $24$ has smaller operator or Frobenius error than $A_{24}$. These error measures are not the same as what the eye notices, and image formats such as JPEG optimise other features.
 
 For a square invertible matrix, take $k=n-1$. The theorem says that $\sigma_n$ is exactly the distance, in operator norm, to the nearest singular matrix. The workshop at the end of the chapter works this out on a shear.
 

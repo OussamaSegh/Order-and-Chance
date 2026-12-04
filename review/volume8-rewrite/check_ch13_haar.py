@@ -114,4 +114,14 @@ s_ = sp.symbols("s"); xx = sp.symbols("x", positive=True)
 check_true("residues of Gamma(s) x^-s at s = 0,-1,-2 are 1, -x, x^2/2",
            [sp.simplify(sp.residue(sp.gamma(s_)*xx**(-s_), s_, -n)) for n in range(3)] == [1, -xx, xx**2/2])
 check("Mellin transform of e^-x at s = 2.5", quad(lambda x: exp(-x)*x**1.5, 0, np.inf)[0], gamma(2.5), 1e-9)
+# round 2 additions
+for k in (3, 5, 8):
+    A = sum(4**j for j in range(k + 1))
+    check(f"workshop density swing up to 2*4^{k}-1", A/(2*4**k - 1), 2/3, 0.01)
+    check(f"workshop density swing up to 4^{k+1}-1", A/(4**(k + 1) - 1), 1/3, 0.01)
+for k in range(2, 12):
+    sq = {n*n for n in range(0, k + 2)}
+    over = [x for x in range(0, (k + 1)**2) if sum(1 for i in range(k) if x - i in sq) > 1]
+    check_true(f"squares mission: overlaps of S+i, i<{k}, lie below k^2+k", all(x < k*k + k for x in over))
+check("squares up to 10000", sum(1 for n in range(1, 101) if n*n <= 10000), 100, 0)
 finish()

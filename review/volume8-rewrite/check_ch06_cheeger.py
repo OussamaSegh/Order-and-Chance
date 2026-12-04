@@ -89,4 +89,13 @@ check("Petersen one-sided bound (d - lambda_2)*25/10", (3 - 1)*25/10, 5, 0)
 check("diameter bound Petersen", floor(log(10)/log(1.5)) + 1, 6, 0); check("diameter bound Moore 7", floor(log(50)/log(7/3)) + 1, 5, 0)
 check("C_8 Cheeger bounds", (2 - sqrt(2))/2, 0.2929, 1e-4); check("C_8 upper", sqrt(4*(2 - sqrt(2))), 1.5307, 1e-4)
 check_true("random 3-regular graph: lambda_2 ~ 2.827, just below 2 sqrt 2", abs(l2 - 2.827) < 5e-4 and l2 < 2*sqrt(2))
+# round 2: think-box answer and bridge numbers
+check("Alon-Boppana d=3, k=7", 2*sqrt(2) - (2*sqrt(2) - 1)/8, 2.6, 5e-3)
+check("2 sum_{i<=16} 2^i < 10^6", 2*(2**17 - 1), 262142, 0)
+import numpy as _np
+_A = _np.zeros((10, 10))
+for _i in range(10): _A[_i, (_i+1) % 10] = _A[_i, (_i-1) % 10] = 1
+_p = _np.zeros(10); _p[0] = 1
+for _t in range(8): _p = _p @ ((_np.eye(10) + _A/2)/2)
+check("lazy C_10 TV at t=8", 0.5*abs(_p - 0.1).sum(), 0.29, 5e-3)
 finish()
