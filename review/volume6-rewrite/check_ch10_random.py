@@ -90,4 +90,70 @@ qq = 2.5 / np.log(a[m].astype(np.float64))
 den = 1 - (1 - qq) ** 4
 for j, dgt, printed in ((1, 3, 31.1), (2, 7, 26.6), (3, 9, 22.8), (4, 1, 19.5)):
     check(f"model 1 -> {dgt} (%)", 100 * np.mean(qq * (1 - qq) ** (j - 1) / den), printed, 0.05)
+# ---- numbers added in the rewrite
+import mpmath
+check("sum_{n=3}^{30} 1/log n", sum(1/math.log(k) for k in range(3, 31)), 11.48, 5e-3)
+check("sum_{n=3}^{100} 1/log n", sum(1/math.log(k) for k in range(3, 101)), 28.5, 0.05)
+rng = np.random.default_rng(1); u = rng.random(101)
+Cm = [k for k in range(3, 101) if u[k] < 1/math.log(k)]
+check("strip: Cramer primes in one outcome", len(Cm), 30, 0)
+check("strip: even ones", sum(1 for c in Cm if c % 2 == 0), 13, 0)
+check_true("strip: consecutive pairs 4,18,27,54", [c for c in Cm if c+1 in Cm] == [4, 18, 27, 54])
+nn = np.arange(1e9+1, 1e9+101); check("model: 100 empty after 1e9", np.prod(1-1/np.log(nn)), 0.0071, 5e-5)
+check("e^{-100/20.7}", math.exp(-100/math.log(1e9)), 0.0080, 5e-5)
+nn = np.arange(1e9+1, 1e9+22); check("model: 21 empty", np.prod(1-1/np.log(nn)), 0.354, 5e-4)
+check("data: empty blocks of 21", (cnt == 0).mean(), 0.317, 5e-4)
+N6 = 10**6; m6 = np.arange(3, N6+1, dtype=np.float64); p6 = 1/np.log(m6)
+check("E pi_C(10^6)", p6.sum(), 78625.9, 0.05)
+check("Li(10^6) from 2", float(mpmath.li(N6) - mpmath.li(2)), 78626.5, 0.05)
+check("pi(10^6)", int(sympy.primepi(N6)), 78498, 0)
+check("sd at 10^6", math.sqrt(np.sum(p6*(1-p6))), 269, 0.5)
+check("band at 10^6", math.sqrt(N6*math.log(N6)), 3717, 0.5)
+check("band at 10^7", math.sqrt(1e7*math.log(1e7)), 12700, 10)
+check("log 10^6", math.log(1e6), 13.816, 5e-4)
+check("128.5/3717", 128.5/3717, 0.035, 5e-4)
+check("pi(10^9)", int(sympy.primepi(10**9)), 50847534, 0)
+check("20.7 log(5.08e7)", math.log(1e9)*math.log(50847534), 368, 0.5)
+check("log(5.08e7)", math.log(50847534), 17.74, 5e-3)
+check("log^2 10^9", math.log(1e9)**2, 429, 0.5)
+check_true("gap 282 after 436273009", sympy.isprime(436273009) and sympy.nextprime(436273009) == 436273009 + 282)
+Q9 = primes_upto(10**9)
+check("max gap below 10^9", int(np.max(np.diff(Q9))), 282, 0)
+# S_A({0,2})
+def SA(A):
+    r = 1.0
+    for pp in sympy.primerange(2, A+1):
+        nu = len({0 % pp, 2 % pp}); r *= (1 - nu/pp)/(1 - 1/pp)**2
+    return r
+for A, printed in ((2, 2.0), (3, 1.5), (5, 1.40625), (7, 1.3671875)):
+    check(f"S_A twins A={A}", SA(A), printed, 1e-9)
+# triples {0,2,6}
+s9 = np.zeros(10**7 + 10, dtype=bool); s9[Q9[Q9 <= 10**7 + 8]] = True
+Q7 = Q9[Q9 <= 10**7]
+check("triples p,p+2,p+6 to 10^7", int(np.sum(s9[Q7+2] & s9[Q7+6])), 8543, 0)
+check("triples p,p+4,p+6 to 10^7", int(np.sum(s9[Q7+4] & s9[Q7+6])), 8677, 0)
+check_true("triples below 100", [int(q) for q in Q9[Q9 <= 100] if s9[q+2] and s9[q+6]] == [5, 11, 17, 41])
+check_true("{0,4,6} below 100", [int(q) for q in Q9[Q9 <= 100] if s9[q+4] and s9[q+6]] == [7, 13, 37, 67, 97])
+pp5 = P[(P >= 5)].astype(np.float64)
+prod5 = float(np.prod(pp5**2*(pp5-3)/(pp5-1)**3))
+check("prod_{p>=5} p^2(p-3)/(p-1)^3", prod5, 0.6352, 5e-5)
+check("S({0,2,6})", 4.5*prod5, 2.858, 5e-4)
+I7 = float(mpmath.quad(lambda t: 1/mpmath.log(t)**3, [2, 10**7]))
+check("int_2^1e7 dt/log^3 t", I7, 3006, 0.5)
+check("HL prediction triples", 4.5*prod5*I7, 8591, 0.5)
+# gap histogram near 1e9
+A9, L9 = 10**9, 10**7
+seg = np.ones(L9 + 200, dtype=bool)
+for pp in primes_upto(int(math.isqrt(A9 + L9 + 200)) + 1):
+    pp = int(pp); seg[(-(A9 + 1)) % pp::pp] = False
+QQ = A9 + 1 + np.nonzero(seg)[0]
+gg = np.diff(QQ)[:int(np.sum(QQ <= A9 + L9))]
+check("number of gaps in histogram", len(gg), 482449, 0)
+check("gap 6 / gap 2", np.mean(gg == 6)/np.mean(gg == 2), 1.79, 5e-3)
+# bridge to chapter 11: |sum e(sqrt2 n^2)|, n<=10^6
+S2 = int(mpmath.floor(mpmath.sqrt(2)*10**30)); k = np.arange(1, 10**6+1, dtype=object)
+fr = np.array([((int(j)*int(j)*S2) % 10**30)/1e30 for j in range(1, 10**6+1)])
+check("|sum_{n<=1e6} e(sqrt2 n^2)|", abs(np.exp(2j*np.pi*fr).sum()), 853, 0.5)
+# empty-block caption numbers unchanged; mission count difference
+check("8677/8543 - 1", 8677/8543 - 1, 0.016, 5e-4)
 finish()

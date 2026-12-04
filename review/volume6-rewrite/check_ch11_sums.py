@@ -97,4 +97,57 @@ check_true("g(p) <= 0.0055 * bound for 1000<p<10^6", worst <= 0.0055)
 print(f"   worst ratio {worst:.5f}")
 p = 999983
 check_true("sqrt p (1+log p) > 10^4 near 10^6", math.sqrt(p) * (1 + math.log(p)) > 1e4)
+# ---- added with the complete rewrite: new examples, figures, workshop, exercises ----
+import cmath, mpmath
+from collections import Counter
+E = lambda x: cmath.exp(2j * math.pi * x)
+check("|sum_{n<=5} e(n/10)|", abs(sum(E(n / 10) for n in range(1, 6))), 3.236, 5e-4)
+check("|sum_{n<=10} e(n/100)|", abs(sum(E(n / 100) for n in range(1, 11))), 9.838, 5e-4)
+check_true("max of |sin 10 pi b / sin pi b| away from integers (b in [0.1,0.9]) < 2.3",
+           max(abs(math.sin(10 * math.pi * b) / math.sin(math.pi * b)) for b in np.linspace(0.1, 0.9, 8001)) < 2.3)
+z = [E(n * n / 4) for n in (1, 2, 3)]
+check("|S|^2 for z_n = e(n^2/4), N=3", abs(sum(z)) ** 2, 5, 1e-9)
+check("block of seven: 2(7+7/2+7/3)", 2 * (7 + 3.5 + 7 / 3), 25.67, 5e-3)
+check("1393^2 - 2*985^2 = -1", 1393 ** 2 - 2 * 985 ** 2, -1, 0)
+check("|sqrt2 - 1393/985| q^2", abs(math.sqrt(2) - 1393 / 985) * 985 ** 2, 0.354, 5e-4)
+Bw = 1000 + 2 * (2000 / 985 + 1) * (4000 + 1970 + 1970 * math.log(985))
+check("Weyl bound at N=1000, q=985", Bw, 119482, 1); check("its square root", math.sqrt(Bw), 345.7, 0.05)
+m2 = np.arange(1, 1001, dtype=np.int64) ** 2
+fr = ((m2 * 1.4142135623730951) % 1.0 + m2 * -9.667293313452913e-17) % 1.0
+h, _ = np.histogram(fr, bins=10, range=(0, 1))
+check("min bin {n^2 sqrt2}", int(h.min()), 89, 0); check("max bin {n^2 sqrt2}", int(h.max()), 111, 0)
+Sw = np.abs(np.cumsum(np.exp(2j * np.pi * fr)))
+check("max |S_N|, alpha=sqrt2, N<=1000", float(Sw.max()), 29.4, 0.05); check("... at N", int(Sw.argmax()) + 1, 840, 0)
+check("|sum_{20<=n<=60} e(n^2/400)|", abs(sum(E(n * n / 400) for n in range(20, 61))), 1.60, 5e-3)
+lam = 0.75 * 20000 ** -0.5
+check("lambda for n^{3/2}", lam, 0.005303, 5e-7)
+check("second derivative bound for n^{3/2}", 4 * math.sqrt(2) * 1e4 * math.sqrt(lam) + 12 / math.sqrt(lam), 4284, 1)
+mpmath.mp.dps = 30
+check("|sum_{10^4<=n<=2 10^4} e(n^{3/2})|", float(abs(mpmath.fsum(mpmath.expjpi(2 * mpmath.mpf(n) ** 1.5) for n in range(10 ** 4, 2 * 10 ** 4 + 1)))), 258, 0.5)
+chi11 = [1 if pow(n, 5, 11) == 1 else -1 for n in range(1, 11)]
+check_true("Legendre mod 11 values", chi11 == [1, -1, 1, 1, 1, -1, -1, -1, 1, -1])
+check("sqrt11 (1+log 11)", math.sqrt(11) * (1 + math.log(11)), 11.27, 5e-3)
+chi5 = {1: 1, 2: -1, 3: -1, 4: 1}
+check("Gauss sum mod 5 = sqrt5", abs(sum(chi5[a] * E(a / 5) for a in chi5) - math.sqrt(5)), 0, 1e-12)
+check("sum chi(a) e(2a/5) = -sqrt5", abs(sum(chi5[a] * E(2 * a / 5) for a in chi5) + math.sqrt(5)), 0, 1e-12)
+p = 1019; ch = powmod(np.arange(1, p), (p - 1) // 2, p); ch = np.where(ch == 1, 1, -1)
+ps = np.concatenate(([0], np.cumsum(ch)))
+check("p=1019 walk max", int(ps.max()), 39, 0); check("p=1019 walk min", int(ps.min()), -1, 0); check("at x=509", int(ps[509]), 39, 0)
+check("sqrt 1019", math.sqrt(1019), 31.9, 0.05); check("PV bound 1019", math.sqrt(1019) * (1 + math.log(1019)), 253, 0.5)
+check("7-smooth integers up to 100", sum(1 for n in range(1, 101) if max(sympy.primefactors(n) or [1]) <= 7), 46, 0)
+check_true("O(p^0.3033) covers 1/(2 sqrt e)", 1 / (2 * math.sqrt(math.e)) < 0.3033)
+def J(N, k):
+    c = Counter(a ** k + b ** k for a in range(1, N + 1) for b in range(1, N + 1)); return sum(v * v for v in c.values())
+check_true("J(N) = 2N^2-N for N<=6", all(J(N, 2) == 2 * N * N - N for N in range(1, 7)))
+check("J(7)", J(7, 2), 95, 0); check("J(1000)", J(1000, 2), 4656580, 0); check("trivial at 1000", 2 * 10 ** 6 - 1000, 1999000, 0)
+check_true("linear fourth moment (2N^3+N)/3, N<=30", all(J(N, 1) == (2 * N ** 3 + N) // 3 for N in range(1, 31)))
+al = np.linspace(0, 1, 200001)[:-1]
+S10 = np.abs(np.exp(2j * np.pi * np.outer(al, np.arange(1, 11) ** 2)).sum(axis=1)) ** 2
+check("mean of |S|^2, N=10", float(S10.mean()), 10, 1e-6)
+for a, v in ((0.25, 50), (1 / 3, 37), (0.5, 0)):
+    check(f"|S({a:.4f})|^2, N=10", abs(sum(E(a * n * n) for n in range(1, 11))) ** 2, v, 1e-9)
+chi13 = [1 if pow(n, 6, 13) == 1 else -1 for n in range(1, 13)]
+check_true("Legendre mod 13 values", chi13 == [1, -1, 1, 1, -1, -1, -1, -1, 1, 1, -1, 1])
+check("|sum_{1000<n<=2000} n^{100 i}|", abs(sum(cmath.exp(100j * math.log(n)) for n in range(1001, 2001))), 10.3, 0.05)
+check("1 + 4 pi 1000/100", 1 + 4 * math.pi * 10, 126.7, 0.05)
 finish()
