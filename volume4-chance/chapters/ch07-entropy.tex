@@ -1,177 +1,274 @@
 \chapter{Entropy, Codes and Typical Sequences}
 
 \begin{center}\itshape
-A fair coin has entropy $1$ bit. A coin that lands heads with probability $0.1$\\
-has entropy about $0.469$ bits. The typical sequences are the ones you actually see.
+A fair coin costs one bit per toss to write down.\\
+A coin that shows heads one time in ten costs less than half a bit per toss,\\
+if you write down long runs at once.
 \end{center}
 
-Imagine sending a message made of heads and tails. If the coin is fair, there is no reason to expect one string of ten symbols more often than another. But if heads has probability $1/10$, a message such as TTTTTTTTTT is much more likely than HHHHHHHHHH. We should not spend the same number of bits describing events that occur at very different rates.
+Think of one of the eight letters $a,b,c,d,e,f,g,h$, and I will find it with three yes-or-no questions. Is it among the first four? Among the first two of what is left? Is it the first of the last two? Each answer halves the list, and $2^3=8$. Three questions, three answers, three bits.
 
-How many bits of uncertainty does one symbol carry on average? How short can a code be if the receiver must decode a message without guessing where one symbol ends? And why do long random messages, although there are enormously many possibilities, concentrate most of their probability on a much smaller set?
-
-Chapter~4 told us when averages settle near their means. The same concentration principle answers these three questions. Here the variable being averaged is \emph{surprise}, measured by a logarithm. That average is called entropy.
-
-\section{Entropy of a finite alphabet}
-
-Suppose a symbol $a$ has probability $p_a>0$. Learning that $a$ occurred conveys
+Now change the game. A friend draws one of four letters, $a$ with probability $1/2$, $b$ with probability $1/4$, and $c$ and $d$ with probability $1/8$ each. You could still halve the list and always use two questions. But a better first question is ``Is it $a$?'' Half the time the game ends there. If not, ask ``Is it $b$?'' If not, one last question separates $c$ from $d$. The average number of questions is
 \[
- I(a)=\log_2\frac1{p_a}\quad\text{bits}.
+ \tfrac12\cdot1+\tfrac14\cdot2+\tfrac18\cdot3+\tfrac18\cdot3=\tfrac74,
 \]
-Why a logarithm? Independent events with probabilities $p$ and $q$ occur together with probability $pq$. Their combined surprise is
-\(\log_2(1/(pq))=\log_2(1/p)+\log_2(1/q)\): two independent messages add their information.
+which is less than $2$. Look at the cost of each letter. The letter of probability $1/2$ costs one question, the letter of probability $1/4$ costs two, and the letters of probability $1/8$ cost three. Each letter of probability $p$ costs $\log_2(1/p)$ questions. The average $7/4$ is the average of $\log_2(1/p)$.
 
-The \emph{Shannon entropy} is the average surprise. If $X$ has a finite alphabet of positive-probability symbols, it is
-\[
- H(X)=\sum_a p_a\log_2\frac1{p_a}.
-\]
-The sum is finite, nonnegative, and measured in bits because the base of the logarithm is $2$. A symbol that occurs with probability $1$ carries no uncertainty: $\log_2 1=0$. Symbols of probability $0$ are omitted from the support; they never occur. Changing the logarithm's base changes only the unit.
+That average has a name, the \emph{entropy}, and this chapter shows that it is a floor. No questioning strategy, and no code, can average fewer bits. Long messages can come as close to the floor as you like.
 
-For a fair coin each symbol has information $\log_2 2=1$ bit, so the entropy is $1$ bit. For a biased coin with $P(H)=1/10$, a head carries $\log_2 10\approx3.322$ bits of surprise, while a tail carries $\log_2(10/9)\approx0.152$ bits. The average is only about $0.469$ bits. An unusual head can be very surprising while the \emph{average} uncertainty remains small. For the biased coin, the exact entropy is
+The reason is a count. Toss a coin with $P(H)=1/10$ a hundred times. You expect about ten heads. There are $\binom{100}{10}\approx1.7\times10^{13}$ strings with exactly ten heads, which is about $2^{44}$. That is a tiny corner of the $2^{100}$ possible strings, and a random string almost always lands in a corner of about that size. Naming a string in the corner takes about $44$ bits, not $100$. Chapter~4 showed that averages settle near their means. Here the average is of surprise, and the corner is the set of \emph{typical} strings.
+
+
+\section{Surprise and entropy}
+
+An outcome of probability $p$ is surprising when $p$ is small. Measure the surprise by $\log_2(1/p)$. A fair coin's head has surprise $\log_2 2=1$. A letter of probability $1/8$ has surprise $3$. An outcome of probability $1$ has surprise $0$. Why a logarithm? Two independent outcomes of probabilities $p$ and $q$ happen together with probability $pq$, and
 \[
- H=\frac1{10}\log_2 10+\frac9{10}\log_2\frac{10}9=\log_2 10-\frac95\log_2 3.
+ \log_2\frac1{pq}=\log_2\frac1p+\log_2\frac1q.
 \]
-The decimal $0.46899\ldots$ is a numerical evaluation of this expression. No proof below uses that decimal. The comparisons use $3<\log_2 10<10/3$, from $8<10$ and from $2^{10}=1024>1000=10^3$, and $3/2<\log_2 3<8/5$, from $2^3=8<9=3^2$ and from $2^8=256>243=3^5$.
+Surprises of independent outcomes add.
+
+\begin{definitionx}[entropy]
+Let $X$ take finitely many values, and write $p_a=P(X=a)$. The \emph{information} of the value $a$ is $\log_2(1/p_a)$ bits, for $p_a>0$. The \emph{Shannon entropy} of $X$ is the average information,
+\[
+ H(X)=\sum_{a:\,p_a>0}p_a\log_2\frac1{p_a}.
+\]
+Values of probability $0$ never occur and are left out of the sum. A change of the base of the logarithm changes only the unit: natural logarithms measure entropy in \emph{nats}, and one bit is $\ln2$ nats.
+\end{definitionx}
+
+The entropy depends only on the list of probabilities, not on the names of the values. A coin that lands heads with probability $p$ has entropy
+\[
+ H(p)=p\log_2\frac1p+(1-p)\log_2\frac1{1-p},
+\]
+and $H(p)=H(1-p)$. Figure~\ref{fig:c07-binaryentropy} draws it.
+
+\begin{examplex}[a coin that rarely shows heads]
+Take $P(H)=1/10$. A head has information $\log_2 10\approx3.32$ bits. A tail has information $\log_2(10/9)\approx0.15$ bits. The average is
+\[
+ H\bigl(\tfrac1{10}\bigr)=\tfrac1{10}\log_210+\tfrac9{10}\log_2\tfrac{10}9=\log_210-\tfrac95\log_23\approx0.469.
+\]
+A head is very surprising. It is also rare, so the average surprise stays below half a bit. When a later step needs a sure inequality rather than a decimal, it uses $\tfrac32<\log_23<\tfrac85$. These two bounds come from $2^3=8<9=3^2$ and $3^5=243<256=2^8$.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{c07-binaryentropy}
+\caption{The entropy of a coin with $P(H)=p$. It is $0$ when the coin is certain, rises to $1$ bit for a fair coin, and is symmetric about $p=\tfrac12$. The coin with $p=\tfrac1{10}$ sits at about $0.469$ bits, and so does the coin with $p=\tfrac9{10}$.}
+\label{fig:c07-binaryentropy}
+\end{figure}
+
+\begin{think}
+Which has more entropy: one roll of a fair die, or two tosses of a fair coin? Guess first. Then compute both.
+\end{think}
+
+Two fair coins have four equally likely outcomes, each with information $2$ bits, so the entropy is $2$. A fair die has six outcomes, each with information $\log_26\approx2.585$ bits. The die wins because it has more equally likely outcomes. The next proposition says that this is the whole story: among laws on $m$ values, the uniform law has the most entropy.
 
 \begin{proposition}[Gibbs]\label{prop:gibbs}
 For an integer $m\ge1$, if $X$ takes at most $m$ values, then $H(X)\le\log_2 m$, with equality if and only if $X$ is uniform on exactly $m$ values.
 \end{proposition}
 \begin{proof}
-Write $A=\{a:p_a>0\}$ and $k=|A|\le m$. Volume~1, Chapter~8, records $\ln(1+u)\le u$ for $u\ge0$ and $\ln(1-u)\le -u$ for $0\le u<1$. Together these say $\ln t\le t-1$ for every $t>0$, and that inequality gives
+The tool is the tangent-line inequality $\ln t\le t-1$ for $t>0$, with equality only at $t=1$. To see it, put $\psi(t)=t-1-\ln t$. Then $\psi(1)=0$ and $\psi'(t)=1-1/t$, which is negative on $(0,1)$ and positive on $(1,\infty)$. So $\psi$ has its only zero at $t=1$ and is positive elsewhere.
+
+Let $A=\{a:p_a>0\}$ and $k=|A|\le m$. Apply the inequality with $t=(1/m)/p_a$ for each $a\in A$, multiply by $p_a$, and add:
 \[
-\sum_{a\in A}p_a\ln\frac{1/m}{p_a}\le\sum_{a\in A}\bigl(\tfrac1m-p_a\bigr)=\frac{k}{m}-1\le0.
+ \sum_{a\in A}p_a\ln\frac{1/m}{p_a}\le\sum_{a\in A}\Bigl(\frac1m-p_a\Bigr)=\frac km-1\le0.
 \]
-The sum on the left equals $\sum_a p_a\ln(1/p_a)-\ln m$, because the probabilities on $A$ add to $1$. Dividing by $\ln 2$ gives $H(X)\le\log_2 m$. For the equality case, set $\psi(t)=t-1-\ln t$ on $t>0$. Then $\psi(1)=0$ and $\psi'(t)=1-1/t$. The derivative is negative on $(0,1)$ and positive on $(1,\infty)$, so $\psi(t)>0$ for every $t\ne1$, and $\ln t=t-1$ only at $t=1$. Each term with $p_a>0$ is therefore equal only when $(1/m)/p_a=1$, so every positive mass equals $1/m$. Those $k$ masses sum to $k/m$. They also sum to $1$, so $k/m=1$ and $k=m$. For comparison, the general Gibbs inequality $\sum p_a\log_2(1/p_a)\le\sum p_a\log_2(1/q_a)$ follows by the same calculation when $q_a>0$ on $\{p_a>0\}$ and $\sum_aq_a=1$: the sum of $q_a$ over $\{p_a>0\}$ may be strictly smaller than $1$, and the inequality uses that sum as it stands.
+The left side equals $\sum_{a\in A}p_a\ln(1/p_a)-\ln m$, because the $p_a$ add to $1$. Divide by $\ln2$: $H(X)\le\log_2m$.
+
+Equality forces both inequalities in the display to be equalities. The first is an equality only if $t=1$ in every term, that is, $p_a=1/m$ for every $a\in A$. The second is an equality only if $k=m$. So $X$ is uniform on exactly $m$ values. Conversely, the uniform law on $m$ values has entropy $\sum\frac1m\log_2m=\log_2m$.
 \end{proof}
 
-For i.i.d.\ copies $X_1,X_2,\ldots$ with the same finite law, the probability of a particular string is the product of the symbol probabilities, so
-\[
- -\frac1n\log_2 P(X_1=a_1,\ldots,X_n=a_n)=\frac1n\sum_{i=1}^n\log_2\frac1{p_{a_i}}.
-\]
-The summands are i.i.d.\ and bounded, because every $p_a$ in the support is positive and the alphabet is finite. For rational masses, choose a common denominator $r$ and use one base-$r$ digit from each independent uniform block, as in Chapter~2; this is a finite-digit model of Chapter~4's bounded strong law. A rational probability such as $1/3$ would \emph{not} be represented exactly by finitely many binary digits, so the choice of base matters. For arbitrary positive finite-alphabet masses, list the symbols in order of \emph{decreasing} probability. Their information values $\log_2(1/p_a)$ are then nondecreasing. A uniform point $U$ selects a symbol through consecutive intervals of lengths $p_a$, so its information is a bounded nondecreasing step function of $U$. The dyadic lower-and-upper approximation after Proposition~\ref{prop:inverse} in Chapter~5 extends the bounded strong law to this function. Its i.i.d.\ block copies therefore have information averages converging almost surely to $H(X)$. The typical-set theorem below also proves convergence in probability directly by Chebyshev's inequality.
+Check it on the opening letters. Four values allow at most $\log_24=2$ bits. The law $\tfrac12,\tfrac14,\tfrac18,\tfrac18$ has entropy $\tfrac74$, which is less, because the law is not uniform.
 
-The definition of typicality is easier to see in a very small case. For two tosses of the biased coin, take tolerance $\varepsilon=1/2$. The information per symbol of a string with probability $p$ is $-\frac12\log_2 p$. For TT one has $p=81/100$, so the rate equals $\log_2 10-2\log_2 3$. Subtracting from the entropy,
+\subsection*{Typical sequences}
+
+Toss the coin with $P(H)=1/10$ many times, independently. A particular string with $k$ heads in $n$ tosses has probability $p=10^{-k}(9/10)^{n-k}$. Its information per toss is
 \[
- H-\bigl(\log_2 10-2\log_2 3\bigr)=\frac15\log_2 3<\frac15\cdot\frac85=\frac8{25}<\frac12.
+ -\frac1n\log_2p=\frac1n\sum_{i=1}^n\log_2\frac1{p_{a_i}},
 \]
-The rate lies below $H$ and within $1/2$ of it, so TT is typical. For HT, $p=9/100$ and the rate equals $\log_2 10-\log_2 3$, and
+the average of the informations of its $n$ symbols. The symbols are independent, so this is an average of independent copies of one bounded random variable, and its mean is $H$. Chapter~4's lesson applies: the average should settle near $H$.
+
+\begin{think}
+The single most likely string of $n$ tosses is all tails. Is its information per toss close to $H\approx0.469$?
+\end{think}
+
+It is not. The all-tails string has probability $(9/10)^n$, so its information per toss is $\log_2(10/9)\approx0.152$ for every $n$. The difference from the entropy is exactly
 \[
- \bigl(\log_2 10-\log_2 3\bigr)-H=\frac45\log_2 3>\frac45\cdot\frac32=\frac65>\frac12.
+ H-\log_2\tfrac{10}9=\bigl(\log_210-\tfrac95\log_23\bigr)-\bigl(\log_210-2\log_23\bigr)=\tfrac15\log_23\approx0.317.
 \]
-TH has the same probability as HT, so it has the same excess. For HH one has $p=1/100$ and rate $\log_2 10$, so the excess over $H$ is $\tfrac95\log_2 3>\tfrac95\cdot\tfrac32=\tfrac{27}{10}>\tfrac12$. All three of HT, TH and HH lie outside the window. The typical set is the single string TT, whose probability is $81/100$. That probability is exact. It is not close to $1$. The same bounds give $H<\tfrac{10}3-\tfrac95\cdot\tfrac32=\tfrac{19}{30}$, so $2(H-\tfrac12)<\tfrac4{15}$ and $\tfrac12\cdot 2^{2(H-1/2)}<1$, while $2^{2(H+1/2)}>1$. One string lies strictly between the two count bounds. The probability of the typical set tends to $1$ as the message grows. For any fixed tolerance, its number of strings is squeezed between exponential scales with rates $H-\varepsilon$ and $H+\varepsilon$, not necessarily an exact rate $H$.
+The most likely string is far from typical. It is likely compared with any other single string, and still very unlikely, because it is only one string. A typical string has about one head in ten, and there are a great many of those.
+
+\begin{definitionx}[typical set]
+Fix a tolerance $\varepsilon>0$. A string of length $n$ is \emph{$\varepsilon$-typical} when its probability $p$ satisfies $2^{-n(H+\varepsilon)}\le p\le2^{-n(H-\varepsilon)}$, that is, when its information per symbol lies within $\varepsilon$ of $H$. The set of these strings is $T_n(\varepsilon)$.
+\end{definitionx}
+
+\begin{examplex}[two tosses]
+Take $n=2$, $P(H)=1/10$ and $\varepsilon=1/2$. The string TT has probability $81/100$ and information per toss $\log_2(10/9)$. By the display above, that is $\tfrac15\log_23<\tfrac15\cdot\tfrac85=\tfrac8{25}$ below $H$, which is within $\tfrac12$. So TT is typical. The string HT has probability $9/100$ and information per toss $\tfrac12\log_2(100/9)=\log_210-\log_23$. That is $\tfrac45\log_23>\tfrac45\cdot\tfrac32=\tfrac65$ above $H$, so HT is not typical, and neither is TH. The string HH has information per toss $\log_210$, which is $\tfrac95\log_23>\tfrac12$ above $H$. So $T_2(\tfrac12)=\{\mathrm{TT}\}$, with probability $81/100$. Figure~\ref{fig:typicalcoin} shows the four strings. One string out of four carries most of the probability.
+\end{examplex}
 
 \begin{figure}[ht]
 \centering
 \fig{ch07-typicalcoin}
-\caption{Two independent tosses with $P(H)=1/10$ and $P(T)=9/10$. Only TT is typical for tolerance $\varepsilon=1/2$. Its exact probability is $81/100$; the other three strings carry $19/100$ together. For longer messages, the typical-set theorem controls both probability and count, without saying that any single string must be probable.}
+\caption{The four strings of two tosses with $P(H)=\tfrac1{10}$. At tolerance $\varepsilon=\tfrac12$ only TT is typical, and it carries probability $\tfrac{81}{100}$. The other three strings share the remaining $\tfrac{19}{100}$.}
 \label{fig:typicalcoin}
 \end{figure}
 
+Two tosses are few. The theorem says what happens for many.
+
 \begin{theorem}[typical sequences]\label{thm:aep}
-Let $X$ take values in a finite alphabet, and let a string be $n$ independent copies of $X$. Let $\varepsilon>0$. The set of strings of length $n$ whose probability $p$ satisfies
+Let $X$ take values in a finite alphabet, and let a string be $n$ independent copies of $X$. Let $\varepsilon>0$. The set $T_n(\varepsilon)$ of strings of length $n$ whose probability $p$ satisfies
 \[
  2^{-n(H(X)+\varepsilon)}\le p\le 2^{-n(H(X)-\varepsilon)}
 \]
-has probability tending to $1$. Denote this set by $T_n(\varepsilon)$. For all sufficiently large $n$ its number of strings satisfies
+has probability tending to $1$ as $n\to\infty$. For all sufficiently large $n$ its number of strings satisfies
 \[
  \frac12\,2^{n(H(X)-\varepsilon)}<|T_n(\varepsilon)|\le2^{n(H(X)+\varepsilon)}.
 \]
-For this fixed tolerance $\varepsilon$, the number of typical strings lies between exponential scales $2^{n(H-\varepsilon)}$ and $2^{n(H+\varepsilon)}$, up to a fixed factor. These bounds approach the exact entropy exponent \emph{as the tolerance decreases}; they do not assert an exact exponent $H$ for every fixed $\varepsilon$.
 \end{theorem}
 \begin{proof}
-Let $I=\log_2(1/p_X)$ and let $I_1,\ldots,I_n$ be independent copies, one for each symbol of the string. Then $\mathbb E[I]=H(X)$. The alphabet is finite and every mass in the support is positive, so $I$ is bounded: $0\le I\le M$ with $M=\max_a\log_2(1/p_a)<\infty$. Hence $\operatorname{Var} I\le\mathbb E[I^2]\le M^2$. A string of probability $p$ lies in $T_n(\varepsilon)$ if and only if $\bigl|-\frac1n\log_2 p-H(X)\bigr|\le\varepsilon$, and $-\frac1n\log_2 p$ is the average of the $I_j$. The typical set is the event $|\bar I_n-H(X)|\le\varepsilon$. Its complement is contained in the event $|\bar I_n-H(X)|\ge\varepsilon$. Chebyshev's inequality from Volume~1 gives
+\emph{Probability.} Let $I=\log_2(1/p_X)$ be the information of one symbol, and let $I_1,\ldots,I_n$ be the informations of the $n$ symbols of the string. They are independent copies of $I$, and $\mathbb E[I]=H(X)$. The alphabet is finite and every mass in the support is positive, so $I$ is bounded, and its variance $\sigma^2$ is finite. A string lies in $T_n(\varepsilon)$ exactly when the average $\bar I_n=(I_1+\cdots+I_n)/n$ lies within $\varepsilon$ of $H(X)$. Chebyshev's inequality from Volume~1 gives
 \[
- P\bigl(|\bar I_n-H(X)|\ge\varepsilon\bigr)\le\frac{M^2}{n\varepsilon^2}.
+ P\bigl(|\bar I_n-H(X)|>\varepsilon\bigr)\le\frac{\sigma^2}{n\varepsilon^2},
 \]
-The right-hand side tends to $0$, so $P(T_n(\varepsilon))\to1$. This is a finite-$n$ bound, not only a limit: once $n>2M^2/\varepsilon^2$ the probability of the typical set exceeds $1/2$.
+which tends to $0$. So $P(T_n(\varepsilon))\to1$. In particular $P(T_n(\varepsilon))>\tfrac12$ as soon as $n>2\sigma^2/\varepsilon^2$.
 
-Each string in $T_n(\varepsilon)$ has mass at least $2^{-n(H+\varepsilon)}$, and the total mass of any set of strings is at most $1$, so $|T_n(\varepsilon)|\le 2^{n(H+\varepsilon)}$. In the other direction, once the total mass of $T_n(\varepsilon)$ exceeds $1/2$, and each of its strings has mass at most $2^{-n(H-\varepsilon)}$, the number of them exceeds $(1/2)$ divided by that mass, which is $\tfrac12\,2^{n(H-\varepsilon)}$. The threshold $n>2M^2/\varepsilon^2$ is a sufficient condition for that mass, read off from Chebyshev. It is not claimed to be the smallest such $n$.
+\emph{Upper count.} Every string in $T_n(\varepsilon)$ has probability at least $2^{-n(H+\varepsilon)}$, and the probabilities of all strings add to $1$. So there are at most $2^{n(H+\varepsilon)}$ of them. This holds for every $n$.
+
+\emph{Lower count.} Every string in $T_n(\varepsilon)$ has probability at most $2^{-n(H-\varepsilon)}$. Once $P(T_n(\varepsilon))>\tfrac12$, the number of strings is more than $\tfrac12$ divided by that largest probability, which is $\tfrac12\,2^{n(H-\varepsilon)}$.
 \end{proof}
 
-The quantifiers matter. First fix $\varepsilon>0$ and let $n$ grow. Only then make $\varepsilon$ small to identify the entropy rate. For a strongly biased coin, choose $\varepsilon$ so large that it exceeds the difference between $H$ and the information of every possible symbol. Every length-$n$ string is then typical, and the typical set contains $2^n$ elements even though $H<1$. Therefore a fixed-tolerance typical set need not have exact exponential growth rate $H$. What the theorem proves is the useful two-sided bound, with rates $H-\varepsilon$ and $H+\varepsilon$.
-
-For the coin with heads probability $1/10$, the larger information is $\log_2 10<10/3$, so $M^2<100/9$. At tolerance $\varepsilon=1/2$,
+Put numbers in. For the coin with $P(H)=1/10$, the information $I$ takes the value $\log_210$ with probability $1/10$ and $\log_2(10/9)$ with probability $9/10$. A variable with two values $u$ and $v$, taken with probabilities $p$ and $1-p$, has variance $p(1-p)(u-v)^2$. Here $u-v=\log_29=2\log_23$, so
 \[
- \frac{2M^2}{\varepsilon^2}<\frac{2\cdot 100/9}{1/4}=\frac{800}9<89.
+ \sigma^2=\tfrac9{100}\cdot4(\log_23)^2<\tfrac{9}{25}\cdot\tfrac{64}{25}<1.
 \]
-Chebyshev therefore guarantees $P(T_n(1/2))>1/2$ for every $n\ge 89$, and the two count bounds of the theorem are in force from that $n$ on. The two-toss set above has probability $81/100$, which is already larger than $1/2$, but $n=2$ is far below $89$: the guarantee is sufficient, and this particular coin crosses $1/2$ earlier than the estimate sees. The decimal evaluation of $H$ is not an input to the guarantee.
+At $\varepsilon=\tfrac12$, Chebyshev bounds the chance of an atypical string by $4/n$. From $n=9$ on, the typical set carries more than half the probability, and the two count bounds hold.
 
-For a fair coin, every one of the $2^n$ binary strings has mass $2^{-n}$: the typical set can be the whole space. For the coin of heads probability $1/10$, the bound already computed gives $H<\tfrac{19}{30}<1$. Once $0<\varepsilon<\tfrac{11}{30}$, one has $H+\varepsilon<1$, so $|T_n(\varepsilon)|\le 2^{n(H+\varepsilon)}$ is a vanishing fraction of the $2^n$ strings. The probability of that small set tends to $1$. The two-toss picture is the same phenomenon at $n=2$: one string out of four carries the typical mass. The theorem supplies both an upper and a lower exponential bound. It does not give the exact count of any one finite sample.
+\begin{think}
+For the coin with $P(H)=1/10$ and a small tolerance $\varepsilon$, what fraction of all $2^n$ strings is typical?
+\end{think}
+
+At most $2^{n(H+\varepsilon)}/2^n=2^{-n(1-H-\varepsilon)}$. Since $H<\tfrac12$, any $\varepsilon<\tfrac12$ makes the exponent negative, and the fraction tends to $0$. A vanishing fraction of the strings carries almost all the probability. Figure~\ref{fig:c07-aep} shows the same squeeze for a coin with $P(1)=1/5$: as $n$ grows, the information per symbol of a random string piles up at the entropy.
+
+\begin{figure}[ht]\centering\fig{ch04-aep}
+\caption{The law of the information per symbol, $-\frac1n\log_2p$, of a random string of $n$ independent bits with $P(1)=\tfrac15$, for $n=20$ (brown), $100$ (coral) and $500$ (charcoal). The mass gathers at the entropy $H(\tfrac15)\approx0.722$. The marked point at $\log_2\tfrac54\approx0.32$ is the all-zeros string, the most likely string of all, which is not typical.}
+\label{fig:c07-aep}
+\end{figure}
+
+The quantifiers matter. Fix $\varepsilon$ first, then let $n$ grow. The count is then pinned between the exponential rates $H-\varepsilon$ and $H+\varepsilon$, and only by letting $\varepsilon$ shrink afterwards do you recover the rate $H$ itself. A large tolerance can make every string typical. For the coin with $P(H)=1/10$, every string has information per toss between $\log_2(10/9)$ and $\log_210$, so any $\varepsilon\ge\log_210-H$ makes all $2^n$ strings typical.
+
+The theorem is a weak law: for each $n$, an atypical string is unlikely. The strong law says more about one infinite sequence of tosses. List the symbols in order of decreasing probability. The information of the symbol chosen by a uniform number is then a bounded nondecreasing step function of that number, and Theorem~\ref{thm:slln4} applies to it: almost surely, the information per symbol of the first $n$ tosses tends to $H$.
 
 \section{Prefix codes}
 
-Suppose a sender and receiver agree to encode $a$ as $0$ and $b$ as $01$. A string beginning with $01$ can cause trouble: the first bit might already be the whole first symbol. Without extra information, the receiver does not know when to stop.
+Suppose a sender writes $a$ as $0$ and $b$ as $01$. The receiver sees a $0$. Is that the whole letter $a$, or the start of $b$? The receiver has to wait and see, and with a longer list of words the waiting can go wrong. Exercise~\ref{ex:ambiguouscode} gives three words and one string of bits that splits into words in two ways.
 
-A \emph{binary code} assigns each source symbol $a$ a finite word $c(a)$ of zeros and ones. It is a \emph{prefix code} if no codeword is the beginning (prefix) of another. Imagine decoding by walking down a binary tree: read one bit per edge, emit a symbol upon reaching a marked leaf, and return to the root for the next symbol. No separator is required.
+The questioning game of the opening never has this trouble. Its answers form a tree: from the first question, ``yes'' ends the game at $a$, and ``no'' leads to the next question. Write $0$ for yes and $1$ for no, and the letters get the words $0$, $10$, $110$, $111$. Figure~\ref{fig:prefix} draws that tree. A receiver walks down the tree, one bit per edge, and knows the letter is finished on reaching a leaf. Then it starts again at the root. No separator is needed.
 
-We would like common symbols to have short words, leaving longer words for rare symbols. Yet not every list of lengths fits in a prefix tree. The next theorem gives an exact test.
+\begin{definitionx}[prefix code]
+A \emph{binary code} gives each symbol $a$ a finite word $c(a)$ of zeros and ones, of length $\ell(a)$. It is a \emph{prefix code} if no word is the beginning of another word.
+\end{definitionx}
+
+\begin{figure}[ht]
+\centering
+\fig{ch07-prefixtree}
+\caption{The questioning game as a prefix code. The four letters, of probabilities $\tfrac12$, $\tfrac14$, $\tfrac18$, $\tfrac18$, get the words $0$, $10$, $110$, $111$. Every word ends at a leaf, so no word begins another. The average length is $\tfrac74$ bits, which equals the entropy.}
+\label{fig:prefix}
+\end{figure}
+
+Common symbols should get short words. Short words are expensive, though: a word of length $1$ uses up half of all possible continuations. Can a prefix code have lengths $1,1,2$? Two words of length $1$ are $0$ and $1$, and every longer word begins with one of them. So no. The next theorem turns this into an exact test.
+
+\begin{think}
+Can a prefix code on four symbols have word lengths $1,2,2,3$? What about $1,2,3,3$?
+\end{think}
+
+Picture each word as an interval of $[0,1)$. The word $0$ is the left half, $10$ is the quarter $[\tfrac12,\tfrac34)$, $110$ is the eighth $[\tfrac34,\tfrac78)$, and so on. A word of length $\ell$ is an interval of length $2^{-\ell}$, and a word begins another exactly when its interval contains the other's. In a prefix code the intervals are disjoint, so their lengths add to at most $1$. Figure~\ref{fig:c07-kraft} shows that $1,2,3,3$ fits exactly and $1,2,2,3$ needs $\tfrac98$ of the line.
+
+\begin{figure}[ht]\centering\fig{c07-kraft}
+\caption{A word of length $\ell$ owns an interval of length $2^{-\ell}$ in $[0,1)$, and prefix-free words own disjoint intervals. The lengths $1,2,3,3$ fill the line exactly. The lengths $1,2,2,3$ would need $\tfrac98$ of it, so no prefix code has them.}
+\label{fig:c07-kraft}
+\end{figure}
 
 \begin{theorem}[Kraft]\label{thm:kraft}
 If $c$ is a finite binary prefix code, allowing the empty word only for a one-symbol alphabet, and has word lengths $\ell(a)$, then $\sum_a 2^{-\ell(a)}\le 1$. Conversely, any nonnegative integers $\ell(a)$ with that sum at most $1$ are the lengths of some prefix code. Length $0$ (the empty word) is possible only when there is a single symbol.
 \end{theorem}
 \begin{proof}
-In a full binary tree, take any depth $L$ at least as large as every codeword length. There are $2^L$ words of that depth. A codeword of length $\ell\le L$ blocks its $2^{L-\ell}$ descendants, since none of those longer words can be another codeword. This uses the fraction $2^{L-\ell}/2^L=2^{-\ell}$ of the possible words at depth $L$. Prefix-freeness means the blocked sets are disjoint, so the sum is at most $1$. Conversely, sort the requested lengths as $\ell_1\le\cdots\le\ell_m$. Suppose the first $i-1$ codewords have been assigned, with none the prefix of another. Among the $2^{\ell_i}$ binary words of length $\ell_i$, the earlier words block exactly $\sum_{j<i}2^{\ell_i-\ell_j}$ descendants. Since
+\emph{The inequality.} Choose a depth $L$ at least as large as every word length. There are $2^L$ binary words of length $L$. A word of length $\ell\le L$ is the beginning of exactly $2^{L-\ell}$ of them, the fraction $2^{-\ell}$. If two codewords both began the same word of length $L$, the shorter of the two would begin the longer, which a prefix code forbids. So the sets of descendants are disjoint, and the fractions add to at most $1$.
+
+\emph{The converse.} Sort the requested lengths as $\ell_1\le\cdots\le\ell_m$ and choose words in that order. Suppose the first $i-1$ words are chosen, none beginning another. Each earlier word of length $\ell_j\le\ell_i$ begins exactly $2^{\ell_i-\ell_j}$ words of length $\ell_i$. These are the forbidden choices. Their number is at most
 \[
-\sum_{j\le i}2^{-\ell_j}\le\sum_{j\le m}2^{-\ell_j}\le1,
+ \sum_{j<i}2^{\ell_i-\ell_j}=2^{\ell_i}\sum_{j<i}2^{-\ell_j}<2^{\ell_i}\sum_{j\le i}2^{-\ell_j}\le2^{\ell_i},
 \]
-there are at most $2^{\ell_i}-1$ blocked words, so an unblocked word exists. Choose the first one in lexicographic order. Because every earlier word has length at most $\ell_i$ and we avoided its descendants, the new word creates no prefix conflict. Continue through all $m$ symbols.
+so some word of length $\ell_i$ is allowed. Take it. It does not begin an earlier word, because none is longer, and no earlier word begins it, because it was allowed. Continue through all $m$ lengths. The empty word begins every word, so it can be used only when it is the only word.
 \end{proof}
+
+\begin{examplex}[fitting lengths]
+For five symbols, are the lengths $2,2,2,3,3$ possible? The sum is $3\cdot\tfrac14+2\cdot\tfrac18=1$, so yes. The proof's recipe takes $00$, $01$, $10$, then $110$ and $111$. For the lengths $2,2,2,2,3$ the sum is $1+\tfrac18$, and no prefix code exists: the four words of length $2$ already use up the whole line.
+\end{examplex}
+
+Now choose lengths to match the surprises. The information $\log_2(1/p_a)$ is usually not an integer, so round it up.
 
 \begin{theorem}[Shannon's code]\label{thm:shannon}
 Let $\ell(a)=\lceil\log_2(1/p_a)\rceil$. Then $\sum 2^{-\ell(a)}\le 1$, so a prefix code of these lengths exists, and its expected length $L$ satisfies $H(X)\le L<H(X)+1$. If $X$ has just one possible value, this means the empty word of length $0$: no bit is required to tell the receiver which symbol occurred.
 \end{theorem}
 \begin{proof}
-$\ell(a)\ge\log_2(1/p_a)$, so $2^{-\ell(a)}\le p_a$ and the sum is at most $1$. Also $\ell(a)<\log_2(1/p_a)+1$, so $L=\sum p_a\ell(a)<\sum p_a\log_2(1/p_a)+1=H(X)+1$. The lower bound here follows term by term from $\log_2(1/p_a)\le\ell(a)$. More generally, \emph{every} binary prefix code has $L\ge H(X)$, even if its lengths were not chosen by rounding. Indeed, let $Z=\sum_a2^{-\ell(a)}\le1$ by Kraft, and set $q_a=2^{-\ell(a)}/Z$. Gibbs' inequality yields
+Since $\ell(a)\ge\log_2(1/p_a)$, one has $2^{-\ell(a)}\le p_a$, and the sum is at most $\sum p_a=1$. Kraft's theorem supplies the code. Since $\ell(a)<\log_2(1/p_a)+1$,
 \[
- H(X)\le\sum_a p_a\log_2(1/q_a)
- =\sum_a p_a\ell(a)+\log_2 Z\le L.
+ L=\sum_ap_a\ell(a)<\sum_ap_a\log_2\frac1{p_a}+1=H(X)+1.
+\]
+The lower bound $L\ge H(X)$ holds term by term here. It holds for \emph{every} prefix code, whatever its lengths, and that is the statement worth keeping. Let $Z=\sum_a2^{-\ell(a)}$, which is at most $1$ by Kraft, and put $q_a=2^{-\ell(a)}/Z$, a probability law. The inequality $\ln t\le t-1$ with $t=q_a/p_a$, exactly as in the proof of Proposition~\ref{prop:gibbs}, gives
+\[
+ \sum_ap_a\log_2\frac{q_a}{p_a}\le\frac1{\ln2}\sum_a(q_a-p_a)\le0,
+\]
+where the sums run over $p_a>0$. So
+\[
+ H(X)\le\sum_ap_a\log_2\frac1{q_a}=\sum_ap_a\ell(a)+\log_2Z\le L.
 \]
 \end{proof}
 
-The tree shows a prefix code that attains the entropy exactly.
-
-\begin{figure}[ht]
-\centering
-\fig{ch07-prefixtree}
-\caption{A complete binary prefix code. The four symbols have probabilities $1/2$, $1/4$, $1/8$, $1/8$ and words $0$, $10$, $110$, $111$. None of the four marked leaves is an ancestor of another. Kraft's sum is $1$, and the average length equals the entropy $7/4$ bits.}
-\label{fig:prefix}
-\end{figure}
-
-For example, a message consisting of $a$, $b$, $c$, $d$ is transmitted as $0\,10\,110\,111$. A decoder reads the tree from its root, emits a symbol at a leaf, and starts again. The expected length per symbol is
-\[
-L=\tfrac12\cdot1+\tfrac14\cdot2+\tfrac18\cdot3+\tfrac18\cdot3=\tfrac74.
-\]
-The entropy has exactly the same value. This is the special case where each mass is a negative power of $2$.
+For the letters of the opening, every probability is a power of $\tfrac12$, the rounding does nothing, and Shannon's lengths are $1,2,3,3$: the code of Figure~\ref{fig:prefix}, with $L=H=\tfrac74$. Nothing beats it, because nothing beats the entropy. The opening's guess is now a theorem: no questioning strategy averages fewer than $\tfrac74$ questions.
 
 \begin{examplex}[a law that is not dyadic]
-Take probabilities $1/2$, $1/3$ and $1/6$. Shannon's lengths are $\lceil\log_2 2\rceil=1$, $\lceil\log_2 3\rceil=2$ and $\lceil\log_2 6\rceil=3$. Kraft's sum is $1/2+1/4+1/8=7/8\le 1$, so the words $0$, $10$, $110$ form a prefix code. The expected length is
+Take probabilities $\tfrac12$, $\tfrac13$ and $\tfrac16$. Shannon's lengths are $\lceil\log_22\rceil=1$, $\lceil\log_23\rceil=2$ and $\lceil\log_26\rceil=3$. Kraft's sum is $\tfrac12+\tfrac14+\tfrac18=\tfrac78$, and the words $0$, $10$, $110$ form a prefix code. The expected length is
 \[
  L_S=\tfrac12\cdot 1+\tfrac13\cdot 2+\tfrac16\cdot 3=\tfrac53.
 \]
-The entropy is $H=\tfrac12\log_2 2+\tfrac13\log_2 3+\tfrac16\log_2 6=\tfrac23+\tfrac12\log_2 3$. The gap is
+The entropy is $H=\tfrac12\log_2 2+\tfrac13\log_2 3+\tfrac16\log_2 6=\tfrac23+\tfrac12\log_2 3$, so
 \[
- L_S-H=\tfrac53-\tfrac23-\tfrac12\log_2 3=1-\tfrac12\log_2 3.
+ L_S-H=1-\tfrac12\log_2 3,
 \]
-The bounds $\tfrac32<\log_2 3<\tfrac85$ give $\tfrac34<\tfrac12\log_2 3<\tfrac45$, so $\tfrac15<L_S-H<\tfrac14$. The gap is positive and strictly less than one bit.
+which lies between $\tfrac15$ and $\tfrac14$ by the bounds on $\log_23$.
 
-Merging the two smaller masses first produces a shorter code. Combine $1/3$ and $1/6$ into a node of mass $1/2$, then join that node to the remaining mass $1/2$. The resulting lengths are $1$, $2$ and $2$, with words $0$, $10$ and $11$. The expected length is
+The Kraft sum $\tfrac78$ is a warning: an eighth of the line is unused. Shorten the last word to $11$. The words $0$, $10$, $11$ still form a prefix code, and
 \[
- L_H=\tfrac12\cdot 1+\tfrac13\cdot 2+\tfrac16\cdot 2=\tfrac32.
+ L=\tfrac12\cdot 1+\tfrac13\cdot 2+\tfrac16\cdot 2=\tfrac32,
 \]
-The saving against Shannon's lengths is $1/6$ of a bit. Theorem~\ref{thm:huffman} says no prefix code beats this merge.
+a saving of $\tfrac16$ of a bit. Shannon's code is within one bit of the floor, but it need not be the best code.
 \end{examplex}
+
+\subsection*{Coding a pair}
+
+Suppose two symbols $X$ and $Y$ are sent together. One way is to send $X$ with a code made for its law, then send $Y$ with a code chosen after looking at $X$, made for the law of $Y$ given that value of $X$. The first part costs about $H(X)$ bits. The second costs about the entropy of $Y$ given the value of $X$, averaged over that value.
 
 \begin{proposition}[chain rule]\label{prop:chain}
 For finite-alphabet variables $X$ and $Y$, write $H(Y\mid X)=\sum_x P(X=x)\,H(Y\mid X=x)$, omitting outcomes of probability zero. Then $H(X,Y)=H(X)+H(Y\mid X)$.
 \end{proposition}
 \begin{proof}
-On every pair with positive probability, $P(X=x,Y=y)=P(X=x)P(Y=y\mid X=x)$. Split the logarithm:
+On every pair with positive probability, $P(X=x,Y=y)=P(X=x)\,P(Y=y\mid X=x)$. Take $\log_2$ of the reciprocals, which turns the product into a sum:
 \[
- -\log_2 P(X=x,Y=y)=-\log_2 P(X=x)-\log_2 P(Y=y\mid X=x).
+ \log_2\frac1{P(X=x,Y=y)}=\log_2\frac1{P(X=x)}+\log_2\frac1{P(Y=y\mid X=x)}.
 \]
-Average over the joint law. Summing out $y$ in the first sum recovers $P(X=x)$, so that sum is $H(X)$. The inner sum over $y$ in the second term is the conditional entropy of $Y$ given $X=x$, and the outer average is $H(Y\mid X)$.
+Multiply by $P(X=x,Y=y)$ and add over all pairs. The left side gives $H(X,Y)$. In the first term on the right, adding over $y$ first leaves $P(X=x)$, and the sum is $H(X)$. In the second term, write $P(X=x,Y=y)=P(X=x)P(Y=y\mid X=x)$. For each $x$ the inner sum over $y$ is $H(Y\mid X=x)$, and the outer sum is $H(Y\mid X)$.
 \end{proof}
 
-If $X$ is a fair bit and $Y=X$, then $H(Y\mid X)=0$ and $H(X,Y)=H(X)=1$. The pair does not carry two bits. If instead $X$ and $Y$ are independent, the conditional law of $Y$ does not depend on $X$, so $H(Y\mid X)=H(Y)$ and the joint entropy is the sum of the marginals. Iterating gives $H(X_1,\ldots,X_n)=nH(X)$ for i.i.d.\ copies, which is the count used for block codes below. The direct expansion of $\log_2$ of a product, written in that section, is the same identity without naming the conditional entropy.
+Two extreme cases show what the rule says. If $X$ is a fair bit and $Y=X$, then $H(Y\mid X)=0$ and $H(X,Y)=1$. The pair carries one bit, not two. If $X$ and $Y$ are independent, the law of $Y$ given $X=x$ is the law of $Y$, so $H(Y\mid X)=H(Y)$ and $H(X,Y)=H(X)+H(Y)$. For $n$ independent copies of $X$, applying the rule $n-1$ times gives $H(X_1,\ldots,X_n)=nH(X)$.
+
+\subsection*{Coding with the wrong law}
+
+What does a mistake cost? Suppose the source has law $p$, but the code was built for a law $q$, with lengths $\log_2(1/q_a)$. Then the average length is $\sum_ap_a\log_2(1/q_a)$, and the excess over the best possible is
+\[
+ \sum_ap_a\log_2\frac1{q_a}-\sum_ap_a\log_2\frac1{p_a}=\sum_ap_a\log_2\frac{p_a}{q_a}.
+\]
+
+\begin{examplex}[the cost of a wrong guess]
+The source sends $a,b,c$ with probabilities $\tfrac12,\tfrac14,\tfrac14$. Its own code $0$, $10$, $11$ averages $\tfrac32$ bits, which is its entropy. A code built for the law $\tfrac14,\tfrac14,\tfrac12$ uses $10$, $11$, $0$ instead. On the true source it averages $\tfrac12\cdot2+\tfrac14\cdot2+\tfrac14\cdot1=\tfrac74$ bits. The excess is $\tfrac14$, and the formula agrees: $\tfrac12\log_22+\tfrac14\log_21+\tfrac14\log_2\tfrac12=\tfrac14$.
+\end{examplex}
 
 \begin{theorem}[relative entropy]\label{thm:kl}
 Let $p$ and $q$ be probability masses on a finite set. If $q_a=0$ for some $a$ with $p_a>0$, set $D(p\|q)=+\infty$. Otherwise
@@ -181,14 +278,18 @@ Let $p$ and $q$ be probability masses on a finite set. If $q_a=0$ for some $a$ w
 Then $D(p\|q)\ge0$, with equality if and only if $p=q$.
 \end{theorem}
 \begin{proof}
-The infinite case is immediate. Otherwise the inequality $\ln t\le t-1$, with equality only at $t=1$, applied to $t=q_a/p_a$ gives
+The infinite case needs nothing. Otherwise apply $\ln t\le t-1$, with equality only at $t=1$, to $t=q_a/p_a$:
 \[
  \sum_{a:p_a>0}p_a\ln\frac{q_a}{p_a}\le\sum_{a:p_a>0}p_a\Bigl(\frac{q_a}{p_a}-1\Bigr)=\sum_{a:p_a>0}q_a-1\le0.
 \]
-Dividing by $\ln 2$ yields $-D(p\|q)\le0$. Equality requires $q_a/p_a=1$ whenever $p_a>0$, and also $\sum_{p_a>0}q_a=1$, so $q$ has no mass off the support of $p$. Thus $p=q$.
+Dividing by $-\ln 2$ gives $D(p\|q)\ge0$. Equality needs $q_a=p_a$ whenever $p_a>0$, and also $\sum_{p_a>0}q_a=1$, so $q$ puts no mass outside the support of $p$. Thus $p=q$.
 \end{proof}
 
-Gibbs' comparison is this statement with $q$ the uniform mass $1/m$, up to the change from $\log_2$ to the bound $\log_2 m$. The same quantity measures dependence.
+The number $D(p\|q)$ is the \emph{relative entropy} of $p$ against $q$. It is not symmetric in $p$ and $q$; Exercise~\ref{c07:ex:kldiv} computes both orders for one pair of coins. Gibbs' inequality is the special case where $q$ is uniform on $m$ values: then $D(p\|q)=\log_2m-H(p)$.
+
+\subsection*{What a pair shares}
+
+Return to the pair $(X,Y)$. Coding $X$ and $Y$ separately, each with its own best code, costs about $H(X)+H(Y)$ bits. Coding the pair as one symbol costs about $H(X,Y)$. The saving is what $X$ and $Y$ share.
 
 \begin{theorem}[mutual information]\label{thm:mutual}
 For finite-alphabet $X$ and $Y$,
@@ -198,100 +299,247 @@ For finite-alphabet $X$ and $Y$,
 equals $D(p_{X,Y}\|p_Xp_Y)$, the relative entropy of the joint law against the product of the marginals. In particular $I(X;Y)\ge0$, with equality if and only if $X$ and $Y$ are independent. The chain rule rewrites the same number as $H(X)-H(X\mid Y)$.
 \end{theorem}
 \begin{proof}
-Expand the relative entropy:
+Expand the relative entropy, over the pairs of positive probability:
 \[
  \sum_{x,y}p(x,y)\log_2\frac{p(x,y)}{p_X(x)p_Y(y)}
- = -H(X,Y)+H(X)+H(Y),
+ = -H(X,Y)+H(X)+H(Y).
 \]
-where a pair of probability zero is omitted. Theorem~\ref{thm:kl} gives the sign and the equality case. For the chain-rule form, $H(X,Y)=H(Y)+H(X\mid Y)$, so $I(X;Y)=H(X)-H(X\mid Y)$.
+Adding over $y$ in the term with $p_X(x)$ leaves $\sum_xp_X(x)\log_2(1/p_X(x))=H(X)$, and the same for $Y$. Theorem~\ref{thm:kl} gives the sign, and its equality case says $p(x,y)=p_X(x)p_Y(y)$ for all pairs, which is independence. For the last form, Proposition~\ref{prop:chain} with the roles exchanged gives $H(X,Y)=H(Y)+H(X\mid Y)$.
 \end{proof}
 
-Take $X$ fair, and given $X$ let $Y$ equal $X$ with probability $2/3$ and equal $1-X$ with probability $1/3$. The conditional law is Bernoulli with masses $2/3$ and $1/3$, so
-\[
- H(Y\mid X)=-\tfrac23\log_2\tfrac23-\tfrac13\log_2\tfrac13=\log_2 3-\tfrac23.
-\]
-Proposition~\ref{prop:chain} gives $H(X,Y)=1+\log_2 3-\tfrac23=\log_2 3+\tfrac13$. The marginal of $Y$ is
-\[
- P(Y=1)=\tfrac12\cdot\tfrac23+\tfrac12\cdot\tfrac13=\tfrac12,
-\]
-so $Y$ is fair, $H(Y)=1$, and
-\[
- I(X;Y)=\tfrac53-\log_2 3.
-\]
-The bounds $3/2<\log_2 3<8/5$ put this between $1/15$ and $1/6$. A sharper comparison gives the twelfth. Since $3^4=81$ and $3^8=6561$, one has $3^{12}=6561\cdot81=531441$, while $2^{19}=524288$. Thus $3^{12}>2^{19}$, so $\log_2 3>19/12$ and
-\[
- I(X;Y)<\tfrac53-\tfrac{19}{12}=\tfrac1{12}.
-\]
-Knowing $X$ reduces the uncertainty about $Y$ by less than a twelfth of a bit. The variables are not independent, and the mutual information says how far the joint law sits from the product law.
+\begin{examplex}[a number and its parity]
+Let $X$ be uniform on $\{0,1,2,3\}$ and let $Y$ be $0$ or $1$ as $X$ is even or odd. Then $H(X)=2$, $Y$ is a fair bit with $H(Y)=1$, and the pair takes four values, each with probability $\tfrac14$, so $H(X,Y)=2$. The mutual information is $2+1-2=1$ bit. Knowing $X$ tells you $Y$ completely. Knowing $Y$ halves the list of possible values of $X$, so $H(X\mid Y)=1$, and $H(X)-H(X\mid Y)=1$ again.
+\end{examplex}
 
-Shannon's code rounds the information of each symbol up to an integer. It is always within one bit per symbol of the entropy lower bound, but our example with probabilities $1/2,1/3,1/6$ shows it need not be optimal.
+\subsection*{The best code}
 
-Huffman's better method repeatedly joins the \emph{two least likely} symbols, treating their joined node as one new symbol of probability equal to the sum. Continue until one tree remains. On the way back, assign the two children of every node bits $0$ and $1$. The rare symbols tend to lie deeper because they have participated in more merges.
+Shannon's code rounds each surprise up, and the law $\tfrac12,\tfrac13,\tfrac16$ showed that the rounding can waste bits. David Huffman, a graduate student at MIT, found a code that wastes nothing that can be saved. It builds the tree from the bottom. Join the two least likely symbols under one new node, and give the node their total probability. Now there is one symbol fewer. Repeat until one tree remains. Then read each word from the root, writing $0$ and $1$ for the two branches at every node.
 
-Why does choosing the two smallest work? The proof shows that some optimal tree has its two least likely symbols as deepest siblings. Replacing those two leaves by one parent turns the coding problem into a smaller one with the same structure.
+
+\begin{examplex}[ABRACADABRA]
+The word ABRACADABRA has eleven letters: A five times, B and R twice each, C and D once each. Code the letters with their frequencies as weights. Merge C and D (weight $2$). Three nodes now have weight $2$: B, R and the new node. Merge B and R (weight $4$). Merge the nodes of weights $2$ and $4$ (weight $6$). Last, merge A with that node. Figure~\ref{fig:c07-huffman} shows the tree. The words are $0$ for A and $100$, $101$, $110$, $111$ for B, R, C, D, and the whole word costs
+\[
+ 5\cdot1+2\cdot3+2\cdot3+1\cdot3+1\cdot3=23\text{ bits}.
+\]
+A fixed-length code needs $3$ bits for each of five letters, $33$ bits in all. The entropy of the letter frequencies is
+\[
+ \tfrac5{11}\log_2\tfrac{11}5+2\cdot\tfrac2{11}\log_2\tfrac{11}2+2\cdot\tfrac1{11}\log_211\approx2.04
+\]
+bits per letter, about $22.4$ bits for the word. Huffman's code is within one bit of that floor for the whole word.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{c07-huffman}
+\caption{Huffman's merges for the letter counts of ABRACADABRA. The two lightest nodes are joined at each step, in the order marked. The frequent letter A ends one step below the root; the rare letters end three steps down.}
+\label{fig:c07-huffman}
+\end{figure}
+
+There was a choice at the second merge: any two of the three nodes of weight $2$ could be joined. Joining C and D's node with R instead gives the lengths $1,2,3,4,4$ for A, B, R, C, D, and the total $5+4+6+4+4=23$ is the same. The theorem says every such choice is optimal.
 
 \begin{theorem}[Huffman merge]\label{thm:huffman}
 For a finite alphabet of at least two symbols, repeatedly merging two nodes of smallest probability, and giving the two children one extra bit, produces a binary prefix code of minimal expected length.
 \end{theorem}
 \begin{proof}
-Proceed by induction on the number $m$ of symbols. For $m=2$ the words $0$ and $1$ have expected length $1$. The empty word is a prefix of every word, so neither symbol of a two-symbol prefix code can be assigned the empty word. Both lengths are at least $1$, and the expected length is at least $1$.
+Induct on the number $m$ of symbols. Two facts about optimal codes come first. An optimal code exists, because only finitely many prefix codes have all lengths at most $m-1$, and a code with a longer word can be shortened without loss by the first fact below.
 
-Suppose $m\ge 3$, and that the claim is known for alphabets of size $m-1$. Among prefix codes, one of minimal length may be taken to be a full tree: a node with only one child can be deleted, and every word below it shortens by one bit. In a full tree every deepest leaf has a sibling. Let $p\le q$ be the two smallest probabilities, carried by symbols $x$ and $y$, and start from an optimal full tree. Every symbol has probability at least $p$. If $x$ is already at maximum depth, leave the tree as it is. If it is not, a deepest leaf has probability $r\ge p$. The expected length changes by $(p-r)$ times the positive difference of depths. A strict inequality $r>p$ would shorten an optimal code, so that case does not occur. The remaining case is $r=p$, the swap leaves the length unchanged, and a lightest symbol now sits at maximum depth. Call that symbol $x$ still. Its sibling is a leaf: the depth is already maximal, and an internal sibling would have a child at greater depth. Let that leaf have probability $s$. Every symbol other than $x$ has probability at least $q$, so $s\ge q$. If $y$ is already the sibling, stop. If not, swapping $y$ into the sibling slot changes the length by $(q-s)$ times the difference of depths. Equal depths make that factor $0$, so the length does not change even when $s>q$. A positive depth gap and $s>q$ would shorten an optimal code, so that case does not occur. The case $s=q$ leaves the length unchanged whether or not the depths agree. Thus there is an optimal code in which the two lightest symbols are siblings at maximum depth.
+\emph{Fact 1: some optimal code is a full tree.} Draw a prefix code as a tree whose leaves are the codewords. If an internal node has only one child, delete that edge and lift the subtree one level. Every word below gets one bit shorter, the code stays prefix-free, and the expected length does not increase. Repeating this gives a full tree, in which every internal node has two children.
 
-Delete those two sibling leaves and give their parent their combined probability. The code that remains is a prefix code for an alphabet of $m-1$ symbols, and the original expected length is the reduced length plus the combined probability. By induction the reduced code may be replaced by a Huffman code for the reduced alphabet without increasing its length. Putting the two light symbols back as children of the merged node is exactly one run of the merge procedure, and it is optimal.
+\emph{Fact 2: in some optimal full tree, two least likely symbols are sibling leaves at the greatest depth.} Let $D$ be the greatest depth. A leaf at depth $D$ has a sibling, since the tree is full, and that sibling is a leaf, since a child of it would lie deeper than $D$. Call the two positions $U$ and $V$. Let $x$ and $y$ be two symbols of smallest probability, $p_x\le p_y\le p_w$ for every other symbol $w$. Exchange $x$ with the symbol $u$ at $U$. The expected length changes by
+\[
+ p_x(D-d_x)+p_u(d_x-D)=(p_x-p_u)(D-d_x)\le0,
+\]
+where $d_x$ was the depth of $x$, because $p_x\le p_u$ and $D\ge d_x$. Then exchange $y$ with the symbol $w$ at $V$. Now $w\ne x$, so $p_y\le p_w$, and the same computation shows that the length does not increase. The code stays optimal, and $x,y$ sit at $U,V$.
+
+\emph{Induction.} For $m=2$ both words must be nonempty, since the empty word begins every word. So every code has expected length at least $1$, and Huffman's words $0$ and $1$ achieve it. Let $m\ge3$. Huffman's first step merges $x$ and $y$ into a new symbol $z$ with $p_z=p_x+p_y$, leaving an alphabet of $m-1$ symbols. Any prefix code for the smaller alphabet becomes one for the original by replacing the word of $z$ with its two extensions by $0$ and $1$, and the expected length grows by exactly $p_x+p_y$. The code of Fact~2 runs this backwards: collapsing the sibling leaves of $x$ and $y$ into their parent gives a code for the smaller alphabet whose length is the optimum minus $p_x+p_y$. So the optimum for $m$ symbols is the optimum for $m-1$ symbols plus $p_x+p_y$. Huffman's procedure continues with the smaller alphabet, where by induction it is optimal, and then adds $p_x+p_y$. It reaches the optimum.
 \end{proof}
 
 \section{Coding long blocks}
 
-A codeword cannot have a fractional number of bits. For example, a coin may have entropy about $0.469$ bits, but a one-toss, two-symbol lossless prefix code still needs different words for heads and tails.
+A codeword has a whole number of bits. A coin with $P(H)=1/10$ has entropy about $0.469$ bits, but a code for one toss still needs a word for heads and a word for tails, and so at least one bit per toss. Huffman's code cannot help: for two symbols its words are $0$ and $1$.
 
-The trick is to encode an entire block of $n$ tosses as one symbol from a much larger alphabet. Then the rounding overhead is less than \emph{one bit per block}, not one bit per original toss. Spread over $n$ tosses, it is less than $1/n$ per symbol.
+The way out is to code many tosses at once. A block of $n$ tosses is one symbol from an alphabet of $2^n$ blocks. The rounding loss is now less than one bit per \emph{block}, which is less than $1/n$ per toss.
 
-Coding one symbol at a time wastes up to one bit per symbol because lengths must be integers. Coding a block of $n$ independent symbols reduces that overhead to less than one bit per \emph{block}. A block is one symbol from the finite alphabet $A^n$. Its entropy is
+\begin{examplex}[pairs of tosses]
+Code pairs of tosses of the coin with $P(H)=1/10$. The four pairs have probabilities $0.81$ (TT), $0.09$ (TH), $0.09$ (HT) and $0.01$ (HH). Huffman merges HH with one of the pairs of weight $0.09$, giving $0.10$; then the other pair of weight $0.09$ with that node, giving $0.19$; then TT with the rest. The lengths are $1,2,3,3$, and the expected length per pair is
 \[
-H(X_1,\ldots,X_n)=-\sum_{a_1,\ldots,a_n}\prod_{i=1}^np_{a_i}
-  \log_2\Bigl(\prod_{i=1}^np_{a_i}\Bigr)
-=nH(X),
+ 0.81\cdot1+0.09\cdot2+0.09\cdot3+0.01\cdot3=1.29.
 \]
-by expanding the logarithm and summing the other coordinates to $1$. Apply Shannon's code to the block law. There is a prefix code with average length $L_n$ satisfying
+That is $0.645$ bits per toss. A third of the cost of the one-toss code is gone, and the entropy says that at most another $0.18$ bits per toss can ever be saved.
+\end{examplex}
+
+The block has entropy $nH(X)$, by the chain rule for independent copies. Apply Shannon's code to the block law. There is a prefix code for blocks with expected length $L_n$ satisfying
 \[
 nH(X)\le L_n<nH(X)+1,
-\qquad H(X)\le\frac{L_n}{n}<H(X)+\frac1n.
+\qquad\text{so}\qquad H(X)\le\frac{L_n}{n}<H(X)+\frac1n.
 \]
-So the entropy is the best achievable average number of bits per original symbol, in the limit of coding long independent blocks with prefix codes. This statement is a source-coding theorem. It makes no claim about dependence or communication through a noisy channel.
+The lower bound holds for every prefix code on blocks, by Theorem~\ref{thm:shannon}. So the entropy is exactly the best average number of bits per symbol that prefix codes on long blocks of independent symbols can reach. This is Shannon's \emph{source-coding theorem} for such sources.
 
-The bound $L_n/n<H+1/n$ does not say that the first block length already beats a one-symbol code. Take the masses $1/2$, $1/3$, $1/6$ again, and code independent pairs. The nine blocks and Shannon's lengths $\lceil\log_2(1/p)\rceil$ are
-\begin{center}
-\begin{tabular}{crr}
-block & probability & length\\
-$aa$ & $1/4$ & $2$\\
-$ab$, $ba$ & $1/6$ & $3$\\
-$bb$ & $1/9$ & $4$\\
-$ac$, $ca$ & $1/12$ & $4$\\
-$bc$, $cb$ & $1/18$ & $5$\\
-$cc$ & $1/36$ & $6$.
-\end{tabular}
-\end{center}
-The expected length is
+Figure~\ref{fig:c07-blocks} shows the two codes for blocks of up to twelve tosses. Shannon's lengths stay under $H+1/n$, as promised, but they do not improve at every step. Huffman's code is never worse, and at $n=12$ it is within a thousandth of a bit of the entropy.
+
+\begin{figure}[ht]\centering\fig{c07-blocks}
+\caption{Bits per toss when blocks of $n$ tosses of the coin with $P(H)=\tfrac1{10}$ are coded as single symbols, computed exactly. Shannon's rounded lengths (rust circles) stay below $H+\tfrac1n$ (grey curve) but wander. Huffman's code (charcoal dots) is the best possible for each $n$, and both approach the entropy $H\approx0.469$ (dashed line).}
+\label{fig:c07-blocks}
+\end{figure}
+
+The typical-set theorem says what the block codes exploit. Most of the probability sits on roughly $2^{nH}$ typical blocks, not on all $2^n$. A code that gives the typical blocks words of about $nH$ bits, and the rest anything at all, already does nearly as well as the best code.
+
+\begin{beauty}
+Three questions in this chapter had the same answer. How many yes-or-no questions does it take, on average, to find a symbol? How short can a code be? How many strings of length $n$ carry the probability? The answers are $H$ questions, $H$ bits per symbol, and about $2^{nH}$ strings. The first two are about one symbol and the third is about long strings, yet one number answers all three. The logarithm makes that possible. It turns products of probabilities into sums of surprises, and a sum of independent surprises obeys the law of large numbers.
+\end{beauty}
+
+\section{Workshop: must some element be common?}
+
+A family $\mathcal F$ of subsets of $\{1,\ldots,n\}$ is \emph{union-closed} when the union of any two of its sets is again in $\mathcal F$. Here is the question. In a union-closed family with at least two sets, must some element lie in many of the sets? The \emph{frequency} of an element $i$ is the fraction of the sets of $\mathcal F$ that contain $i$.
+
+Start with small families. The family $\{\varnothing,\{1\}\}$ is union-closed, and the element $1$ lies in half of its sets. All eight subsets of $\{1,2,3\}$ form a union-closed family, and each element lies in exactly half of them. Figure~\ref{fig:c07-unionclosed} shows the family
 \[
- L_2=\tfrac14\cdot2+2\cdot\tfrac16\cdot3+\tfrac19\cdot4+2\cdot\tfrac1{12}\cdot4+2\cdot\tfrac1{18}\cdot5+\tfrac1{36}\cdot6=\tfrac{10}3.
+ \mathcal F=\bigl\{\varnothing,\{1\},\{2\},\{1,2\},\{1,2,3\}\bigr\}.
 \]
-Per original symbol this is $5/3$, the same as Shannon's one-symbol code for this law. The overhead has not yet fallen. Huffman merging does better. At each step join two lightest nodes present at that moment: $cc$ with $bc$ (mass $1/12$); $cb$ with $ac$ (mass $5/36$); $ca$ with the first node (mass $1/6$); $bb$ with the second node (mass $1/4$); $ab$ with $ba$ (mass $1/3$); the third node with $aa$ (mass $5/12$); the fourth with the fifth (mass $7/12$); those two with each other. After the first merge, $cb$ has mass $2/36$ and is the unique lightest node. The three nodes of mass $3/36$ are the node just formed, $ac$, and $ca$, so the next step may join $cb$ to any one of them. The list joins it to $ac$. The resulting lengths are $2$ for $aa$, $3$ for $ab$, $ba$, $bb$ and $ca$, and $4$ for $ac$, $bc$, $cb$ and $cc$. The expected length is
+Check the unions: $\{1\}\cup\{2\}=\{1,2\}$, and every other union is one of the two sets. The elements $1$ and $2$ lie in three of the five sets.
+
+\begin{figure}[ht]\centering\fig{c07-unionclosed}
+\caption{The eight subsets of $\{1,2,3\}$, with a union-closed family of five sets in rust. The union of any two rust sets is rust. The elements $1$ and $2$ each lie in three of the five sets, more than half.}
+\label{fig:c07-unionclosed}
+\end{figure}
+
+In every example some element lies in at least half the sets. In 1979 P\'eter Frankl conjectured that this is always so. The conjecture is still open.
+
+\subsection*{A first attempt}
+
+The union of all the sets of $\mathcal F$ is in $\mathcal F$, because $\mathcal F$ is closed under unions of two sets, and so, step by step, under finite unions. So every element of that big set lies in at least one set of $\mathcal F$, a frequency of at least $1/|\mathcal F|$. That bound shrinks as the family grows. Counting arguments of this kind gave better bounds, but every one of them shrank as the family grew. For more than forty years nobody could prove that some element lies in even one percent of the sets.
+
+\subsection*{The change of view}
+
+In 2022 Justin Gilmer found the missing idea. Stop looking at one set. Choose two sets $A$ and $B$ of $\mathcal F$, independently and uniformly at random, and look at their union $C=A\cup B$. Union-closure says that $C$ is again in $\mathcal F$, and $C$ takes at most $|\mathcal F|$ values. Gibbs' inequality then gives
 \[
- \tfrac14\cdot2+3\Bigl(\tfrac16+\tfrac16+\tfrac19+\tfrac1{12}\Bigr)+4\Bigl(\tfrac1{12}+\tfrac1{18}+\tfrac1{18}+\tfrac1{36}\Bigr)=\tfrac{107}{36}.
+ H(C)\le\log_2|\mathcal F|=H(A).
 \]
-Per original symbol this is $107/72$. Since $107<108$, one has $107/72<108/72=3/2$, and $3/2<5/3$. The block code is shorter than both the one-symbol Huffman length $3/2$ and Shannon's one-symbol length $5/3$. Two symbols are already enough for the merge to beat both one-symbol codes. The Shannon bound promised only that some larger $n$ would push the overhead under any fixed positive number.
+The union cannot be more random than one uniform set.
 
-The typical-set theorem tells us what the code is exploiting. Most of the probability is carried by roughly $2^{nH}$ likely blocks, rather than by all $|A|^n$ possible blocks. The integer-length argument shows how that saving becomes a real code.
+Now suppose every element is rare. Look at one element, of frequency $p$. It lies in $A$ with probability $p$, and in $C$ with probability $1-(1-p)^2=2p-p^2$, because it has two chances. For $p=1/10$ that is $0.19$, and $H(0.19)\approx0.70$ is half as large again as $H(0.1)\approx0.47$. For small $p$ the ratio $H(2p-p^2)/H(p)$ approaches $2$. So, element by element, the union looks more random than one set, and that contradicts the display. A rare-element family cannot be union-closed.
 
-Entropy counted the likely outcomes of a long independent experiment; coding turned those probabilities into shorter descriptions. The same fair coin flips can instead be read as movements: write $+1$ for heads and $-1$ for tails and add the signs in order. Chapter~8 asks how far the resulting random walk wanders, whether it returns, and why the dimension of space matters.
+The flaw in this sketch is that the elements of a random set are not independent, and entropy is not simply a sum over elements. The chain rule repairs it: it adds the elements one at a time, each one conditioned on the earlier ones. Two tools are needed.
+
+\begin{lemmax}[conditioning reduces entropy]
+Let $X$ and $W$ take finitely many values, and let $Y=f(W)$ be a function of $W$. Then $H(X\mid W)\le H(X\mid Y)$.
+\end{lemmax}
+\begin{proof}
+Fix a value $y$ of $Y$ with $P(Y=y)>0$, and work with the probability $P(\,\cdot\mid Y=y)$. Under it, Theorem~\ref{thm:mutual} says that the mutual information of $X$ and $W$ is nonnegative, so the entropy of $X$ is at least the conditional entropy of $X$ given $W$:
+\[
+ H(X\mid Y=y)\ge\sum_wP(W=w\mid Y=y)\,H(X\mid W=w,\,Y=y).
+\]
+Only the $w$ with $f(w)=y$ have positive weight, and for them the event $\{W=w,\,Y=y\}$ is the event $\{W=w\}$. Multiply by $P(Y=y)$ and add over $y$. The left side becomes $H(X\mid Y)$. On the right, $P(Y=y)P(W=w\mid Y=y)=P(W=w)$, and each $w$ appears once, so the right side becomes $H(X\mid W)$.
+\end{proof}
+
+For a number $u\in[0,1]$, write $H(u)$ for the entropy of a coin with $P(H)=u$, as in Figure~\ref{fig:c07-binaryentropy}, with $H(0)=H(1)=0$.
+
+\begin{theoremx}[Gilmer's method]
+Suppose that $c>1$ is such that $\mathbb E\,H(UV)\ge c\,\mathbb E[U]\,\mathbb E\,H(U)$ for every pair of independent, identically distributed random variables $U,V$ with finitely many values in $[0,1]$. Then in every finite union-closed family $\mathcal F$ with at least two sets, some element has frequency at least $1-\frac1c$.
+\end{theoremx}
+\begin{proof}
+Let the ground set be $\{1,\dots,n\}$, and write a set as its indicator vector in $\{0,1\}^n$. Let $A$ and $B$ be independent and uniform on $\mathcal F$, and $C=A\cup B$, with coordinates $C_i=\max(A_i,B_i)$. Write $A_{<i}=(A_1,\dots,A_{i-1})$, and similarly $B_{<i}$ and $C_{<i}$; for $i=1$ these are empty and carry no information. Suppose every element has frequency at most $p$. We show that $c(1-p)\le1$.
+
+\emph{One set.} For a vector $a$ with $P(A_{<i}=a)>0$, let $u_i(a)=P(A_i=0\mid A_{<i}=a)$, and put $U_i=u_i(A_{<i})$ and $V_i=u_i(B_{<i})$. These are independent, with the same law, and finitely many values in $[0,1]$. Averaging over $a$ gives $\mathbb E[U_i]=P(A_i=0)\ge1-p$. Given $A_{<i}=a$, the bit $A_i$ is a coin with $P(A_i=0)=u_i(a)$, so its conditional entropy is $H(u_i(a))$. The chain rule, used $n-1$ times, and the uniform law of $A$ give
+\[
+\log_2|\mathcal F|=H(A)=\sum_{i=1}^nH(A_i\mid A_{<i})=\sum_{i=1}^n\mathbb E\,H(U_i).
+\]
+
+\emph{The union.} The vector $C_{<i}$ is a function of $(A_{<i},B_{<i})$, so the lemma gives $H(C_i\mid C_{<i})\ge H(C_i\mid A_{<i},B_{<i})$. Given $A_{<i}=a$ and $B_{<i}=b$, the bits $A_i$ and $B_i$ are independent, because $A$ and $B$ are, and $C_i=0$ exactly when both are $0$. That has probability $u_i(a)u_i(b)$. So $H(C_i\mid A_{<i},B_{<i})=\mathbb E\,H(U_iV_i)$. The chain rule for $C$ and the hypothesis give
+\[
+H(C)=\sum_{i=1}^nH(C_i\mid C_{<i})\ge\sum_{i=1}^n\mathbb E\,H(U_iV_i)\ge c\sum_{i=1}^n\mathbb E[U_i]\,\mathbb E\,H(U_i)\ge c(1-p)\log_2|\mathcal F|.
+\]
+The last step uses $\mathbb E\,H(U_i)\ge0$.
+
+\emph{Compare.} The union $C$ takes values in $\mathcal F$, so $H(C)\le\log_2|\mathcal F|$ by Proposition~\ref{prop:gibbs}. Since $|\mathcal F|\ge2$, $\log_2|\mathcal F|>0$, and dividing gives $c(1-p)\le1$, that is, $p\ge1-\frac1c$. Take for $p$ the largest frequency.
+\end{proof}
+
+Everything now rests on an inequality between numbers. The easy half is concavity. The function $H$ is concave on $[0,1]$, since $H''(u)=-\frac1{\ln 2}\bigl(\frac1u+\frac1{1-u}\bigr)<0$ inside the interval. So $H(xy)=H\bigl(x\cdot y+(1-x)\cdot0\bigr)\ge x\,H(y)+(1-x)H(0)=x\,H(y)$. That gives the hypothesis with $c=1$, which proves nothing. A constant factor more is needed.
+
+\begin{lemmax}[the product inequality]
+For $x,y\in[0,1]$,
+\[
+H(xy)\ge\frac1{1+\ln2}\bigl(x\,H(y)+y\,H(x)\bigr).
+\]
+\end{lemmax}
+\begin{proof}
+Both sides are multiples of the same inequality in nats, so we prove it for $h=(\ln2)H$, that is, $h(t)=t\ln\frac1t+(1-t)\ln\frac1{1-t}$. If $x$ or $y$ is $0$, both sides are $0$.
+
+\emph{A change of variable.} For $0<t\le1$ put $t=e^{-a}$ with $a\ge0$. Then
+\[
+\frac{h(t)}t=a+K(a),\qquad K(a)=(e^a-1)\ln\frac1{1-e^{-a}}\quad(a>0),\qquad K(0)=0.
+\]
+The value $K(0)=0$ is the limit of $K$ at $0$, and $h(1)=0$ agrees with it. Both factors of $K$ are nonnegative, so $K\ge0$.
+
+\emph{A series.} For $a>0$, the series $\ln\frac1{1-z}=\sum_{m\ge1}\frac{z^m}m$ with $z=e^{-a}$ gives
+\[
+K(a)=\sum_{m\ge1}\frac{e^{-(m-1)a}-e^{-ma}}m=1-\sum_{m\ge1}\frac{e^{-ma}}{m(m+1)}.
+\]
+The second form collects the terms in each power $e^{-ma}$: it comes from $m+1$ with weight $\frac1{m+1}$ and from $m$ with weight $-\frac1m$. Every series here converges absolutely, so the regrouping is allowed. The second form also holds at $a=0$, because $\sum_{m\ge1}\frac1{m(m+1)}=1$ by telescoping. Since that sum is $1$, for $a,b\ge0$ the \emph{defect} is
+\[
+D(a,b)=K(a)+K(b)-K(a+b)=\sum_{m\ge1}\frac{(1-e^{-ma})(1-e^{-mb})}{m(m+1)}.
+\]
+
+\emph{The defect is at most $(a+b)\ln2$.} The function $\ell(z)=\ln(1-e^{-z})$ is concave on $(0,\infty)$, because $\ell'(z)=\frac1{e^z-1}$ decreases. So $\ell(ma)+\ell(mb)\le2\ell(ms)$ with $s=\frac{a+b}2$, that is, $(1-e^{-ma})(1-e^{-mb})\le(1-e^{-ms})^2$. The same holds when $a$ or $b$ is $0$, since then the left side is $0$. Term by term,
+\[
+D(a,b)\le D(s,s)=2K(s)-K(2s).
+\]
+Put $F(s)=2K(s)-K(2s)$ and $t=e^{-s}$. For $s>0$, from the definition of $K$,
+\[
+F(s)=-2\,\frac{1-t}{t}\ln(1-t)+\frac{1-t^2}{t^2}\ln(1-t^2).
+\]
+This is a differentiable function of $s$ on $(0,\infty)$, and $F(s)\to0$ as $s\to0$, because $(1-t)\ln(1-t)\to0$ as $t\to1$. Differentiate with respect to $t$ and multiply by $\frac{\dd t}{\dd s}=-t$. The terms $\pm\frac2t$ cancel, and
+\[
+F'(s)=\frac2{t^2}\Bigl(\ln(1+t)+(1-t)\ln(1-t)\Bigr).
+\]
+We show $F'(s)\le2\ln2$. Let $Q(t)=t^2\ln2-\ln(1+t)-(1-t)\ln(1-t)$ on $[0,1]$, with $Q(1)=0$ by continuity. Then $Q(0)=0$,
+\[
+Q'(t)=2t\ln2+\frac t{1+t}+\ln(1-t),\qquad Q''(t)=2\ln2+\frac1{(1+t)^2}-\frac1{1-t},
+\]
+and $Q'''(t)=-\frac2{(1+t)^3}-\frac1{(1-t)^2}<0$. So $Q''$ decreases from $Q''(0)=2\ln2>0$ towards $-\infty$. Hence $Q'$, which starts at $Q'(0)=0$, first increases and then decreases towards $-\infty$: it is positive and then negative. So $Q$ increases and then decreases, and since $Q(0)=Q(1)=0$, $Q\ge0$ on $[0,1]$. That is $F'(s)\le2\ln2$ for $s>0$. The function $2s\ln2-F(s)$ tends to $0$ at $0$ and has nonnegative derivative, so it is nonnegative, and
+\[
+D(a,b)\le F(s)\le2s\ln2=(a+b)\ln2.
+\]
+
+\emph{Conclusion.} Let $x=e^{-a}$, $y=e^{-b}$, and $\kappa=\frac1{1+\ln2}$, so that $1-\kappa=\kappa\ln2$. Divide the claim by $xy$. It becomes $a+b+K(a+b)\ge\kappa\bigl(a+K(a)+b+K(b)\bigr)$. Write $K(a)+K(b)=K(a+b)+D(a,b)$. The left side minus the right side is
+\[
+(1-\kappa)(a+b)+(1-\kappa)K(a+b)-\kappa D(a,b)\ge(1-\kappa)(a+b)-\kappa(a+b)\ln2=0,
+\]
+because $K\ge0$ and $D(a,b)\le(a+b)\ln2$.
+\end{proof}
+
+\begin{corollaryx}[a constant fraction]
+In every finite union-closed family with at least two sets, some element has frequency at least $\frac{1-\ln2}2=0.1534\ldots$
+\end{corollaryx}
+\begin{proof}
+Let $U,V$ be independent with the same law. Apply the product inequality at each pair of values and average. Independence factors the averages:
+\[
+\mathbb E\,H(UV)\ge\frac1{1+\ln2}\bigl(\mathbb E[U]\,\mathbb E\,H(V)+\mathbb E[V]\,\mathbb E\,H(U)\bigr)=\frac2{1+\ln2}\,\mathbb E[U]\,\mathbb E\,H(U).
+\]
+So Gilmer's method applies with $c=\frac2{1+\ln2}>1$, and $1-\frac1c=1-\frac{1+\ln2}2=\frac{1-\ln2}2$.
+\end{proof}
+
+Gilmer's own paper reached one percent. Within weeks of it, several authors sharpened the product inequality and raised the fraction to $\frac{3-\sqrt5}2\approx0.38$. Frankl's one half is still out of reach. The argument never looked at a single set of the family. It compared the entropy of one random set with the entropy of the union of two, and union-closure entered only once, in the sentence $H(C)\le\log_2|\mathcal F|$.
+
+\subsection*{Try it, then take a hint}
+
+\textbf{Mission.} Let $\mathcal F$ be a union-closed family that contains a one-element set $\{x\}$. Show that $x$ lies in at least half of the sets of $\mathcal F$.
+
+\textbf{Hint 1.} Sort the sets of $\mathcal F$ into those that contain $x$ and those that do not. Find a map from the second kind to the first.
+
+\textbf{Hint 2.} Try $S\mapsto S\cup\{x\}$. Where does it land, and can two sets have the same image?
+
+\textbf{Solution.} Let $\mathcal F_0$ be the sets of $\mathcal F$ without $x$, and $\mathcal F_1$ those with $x$. For $S\in\mathcal F_0$, the set $S\cup\{x\}$ is the union of two members of $\mathcal F$, so it lies in $\mathcal F$, and it contains $x$, so it lies in $\mathcal F_1$. If $S\cup\{x\}=S'\cup\{x\}$ for $S,S'\in\mathcal F_0$, remove $x$ from both sides: $S=S'$, since neither contained $x$. So the map is one-to-one, and $|\mathcal F_0|\le|\mathcal F_1|$. The frequency of $x$ is $|\mathcal F_1|/(|\mathcal F_0|+|\mathcal F_1|)\ge\frac12$. In Figure~\ref{fig:c07-unionclosed} the family contains $\{1\}$, and the map sends $\varnothing$ to $\{1\}$ and $\{2\}$ to $\{1,2\}$.
+
+\section*{What this chapter prepares}
+
+Entropy began as the average number of questions needed to find a symbol. It turned out to be three things at once: a floor under every prefix code, the rate that Huffman's code on long blocks approaches, and the exponent in the count of typical strings. Gibbs' inequality, the chain rule and relative entropy did the work. In the workshop they proved a theorem about families of sets that has nothing to do with messages.
+
+The same fair coin can be read another way. Write $+1$ for heads and $-1$ for tails, and add the signs in order. The running total is a walk on the integers. After four tosses, sixteen equally likely paths have been walked. Six of them end back at $0$, and ten of them have visited $0$ at least once after the start. Will the walk return to $0$ eventually, with certainty? The next chapter answers that, and finds that the answer is yes on a line and in a plane and no in space.
 
 \section{Exercises}
 
 \begin{exercise}[$\star\star$]\label{ex:entropymax}
-For a Bernoulli$(p)$ variable, $0<p<1$, show that $H(p)=-p\log_2 p-(1-p)\log_2(1-p)$ has a maximum at $p=1/2$, and that the maximum value is $1$.
+For a coin with $P(H)=p$, $0<p<1$, show that $H(p)=-p\log_2 p-(1-p)\log_2(1-p)$ has its maximum at $p=1/2$, and that the maximum value is $1$.
 \end{exercise}
-
 
 \begin{exercise}[$\star$]\label{ex:prefixoptimal}
 Let $P(a)=1/2$, $P(b)=1/4$ and $P(c)=P(d)=1/8$. Check that the words $0$, $10$, $110$, $111$ form a prefix code, calculate its expected length, and prove that no binary prefix code has smaller expected length.
@@ -310,9 +558,8 @@ The three codewords $0$, $01$, $10$ are not prefix-free. Show that the bit strin
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:typicalcount}
-Let $X$ be Bernoulli$(1/4)$ and let $T_n(\varepsilon)$ be the typical set from Theorem~\ref{thm:aep}. Verify that $P(T_n(\varepsilon))\to1$ by Chebyshev, identify $H(X)$ explicitly, and use the two bounds in the theorem to bound $\log_2|T_n(\varepsilon)|/n$ for large $n$. State what happens as $\varepsilon\downarrow0$.
+Let $X$ be a coin with $P(X=1)=1/4$, and let $T_n(\varepsilon)$ be the typical set of Theorem~\ref{thm:aep}. Verify that $P(T_n(\varepsilon))\to1$ by Chebyshev, write $H(X)$ explicitly, and use the two bounds in the theorem to bound $\log_2|T_n(\varepsilon)|/n$ for large $n$. Say what happens as $\varepsilon\downarrow0$.
 \end{exercise}
-
 
 \begin{exercise}[$\star\star$]\label{ex:mcmillan}
 A code is uniquely decodable when every finite concatenation of codewords comes from only one sequence of symbols.
@@ -322,127 +569,205 @@ A code is uniquely decodable when every finite concatenation of codewords comes 
 \end{enumerate}
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c07:ex:typicalheads}
+Toss a coin with $P(H)=1/10$ independently $n$ times. Show that a string with $k$ heads has information per toss
+\[
+ H+\Bigl(\frac kn-\frac1{10}\Bigr)\,2\log_23,
+\]
+where $H=H(\tfrac1{10})$. Deduce that the string is $\varepsilon$-typical exactly when $|k/n-1/10|\le\varepsilon/(2\log_23)$. Which strings of length $10$ are typical at $\varepsilon=\tfrac12$?
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c07:ex:huffman5}
+Five symbols have probabilities $0.4$, $0.2$, $0.2$, $0.1$, $0.1$. Run Huffman's procedure twice, breaking the ties in two different ways, so that the two codes have different lists of word lengths. Show that both have expected length $2.2$ bits, and compare with the entropy, about $2.12$ bits.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c07:ex:kldiv}
+Let $p$ be a fair coin and $q$ the coin with $P(H)=1/4$. Compute $D(p\|q)$ and $D(q\|p)$, and show that they are different. Which one measures the cost of using a code built for $q$ on the fair coin?
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c07:ex:binombound}
+Let $0<p\le\tfrac12$ and let $n\ge1$. Show that
+\[
+ \sum_{0\le k\le pn}\binom nk\le2^{nH(p)}.
+\]
+Check the bound for $n=10$ and $p=\tfrac1{10}$, and compare with the count $\binom{100}{10}\approx2^{44}$ in the opening of the chapter.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:entropymax}
 Differentiate. The second derivative of $-p\ln p-(1-p)\ln(1-p)$ is negative.
 \end{hint}
-
-
 \begin{hint}{ex:prefixoptimal}
-No selected codeword is the beginning of another. Compare its average length with entropy, then use Kraft and Gibbs for any competitor.
+No word is the beginning of another. Compare the average length with the entropy, then use Theorem~\ref{thm:shannon} for any competitor.
 \end{hint}
 \begin{hint}{ex:entropychain}
-Given $X$, the conditional law of $Y$ is Bernoulli$(1/3)$ up to swapping the labels. The chain rule adds that conditional entropy to $H(X)$.
+Given $X$, the conditional law of $Y$ is a coin with masses $2/3$ and $1/3$. The chain rule adds that conditional entropy to $H(X)$.
 \end{hint}
 \begin{hint}{ex:entropyproduct}
-For independent coordinates, $P(Y=y\mid X=x)=P(Y=y)$. The copying case has only two joint outcomes rather than four.
+For independent variables, $P(Y=y\mid X=x)=P(Y=y)$. In the copying case the pair has only two outcomes, not four.
 \end{hint}
 \begin{hint}{ex:ambiguouscode}
-Compare the split $0\,|\,10$ with another split using the codeword $01$.
+Compare the split $0\,|\,10$ with another split that uses the codeword $01$.
 \end{hint}
 \begin{hint}{ex:typicalcount}
-The information of one head is $\log_2 4$ and of one tail is $\log_2(4/3)$. The variance of the sum grows like $n$. Chebyshev is applied to the average.
+The information of the value $1$ is $\log_2 4$ and of the value $0$ is $\log_2(4/3)$. Apply Chebyshev to their average.
 \end{hint}
-
-
 \begin{hint}{ex:mcmillan}
-Expand $\bigl(\sum_a 2^{-\ell(a)}\bigr)^N$. Unique decoding makes the concatenations of length $L$ inject into the $2^L$ binary words of that length.
+Expand $\bigl(\sum_a 2^{-\ell(a)}\bigr)^N$. Unique decoding makes the concatenations of total length $L$ distinct binary words, so there are at most $2^L$ of them.
+\end{hint}
+\begin{hint}{c07:ex:typicalheads}
+The probability of the string is $10^{-k}(9/10)^{n-k}$. Write its information per toss as a combination of $\log_210$ and $\log_23$, and do the same for $H$.
+\end{hint}
+\begin{hint}{c07:ex:huffman5}
+After the first merge there are four nodes, three of them of weight $0.2$. Which two you join decides whether the symbol of weight $0.4$ gets a word of length $1$ or $2$.
+\end{hint}
+\begin{hint}{c07:ex:kldiv}
+Use the bounds $\tfrac32<\log_23<\tfrac85$ to compare the two numbers, or compare $1-\tfrac12\log_23$ with $\tfrac34\log_23-1$ directly.
+\end{hint}
+\begin{hint}{c07:ex:binombound}
+Expand $1=\bigl(p+(1-p)\bigr)^n$ by the binomial theorem and keep only the terms with $k\le pn$. Since $p\le1-p$, each kept term $p^k(1-p)^{n-k}$ is at least $p^{pn}(1-p)^{n-pn}$.
 \end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:entropymax}
-\idea The binary entropy is concave, and its derivative vanishes only at $1/2$.
-\writeup Work in natural units and convert at the end. Let $h(p)=-p\ln p-(1-p)\ln(1-p)$. Then
+\idea The coin's entropy is concave, and its derivative vanishes only at $1/2$.
+\writeup Work in nats and convert at the end. Let $h(p)=-p\ln p-(1-p)\ln(1-p)$. Then
 \[
  h'(p)=-\ln p+\ln(1-p)=\ln\frac{1-p}{p},\qquad h''(p)=-\frac1p-\frac1{1-p}<0.
 \]
-So $h'$ vanishes only at $p=1/2$, and $h$ has a maximum there. Now $h(1/2)=\ln 2$, and dividing by $\ln 2$ converts to bits, giving $H(1/2)=1$. For every other $p\in(0,1)$, $H(p)<1$.
+So $h'$ decreases, and it vanishes only at $p=1/2$. It is positive before and negative after, so $h$ has its maximum there. Now $h(1/2)=\ln 2$, and dividing by $\ln 2$ converts to bits: $H(1/2)=1$. For every other $p\in(0,1)$, $H(p)<1$. Gibbs' inequality with $m=2$ gives the same conclusion.
 \end{solution}
 
-
 \begin{solution}{ex:prefixoptimal}
-\idea Draw the leaves in the binary tree, then compare length with the entropy lower bound.
-\writeup No word in $\{0,10,110,111\}$ begins another word in that set, so decoding stops unambiguously at each leaf. The mean length is $L=(1/2)1+(1/4)2+(1/8)3+(1/8)3=7/4$. The entropy is $H=(1/2)\cdot1+(1/4)\cdot2+2(1/8)\cdot3=7/4$, so this code meets the entropy. For any other prefix code, write $M$ for its mean length and $\ell_i$ for its lengths. Kraft gives $Z=\sum_i2^{-\ell_i}\le1$. Set $q_i=2^{-\ell_i}/Z$. Gibbs' inequality, in the form used for Shannon's code, yields
+\idea Draw the words as leaves of a binary tree, then compare the length with the entropy floor.
+\writeup No word in $\{0,10,110,111\}$ begins another: they are the leaves of Figure~\ref{fig:prefix}. The expected length is $L=\tfrac12\cdot1+\tfrac14\cdot2+\tfrac18\cdot3+\tfrac18\cdot3=\tfrac74$. The entropy is $H=\tfrac12\cdot1+\tfrac14\cdot2+2\cdot\tfrac18\cdot3=\tfrac74$, so this code meets the entropy. Theorem~\ref{thm:shannon} shows that every prefix code has expected length at least $H$. Its proof sets $Z=\sum_i2^{-\ell_i}\le1$ and $q_i=2^{-\ell_i}/Z$, and gets
 \[
- H\le\sum_i p_i\log_2(1/q_i)=\sum_i p_i\ell_i+\log_2 Z=M+\log_2 Z\le M.
+ H\le\sum_i p_i\log_2\frac1{q_i}=\sum_i p_i\ell_i+\log_2 Z\le\sum_ip_i\ell_i.
 \]
-Thus $M\ge H=L$, and no prefix code has smaller mean.
+So no prefix code has expected length below $\tfrac74$.
 \end{solution}
 
 \begin{solution}{ex:entropychain}
-\idea After $X$ is known, $Y$ is a biased coin. The chain rule adds that bias to one bit.
-\writeup Given either value of $X$, the conditional distribution of $Y$ is a Bernoulli law with masses $2/3$ and $1/3$. Its entropy is
+\idea Once $X$ is known, $Y$ is a biased coin. The chain rule adds its entropy to one bit.
+\writeup Given either value of $X$, the conditional law of $Y$ has masses $2/3$ and $1/3$. Its entropy is
 \[
- H(Y\mid X)=-\tfrac23\log_2\tfrac23-\tfrac13\log_2\tfrac13
- =\log_2 3-\tfrac23.
+ H(Y\mid X)=\tfrac23\log_2\tfrac32+\tfrac13\log_23=\log_2 3-\tfrac23.
 \]
 Proposition~\ref{prop:chain} gives $H(X,Y)=1+H(Y\mid X)=\log_2 3+\tfrac13$. Also
 \[
  P(Y=1)=\tfrac12\cdot\tfrac23+\tfrac12\cdot\tfrac13=\tfrac12,
 \]
-so $Y$ is fair, $H(Y)=1$, and $H(X)+H(Y)=2$. The difference is $\tfrac53-\log_2 3$. The bound $\log_2 3<8/5$, from $2^8=256>243=3^5$, gives
+so $Y$ is fair, $H(Y)=1$, and $H(X)+H(Y)=2$. The difference is $2-\log_23-\tfrac13=\tfrac53-\log_2 3$. The bound $\log_2 3<8/5$ gives
 \[
  \tfrac53-\log_2 3>\tfrac53-\tfrac85=\tfrac1{15}>0.
 \]
-The joint entropy is strictly smaller than the sum of the marginal entropies.
+The joint entropy is strictly smaller than the sum of the two entropies. The difference is the mutual information $I(X;Y)$ of Theorem~\ref{thm:mutual}. A sharper bound, $\log_23>\tfrac{19}{12}$ from $3^{12}=531441>524288=2^{19}$, shows that it is less than $\tfrac1{12}$ of a bit.
 \end{solution}
 
 \begin{solution}{ex:entropyproduct}
 \idea Independence says that knowing $X$ does not change the law of $Y$.
-\writeup If $X$ and $Y$ are independent, then for every $x$ of positive probability the conditional masses $p_{y\mid x}=p_y$, hence $H(Y\mid X)=H(Y)$. Proposition~\ref{prop:chain} gives $H(X,Y)=H(X)+H(Y)$. If $Y=X$ and $X$ is fair, both marginal entropies are $1$ bit but the joint entropy is only $1$ bit. The extra bit of marginal entropy is not new information.
+\writeup If $X$ and $Y$ are independent, then for every $x$ of positive probability the law of $Y$ given $X=x$ is the law of $Y$, so $H(Y\mid X=x)=H(Y)$ and $H(Y\mid X)=H(Y)$. Proposition~\ref{prop:chain} gives $H(X,Y)=H(X)+H(Y)$. If $Y=X$ and $X$ is fair, the pair takes the two values $(0,0)$ and $(1,1)$ with probability $\tfrac12$ each, so $H(X,Y)=1$, while $H(X)+H(Y)=2$. The second copy repeats the first and adds no information.
 \end{solution}
 
 \begin{solution}{ex:ambiguouscode}
-\idea A prefix conflict can create a second parsing of the same transmitted bits.
-\writeup The bit string $010$ is either $0\,|\,10$ (the first and third symbols) or $01\,|\,0$ (the second and first symbols). Both concatenations produce the same bits. In contrast, no codeword in Figure~\ref{fig:prefix} is a prefix of another, and the decoder knows when each word ends.
+\idea A word that begins another can create a second way to cut the same bits.
+\writeup Call the symbols $a,b,c$ with words $0$, $01$, $10$. The string $010$ is $0\,|\,10$, which is $a$ then $c$, and also $01\,|\,0$, which is $b$ then $a$. Both pairs give the same bits, and the receiver cannot tell them apart. In Figure~\ref{fig:prefix} no word begins another, and the receiver knows where each word ends.
 \end{solution}
 
 \begin{solution}{ex:typicalcount}
-\idea Information per symbol is a bounded random variable; apply Chebyshev and then count the total mass of the typical set.
-\writeup Put $I_i=\log_2(1/p_{X_i})$, so $I_i$ equals $2$ with probability $1/4$ and $\log_2(4/3)$ with probability $3/4$. Its mean is
+\idea The information per symbol is a bounded random variable. Apply Chebyshev, then count the typical set by its total probability.
+\writeup Put $I_i=\log_2(1/p_{X_i})$. It equals $2$ with probability $1/4$ and $\log_2(4/3)$ with probability $3/4$. Its mean is
 \[
-H(X)=\frac14\cdot2+\frac34\log_2(4/3)
-= -\frac14\log_2(1/4)-\frac34\log_2(3/4).
+H(X)=\tfrac14\cdot2+\tfrac34\log_2\tfrac43=2-\tfrac34\log_23\approx0.811.
 \]
-Its variance is finite. Since the $I_i$ are independent, Chebyshev gives
+Its variance is $\tfrac14\cdot\tfrac34\bigl(2-\log_2\tfrac43\bigr)^2=\tfrac3{16}(\log_23)^2$, which is finite. The $I_i$ are independent, so Chebyshev gives
 \[
  P\left(\left|\frac1n\sum_{i=1}^n I_i-H(X)\right|>\varepsilon\right)
- \le\frac{\operatorname{Var}(I_1)}{n\varepsilon^2}\longrightarrow0.
+ \le\frac{3(\log_23)^2}{16\,n\varepsilon^2}\longrightarrow0.
 \]
-Therefore $P(T_n(\varepsilon))\to1$. For all sufficiently large $n$ the typical-set count gives
+Therefore $P(T_n(\varepsilon))\to1$. For all large $n$ the two count bounds of Theorem~\ref{thm:aep} give
 \[
 H(X)-\varepsilon-\frac1n
 <\frac{\log_2|T_n(\varepsilon)|}{n}
 \le H(X)+\varepsilon,
 \]
-where $\frac12=2^{-1}$ supplies the $1/n$. First let $n\to\infty$ and then $\varepsilon\downarrow0$: the exponential growth rate is $H(X)$.
+where the factor $\frac12=2^{-1}$ in the lower bound becomes the $-\frac1n$. Let $n\to\infty$: every limit point of $\frac1n\log_2|T_n(\varepsilon)|$ lies in $[H-\varepsilon,H+\varepsilon]$. Then let $\varepsilon\downarrow0$: the exponential growth rate of the typical set is $H(X)$.
 \end{solution}
 
-
 \begin{solution}{ex:mcmillan}
-\idea Prefix-freeness makes the decoder stop at a leaf. McMillan's inequality is the same Kraft sum, obtained by counting concatenations instead of a tree.
-\writeup (a) In a prefix code, read bits until the current word is a codeword. Prefix-freeness says this happens at exactly one place, and the next symbol starts afresh. Different sequences of symbols therefore produce different bit strings.
+\idea Prefix-freeness makes the decoder stop at a leaf. McMillan's inequality is Kraft's sum again, found by counting concatenations instead of drawing a tree.
+\writeup (a) In a prefix code, read bits until the bits read so far form a codeword. Prefix-freeness says this happens at exactly one place, and the next symbol starts afresh. So different sequences of symbols give different bit strings.
 
-The code $\{0,01\}$ is not prefix-free, because $0$ is a prefix of $01$. It is still uniquely decodable. Scan a concatenation from the left. A symbol $1$ never begins a codeword, so every $1$ is the second bit of a $01$, and the bit before it is the matching $0$. Every remaining isolated $0$ is a codeword by itself. The parsing is unique.
+The code $\{0,01\}$ is not prefix-free, because $0$ begins $01$. It is still uniquely decodable. No codeword begins with $1$, so every $1$ in a concatenation is the second bit of a $01$, and the bit before it is that word's $0$. Every other $0$ is the word $0$ by itself. The cutting is forced.
 
-(b) Let $K=\sum_a 2^{-\ell(a)}$ and let $\ell_{\max}$ be the longest codeword length. Expanding the power gives
+(b) Let $K=\sum_a 2^{-\ell(a)}$ and let $\ell_{\max}$ be the longest word length. For an integer $N\ge1$, expanding the power gives
 \[
  K^N=\sum_{a_1,\ldots,a_N}2^{-(\ell(a_1)+\cdots+\ell(a_N))}.
 \]
-Group the sequences by the length $L$ of their concatenation. Unique decodability says these concatenations are distinct binary words, so at most $2^L$ sequences have length $L$. Each contributes $2^{-L}$. The possible lengths run from $0$ to $N\ell_{\max}$, so
+Group the sequences $(a_1,\ldots,a_N)$ by the total length $L$ of their concatenation. Unique decodability says the concatenations are distinct binary words, so at most $2^L$ sequences have total length $L$, and together they contribute at most $2^L\cdot2^{-L}=1$. The total lengths run from $0$ to $N\ell_{\max}$, so
 \[
  K^N\le N\ell_{\max}+1.
 \]
-If $K>1$, the left side grows exponentially and the right side does not. Thus $K\le1$.
+If $K>1$, the left side grows exponentially in $N$ and the right side only linearly, which fails for large $N$. So $K\le1$.
 
-Theorem~\ref{thm:shannon} bounds the expected length of a prefix code by comparing $p_a$ with the normalised weights $2^{-\ell(a)}/K$. From the display $K\le1$ onward, that comparison never uses the prefix property again. The same lines give $H(X)\le\sum_a p_a\ell(a)$ for a uniquely decodable code.
+The proof of Theorem~\ref{thm:shannon} compared $p_a$ with the weights $q_a=2^{-\ell(a)}/K$. From $K\le1$ on, it never used the prefix property. The same lines give $H(X)\le\sum_a p_a\ell(a)$ for every uniquely decodable code.
+\end{solution}
+
+\begin{solution}{c07:ex:typicalheads}
+\idea Both the information of a string and the entropy are combinations of $\log_210$ and $\log_23$. Subtract.
+\writeup The string has probability $10^{-k}(9/10)^{n-k}$, so its information per toss is
+\[
+ \frac kn\log_210+\Bigl(1-\frac kn\Bigr)\log_2\frac{10}9=\log_210-2\Bigl(1-\frac kn\Bigr)\log_23.
+\]
+The entropy is $H=\log_210-\tfrac95\log_23=\log_210-2\cdot\tfrac9{10}\log_23$. The difference is $2\bigl(\tfrac9{10}-1+\tfrac kn\bigr)\log_23=\bigl(\tfrac kn-\tfrac1{10}\bigr)2\log_23$, as claimed. The string is $\varepsilon$-typical exactly when this difference lies in $[-\varepsilon,\varepsilon]$, that is, when $|k/n-1/10|\le\varepsilon/(2\log_23)$.
+
+For $n=10$ and $\varepsilon=\tfrac12$, the condition is $|k-1|\le 10/(4\log_23)$. The bounds $\tfrac32<\log_23<\tfrac85$ put $10/(4\log_23)$ between $\tfrac{25}{16}$ and $\tfrac53$, so it lies strictly between $1$ and $2$. The typical strings are those with $k=0$, $1$ or $2$ heads. Typicality is a statement about the proportion of heads, the quantity that Chapter~4 showed concentrates.
+\end{solution}
+
+\begin{solution}{c07:ex:huffman5}
+\idea Huffman's ties can be broken either way. The theorem says both results are optimal, so they must have the same expected length.
+\writeup First merge the two symbols of weight $0.1$ into a node of weight $0.2$. Three nodes of weight $0.2$ remain, with the symbol of weight $0.4$.
+
+\emph{First choice.} Join the two original symbols of weight $0.2$, giving $0.4$. Now the weights are $0.4$, $0.4$, $0.2$. Join $0.2$ with the new node of weight $0.4$, giving $0.6$, and finish by joining $0.6$ with the symbol of weight $0.4$. The lengths are $1$ for the symbol of weight $0.4$ and $3$ for the other four. The expected length is $0.4\cdot1+0.6\cdot3=2.2$.
+
+\emph{Second choice.} Join the node of weight $0.2$ (from the merge of the two light symbols) with one symbol of weight $0.2$, giving $0.4$. The weights are $0.4$, $0.4$, $0.2$. Join $0.2$ with the symbol of weight $0.4$, giving $0.6$, and finish. The lengths are $2,2,2,3,3$ for the weights $0.4,0.2,0.2,0.1,0.1$. The expected length is $0.8+0.4+0.4+0.3+0.3=2.2$.
+
+The entropy is $0.4\log_2 2.5+2\cdot0.2\log_25+2\cdot0.1\log_210\approx0.529+0.929+0.664=2.122$ bits. The Huffman code is within $0.08$ bits of the floor.
+\end{solution}
+
+\begin{solution}{c07:ex:kldiv}
+\idea Write both sums out. The two weightings are different, so there is no reason for the answers to agree.
+\writeup With $p=(\tfrac12,\tfrac12)$ and $q=(\tfrac14,\tfrac34)$,
+\[
+ D(p\|q)=\tfrac12\log_2\frac{1/2}{1/4}+\tfrac12\log_2\frac{1/2}{3/4}=\tfrac12+\tfrac12\bigl(1-\log_23\bigr)=1-\tfrac12\log_23\approx0.208,
+\]
+\[
+ D(q\|p)=\tfrac14\log_2\frac{1/4}{1/2}+\tfrac34\log_2\frac{3/4}{1/2}=-\tfrac14+\tfrac34\bigl(\log_23-1\bigr)=\tfrac34\log_23-1\approx0.189.
+\]
+They are equal only if $1-\tfrac12\log_23=\tfrac34\log_23-1$, that is, $\log_23=\tfrac85$, and $\log_23<\tfrac85$. So $D(p\|q)>D(q\|p)$. The cost of a code built for $q$, used on the fair coin $p$, is $\sum p\log_2(1/q)-H(p)=D(p\|q)$: the true law does the averaging.
+\end{solution}
+
+\begin{solution}{c07:ex:binombound}
+\idea A probability is at most $1$. The binomial law with parameter $p$ gives each string with $k\le pn$ ones at least the weight $2^{-nH(p)}$.
+\writeup By the binomial theorem,
+\[
+ 1=\bigl(p+(1-p)\bigr)^n=\sum_{k=0}^n\binom nkp^k(1-p)^{n-k}\ge\sum_{0\le k\le pn}\binom nkp^k(1-p)^{n-k}.
+\]
+Since $p\le\tfrac12\le1-p$, the ratio $p/(1-p)$ is at most $1$, so $p^k(1-p)^{n-k}=(1-p)^n\bigl(p/(1-p)\bigr)^k$ decreases in $k$. For $k\le pn$ it is at least $(1-p)^n\bigl(p/(1-p)\bigr)^{pn}=p^{pn}(1-p)^{(1-p)n}$, and that number is $2^{-nH(p)}$, because $\log_2\bigl(p^{p}(1-p)^{1-p}\bigr)=-H(p)$. So
+\[
+ 1\ge2^{-nH(p)}\sum_{0\le k\le pn}\binom nk,
+\]
+which is the claim. For $n=10$ and $p=\tfrac1{10}$ the left side is $\binom{10}0+\binom{10}1=11$, and $2^{10H(1/10)}\approx2^{4.69}\approx25.8$. For $n=100$ the bound is $2^{46.9}$, and the single term $\binom{100}{10}\approx2^{44}$ sits below it, as it must.
 \end{solution}
 
 \section*{Sources and further reading}
 
 \begin{enumerate}
-\item C.~E.~Shannon, A Mathematical Theory of Communication, \emph{Bell System Technical Journal} \textbf{27} (1948), 379--423 and 623--656. Original entropy and source-coding framework.
-\item D.~A.~Huffman, A Method for the Construction of Minimum-Redundancy Codes, \emph{Proceedings of the IRE} \textbf{40} (1952), 1098--1101. Original optimal merge rule for finite-alphabet prefix codes.
+\item C.~E.~Shannon, A Mathematical Theory of Communication, \emph{Bell System Technical Journal} \textbf{27} (1948), 379--423 and 623--656. Entropy, typical sequences and the source-coding theorem.
+\item D.~A.~Huffman, A Method for the Construction of Minimum-Redundancy Codes, \emph{Proceedings of the IRE} \textbf{40} (1952), 1098--1101. The merge rule.
+\item B.~McMillan, Two inequalities implied by unique decipherability, \emph{IRE Transactions on Information Theory} \textbf{2} (1956), 115--116. Kraft's inequality for uniquely decodable codes, Exercise~\ref{ex:mcmillan}.
+\item T.~M.~Cover and J.~A.~Thomas, \emph{Elements of Information Theory}, 2nd ed., Wiley, 2006. Chapters~2, 3 and~5 cover this chapter at greater length.
+\item J.~Gilmer, A constant lower bound for the union-closed sets conjecture, arXiv:2211.09055, 2022. The entropy argument of the workshop.
 \end{enumerate}

@@ -18,17 +18,17 @@ PINS = {
         # 2026-11-11: Goodman part (b) denominator corrected from 6 to 8. Not an independent sign-off.
         # 2026-11-20: series review V4-012 and V4-013. Labels unchanged. Not a new sign-off.
         # 2026-11-27: the geometric second moment is divided by 1-r. Labels unchanged. Not a new sign-off.
-        "sha": "9641cd9a1ad5156b7f276c310ab1ae89667d50e4",
+        "sha": "ddf504a244cf3bfc0ea140860965cb9cd0d0fe58",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
-        "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle".split(),
+        "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
     "ch07-entropy.tex": {
         # Writer repair 2026-11-11: the deepest sibling is named a leaf (V4R2-17). Labels unchanged. Not an independent sign-off.
         # 2026-11-11: ex:mcmillan appended. Earlier claim labels unchanged.
         # 2026-11-20: series review V4-019. Labels unchanged. Not a new sign-off.
-        "sha": "d0277ad249cec956e4061b0873a3861470f917e3",
+        "sha": "71f20a399543e1782cd3f837729f9ae07cf67bb7",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
-        "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan".split(),
+        "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound".split(),
     },
     "extremal.tex": {
         # Reread 2026-11-11: the appendix states that it is lettered B (V4-17).
@@ -37,9 +37,9 @@ PINS = {
         # The new statement was checked in this preparation. Not an independent sign-off.
         # 2026-11-20: series review V4-011. Labels unchanged. Not a new sign-off.
         # 2026-11-27: W(k,2) is an integer, so it jumps past floor(x). Labels unchanged. Not a new sign-off.
-        "sha": "445f3d88d4685bf064f0bd2d05d81cf406ee99ed",
+        "sha": "008a02189250d976814dea332f58a9c7ed13df06",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
-        "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower".split(),
+        "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom".split(),
     },
 }
 PROOFS = re.compile(r"\\begin\{(?:theorem|lemma|proposition)\}(?:\[[^\]]+\])?\s*\\label\{([^}]+)\}")

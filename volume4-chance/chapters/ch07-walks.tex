@@ -1,31 +1,38 @@
 \chapter{Random Walks}
 
 \begin{center}\itshape
-On the line, a symmetric walk returns to the origin infinitely often.\\
-In dimension three or more, it leaves and the expected number of returns is finite.
+Step left or right at the toss of a fair coin, and you will come back to where you started.\\
+Step in one of six directions in space, and about two times in three you never do.
 \end{center}
 
-Start at $0$ on a number line. Toss a fair coin. For heads, move one step right; for tails, move one step left. Toss again, and keep walking. Where will you be after one hundred steps? Will you ever return to your starting point?
+Start at $0$ on a number line. Toss a fair coin. For heads, step one unit right. For tails, step one unit left. Toss again, and keep walking.
 
-Each step is simple. The combined path is not. It can wander a long way from the starting point, even though every step is fair. And the answer to the return question depends on where the walking happens: one or two dimensions allow almost-sure return, but from dimension three onward there is a positive chance of never coming back.
+Four tosses are enough to see the questions. There are $2^4=16$ equally likely sequences of steps. Six of them have two heads and two tails, so six walks stand at $0$ after four steps. Now ask a different question: how many walks are at $0$ at \emph{some} time from $1$ to $4$? A walk can be at $0$ only at an even time. Eight of the sixteen walks are at $0$ at time $2$. Of the other eight, which stand at $2$ or at $-2$, only the two that come straight back are at $0$ at time $4$. So $10$ walks of $16$ have returned by time $4$, and $6$ have not. The chance of being at $0$ at time $4$ is $6/16$. The chance of having been there by time $4$ is $10/16$. They are different questions, and the second one is the one that asks whether the walker comes home.
 
-Write $X_i=+1$ for the $i$th heads and $X_i=-1$ for tails. The signs are independent, with $P(X_i=\pm1)=1/2$, constructed from disjoint digit blocks as in Chapter~1. The \emph{simple symmetric random walk} is
+There is a coincidence in those numbers. The walks that have not returned by time $4$ number six, and so do the walks that stand at $0$ at time $4$. That is no accident, and Theorem~\ref{thm:arcsine} explains it.
+
+\begin{think}
+Let the walk run forever. Is it certain to return to $0$ at least once? Guess. Then guess again for a walker in a city of square blocks, who goes north, south, east or west with equal chances.
+\end{think}
+
+Both walkers come home with probability $1$. A walker in three-dimensional space, with six directions to choose from, does not. George P\'olya proved this in 1921. He said the question came to him on walks in a wood near Z\"urich, where he kept meeting the same young couple. This chapter counts paths to answer such questions. The counts also solve a gambling problem, a problem about electrical networks, and a problem in logic.
+
+
+Here is the model. Write $X_i=+1$ if the $i$th toss is heads and $X_i=-1$ if it is tails. The signs are independent, with $P(X_i=\pm1)=1/2$, built from disjoint blocks of digits as in Chapter~1. The \emph{simple symmetric random walk} is
 \[
  S_0=0,\qquad S_n=X_1+\cdots+X_n.
 \]
-A \emph{path} is the entire sequence of locations, not only the last number. Because each step changes parity, $S_n$ has the same parity as $n$. Counting $m$ steps right and $m$ steps left gives the exact chance of a return at a specific even time, and Theorem~\ref{thm:local} gives the asymptotic:
+A \emph{path} is the whole sequence $S_0,S_1,\ldots,S_n$, not only its last value. Each step changes the parity, so $S_n$ has the parity of $n$. A walk of $2m$ steps ends at $0$ when it has $m$ steps of each kind, so
 \[
- P(S_{2m}=0)=\binom{2m}{m}2^{-2m}\sim\frac1{\sqrt{\pi m}}.
+ u_{2m}=P(S_{2m}=0)=\binom{2m}{m}2^{-2m}\sim\frac1{\sqrt{\pi m}},
 \]
-The chance of returning at one specified time is not the chance of \emph{ever} returning. We will use exact path counting to distinguish them.
+by Theorem~\ref{thm:local}. At $m=2$ this is $6/16$, the count above.
 
 \section{Reflection and the maximum}
 
-Suppose a walk touches some positive height $a$ and then finishes at height $b\le a$. How can we count the paths that do this? Put a horizontal mirror at height $a$. Keep the path unchanged until it first reaches the mirror, then reverse \emph{every subsequent step}. A path that ended at $b$ now ends at $2a-b$.
+How many paths of length $n$ reach height $a$ at some time? The highest point of a path is not a sum of independent pieces, so a direct count looks hard. A mirror makes it easy.
 
-Reflecting the same continuation twice restores the original. That gives a one-to-one matching of paths, not an approximation based on symmetry.
-
-Let $M_n=\max_{0\le k\le n}S_k$.
+Put a horizontal mirror at height $a$. Follow a path until it first reaches the mirror. From then on, reflect every step: up becomes down and down becomes up. A path that would have ended at $b$ now ends at $2a-b$. Figure~\ref{fig:reflectstep} shows one path and its reflection. Reflecting the same continuation twice gives the original path back, so the mirror pairs paths one to one. Let $M_n=\max_{0\le k\le n}S_k$ be the highest point of the path.
 
 \begin{theorem}[reflection]\label{thm:rwreflect}
 Let $a$ be a positive integer and let $b\le a$ be an integer with the same parity as $n$. The number of paths of length $n$ from $0$ to $b$ that visit $a$ at least once equals the number of paths of length $n$ from $0$ to $2a-b$. In probabilistic form, for every such $b$,
@@ -35,39 +42,63 @@ Let $a$ be a positive integer and let $b\le a$ be an integer with the same parit
 Summing over the admissible endpoints gives $P(M_n\ge a)=P(S_n\ge a)+P(S_n>a)$.
 \end{theorem}
 \begin{proof}
-Let $\tau$ be the first time the original path visits $a$. Keep $S'_k=S_k$ for $0\le k\le\tau$, and for later times set
+\emph{The map.} Take a path from $0$ to $b$ that visits $a$, and let $\tau$ be its first visit to $a$. Keep the path up to time $\tau$, and after it set
 \[
- S'_k=2a-S_k,\qquad k\ge\tau.
+ S'_k=2a-S_k,\qquad \tau\le k\le n.
 \]
-At $k=\tau$ both formulas give $a$, so they agree at the joining point. Every step after $\tau$ changes sign, and every step still has size one. The transformed endpoint is $S'_n=2a-b$.
+At $k=\tau$ both formulas give $a$, so the pieces join. Every later step has changed sign and still has size one. The new path ends at $2a-b$.
 
-Conversely, every path from $0$ to $2a-b\ge a$ must visit $a$, because its steps have size one. Find its \emph{first} visit to $a$ and reflect all subsequent steps again. The path now ends at $b$, and applying the operation twice gives back the original path. We have constructed a bijection between the two sets of paths. Each length-$n$ fair-sign sequence has probability $2^{-n}$, so the corresponding probabilities are equal.
+\emph{The inverse.} Take any path from $0$ to $2a-b$. Since $2a-b\ge a$ and the steps have size one, it visits $a$. Reflect it after its first visit to $a$. It now ends at $b$. The first visit to $a$ is the same time $\tau$ for a path and for its reflection, because they agree up to $\tau$. So the two maps undo each other, and they are a bijection between the two sets of paths. Each path of length $n$ has probability $2^{-n}$, so the probabilities are equal.
 
-If $S_n>a$, then $M_n\ge S_n>a$ automatically. If $S_n\le a$, the paths that do touch $a$ are paired with every path that ends at $2a-S_n\ge a$. Adding these two pieces gives $P(M_n\ge a)=P(S_n\ge a)+P(S_n>a)$.
+\emph{The sum.} A path with $S_n>a$ has visited $a$. A path with $S_n=b\le a$ visits $a$ with the probability just computed. Adding over $b\le a$ of the right parity, the reflected endpoints $2a-b$ run through the values $\ge a$, and
+\[
+ P(M_n\ge a)=P(S_n>a)+\sum_{b\le a}P(S_n=2a-b)=P(S_n>a)+P(S_n\ge a).
+\]
 \end{proof}
 
 \begin{figure}[ht]
 \centering
 \fig{ch08-reflectstep}
-\caption{Reflection after the first hit of $a=2$ at time $\tau=2$. The original path (charcoal) has heights $0,1,2,1,0,1,0,-1,0$ and ends at $b=0$. The reflected path (rust) has heights $0,1,2,3,4,3,4,5,4$ and ends at $2a-b=4$. The first two steps coincide; every later increment changes sign, as in Theorem~\ref{thm:rwreflect}.}
+\caption{Reflection after the first visit to $a=2$, at time $\tau=2$. The charcoal path has heights $0,1,2,1,0,1,0,-1,0$ and ends at $b=0$. Its reflection (rust) agrees up to time $2$ and then mirrors every step, ending at $2a-b=4$.}
 \label{fig:reflectstep}
 \end{figure}
 
-Figure~\ref{fig:reflectstep} displays a single exactly matched pair, not a frequency plot or sample. Reflecting the part \emph{after} the first hit sends the endpoint from $b$ to $2a-b$ directly.
-
-Summing over $b\le a$ of the same parity,
+\begin{examplex}[four steps]
+What is the chance that a walk of four steps ever goes above $0$, that is, reaches height $1$? The theorem with $a=1$ says
 \[
- P(M_n\ge a)=P(S_n\ge a)+P(S_n>a),
+ P(M_4\ge1)=P(S_4\ge1)+P(S_4>1).
 \]
-because $\{S_n\ge a\}$ is already contained in $\{M_n\ge a\}$, and the reflected copies account for the paths that touch $a$ and finish strictly below it, which are in bijection with $\{S_n>a\}$.
+The endpoint $S_4$ is $4$, $2$, $0$, $-2$ or $-4$, with $1$, $4$, $6$, $4$, $1$ paths. So $P(S_4\ge1)=5/16$, $P(S_4>1)=5/16$, and $P(M_4\ge1)=10/16$. Check it by counting the other paths, those that never go above $0$. They start with a step down. From $-1$, three steps that stay at or below $0$: list them, and you find six, namely $---$, $--+$, $-+-$, $+--$, $-++$ and $+-+$. So $6$ of the $16$ paths stay at or below $0$, and $10$ go above. The number $6$ has appeared a third time.
+\end{examplex}
 
 \section{Gambler's ruin}
 
-Imagine two players sharing $N$ counters. One player has $k$, the other has $N-k$. At each round one counter moves from one player to the other. The first player's fortune is a random walk on $0,1,\ldots,N$; the game ends at $0$ (ruin) or $N$ (winning every counter).
+Two players share $N$ counters. You hold $k$ and your opponent holds $N-k$. Each round, one counter passes from one player to the other. Your fortune is a walk on $\{0,1,\ldots,N\}$, and the game ends at $0$, your ruin, or at $N$, when you hold every counter. What is your chance of winning?
 
-If the rounds are fair, is the chance of winning everything equal to $k/N$? It is, and a one-step equation proves it. But a player who wins each round with probability $p>1/2$ has a different chance, often much better even from a small fortune.
+\begin{examplex}[four counters, by hand]
+Take $N=4$ and fair rounds. Let $h_k$ be your chance of winning from fortune $k$. Then $h_0=0$ and $h_4=1$. From $1$, $2$ or $3$, the first round moves you up or down with probability $\tfrac12$ each, and after it the game starts afresh from the new fortune. So
+\[
+ h_1=\tfrac12h_2,\qquad h_2=\tfrac12(h_1+h_3),\qquad h_3=\tfrac12(h_2+1).
+\]
+Put the first and third equations into the second: $h_2=\tfrac12\bigl(\tfrac12h_2+\tfrac12h_2+\tfrac12\bigr)=\tfrac12h_2+\tfrac14$, so $h_2=\tfrac12$. Then $h_1=\tfrac14$ and $h_3=\tfrac34$. In a fair game your chance is your share of the counters.
 
-Let $h_k$ be the probability of reaching $N$ before $0$, from initial fortune $k$. Both endpoints are absorbing: at $0$ and $N$ the game has already ended.
+Now let each round go your way with probability $p=\tfrac23$. The equations become
+\[
+ h_1=\tfrac23h_2,\qquad h_2=\tfrac23h_3+\tfrac13h_1,\qquad h_3=\tfrac23+\tfrac13h_2.
+\]
+Substitute the first and third into the second: $h_2=\tfrac49+\tfrac29h_2+\tfrac29h_2$, so $\tfrac59h_2=\tfrac49$ and $h_2=\tfrac45$. Then $h_1=\tfrac8{15}$ and $h_3=\tfrac{14}{15}$. With one counter out of four, a fair game gives you a quarter. A two-to-one edge in each round gives you better than even odds. Figure~\ref{fig:c08-ruinchain} shows the game and both rows of answers.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{c08-ruinchain}
+\caption{Gambler's ruin with four counters. From each inner fortune the walk steps right with probability $p$ and left with probability $q=1-p$; the fortunes $0$ and $4$ end the game. Below each fortune: the chance of winning in a fair game, and with $p=\tfrac23$.}
+\label{fig:c08-ruinchain}
+\end{figure}
+
+\begin{think}
+In a fair game, is a player with $1$ counter against $99$ ever likely to win? What is the chance exactly? And how long do you expect the game to last?
+\end{think}
+
+The chance is $1/100$, by the theorem below, and the game lasts $99$ rounds on average, by the proposition after it. The equations in the example have the same shape for every $N$: each $h_k$ is the weighted average of its two neighbours. A recurrence of that shape has a closed form.
 
 \begin{theorem}[ruin]\label{thm:ruin}
 For a fair walk, $h_k=k/N$. If each step is $+1$ with probability $p\in(0,1)\setminus\{1/2\}$ and $-1$ with probability $q=1-p$, then
@@ -76,21 +107,33 @@ For a fair walk, $h_k=k/N$. If each step is $+1$ with probability $p\in(0,1)\set
 \]
 \end{theorem}
 \begin{proof}
-We should first know that the game ends. Starting from any interior fortune, $N$ consecutive rightward moves are more than enough to reach $N$ before the block finishes. Such a run has probability $p^N>0$, independently of the current fortune. Divide future coin flips into disjoint blocks of $N$ steps. The chance that the game survives the first $r$ blocks is at most $(1-p^N)^r\to0$, by independence of fresh blocks. Thus one endpoint is reached almost surely.
+\emph{The game ends.} From any inner fortune, $N$ steps up in a row reach $N$. That run has probability $p^N>0$. Cut the sequence of rounds into consecutive blocks of $N$. The blocks use disjoint tosses, so the chance that the game survives $r$ blocks is at most $(1-p^N)^r$, which tends to $0$. So one end is reached with probability $1$.
 
-Condition on the first step. Then $h_0=0$, $h_N=1$, and $h_k=p h_{k+1}+q h_{k-1}$ for $0<k<N$. For $p=1/2$ the second difference vanishes, so $h_k$ is linear, and the boundary values give $h_k=k/N$. For $p\ne1/2$ the characteristic equation $p r^2-r+q=0$ has roots $1$ and $q/p$. The general solution is $A+B(q/p)^k$. The condition $h_0=0$ gives $A+B=0$. The condition $h_N=1$ gives $A+B(q/p)^N=1$, so $B\bigl((q/p)^N-1\bigr)=1$. Thus $B=1/\bigl((q/p)^N-1\bigr)$ and $A=-B$, which is the displayed formula.
+\emph{The equations.} Condition on the first round. Then $h_0=0$, $h_N=1$, and $h_k=p\,h_{k+1}+q\,h_{k-1}$ for $0<k<N$. Since $p+q=1$, this says $p(h_{k+1}-h_k)=q(h_k-h_{k-1})$. Write $\delta_k=h_k-h_{k-1}$. Then $\delta_{k+1}=(q/p)\delta_k$, so $\delta_k=(q/p)^{k-1}\delta_1$, and adding from $1$ to $k$,
+\[
+ h_k=\delta_1\sum_{j=0}^{k-1}\Bigl(\frac qp\Bigr)^j.
+\]
+For $p=1/2$ the ratio is $1$, so $h_k=k\delta_1$, and $h_N=1$ gives $\delta_1=1/N$. For $p\ne1/2$ the geometric sum is $\bigl((q/p)^k-1\bigr)/\bigl(q/p-1\bigr)$, and dividing by the same expression at $k=N$, which equals $h_N/\delta_1=1/\delta_1$, gives the formula.
 \end{proof}
 
-The fair and biased winning probabilities make a useful picture.
+Check it against the example: for $p=\tfrac23$ the ratio is $q/p=\tfrac12$, and $h_1=(\tfrac12-1)/(\tfrac1{16}-1)=\tfrac12\cdot\tfrac{16}{15}=\tfrac8{15}$.
 
 \begin{figure}[ht]
 \centering
 \fig{ch08-ruinprob}
-\caption{Exact chance of reaching fortune $5$ before fortune $0$, starting at $k$. The fair walk has $h_k=k/5$ (charcoal). For steps with $p=2/3$ to the right and $q=1/3$ to the left, $h_k=(1-2^{-k})/(1-2^{-5})$ (rust). For $k=1$ these probabilities are $1/5$ and $16/31$. All plotted points follow the recurrence exactly; they are not simulated outcomes.}
+\caption{The chance of reaching fortune $5$ before fortune $0$, from each start $k$. The fair game gives $h_k=k/5$ (charcoal). With $p=\tfrac23$, $h_k=(1-2^{-k})/(1-2^{-5})$ (rust). From one counter the chances are $\tfrac15$ and $\tfrac{16}{31}$.}
 \label{fig:ruincompare}
 \end{figure}
 
-A small edge in each round can therefore make a large difference over a whole game. The same conditioning also gives the expected duration, once we know the game ends.
+Figure~\ref{fig:ruincompare} shows how much a small edge in each round is worth over a whole game. The same first-round conditioning gives the length of the game. Each round adds one unit of time, so the equation gets an extra term $1$.
+
+\begin{examplex}[how long four counters last]
+Take $N=4$ and fair rounds, and let $e_k$ be the expected number of rounds from fortune $k$. Then $e_0=e_4=0$ and
+\[
+ e_1=1+\tfrac12e_2,\qquad e_2=1+\tfrac12(e_1+e_3),\qquad e_3=1+\tfrac12e_2.
+\]
+By symmetry $e_1=e_3$, so $e_2=1+e_1$ and $e_1=1+\tfrac12(1+e_1)$. That gives $e_1=3$ and $e_2=4$. Both equal $k(N-k)$: $1\cdot3=3$ and $2\cdot2=4$. The proposition says this pattern holds for every $N$, and it also proves that the expectations are finite, which the equations alone take for granted.
+\end{examplex}
 
 \begin{proposition}[duration of the game]\label{prop:duration}
 Let $\tau$ be the first time the walk is at $0$ or at $N$, and let $e_k=\mathbb E[\tau]$ from the start $k$. For a fair walk, $e_k=k(N-k)$. If the step is $+1$ with probability $p\in(0,1)\setminus\{1/2\}$ and $-1$ with probability $q=1-p$, then
@@ -99,162 +142,152 @@ Let $\tau$ be the first time the walk is at $0$ or at $N$, and let $e_k=\mathbb 
 \]
 \end{proposition}
 \begin{proof}
-Each round adds one unit of time. That is why the expected-duration equation has a term $1$ that the winning-probability equation does not have. We will find a function satisfying the equation, then prove that it really equals the expected duration; one cannot simply assume that expectation is finite.
+The plan: find a function $g$ that solves the one-step equation, check that $g\ge0$, and then show that $g$ really is the expected duration.
 
-First let $g$ be any function on $\{0,\ldots,N\}$ with $g(0)=g(N)=0$ and
+\emph{A solution.} We want $g(0)=g(N)=0$ and
 \[
  g(k)=1+p\,g(k+1)+q\,g(k-1),\qquad 0<k<N.
 \]
-Let $\tau_n=\min(\tau,n)$. The quantity $g(S_{\tau_n})+\tau_n$ has expectation $g(k)$ for every $n$. At $n=0$ this is $g(k)$. If it holds at $n$, condition on the position at time $\tau_n$. On $\{\tau\le n\}$ the walk has already stopped, so the quantity does not change at the next step. On $\{\tau>n\}$ the position $j$ is still interior and $\tau_n=n$, so one more step is taken and $\tau_{n+1}=n+1$. The one-step equation says that the conditional expectation of $g(S_{n+1})+(n+1)$ equals $g(j)+n$. The expectation is therefore unchanged.
-
-In particular, if $g\ge0$, then $\mathbb E[\tau_n]\le g(k)$. Hence $\tau$ is almost surely finite, because $P(\tau>n)\le g(k)/n$. Also $g(S_{\tau_n})=0$ on $\{\tau\le n\}$, and $g$ is bounded, so $\mathbb E[g(S_{\tau_n})]\to0$. Therefore $\mathbb E[\tau_n]\to g(k)$. The tail-sum identity of Volume~1, Chapter~10, says $\mathbb E[\tau]=\lim_n\mathbb E[\min(\tau,n)]$ for a nonnegative integer-valued time, including when both sides are infinite. Here $\tau_n=\min(\tau,n)$, so $\mathbb E[\tau]=g(k)$.
-
-For the fair walk, $g(k)=k(N-k)$ meets the boundary values, and its second difference is $-2$, so the average of the two neighbours is $g(k)-1$. That is the one-step equation at $p=1/2$.
-
-For $p\ne1/2$, set $\delta_k=g(k)-g(k-1)$. The one-step equation rearranges to $p\delta_{k+1}-q\delta_k=-1$. A constant solution is $1/(q-p)$, and the homogeneous solution is a multiple of $(q/p)^{k-1}$, so
+For the fair walk, $g(k)=k(N-k)$ works: it vanishes at both ends, and the average of $g(k-1)$ and $g(k+1)$ is $g(k)-1$, because the second difference of $k(N-k)$ is $-2$. For $p\ne1/2$, set $\delta_k=g(k)-g(k-1)$. The equation rearranges to $p\,\delta_{k+1}-q\,\delta_k=-1$. The constant $1/(q-p)$ solves it, and the equation without the $-1$ is solved by multiples of $(q/p)^{k-1}$, so
 \[
  \delta_k=A\Bigl(\frac qp\Bigr)^{k-1}+\frac1{q-p}.
 \]
-Sum from $1$ to $k$, using $g(0)=0$:
+Add from $1$ to $k$, using $g(0)=0$ and $1-q/p=(p-q)/p$:
 \[
- g(k)=A\sum_{j=0}^{k-1}\Bigl(\frac qp\Bigr)^j+\frac{k}{q-p}
- =A\cdot\frac{1-(q/p)^k}{1-q/p}+\frac{k}{q-p}.
+ g(k)=A\,\frac{1-(q/p)^k}{1-q/p}+\frac{k}{q-p}
+ =\frac{k}{q-p}-\frac{Ap}{q-p}\Bigl(1-\Bigl(\frac qp\Bigr)^k\Bigr).
 \]
-Here $1-q/p=(p-q)/p$, so
-\[
- g(k)=\frac{k}{q-p}-A\cdot\frac{p}{q-p}\Bigl(1-\Bigl(\frac qp\Bigr)^k\Bigr).
-\]
-The condition $g(N)=0$ fixes
-\[
- A=\frac{N}{p\bigl(1-(q/p)^N\bigr)},
-\]
-and the second term becomes the second term of the displayed formula. For the check $p=2/3$, $q=1/3$ and $N=3$, this coefficient is $A=36/7$, while the duration $e_1$ is $15/7$. They are not the same number. At an interior minimum, $g(k)$ is at most the weighted average of its two neighbours. The one-step equation says $g(k)$ equals that average plus $1$. The two comparisons cannot hold together, so the minimum is attained at $0$ or at $N$, where $g$ is zero. Thus $g\ge0$, and the truncation argument applies.
+The condition $g(N)=0$ fixes $Ap=N/\bigl(1-(q/p)^N\bigr)$, and $g$ becomes the displayed formula.
 
-For a check, take $p=2/3$, $q=1/3$ and $N=3$. The formula gives $e_1=15/7$ and $e_2=12/7$. The equations $e_1=1+(2/3)e_2$ and $e_2=1+(1/3)e_1$ have the same solution.
+\emph{The solution is nonnegative.} Let $g$ take its smallest value at $k$. If $0<k<N$, then $g(k)$ is at most the weighted average $p\,g(k+1)+q\,g(k-1)$, while the equation says $g(k)$ is that average plus $1$. Both cannot hold. So the minimum is at $0$ or $N$, where $g=0$, and $g\ge0$.
+
+\emph{The solution is the duration.} Let $\tau_n=\min(\tau,n)$. We show that $\mathbb E\bigl[g(S_{\tau_n})+\tau_n\bigr]=g(k)$ for every $n$, by induction. At $n=0$ it is $g(k)$. For the step from $n$ to $n+1$, split according to the first $n$ rounds. If the game has ended by time $n$, nothing changes. If not, the walk is at an inner fortune $j$ and $\tau_n=n$; one more round is played, and by the one-step equation the conditional expectation of $g(S_{n+1})+n+1$ is $g(j)+n$. So the expectation does not change.
+
+Since $g\ge0$, this gives $\mathbb E[\tau_n]\le g(k)$ for every $n$. Also $g(S_{\tau_n})=0$ on the event $\{\tau\le n\}$, and $g$ is bounded by some $G$, so $\mathbb E[g(S_{\tau_n})]\le G\,P(\tau>n)$, which tends to $0$ because the game ends. Hence $\mathbb E[\tau_n]\to g(k)$. The tail-sum identity of Volume~1, Chapter~10, says $\mathbb E[\tau]=\lim_n\mathbb E[\min(\tau,n)]$. So $e_k=g(k)$.
 \end{proof}
+
+Check the biased formula at $p=\tfrac23$ and $N=3$. Here $q-p=-\tfrac13$ and $q/p=\tfrac12$, so $e_1=-3+9\cdot\frac{1/2}{7/8}=\tfrac{15}7$ and $e_2=-6+9\cdot\frac{3/4}{7/8}=\tfrac{12}7$. The equations $e_1=1+\tfrac23e_2$ and $e_2=1+\tfrac13e_1$ have the same solution.
 
 \section{Recurrence and transience}
 
-A walk is called \emph{recurrent} if, after starting at the origin, it returns there eventually with probability $1$. It is \emph{transient} if the probability of never returning is positive. We care about the word \emph{eventually}: a fixed return time has a much smaller probability than the union over all possible times.
-
-In $\Z^d$, let each step choose uniformly from the $2d$ nearest neighbours. For $d=1$ this means left or right, for $d=2$ it means north, south, east or west. Write
+Now let the walk live in more dimensions. In $\Z^d$, each step goes to one of the $2d$ nearest neighbours, chosen uniformly: left or right for $d=1$; north, south, east or west for $d=2$; and two more directions, up and down, for $d=3$. Write
 \[
  u_n=P(S_n=0),\qquad
- f=P(\text{a return to }0\text{ at some time }n\ge1).
+ f=P(\text{the walk is at }0\text{ at some time }n\ge1).
 \]
-There is an unexpected shortcut: instead of calculating $f$ directly, count how many times the walk visits the origin \emph{on average}. A divergent expected number of visits will signal recurrence, while a finite one means transience.
+The walk is \emph{recurrent} if $f=1$ and \emph{transient} if $f<1$. Start with small counts.
 
-For orientation, the first few return probabilities can be counted exactly:
+\begin{examplex}[returns in one, two and three dimensions]
+A return after two steps means a step and then its opposite. On the line, $2$ of the $4$ two-step paths return, so $u_2=\tfrac12$. In the plane, $4$ of the $16$ do, so $u_2=\tfrac14$. In space, $6$ of the $36$ do, so $u_2=\tfrac16$.
+
+After four steps, a path returns when its steps pair off into opposites. In space, there are two patterns. The four steps can use one axis, two steps each way, as in up, up, down, down: $3$ axes, and $\binom42=6$ orders, give $18$ paths. Or they can use two axes, one step each way on each, as in east, west, north, south: $3$ pairs of axes, and $4!=24$ orders, give $72$ paths. So $90$ of the $6^4=1296$ four-step paths return, and $u_4=\tfrac{90}{1296}=\tfrac5{72}$. The same count in the plane gives $36$ of $256$, so $u_4=\tfrac9{64}$, and on the line $u_4=\tfrac38$:
 \[
 \begin{array}{c|cc}
-\text{dimension}&P(S_2=0)&P(S_4=0)\\\hline
+\text{dimension}&u_2&u_4\\\hline
 1&1/2&3/8\\
 2&1/4&9/64\\
 3&1/6&5/72
 \end{array}
 \]
-For example, in three dimensions a two-step return must follow one of six possible first moves by its opposite, giving $6/6^2=1/6$. These small-time counts hint at the dimension effect, but the distinction between recurrence and transience needs the entire infinite series.
+More directions mean more ways to wander off, and the return chances fall faster.
+\end{examplex}
+
+Faster, but how much faster? Each $u_n$ is the chance of being at $0$ at one fixed time, and $f$ is the chance of being there at \emph{some} time. These are different things, but there is a bridge between them. Instead of computing $f$, count how many times the walk visits $0$ on average.
 
 \begin{proposition}[expected number of visits]\label{prop:visits}
 Counting the initial visit at time $0$, the expected number of visits to the origin equals $\sum_{n\ge0}u_n$. If $f<1$ this equals $1/(1-f)$; if $f=1$ it is infinite.
 \end{proposition}
 \begin{proof}
-First explain what it means to start afresh after a return, without assuming a later stopping-time theorem. Suppose the first return occurs after exactly $r$ steps, following some specified sequence of $r$ signs. This event is decided entirely by those first $r$ signs. The later signs are independent of that finite record and still have their original fair distribution. Sum over all possible finite first-return records. Whenever a return occurs, the chance of \emph{another} return, using the unused steps, is again $f$.
+\emph{Starting afresh.} Suppose the first return happens at time $r$, after a particular sequence of $r$ steps. That event is decided by the first $r$ steps alone. The later steps are independent of them and have their original law, so from time $r$ on the walk is a fresh walk from $0$. Adding over all the possible finite records of a first return: given that a return happens, the chance of \emph{another} return, using only the later steps, is again $f$.
 
-Let $V$ count all visits to the origin, including the visit at time $0$. For each positive integer $m$, the event $V\ge m$ requires at least $m-1$ successive returns. The finite-record argument gives
+\emph{The law of the number of visits.} Let $V$ count all visits to $0$, including time $0$. The event $V\ge m$ needs $m-1$ successive returns, so
 \[
  P(V\ge m)=f^{m-1}.
 \]
-When $f=1$, these events all have probability $1$, so outside the countable union of their null complements the walk returns infinitely often. When $f<1$, the chance of exactly $m$ visits is $f^{m-1}(1-f)$.
-
-The nonnegative tail-sum identity from Volume~1 gives
+If $f=1$, each of these events has probability $1$, and the walk returns infinitely often with probability $1$. The tail-sum identity of Volume~1 gives
 \[
  \mathbb E[V]=\sum_{m=1}^\infty P(V\ge m)
  =\sum_{m=1}^\infty f^{m-1}
  =\begin{cases}(1-f)^{-1},&f<1,\\+\infty,&f=1.\end{cases}
 \]
-To connect this to return probabilities, let $V_N=\sum_{n=0}^N\mathbf 1_{\{S_n=0\}}$. This counts visits up to time $N$, so by finite linearity
-\[
- \mathbb E[V_N]=\sum_{n=0}^N u_n.
-\]
-For each fixed $m$, the event $V_N\ge m$ grows as $N$ grows toward the event $V\ge m$, and its probability increases to $P(V\ge m)$ by summing the disjoint finite records of the time of the $m$th visit. Thus for every fixed $M$, the limit of $\mathbb E[V_N]$ is at least $\sum_{m=1}^M P(V\ge m)$. In the other direction $V_N\le V$, so $\mathbb E[V_N]\le\mathbb E[V]$. Let $M\to\infty$ to sandwich the limits. Hence $\sum_nu_n=\mathbb E[V]$, with either side allowed to be infinite. This uses only nonnegative sums of finite-time events, not a general integration theorem for arbitrary infinite sample spaces.
+
+\emph{The link to $u_n$.} Let $V_N=\sum_{n=0}^N\mathbf 1_{\{S_n=0\}}$ count the visits up to time $N$. By linearity, $\mathbb E[V_N]=\sum_{n=0}^Nu_n$. Since $V_N\le V$, these partial sums are at most $\mathbb E[V]$. In the other direction, fix $M$. For each $m\le M$, the event $V_N\ge m$ grows with $N$ to the event $V\ge m$, and its probability grows to $P(V\ge m)$, because the time of the $m$th visit is finite on that event. So the limit of $\mathbb E[V_N]=\sum_m P(V_N\ge m)$ is at least $\sum_{m=1}^MP(V\ge m)$ for every $M$. Together, $\sum_nu_n=\mathbb E[V]$, with both sides allowed to be infinite.
 \end{proof}
 
-Here is the plan for all dimensions. In one dimension the return probability decays roughly like $m^{-1/2}$, whose sum diverges. In two dimensions it decays like $m^{-1}$, and the harmonic series still diverges. In three dimensions it decays at least as fast as a constant times $m^{-3/2}$, which \emph{is} summable. More possible directions change the long-term outcome.
+So the question is whether $\sum_nu_n$ converges. Figure~\ref{fig:c08-returns} shows its partial sums. On the line they grow like $\sqrt N$, in the plane like $\log N$, and in space they level off near $1.52$. On the line $u_{2m}$ is about $m^{-1/2}$, and $\sum m^{-1/2}$ diverges. In the plane it is about $m^{-1}$, and the harmonic series still diverges, slowly. In space it is about $m^{-3/2}$, and that series converges.
 
-George P\'olya proved the recurrence/transience distinction in 1921. We will derive the first two dimensions using binomial coefficients and the higher dimensions using an elementary Fourier integral and Gaussian bounds. These are longer calculations, but each uses familiar sums, cosine and integrals from the previous volumes.
+\begin{figure}[ht]\centering\fig{c08-returns}
+\caption{The expected number of visits to the origin up to time $N$, that is $\sum_{n\le N}u_n$, computed exactly for the walk in one, two and three dimensions. The first two keep growing, the second very slowly. The third levels off at $1/(1-f)\approx1.52$, so a walker in space returns with probability $f\approx0.34$.}
+\label{fig:c08-returns}
+\end{figure}
 
 \begin{theorem}[P\'olya]\label{thm:polya}
 The simple random walk on $\Z^d$ is recurrent for $d=1$ and $d=2$, and transient for every $d\ge3$.
 \end{theorem}
 \begin{proof}
-In dimension $1$, $u_{2m}\sim 1/\sqrt{\pi m}$ by Theorem~\ref{thm:local}, and the odd terms vanish. Thus $u_{2m}>1/(2\sqrt{\pi m})$ for every large $m$. The series $\sum m^{-1/2}$ diverges, so $\sum u_n=\infty$ and $f=1$.
+\emph{The line.} By Theorem~\ref{thm:local}, $u_{2m}\sim 1/\sqrt{\pi m}$, and the odd terms vanish. So $u_{2m}>1/(2\sqrt{\pi m})$ for all large $m$. The series $\sum m^{-1/2}$ diverges, so $\sum u_n=\infty$ and $f=1$ by Proposition~\ref{prop:visits}.
 
-In dimension $2$, the return probability is computed by a change of coordinates. Associate with each planar step two independent fair signs $\varepsilon,\delta$: the four pairs give east $(1,0)$, west $(-1,0)$, north $(0,1)$, and south $(0,-1)$ through $( (\varepsilon+\delta)/2,(\varepsilon-\delta)/2)$. Let $A_{2m}$ and $B_{2m}$ be the sums of the two sign sequences. The planar position is $((A_{2m}+B_{2m})/2,(A_{2m}-B_{2m})/2)$; it returns to the origin exactly when both independent one-dimensional walks return. Consequently
+\emph{The plane.} Turn the plane by $45^\circ$. Give each planar step two fair signs $\varepsilon,\delta$, and let the step be $\bigl((\varepsilon+\delta)/2,(\varepsilon-\delta)/2\bigr)$. The four sign pairs give east $(1,0)$, north $(0,1)$, south $(0,-1)$ and west $(-1,0)$, each with probability $\tfrac14$, so this is the planar walk. If $A_n$ and $B_n$ are the sums of the two sign sequences, the position is $\bigl((A_n+B_n)/2,(A_n-B_n)/2\bigr)$. It is $0$ exactly when $A_n=0$ and $B_n=0$, two independent one-dimensional returns. So
 \[
- u_{2m}=\Bigl(\binom{2m}{m}2^{-2m}\Bigr)^2.
+ u_{2m}=\Bigl(\binom{2m}{m}2^{-2m}\Bigr)^2\sim\frac1{\pi m},
 \]
-Theorem~\ref{thm:local} turns this into $\sim 1/(\pi m)$. The harmonic series diverges, so the walk is recurrent.
+the harmonic series diverges, and the walk is recurrent. At $m=2$ this is $(3/8)^2=9/64$, as counted by hand.
 
-The binomial arguments settle dimensions one and two. To handle every dimension at least three in one proof, we change viewpoint. Remember the characteristic function in Chapter~6: averaging an exponential turns independent sums into products. Here a second trick extracts the probability of an \emph{exact lattice point} by integrating complex exponentials over a full period. The integral vanishes for every nonzero integer frequency, leaving only paths whose endpoint is zero.
+\emph{Space and beyond: an integral for $u_n$.} For $d\ge3$ the walk does not split into independent coordinates. Instead, extract the chance of the exact point $0$ with an integral. Over a full period, $\int_{-\pi}^{\pi}e^{ik\theta}\,\dd\theta$ is $2\pi$ for $k=0$ and $0$ for every other integer $k$. One step changes coordinate $j$ by $\pm1$ with probability $\frac1{2d}$ each, and leaves it alone otherwise. Averaging $e^{i\langle\theta,\text{step}\rangle}$ over the $2d$ steps gives, since $\frac12(e^{i\theta_j}+e^{-i\theta_j})=\cos\theta_j$,
+\[
+ \phi(\theta)=\frac1d\sum_{j=1}^d\cos\theta_j.
+\]
+The steps are independent, so the average of $e^{i\langle\theta,S_n\rangle}$ is $\phi(\theta)^n$, a finite sum over the possible endpoints $x$ of $P(S_n=x)e^{i\langle\theta,x\rangle}$. Integrate over the cube $[-\pi,\pi]^d$, one coordinate at a time, as in Proposition~\ref{prop:fubini}: every term with $x\ne0$ vanishes, and
+\[
+ u_n=(2\pi)^{-d}\int_{[-\pi,\pi]^d}\phi(\theta)^n\,\dd\theta\le(2\pi)^{-d}\int_{[-\pi,\pi]^d}|\phi(\theta)|^n\,\dd\theta.
+\]
+The bound must be on $|\phi|$, because $\phi$ can be negative. Now $|\phi|=1$ only where every $\cos\theta_j$ is $1$, at the origin, or where every $\cos\theta_j$ is $-1$, at the $2^d$ corners of the cube. Everywhere else $|\phi|<1$, and $|\phi|^n$ is small. The work is to measure the neighbourhoods of those points.
 
-The same return probabilities have an integral formula. One step in coordinate $j$ contributes the factor $\cos\theta_j$, because
+\emph{Near the origin.} The Taylor--Lagrange inequality of Volume~1, Chapter~8, gives $\cos u=1-u^2/2+r(u)$ with $|r(u)|\le u^4/24$, because the fourth derivative of cosine is bounded by $1$. Averaging over the coordinates,
 \[
- \frac{e^{i\theta_j}+e^{-i\theta_j}}{2}=\cos\theta_j,
+ \phi(\theta)=1-\frac{|\theta|^2}{2d}+R(\theta),\qquad |R(\theta)|\le\frac1d\sum_{j=1}^d\frac{\theta_j^4}{24}\le\frac{|\theta|^4}{24d},
 \]
-and a step that does not use coordinate $j$ contributes $1$. Averaging over the $2d$ neighbours gives $\phi(\theta)=d^{-1}\sum_{j=1}^d\cos\theta_j$. The integral of $e^{im\theta}$ over $[-\pi,\pi]$ equals $2\pi$ if $m=0$ and equals $0$ otherwise. Therefore the integral of $\phi(\theta)^n e^{-i\langle\theta,x\rangle}$ over the cube $[-\pi,\pi]^d$ equals $(2\pi)^d$ times the probability of being at $x$ after $n$ steps. The integral is taken one coordinate at a time. At each step the integrand is continuous in the remaining variables on a compact rectangle, which is the setting of Proposition~\ref{prop:fubini}; that proposition is stated for a planar rectangle, and the higher-dimensional integral is the same statement iterated, one coordinate at a time. At $x=0$,
-\[
- u_n=(2\pi)^{-d}\int_{[-\pi,\pi]^d}\phi(\theta)^n\,\dd\theta.
-\]
-The integrand may be negative. The return probability is nonnegative, so
-\[
- 0\le u_n\le(2\pi)^{-d}\int_{[-\pi,\pi]^d}|\phi(\theta)|^n\,\dd\theta.
-\]
-An upper bound on the signed function $\phi$ does not control this integral: if $\phi$ is negative, $\phi\le e^{-v}$ is automatic and says nothing about $|\phi|^n$.
-
-The Taylor--Lagrange inequality proved in Volume~1, Chapter~8, gives $\cos u=1-u^2/2+r(u)$ with $|r(u)|\le |u|^4/24$: use the degree-three Taylor polynomial and bound the fourth derivative of cosine by $1$. Thus the error $r_j=r(\theta_j)$ in coordinate $j$ satisfies $|r_j|\le\theta_j^4/24$. Averaging the $d$ coordinates,
-\[
- \phi(\theta)=1-\frac{|\theta|^2}{2d}+R(\theta),\qquad R(\theta)=\frac1d\sum_{j=1}^d r_j.
-\]
-Each $\theta_j^2$ is nonnegative, so $\sum_j\theta_j^4\le\bigl(\sum_j\theta_j^2\bigr)^2=|\theta|^4$. Therefore
-\[
- |R(\theta)|\le\frac1d\sum_{j=1}^d\frac{\theta_j^4}{24}\le\frac{|\theta|^4}{24d}.
-\]
-Restrict to the ball $|\theta|^2\le2$. Then $|\theta|^4\le2|\theta|^2$, and $|R|\le2|\theta|^2/(24d)=|\theta|^2/(12d)\le|\theta|^2/(4d)$. Hence
+using $\sum_j\theta_j^4\le\bigl(\sum_j\theta_j^2\bigr)^2$. On the ball $|\theta|^2\le2$ one has $|\theta|^4\le2|\theta|^2$, so $|R|\le|\theta|^2/(12d)\le|\theta|^2/(4d)$, and
 \[
  1-\frac{3|\theta|^2}{4d}\le\phi(\theta)\le 1-\frac{|\theta|^2}{4d}\le\exp\Bigl(-\frac{|\theta|^2}{4d}\Bigr),
 \]
-using $1-v\le e^{-v}$. For $d\ge3$ one has $3|\theta|^2/(4d)\le3\cdot2/(4d)=3/(2d)\le1/2$, so $\phi\ge1/2>0$. Thus $|\phi|=\phi$ on this ball and
-\[
- |\phi(\theta)|^n\le\exp\Bigl(-\frac{n|\theta|^2}{4d}\Bigr).
-\]
+using $1-v\le e^{-v}$. For $d\ge3$ the left side is at least $1-\frac{3\cdot2}{4d}\ge\frac12>0$, so $|\phi|=\phi$ on this ball and $|\phi(\theta)|^n\le\exp(-n|\theta|^2/(4d))$.
 
-The cube has $2^d$ corners at which every coordinate is $\pm\pi$. At each of them $\phi=-1$. They are the representatives, inside the cube, of the single torus point where every coordinate is $\pi$ modulo $2\pi$. Translate a corner by $t_j=\theta_j\mp\pi$. Then $\cos(\pm\pi+t_j)=-\cos t_j=-(1-t_j^2/2+r_j)$ with $|r_j|\le t_j^4/24$, so
-\[
- \phi=-1+\frac{|t|^2}{2d}-R,\qquad R=\frac1d\sum_j r_j.
-\]
-The same comparison $\sum_j t_j^4\le|t|^4$ gives $|R|\le|t|^4/(24d)$. Thus $-\phi=1-|t|^2/(2d)+R$. On the ball $|t|^2\le2$, for $d\ge3$, the arithmetic of the previous paragraph yields $-\phi\ge1/2>0$ and
-\[
- |\phi|=-\phi\le\exp\Bigl(-\frac{|t|^2}{4d}\Bigr),\qquad
- |\phi|^n\le\exp\Bigl(-\frac{n|t|^2}{4d}\Bigr).
-\]
-The sign of $\phi$ is negative here. The bound is on the absolute value, which is what the $n$th power in the integral requires. Each of these balls, and the ball at the origin, has radius $\sqrt2<\pi$. They lie apart. Two corners differ by $2\pi$ in some coordinate. The origin is at distance $\pi\sqrt d\ge\pi\sqrt3$ from every corner. Volume~1 gives $\pi>2$, because $0<\sin x<x$ on $(0,\pi/2]$ and $\sin(\pi/2)=1$. Then $\pi\sqrt3>2\sqrt3$, and squaring yields $(2\sqrt3)^2=12>8=(2\sqrt2)^2$, so the distance exceeds the sum of the two radii. The integral of $|\phi|^n$ over each ball is at most
-\[
- \int_{\R^d}\exp\Bigl(-\frac{n|t|^2}{4d}\Bigr)\,\dd t
- =\Bigl(\frac{4\pi d}{n}\Bigr)^{d/2}.
-\]
-The integral factors into $d$ copies of $\int_{-\infty}^{\infty}e^{-n t^2/(4d)}\,\dd t$. Volume~1, Chapter~8, gives $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$. The integrand is even, so the integral over the whole line is $\sqrt\pi$. Set $a=n/(4d)$. The substitution $u=t\sqrt a$ in that two-sided integral gives $\sqrt{\pi/a}$.
+\emph{Near a corner.} Write a point near a corner as $\theta_j=\pm\pi+t_j$. Then $\cos\theta_j=-\cos t_j$, so $\phi=-\bigl(1-|t|^2/(2d)+R\bigr)$ with the same bound on $R$. On the ball $|t|^2\le2$ the same arithmetic gives $-\phi\ge\frac12>0$ and $|\phi|^n=(-\phi)^n\le\exp(-n|t|^2/(4d))$.
 
-Let $K$ be the part of the cube outside all $1+2^d$ open balls. It is closed and bounded, and $|\phi|<1$ at every point of $K$, because $|\phi|=1$ only at the origin and at those corners. Take a sequence in $K$ along which $|\phi|$ approaches its supremum. Each coordinate is bounded. Bolzano--Weierstrass in one coordinate at a time, Volume~1, Chapter~3, produces a subsequence converging to a point $\theta^*$ of the cube. The set $K$ is closed, so $\theta^*\in K$. Cosine is continuous, so $|\phi(\theta^*)|$ equals the supremum. Call that number $\rho$. Then $\rho<1$, and the same $\rho$ bounds $|\phi|$ at every point of $K$. Thus $\int_K|\phi|^n\le(2\pi)^d\rho^n$. Adding the balls,
+\emph{The balls are disjoint.} Each ball has radius $\sqrt2$. Two corners differ by $2\pi$ in some coordinate, and $2\pi>2\sqrt2$. The origin is at distance $\pi\sqrt d\ge\pi\sqrt3$ from every corner. Since $\pi>2$, $(\pi\sqrt3)^2>12>8=(2\sqrt2)^2$, so this distance exceeds the sum of two radii. On each ball,
+\[
+ \int\exp\Bigl(-\frac{n|t|^2}{4d}\Bigr)\,\dd t\le\int_{\R^d}\exp\Bigl(-\frac{n|t|^2}{4d}\Bigr)\,\dd t=\Bigl(\frac{4\pi d}{n}\Bigr)^{d/2}.
+\]
+The last integral is a product of $d$ one-dimensional integrals $\int_{-\infty}^\infty e^{-nt^2/(4d)}\,\dd t$. Volume~1, Chapter~8, gives $\int_{-\infty}^\infty e^{-u^2}\,\dd u=\sqrt\pi$, and the substitution $u=t\sqrt{n/(4d)}$ turns that into $\sqrt{4\pi d/n}$.
+
+\emph{Away from the balls.} Let $K$ be the part of the cube outside all $1+2^d$ open balls. It is closed and bounded, and $|\phi|<1$ at each of its points. Take a sequence in $K$ along which $|\phi|$ approaches its supremum. Bolzano--Weierstrass, Volume~1, Chapter~3, applied one coordinate at a time, gives a subsequence converging to a point $\theta^*$, which lies in $K$ because $K$ is closed. Cosine is continuous, so $|\phi(\theta^*)|$ is the supremum. Call it $\rho$. Then $\rho<1$, and $\int_K|\phi|^n\le(2\pi)^d\rho^n$.
+
+\emph{Adding up.}
 \[
  u_n\le\rho^n+(1+2^d)(2\pi)^{-d}\Bigl(\frac{4\pi d}{n}\Bigr)^{d/2}.
 \]
-The geometric series $\sum\rho^n$ converges. The second term is $O(n^{-d/2})$. For $d\ge3$ one has $d/2>1$, so $\sum_n n^{-d/2}$ converges by comparison with the integral of $x^{-d/2}$. Therefore $\sum_n u_n<\infty$. Proposition~\ref{prop:visits} then forces $f<1$.
+The geometric series $\sum\rho^n$ converges. The second term is a constant times $n^{-d/2}$, and for $d\ge3$ the exponent $d/2$ exceeds $1$, so $\sum_n n^{-d/2}$ converges by comparison with $\int x^{-d/2}\,\dd x$. Therefore $\sum_n u_n<\infty$, and Proposition~\ref{prop:visits} gives $f<1$.
 \end{proof}
 
-A one-dimensional fair walk eventually returns to the origin with probability $1$, but the \emph{expected time until its first return} is infinite. This is not a contradiction. A delay can be finite on almost every path and still have a mean that diverges: very long delays are rare but not rare enough to make their average finite.
+\begin{figure}[ht]\centering\fig{ch07-walks}
+\caption{Five thousand steps of the walk in the plane (charcoal) and in space, drawn in perspective (coral). The open circle marks the start and the dot the end. The planar walk keeps folding back over the ground it has covered. The walk in space has room to leave.}
+\label{fig:c08-walks}
+\end{figure}
 
-Another striking question is the time of the \emph{last} visit to zero before a fixed deadline $2n$. One might guess that it is most likely near the middle. The exact answer has more mass near the beginning and near the end. This is a discrete form of the arcsine law; the following counting identity explains it.
+\begin{beauty}
+The rule is the same in every dimension: pick a neighbour at random. Yet the line and the plane bring the walker home with certainty, and space lets it go. The proof finds the reason in one exponent. The chance of being home at time $n$ falls like $n^{-d/2}$, because each of the $d$ coordinates must come back to $0$ and each costs a factor of about $n^{-1/2}$. The series $\sum n^{-d/2}$ diverges for $d=1,2$ and converges for $d\ge3$. The integral formula turned a question about paths into the size of a cosine near its peaks. Figure~\ref{fig:c08-walks} shows the difference.
+\end{beauty}
+
+The line has a surprise of its own. The walk returns to $0$ with probability $1$, but the expected time until it does is infinite. A waiting time can be finite on almost every path and still have an infinite mean: the very long waits are rare, but not rare enough. Exercise~\ref{ex:escape} proves it with the formula of the next theorem, and the workshop proves it again by a different count.
+
+\begin{think}
+Toss a fair coin $100$ times and keep score of heads minus tails. When was the score last tied? Is the last tie more likely to fall near the middle, near toss $50$, or near one of the ends?
+\end{think}
+
+\begin{examplex}[the last tie in four tosses]
+Let $L_4$ be the last time in $\{0,2,4\}$ at which the walk is at $0$. List the sixteen paths. Six end at $0$, so $P(L_4=4)=6/16$. For $L_4=2$ the walk is at $0$ at time $2$, which happens on $8$ paths, and then misses $0$ at time $4$, which happens on half of them: $P(L_4=2)=4/16$. The remaining $6$ paths never return, so $P(L_4=0)=6/16$. The ends are more likely than the middle. The theorem predicts $P(L_4=2k)=u_{2k}u_{4-2k}$, which gives $u_4u_0=\tfrac38$, $u_2u_2=\tfrac14$ and $u_0u_4=\tfrac38$.
+\end{examplex}
 
 \begin{theorem}[last visit]\label{thm:arcsine}
 Let $S$ be simple symmetric random walk on $\Z$, and let $u_{2m}=P(S_{2m}=0)$. The probability of a first return to $0$ at time $2m$ is $f_{2m}=u_{2m-2}-u_{2m}=u_{2m}/(2m-1)$. These probabilities rebuild every later return:
@@ -271,71 +304,102 @@ If $L_{2n}$ is the last $t\in\{0,2,\ldots,2n\}$ with $S_t=0$, then
 \]
 \end{theorem}
 \begin{proof}
-A return to $0$ can occur only at an even time. Consider the paths whose first return is at time $2m$ and whose first step is $+1$. The first $2m-1$ steps are then a sequence of $m$ pluses and $m-1$ minuses that stays strictly positive and ends at $+1$. Theorem~\ref{thm:ballot}, with $a=m$ and $b=m-1$, says that the proportion of such sequences which stay strictly ahead is $(m-(m-1))/(2m-1)=1/(2m-1)$. There are $\binom{2m-1}{m}$ sequences in all, and the final step must be $-1$. The case of a first step $-1$ contributes the same count. Therefore
+\emph{First returns.} Count the paths whose first return is at time $2m$ and whose first step is $+1$. Their first $2m-1$ steps contain $m$ steps up and $m-1$ down, stay strictly positive, and end at height $1$; the last step is down. Theorem~\ref{thm:ballot}, with $a=m$ and $b=m-1$, says that a fraction $1/(2m-1)$ of the $\binom{2m-1}{m}$ such sequences stays strictly positive. Paths that start with $-1$ give the same count. So
 \[
- f_{2m}=\frac{2}{2m-1}\binom{2m-1}{m}2^{-2m}.
+ f_{2m}=\frac{2}{2m-1}\binom{2m-1}{m}2^{-2m}=\frac{u_{2m}}{2m-1},
 \]
-The identity $2\binom{2m-1}{m}=\binom{2m}{m}$ converts this into $f_{2m}=u_{2m}/(2m-1)$. The binomial ratio $\binom{2m}{m}/\binom{2m-2}{m-1}=(4m-2)/m$, and the powers of $4$ in $u_{2m}=\binom{2m}{m}2^{-2m}$ contribute one further factor $1/4$, so $u_{2m}/u_{2m-2}=(2m-1)/(2m)$ and $u_{2m-2}-u_{2m}=u_{2m}/(2m-1)$. Thus $f_{2m}=u_{2m-2}-u_{2m}$. The probabilities telescope:
-\[
- \sum_{j=1}^{m}f_{2j}=u_0-u_{2m}=1-u_{2m}.
-\]
-Hence the probability of no return to $0$ through time $2m$ is $u_{2m}$. The steps after time $2k$ are an independent copy of the walk, because they are a fresh block of fair bits. The event $\{L_{2n}=2k\}$ is $\{S_{2k}=0\}$ together with no return on $(2k,2n]$, so its probability is $u_{2k}u_{2n-2k}$.
+using $2\binom{2m-1}{m}=\binom{2m}{m}$. Also $\binom{2m}{m}/\binom{2m-2}{m-1}=(2m)(2m-1)/m^2$, and the powers of $2$ give one more factor $\tfrac14$, so $u_{2m}=u_{2m-2}\cdot\frac{2m-1}{2m}$. Then $u_{2m-2}-u_{2m}=u_{2m}\bigl(\frac{2m}{2m-1}-1\bigr)=\frac{u_{2m}}{2m-1}=f_{2m}$.
 
-The same restart gives the convolution. A path with $S_{2m}=0$ has a first return at some even time $2r$ with $1\le r\le m$. That return is a finite record of signs, and the unused signs are a fresh walk, which must itself be at $0$ after the remaining $2m-2r$ steps. Summing the disjoint records produces $\sum_{r=1}^m f_{2r}u_{2m-2r}=u_{2m}$.
+\emph{No return.} The first-return probabilities telescope: $\sum_{j=1}^{m}f_{2j}=u_0-u_{2m}=1-u_{2m}$. So the chance of no return to $0$ during times $1,\ldots,2m$ is $u_{2m}$. That is the coincidence of the opening: at $m=2$, six paths of sixteen.
 
-For the nonnegative paths, apply Theorem~\ref{thm:rwreflect} with barrier $a=1$. If $S_n>1$, then the maximum is automatically at least $1$. If $S_n\le 1$, the paths that do touch $1$ are paired with all paths that end at $2-S_n\ge 1$. Adding these two pieces gives
-\[
- P(M_n\ge 1)=P(S_n\ge 1)+P(S_n>1).
-\]
-Take $n=2m$. The position $S_{2m}$ is even, so $P(S_{2m}\ge 1)=P(S_{2m}>1)=P(S_{2m}>0)$. Thus $P(M_{2m}\ge 1)=2P(S_{2m}>0)$. Symmetry and $P(S_{2m}=0)=u_{2m}$ give $P(S_{2m}>0)=(1-u_{2m})/2$, hence $P(M_{2m}\ge 1)=1-u_{2m}$. The reflected walk $-S$ therefore satisfies $P(\min_{k\le 2m}S_k\le -1)=1-u_{2m}$. The complementary event is $S_1,\ldots,S_{2m}\ge 0$, because a step of size $1$ that becomes negative must hit $-1$. Its probability is $u_{2m}$.
+\emph{The convolution.} A path with $S_{2m}=0$ has a first return at some time $2r$ with $1\le r\le m$. That return is decided by the first $2r$ steps, and the remaining steps are a fresh walk, which must be at $0$ after $2m-2r$ more steps. Adding over the disjoint possibilities gives $\sum_{r=1}^mf_{2r}u_{2m-2r}=u_{2m}$.
+
+\emph{Staying nonnegative.} Apply Theorem~\ref{thm:rwreflect} with $a=1$ and $n=2m$: $P(M_{2m}\ge1)=P(S_{2m}\ge1)+P(S_{2m}>1)$. The position $S_{2m}$ is even, so both terms equal $P(S_{2m}>0)$, which is $(1-u_{2m})/2$ by symmetry. So $P(M_{2m}\ge1)=1-u_{2m}$. The walk $-S$ has the same law, so the walk goes down to $-1$ by time $2m$ with probability $1-u_{2m}$. Staying at or above $0$ is the complement, because a walk with steps of size one that goes below $0$ visits $-1$. Its probability is $u_{2m}$.
+
+\emph{The last visit.} The event $L_{2n}=2k$ is $\{S_{2k}=0\}$ followed by no return during the remaining $2n-2k$ steps. Those steps form a fresh walk, so the probability is $u_{2k}u_{2n-2k}$.
 \end{proof}
 
-By Theorem~\ref{thm:local}, $u_{2m}\sim 1/\sqrt{\pi m}$, so $f_{2m}\sim (2\sqrt\pi)^{-1}m^{-3/2}$ and $\sum m\,f_{2m}$ diverges. The symbol $\sim$ is an asymptotic estimate from the local theorem, not a bound on the partial sums of $m f_{2m}$. The divergence itself follows from the exact formula $f_{2m}=u_{2m}/(2m-1)$ together with $u_{2m}\ge c m^{-1/2}$ for a positive $c$ and all large $m$, which is the content of $u_{2m}\sim 1/\sqrt{\pi m}$. The fair duration in Proposition~\ref{prop:duration} is exactly $k(N-k)$, so from the middle of the board it has order $N^2$. That formula is the solution of the one-step equation. It is not a consequence of $f_{2m}\sim c\,m^{-3/2}$. The exact last-visit identity is the arcsine law in finite form. Theorem~\ref{thm:arcsinelimit} turns that identity into the integral $(2/\pi)(\arcsin\sqrt b-\arcsin\sqrt a)$ on every interval bounded away from $0$ and $1$. The local theorem is not required to be uniform down at times as small as $\log n$: those times are excluded by keeping the endpoints fixed and positive.
+The weights $u_{2k}u_{2n-2k}$ are largest at the ends and smallest in the middle. For $2n=100$, the chance that the last tie is at time $0$, so that one side leads for the whole game, is $u_{100}\approx0.08$, while the chance that it is at time $50$ is $u_{50}^2\approx0.0127$. Figure~\ref{fig:c08-arcsine} draws all fifty-one weights. Long leads are the rule, not the exception. Section~\ref{c08:sec:harmonic} turns these weights into the arcsine law.
 
-The identity is exact at $n=2$, where every path can be listed. There are $2^4=16$ walks of length $4$. Here $u_2=P(S_2=0)=1/2$ and $u_4=\binom{4}{2}2^{-4}=3/8$. The formula gives $P(L_4=0)=u_4=3/8$, $P(L_4=2)=u_2^2=1/4$, and $P(L_4=4)=u_4=3/8$. These three numbers sum to $1$. The event $\{L_4=4\}$ is exactly $\{S_4=0\}$, because time $4$ is then a visit and no later even time exists, and $6$ of the $16$ paths end at $0$. The event $\{L_4=2\}$ is $\{S_2=0\}\cap\{S_4\ne0\}$. Given $S_2=0$, the next two steps miss $0$ with probability $1/2$, so the probability is $(1/2)\cdot(1/2)=1/4$. The remainder $3/8$ is $\{L_4=0\}$. The asymptotic symbol $\sim$ is not used in this count.
+\begin{figure}[ht]\centering\fig{ch07-arcsine}
+\caption{The exact law of the last tie $L_{2n}$ for $2n=100$ steps: the bar at $k/n$ has height $P(L_{100}=2k)=u_{2k}u_{100-2k}$. The bars are tallest at the two ends. The coral curve is the arcsine density $1/(\pi\sqrt{t(1-t)})$, scaled by $1/n$.}
+\label{fig:c08-arcsine}
+\end{figure}
 
-\section{Harmonic functions}
+\section{Harmonic functions}\label{c08:sec:harmonic}
 
-There is one more way to understand the gambler's-ruin equations. A number attached to a vertex is called \emph{harmonic} if, at every vertex not on the boundary, it equals the average of the numbers attached to its neighbours. On the line this is the equation $h(k)=\frac12(h(k-1)+h(k+1))$, which we solved for the fair game. On a graph the same idea works at junctions with three or more edges.
+Look again at the gambler's equations. In the fair game, $h_k=\tfrac12(h_{k-1}+h_{k+1})$: the value at each inner fortune is the average of the values at its two neighbours. The same idea works on any network. At a junction of three roads the walker chooses among three neighbours, and the chance of winning is the average of three values.
 
-Imagine a finite connected network of vertices and edges. Two vertices are marked: $a$ means losing, and $b$ means winning. Let a walker choose uniformly among the neighbouring vertices at every step. What is the chance of visiting $b$ before $a$? The answer is a harmonic function with boundary values $0$ and $1$. Later we will interpret the same function as an electrical voltage.
+A function on the vertices of a graph is \emph{harmonic} at a vertex $x$ when its value at $x$ is the average of its values at the neighbours of $x$.
 
-On a finite connected graph, let the walk step to a uniform neighbour. For two vertices $a\ne b$, let $h(x)$ be the probability of hitting $b$ before $a$, starting from $x$.
+\begin{examplex}[a four-vertex network]
+Take vertices $a,x,y,b$ and edges $a$--$x$, $x$--$y$, $y$--$b$ and $x$--$b$, as in Figure~\ref{fig:c08-graphh}. A walker steps to a uniform neighbour each time. What is the chance $h$ of reaching $b$ before $a$? Set $h(a)=0$ and $h(b)=1$. The vertex $x$ has three neighbours and $y$ has two, so first-step conditioning gives
+\[
+ h(x)=\tfrac13\bigl(0+h(y)+1\bigr),\qquad h(y)=\tfrac12\bigl(h(x)+1\bigr).
+\]
+Substitute the second into the first: $3h(x)=\tfrac12h(x)+\tfrac32$, so $h(x)=\tfrac35$ and $h(y)=\tfrac45$. Check: $\tfrac13(0+\tfrac45+1)=\tfrac35$.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{c08-graphh}
+\caption{The chance $h$ of reaching $b$ before $a$ on a small network, for a walker who picks a uniform neighbour at each step. At $x$ and $y$ the value is the average of the values at the neighbours.}
+\label{fig:c08-graphh}
+\end{figure}
+
+Two linear equations had one solution. The proposition says that this always happens, on every finite connected graph.
 
 \begin{proposition}[harmonic hitting probabilities]\label{prop:harmonic}
-The function $h$ is the unique function with $h(a)=0$, $h(b)=1$, and $h(x)$ equal to the average of $h$ over the neighbours of $x$, for every $x\notin\{a,b\}$.
+On a finite connected graph, let the walk step to a uniform neighbour. For two vertices $a\ne b$, let $h(x)$ be the probability of hitting $b$ before $a$, starting from $x$. The function $h$ is the unique function with $h(a)=0$, $h(b)=1$, and $h(x)$ equal to the average of $h$ over the neighbours of $x$, for every $x\notin\{a,b\}$.
 \end{proposition}
 \begin{proof}
-The boundary values are the definition of absorption. At any other $x$, the first step goes to a uniform neighbour and the Markov property of independent steps gives the average. If $h_1$ and $h_2$ both solve the problem, their difference $d$ is zero at $a$ and at $b$ and is harmonic elsewhere. A harmonic function on a finite connected graph attains its maximum. If a maximum $M$ were positive it could not occur at $a$ or $b$. At an interior maximiser every neighbour must also have value $M$, since their average equals the maximum. Repeating along a path from the interior maximiser to the boundary, which exists by connectedness, forces the first boundary vertex to equal $M$. That vertex is $a$ or $b$, and both boundary values are $0$, a contradiction. So $d\le0$. The same argument for $-d$ gives $d\ge0$.
+\emph{The walk is absorbed.} From any vertex there is a path to $a$ of at most $|V|$ edges, where $V$ is the set of vertices, and the walk follows it with probability at least $\Delta^{-|V|}$, where $\Delta$ is the largest degree. Cutting time into blocks of $|V|$ steps, exactly as in the proof of Theorem~\ref{thm:ruin}, shows that $\{a,b\}$ is reached with probability $1$.
+
+\emph{$h$ solves the problem.} The boundary values are the definition. At any other $x$, the first step goes to a uniform neighbour, and the walk then starts afresh from there. So $h(x)$ is the average of $h$ over the neighbours.
+
+\emph{Uniqueness.} Let $h_1$ and $h_2$ both solve the problem, and let $g=h_1-h_2$. Then $g$ is $0$ at $a$ and $b$ and harmonic elsewhere. Let $M$ be the largest value of $g$, and suppose $M>0$. It is taken at some $x\notin\{a,b\}$. The average of the neighbours' values equals $M$, and none exceeds $M$, so all of them equal $M$. Follow a path from $x$ to $a$, which exists because the graph is connected. Step by step, the value $M$ passes along the path, until it reaches a boundary vertex, where $g=0$. That contradicts $M>0$. So $g\le0$. The same argument for $-g$ gives $g\ge0$.
 \end{proof}
 
-Exercise~\ref{ex:electric} reads $h$ as a voltage.
+\begin{figure}[ht]\centering\fig{ch07-dirichlet}
+\caption{A harmonic function on an L-shaped grid: the shade of a cell is the chance that a walker started there leaves through the rust top edge rather than through the grey walls. Each value is the average of its four neighbours. Two walks are drawn from the marked cell.}
+\label{fig:c08-dirichlet}
+\end{figure}
+
+Figure~\ref{fig:c08-dirichlet} shows the same idea on a larger grid. Harmonic functions are also the voltages in an electrical network of unit resistors, held at $0$ volts at $a$ and $1$ volt at $b$. Exercise~\ref{ex:electric} works out that dictionary and uses it to compute escape probabilities.
+
+\subsection*{The arcsine law}
+
+Back on the line. The last-visit weights of Theorem~\ref{thm:arcsine} have a twin. Count how many of the first $2n$ steps of the walk lie above the axis: the step from $S_{j-1}$ to $S_j$ lies above when $S_{j-1}+S_j>0$, that is, when the segment of the path is above the axis. That number is even, because the walk can change sides only through $0$, at an even time. Its law is the same as the law of the last tie.
 
 \begin{theorem}[arcsine limit]\label{thm:arcsinelimit}
 Let $0<a<b<1$. For the simple symmetric walk, the last-visit weights and the occupation weights agree,
 \[
  P(L_{2n}=2k)=b_{2k,2n}=u_{2k}u_{2n-2k},
 \]
-where $b_{2k,2n}$ is the probability that exactly $2k$ of the first $2n$ edges lie above the axis: the edge from $S_{j-1}$ to $S_j$ lies above when $S_{j-1}+S_j>0$. Consequently
+where $b_{2k,2n}$ is the probability that exactly $2k$ of the first $2n$ steps lie above the axis: the step from $S_{j-1}$ to $S_j$ lies above when $S_{j-1}+S_j>0$. Consequently
 \[
  \sum_{an\le k\le bn}u_{2k}u_{2n-2k}\longrightarrow\frac2\pi\bigl(\arcsin\sqrt b-\arcsin\sqrt a\bigr).
 \]
 \end{theorem}
 \begin{proof}
-The last-visit formula is Theorem~\ref{thm:arcsine}. The occupation count is even, because the walk changes sign only by returning to $0$, and returns occur at even times. Proceed by induction on $n$. If $k=n$, every edge lies above exactly when $S_1,\ldots,S_{2n}\ge 0$, which has probability $u_{2n}$ by the same theorem, and $u_{2n}u_0=u_{2n}$. The case $k=0$ is the reflection $S\mapsto -S$. This starts the induction at $n=1$.
+The last-visit formula is Theorem~\ref{thm:arcsine}. For the occupation weights, induct on $n$, proving $b_{2k,2n}=u_{2k}u_{2n-2k}$ for all $0\le k\le n$.
 
-For $1\le k\le n-1$ the path uses both sides, so it returns to $0$. Let $2r$ be the first return. It is equally likely to be the upper or the lower excursion, and the walk then restarts. An upper first excursion contributes $2r$ edges above and forces $r\le k$; a lower one contributes none and forces $r\le n-k$. Therefore
+\emph{All steps above, or none.} All $2n$ steps lie above exactly when $S_1,\ldots,S_{2n}\ge0$. Indeed, if the walk stays at or above $0$, consecutive positions differ by one, so they are never both $0$ and their sum is positive. If some $S_j\le-1$, the step ending at time $j$ has $S_{j-1}+S_j\le0$. Theorem~\ref{thm:arcsine} gives probability $u_{2n}=u_{2n}u_0$. The case $k=0$ follows by the symmetry $S\mapsto-S$. These cases cover $n=1$.
+
+\emph{Mixed paths.} For $1\le k\le n-1$ the path has steps on both sides, so it returns to $0$ by time $2n$. Let $2r$ be its first return. The first excursion is above or below the axis with equal chances, and afterwards the walk starts afresh for $2n-2r$ steps. An excursion above contributes $2r$ steps above, so it needs $r\le k$; one below contributes none and needs $r\le n-k$. So
 \[
  b_{2k,2n}=\frac12\sum_{r=1}^k f_{2r}b_{2k-2r,2n-2r}+\frac12\sum_{r=1}^{n-k}f_{2r}b_{2k,2n-2r}.
 \]
-The inductive hypothesis replaces each $b$ by a product of two return probabilities. Theorem~\ref{thm:arcsine} turns $\sum_{r\le k}f_{2r}u_{2k-2r}$ into $u_{2k}$, and the companion sum into $u_{2n-2k}$. Each half becomes $\frac12 u_{2k}u_{2n-2k}$.
+By the induction hypothesis the first sum is $u_{2n-2k}\sum_{r\le k}f_{2r}u_{2k-2r}$, which is $u_{2n-2k}u_{2k}$ by the convolution of Theorem~\ref{thm:arcsine}. The second sum is $u_{2k}u_{2n-2k}$ in the same way. Each half contributes $\frac12u_{2k}u_{2n-2k}$.
 
-For the integral, set $\rho_m=u_{2m}\sqrt{\pi m}$ for $m\ge 1$, and recall $\rho_m\to 1$ by Theorem~\ref{thm:local}. On $an\le k\le bn$ both $k$ and $n-k$ tend to infinity, so for large $n$ every factor $\rho_k$ and $\rho_{n-k}$ lies between $1-\varepsilon$ and $1+\varepsilon$. The corresponding summand is
+\emph{The limit.} Set $\rho_m=u_{2m}\sqrt{\pi m}$ for $m\ge1$, so that $\rho_m\to1$ by Theorem~\ref{thm:local}. For $an\le k\le bn$, both $k$ and $n-k$ are at least $\min(a,1-b)\,n$, so for large $n$ every $\rho_k$ and $\rho_{n-k}$ in the sum lies in $[1-\varepsilon,1+\varepsilon]$. Each term is
 \[
- u_{2k}u_{2n-2k}=\rho_k\rho_{n-k}\cdot\frac1{\pi n}\cdot\frac1{\sqrt{(k/n)(1-k/n)}}.
+ u_{2k}u_{2n-2k}=\rho_k\rho_{n-k}\cdot\frac1n\cdot\frac1{\pi\sqrt{(k/n)(1-k/n)}}.
 \]
-The sum is a Riemann sum for the continuous function $1/(\pi\sqrt{t(1-t)})$ on the compact interval $[a,b]\subset(0,1)$, multiplied by a factor that tends to $1$ uniformly in the sum. The integral of that function is $(2/\pi)(\arcsin\sqrt b-\arcsin\sqrt a)$, by the substitution $t=\sin^2\theta$.
+Without the factors $\rho$, the sum is a Riemann sum, with mesh $1/n$, for the continuous function $1/(\pi\sqrt{t(1-t)})$ on $[a,b]\subset(0,1)$. The factors change it by a ratio within $[(1-\varepsilon)^2,(1+\varepsilon)^2]$. The substitution $t=\sin^2\theta$ gives $\dd t=2\sin\theta\cos\theta\,\dd\theta$ and $\sqrt{t(1-t)}=\sin\theta\cos\theta$, so the integral is $\int2\,\dd\theta/\pi=(2/\pi)(\arcsin\sqrt b-\arcsin\sqrt a)$.
 \end{proof}
+
+Read the limit at the two ends. With $a=0.9$ and $b$ near $1$, the chance that the last tie of a long game comes in its final tenth is close to $\frac2\pi\bigl(\frac\pi2-\arcsin\sqrt{0.9}\bigr)\approx0.205$. The middle tenth, from $0.45$ to $0.55$, gets only about $0.064$.
+
+The local theorem says $u_{2m}\approx1/\sqrt{\pi m}$ for large $m$. Some arguments need an inequality that holds at every $m$.
 
 \begin{lemma}[central binomial lower bound]\label{lem:centralbin}
 For every integer $m\ge 1$,
@@ -345,18 +409,18 @@ For every integer $m\ge 1$,
 Equivalently, for even $n=2m$, $u_n\ge 1/\sqrt{2n}$.
 \end{lemma}
 \begin{proof}
-The case $m=1$ is $u_2=1/2$. The ratio of successive central binomial probabilities is $u_{2m}=u_{2m-2}\cdot(2m-1)/(2m)$, because $\binom{2m}{m}/\binom{2m-2}{m-1}=(2m)(2m-1)/m^2$ and the powers of $4$ contribute one more factor $1/4$. Assume $u_{2m-2}\ge 1/(2\sqrt{m-1})$. Then
+For $m=1$, $u_2=\tfrac12$. The proof of Theorem~\ref{thm:arcsine} showed $u_{2m}=u_{2m-2}\cdot(2m-1)/(2m)$. Assume $u_{2m-2}\ge 1/(2\sqrt{m-1})$ for some $m\ge2$. Then
 \[
  u_{2m}^2\ge\frac1{4(m-1)}\cdot\frac{(2m-1)^2}{4m^2}=\frac{(2m-1)^2}{16 m^2(m-1)}.
 \]
-The inequality $(2m-1)^2\ge 4m(m-1)$ is $(4m^2-4m+1)\ge 4m^2-4m$, which is $1\ge 0$. Therefore $u_{2m}^2\ge 1/(4m)$.
+Now $(2m-1)^2=4m^2-4m+1\ge4m(m-1)$, so the right side is at least $\frac{4m(m-1)}{16m^2(m-1)}=\frac1{4m}$. Therefore $u_{2m}\ge1/(2\sqrt m)$.
 \end{proof}
 
-The walk on the line is free. It is not the walk absorbed at $0$ and at $N$. Theorem~\ref{thm:ruin} is that absorbed game, and its fair hitting probability is $k/N$.
+At $m=2$ the bound is $\tfrac14$, against the true $\tfrac38$. The lemma gives the first half of P\'olya's theorem with no limits at all: $\sum_mu_{2m}\ge\sum_m\frac1{2\sqrt m}=\infty$ on the line, and $u_{2m}^2\ge\frac1{4m}$ in the plane.
 
 \section{A random walk that solves 2-SAT}
 
-A \emph{2-SAT formula} in boolean variables $v_1,\ldots,v_n$ is a conjunction of clauses $(\ell\vee\ell')$, where each literal is a variable or its negation. An example is $(v_1\vee\neg v_2)\wedge(v_2\vee v_3)\wedge(\neg v_1\vee\neg v_3)$. Christos Papadimitriou observed in 1991 that a satisfiable formula of this shape can be solved by a walk on the assignments:
+A walk can also search. A \emph{2-SAT formula} in true-or-false variables $v_1,\ldots,v_n$ is an ``and'' of clauses $(\ell\vee\ell')$, where each literal $\ell$ is a variable or its negation, and $\vee$ means ``or''. The question is whether some assignment of true and false makes every clause true. In 1991 Christos Papadimitriou analysed a very simple random method:
 
 \begin{quote}
 Start from any assignment. While some clause is false, pick one false clause by any fixed rule, choose one of its two literals uniformly at random, and flip the value of that variable.
@@ -364,52 +428,110 @@ Start from any assignment. While some clause is false, pick one false clause by 
 
 If the two literals name the same variable, both choices flip that variable.
 
+\begin{examplex}[three clauses, by hand]
+Take $(v_1\vee\neg v_2)\wedge(v_2\vee v_3)\wedge(\neg v_1\vee\neg v_3)$ and start from all false, FFF. Only the clause $v_2\vee v_3$ is false. With probability $\tfrac12$ the method flips $v_3$, reaching FFT, which satisfies all three clauses. With probability $\tfrac12$ it flips $v_2$, reaching FTF. There only $v_1\vee\neg v_2$ is false. Flipping $v_1$ gives TTF, which is satisfying; flipping $v_2$ returns to FFF. Figure~\ref{fig:c08-twosat} draws this. Let $E$ be the expected number of flips from FFF. From FTF the expected number is $1+\tfrac12E$, so
+\[
+ E=1+\tfrac12\cdot0+\tfrac12\bigl(1+\tfrac12E\bigr),
+\]
+which gives $E=2$. Now watch the agreement with the satisfying assignment FFT. At FFF it agrees in two places. One of the two possible flips raises the agreement to three; the other lowers it to one. At least one flip always moves toward the target. That is the whole proof below.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{c08-twosat}
+\caption{Papadimitriou's method on $(v_1\vee\neg v_2)\wedge(v_2\vee v_3)\wedge(\neg v_1\vee\neg v_3)$ from all false. Each assignment shows its false clause, and each move has probability $\tfrac12$. Two moves end at a satisfying assignment (rust).}
+\label{fig:c08-twosat}
+\end{figure}
+
 \begin{theorem}[Papadimitriou]\label{thm:twosat}
 If the formula is satisfiable, the expected number of flips before the algorithm finds a satisfying assignment is at most $n^2$, for every starting assignment and every rule that picks a currently false clause.
 \end{theorem}
 \begin{proof}
-Fix one satisfying assignment $A^*$. Let $Y_t$ be the assignment after $t$ flips, let $X_t$ be the number of variables on which $Y_t$ agrees with $A^*$, and let $T$ be the first time $Y_t$ satisfies the formula. Agreement in every coordinate means $Y_t=A^*$, so $T$ is at most the first time $X_t=n$.
+\emph{A walk with a drift toward the target.} Fix one satisfying assignment $A^*$. Let $Y_t$ be the assignment after $t$ flips, let $X_t$ be the number of variables on which $Y_t$ agrees with $A^*$, and let $T$ be the first time $Y_t$ satisfies the formula. Agreement everywhere means $Y_t=A^*$, so $T$ is at most the first time $X_t=n$.
 
-On the event $T>t$, the chosen clause is false under $Y_t$, while $A^*$ makes at least one of its literals true. At least one of the two chosen variables therefore disagrees with $A^*$, and flipping it increases $X$. Conditionally on any history of the first $t$ flips with $T>t$ and $X_t=x$, the probability $\theta$ that $X$ increases is at least $1/2$. If $x=0$, every variable disagrees with $A^*$, so $\theta=1$.
+Before time $T$, the chosen clause is false under $Y_t$, while $A^*$ makes at least one of its literals true. So at least one of the two chosen variables disagrees with $A^*$, and flipping it raises $X$ by one. Given any history of the first $t$ flips with $T>t$ and $X_t=x$, the probability $\theta$ that $X$ goes up is at least $\tfrac12$. If $x=0$, every variable disagrees with $A^*$, so $\theta=1$.
 
-Let $\Psi(x)=n^2-x^2$. A step that increases $X$ changes $\Psi$ by $-2x-1$. A step that decreases $X$ changes $\Psi$ by $2x-1$. On a history with $T>t$ and $X_t=x$,
+\emph{A quantity that does not increase on average.} Let $\Psi(x)=n^2-x^2$. A step up changes $\Psi$ by $-2x-1$, and a step down by $2x-1$. On a history with $T>t$ and $X_t=x$,
 \begin{align*}
  \mathbb E[\Psi(X_{t+1})+1\mid\text{history}]-\Psi(x)
  &=-\theta(2x+1)+(1-\theta)(2x-1)+1\\
  &=2x(1-2\theta)\le0,
 \end{align*}
-because $\theta\ge1/2$. Define $Z_t=\Psi(X_{t\wedge T})+(t\wedge T)$. Each flip has two literal choices and the clause is chosen by a fixed rule, so there are finitely many histories of length $t$. On a history with $T\le t$ the walk has stopped and $Z_{t+1}=Z_t$. On a history with $T>t$, the calculation above gives $\mathbb E[Z_{t+1}\mid\text{history}]\le Z_t$. Averaging the finitely many histories yields $\mathbb E[Z_{t+1}]\le\mathbb E[Z_t]$. Descending to time $0$ gives $\mathbb E[Z_t]\le\Psi(X_0)\le n^2$. Since $\Psi\ge0$ on $\{0,\ldots,n\}$,
-\[
- \mathbb E[t\wedge T]\le n^2
-\]
-for every integer $t\ge0$.
+because $\theta\ge1/2$. Define $Z_t=\Psi(X_{t\wedge T})+(t\wedge T)$. There are finitely many histories of length $t$, because the clause is chosen by a fixed rule and each flip has two choices. On a history with $T\le t$ the process has stopped and $Z_{t+1}=Z_t$. On a history with $T>t$ the computation gives $\mathbb E[Z_{t+1}\mid\text{history}]\le Z_t$. Averaging over the histories, $\mathbb E[Z_{t+1}]\le\mathbb E[Z_t]$, and so $\mathbb E[Z_t]\le Z_0=\Psi(X_0)\le n^2$. Since $\Psi\ge0$ on $\{0,\ldots,n\}$, this gives $\mathbb E[t\wedge T]\le n^2$ for every $t$.
 
-The random variable $T$ takes values in $\{0,1,2,\ldots\}\cup\{\infty\}$. For each finite $t$,
-\[
- t\wedge T=\sum_{k=0}^{t-1}\mathbf 1_{T>k},
-\]
-so $\mathbb E[t\wedge T]=\sum_{k=0}^{t-1}P(T>k)$. The partial sums increase and are bounded by $n^2$. An increasing bounded sequence of real numbers converges, and the limit is $\sum_{k\ge0}P(T>k)$. For a nonnegative integer-valued random variable, that series is the expectation, with the value $\infty$ excluded here by the bound. Thus $\mathbb E[T]\le n^2$. The passage to the limit uses only this tail sum. It does not call on the monotone convergence theorem for integrals.
+\emph{From truncated to full time.} For each finite $t$, $t\wedge T=\sum_{k=0}^{t-1}\mathbf 1_{T>k}$, so $\mathbb E[t\wedge T]=\sum_{k=0}^{t-1}P(T>k)$. These partial sums increase and are bounded by $n^2$, so the series $\sum_{k\ge0}P(T>k)$ converges to at most $n^2$. By the tail-sum identity of Volume~1 that series is $\mathbb E[T]$, and in particular $T$ is finite with probability $1$.
 \end{proof}
+
+The bound is easy to turn into a guarantee with a known running time.
 
 \begin{corollary}[repetition]\label{cor:twosat}
 Run the algorithm for $2kn^2$ flips. If the formula is satisfiable, the probability that no satisfying assignment has been found is at most $2^{-k}$. If it is not satisfiable, none is ever found.
 \end{corollary}
 \begin{proof}
-Markov's inequality from Volume~1, Chapter~10, applied to the number of further flips needed from the current assignment, bounds the probability of needing more than $2n^2$ flips by $n^2/(2n^2)=1/2$. Theorem~\ref{thm:twosat} applies again after each block of $2n^2$ flips, because its proof used only the rule for the next flip. Each of the $k$ blocks therefore fails with conditional probability at most $1/2$, and the probability that every block fails is at most $2^{-k}$.
+Split the run into $k$ blocks of $2n^2$ flips. Whatever happened before a block, the proof of Theorem~\ref{thm:twosat} applies from the assignment at its start, because it used only the rule for the next flip. So the expected number of further flips needed is at most $n^2$, and Markov's inequality from Volume~1, Chapter~10, bounds the chance of needing more than $2n^2$ by $n^2/(2n^2)=\tfrac12$. Each block fails with conditional probability at most $\tfrac12$, and all $k$ fail with probability at most $2^{-k}$. An unsatisfiable formula has no satisfying assignment to find.
 \end{proof}
 
-The factor $1/2$ uses the two literals. A clause of three literals can move away from a fixed satisfying assignment with probability $2/3$, and the same quadratic bound does not apply. The bound is sharp for a smaller formula. Take $(v_1\vee v_1)$ together with $(\neg v_i\vee v_{i+1})$ and $(v_i\vee\neg v_{i+1})$ for each $i<n$, and start from the all-false assignment. The linking clauses say that $v_i$ and $v_{i+1}$ are equal, so the only satisfying assignment is the all-true one. While the first $k$ variables are true and the rest are false, the only false clause is $(\neg v_k\vee v_{k+1})$ when $k\ge1$, and $(v_1\vee v_1)$ when $k=0$. The algorithm then moves the length of the true prefix up or down by one, reflecting at $0$, with equal probability when $0<k<n$. Let $e_k$ be the mean number of steps to reach $n$ from $k$, so $e_n=0$, $e_0=1+e_1$, and $e_k=1+(e_{k+1}+e_{k-1})/2$ for $0<k<n$. Rearrangement gives $e_k-e_{k+1}=(e_{k-1}-e_k)+2$. The first gap is $e_0-e_1=1$, so $e_k-e_{k+1}=2k+1$. Summing from $k=0$ to $n-1$ gives $e_0=n^2$. The bound $\mathbb E[T]\le n^2$ is attained.
+The bound $n^2$ can be attained. Take $(v_1\vee v_1)$ together with $(\neg v_i\vee v_{i+1})$ and $(v_i\vee\neg v_{i+1})$ for each $i<n$, and start from all false. The linking clauses say that $v_i$ and $v_{i+1}$ are equal, so the only satisfying assignment is all true. While exactly the first $k$ variables are true, the only false clause is $(\neg v_k\vee v_{k+1})$ when $k\ge1$, and $(v_1\vee v_1)$ when $k=0$. So the length of the true prefix moves up or down by one with equal chances for $0<k<n$, and up from $0$. Let $e_k$ be the expected number of steps from $k$ to $n$. Then $e_n=0$, $e_0=1+e_1$, and $e_k=1+\tfrac12(e_{k+1}+e_{k-1})$ for $0<k<n$. The last equation rearranges to $e_k-e_{k+1}=(e_{k-1}-e_k)+2$. The first gap is $e_0-e_1=1$, so $e_k-e_{k+1}=2k+1$, and adding the gaps from $k=0$ to $n-1$ gives $e_0=1+3+\cdots+(2n-1)=n^2$.
 
-The next chapter allows the step law to depend on the current state in an arbitrary way, as long as the state space is finite.
+\begin{think}
+Where does the argument use that each clause has two literals? Try a clause with three literals, of which $A^*$ makes only one true.
+\end{think}
+
+With three literals, the chosen variable may be a right one only one time in three. The agreement can drift away from $A^*$, and Exercise~\ref{c08:ex:threesat} shows that the same kind of walk then needs a number of steps that grows exponentially in $n$. No fast method is known for three literals per clause.
+
+\section{Workshop: how often is a far level visited?}
+
+Start the walk on the line at $0$ and follow it until its first return to $0$. That return comes with probability $1$. During this excursion, how many times, on average, does the walk visit the level $x$? Call that number $v(x)$. The walk is not at $0$ at times strictly between the start and the return, so $v(0)$ counts only the return itself, and $v(0)=1$.
+
+\emph{Small cases.} Take $x=1$. The walk visits $1$ only if its first step is up, which has probability $\tfrac12$. Once at $1$, each step goes up or down. Down ends the excursion. Up leads to a later return to $1$, because the walk on the line comes back to any level it has left. So, once there, the number of visits to $1$ is $1$ plus a geometric number of returns, each further visit happening with probability $\tfrac12$. Its mean is $2$. Then $v(1)=\tfrac12\cdot2=1$.
+
+Take $x=2$. The walk must step up and then reach $2$ before $0$ from $1$, which by Theorem~\ref{thm:ruin} has probability $\tfrac12$. So level $2$ is reached with probability $\tfrac14$. Once there, the excursion ends only if the walk steps down and then reaches $0$ before $2$ from $1$: probability $\tfrac12\cdot\tfrac12=\tfrac14$. Otherwise it is back at $2$. So the number of visits, once there, has mean $4$, and $v(2)=\tfrac14\cdot4=1$ again.
+
+\emph{A first guess.} Far levels are hard to reach, so it seems they should be visited less, perhaps like $1/x$. The two small cases already disagree. The chance of getting to level $x$ does fall. But a walk that does get there is far from home, and it stays near $x$ for a long time before it finds its way back. The two effects cancel exactly.
+
+\emph{The clean argument.} Let $x\ge1$. Starting from $0$, the walk reaches $x$ before returning to $0$ when it steps up, with probability $\tfrac12$, and then reaches $x$ before $0$ from $1$, with probability $1/x$ by Theorem~\ref{thm:ruin}. So the chance of at least one visit is $\frac1{2x}$. At a visit to $x$ the walk starts afresh, as in the proof of Proposition~\ref{prop:visits}. It escapes to $0$ before coming back to $x$ when it steps down, with probability $\tfrac12$, and then reaches $0$ before $x$ from $x-1$, with probability $1/x$. If it steps up, it returns to $x$ with probability $1$: by Theorem~\ref{thm:ruin}, from $x+1$ it reaches $x$ before $x+M$ with probability $(M-1)/M$, for every $M$. So each visit to $x$ is the last one with probability $\frac1{2x}$, and
+\[
+ P\bigl(\text{at least }m\text{ visits to }x\bigr)=\frac1{2x}\Bigl(1-\frac1{2x}\Bigr)^{m-1}.
+\]
+The tail-sum identity gives
+\[
+ v(x)=\sum_{m\ge1}\frac1{2x}\Bigl(1-\frac1{2x}\Bigr)^{m-1}=\frac1{2x}\cdot2x=1.
+\]
+By symmetry the same holds for $x\le-1$. Every level is visited once per excursion, on average. Figure~\ref{fig:c08-levelvisits} shows the two factors and their product.
+
+\begin{figure}[ht]\centering\fig{c08-levelvisits}
+\caption{During one excursion of the fair walk away from $0$, level $x$ is reached with probability $\tfrac1{2x}$ (rust), and once reached it is visited $2x$ times on average (charcoal). The product is $1$ for every level, drawn on a logarithmic scale.}
+\label{fig:c08-levelvisits}
+\end{figure}
+
+\emph{What it buys.} Let $T$ be the time of the first return. Each of the times $1,\ldots,T$ is a visit to exactly one level, so $T=\sum_x(\text{visits to }x)$, a sum of nonnegative counts over all integers $x$. Taking expectations term by term, $\mathbb E[T]=\sum_xv(x)=\infty$. The walk comes home with certainty, and the mean time it takes is infinite. Exercise~\ref{ex:escape} reaches the same conclusion from the formula for $f_{2m}$.
+
+\subsection*{Try it, then take a hint}
+
+\textbf{Mission.} Put $N\ge2$ points on a circle, numbered $0,1,\ldots,N-1$, and let a walker step to one of the two neighbouring points at random. Start at $0$ and stop at the first return to $0$. Show that every other point is visited once, on average.
+
+\textbf{Hint 1.} Follow the line argument. A point $x$ at distance $k$ one way round the circle is at distance $N-k$ the other way.
+
+\textbf{Hint 2.} Both the chance of reaching $x$ before returning to $0$ and the chance of escaping from $x$ to $0$ before coming back to $x$ are gambler's-ruin problems on two arcs. Compute both.
+
+\textbf{Solution.} Let $x$ be $k$ steps from $0$ one way round and $N-k$ steps the other way, with $1\le k\le N-1$. From $0$, the first step goes onto one of the two arcs between $0$ and $x$. On the arc of length $k$ the walker is one step from $0$ and $k-1$ steps from $x$, and reaches $x$ first with probability $1/k$, by Theorem~\ref{thm:ruin}. On the other arc the chance is $1/(N-k)$. So $x$ is reached with probability
+\[
+ \frac12\Bigl(\frac1k+\frac1{N-k}\Bigr)=\frac N{2k(N-k)}.
+\]
+From $x$, the walker escapes to $0$ before returning to $x$ with the same probability, by the same two computations with the roles of $0$ and $x$ exchanged. Each visit to $x$ is the last with probability $N/(2k(N-k))$, so the mean number of visits, once there, is $2k(N-k)/N$. The product is $1$. The walk spends the same time, on average, at every point of the circle. This is the first appearance of an equilibrium, and the next chapter is about equilibria.
+
+\section*{What this chapter prepares}
+
+Every argument in this chapter conditioned on the first step and started afresh. A mirror counted paths that reach a height. The gambler's equations made each value the average of its neighbours, and on a network those averages are harmonic functions. Counting visits turned the question ``does the walk come home?'' into the convergence of $\sum u_n$, which P\'olya's integral settled by dimension. Exact counts gave the last-tie law and its arcsine limit, and a walk on agreement counts solved 2-SAT in $n^2$ expected steps.
+
+In all of these, the rule for the next step depended only on where the walker stood. On the line it was the same rule everywhere. In the 2-SAT walk the chance of moving up depended on the assignment. On the circle of the workshop, the walker ended up spending equal time everywhere. The next chapter keeps the first feature and drops the second: a \emph{Markov chain} moves among finitely many states with probabilities that may depend on the current state. Its opening question is a card trick. Move the top card of a deck to a random position, over and over. How many moves does it take until every order of the deck is equally likely?
 
 \section{Exercises}
 
 \begin{exercise}[$\star$]\label{ex:ballotwalk}
-Deduce the ballot formula from Theorem~\ref{thm:rwreflect}. For $a>b\ge0$, write $n=a+b$ and $k=a-b>0$. Require the first step to be $+1$ and count the paths from height $1$ to $k$ of length $n-1$ that avoid height $0$. Explain the shift of heights that turns the forbidden hit of $0$ into the reflection theorem's positive barrier.
+Deduce the ballot formula from Theorem~\ref{thm:rwreflect}. For $a>b\ge0$, write $n=a+b$ and $k=a-b>0$. Require the first step to be $+1$ and count the paths from height $1$ to $k$ of length $n-1$ that avoid height $0$. Explain the shift of heights that turns the forbidden visit to $0$ into the reflection theorem's positive barrier.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:maxlaw}
-For the fair walk on $\Z$ and positive integer $a$, first prove the intermediate identity $P(M_n\ge a,\,S_n\le a)=P(S_n\ge a)$ using reflection. Explain why it is not yet the full maximum probability, and deduce $P(M_n\ge a)=P(S_n\ge a)+P(S_n>a)$.
+For the fair walk on $\Z$ and a positive integer $a$, first prove the intermediate identity $P(M_n\ge a,\,S_n\le a)=P(S_n\ge a)$ using reflection. Explain why it is not yet the full probability of $M_n\ge a$, and deduce $P(M_n\ge a)=P(S_n\ge a)+P(S_n>a)$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:timepositive}
@@ -442,97 +564,162 @@ On a finite connected graph, let $h(x)$ be the probability that the simple rando
 \end{enumerate}
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c08:ex:ruinunfair}
+Take $N=4$ counters and rounds that go your way with probability $p=\tfrac13$. Compute $h_1$, $h_2$ and $h_3$ from Theorem~\ref{thm:ruin}, and check them in the three one-step equations. Compare with the fair game.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c08:ex:planefour}
+For the walk in the plane, count the four-step paths that return to the origin directly, by sorting them according to how many of the four steps are east or west. Check that the answer is $36$, so that $u_4=9/64$, as the turned-coordinates argument in the proof of Theorem~\ref{thm:polya} predicts.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c08:ex:maxsix}
+Use Theorem~\ref{thm:rwreflect} to show that a walk of six steps reaches height $2$ with probability $29/64$. Then find the probability that it reaches height $2$ and ends at $0$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c08:ex:threesat}
+A walk on $\{0,1,\ldots,n\}$ steps from $0$ to $1$ with certainty. From $0<k<n$ it steps up with probability $\tfrac13$ and down with probability $\tfrac23$. Let $e_k$ be the expected number of steps to reach $n$ from $k$. Show that
+\[
+ e_0=2^{n+2}-3n-4,
+\]
+and compare with the $n^2$ of the 2-SAT walk.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:ballotwalk}
-After the compulsory first $+1$ step, let $Y_j=1-S_{j+1}$. A later hit of height $0$ by $S$ is a hit of the positive barrier $1$ by $Y$. Apply reflection with endpoint $1-k$.
+After the compulsory first $+1$ step, let $Y_j=1-S_{j+1}$. A later visit of $S$ to height $0$ is a visit of $Y$ to the positive barrier $1$. Apply reflection with endpoint $1-k$.
 \end{hint}
 \begin{hint}{ex:maxlaw}
 Sum $P(S_n=2a-b)$ over $b\le a$.
 \end{hint}
 \begin{hint}{ex:timepositive}
-A first return at $2m$ is a path from $0$ to $0$ that stays positive in between, up to a factor $2$ for the sign. The reflection count gives $f_{2m}=u_{2m-2}-u_{2m}$.
+A first return at $2m$ is a path from $0$ to $0$ that stays on one side in between. Count the positive ones with the ballot theorem, then double.
 \end{hint}
 \begin{hint}{ex:unfair}
-$(q/p)=1/2$.
+Here $q/p=1/2$.
 \end{hint}
 \begin{hint}{ex:meet}
-The difference of two fair walks can stay put or move by $2$, so it remains on one parity class. Ignore the stays. The embedded fair walk on the even integers started at $-2$ reaches $0$ almost surely.
+The difference of two fair walks stays put or moves by $2$, so it remains in one parity class. Ignore the steps where it stays put. What is left is a fair walk on the even integers started at $-2$.
 \end{hint}
 \begin{hint}{ex:escape}
-Use $f_{2m}\sim c\,m^{-3/2}$.
+Use $f_{2m}=u_{2m}/(2m-1)$ and Lemma~\ref{lem:centralbin}.
 \end{hint}
 \begin{hint}{ex:exittime}
-The function $k\mapsto k^2$ has the right second difference. Apply optional reasoning by conditioning on the first step, as for $e_k$ in the ruin section.
+The function $k\mapsto R^2-k^2$ has second difference $-2$. Copy the proof of Proposition~\ref{prop:duration}.
 \end{hint}
 \begin{hint}{ex:electric}
-The current out of $a$ along the edges to its neighbours is $\sum_{y\sim a}h(y)$. The probability of hitting $b$ before returning is that current divided by the degree, because the first step chooses a neighbour uniformly and then hits with probability $h$.
+The current out of $a$ along its edges is $\sum_{y\sim a}h(y)$. The probability of hitting $b$ before returning to $a$ is that current divided by the degree, because the first step chooses a uniform neighbour and then hits $b$ first with probability $h$.
+\end{hint}
+\begin{hint}{c08:ex:ruinunfair}
+Now $q/p=2$, so $h_k=(2^k-1)/(2^4-1)$.
+\end{hint}
+\begin{hint}{c08:ex:planefour}
+If two of the steps are east or west, they must be one east and one west, and the other two one north and one south.
+\end{hint}
+\begin{hint}{c08:ex:maxsix}
+The endpoint $S_6$ takes the values $6,4,2,0,\ldots$ with $1,6,15,20,\ldots$ paths. For the second part, reflect paths that end at $0$ after their first visit to $2$.
+\end{hint}
+\begin{hint}{c08:ex:threesat}
+Put $d_k=e_k-e_{k+1}$. Show $d_0=1$ and $d_k=3+2d_{k-1}$, then solve that recurrence.
 \end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:ballotwalk}
 \idea The ballot theorem counts paths that stay positive. Reflection compares paths that touch a barrier with unrestricted paths.
-\writeup Put $n=a+b$ and $k=a-b>0$. There are $\binom{n}{a}$ unrestricted paths with $a$ up-steps. A strictly positive path must begin with $+1$. Its remaining $n-1$ steps run from height $1$ to height $k$, and there are $\binom{n-1}{a-1}$ such paths before excluding returns to height $0$. Define $Y_j=1-S_{j+1}$ on these remaining steps. This path starts at $0$, ends at $1-k\le0$, and the forbidden event $\{S_{j+1}=0\}$ is precisely $\{Y_j=1\}$. Theorem~\ref{thm:rwreflect}, with positive barrier $1$ and endpoint $1-k$, matches these bad paths bijectively with paths ending at $2-(1-k)=1+k$. Their number is $\binom{n-1}{a}$. Hence the favourable count is
+\writeup Put $n=a+b$ and $k=a-b>0$. A strictly positive path must begin with $+1$. Its remaining $n-1$ steps run from height $1$ to height $k$, and there are $\binom{n-1}{a-1}$ such paths before excluding visits to $0$. Define $Y_j=1-S_{j+1}$ on these steps. This path starts at $0$ and ends at $1-k\le0$, and the forbidden event $\{S_{j+1}=0\}$ is exactly $\{Y_j=1\}$. Theorem~\ref{thm:rwreflect}, with barrier $1$ and endpoint $1-k$, matches the bad paths one to one with the paths ending at $2-(1-k)=1+k$. Their number is $\binom{n-1}{a}$. So the favourable count is
 \[
 \binom{n-1}{a-1}-\binom{n-1}{a}=\frac{a-b}{n}\binom na,
 \]
-as can be checked from the factorial formula. Dividing by $\binom na$ gives $(a-b)/(a+b)$. If $b=0$, the second binomial coefficient is zero by the usual convention and the formula still gives probability $1$.
+as the factorial computation in the proof of Theorem~\ref{thm:ballot} shows. Dividing by $\binom na$ gives $(a-b)/(a+b)$. If $b=0$, the second coefficient is zero and the probability is $1$.
 \end{solution}
 
 \begin{solution}{ex:maxlaw}
-\idea Sum the pointwise identity over the admissible ends.
-\writeup For each $b\le a$ of the right parity, Theorem~\ref{thm:rwreflect} gives $P(M_n\ge a,\,S_n=b)=P(S_n=2a-b)$. Sum over those $b$, which counts only paths with $S_n\le a$. As $b$ runs through admissible integers $\le a$, the reflected endpoint $2a-b$ runs through those $\ge a$. Thus $P(M_n\ge a,\,S_n\le a)=P(S_n\ge a)$. To obtain the full event $\{M_n\ge a\}$, add the disjoint paths with $S_n>a$, which already reached $a$. This gives $P(M_n\ge a)=P(S_n\ge a)+P(S_n>a)$.
+\idea Sum the pointwise identity over the admissible endpoints.
+\writeup For each $b\le a$ of the right parity, Theorem~\ref{thm:rwreflect} gives $P(M_n\ge a,\,S_n=b)=P(S_n=2a-b)$. Sum over those $b$. The left side becomes $P(M_n\ge a,\,S_n\le a)$. As $b$ runs through the admissible integers $\le a$, the reflected endpoint $2a-b$ runs through the admissible integers $\ge a$, so the right side becomes $P(S_n\ge a)$. This misses the paths with $S_n>a$, which have certainly reached $a$. Adding them gives $P(M_n\ge a)=P(S_n\ge a)+P(S_n>a)$.
 \end{solution}
 
 \begin{solution}{ex:timepositive}
-\idea A first return is a path to zero whose interior does not touch zero. Reflection removes the paths that do touch.
-\writeup Any path with $S_{2m}=0$ has a first return to zero at some time $2j\le 2m$. A path from $0$ to $0$ in $2m$ steps whose first return is at $2m$ stays strictly positive on $\{1,\ldots,2m-1\}$, or stays strictly negative. The positive paths begin with $+1$ and end with $-1$, and the middle $2m-2$ steps run from $1$ to $1$ while staying positive. Those two descriptions, the positive paths and the paths from $1$ to $1$, are the same count. The first-return count is twice that, once for each sign. For $m=2$ the three counts are $2$, $1$ and $1$. The reflection argument of Theorem~\ref{thm:ballot} gives the count $2^{2m}f_{2m}$ with $f_{2m}=u_{2m}/(2m-1)$. The standard identity $f_{2m}=u_{2m-2}-u_{2m}$ is the same number, because $u_{2m}=\binom{2m}{m}2^{-2m}$ and the ratio $\binom{2m}{m}/\binom{2m-2}{m-1}=(4m-2)/m$ together with the extra factor $1/4$ from the powers of $2$ give $u_{2m}/u_{2m-2}=(2m-1)/(2m)$, hence $u_{2m-2}-u_{2m}=u_{2m}/(2m-1)$. Thus $P(\text{first return at }2m)=u_{2m}/(2m-1)$.
+\idea A first return is a path to $0$ that does not touch $0$ in between. The ballot theorem counts the positive ones.
+\writeup A path whose first return is at time $2m$ stays strictly positive or strictly negative at times $1,\ldots,2m-1$. A positive one starts with $+1$ and ends with $-1$. Its first $2m-1$ steps contain $m$ up-steps and $m-1$ down-steps and keep the running total strictly positive. By Theorem~\ref{thm:ballot}, a fraction $\frac{m-(m-1)}{2m-1}=\frac1{2m-1}$ of the $\binom{2m-1}m$ arrangements does so. Doubling for the negative paths, the probability is
+\[
+ \frac{2}{2m-1}\binom{2m-1}m2^{-2m}=\frac1{2m-1}\binom{2m}m2^{-2m}=\frac{u_{2m}}{2m-1}.
+\]
+For $m=2$ the positive paths are $++--$ and nothing else, one path, so two paths in all, and $2/16=\frac{6/16}3$.
 \end{solution}
 
 \begin{solution}{ex:unfair}
-\idea Both the formula and three linear equations describe the same function.
-\writeup Here $q/p=1/2$. Then $h_k=((1/2)^k-1)/((1/2)^3-1)=(1-2^{-k})/(1-1/8)=(1-2^{-k})/(7/8)$. So $h_1=(1/2)/(7/8)=4/7$ and $h_2=(3/4)/(7/8)=6/7$. The system is $h_1=(2/3)h_2$, $h_2=(2/3)\cdot1+(1/3)h_1$, with $h_0=0$ and $h_3=1$. Substitution gives the same values.
+\idea The closed form and the three linear equations describe the same function.
+\writeup Here $q/p=1/2$, so $h_k=\bigl((1/2)^k-1\bigr)/\bigl((1/2)^3-1\bigr)=(1-2^{-k})/(7/8)$. So $h_1=(1/2)/(7/8)=4/7$ and $h_2=(3/4)/(7/8)=6/7$. The system is $h_1=\tfrac23h_2$ and $h_2=\tfrac23+\tfrac13h_1$, with $h_0=0$ and $h_3=1$. Substituting, $h_2=\tfrac23+\tfrac29h_2$, so $h_2=\tfrac67$ and $h_1=\tfrac47$.
 \end{solution}
 
 \begin{solution}{ex:meet}
 \idea The difference of the two positions is a symmetric walk on the even integers, started at $-2$, and that walk is recurrent.
-\writeup Let the two positions be $S_n$ and $2+S'_n$, with independent fair-sign increments. Their difference is
-\[
- D_n=S_n-(2+S'_n),\qquad D_0=-2.
-\]
-At each time the change in $D$ is $0$ with probability $1/2$, $+2$ with probability $1/4$, and $-2$ with probability $1/4$. The probability of \emph{never} seeing another nonzero difference-step after any fixed time is the limit of $(1/2)^m$ as $m\to\infty$, namely $0$. Therefore, outside a countable union of null events, there are infinitely many nonzero difference-steps.
+\writeup Let the positions be $S_n$ and $2+S'_n$, with independent fair steps. Their difference is $D_n=S_n-S'_n-2$, with $D_0=-2$. At each time the change in $D$ is $0$ with probability $\tfrac12$, $+2$ with probability $\tfrac14$, and $-2$ with probability $\tfrac14$. The chance that the next $m$ changes are all $0$ is $2^{-m}$, which tends to $0$. So, with probability $1$, there are infinitely many nonzero changes.
 
-Ignore the zero steps and divide the remaining positions by $2$. The resulting embedded walk starts at $-1$ and at each movement takes an independent fair step $\pm1$. Here independence can be checked without a later stopping-time theorem: partition the original outcomes according to the finite string ending in each successive nonzero difference-step. On each such finite string, the as-yet unused independent signs have their original law, so each new nonzero move has equally likely directions independent of earlier recorded moves.
+Ignore the zero changes and divide by $2$. The result starts at $-1$ and moves by independent fair steps $\pm1$. To see the independence, sort the outcomes by the finite record up to each nonzero change. On each record the unused steps keep their original law, so the next nonzero change is up or down with equal chances, independently of the record.
 
-For any integer $N\ge2$, apply the fair gambler's-ruin formula to this embedded walk stopped on reaching either $-N$ or $0$. Its starting position $-1$ is $N-1$ units from the lower boundary of an interval of length $N$. Thus
-\[
- P(\text{hit }0\text{ before }-N)=\frac{N-1}{N}.
-\]
-This event is contained in the event of \emph{ever} hitting $0$. Therefore the latter event has probability at least $(N-1)/N$ for every $N$. Letting $N\to\infty$ shows that it has probability $1$. So the difference $D_n$ eventually reaches zero, and the original two walkers meet almost surely.
+For any $N\ge2$, the fair ruin formula for this walk, stopped at $-N$ or at $0$, gives the chance of reaching $0$ first as $(N-1)/N$, since the start $-1$ is $N-1$ steps above $-N$ on an interval of length $N$. That event is contained in the event of ever reaching $0$. So the walk reaches $0$ with probability at least $(N-1)/N$ for every $N$, and therefore with probability $1$. When $D$ reaches $0$, the walkers meet.
 \end{solution}
 
 \begin{solution}{ex:escape}
-\idea The first-return probabilities decay like $m^{-3/2}$, and $m$ times that is like $m^{-1/2}$.
-\writeup By Theorem~\ref{thm:arcsine}, $P(\tau=2m)=u_{2m}/(2m-1)\sim 1/(2m\sqrt{\pi m})$. Then $2m\,P(\tau=2m)\sim 1/\sqrt{\pi m}$. For all large $m$ this is at least half of $1/\sqrt{\pi m}$, and $\sum m^{-1/2}$ diverges, so the lower bound diverges. The expectation of $\tau$ is therefore infinite.
+\idea The first-return probabilities fall like $m^{-3/2}$, so $m$ times them falls like $m^{-1/2}$.
+\writeup By Theorem~\ref{thm:arcsine}, $f_{2m}=u_{2m}/(2m-1)$. Lemma~\ref{lem:centralbin} gives $u_{2m}\ge1/(2\sqrt m)$, so
+\[
+ m\,f_{2m}\ge\frac{m}{2m-1}\cdot\frac1{2\sqrt m}\ge\frac1{4\sqrt m},
+\]
+using $m/(2m-1)\ge\tfrac12$. The series $\sum m^{-1/2}$ diverges, so $\sum_m m f_{2m}=\infty$. Since the first return time $\tau$ takes the value $2m$ with probability $f_{2m}$, this says $\mathbb E[\tau]=\infty$. The workshop reached the same conclusion by counting visits to each level.
 \end{solution}
 
 \begin{solution}{ex:exittime}
-\idea The function $k^2$ is harmonic up to a constant drift of $1$ per step, on the interval $(-R,R)$.
-\writeup Let $g(k)=R^2-k^2$. Then $g(\pm R)=0$, and the second difference of $g$ is $-2$, so $g(k)=1+(g(k+1)+g(k-1))/2$ for $|k|<R$. Let $\tau_n=\min(\tau,n)$. The same one-step conditioning used for the duration in Proposition~\ref{prop:duration} shows that $g(S_{\tau_n})+\tau_n$ has expectation $g(k)$ from the start $k$. Since $g\ge0$, one has $\mathbb E_k[\tau_n]\le g(k)\le R^2$. The tail-sum identity of Volume~1, Chapter~10, gives $\mathbb E_k[\tau]=\lim_n\mathbb E_k[\tau_n]\le R^2$, so $\tau$ is finite. The expectation $e_k=\mathbb E_k[\tau]$ is therefore finite, vanishes at $\pm R$, and satisfies the same one-step equation. The difference of $e$ and $g$ is harmonic and zero on the boundary, so Proposition~\ref{prop:harmonic} forces $e=g$. In particular $e_0=R^2$. An infinite value can satisfy the conditioning equation in the extended reals. The bound $\mathbb E[\tau_n]\le R^2$ is what excludes it.
+\idea The function $R^2-k^2$ solves the duration equation on $(-R,R)$, with zero boundary values.
+\writeup Let $g(k)=R^2-k^2$ on $\{-R,\ldots,R\}$. Then $g(\pm R)=0$, $g\ge0$, and the second difference of $g$ is $-2$, so $g(k)=1+\tfrac12\bigl(g(k+1)+g(k-1)\bigr)$ for $|k|<R$. The last two parts of the proof of Proposition~\ref{prop:duration} used only these three facts and that the walk leaves the interval with probability $1$, which follows as in Theorem~\ref{thm:ruin}. So the expected exit time from $k$ is $g(k)$. In particular $\mathbb E[\tau]=g(0)=R^2$ from the start $0$. For $R=1$ the first step already exits, and $\tau=1$.
 \end{solution}
 
 \begin{solution}{ex:electric}
 \idea Harmonic functions are the voltages of unit resistors. The escape probability is the current out of $a$ divided by the degree.
 \writeup (a) This is Proposition~\ref{prop:harmonic}.
-(b) Assign voltage $h(x)$ to vertex $x$. The current from $x$ to a neighbour $y$ is $h(x)-h(y)$ if each edge has resistance $1$. At $x\notin\{a,b\}$ the sum of currents is $\deg(x)h(x)-\sum_{y\sim x}h(y)=0$, because $h$ is harmonic. No current is created there. The boundary values are the imposed voltages.
-(c) At every vertex other than $a$ and $b$, part (b) makes the net current zero. The sum of all net currents is zero, because each edge is counted once in each direction. Therefore the current leaving $b$ equals the current entering $a$. With the boundary voltage $h(a)=0$, that current is $\sum_{y\sim a}(h(y)-h(a))=\sum_{y\sim a}h(y)$. Call it $I$, and set $R=1/I$ when $I>0$. On a shortest path from $a$ to $b$, let $y$ be the neighbour of $a$. Following the rest of that path hits $b$ before returning to $a$, and the path has positive probability, so $h(y)>0$ and $I>0$. Starting at $a$, the first step moves to a uniform neighbour $y$, and from there the probability of hitting $b$ before $a$ is $h(y)$. The probability of hitting $b$ before returning to $a$ is therefore $I/\deg(a)=1/(\deg(a)R)$.
-(d) On a path of length $m$ the voltages are equally spaced, $h=j/m$ at distance $j$ from $a$. The current is $1/m$, so $R=m$. Resistors in series add. On a cycle with paths of lengths $m$ and $k$, the two paths run from $a$ to $b$. On each path the voltage is linear, as in the path case just computed, so the edge into $b$ on the path of length $m$ carries current $1/m$ and the other carries current $1/k$. The total current is $1/m+1/k$, and $R=mk/(m+k)$.
+
+(b) Give vertex $x$ the voltage $h(x)$. With unit resistors, the current from $x$ to a neighbour $y$ is $h(x)-h(y)$. At $x\notin\{a,b\}$ the net current out is $\deg(x)h(x)-\sum_{y\sim x}h(y)=0$, because $h$ is harmonic there. No current is created or lost at $x$. The voltages at $a$ and $b$ are the imposed $0$ and $1$.
+
+(c) Adding the net currents out of all vertices gives $0$, because each edge carries its current out of one end and into the other. By (b) only $a$ and $b$ contribute, so the current leaving $b$ equals the current entering $a$. Since $h(a)=0$, that current is $\sum_{y\sim a}\bigl(h(y)-h(a)\bigr)=\sum_{y\sim a}h(y)$. Call it $I$. It is positive: on a shortest path from $a$ to $b$, the neighbour $y$ of $a$ can follow the rest of the path to $b$ without returning to $a$, so $h(y)>0$. Set $R=1/I$. Starting at $a$, the walk steps to a uniform neighbour $y$ and then hits $b$ before $a$ with probability $h(y)$. So the walk from $a$ hits $b$ before returning to $a$ with probability $\frac1{\deg(a)}\sum_{y\sim a}h(y)=I/\deg(a)=1/(\deg(a)R)$.
+
+(d) On a path of length $m$ from $a$ to $b$, the voltage at distance $j$ from $a$ is $j/m$, which is harmonic at the inner vertices. Each edge carries current $1/m$, so $R=m$: resistors in series add. On a cycle, the two paths from $a$ to $b$ have lengths $m$ and $k$. On each, the voltage rises linearly from $0$ to $1$, which is harmonic at every inner vertex. They carry currents $1/m$ and $1/k$, the total is $1/m+1/k$, and $R=mk/(m+k)$. For a cycle with $m=k=1$, two parallel edges, this gives $\tfrac12$.
+\end{solution}
+
+\begin{solution}{c08:ex:ruinunfair}
+\idea The formula of Theorem~\ref{thm:ruin} with $q/p=2$.
+\writeup With $p=\tfrac13$ and $q=\tfrac23$, $q/p=2$ and $h_k=(2^k-1)/15$. So $h_1=\tfrac1{15}$, $h_2=\tfrac3{15}=\tfrac15$ and $h_3=\tfrac7{15}$. Check: $\tfrac13h_2=\tfrac1{15}=h_1$; $\tfrac13h_3+\tfrac23h_1=\tfrac7{45}+\tfrac2{45}=\tfrac15=h_2$; $\tfrac13\cdot1+\tfrac23h_2=\tfrac13+\tfrac2{15}=\tfrac7{15}=h_3$. In a fair game the same player would have $\tfrac14$, $\tfrac12$, $\tfrac34$. A player who holds half the counters but loses two rounds in three wins only one time in five. The numbers are $1-h_{4-k}$ of the example with $p=\tfrac23$, as they should be: this game is that game seen by the opponent.
+\end{solution}
+
+\begin{solution}{c08:ex:planefour}
+\idea A closed path must undo each of its steps, so sort the paths by how many steps use the east--west axis.
+\writeup Let $j$ be the number of east or west steps among the four. A closed path has as many east as west steps, and as many north as south, so $j$ is $0$, $2$ or $4$. If $j=0$, the path uses two north and two south steps, in $\binom42=6$ orders. If $j=4$, it uses two east and two west steps, again $6$ orders. If $j=2$, it uses one step of each of the four directions, in $4!=24$ orders. The total is $6+6+24=36$, and $u_4=36/4^4=36/256=9/64$. The turned coordinates give $\bigl(\binom42/2^4\bigr)^2=(6/16)^2=36/256$, the same.
+\end{solution}
+
+\begin{solution}{c08:ex:maxsix}
+\idea Theorem~\ref{thm:rwreflect} with $a=2$ and $n=6$, then the pointwise identity at $b=0$.
+\writeup The endpoint $S_6$ equals $6,4,2,0,-2,-4,-6$ on $1,6,15,20,15,6,1$ paths. So $P(S_6\ge2)=22/64$ and $P(S_6>2)=7/64$, and
+\[
+ P(M_6\ge2)=\frac{22+7}{64}=\frac{29}{64}.
+\]
+For the second question, the pointwise identity with $b=0$ gives $P(M_6\ge2,\,S_6=0)=P(S_6=4)=6/64$. Of the $20$ paths that end at $0$, six reach height $2$ on the way. Listing them confirms the count: $+++---$, $++-+--$, $++--+-$, $++---+$, $+-++--$ and $-+++--$.
+\end{solution}
+
+\begin{solution}{c08:ex:threesat}
+\idea The gaps between successive expectations satisfy a first-order recurrence, which doubles at each step.
+\writeup Let $d_k=e_k-e_{k+1}$ for $0\le k<n$. From $0$ the walk moves to $1$, so $e_0=1+e_1$ and $d_0=1$. For $0<k<n$, $e_k=1+\tfrac13e_{k+1}+\tfrac23e_{k-1}$. Write $e_k=\tfrac13e_k+\tfrac23e_k$ and rearrange: $\tfrac13(e_k-e_{k+1})=1+\tfrac23(e_{k-1}-e_k)$, that is, $d_k=3+2d_{k-1}$. Adding $3$ to both sides, $d_k+3=2(d_{k-1}+3)$, so $d_k+3=4\cdot2^k$ and $d_k=2^{k+2}-3$. Since $e_n=0$,
+\[
+ e_0=\sum_{k=0}^{n-1}d_k=\sum_{k=0}^{n-1}2^{k+2}-3n=2^{n+2}-4-3n.
+\]
+For $n=1$ this is $1$, and for $n=2$ it is $1+5=6$, as direct computation confirms. For $n=20$ it is about $4.2$ million steps, against $n^2=400$. A drift away from the target turns a quadratic wait into an exponential one.
 \end{solution}
 
 \section*{Sources and further reading}
 
 \begin{enumerate}
-\item G.~P\'olya, \"Uber eine Aufgabe der Wahrscheinlichkeitsrechnung betreffend die Irrfahrt im Stra\ss ennetz, \emph{Mathematische Annalen} \textbf{84} (1921), 149--160, DOI \url{https://doi.org/10.1007/BF01458701}. The recurrence/transience theorem.
-\item W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~I, 3rd ed., Wiley, 1968, Chapter~III. Reflection and ruin.
+\item G.~P\'olya, \"Uber eine Aufgabe der Wahrscheinlichkeitsrechnung betreffend die Irrfahrt im Stra\ss ennetz, \emph{Mathematische Annalen} \textbf{84} (1921), 149--160, DOI \url{https://doi.org/10.1007/BF01458701}. The recurrence theorem.
+\item W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~I, 3rd ed., Wiley, 1968, Chapter~III. Reflection, ruin, first returns and the arcsine law.
+\item P.~G.~Doyle and J.~L.~Snell, \emph{Random Walks and Electric Networks}, Mathematical Association of America, 1984. Harmonic functions as voltages, Exercise~\ref{ex:electric}.
+\item C.~H.~Papadimitriou, On selecting a satisfying truth assignment, \emph{Proceedings of the 32nd IEEE Symposium on Foundations of Computer Science} (1991), 163--169. The random walk for 2-SAT.
 \end{enumerate}

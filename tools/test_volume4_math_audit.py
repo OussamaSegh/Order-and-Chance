@@ -96,25 +96,25 @@ class TestVolume4MathAudit(unittest.TestCase):
                 Decimal("0.9999995") < Decimal(num) / Decimal(den) < Decimal("1")
             )
         source = (CHAPTERS / "ch08-markov.tex").read_text(encoding="utf-8")
-        self.assertIn("rounded values, not exact equalities", source)
-        self.assertIn("The first four plotted distances round to $1$", source)
+        self.assertIn("The first four are rounded", source)
+        self.assertIn("so $d_k<1$, but after four riffles the distance is still $0.9999995$", source)
 
     def test_memorylessness_degenerate_survival_case_is_justified(self):
         source = (CHAPTERS / "ch09-poisson.tex").read_text(encoding="utf-8")
         proof = source.split(r"\label{prop:memoryless}", 1)[1].split(
             r"\end{proof}", 1
         )[0]
-        self.assertIn(r"monotonicity and $G(0)=1$", proof)
+        self.assertIn(r"because $G$ is nonincreasing and $G(0)=1$", proof)
         self.assertIn(r"Multiplicativity then gives $G(t)=1$", proof)
 
 
     def test_exponential_quantile_satisfies_fourth_moment_strong_law(self):
-        """The exponential quantile is a positive law. Theorem 6.4 is not cited for it."""
+        """The exponential quantile is a positive law. Theorem 6.4 is not cited for it;
+        the strong law is not invoked for the gaps."""
         from math import exp, log
 
         source = (CHAPTERS / "ch09-poisson.tex").read_text(encoding="utf-8")
-        self.assertIn("Theorem~\\ref{thm:slln4} is not applied to them", source)
-        self.assertIn("flat on $(-\\infty,0]$", source)
+        self.assertNotIn("thm:slln4", source)
         self.assertNotIn("does apply to these exponential gaps", source)
         # The inverse-CDF construction works although F is flat for x <= 0.
         for rate in (0.5, 1.0, 2.0):
@@ -133,8 +133,9 @@ class TestVolume4MathAudit(unittest.TestCase):
         proof = source.split(r"\label{thm:ergodic}", 1)[1].split(
             r"\end{proof}", 1
         )[0]
-        self.assertIn("Divide any return length $m$ by $D$", proof)
-        self.assertIn("Minimality of $D$ forces $r=0$", proof)
+        self.assertIn("Divide any $r_i$ by $D$", proof)
+        self.assertIn("minimality forces $e=0$", proof)
+        self.assertIn("every sufficiently large integer is a return time", proof)
         self.assertNotIn("Volume~2 writes the gcd", proof)
 
         lengths = (6, 10, 15)
@@ -162,8 +163,8 @@ class TestVolume4MathAudit(unittest.TestCase):
         proof = source.split(r"\label{thm:polya}", 1)[1].split(
             r"\end{proof}", 1
         )[0]
-        self.assertIn("Taylor--Lagrange inequality proved in Volume~1", proof)
-        self.assertIn(r"|r(u)|\le |u|^4/24", proof)
+        self.assertIn("Taylor--Lagrange inequality of Volume~1", proof)
+        self.assertIn(r"|r(u)|\le u^4/24", proof)
         self.assertNotIn(r"\cos\xi", proof)
 
         # The actual inequality, not merely its phrasing, is checked
@@ -182,7 +183,7 @@ class TestVolume4MathAudit(unittest.TestCase):
             r"\end{exercise}", 1
         )[0]
         self.assertIn(r"$g:\R\to\R$", exercise)
-        self.assertIn("differentiability is needed only near", exercise)
+        self.assertIn(r"continuously differentiable in a neighbourhood of $\mu$", exercise)
 
 
 
@@ -214,12 +215,12 @@ class TestVolume4MathAudit(unittest.TestCase):
     def test_brownian_blocks_distinguish_copy_independence_from_increment_independence(self):
         """Disjoint increments inside the same unit copy must be justified."""
         source = (CHAPTERS / "ch11-brownian.tex").read_text(encoding="utf-8")
-        construction = source.split("For all later times", 1)[1].split(
-            r"\section{Scaling, variation, reflection}", 1
+        construction = source.split("For later times, glue independent copies", 1)[1].split(
+            r"\section{Scaling, roughness, reflection}", 1
         )[0]
-        self.assertIn("two disjoint intervals can lie in the same unit block", construction)
-        self.assertIn("Within each copy, disjoint component increments are independent", construction)
-        self.assertIn("Across distinct copies they are independent", construction)
+        self.assertIn("Disjoint time intervals can lie in the same copy", construction)
+        self.assertIn("Inside one copy, the pieces are independent", construction)
+        self.assertIn("Pieces from different copies are functions of disjoint blocks of uniforms", construction)
         self.assertNotIn("Increments over disjoint time intervals use disjoint blocks", construction)
 
     def test_poisson_no_explosion_uses_one_countable_probability_one_event(self):
@@ -228,8 +229,8 @@ class TestVolume4MathAudit(unittest.TestCase):
         excerpt = source.split(r"\label{thm:uniform}", 1)[1].split(
             r"\end{proof}", 1
         )[0]
-        self.assertIn("positive integers $t$", excerpt)
-        self.assertIn("Intersect these probability-one statements", excerpt)
+        self.assertIn("over the integers $t=1,2,\\ldots$", excerpt)
+        self.assertIn("Intersect these events", excerpt)
         self.assertIn(r"T_n\to\infty", excerpt)
 
 

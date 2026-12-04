@@ -37,7 +37,7 @@ class TestMartingaleL2IntervalScope(unittest.TestCase):
             r"\end{proof}", 1
         )[0]
         self.assertIn("each atom a finite union of half-open intervals", theorem)
-        self.assertIn("continuity-from-below theorem", proof)
+        self.assertIn("its outer content equals the limit of the probabilities of its finite stages", proof)
         self.assertIn("length argument of Proposition", proof)
         self.assertNotIn(
             "each is a finite union of digit cylinders, so the outer content",

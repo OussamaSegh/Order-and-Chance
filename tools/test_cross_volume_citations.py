@@ -61,11 +61,11 @@ class CrossVolumeCitations(unittest.TestCase):
         self.assertEqual(book.by_key[("theorem", "A.8")].label, "linear:thm:bidual")
         self.assertEqual(book.by_key[("theorem", "E.5")].label, "linear:thm:hadamard")
 
-    def test_volume4_appendix_is_lettered_b(self):
+    def test_volume4_appendix_is_lettered_a(self):
         book = self.books[4]
         self.assertEqual(book.by_key[("theorem", "5.12")].label, "thm:buffon")
-        self.assertEqual(book.by_key[("theorem", "B.5")].label, "thm:ekr")
-        self.assertIn("B", book.chapters)
+        self.assertEqual(book.by_key[("theorem", "A.5")].label, "thm:ekr")
+        self.assertIn("A", book.chapters)
 
     def test_resolved_volumes_have_no_mismatch(self):
         unexpected = []
@@ -367,7 +367,7 @@ class CrossVolumeCitations(unittest.TestCase):
             "prop:gibbs": "7.1",
             "thm:shannon": "7.4",
             "thm:huffman": "7.8",
-            "thm:ekr": "B.5",
+            "thm:ekr": "A.5",
             "thm:extinction": "3.8",
             "thm:gc": "6.5",
             "thm:hoeffding": "4.2",
@@ -384,14 +384,14 @@ class CrossVolumeCitations(unittest.TestCase):
             "thm:polyaurn": "11.13",
             "thm:erdos": "13.1",
             "thm:lll": "13.3",
-            "thm:ramsey": "B.2",
-            "thm:vdw": "B.7",
+            "thm:ramsey": "A.2",
+            "thm:vdw": "A.7",
             "thm:subcrit": "14.1",
             "thm:triangles": "14.2",
             "thm:sllnbound": "4.5",
             "thm:slln4": "6.4",
             "thm:top": "9.6",
-            "thm:turan": "B.1",
+            "thm:turan": "A.1",
             "thm:weierstrass": "4.6",
         }
         for label, number in expected.items():

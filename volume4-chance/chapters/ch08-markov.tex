@@ -1,262 +1,378 @@
 \chapter{Markov Chains and Mixing}
 
 \begin{center}\itshape
-Move the top card of a deck to a random position, over and over.\\
-Once the original bottom card has been moved, the deck is uniform.
+How many riffle shuffles make a deck of $52$ cards random?\\
+By the end of this chapter you can compute the answer. It is about seven.
 \end{center}
 
-A random walk from Chapter~8 uses the same rule at every visit to a given vertex. A Markov chain keeps that idea but allows the chances of taking different routes to vary from state to state.
+Volume~3 ended with a switch that flips at random. Here it is again, with numbers. A marker sits at position $0$ or position $1$. At each step, independently of the past, it moves to the other position with probability $0.1$ and stays where it is with probability $0.9$. Write the four chances in a table, one row for each place the marker can be now:
+\[
+ P=\begin{pmatrix}0.9&0.1\\0.1&0.9\end{pmatrix}.
+\]
+Row $0$ lists the chances of being at $0$ and at $1$ one step after being at $0$.
 
-Imagine a shuttle with three stops. From stop $1$, it stays with probability $1/2$ and visits stop $2$ with probability $1/2$. From stop $2$, it chooses any of the three stops equally. From stop $3$, it stays or returns to stop $2$, each with probability $1/2$. Once you know its present stop, its earlier route tells you nothing more about the next move. Yet the stops visited over time are not independent.
+Start at $0$. After one step the marker is at $0$ with probability $0.9$. After two steps there are two routes back to $0$: stay and stay, with probability $0.9\cdot0.9=0.81$, or leave and return, with probability $0.1\cdot0.1=0.01$. So the chance is $0.82$. That is the row-times-column rule, and the whole two-step table is
+\[
+ P^2=\begin{pmatrix}0.82&0.18\\0.18&0.82\end{pmatrix}.
+\]
+One more step gives $0.82\cdot0.9+0.18\cdot0.1=0.756$. Here are a few more values of the chance of being at $0$:
+\[
+\begin{array}{c|cccccc}
+ t&0&1&2&3&10&20\\\hline
+ P(X_t=0)&1&0.9&0.82&0.756&0.5537&0.5058
+\end{array}
+\]
+Look at the excess over $\frac12$: it is $0.5$, then $0.4$, $0.32$, $0.256$. Each excess is $0.8$ times the one before. Write $u_t=P(X_t=0)$. To be at $0$ at time $t+1$ you were at $0$ and stayed, or at $1$ and moved, so $u_{t+1}=0.9u_t+0.1(1-u_t)=0.1+0.8u_t$. Subtract $\frac12$ from both sides: $u_{t+1}-\frac12=0.8\,(u_t-\frac12)$. Hence
+\[
+ P(X_t=0)=\frac{1+0.8^t}{2}.
+\]
+From the other start the same argument gives $(1-0.8^t)/2$. Figure~\ref{fig:c09-twostate} draws both. The start is forgotten at the rate $0.8$ per step.
 
-Two questions now matter. How do we calculate where the shuttle will be after several trips? And will the probabilities eventually forget where it started?
+\begin{figure}[ht]
+\centering
+\fig{c09-twostate}
+\caption{The switch with $p=0.1$. Charcoal: the chance of being at $0$ after $t$ steps, starting at $0$. Rust: the same chance, starting at $1$. Both approach $\frac12$, and the gap between them is $0.8^t$.}
+\label{fig:c09-twostate}
+\end{figure}
+
+\begin{think}
+After how many steps is the chance of being at $0$ within $0.01$ of $\frac12$, from the start at $0$? Guess before you compute.
+\end{think}
+
+The excess is $\frac12(0.8)^t$, so we need $0.8^t\le0.02$. Now $0.8^{17}\approx0.0225$ and $0.8^{18}\approx0.0180$. Eighteen steps.
+
+In Volume~3 the number $0.8$ appeared as an eigenvalue: the matrix $P$ has eigenvalues $1$ and $1-2p$, here $1-0.2$. Its Appendix~A, \emph{Positive Matrices}, proved with the Perron--Frobenius theorem that every chain of a certain kind settles down. This chapter proves that convergence again, by a different road. There will be no eigenvalues. Instead we run two copies of the chain on one probability space and wait for them to meet.
+
+Here is the idea on the switch. Describe one step in a new way. With probability $0.8$, keep the marker where it is. With probability $0.2$, \emph{refresh}: toss a fresh fair coin and put the marker at $0$ or $1$ according to the coin. The marker changes place only on a refresh whose coin disagrees with it, and that has probability $0.2\cdot\frac12=0.1$. So this is the same chain.
+
+Now run two markers, one started at $0$ and one at $1$, with the same keep-or-refresh choices and the same coins. Figure~\ref{fig:c09-refresh} shows one run. Until the first refresh, both stay put. At the first refresh, both move to the position the coin names. From then on they share every coin and never separate. The chance that no refresh has happened in $t$ steps is $0.8^t$. The eigenvalue is a probability: the probability that the two copies have not yet met. That sentence is the method of this chapter.
+
+\begin{figure}[ht]
+\centering
+\fig{c09-refresh}
+\caption{Two copies of the switch driven by the same choices. A filled square is position $1$. Before the first refresh each copy keeps its starting place. The first refresh puts both at the same place, and after that they move together.}
+\label{fig:c09-refresh}
+\end{figure}
+
+Andrey Markov introduced these chains in 1906, to show that the law of large numbers does not need independence. In 1913 he tested the idea on the first $20{,}000$ letters of Pushkin's \emph{Eugene Onegin}, counting how often a vowel follows a vowel and how often it follows a consonant. The question of this chapter is younger. When does repeated randomness wash away the starting point, and how fast? For a deck of cards the answer is a number you can count to on your fingers.
+
 
 \section{Transition matrices}
 
-Let $\mathcal X$ be a nonempty finite set of states. A \emph{transition matrix} $P$ contains one number for each ordered pair of states, with
+Imagine a shuttle with three stops. From stop $1$ it stays with probability $\frac12$ and goes to stop $2$ with probability $\frac12$. From stop $2$ it picks any of the three stops, each with probability $\frac13$. From stop $3$ it stays or returns to stop $2$, each with probability $\frac12$. Once you know where the shuttle is now, its earlier route tells you nothing more about its next move. Yet the stops it visits over time are not independent: a shuttle at stop $1$ now cannot be at stop $3$ one step later.
+
+\begin{definitionx}[transition matrix, Markov chain]
+Let $\mathcal X$ be a nonempty finite set of \emph{states}. A \emph{transition matrix} $P$ assigns a number to each ordered pair of states, with
 \[
  P(x,y)\ge0,\qquad \sum_{y\in\mathcal X}P(x,y)=1.
 \]
-We read $P(x,y)$ as the probability of moving \emph{from} $x$ \emph{to} $y$ in one step. A row sums to $1$ because the next state must be somewhere, possibly back at the current state.
-
-A \emph{Markov chain} $(X_0,X_1,\ldots)$ with matrix $P$ obeys a precise rule: whenever the history has positive probability,
+A \emph{Markov chain} with matrix $P$ is a sequence of random states $X_0,X_1,\ldots$ such that, whenever the history has positive probability,
 \[
- P(X_{n+1}=y\mid X_0=x_0,\ldots,X_n=x)=P(x,y).
+ P(X_{n+1}=y\mid X_0=x_0,\ldots,X_{n-1}=x_{n-1},X_n=x)=P(x,y).
 \]
-Knowing the present state is enough to calculate the next step. We can construct a chain with this rule by choosing $X_0$ and using a fresh independent uniform number from Chapter~5 at each step to choose a state according to its current row. The \emph{choices of random numbers} are independent; the \emph{successive states} generally are not.
+\end{definitionx}
 
-If the initial law is the probability row $\mu$, then $\mu(x)=P(X_0=x)$. We multiply probability rows on the left. The law after one step is $\mu P$, because the event $X_1=y$ can happen through each possible starting state:
+Read $P(x,y)$ as the chance of moving \emph{from} $x$ \emph{to} $y$ in one step. A row sums to $1$ because the next state must be somewhere, perhaps the same state again. Such a chain exists. Choose $X_0$, and at each step use a fresh independent uniform number from Chapter~5 to pick the next state from the current row. The random numbers are independent. The successive states usually are not.
+
+Rows of probabilities are multiplied on the left. If $X_0$ has law $\mu$, a row with $\mu(x)=P(X_0=x)$, then the event $X_1=y$ can happen through each possible starting state:
 \[
- P(X_1=y)=\sum_x\mu(x)P(x,y).
+ P(X_1=y)=\sum_x\mu(x)P(x,y)=(\mu P)(y).
 \]
 Two steps need a possible middle state $z$:
 \[
  P^2(x,y)=\sum_{z\in\mathcal X}P(x,z)P(z,y).
 \]
-Repeat the argument to see that the law at time $n$ is $\mu P^n$, with $P^0=I$. The random state $X_n$ and its law $\mu P^n$ are different things. A chain has one actual state at each time, but its law lists the probabilities of \emph{all} the possible states.
+That is the computation $0.81+0.01=0.82$ of the switch. Repeat it to see that the law at time $n$ is $\mu P^n$, with $P^0=I$. Keep two things apart. The chain has one actual state at each time. Its law lists the probabilities of all the states it might be in.
 
 \begin{examplex}[three states]
-On $\{1,2,3\}$, let
+The shuttle has matrix
 \[
- P=\begin{pmatrix}1/2&1/2&0\\1/3&1/3&1/3\\0&1/2&1/2\end{pmatrix}.
+ P=\begin{pmatrix}1/2&1/2&0\\1/3&1/3&1/3\\0&1/2&1/2\end{pmatrix}
 \]
-There is only one two-step route from $1$ to $3$, through $2$. Its probability is $(1/2)(1/3)=1/6$, so $P^2(1,3)=1/6$. The vector $\pi=(2/7,3/7,2/7)$ satisfies $\pi P=\pi$. The first coordinate of $\pi P$ is $(2/7)(1/2)+(3/7)(1/3)=2/7$, and the other two match by the same arithmetic. There is no arrow from $1$ to $3$ or from $3$ to $1$. Every state can still reach every other state: $1$ reaches $3$ through $2$, and $3$ reaches $1$ through $2$. The next section calls a chain with this property irreducible.
+on $\{1,2,3\}$, drawn in Figure~\ref{fig:chain}. There is only one two-step route from $1$ to $3$, through $2$. Its probability is $\frac12\cdot\frac13=\frac16$, so $P^2(1,3)=\frac16$. The full row from $1$ is
+\[
+ P^2(1,\cdot)=\Bigl(\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac13,\ \tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac13,\ \tfrac16\Bigr)=\Bigl(\tfrac5{12},\tfrac5{12},\tfrac16\Bigr).
+\]
+The row $\pi=(\frac27,\frac37,\frac27)$ satisfies $\pi P=\pi$. Check the first coordinate: $\frac27\cdot\frac12+\frac37\cdot\frac13=\frac17+\frac17=\frac27$. The other two match by the same arithmetic. If the shuttle starts with law $\pi$, it has law $\pi$ at every later time.
 \end{examplex}
 
 \begin{figure}[ht]
 \centering
 \fig{ch08-chain}
-\caption{The three-state chain of the example. Rust arrows are the off-diagonal transitions. Charcoal loops are the holding probabilities. From state $1$ the first step is $(1/2,1/2,0)$. The absolute differences from $\pi=(2/7,3/7,2/7)$ are $3/14$, $1/14$ and $4/14$, and half their sum is $2/7$. The convergence section names that half-sum the total variation distance.}
+\caption{The shuttle. Rust arrows move between stops; charcoal loops stay. There is no arrow between $1$ and $3$, yet each of them reaches the other through $2$.}
 \label{fig:chain}
 \end{figure}
 
 \section{Irreducibility and stationary laws}
 
-A chain is \emph{irreducible} when every state can reach every other state: for each $x,y$ there is some $n\ge0$ with $P^n(x,y)>0$. The shuttle is irreducible even though it cannot go directly from $1$ to $3$.
+Two things can stop a chain from forgetting its start. It can be trapped, or it can march in step for ever.
 
-A chain can reach every state and still alternate forever. Consider $0\to1\to0\to1\to\cdots$. Starting from $0$, a return is possible in $2,4,6,\ldots$ steps, but never after an odd number. In general, a \emph{return time} of a state $x$ is an integer $m\ge1$ such that $P^m(x,x)>0$. The \emph{period} of $x$ is the greatest common divisor of all its return times. The alternating chain has period $2$. A self-loop, $P(x,x)>0$, gives a return of length $1$, hence period $1$.
+Take two states and $P=I$. The chain never moves, and a start at $0$ is remembered for all time. A chain is \emph{irreducible} when every state can reach every other: for each $x,y$ there is some $n\ge0$ with $P^n(x,y)>0$. The shuttle is irreducible even though it cannot go directly from $1$ to $3$.
 
-A probability row $\pi$ is \emph{stationary} when $\pi P=\pi$. Once the chain has law $\pi$, one step leaves that law unchanged, and so does every later step. Stationary does not mean that a chain started from another distribution has already settled.
+Now take $0\to1\to0\to1\to\cdots$, a chain that always switches. It is irreducible, but from $0$ it is back at $0$ only after $2,4,6,\ldots$ steps. A \emph{return time} of a state $x$ is an integer $m\ge1$ with $P^m(x,x)>0$. The \emph{period} of $x$ is the greatest common divisor of its return times. The alternating chain has period $2$. A loop, $P(x,x)>0$, is a return of length $1$, so it forces period $1$.
+
+A probability row $\pi$ is \emph{stationary} when $\pi P=\pi$. Once the chain has law $\pi$, one step leaves the law unchanged, and so does every later step. This is a statement about the law. The chain itself keeps moving.
 
 \begin{lemma}[one period]\label{lem:period}
 In an irreducible chain every state has the same period.
 \end{lemma}
 \begin{proof}
-Let $d(x)$ be the period of $x$. Take a path of length $r$ from $x$ to $y$ and a path of length $s$ from $y$ to $x$. Then $d(x)$ divides $r+s$. Any return to $y$ of length $m$, inserted between those two paths, is a return to $x$ of length $r+m+s$. Thus $d(x)$ divides $r+m+s$ and $r+s$, so $d(x)$ divides $m$. Every return time to $y$ is a multiple of $d(x)$, and therefore $d(x)$ divides $d(y)$. The same argument with the states swapped gives $d(y)$ divides $d(x)$.
+Let $d(x)$ be the period of $x$. Take a path of length $r$ from $x$ to $y$ and a path of length $s$ from $y$ to $x$. Together they make a return to $x$, so $d(x)$ divides $r+s$. If $m$ is a return time of $y$, insert that return between the two paths. This gives a return to $x$ of length $r+m+s$, so $d(x)$ divides $r+m+s$. It divides $r+s$ too, hence it divides $m$. Every return time of $y$ is a multiple of $d(x)$, so $d(x)$ divides $d(y)$. Swap the roles of $x$ and $y$: $d(y)$ divides $d(x)$. Two positive integers that divide each other are equal.
 \end{proof}
 
-An irreducible chain therefore has one period, the common value. The chain is \emph{aperiodic} when that period is $1$.
+So an irreducible chain has one period. It is \emph{aperiodic} when that period is $1$. The shuttle has loops, so it is aperiodic. Does every chain have a stationary law? The next theorem says yes, and that irreducibility makes it unique.
 
 \begin{theorem}[existence and uniqueness]\label{thm:stationary}
 Every transition matrix on a nonempty finite state space has a stationary distribution. If the chain is irreducible, this distribution is unique.
 \end{theorem}
 \begin{proof}
-Choose an arbitrary starting law $\mu$ and let $\mu_n=\mu P^n$ be the law after $n$ steps. Each $\mu_n$ has nonnegative coordinates summing to $1$. Now average:
+\emph{Existence.} Choose any starting law $\mu$ and let $\mu_n=\mu P^n$. Each $\mu_n$ has nonnegative coordinates with sum $1$. Average the first $N$ of them:
 \[
  \nu_N=\frac1N\sum_{n=0}^{N-1}\mu_n.
 \]
-These averages are also probability rows. They need not converge for all $N$, but a subsequence does. To see this without assuming compactness in higher dimensions, apply Bolzano--Weierstrass from Volume~1 to the first coordinate of $\nu_N$, which lies in $[0,1]$. Inside the resulting subsequence choose one on which the second coordinate converges. Continue through the finitely many coordinates. The final subsequence $\nu_{N_k}$ converges in every coordinate. Its limit $\pi$ is still a probability row: all coordinates are nonnegative and their finite sum is $1$. Along the whole sequence,
+The averages are probability rows. We want a limit, and a subsequence will do. The first coordinates of the $\nu_N$ lie in $[0,1]$, so Bolzano--Weierstrass, from Volume~1, gives a subsequence along which they converge. Inside it, choose a further subsequence along which the second coordinates converge. Continue through the finitely many coordinates. The final subsequence $\nu_{N_k}$ converges in every coordinate, to a row $\pi$. Its coordinates are nonnegative and add to $1$, because each $\nu_{N_k}$ has these properties and there are finitely many coordinates. The sum telescopes:
 \[
- \nu_N P-\nu_N=N^{-1}(\mu_N-\mu_0)\to0,
+ \nu_N P-\nu_N=\frac1N\sum_{n=0}^{N-1}(\mu_{n+1}-\mu_n)=\frac{\mu_N-\mu_0}{N}.
 \]
-because every coordinate of $\mu_N-\mu_0$ is between $-1$ and $1$. The difference also tends to $0$ along the chosen subsequence. Each entry of a product with the finite matrix $P$ is a sum of finitely many continuous functions of the entries, so $\pi P-\pi=0$. That is the stationary equation.
+Every coordinate of $\mu_N-\mu_0$ lies between $-1$ and $1$, so the right side tends to $0$. Each coordinate of $\nu P$ is a finite sum of products of coordinates of $\nu$ with fixed numbers, so it is continuous in $\nu$. Pass to the limit along $N_k$: $\pi P-\pi=0$.
 
-Suppose the chain is irreducible. Every stationary probability $\pi$ has strictly positive coordinates. Indeed, some coordinate $\pi(x)$ is positive, and for every $y$ there exists $n$ with $P^n(x,y)>0$, so stationarity gives $\pi(y)=\sum_z\pi(z)P^n(z,y)\ge\pi(x)P^n(x,y)>0$. If $\pi$ and $\pi'$ are two stationary probabilities, choose $r=\max_x\pi(x)/\pi'(x)$, and set $h=r\pi'-\pi$. Then $h$ is a nonnegative stationary row vector and has a zero coordinate at a maximiser. If it had a positive coordinate, irreducibility and the same argument applied to $hP^n=h$ would make every coordinate positive, contradiction. Thus $h=0$. Summing coordinates yields $r=1$ and $\pi'=\pi$.
+\emph{Positivity.} Let the chain be irreducible and let $\pi$ be stationary. Some coordinate $\pi(x)$ is positive. For any $y$ choose $n$ with $P^n(x,y)>0$. Stationarity gives $\pi=\pi P^n$, so
+\[
+ \pi(y)=\sum_z\pi(z)P^n(z,y)\ge\pi(x)P^n(x,y)>0.
+\]
+The same argument applies to any nonnegative row $h\ne0$ with $hP=h$: all its coordinates are positive.
+
+\emph{Uniqueness.} Let $\pi$ and $\pi'$ be stationary laws. Both are positive, so $r=\max_x\pi(x)/\pi'(x)$ is a positive number. Put $h=r\pi'-\pi$. Then $hP=h$, every coordinate of $h$ is nonnegative by the choice of $r$, and $h$ vanishes at a state where the maximum is attained. If $h$ were not the zero row, the positivity step would make all its coordinates positive. So $h=0$, that is, $\pi=r\pi'$. Both rows add to $1$, so $r=1$ and $\pi=\pi'$.
 \end{proof}
 
-Without irreducibility, uniqueness may fail. For $P=I$ on two states, \emph{every} probability row is stationary, since the chain never moves. Even uniqueness is not enough for convergence. The alternating two-state chain is irreducible and has the unique stationary law $(1/2,1/2)$, but from state $0$ it has a point-mass law at every time. Periodicity prevents it from settling.
+The hypotheses matter. For $P=I$ on two states, every probability row is stationary, because the chain never moves. Uniqueness is still not convergence. The alternating chain is irreducible and has the unique stationary law $(\frac12,\frac12)$. From $0$, its law is a point mass at every time, at $0$ for even times and at $1$ for odd times. It never settles. Periodicity is the obstacle, and the next section shows it is the only one.
 
 \section{Convergence}
 
-Suppose you only see the state after many steps. Could you tell whether the chain started at $x$ or was started in its stationary law? Compare the probabilities assigned to any set $A$ of states. The largest possible difference over all sets is the \emph{total variation distance}.
+Suppose you are shown the state of the shuttle after many steps. Could you tell whether it started at stop $1$, or with the stationary law? Any test you use is an event $A$: you say ``started at $1$'' when the state lies in $A$. The test is good when the two laws give $A$ very different probabilities. The best test measures how far apart the laws are.
 
-Total variation is $\|\mu-\nu\|=\frac12\sum_x|\mu(x)-\nu(x)|$. This equals $\max_A|\mu(A)-\nu(A)|$. Let $A_+=\{x:\mu(x)\ge\nu(x)\}$. The two measures have the same total mass, so $\sum_x(\mu(x)-\nu(x))=0$ and the positive part equals the negative part. Each is half the sum of absolute differences, and that common value is $\mu(A_+)-\nu(A_+)$. For an arbitrary set $A$, $\mu(A)-\nu(A)=\sum_{x\in A}(\mu(x)-\nu(x))$ is at most the positive part. The same bound applies with the signs reversed. The maximum is therefore the half-sum.
-
-Total variation lies between $0$ and $1$. It vanishes exactly when the two laws are identical, and equals $1$ when their possible outcomes belong to disjoint sets. On two states it is simply the difference between the probabilities assigned to either one of the states. Let $P(0,1)=p$ and $P(1,0)=q$ with $p,q\in(0,1]$. Balance of probability across the only edge gives $\pi(0)p=\pi(1)q$, so
+\begin{definitionx}[total variation]
+For probability rows $\mu,\nu$ on a finite set,
 \[
- \pi(0)=\frac{q}{p+q},\qquad \pi(1)=\frac{p}{p+q}.
+ \|\mu-\nu\|_{\mathrm{TV}}=\frac12\sum_x|\mu(x)-\nu(x)|=\max_{A}|\mu(A)-\nu(A)|.
 \]
-Let $\delta_n=P(X_n=0)-\pi(0)$. One step from either state multiplies the error by $1-p-q$:
+\end{definitionx}
+
+Why are the half-sum and the maximum equal? Let $A_+$ be the set of $x$ with $\mu(x)\ge\nu(x)$. Both laws have total mass $1$, so $\sum_x(\mu(x)-\nu(x))=0$. The positive differences and the negative ones therefore have the same total, and each total is half the sum of all absolute differences. The positive total is $\mu(A_+)-\nu(A_+)$. For any set $A$, $\mu(A)-\nu(A)=\sum_{x\in A}(\mu(x)-\nu(x))$ is at most the sum of the positive terms, and $\nu(A)-\mu(A)$ is at most the sum of the negative ones. So the maximum is the half-sum, and $A_+$ is a best test. The distance lies between $0$ and $1$. It is $0$ only for equal laws, and $1$ when the laws live on disjoint sets.
+
+\begin{examplex}[the shuttle after two steps]
+Compare $\mu=P^2(1,\cdot)=(\frac5{12},\frac5{12},\frac16)$ with $\pi=(\frac27,\frac37,\frac27)$. Over the common denominator $84$, these are $(35,35,14)/84$ and $(24,36,24)/84$. The differences are $11$, $-1$ and $-10$, in units of $\frac1{84}$. The excess at stop $1$ is $\frac{11}{84}$ and the two shortfalls add to $\frac{11}{84}$ as well, as they must. So
 \[
- P(X_{n+1}=0)=(1-p)P(X_n=0)+q\,P(X_n=1)
- =(1-p-q)P(X_n=0)+q,
+ \|P^2(1,\cdot)-\pi\|_{\mathrm{TV}}=\tfrac{11}{84}\approx0.131.
 \]
-and the same identity holds with $\pi(0)$ in place of $P(X_n=0)$. Subtract. Starting from $0$, one has $\delta_0=p/(p+q)$. On two states the absolute differences are $|\delta_n|$ and $|\delta_n|$, so the half-sum equals $|\delta_n|$. The total variation distance is $|\delta_0|\,|1-p-q|^n$.
+The best test is ``the shuttle is at stop $1$'', which has probability $\frac5{12}$ under one law and $\frac27$ under the other. Figure~\ref{fig:c09-tv} shows the excess and the shortfalls.
+\end{examplex}
 
-Take $p=1/2$ and $q=1/4$. Then $\pi(0)=1/3$ and $1-p-q=1/4$, so the distance from a start at $0$ is $(2/3)(1/4)^n$. After one step the chain is at $0$ with probability $1/2$, and $|1/2-1/3|=1/6$, which is $(2/3)(1/4)$. After three steps the distance is $1/96$. Each step reduces the error by a factor of $4$. The formula also shows why an aperiodicity condition is needed. If $p=q=1$, the chain flips deterministically and $|1-p-q|=1$, so its distance never shrinks. If $p+q=1$, the error factor is $0$ and the chain has already reached the stationary law after one step.
+\begin{figure}[ht]
+\centering
+\fig{c09-tv}
+\caption{Bars: the shuttle's law after two steps from stop $1$. Dashed lines: the stationary law. The rust excess and the dashed rust shortfalls have the same total, $\frac{11}{84}$, and that total is the distance.}
+\label{fig:c09-tv}
+\end{figure}
 
-How can we compare two distributions without listing every event $A$? Put two random variables on one probability space. We may let them share random choices so that they often agree. This is called a \emph{coupling}. Their individual laws must remain correct, but the two variables need not be independent. If they agree, no event can distinguish them on that outcome.
+On two states the distance is the difference in the probability of either state. Let $P(0,1)=p$ and $P(1,0)=q$, with $p,q\in(0,1]$. A stationary law must balance the flow across the one edge, $\pi(0)p=\pi(1)q$, so $\pi=(q,p)/(p+q)$. As for the switch, write $\delta_n=P(X_n=0)-\pi(0)$. One step gives
+\[
+ P(X_{n+1}=0)=(1-p)P(X_n=0)+q\bigl(1-P(X_n=0)\bigr)=(1-p-q)P(X_n=0)+q,
+\]
+and $\pi(0)$ satisfies the same equation. Subtract: $\delta_{n+1}=(1-p-q)\delta_n$. From $0$ the distance after $n$ steps is $\frac{p}{p+q}|1-p-q|^n$. For the switch, $p=q=0.1$, this is $\frac12(0.8)^n$. Two edge cases show what can happen. If $p=q=1$ the factor is $-1$, the chain alternates, and the distance stays $\frac12$. If $p+q=1$ the factor is $0$, and one step already lands exactly on $\pi$.
+
+How do we bound a distance without a formula for the law? The refresh trick put two random states on one probability space so that they often agree. That is a \emph{coupling}: two random variables, defined together, each with the correct law on its own. They need not be independent; the whole point is that they are not. On an outcome where they agree, no test can tell them apart.
 
 \begin{lemma}[coupling]\label{lem:coupling}
-Let $X$ and $Y$ be random variables on a finite set, defined on one probability space, with laws $\mu$ and $\nu$. Then $\|\mu-\nu\|\le P(X\ne Y)$.
+Let $X$ and $Y$ be random variables on a finite set, defined on one probability space, with laws $\mu$ and $\nu$. Then $\|\mu-\nu\|_{\mathrm{TV}}\le P(X\ne Y)$.
 \end{lemma}
 \begin{proof}
-For any set $A$,
+For any set $A$, split each event according to what the other variable does:
 \[
  \mu(A)-\nu(A)=P(X\in A,\,Y\notin A)-P(Y\in A,\,X\notin A)\le P(X\ne Y).
 \]
-The same bound applies to $\nu(A)-\mu(A)$. The maximum over $A$ is the total variation distance.
+The same bound holds for $\nu(A)-\mu(A)$. Take the maximum over $A$.
 \end{proof}
+
+For the switch, the copy started at $1$ can be replaced by a copy started from $\pi=(\frac12,\frac12)$, and the refresh coupling gives distance at most $0.8^t$. The true distance is $\frac12(0.8)^t$. A general chain has no refresh built in. The proof below finds one, by looking at the chain only every $n_0$ steps.
 
 \begin{theorem}[convergence]\label{thm:ergodic}
-If $P$ is irreducible and aperiodic on a finite set, with stationary law $\pi$, then $\|P^n(x,\cdot)-\pi\|\to0$ for every $x$.
+If $P$ is irreducible and aperiodic on a finite set, with stationary law $\pi$, then $\|P^n(x,\cdot)-\pi\|_{\mathrm{TV}}\to0$ for every state $x$.
 \end{theorem}
 \begin{proof}
-The idea is to use blocks of several steps. After a sufficiently long fixed block, any starting state has a positive chance of reaching every destination. Two copies can then use the same random destination some of the time.
+\emph{Stage 1: some power of $P$ has all entries positive.} Fix a state $s$ and let $R$ be its set of return times. Joining two closed walks at $s$ gives a closed walk, so $R$ is closed under addition. Its greatest common divisor is $1$. List $R$ in increasing order, $r_1<r_2<\cdots$, and let $g_k=\gcd(r_1,\ldots,r_k)$. The $g_k$ form a nonincreasing sequence of positive integers, so they are eventually constant, equal to some $g$. Then $g$ divides every element of $R$, so $g=1$: already finitely many return times $r_1,\ldots,r_k$ have greatest common divisor $1$.
 
-First we prove that one power of $P$ has all entries positive. Fix a state $s$. In an irreducible chain, the period is the gcd of the lengths of its closed walks from $s$ back to $s$; aperiodicity says this gcd is $1$. Some finite collection of those lengths already has gcd $1$. Here is the needed integer-combination fact, so no result from another volume is required. Among the positive integers expressible as integer linear combinations of this finite collection of return lengths (with coefficients allowed to be negative), choose the smallest, $D$. It exists because each return length is itself such a combination. Divide any return length $m$ by $D$ with remainder $r$, where $0\le r<D$. Since $m$ and $D$ are integer combinations of the return lengths, so is $r$. Minimality of $D$ forces $r=0$. Thus $D$ divides every return length in the collection, and their gcd is $1$, so $D=1$. We have written $1$ as an integer combination of the return lengths. Group the positive coefficients and the negative ones: $1=A-B$, where $A$ and $B$ are nonnegative integer combinations of those lengths. If $B=0$, then $1$ itself is a nonnegative combination of return lengths; repeating the corresponding walks gives all positive lengths. If $B\ge1$, the nonnegative combinations include the consecutive integers $B$ and $B+1$. Every integer $M\ge B^2$ can be written $M=qB+r$ with $0\le r<B$ and $q\ge B\ge r$, so $M=(q-r)B+r(B+1)$. Thus every sufficiently large integer is a nonnegative combination of the return lengths. Given states $u,v$, irreducibility supplies a path from $u$ to $s$ and one from $s$ to $v$. Inserting sufficiently long closed walks at $s$ shows that $P^n(u,v)>0$ for all sufficiently large $n$. As the state space is finite, one common $n_0$ works for every pair.
+Next we write $1$ with them. Among the positive integers of the form $c_1r_1+\cdots+c_kr_k$ with integer coefficients $c_i$ (negative ones allowed), let $D$ be the smallest. Divide any $r_i$ by $D$: $r_i=qD+e$ with $0\le e<D$. Then $e=r_i-qD$ has the same form, so minimality forces $e=0$. Thus $D$ divides each $r_i$, so $D$ divides their greatest common divisor, and $D=1$. Collect the positive terms and the negative terms of this combination: $1=A-B$, where $A$ and $B$ are sums of return times with nonnegative integer coefficients. Since $R$ is closed under addition, $A$ and $B$ lie in $R$ whenever they are positive.
 
-Put $K=P^{n_0}$ and $m=|\mathcal X|$. Since every entry of $K$ is positive, we may set
+If $B=0$, then $1\in R$ and every positive integer is a return time. If $B\ge1$, then $B$ and $B+1=A$ both lie in $R$. Every integer $M\ge B^2$ can be written $M=qB+e$ with $0\le e<B\le q$, and then $M=(q-e)B+e(B+1)$ is a sum of copies of $B$ and $B+1$, so $M\in R$. Either way, every sufficiently large integer is a return time of $s$.
+
+Given states $u$ and $v$, irreducibility gives a path from $u$ to $s$ and a path from $s$ to $v$. Insert a long closed walk at $s$ between them. This shows $P^n(u,v)>0$ for every sufficiently large $n$. There are finitely many pairs $(u,v)$, so one $n_0$ works for all of them.
+
+\emph{Stage 2: a refresh hidden in $K=P^{n_0}$.} Let $m=|\mathcal X|$, and set
 \[
- \delta=\min_{u,v}K(u,v)>0,\qquad \epsilon=m\delta\in(0,1].
+ \delta=\min_{u,v}K(u,v)>0,\qquad \epsilon=m\delta.
 \]
-Why is $\epsilon\le1$? Every row of $K$ contains $m$ entries, each at least $\delta$, and the row sums to $1$. Let $U(y)=1/m$ be the uniform probability row. When $\epsilon<1$,
+Each row of $K$ has $m$ entries, each at least $\delta$, adding to $1$, so $\epsilon\le1$. If $\epsilon=1$, every entry of $K$ is $\frac1m$; then $\mu K$ is uniform for every starting law, the uniform law is $\pi$, and the distance is $0$ from time $n_0$ on (by Stage~4 below). Suppose $\epsilon<1$. Let $U(y)=\frac1m$ be the uniform row and write
 \[
- K(u,y)=\epsilon U(y)+(1-\epsilon)R_u(y),\qquad
- R_u(y)=\frac{K(u,y)-\delta}{1-m\delta}.
+ K(u,y)=\epsilon\,U(y)+(1-\epsilon)R_u(y),\qquad
+ R_u(y)=\frac{K(u,y)-\delta}{1-\epsilon}.
 \]
-Every $R_u(y)$ is nonnegative, and summing its numerators over $y$ gives $1-m\delta$. So $R_u$ is a probability row. When $\epsilon=1$, all entries of $K$ are $1/m$ and one block already produces the uniform law.
+Each $R_u(y)$ is nonnegative, and $\sum_yR_u(y)=(1-m\delta)/(1-\epsilon)=1$. So one block of $n_0$ steps can be run like the switch: with probability $\epsilon$, refresh to a uniform state; otherwise draw from the row $R_u$.
 
-
-
-When $\epsilon<1$, imagine watching the chain only every $n_0$ steps. Its one-block transition is $K$. Run two copies of this block chain, one starting from $x$ and one starting from the stationary law $\pi$. If their states differ, toss a single coin with success chance $\epsilon$. On success give both copies the same uniformly chosen destination $Z$. On failure choose their destinations according to the corresponding residual rows. The formula above proves that each marginal destination has exactly the correct $K$-law. Once the copies meet, make their later $K$-steps together. Each block before meeting offers a chance of meeting of at least $\epsilon$. After $k$ blocks the chance that they differ is at most $(1-\epsilon)^k$. Because $\pi K=\pi$, the coupling lemma yields
+\emph{Stage 3: couple the block chain.} Watch the chain only at times $0,n_0,2n_0,\ldots$. It is a Markov chain with matrix $K$. Run two copies, one from $x$ and one from a state chosen with law $\pi$. At each block, if the copies differ, toss one coin with success probability $\epsilon$. On success, both move to the same uniform state $Z$. On failure, each moves independently according to its own residual row. By Stage~2, each copy on its own moves according to $K$. Once the copies agree, let them make the same moves for ever. The second copy starts with law $\pi$, and $\pi K=\pi$, so it has law $\pi$ at every block. Each block before the meeting offers a meeting chance of at least $\epsilon$, so the copies still differ after $k$ blocks with probability at most $(1-\epsilon)^k$. Lemma~\ref{lem:coupling} gives
 \[
- \|P^{kn_0}(x,\cdot)-\pi\|_{\mathrm{TV}}
- \le (1-\epsilon)^k.
+ \|P^{kn_0}(x,\cdot)-\pi\|_{\mathrm{TV}}\le(1-\epsilon)^k.
 \]
 
-We still need to handle times between block endpoints. Applying a transition matrix cannot increase total variation. To check this directly, let $\alpha,\beta$ be any probability rows and $Q$ any transition matrix. The triangle inequality gives
+\emph{Stage 4: the times in between.} One step of any chain cannot increase total variation. Let $\alpha,\beta$ be probability rows and $Q$ a transition matrix. The triangle inequality, and the fact that rows of $Q$ add to $1$, give
 \[
-\begin{aligned}
- 2\|\alpha Q-\beta Q\|_{\mathrm{TV}}
- &=\sum_y\left|\sum_z(\alpha(z)-\beta(z))Q(z,y)\right|\\
- &\le\sum_z|\alpha(z)-\beta(z)|\sum_yQ(z,y)
- =2\|\alpha-\beta\|_{\mathrm{TV}}.
-\end{aligned}
+ \sum_y\Bigl|\sum_z(\alpha(z)-\beta(z))Q(z,y)\Bigr|
+ \le\sum_z|\alpha(z)-\beta(z)|\sum_yQ(z,y)=\sum_z|\alpha(z)-\beta(z)|.
 \]
-Write any time as $n=kn_0+r$ with $0\le r<n_0$. Use the preceding inequality with $Q=P^r$, noting that $\pi P^r=\pi$. We obtain
+Halve both sides: $\|\alpha Q-\beta Q\|_{\mathrm{TV}}\le\|\alpha-\beta\|_{\mathrm{TV}}$. Write a time as $n=kn_0+r$ with $0\le r<n_0$, and apply this with $Q=P^r$, using $\pi P^r=\pi$:
 \[
- \|P^n(x,\cdot)-\pi\|_{\mathrm{TV}}
- \le(1-\epsilon)^{\lfloor n/n_0\rfloor}\longrightarrow0.
+ \|P^n(x,\cdot)-\pi\|_{\mathrm{TV}}\le(1-\epsilon)^{\lfloor n/n_0\rfloor}\longrightarrow0.\qedhere
 \]
-For $\epsilon=1$ the distance is zero after the first block, and the same conclusion holds. This finishes the proof for every $n$, not only multiples of $n_0$.
 \end{proof}
 
-The common choice in the proof has a simple picture. The two copies may start from different states, but on the shared-uniform branch their next block endpoints are the very same state. The residual branch can keep them apart, yet its chance is only $1-\epsilon$ at each new block.
+Figure~\ref{fig:commonjump} is Stage~3 in a picture. The two copies may start far apart. On the shared branch their next block endpoints are the same state, and the residual branch can keep them apart only with probability $1-\epsilon$ per block. The idea of splitting off a common piece of every row is due to Wolfgang Doeblin, in 1938.
 
 \begin{figure}[ht]
 \centering
 \fig{ch09-commonjump}
-\caption{In a block of $n_0$ original steps, either two copies choose the \emph{same} uniform endpoint $Z$ (chance $\epsilon$), or they draw from their separate residual rows $R_u,R_v$. This is a coupling of the block endpoints, not a new edge in the original chain.}
+\caption{One block of $n_0$ steps, run for two copies at states $u$ and $v$. With probability $\epsilon$ both jump to the same uniform state $Z$. Otherwise each draws from its own residual row.}
 \label{fig:commonjump}
 \end{figure}
 
+\begin{beauty}
+Volume~3 found the number $1-2p$ as an eigenvalue of a $2\times2$ matrix. Here the same number is the chance that a coin with success probability $2p$ has failed at one step, and $(1-2p)^t$ is the chance that two coupled copies have not yet met after $t$ steps. An algebraic fact about a matrix and a story about two walkers are the same fact. The proof of Theorem~\ref{thm:ergodic} keeps the story and drops the matrix, so it works for any finite chain at all.
+\end{beauty}
 
-For random transpositions the sharp window sits near $\frac12 n\ln n$ and is proved in Volume~11. The bound above is only exponential convergence.
-
-The three-state chain of the example makes the distinction numerical. Every entry of $P^2$ is positive: the smallest is $P^2(1,3)=P^2(3,1)=1/6$, from the only route of length $2$ between those states, which passes through $2$. So $n_0=2$ and $\delta=1/6$ are legal, and $\epsilon=3\cdot(1/6)=1/2$. The coupling bound after $n$ steps is at most $(1/2)^{\lfloor n/2\rfloor}$. At $n=2$ that bound is $1/2$. The actual row is
-\[
- P^2(1,\cdot)=\bigl(\tfrac{5}{12},\tfrac{5}{12},\tfrac16\bigr).
-\]
-For the two-step law $P^2(1,\cdot)$, the absolute differences from the stationary row $\pi=(2/7,3/7,2/7)$ are $11/84$, $1/84$ and $10/84$. Half the sum is $11/84$. The coupling theorem proves a distance of at most $1/2$. The distance itself is $11/84$. The smaller number is a computation for this matrix. The larger number is the general bound.
+For the shuttle the proof's numbers are easy to find. Every entry of $P^2$ is positive, and the smallest are $P^2(1,3)=P^2(3,1)=\frac16$. So $n_0=2$, $\delta=\frac16$ and $\epsilon=3\cdot\frac16=\frac12$. After $n$ steps the distance from stop $1$ is at most $(\frac12)^{\lfloor n/2\rfloor}$. At $n=2$ the bound is $\frac12$, while the example above computed the true distance, $\frac{11}{84}$. The bound is honest and slow. For a chain with millions of states the proof's $\epsilon$ can be absurdly small, and the workshop at the end of the chapter shows how to do much better by steering the two copies toward each other.
 
 \section{Before the distribution settles}
 
-The bound says the distribution approaches $\pi$. It does not tell us how long it takes to visit one particular state for the first time. A chain may revisit familiar states many times before reaching another. The shuttle gives a small example where we can calculate that waiting time exactly.
+The convergence theorem is about the law of the chain. It says nothing about when the chain first visits a particular state. The shuttle starts at stop $1$. How long, on average, until it first reaches stop $3$? It is two stops away, so a guess of two or three steps is natural. The answer is larger.
 
 \begin{proposition}[mean time to reach $3$]\label{prop:hit3}
 In the three-state chain, the mean time to reach $3$ is $7$ from state $1$ and $5$ from state $2$.
 \end{proposition}
 \begin{proof}
-Let $\tau$ be the first time the chain is at $3$. From $1$, the path $1\to2\to3$ has probability $(1/2)(1/3)=1/6$. From $2$, the step to $3$ has probability $1/3$. From either state other than $3$, the probability of being at $3$ within two steps is therefore at least $1/6$, and on the event that the chain has missed $3$ it is again in $\{1,2\}$. So $P(\tau>2k)\le(5/6)^k$. The expectation is $\sum_{n\ge0}P(\tau>n)$. Pair the terms: each pair $P(\tau>2k)+P(\tau>2k+1)$ is at most $2(5/6)^k$, and $\sum_k 2(5/6)^k=12$. The mean is finite.
+Let $\tau$ be the first time the chain is at $3$.
 
-Let $e_i$ be that mean from state $i$. Then $e_3=0$. Condition on the first step. From $1$ the chain stays at $1$ or moves to $2$, each with probability $1/2$, so
+\emph{The mean is finite.} From $1$, the route $1\to2\to3$ has probability $\frac12\cdot\frac13=\frac16$. From $2$, a first step to $3$ has probability $\frac13$. So from either of the states $1,2$, the chain reaches $3$ within two steps with probability at least $\frac16$. If it misses, it is again in $\{1,2\}$, and the next two steps start afresh. Hence $P(\tau>2k)\le(\frac56)^k$. By the tail-sum formula, $\mathbb E[\tau]=\sum_{n\ge0}P(\tau>n)$. Group the terms in pairs: $P(\tau>2k)+P(\tau>2k+1)\le2(\frac56)^k$, and $\sum_{k\ge0}2(\frac56)^k=12$.
+
+\emph{The equations.} Let $e_i$ be the mean of $\tau$ from state $i$, so $e_3=0$. Condition on the first step. That step costs one unit of time, and then the chain starts afresh from wherever it landed. From $1$ the chain stays or moves to $2$, each with probability $\frac12$, so
 \[
  e_1=1+\tfrac12 e_1+\tfrac12 e_2.
 \]
 From $2$ the first step is uniform on $\{1,2,3\}$, so
 \[
- e_2=1+\tfrac13 e_1+\tfrac13 e_2.
+ e_2=1+\tfrac13 e_1+\tfrac13 e_2+\tfrac13\cdot0.
 \]
-The first equation rearranges to $e_1=2+e_2$. Substitute:
-\[
- e_2=1+\tfrac13(2+e_2)+\tfrac13 e_2=\tfrac53+\tfrac23 e_2.
-\]
-Hence $e_2=5$ and $e_1=7$. If $e_i'$ is another finite solution of the same equations with $e_3'=0$, the difference $d_i=e_i-e_i'$ satisfies $d_3=0$, $d_1=\frac12 d_1+\frac12 d_2$ and $d_2=\frac13 d_1+\frac13 d_2$. The same arithmetic forces $d_1=d_2=0$.
+The first equation gives $e_1=2+e_2$. Substitute in the second: $e_2=1+\frac13(2+e_2)+\frac13e_2=\frac53+\frac23e_2$. So $e_2=5$ and $e_1=7$. These are the only finite solutions: the difference $d_i$ of two of them satisfies $d_3=0$, $d_1=\frac12d_1+\frac12d_2$ and $d_2=\frac13d_1+\frac13d_2$, and the same arithmetic forces $d_1=d_2=0$.
 \end{proof}
 
-These are means. Exercise~\ref{ex:hitbefore} asks for a different quantity on the same chain: the probability, starting from $2$, of seeing $1$ before $3$.
+Seven steps to cover a distance of two. The shuttle wastes time: it lingers at stop $1$, and from stop $2$ it falls back to $1$ as often as it moves on. Exercise~\ref{ex:hitbefore} asks a different question on the same chain: starting from $2$, what is the chance of seeing $1$ before $3$?
 
 \section{Reversibility}
 
-A stationary law can sometimes be found by checking an even stronger property: the probability flowing along each arrow must balance the flow along its reverse arrow. We call a chain \emph{reversible} for a probability row $\pi$ when
+Solving $\pi P=\pi$ means solving one equation for each state. Often there is a shortcut. Picture a large crowd of shuttles, spread over the stops with law $\pi$, all making one step. The stationary equation says that the crowd at each stop is the same after the step. A stronger thing can happen: along every edge, as many shuttles cross one way as the other.
+
+We call a chain \emph{reversible} for a probability row $\pi$ when
 \[
  \pi(x)P(x,y)=\pi(y)P(y,x)\qquad\text{for all }x,y.
 \]
-The left side is the probability of finding state $x$ and then moving to $y$ when the initial law is $\pi$. The right side describes the opposite move. Summing this identity over $x$ gives
+The left side is the chance, started from $\pi$, of being at $x$ and then stepping to $y$. The right side is the reverse move. Sum over $x$:
 \[
- (\pi P)(y)=\sum_x\pi(x)P(x,y)
-           =\sum_x\pi(y)P(y,x)=\pi(y),
+ (\pi P)(y)=\sum_x\pi(x)P(x,y)=\sum_x\pi(y)P(y,x)=\pi(y),
 \]
-since the last sum is a row sum of $P$. Thus reversibility implies stationarity. It does \emph{not} automatically imply convergence: the alternating two-state chain is reversible but periodic. The walk on an undirected graph that steps to a uniform neighbour is reversible for $\pi$ proportional to degree: both sides of the balance equal $1$ on an edge and $0$ off the edge, up to the common normalising constant.
+since the last sum is a row of $P$. So a reversible $\pi$ is stationary. One equation per edge is usually much easier than one equation per state.
 
-The Ehrenfest chain is the same idea with unequal rates. Two urns share $d$ balls. The state is the number of balls in the left urn. From $k$ one ball is chosen uniformly and moved to the other urn, so the chain steps to $k+1$ with probability $(d-k)/d$ and to $k-1$ with probability $k/d$. For $d=2$ the states are $0,1,2$, and the only moves are $0\to1$, $2\to1$, and from $1$ to either neighbour with probability $1/2$. The candidate $\pi=(1/4,1/2,1/4)$ balances each edge:
+A random walk on a graph steps to a uniform neighbour. If $\deg(x)$ is the number of neighbours of $x$, then $P(x,y)=1/\deg(x)$ for each neighbour $y$. Put $\pi(x)=\deg(x)/D$, where $D$ is the sum of all degrees. On an edge, both sides of the balance equal $1/D$; off an edge both are $0$. So $\pi$ is stationary: a walker spends time at a vertex in proportion to its number of neighbours.
+
+\begin{examplex}[the Ehrenfest urns]
+Two urns share $d$ balls. The state is the number of balls in the left urn. At each step one of the $d$ balls is chosen uniformly and moved to the other urn. From $k$ the chain steps to $k+1$ with probability $(d-k)/d$ and to $k-1$ with probability $k/d$. Take $d=2$. The states are $0,1,2$, and the moves are $0\to1$ and $2\to1$ for certain, and from $1$ to either neighbour with probability $\frac12$. The row $\pi=(\frac14,\frac12,\frac14)$ balances both edges:
 \[
- \pi(0)\cdot 1=\tfrac14=\pi(1)\cdot\tfrac12,\qquad \pi(1)\cdot\tfrac12=\tfrac14=\pi(2)\cdot 1.
+ \pi(0)\cdot1=\tfrac14=\pi(1)\cdot\tfrac12,\qquad \pi(1)\cdot\tfrac12=\tfrac14=\pi(2)\cdot1.
 \]
-There is no other edge. Exercise~\ref{ex:ehrenfest} is the same check for a general $d$, with $\pi(k)=\binom{d}{k}2^{-d}$. For $d=2$ that formula is exactly $(1/4,1/2,1/4)$. The chain is periodic of period $2$, so Theorem~\ref{thm:ergodic} does not apply. Start at $0$. Two steps return to $0$ or to $2$, each with probability $1/2$, and never to $1$. The absolute differences from $\pi=(1/4,1/2,1/4)$ are $1/4$, $1/2$ and $1/4$. Half the sum is $1/2$. The same row is the law after every later even time: from $(1/2,0,1/2)$ the next step is at $1$, and the step after that splits evenly between $0$ and $2$. The distance stays $1/2$. It does not tend to $0$. The lazy chain $(P+I)/2$ holds with probability $1/2$ at every state, so a return in one step is possible and the period is $1$. Theorem~\ref{thm:ergodic} applies to that chain.
+Exercise~\ref{ex:ehrenfest} does the same for every $d$, with $\pi(k)=\binom dk2^{-d}$. But each step changes the parity of the state, so the chain has period $2$ and Theorem~\ref{thm:ergodic} does not apply. From $0$, after any even number of steps the law is $(\frac12,0,\frac12)$. Its distance from $\pi$ is $\frac12(\frac14+\frac12+\frac14)=\frac12$, for ever. The lazy chain $(P+I)/2$ holds with probability $\frac12$ at every state. It is aperiodic, it has the same stationary law (Exercise~\ref{ex:lazy}), and the theorem applies to it.
+\end{examplex}
+
+\begin{examplex}[a random knight]
+A knight moves at random on an empty chessboard, each step to a uniform choice among its legal moves. Figure~\ref{fig:c09-knight} gives the number of moves from each square: $2$ in a corner, $8$ in the centre. The numbers add to $336$. By the rule for walks on graphs, the stationary law is $\deg(x)/336$. In the long run the knight spends a fraction $\frac2{336}=\frac1{168}$ of its time on any one corner and $\frac8{336}=\frac1{42}$ on any one central square. A knight also changes the colour of its square at every move, so this chain has period $2$. Exercise~\ref{c09:ex:knight} follows that up.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{ch08-knight}
+\caption{The number of knight moves from each square. The corner has only the two moves drawn. In the long run the random knight visits each square in proportion to this number.}
+\label{fig:c09-knight}
+\end{figure}
 
 \section{Top to random}
 
-Take a deck of $n$ cards. Remove the top card and put it back into one of the $n$ possible slots, chosen uniformly: above the whole deck, between two cards, or at the bottom. The uniform distribution on the $n!$ orders is stationary. We can verify that without assuming that a deck looks mixed just because we are shuffling it. Fix a target deck. For each of its $n$ positions, move the card now in that position to the top and leave the other cards in their present order. That is one previous deck, and the insertion that puts the top card back into the chosen position recovers the target. The $n$ previous decks are distinct, because their top cards are distinct. Each has mass $1/n!$, and each of the $n$ insertions has probability $1/n$, so the target receives mass $n\cdot(1/n!)\cdot(1/n)=1/n!$.
+Now the cards. Take a deck of $n$ cards. Remove the top card and put it back into one of the $n$ possible places, chosen uniformly: on top, between two cards, or at the bottom. Repeat. How many moves until the deck is well mixed?
 
-Let $B$ be the original bottom card, and let $\tau$ be the first time $B$ itself is the card being reinserted. Until then, every card placed below $B$ stays below $B$. A later insertion into that block puts the new card among the cards already there and leaves their relative order unchanged.
+First, the uniform law on the $n!$ orders is stationary. Fix a target deck. Which decks lead to it in one move? The inserted card sat at some position $i$ of the target. Take it out and put it on top, keeping the other cards in order. That is a deck from which one insertion, into position $i$, gives the target. The $n$ choices of $i$ give $n$ different previous decks, because their top cards differ. If every deck has mass $\frac1{n!}$, the target receives $n\cdot\frac1{n!}\cdot\frac1n=\frac1{n!}$.
+
+Watch the original bottom card, $B$. A card inserted below $B$ stays below $B$, since later insertions only push cards around it. So the block of cards under $B$ grows. Eventually $B$ reaches the top, and the next move reinserts $B$ itself. Let $\tau$ be that move. Figure~\ref{fig:c09-toptorandom} follows a deck of four cards up to $\tau$.
+
+\begin{figure}[ht]
+\centering
+\fig{c09-toptorandom}
+\caption{Top to random with four cards. The original bottom card $B$ rises as cards are put under it. At $t=4$ it is on top, and at $t=\tau$ it is reinserted. The shaded cards under $B$ are in uniformly random order at every stage.}
+\label{fig:c09-toptorandom}
+\end{figure}
+
+\begin{think}
+Is the deck uniform at the moment $B$ reaches the top? Guess, then look at Figure~\ref{fig:c09-toptorandom}.
+\end{think}
+
+Not quite. At that moment $B$ is on top with probability $1$, and a uniform deck has $B$ on top with probability only $\frac1n$. The other $n-1$ cards, however, are in uniform order underneath. One more move puts $B$ at a uniform place, and that finishes the job.
 
 \begin{theorem}[top to random]\label{thm:top}
 The deck at time $\tau$ is a uniform random permutation, independent of $\tau$. The waiting time $\tau$ has the same law as the coupon collector's time, so $\mathbb E[\tau]=n H_n$. At every time $t$ the total variation distance from uniform is at most $P(\tau>t)$. For every fixed real $c$ and every large $n$, if $t=\lceil n\ln n+cn\rceil$, that distance is at most $e^{-c}$.
 \end{theorem}
 \begin{proof}
-Write $k$ for the number of cards currently below $B$. The next reinsertion falls into one of the $k+1$ slots at or below $B$ with probability $(k+1)/n$, and otherwise it lands strictly above $B$ and leaves the block below $B$ unchanged. Conditional on landing in that block, the slot is uniform among those $k+1$ ranks.
+\emph{The waiting stages.} Write $k$ for the number of cards below $B$. The top card goes into one of the $k+1$ places at or below $B$ with probability $(k+1)/n$. Otherwise it lands above $B$ and the block below $B$ does not change. So, with $k$ cards below, the wait for the next addition to the block is geometric with success probability $(k+1)/n$, independent of what happened before. The stages $k=0,1,\ldots,n-1$ have success probabilities $\frac1n,\frac2n,\ldots,\frac nn$; the last stage is the reinsertion of $B$, which happens at the first move after $B$ reaches the top. These are the stages of the coupon collector in Theorem~\ref{thm:coupon}, read in reverse order. So $\tau$ has the coupon collector's law and $\mathbb E[\tau]=nH_n$.
 
-Start from $k=0$: only $B$ is in the marked block, and its order is a uniform order of one card. Suppose that, given the identities of the marked cards and the waiting times between additions, the cards below $B$ are in uniform random order. The next successful insertion puts the old top card into a uniform rank in the block. Inserting a new card into a uniform rank of a uniform order produces a uniform order of the enlarged block. The success probability depends only on $k$, not on which cards are marked or how they are ordered, so the waiting time does not carry information about that order.
+\emph{Uniform order below $B$.} We prove, by induction on $k$, that given the identities of the $k$ cards below $B$ and the stage waiting times so far, their order is uniform among the $k!$ possibilities. For $k=0$ there is nothing to prove. Suppose it holds for $k$. The next addition puts the old top card into one of the $k+1$ places at or below $B$, and given that it lands there, each of these places is equally likely. Inserting a new card at a uniform place of a uniformly ordered block gives a uniformly ordered block of $k+1$ cards: each of the $(k+1)!$ orders arises from exactly one pair (old order, place). The success probability $(k+1)/n$ depends only on $k$, so the waiting times carry no information about the order.
 
-When $k=n-1$, every other card is below $B$, in uniform order, and $B$ is on top. The next step inserts $B$ into one of $n$ equally likely positions. The resulting deck is uniform, and the waiting times have not entered that order. The $n$ stages are geometric with success probabilities $1/n,2/n,\ldots,n/n$, which are the coupon-collector stages in reverse order. Theorem~\ref{thm:coupon} gives the mean $nH_n$.
+\emph{The deck at $\tau$.} When $k=n-1$, $B$ is on top and the other cards are below it in uniform order, independent of the waiting times. The move at $\tau$ puts $B$ at a uniform place, independently of everything before. So the whole deck is uniform, and for each $s$ with $P(\tau=s)>0$ its conditional law given $\tau=s$ is uniform.
 
-The claim is stronger than saying the deck is uniform after averaging over all possible stopping times: for each $s$ with $P(\tau=s)>0$, the conditional law of the deck given $\tau=s$ is uniform. On the event $\{\tau\le t\}$ the deck at time $\tau$ is already uniform, and the later steps use fresh independent insertion choices. The count above says one step preserves the uniform law, and therefore so does any fixed number of later steps, so the law at time $t$ is still uniform on this event. On $\{\tau>t\}$ the law may be anything. The total variation distance to uniform is therefore at most $P(\tau>t)$. Let $I_j$ be the event that coupon $j$ is still missing after $t$ draws. Then $P(I_j)=(1-1/n)^t$, and $\{T>t\}$ is the union of the $n$ events $I_j$, so $P(T>t)\le n(1-1/n)^t$. The inequality $1-1/n\le e^{-1/n}$, recorded in Volume~1, Chapter~10, from the tangent to $e^{-x}$ at $0$, gives
+\emph{The distance at time $t$.} On the event $\{\tau=s\}$ with $s\le t$, the deck at time $s$ is uniform, and the moves after $s$ use fresh choices. Uniform is stationary, so the deck at time $t$ is still uniform on that event. Summing over $s\le t$, the law of the deck at time $t$ is $P(\tau\le t)\,U+P(\tau>t)\,\nu$, where $U$ is uniform and $\nu$ is some law. For any set $A$ of decks,
 \[
- P(\tau>t)\le n e^{-t/n}.
+ \bigl|P(\text{deck}\in A)-U(A)\bigr|=P(\tau>t)\,|\nu(A)-U(A)|\le P(\tau>t).
 \]
-If $t\ge n\ln n+cn$, then $n e^{-t/n}\le e^{-c}$.
+\emph{The tail.} Let $T$ be the collector's time and $I_j$ the event that coupon $j$ is still missing after $t$ draws. Then $P(I_j)=(1-\frac1n)^t$, and $\{T>t\}$ is the union of the $n$ events $I_j$. With $1-x\le e^{-x}$ from Volume~1,
+\[
+ P(\tau>t)=P(T>t)\le n\Bigl(1-\frac1n\Bigr)^t\le n e^{-t/n}.
+\]
+If $t\ge n\ln n+cn$, then $ne^{-t/n}\le n\cdot\frac1n e^{-c}=e^{-c}$.
 \end{proof}
 
-For three cards the stages have means $3$, $3/2$ and $1$, so $\mathbb E[\tau]=11/2$. There are $6$ possible decks, and the theorem says each appears at time $\tau$ with probability $1/6$, whatever the waiting time was. For a deck of $52$ cards and $c=2$, the same bound says that after $\lceil 52\ln 52+104\rceil$ steps the distance to uniform is at most $e^{-2}$. The bound uses $t/n\ge\ln 52+2$, which cancels the factor $52$.
+\begin{examplex}[three cards, and fifty-two]
+For $n=3$ the stages have means $3$, $\frac32$ and $1$, so $\mathbb E[\tau]=\frac{11}2$. The theorem says that each of the $6$ orders appears at time $\tau$ with probability $\frac16$, whatever the value of $\tau$. For $52$ cards, $nH_n\approx236$. With $c=2$ the theorem guarantees distance at most $e^{-2}\approx0.135$ after $\lceil52\ln52+104\rceil=310$ moves.
+\end{examplex}
+
+So top-to-random needs about $n\ln n$ moves. That is a lot of moves for a deck of $52$. A riffle shuffle moves every card at once, and the next section shows how much faster it is.
 
 \section{Riffle shuffles}
 
-Top-to-random inserts one card at a time. A riffle cuts the deck and interleaves the two packets. The Gilbert--Shannon--Reeds model makes the cut binomial and, given the cut, makes every interleaving equally likely. The same description works for $a$ packets.
+A riffle cuts the deck into two packets and drops cards from them alternately, in a random way, so that the packets interleave. Figure~\ref{fig:c09-riffle} shows one riffle of six cards. The \emph{Gilbert--Shannon--Reeds} model makes this precise: cut at a binomial$(n,\frac12)$ position, then choose every interleaving of the two packets with the same probability. There is a neat way to say this all at once, and it works for any number $a$ of packets.
+
+\begin{figure}[ht]
+\centering
+\fig{c09-riffle-cut}
+\caption{One riffle of six cards. The word $1\,2\,1\,2\,1\,2$ says which packet supplies each position. Each packet keeps its own order, so the shuffled deck splits into two rising sequences.}
+\label{fig:c09-riffle}
+\end{figure}
+
+Before the model, a fact about every chain. Can more shuffling ever make a deck less mixed? The proof of Theorem~\ref{thm:ergodic} already showed that it cannot. Here is that fact on its own.
 
 \begin{lemma}[total variation does not increase]\label{lem:tvcontract}
-Let $P$ be a transition matrix on a finite set, and let $\mu$ and $\nu$ be probability rows. Then $\|\mu P-\nu P\|\le\|\mu-\nu\|$. If $\pi P=\pi$, the distance $\|\lambda P^k-\pi\|$ is nonincreasing in $k$.
+Let $P$ be a transition matrix on a finite set, and let $\mu$ and $\nu$ be probability rows. Then $\|\mu P-\nu P\|_{\mathrm{TV}}\le\|\mu-\nu\|_{\mathrm{TV}}$. If $\pi P=\pi$, the distance $\|\lambda P^k-\pi\|_{\mathrm{TV}}$ is nonincreasing in $k$, for every probability row $\lambda$.
 \end{lemma}
 \begin{proof}
 The triangle inequality gives
@@ -265,14 +381,16 @@ The triangle inequality gives
  \le\sum_x|\mu(x)-\nu(x)|\sum_y P(x,y)
  =\sum_x|\mu(x)-\nu(x)|.
 \]
-Halving both sides is the first claim. If $\pi P=\pi$, then $\pi P^k=\pi$, so $\|\lambda P^{k+1}-\pi\|=\|(\lambda P^k)P-\pi P\|\le\|\lambda P^k-\pi\|$.
+Halve both sides for the first claim. If $\pi P=\pi$, then $\|\lambda P^{k+1}-\pi\|_{\mathrm{TV}}=\|(\lambda P^k)P-\pi P\|_{\mathrm{TV}}\le\|\lambda P^k-\pi\|_{\mathrm{TV}}$.
 \end{proof}
 
 \begin{definition}[$a$-shuffle]\label{def:ashuffle}
-Number the cards $1,\ldots,n$ from top to bottom. An \emph{$a$-shuffle} chooses a word $w\in\{1,\ldots,a\}^n$ uniformly. If letter $j$ occurs $n_j$ times, cut the ordered deck into packets of those lengths and place packet $j$, still in its own order, into the positions that carry the letter $j$.
+Number the cards $1,\ldots,n$ from top to bottom. An \emph{$a$-shuffle} chooses a word $w\in\{1,\ldots,a\}^n$ uniformly. If letter $j$ occurs $n_j$ times, cut the ordered deck into consecutive packets of those lengths, and place packet $j$, still in its own order, into the positions that carry the letter $j$.
 \end{definition}
 
-For $a=2$ the cut size is binomial$(n,1/2)$, and every interleaving of the two packets is equally likely. A \emph{rising sequence} of a shuffled deck is a maximal run of consecutive card numbers that appear from top to bottom in increasing order. The deck $1\,4\,2\,5\,3\,6$ has the rising sequences $\{1,2,3\}$ and $\{4,5,6\}$. Their number is one plus the number of places where card $i+1$ sits above card $i$.
+For $a=2$ this is the riffle. The number of $1$s in a uniform word is binomial$(n,\frac12)$, and given that number, every arrangement of the letters, which is every interleaving, is equally likely. In Figure~\ref{fig:c09-riffle} the word is $121212$.
+
+What does a shuffled deck remember? A \emph{rising sequence} is a maximal run of consecutive card numbers $i,i+1,\ldots,j$ that appear from top to bottom in increasing order, not necessarily next to each other. The deck $1\,4\,2\,5\,3\,6$ has the two rising sequences $\{1,2,3\}$ and $\{4,5,6\}$. The number of rising sequences is one plus the number of $i$ for which card $i+1$ sits above card $i$. A packet keeps its order, so an $a$-shuffle of the ordered deck leaves at most $a$ rising sequences. Remarkably, the number of rising sequences is all that matters.
 
 \begin{theorem}[Bayer--Diaconis]\label{thm:bayerdiaconis}
 An $a$-shuffle of the ordered deck produces each arrangement with $r$ rising sequences with probability
@@ -282,54 +400,131 @@ An $a$-shuffle of the ordered deck produces each arrangement with $r$ rising seq
 If $r>a$ the binomial coefficient is zero: an $a$-shuffle creates at most $a$ rising sequences.
 \end{theorem}
 \begin{proof}
-Start from the ordered deck $1,\ldots,n$, top to bottom. A word $w$ cuts that deck into consecutive packets of lengths $n_1,\ldots,n_a$, the letter counts, and writes packet $j$ in its own order into the positions labelled $j$. Inside one packet the card numbers increase down the deck, so a descent of the output, a place where card $i+1$ lies above card $i$, cannot lie inside a packet. Every descent is therefore a boundary between packets.
+Call a place $i\in\{1,\ldots,n-1\}$ a \emph{descent} of an arrangement when card $i+1$ lies above card $i$. An arrangement with $r$ rising sequences has $r-1$ descents.
 
-Conversely, fix an arrangement $\sigma$ with $r$ rising sequences, and choose cuts $0\le b_1\le\cdots\le b_{a-1}\le n$ of the card numbers $1,\ldots,n$ that include the $r-1$ descents. Packet $j$ is the block of card numbers from $b_{j-1}+1$ to $b_j$, with $b_0=0$ and $b_a=n$. Give every position of a card in packet $j$ the letter $j$. This is one word. Running the shuffle on that word puts packet $j$ into those positions. There is no descent inside the packet, so those cards already appear in increasing order down $\sigma$. The shuffle writes them in that same order, and the output is $\sigma$. Two different words that produce $\sigma$ would assign two different letters to some card, hence two different cuts, so each admissible cut gives a different word, and every word that produces $\sigma$ arises from its packet cuts. The $r-1$ descents are fixed members of the cut. The remaining $a-r$ cuts, repeats allowed, are a multiset of size $a-r$ from the $n+1$ places $\{0,\ldots,n\}$. The number of such multisets is $\binom{(a-r)+(n+1)-1}{a-r}=\binom{a+n-r}{n}$. If $r>a$ there is no way to cover $r-1$ required cuts with only $a-1$ cuts, and the binomial coefficient is zero. Dividing by the $a^n$ words gives $Q_a$.
+\emph{Words that produce $\sigma$.} A word cuts the card numbers $1,\ldots,n$ into consecutive packets at places $0\le b_1\le\cdots\le b_{a-1}\le n$: packet $j$ is the block from $b_{j-1}+1$ to $b_j$, with $b_0=0$ and $b_a=n$. The cut is determined by the letter counts $n_j$, and repeated places mean empty packets. Inside a packet the card numbers increase down the output deck, so no descent lies inside a packet. Every descent of the output is therefore one of the cut places.
+
+Conversely, fix an arrangement $\sigma$ with $r$ rising sequences, and take any cut whose places include all $r-1$ descents of $\sigma$. Give each position of $\sigma$ the letter of the packet that contains the card sitting there. Within a packet there is no descent, so its cards already appear in increasing order down $\sigma$. Running the shuffle on this word places each packet, in its own order, into exactly those positions, and the output is $\sigma$. Different cuts give different letter counts and hence different words. And every word that produces $\sigma$ arises this way from its own cut, by the previous paragraph. So the words producing $\sigma$ correspond exactly to the cuts containing the descents of $\sigma$.
+
+\emph{Counting cuts.} The $r-1$ descents are fixed members of the cut. The remaining $a-r$ places form a multiset of size $a-r$ from the $n+1$ places $\{0,\ldots,n\}$, repeats allowed. The number of such multisets is
+\[
+ \binom{(a-r)+(n+1)-1}{a-r}=\binom{a+n-r}{n}.
+\]
+If $r>a$ there is no way to cover $r-1$ descents with $a-1$ places, and the coefficient is zero, as the formula says. Each of the $a^n$ words has probability $a^{-n}$.
 \end{proof}
+
+\begin{examplex}[one riffle of four cards]
+Take $n=4$ and $a=2$. The ordered deck has $r=1$, and comes out with probability $\frac1{16}\binom{5}{4}=\frac5{16}$: the five words $2222$, $1222$, $1122$, $1112$, $1111$ all return it. Each arrangement with two rising sequences has probability $\frac1{16}\binom44=\frac1{16}$. There are $11$ such arrangements, and $\frac5{16}+\frac{11}{16}=1$. The other $12$ arrangements of four cards cannot come from one riffle.
+\end{examplex}
+
+One riffle gives a $2$-shuffle. What do $k$ riffles give? The surprise is that they give one shuffle of the same kind, with more packets.
 
 \begin{proposition}[composition]\label{prop:rifflecompose}
 An $a$-shuffle followed by an independent $b$-shuffle has the same law as one $ab$-shuffle. In particular, $k$ Gilbert--Shannon--Reeds riffle shuffles are one $2^k$-shuffle.
 \end{proposition}
 \begin{proof}
-Use the same word in two ways. As a word on the positions it drives Definition~\ref{def:ashuffle}. As a word on the ordered cards $1,\ldots,n$ it is a label, and a stable sort puts the cards of label $1$ on top, in increasing order, then the cards of label $2$, and so on.
+\emph{The inverse of a shuffle is a sort.} Read the same word in a second way. As a word on positions it drives Definition~\ref{def:ashuffle}. As a word on the cards $1,\ldots,n$, it gives card $t$ the label $w_t$. A \emph{stable sort} by these labels puts the cards labelled $1$ on top, in increasing order, then those labelled $2$, and so on.
 
-Let $n_j$ be the number of times letter $j$ occurs, and let $s_j=n_1+\cdots+n_j$, with $s_0=0$. The positions that carry letter $j$, read from the top, are $q_{j,1}<\cdots<q_{j,n_j}$. In the forward shuffle, card $s_{j-1}+k$ is the $k$th card of packet $j$, so it is placed in position $q_{j,k}$. In the stable sort, the cards labelled $j$ are exactly the indices $t$ with the $t$th letter equal to $j$, written in increasing order, and those cards occupy output positions $s_{j-1}+1$ through $s_j$. The card in position $s_{j-1}+k$ of the sorted deck is therefore $q_{j,k}$. The forward shuffle puts card $i$ in the position whose number is the card sitting in position $i$ of the sorted deck. The two decks are inverse permutations of each other. A uniform word makes the inverse of an $a$-shuffle the same thing as a stable sort by a uniform card label.
+Let $s_j=n_1+\cdots+n_j$, with $s_0=0$, and let $q_{j,1}<\cdots<q_{j,n_j}$ be the positions carrying letter $j$. The shuffle puts card $s_{j-1}+k$, the $k$th card of packet $j$, into position $q_{j,k}$. The stable sort puts the cards with label $j$, which are the cards $q_{j,1}<\cdots<q_{j,n_j}$, into positions $s_{j-1}+1,\ldots,s_j$; so card $q_{j,k}$ goes to position $s_{j-1}+k$. The two maps undo each other. With a uniform word, the inverse of an $a$-shuffle is a stable sort by independent uniform labels in $\{1,\ldots,a\}$.
 
-The inverse of ``$a$-shuffle, then $b$-shuffle'' is ``inverse $b$-shuffle, then inverse $a$-shuffle''. The first of those sorts stably by a uniform label in $\{1,\ldots,b\}$, and the second sorts stably by a uniform label in $\{1,\ldots,a\}$, independent of the first. A stable sort by the $b$-label, followed by a stable sort by the $a$-label, orders the cards by the $a$-label and, within one $a$-label, keeps the order already produced by the $b$-label. That is one stable sort by the pair, with the $a$-label as the primary key. The pairs are uniform on a set of $ab$ labels. The composite inverse is therefore an inverse $ab$-shuffle, and the composite itself is an $ab$-shuffle.
+\emph{Two sorts are one sort.} The inverse of ``$a$-shuffle, then $b$-shuffle'' is ``inverse $b$-shuffle, then inverse $a$-shuffle'': a stable sort by uniform $b$-labels, then a stable sort by independent uniform $a$-labels. The second sort orders the cards by $a$-label, and within one $a$-label keeps the order that the first sort produced, which is by $b$-label. So the result is one stable sort by the pair ($a$-label, $b$-label), the $a$-label first. The pairs are independent and uniform on a set of $ab$ labels, ordered in this way. The composite inverse is an inverse $ab$-shuffle, so the composite is an $ab$-shuffle.
 \end{proof}
 
-Let $A(n,r)$ be the number of permutations of $n$ cards with $r$ rising sequences. The distance to uniform after $k$ riffle shuffles is exactly
+\begin{think}
+How many riffles would you give a deck of $52$ cards before a game? Write down a number before reading on.
+\end{think}
+
+Let $A(n,r)$ be the number of arrangements of $n$ cards with $r$ rising sequences. By the theorem and the proposition, the distance to uniform after $k$ riffles is exactly
 \[
  d_k=\frac12\sum_{r=1}^n A(n,r)\Bigl|\frac1{2^{kn}}\binom{2^k+n-r}{n}-\frac1{n!}\Bigr|.
 \]
-For $n=52$, rounding the formula to three decimals gives $1.000$ for $k=1,2,3,4$, then $0.924$, $0.614$, $0.334$, $0.167$, $0.085$ and $0.043$ for $k=5,\ldots,10$. The first four numbers are rounded values, not exact equalities: the identity deck has positive probability both after any positive number of shuffles and under the uniform law, so $d_k<1$. The drop between five and seven shuffles is the content of Figure~\ref{fig:riffle}. Exercise~\ref{ex:risingmean} computes the mean and variance of the number of rising sequences of a uniform deck; after four shuffles a $52$-card deck still has at most $16$ of them.
+For $n=52$ a computer evaluates this finite sum. Rounded to three decimals it gives $1.000$ for $k=1,2,3,4$, then $0.924$, $0.614$, $0.334$, $0.167$, $0.085$ and $0.043$ for $k=5,\ldots,10$. The first four are rounded: the ordered deck has positive probability under both laws, so $d_k<1$, but after four riffles the distance is still $0.9999995$. Figure~\ref{fig:riffle} draws the curve. Nothing happens for four riffles, then the distance collapses, and after that each riffle halves it. By Lemma~\ref{lem:tvcontract} the curve can never go up. Seven riffles bring the distance down to a third; that is the ``about seven'' of the epigraph. After four riffles there are at most $16$ rising sequences, while a uniform deck has about $26$ of them; Exercise~\ref{ex:risingmean} computes the mean and the spread.
 
 \begin{figure}[ht]
 \centering
 \fig{ch08-riffle}
-\caption{Total variation distance to uniform after $k$ riffle shuffles of $52$ cards, computed from the Bayer--Diaconis formula in Theorem~\ref{thm:bayerdiaconis}. The first four plotted distances round to $1$ and then the distance falls. The curve plots values computed from the exact finite sum, not a sample of shuffles.}
+\caption{Distance to uniform after $k$ riffle shuffles of $52$ cards, from the Bayer--Diaconis formula. The distance stays near $1$ for four riffles, falls steeply between five and seven, and then halves with each riffle.}
 \label{fig:riffle}
 \end{figure}
+
+\subsection*{Cards that nobody touched}
+
+A third shuffle swaps two cards at a time. At each step, two positions are chosen independently and uniformly, and the cards there change places; if the same position is chosen twice, nothing moves. In the cycle notation of Volume~3, Chapter~4, each step applies a random transposition $(i\,j)$. How many swaps are needed? Each swap touches at most two cards. A card that has never been touched is still in its starting place. A uniform deck has, on average, just one card in its starting place (Volume~1's hat check). So the deck cannot be mixed while many cards are untouched.
 
 \begin{proposition}[untouched cards]\label{prop:untouched}
 At each step of a random-transposition shuffle, two cards are chosen independently and uniformly and swapped. Let $U_t$ be the number of cards never chosen in the $t$ steps. Then $\mathbb E[U_t]=n(1-1/n)^{2t}$ and $\operatorname{Var}(U_t)\le\mathbb E[U_t]$. If $t=\lfloor\frac12 n\ln n-cn\rfloor$ with $c$ fixed and $n$ large, the distance to uniform is at least $1-6e^{1-2c}$.
 \end{proposition}
 \begin{proof}
-Card $i$ is missed by one hand with probability $1-1/n$, and the two hands are independent, so it is untouched at step $k$ with probability $(1-1/n)^2$. After $t$ independent steps the probability is $(1-1/n)^{2t}$. Summing the $n$ indicators gives the mean. For $i\ne j$ the probability both are untouched is $(1-2/n)^{2t}$, because each hand must avoid two cards. The covariance is $(1-2/n)^{2t}-(1-1/n)^{4t}\le 0$, since $1-2/n\le(1-1/n)^2$. Variances of indicators are at most their means, so the variance of the sum is at most the mean.
+\emph{Mean and variance.} Card $i$ is missed by one choice with probability $1-\frac1n$, and the two choices of a step are independent, so it is untouched in one step with probability $(1-\frac1n)^2$. The steps are independent, so after $t$ steps the probability is $(1-\frac1n)^{2t}$. Summing the $n$ indicators gives the mean. For $i\ne j$, both cards are untouched with probability $(1-\frac2n)^{2t}$, because each choice must avoid two cards. Since $1-\frac2n\le(1-\frac1n)^2$, the covariance $(1-\frac2n)^{2t}-(1-\frac1n)^{4t}$ is at most $0$. The variance of an indicator is at most its mean. So the variance of the sum is at most the sum of the variances, which is at most the mean.
 
-For the distance, let $F$ be the number of fixed points of a uniform permutation, so $\mathbb E[F]=1$, and let $A$ be the set of permutations with at least $K=\frac12\mathbb E[U_t]$ fixed points. Markov's inequality gives the uniform probability of $A$ at most $1/K$. Every untouched card is a fixed point, so $\{U_t\ge K\}$ is contained in the event that the shuffled deck lies in $A$. Chebyshev gives $P(U_t<K)\le\mathbb E[U_t]/K^2=4/\mathbb E[U_t]$. The inequality $\ln(1-x)\ge -x-x^2$ for $0\le x\le 1/2$ is the derivative test, not the coarser bound of Chapter~2. Set $f(x)=\ln(1-x)+x+x^2$. Then $f(0)=0$ and $f'(x)=x(1-2x)/(1-x)\ge 0$ on $[0,1/2]$, so $f(x)\ge 0$ there. It yields $(1-1/n)^{2t}\ge\exp(-2t/n-2t/n^2)$. For the stated $t$ and large $n$, $2t/n^2\le 1$, so $\mathbb E[U_t]\ge e^{2c-1}$. The total variation distance is then at least $1-4/\mathbb E[U_t]-1/K=1-6/\mathbb E[U_t]\ge 1-6e^{1-2c}$.
+\emph{A test set.} Let $\mathbb E[U_t]=m$ and $K=\frac m2$. Let $A$ be the set of arrangements with at least $K$ cards in their starting places. Under the uniform law the number $F$ of such cards has $\mathbb E[F]=1$, so Markov's inequality gives $U(A)\le\frac1K=\frac2m$. Every untouched card is in its starting place, so the shuffled deck lies in $A$ whenever $U_t\ge K$. By Chebyshev's inequality,
+\[
+ P(U_t<K)\le P\bigl(|U_t-m|\ge\tfrac m2\bigr)\le\frac{\operatorname{Var}U_t}{m^2/4}\le\frac4m.
+\]
+So the distance is at least $P(\text{deck}\in A)-U(A)\ge1-\frac4m-\frac2m=1-\frac6m$.
+
+\emph{The size of $m$.} We need a lower bound on $m$. For $0\le x\le\frac12$, $\ln(1-x)\ge-x-x^2$. Indeed $f(x)=\ln(1-x)+x+x^2$ has $f(0)=0$ and $f'(x)=x(1-2x)/(1-x)\ge0$ on $[0,\frac12]$. With $x=\frac1n$ this gives $(1-\frac1n)^{2t}\ge\exp(-\frac{2t}n-\frac{2t}{n^2})$. For the stated $t$, $\frac{2t}n\le\ln n-2c$, and $\frac{2t}{n^2}\le\frac{\ln n}n\le1$ once $n$ is large. Hence $m\ge n\cdot\frac{e^{2c}}n\cdot e^{-1}=e^{2c-1}$, and the distance is at least $1-6e^{1-2c}$.
 \end{proof}
 
-The next chapter keeps a state and changes the clock: the waiting time in each state becomes exponential.
+With $c=2$ the bound is $1-6e^{-3}\approx0.70$. So about $\frac12n\ln n$ swaps are needed: for $52$ cards that is about $100$. The matching upper bound, that slightly more than $\frac12n\ln n$ swaps suffice, was proved by Persi Diaconis and Mehrdad Shahshahani in 1981 with the characters of the symmetric group; it belongs to a later volume.
+
+\section{Workshop: how long does a walk around a clock take to forget its start?}\label{c09:sec:workshop}
+
+A marker sits on a clock face with $n$ positions, $0,1,\ldots,n-1$. At each step it stays with probability $\frac12$, moves one place clockwise with probability $\frac14$, and one place anticlockwise with probability $\frac14$. The holding makes the chain aperiodic, even when $n$ is even. Each position receives total weight $\frac12+\frac14+\frac14=1$ from the rows, so the uniform law $U$ is stationary. Theorem~\ref{thm:ergodic} says the law forgets the start. How many steps does that take? Write $d(t)=\|P^t(0,\cdot)-U\|_{\mathrm{TV}}$, and ask when $d(t)$ first drops to $\frac14$.
+
+\emph{Small cases.} Take $n=10$. After one step the law is $\frac12$ at $0$ and $\frac14$ at $\pm1$. The excess over $\frac1{10}$ is $0.4+0.15+0.15=0.7$, so $d(1)=0.7$. After two steps the law is $\frac{6}{16}$ at $0$, $\frac4{16}$ at $\pm1$ and $\frac1{16}$ at $\pm2$. The excess is $0.275+0.15+0.15=0.575$. A computer continues. The first $t$ with $d(t)\le\frac14$ is $10$ for $n=10$, $38$ for $n=20$, $152$ for $n=40$ and $608$ for $n=80$. Doubling the clock multiplies the time by about four. Figure~\ref{fig:c09-cycle} plots $d(t)$ against $t/n^2$, and the four curves lie on top of one another. The suspect is $n^2$.
+
+\begin{figure}[ht]
+\centering
+\fig{ch08-cycle}
+\caption{Distance to uniform of the lazy walk on a clock with $n$ positions, plotted against $t/n^2$, for $n=10,20,40,80$. The four curves almost coincide: the walk needs a number of steps proportional to $n^2$.}
+\label{fig:c09-cycle}
+\end{figure}
+
+\emph{A first attempt.} The proof of Theorem~\ref{thm:ergodic} gives a bound. For $n=10$, the first power of $P$ with all entries positive is $P^5$: the opposite position is five places away. Its smallest entry is $P^5(0,5)=2\cdot4^{-5}=\frac1{512}$, from five steps all clockwise or all anticlockwise. So $\epsilon=\frac{10}{512}$, and the bound $(1-\epsilon)^{\lfloor t/5\rfloor}$ falls below $\frac14$ only after $355$ steps. The truth is $10$. For $n=100$ the same recipe needs more than $10^{29}$ steps. The proof waits for both copies to be thrown onto the same position by luck, and on a large clock that luck is rare.
+
+\emph{The change of view.} Do not wait for luck. Steer the copies toward each other. Run two markers $X$ and $Y$. At each step, toss a fair coin to decide which marker moves; the chosen marker moves one place clockwise or anticlockwise, with probability $\frac12$ each, and the other stays. On its own, each marker stays with probability $\frac12$ and moves each way with probability $\frac14$, so each is a copy of the lazy walk. Once they meet, let them make the same moves for ever. Now watch the clockwise distance $D$ from $X$ to $Y$. Before the meeting, each step changes $D$ by $+1$ or $-1$, with probability $\frac12$ each. The markers meet when $D$ reaches $0$ or $n$. That is the fair gambler's walk of Chapter~8, on $\{0,1,\ldots,n\}$.
+
+\emph{The clean argument.} Start $X$ at $0$ and $Y$ at a uniform position, independent of everything else; then $Y$ has law $U$ at every time. If $D_0=k$, Proposition~\ref{prop:duration} says the mean meeting time is $k(n-k)\le\frac{n^2}4$. So the meeting time $\tau$ has $\mathbb E[\tau]\le\frac{n^2}4$. Lemma~\ref{lem:coupling} and Markov's inequality give
+\[
+ d(t)\le P(X_t\ne Y_t)\le P(\tau>t)\le\frac{\mathbb E[\tau]}t\le\frac{n^2}{4t}.
+\]
+At $t=n^2$ the distance is at most $\frac14$.
+
+Is $n^2$ really needed? Let $S_t$ be the sum of the $t$ moves, each $-1$, $0$ or $+1$, so the marker is at $S_t$ reduced modulo $n$. Each move has mean $0$ and variance $\frac12$, so $\operatorname{Var}S_t=\frac t2$. Let $n\ge4$, and let $A$ be the set of positions within $\lfloor n/4\rfloor$ places of $0$; it has $2\lfloor n/4\rfloor+1\le\frac n2+1$ positions. If $|S_t|<\frac n4$, the marker is in $A$. Chebyshev's inequality gives $P(|S_t|\ge\frac n4)\le\frac{t/2}{n^2/16}=\frac{8t}{n^2}$. At $t=\frac{n^2}{32}$ the marker is in $A$ with probability at least $\frac34$, while $U(A)\le\frac12+\frac1n$. So
+\[
+ d\Bigl(\frac{n^2}{32}\Bigr)\ge\frac14-\frac1n.
+\]
+Between $\frac{n^2}{32}$ and $n^2$ steps the distance falls through $\frac14$. A walk spreads like the square root of time, so it needs about $n^2$ steps to feel the whole clock.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} For the lazy walk on a clock with $n=4$ positions, show that $d(t)=2^{-t-1}$ for every $t\ge1$. Compare with the coupling bound $\frac{n^2}{4t}=\frac4t$.
+
+\textbf{Hint 1.} By symmetry the chances of positions $1$ and $3$ are equal. What is the chance of an odd position after one step? After two?
+
+\textbf{Hint 2.} Follow $a_t=P(X_t=0)-P(X_t=2)$ for one step.
+
+\textbf{Solution.} Write $p_t(j)=P(X_t=j)$. A move changes the parity with probability $\frac12$ from every position, so for $t\ge1$ the chance of an odd position is $\frac12$, and by symmetry $p_t(1)=p_t(3)=\frac14$. One step gives
+\[
+ p_{t+1}(0)=\tfrac12p_t(0)+\tfrac14\bigl(p_t(1)+p_t(3)\bigr),\qquad
+ p_{t+1}(2)=\tfrac12p_t(2)+\tfrac14\bigl(p_t(1)+p_t(3)\bigr).
+\]
+Subtract: $a_{t+1}=\frac12a_t$. Since $a_0=1$, $a_t=2^{-t}$. For $t\ge1$, $p_t(0)+p_t(2)=\frac12$, so $p_t(0)=\frac14+2^{-t-1}$ and $p_t(2)=\frac14-2^{-t-1}$. The only excess over $\frac14$ is at $0$, and it is $2^{-t-1}$. The coupling bound $\frac4t$ is correct and much weaker: at $t=8$ it gives $\frac12$, while the truth is $\frac1{512}$. The bound found the right growth in $n$, not the right constant for a tiny clock.
+
+\section*{What this chapter prepares}
+
+A Markov chain is a table of probabilities and a rule: the next step depends only on the present state. A finite chain always has a stationary law. Irreducibility makes it unique, and aperiodicity makes the chain converge to it. We proved the convergence by coupling: run two copies on one probability space, and the chance that they have not met bounds the distance between their laws. The same idea gave sharp answers. Top-to-random needs about $n\ln n$ moves. Random swaps need at least $\frac12n\ln n$. Riffles of $52$ cards need about seven. A walk around a clock of $n$ positions needs about $n^2$ steps.
+
+Every chain in this chapter moved on a clock that ticks $0,1,2,\ldots$. The next chapter lets time run continuously. Customers come into a shop about six times an hour, at no particular moments. How long until the next one arrives? How many come in the next half hour? If buses come like those customers, ten minutes apart on average, how long does a passenger who turns up at a random moment wait? The answer is not five minutes. Chapter~10 builds the clock that answers these questions, the Poisson clock.
 
 \section{Exercises}
 
 \begin{exercise}[$\star$]\label{ex:lazy}
-Show that $Q=(P+I)/2$ has a positive self-loop at every state, has the same stationary distributions as $P$, and is irreducible whenever $P$ is. Conclude that if $P$ is irreducible, then $Q$ is irreducible and aperiodic.
+Show that $Q=(P+I)/2$ has a positive loop at every state, has the same stationary distributions as $P$, and is irreducible whenever $P$ is. Conclude that if $P$ is irreducible, then $Q$ is irreducible and aperiodic.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:twostate}
-On $\{0,1\}$ let $P(0,1)=p$ and $P(1,0)=q$ with $p,q\in(0,1]$. Find the stationary distribution and $\|\mathcal L(X_n)-\pi\|$ starting from $0$.
+On $\{0,1\}$ let $P(0,1)=p$ and $P(1,0)=q$ with $p,q\in(0,1]$. Find the stationary distribution and $\|\mathcal L(X_n)-\pi\|_{\mathrm{TV}}$ starting from $0$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:ehrenfest}
@@ -337,15 +532,15 @@ For an integer $d\ge1$, the Ehrenfest chain on $\{0,\ldots,d\}$ moves from $k$ t
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:pagerank}
-From a directed graph with minimum out-degree $1$, follow a uniform out-edge with probability $\alpha\in(0,1)$ and otherwise jump to a uniform vertex. Show that the chain has a unique stationary distribution.
+On a directed graph in which every vertex has at least one outgoing edge, a surfer follows a uniform outgoing edge with probability $\alpha\in(0,1)$ and otherwise jumps to a uniform vertex. Show that this chain has a unique stationary distribution, and that the law converges to it from every start. (Volume~3, Appendix~A, met this chain as PageRank.)
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:metropolis}
-Let $\pi$ be a probability row with strictly positive entries and let $Q$ be a symmetric irreducible transition matrix. Set $P(x,y)=Q(x,y)\min(1,\pi(y)/\pi(x))$ for $y\ne x$, with the rest on the diagonal. Show that $P$ is reversible for $\pi$.
+Let $\pi$ be a probability row with strictly positive entries and let $Q$ be a symmetric irreducible transition matrix. Set $P(x,y)=Q(x,y)\min(1,\pi(y)/\pi(x))$ for $y\ne x$, with the rest of each row on the diagonal. Show that $P$ is a transition matrix, reversible for $\pi$.
 \end{exercise}
 
-\begin{exercise}[$\star\star$]\label{ex:toptorandom}
-Move the top card of an $n$-card deck to a uniform random position. Let $\tau$ be the first time the original bottom card has been inserted. Using the stages in Theorem~\ref{thm:top}, check that $\mathbb E[\tau]=11/2$ when $n=3$. Then show, from the same stages, that the deck at time $\tau$ is uniform and independent of $\tau$, and that for every fixed real $c$ the total variation distance to uniform after $t=\lceil n\ln n+cn\rceil$ steps is at most $e^{-c}$ for all sufficiently large $n$.
+\begin{exercise}[$\star$]\label{ex:toptorandom}
+In top-to-random with $n=3$ cards, compute $\mathbb E[\tau]$ from the waiting stages. Then use Theorem~\ref{thm:top} to find a number of moves that guarantees distance at most $0.01$ from uniform for a deck of $52$ cards.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:hitbefore}
@@ -353,17 +548,33 @@ In the three-state chain, let $h_i$ be the probability of visiting $1$ before $3
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:risingmean}
-Read the deck from top to bottom. A rising sequence is a maximal run of consecutive values that appear in increasing order, not necessarily in adjacent places. Their number is one plus the number of labels $i$ for which card $i+1$ lies above card $i$. In the deck $2,4,1,3$, card $2$ is above card $1$ and card $4$ is above card $3$, so there are three rising sequences, while the word has only one adjacent drop. Show that a uniform permutation of $n\ge2$ cards has mean $(n+1)/2$ and variance $(n+1)/12$ rising sequences. For $n=52$, deduce that more than $90\%$ of permutations have between $20$ and $33$ rising sequences.
+Read the deck from top to bottom. A rising sequence is a maximal run of consecutive values that appear in increasing order, not necessarily in adjacent places. Their number is one plus the number of labels $i$ for which card $i+1$ lies above card $i$. In the deck $2,4,1,3$, card $2$ is above card $1$ and card $4$ is above card $3$, so there are three rising sequences, although the list has only one adjacent drop. Show that a uniform permutation of $n\ge2$ cards has mean $(n+1)/2$ and variance $(n+1)/12$ rising sequences. For $n=52$, deduce that more than $90\%$ of permutations have between $20$ and $33$ rising sequences.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:period}
 Show that the cycle $1\to2\to\cdots\to n\to1$ is irreducible of period $n$, with unique stationary law the uniform law, and that $P^n$ does not converge to that law if $n>1$.
 \end{exercise}
 
+\begin{exercise}[$\star\star$]\label{c09:ex:refresh}
+On $\{0,1\}$ let $P(0,1)=p$ and $P(1,0)=q$, with $p,q>0$ and $p+q\le1$, and let $\pi=(q,p)/(p+q)$. Show that every row of $P$ can be written $P(x,\cdot)=(p+q)\,\pi+(1-p-q)\,\delta_x$, where $\delta_x$ is the point mass at $x$. Use this to build a refresh coupling and prove $\|P^t(x,\cdot)-\pi\|_{\mathrm{TV}}\le(1-p-q)^t$. Compare with the exact distance from Exercise~\ref{ex:twostate}.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c09:ex:knight}
+A knight moves at random on an empty chessboard, as in Figure~\ref{fig:c09-knight}. Show that $\pi(x)=\deg(x)/336$ is stationary, where $\deg(x)$ is the number of moves from $x$. Explain why the law of the knight's position does not converge, and give a modified walk whose law does converge to $\pi$. You may use that every square can be reached from every other.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c09:ex:cyclesmall}
+For the lazy walk on a clock with $n=10$ positions, check that $d(1)=0.7$ and $d(2)=0.575$. What does the coupling of the workshop guarantee at $t=100$?
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c09:ex:threecards}
+Riffle three cards once. Use Theorem~\ref{thm:bayerdiaconis} to find the probability of each of the six arrangements, and show that the distance to uniform is $\frac13$.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:lazy}
-A positive diagonal kills the period.
+A positive diagonal entry is a return of length $1$.
 \end{hint}
 \begin{hint}{ex:twostate}
 Write the one-step equation for the probability of being at $0$, and subtract the same equation for the stationary probability.
@@ -372,16 +583,16 @@ Write the one-step equation for the probability of being at $0$, and subtract th
 Check $\pi(k)P(k,k+1)=\pi(k+1)P(k+1,k)$.
 \end{hint}
 \begin{hint}{ex:pagerank}
-Every entry of $P$ is at least $(1-\alpha)/|\mathcal X|$.
+Every entry of the matrix is at least $(1-\alpha)/|\mathcal X|$.
 \end{hint}
 \begin{hint}{ex:metropolis}
 $\pi(x)P(x,y)=Q(x,y)\min(\pi(x),\pi(y))$.
 \end{hint}
 \begin{hint}{ex:toptorandom}
-While $k$ cards lie below the original bottom card, the next insertion falls into one of the $k+1$ positions at or below it with probability $(k+1)/n$. Conditioned on this event, the insertion rank within the marked block is uniform and independent of the waiting time. Induct on the number of marked cards.
+The stages have success probabilities $\frac13$, $\frac23$ and $1$. For the second part, choose $c$ with $e^{-c}=0.01$.
 \end{hint}
 \begin{hint}{ex:hitbefore}
-Condition on the first step from $2$. The walk has already finished if it starts at $1$ or at $3$.
+Condition on the first step from $2$. The question is already settled if the chain is at $1$ or at $3$.
 \end{hint}
 \begin{hint}{ex:risingmean}
 Relative orders of disjoint pairs of values are independent. Three consecutive values sit in decreasing order from the top with probability $1/6$.
@@ -389,85 +600,115 @@ Relative orders of disjoint pairs of values are independent. Three consecutive v
 \begin{hint}{ex:period}
 $P^n=I$.
 \end{hint}
+\begin{hint}{c09:ex:refresh}
+Check the decomposition entry by entry. Then copy the switch: keep with probability $1-p-q$, otherwise refresh to a state drawn from $\pi$.
+\end{hint}
+\begin{hint}{c09:ex:knight}
+The walk on a graph is reversible for the degrees. Look at the colours of the squares.
+\end{hint}
+\begin{hint}{c09:ex:cyclesmall}
+Only the positions where the law exceeds $\frac1{10}$ contribute to the excess. The coupling bound is $n^2/(4t)$.
+\end{hint}
+\begin{hint}{c09:ex:threecards}
+Count the arrangements of three cards with one, two and three rising sequences.
+\end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:lazy}
-\writeup $Q=(P+I)/2$, so $Q(x,x)\ge1/2$. A return of length $1$ is possible, and the period is $1$. For $x\ne y$, $Q(x,y)=P(x,y)/2$. If $P$ is irreducible and $x\ne y$, some path of length $n\ge1$ from $x$ to $y$ has positive $P$-probability. Each of its edges has positive $Q$-probability, at least half the $P$-probability, so $Q^n(x,y)>0$. Thus $Q$ is irreducible. If $\pi P=\pi$, then $\pi Q=\pi(P+I)/2=\pi$. If $\pi Q=\pi$, then $\pi(P+I)=2\pi$, so $\pi P=\pi$.
+\idea Halving the moves keeps every arrow and adds a loop everywhere.
+\writeup $Q(x,x)=\frac12(P(x,x)+1)\ge\frac12$, so every state has a return of length $1$, and the period is $1$. For $x\ne y$, $Q(x,y)=\frac12P(x,y)$. If $P$ is irreducible and $x\ne y$, some path from $x$ to $y$ has positive $P$-probability at each edge. Each of its edges has positive $Q$-probability, so the path has positive $Q$-probability and $Q$ is irreducible. If $\pi P=\pi$, then $\pi Q=\frac12(\pi P+\pi)=\pi$. If $\pi Q=\pi$, then $\pi P+\pi=2\pi$, so $\pi P=\pi$.
 \end{solution}
 
 \begin{solution}{ex:twostate}
-\writeup Balance gives $\pi_0=q/(p+q)$ and $\pi_1=p/(p+q)$. The difference $\delta_n=P(X_n=0)-\pi_0$ satisfies $\delta_{n+1}=(1-p-q)\delta_n$. From state $0$, $\delta_0=p/(p+q)$. The two absolute differences are $|\delta_n|$ and $|\delta_n|$, so the half-sum equals $|\delta_n|$. The total variation distance is $\frac{p}{p+q}|1-p-q|^n$.
+\idea The error from the stationary value is multiplied by the same factor at each step.
+\writeup Balance across the edge gives $\pi(0)p=\pi(1)q$, so $\pi(0)=q/(p+q)$ and $\pi(1)=p/(p+q)$. The difference $\delta_n=P(X_n=0)-\pi(0)$ satisfies $\delta_{n+1}=(1-p-q)\delta_n$. From state $0$, $\delta_0=1-\frac q{p+q}=\frac p{p+q}$. On two states the two absolute differences are both $|\delta_n|$, so the half-sum is $|\delta_n|$. The distance is $\frac{p}{p+q}|1-p-q|^n$.
 \end{solution}
 
 \begin{solution}{ex:ehrenfest}
-\writeup The binomial theorem gives $\sum_{k=0}^d\binom dk2^{-d}=1$, so $\pi$ is a probability row. For every pair of neighbouring states,
+\idea Detailed balance on each edge, then the binomial identity.
+\writeup The binomial theorem gives $\sum_{k=0}^d\binom dk2^{-d}=1$, so $\pi$ is a probability row. For neighbouring states,
 \[
  \pi(k)P(k,k+1)=\binom dk2^{-d}\frac{d-k}{d}
  =\binom d{k+1}2^{-d}\frac{k+1}{d}
- =\pi(k+1)P(k+1,k).
+ =\pi(k+1)P(k+1,k),
 \]
-We used $\binom dk(d-k)=\binom d{k+1}(k+1)$. Non-neighbouring pairs have zero transition probability in both directions; the same is true for moves outside the boundary. So detailed balance holds for all pairs, and the preceding argument proves stationarity. The chain is nevertheless periodic for $d\ge1$, because every step changes the parity of $k$.
+because $\binom dk(d-k)=\binom d{k+1}(k+1)$: both count the ways to choose a committee of $k+1$ people with a named chair. All other pairs have zero transition probability in both directions. Detailed balance holds, so $\pi$ is stationary. Every step changes the parity of $k$, so the chain has period $2$.
 \end{solution}
 
 \begin{solution}{ex:pagerank}
-\writeup Let $m=|\mathcal X|$ and let $Q$ be the matrix for following a uniform out-edge. The transition matrix of the question is $P=\alpha Q+(1-\alpha)U$, where every row of $U$ is the uniform distribution on the $m$ vertices. Hence
+\idea The random jump gives every entry of the matrix a positive floor.
+\writeup Let $m=|\mathcal X|$, let $Q$ be the matrix of a uniform outgoing edge, and let $W$ be the matrix whose rows are all uniform. The surfer's matrix is $P=\alpha Q+(1-\alpha)W$, so
 \[
- P(x,y)=\alpha Q(x,y)+\frac{1-\alpha}{m}
- \ge \frac{1-\alpha}{m}>0.
+ P(x,y)=\alpha Q(x,y)+\frac{1-\alpha}{m}\ge\frac{1-\alpha}{m}>0.
 \]
-Every vertex can therefore reach every other in one step, and each vertex has a positive self-loop. This proves irreducibility and period $1$. Theorem~\ref{thm:stationary} gives exactly one stationary law; Theorem~\ref{thm:ergodic} further shows that the law approaches it from every starting vertex.
+Every vertex reaches every other in one step, and every vertex has a loop. So the chain is irreducible and aperiodic. Theorem~\ref{thm:stationary} gives exactly one stationary law, and Theorem~\ref{thm:ergodic} gives convergence from every start. Here $n_0=1$ already works in the proof, with $\epsilon\ge1-\alpha$, so the distance after $n$ steps is at most $\alpha^n$.
 \end{solution}
 
 \begin{solution}{ex:metropolis}
-\writeup For $y\ne x$, the factor $\min(1,\pi(y)/\pi(x))$ is between $0$ and $1$. Thus $0\le P(x,y)\le Q(x,y)$, and the remaining diagonal mass is nonnegative. Every row of $P$ therefore sums to $1$.
-
-For distinct $x,y$, symmetry of $Q$ gives
+\idea The smaller of $\pi(x)$ and $\pi(y)$ is symmetric in $x$ and $y$.
+\writeup For $y\ne x$, the factor $\min(1,\pi(y)/\pi(x))$ lies in $[0,1]$, so $0\le P(x,y)\le Q(x,y)$. The off-diagonal entries of row $x$ add to at most $1$, and the diagonal entry takes the rest, so it is nonnegative and the row adds to $1$. For distinct $x,y$, symmetry of $Q$ gives
 \[
- \pi(x)P(x,y)=Q(x,y)\min(\pi(x),\pi(y))
-            =\pi(y)P(y,x).
+ \pi(x)P(x,y)=Q(x,y)\min(\pi(x),\pi(y))=\pi(y)P(y,x).
 \]
-For $x=y$ the equation holds automatically. Detailed balance now proves that $\pi$ is stationary for $P$. Because $\pi$ has positive entries, a positive off-diagonal edge of $Q$ remains positive in $P$; irreducibility is inherited as well.
+For $x=y$ there is nothing to check. So $P$ is reversible for $\pi$, and $\pi$ is stationary. Since $\pi$ is positive, every edge of $Q$ keeps a positive probability in $P$, so $P$ is irreducible too.
 \end{solution}
 
 \begin{solution}{ex:toptorandom}
-\writeup For $n=3$ the success probabilities are $1/3$, $2/3$ and $1$, so the mean is $3+3/2+1=11/2$. The general argument is Theorem~\ref{thm:top}. The same bookkeeping, written out once more, is as follows. Let $B$ be the original bottom card. Cards below $B$ stay in their relative order until $B$ itself is moved. The number below $B$ increases with the coupon collector's stage probabilities: with $k$ cards already below, the top card is inserted below $B$ with probability $(k+1)/n$. The time $\tau$ is a stopping time of the shuffle. It is not the collector's draw count $T$. The stages below show that the two times have the same law. To prove uniformity rather than assume it, mark $B$ together with all cards already below it. A move that puts the old top card \emph{above} $B$ leaves the marked block unchanged. A move that inserts that card at or below $B$ adds it to the marked block, and conditional on this kind of move its insertion position is uniform among the $k+1$ available ranks, where $k$ cards already lie below $B$. By induction, conditional on the identities of the marked cards and on the sequence of waiting times between additions, the $k$ cards below $B$ have uniform relative order: adding a new card at a uniformly chosen rank preserves this property. The success probability $(k+1)/n$ depends only on $k$, not on their identities or order, so the waiting times carry no information about that relative order.
-
-When $k=n-1$, the original bottom card $B$ has reached the top; the other $n-1$ cards lie below it in uniform order, independently of the waiting times. The next move inserts $B$ at one of the $n$ equally likely positions, independently of the preceding choices. Thus at $\tau$ the whole deck is a uniform permutation, and its law does not depend on $\tau$. The stages have geometric success probabilities $1/n,2/n,\ldots,n/n$, exactly the coupon-collector stages read in reverse, so $\tau\stackrel d=T$.
-
-The uniform distribution is stationary by the count in the section: each target deck has $n$ distinct previous decks, one for each position of the card that was just inserted, and $n\cdot(1/n!)\cdot(1/n)=1/n!$. One step therefore preserves the uniform law, and so does any fixed number of later steps. The law at time $t$ is uniform on $\{\tau\le t\}$. On $\{\tau>t\}$ it may be anything, so $\|\mathcal L(X_t)-\pi\|\le P(\tau>t)$. The missing-coupon events of the proof of Theorem~\ref{thm:top}, and $1-1/n\le e^{-1/n}$, give
-\[
-P(\tau>t)=P(T>t)\le n(1-1/n)^t\le ne^{-t/n}\le e^{-c}
-\]
-when $t=\lceil n\ln n+cn\rceil$.
+\idea The stages are geometric waits, and the theorem turns $c$ into a number of moves.
+\writeup For $n=3$ the stages have success probabilities $\frac13$, $\frac23$ and $1$, with means $3$, $\frac32$ and $1$. So $\mathbb E[\tau]=\frac{11}2$, which is $3H_3=3(1+\frac12+\frac13)$. For $52$ cards, take $c=\ln100\approx4.605$, so $e^{-c}=0.01$. The bound $ne^{-t/n}\le e^{-c}$ in the proof of Theorem~\ref{thm:top} holds for every $n$ once $t\ge n\ln n+cn$. Here $52\ln52\approx205.5$ and $52\ln100\approx239.5$, so $445$ moves guarantee distance at most $0.01$.
 \end{solution}
 
 \begin{solution}{ex:hitbefore}
-\writeup The boundary values are $h_1=1$ and $h_3=0$. From $2$ the first step is uniform, so $h_2=\frac13\cdot1+\frac13 h_2+\frac13\cdot0$. Thus $\frac23 h_2=\frac13$ and $h_2=\frac12$.
+\idea One equation, from the first step.
+\writeup The boundary values are $h_1=1$ and $h_3=0$. From $2$ the first step is uniform, so $h_2=\frac13\cdot1+\frac13h_2+\frac13\cdot0$. Thus $\frac23h_2=\frac13$ and $h_2=\frac12$.
 \end{solution}
 
 \begin{solution}{ex:risingmean}
-\writeup Let $I_i$ indicate that card $i+1$ lies above card $i$, for $i=1,\ldots,n-1$, and let $D=\sum I_i$. The number of rising sequences is $R=D+1$. In the deck $2,4,1,3$ one has $I_1=I_3=1$ and $I_2=0$, so $R=3$. Any two distinct cards are equally likely in either order, so $\mathbb E[I_i]=1/2$, $\mathbb E[D]=(n-1)/2$ and $\mathbb E[R]=(n+1)/2$. If $|i-k|\ge2$ the two pairs of values are disjoint, so their relative orders are independent and the covariance vanishes. If the labels are consecutive, the three cards have $6$ orders from the top and only $i+2,i+1,i$ makes both indicators $1$. The joint probability is $1/6$ and the covariance is $1/6-1/4=-1/12$. There are $n-2$ such pairs. The variance formula counts each unordered pair twice, so those covariances contribute $2(n-2)(-1/12)=-(n-2)/6$. Therefore
+\idea Write the count as a sum of indicators. Only neighbouring indicators are correlated.
+\writeup Let $I_i$ indicate that card $i+1$ lies above card $i$, for $i=1,\ldots,n-1$, and let $D=\sum I_i$. The number of rising sequences is $R=D+1$. In the deck $2,4,1,3$ one has $I_1=I_3=1$ and $I_2=0$, so $R=3$. Two distinct cards are equally likely to be in either order, so $\mathbb E[I_i]=\frac12$, $\mathbb E[D]=\frac{n-1}2$ and $\mathbb E[R]=\frac{n+1}2$. If $|i-k|\ge2$, the pairs $\{i,i+1\}$ and $\{k,k+1\}$ are disjoint, their relative orders are independent, and the covariance is $0$. For $k=i+1$, the three cards $i,i+1,i+2$ are in each of their $6$ orders with probability $\frac16$, and only the order $i+2,i+1,i$ from the top makes both indicators $1$. The covariance is $\frac16-\frac14=-\frac1{12}$. There are $n-2$ such pairs, and each is counted twice in the variance of a sum, so
 \[
- \operatorname{Var}D=\frac{n-1}{4}-\frac{n-2}{6}=\frac{n+1}{12}.
+ \operatorname{Var}D=(n-1)\cdot\frac14+2(n-2)\Bigl(-\frac1{12}\Bigr)=\frac{n+1}{12}.
 \]
-For $n=52$, $\mathbb E[R]=26.5$ and $\operatorname{Var}R=53/12$. Chebyshev's inequality at distance $7.5$ gives
+For $n=52$, $\mathbb E[R]=26.5$ and $\operatorname{Var}R=\frac{53}{12}$. Chebyshev's inequality at distance $7.5$ gives
 \[
- P(|R-26.5|\ge 7.5)\le\frac{53/12}{56.25}=\frac{53}{675}<0.079,
+ P(|R-26.5|\ge 7.5)\le\frac{53/12}{56.25}=\frac{53}{675}<0.079.
 \]
-so more than $92\%$ of permutations have $R\in\{20,\ldots,33\}$.
+The integers with $|R-26.5|<7.5$ are $20,\ldots,33$, so more than $92\%$ of permutations have between $20$ and $33$ rising sequences.
 \end{solution}
 
 \begin{solution}{ex:period}
-\writeup From each state the next state is the next residue modulo $n$, so every state is reachable and the chain is irreducible. A return to the start has length a multiple of $n$, and length $n$ itself is a return, so the period is $n$. Each state has one predecessor, so a stationary row is constant, and the uniform row is the unique stationary law. For every integer $m\ge1$ one has $P^{mn}=I$. Starting from a point mass, the total variation distance to uniform at time $mn$ is the half-sum of $1-1/n$ at the occupied state and $1/n$ at each of the others, which equals $(n-1)/n$. For $n>1$ this distance does not tend to $0$, so the powers do not converge to the uniform law.
+\idea After $n$ steps every state is back where it started.
+\writeup From each state the next state is the next one around the cycle, so every state reaches every other, and the chain is irreducible. A return to the start takes a multiple of $n$ steps, and $n$ steps is a return, so the period is $n$. Each state has exactly one predecessor, so $\pi P=\pi$ says $\pi(x+1)=\pi(x)$ for all $x$: a stationary row is constant, and the uniform row is the only stationary law. For every $m\ge1$, $P^{mn}=I$. From a point mass, the distance to uniform at time $mn$ is $\frac12\bigl((1-\frac1n)+(n-1)\frac1n\bigr)=\frac{n-1}n$. For $n>1$ this does not tend to $0$, so the powers do not converge to the uniform law.
+\end{solution}
+
+\begin{solution}{c09:ex:refresh}
+\idea A row that is a mixture of $\pi$ and staying put is a switch with a refresh.
+\writeup At $x=0$ the right side gives $(p+q)\frac q{p+q}+(1-p-q)=1-p$ at $0$ and $(p+q)\frac p{p+q}=p$ at $1$, which is row $0$ of $P$. Row $1$ is the same check with the roles of $p$ and $q$ exchanged. Now run two copies, one from $x$ and one from a state drawn from $\pi$. At each step, with probability $1-p-q$ both keep their states; otherwise both move to one common state drawn from $\pi$. Each copy on its own moves by $P$, by the decomposition. The copy from $\pi$ has law $\pi$ at all times, since $\pi P=\pi$. After the first refresh the copies agree, and the chance of no refresh in $t$ steps is $(1-p-q)^t$. Lemma~\ref{lem:coupling} gives the bound. The exact distance from $0$ is $\frac p{p+q}(1-p-q)^t$, smaller by the factor $\frac p{p+q}$: the coupling also pays for the steps where the second copy happened to start at $0$ already.
+\end{solution}
+
+\begin{solution}{c09:ex:knight}
+\idea Reversibility for the degree, and a colour argument for the period.
+\writeup The knight's walk is the random walk on the graph whose edges are knight moves, so it is reversible for $\deg(x)/D$, where $D$ is the sum of the degrees. Adding the numbers in Figure~\ref{fig:c09-knight} gives $D=336$. So $\pi(x)=\deg(x)/336$ is stationary. A knight moves two squares one way and one square the other, so the sum of its coordinates changes by an odd number, and the colour of its square changes at every move. From a white square, the knight is on a white square at even times and on a black one at odd times. The chain has period $2$, so its law does not converge. The lazy walk, which stays put with probability $\frac12$ and otherwise makes a random knight move, has the same stationary law by Exercise~\ref{ex:lazy}, and it is irreducible and aperiodic, so Theorem~\ref{thm:ergodic} applies.
+\end{solution}
+
+\begin{solution}{c09:ex:cyclesmall}
+\idea Add up the excess over $\frac1{10}$.
+\writeup After one step the law is $\frac12$ at $0$ and $\frac14$ at $\pm1$, and $0$ elsewhere. The excess is $(\frac12-\frac1{10})+2(\frac14-\frac1{10})=0.4+0.3=0.7$. After two steps the law is $\frac1{16}(1,4,6,4,1)$ at $-2,\ldots,2$, since each two-step route has the probability of its moves. Only the middle three positions exceed $\frac1{10}$, and the excess is $(\frac6{16}-\frac1{10})+2(\frac4{16}-\frac1{10})=0.275+0.3=0.575$. The workshop's coupling gives $d(t)\le n^2/(4t)=25/t$, so $d(100)\le\frac14$. The true value is about $0.00003$; Figure~\ref{fig:c09-cycle} shows the curve at $t/n^2=1$, already indistinguishable from $0$.
+\end{solution}
+
+\begin{solution}{c09:ex:threecards}
+\idea One riffle leaves at most two rising sequences.
+\writeup With $n=3$ and $a=2$, the formula gives $\frac18\binom{4}{3}=\frac12$ for the ordered deck ($r=1$), $\frac18\binom33=\frac18$ for each arrangement with $r=2$, and $0$ for the reversed deck $3\,2\,1$ ($r=3$). The arrangements with two rising sequences are $1\,3\,2$, $2\,1\,3$, $2\,3\,1$ and $3\,1\,2$, and $\frac12+4\cdot\frac18=1$. The excess over $\frac16$ occurs only at the ordered deck and equals $\frac12-\frac16=\frac13$. So the distance is $\frac13$.
 \end{solution}
 
 \section*{Sources and further reading}
 
 \begin{enumerate}
 \item A.~A.~Markov, Extension of the law of large numbers to dependent quantities, \emph{Izvestiya Fiziko-matematicheskogo obshchestva pri Kazanskom universitete}, 2nd series, \textbf{15} (1906), 135--156.
-\item W.~Doeblin, Expos\'e de la th\'eorie des cha\^ines simples constantes de Markoff \`a un nombre fini d'\'etats, \emph{Rev.\ Math.\ Union Interbalkan.} \textbf{2} (1938), 77--105.
+\item W.~Doeblin, Expos\'e de la th\'eorie des cha\^ines simples constantes de Markoff \`a un nombre fini d'\'etats, \emph{Rev.\ Math.\ Union Interbalkan.} \textbf{2} (1938), 77--105. The common piece split off in Theorem~\ref{thm:ergodic}.
+\item P.~Diaconis and M.~Shahshahani, Generating a random permutation with random transpositions, \emph{Z.\ Wahrscheinlichkeitstheorie verw.\ Gebiete} \textbf{57} (1981), 159--179.
 \item D.~Aldous and P.~Diaconis, Shuffling Cards and Stopping Times, \emph{American Mathematical Monthly} \textbf{93} (1986), no.~5, 333--348. DOI: \texttt{10.1080/00029890.1986.11971821}. Theorem~\ref{thm:top}.
-\item D.~Bayer and P.~Diaconis, Trailing the dovetail shuffle to its lair, \emph{Ann.\ Appl.\ Probab.} \textbf{2} (1992), 294--313. Theorem~\ref{thm:bayerdiaconis} and the distances after the statement of Proposition~\ref{prop:rifflecompose}. The three-decimal values for $52$ cards are the formula rounded, not a second model.
+\item D.~Bayer and P.~Diaconis, Trailing the dovetail shuffle to its lair, \emph{Ann.\ Appl.\ Probab.} \textbf{2} (1992), 294--313. Theorem~\ref{thm:bayerdiaconis}, Proposition~\ref{prop:rifflecompose}, and the distances for $52$ cards.
+\item D.~A.~Levin, Y.~Peres and E.~L.~Wilmer, \emph{Markov Chains and Mixing Times}, American Mathematical Society, 2009. Coupling, the walk on a cycle, and much more.
 \end{enumerate}
-

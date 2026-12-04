@@ -1,25 +1,30 @@
 \chapter{Continuous Chance}
 
 \begin{center}\itshape
-A uniform point of $[0,1]$ equals $\frac12$ with probability $0$, and it equals every other\\
-single number with probability $0$. The average is an integral, not a sum.
+A uniform point of $[0,1]$ equals $\frac12$ with probability $0$,\\
+and it lies in $[0,\frac12]$ with probability $\frac12$.\\
+Chance on a line is measured by length, and an average is an integral.
 \end{center}
 
-Imagine choosing a point by closing your eyes and pointing to a ruler one metre long. The chance of landing in its first quarter is $\tfrac14$. The chance of landing at \emph{exactly} the mark $\tfrac12$ is zero. That does not mean the ruler contains no points! It means probabilities here live on \emph{intervals}, not on individual numbers.
+Close your eyes and put a finger on a ruler one metre long. Suppose every position is equally likely. The chance that you land in the first quarter is $\tfrac14$. The chance that you land in the first tenth is $\tfrac1{10}$. The chance that you land at \emph{exactly} the $50$-centimetre mark is smaller than the chance of landing in any interval around it, however short. An interval of length $\varepsilon$ has chance $\varepsilon$. So the exact mark has chance $0$.
 
-In Chapters~1--4, outcomes such as dice faces and counts came with a list of probabilities. Now a measurement can be any real number in an interval. A list with one probability for every real value is not useful: every single value of a uniform measurement has probability zero, yet some intervals have positive probability. To describe this kind of chance we use a \emph{density}, a function whose area over an interval gives its probability. An average then becomes an integral rather than a sum.
+That does not mean the ruler has no points. It means that chance on a line lives on intervals, not on single numbers. A list with one probability for each outcome, the tool of Chapters~1 to~4, would list zeros and add up to nothing. We need a new description: a function whose \emph{area} over an interval is the probability of that interval. That function is a \emph{density}. An average then becomes an integral instead of a sum.
 
-The foundations are familiar. Volume~1 axiomatized the integral as signed area, evaluated $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$, and built the elementary calculus used below. Chapter~1 of this volume built independent fair bits and the uniform point they encode. We will use those tools to define continuous expectations, change coordinates, construct independent normal variables, and prove a careful, limited version of passing a limit through an integral. A later chapter will use these normals to explain why bell curves appear.
+Here is a question to keep in mind. Break a metre stick at two random points, chosen independently. How far apart are the two breaks, on average? Try a guess. The answer is $\tfrac13$ of a metre, and Proposition~\ref{prop:orderpair} proves it. A second question waits at the end of the chapter: drop a needle on a floor of boards, and the chance that it lies across a crack has $\pi$ in it.
 
-There is a boundary to our method. We calculate probabilities for intervals, finite unions of intervals and some explicitly controlled limiting events. We do \emph{not} pretend to assign a well-behaved length to every set of real numbers. In 1905, Giuseppe Vitali gave a reason why that is impossible if one requires translation invariance and countable additivity and accepts the axiom of choice. Nothing in our positive proofs relies on that negative construction.
+Volume~1 built the integral as signed area, proved the fundamental theorem, and evaluated $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$. Chapter~1 built one uniform point from a stream of fair bits. Those are the tools. With them we define continuous expectations, change variables, integrate over rectangles and disks, build as many independent uniforms as we like from one stream of bits, and turn two of them into two independent normal variables. The next chapter needs every one of these pieces.
+
+One warning, said once. Some subsets of the line are too wild to have a sensible length: Giuseppe Vitali showed this in 1905, under the axiom of choice. We never meet them. Every event in this chapter is built from intervals.
+
+\portrait{vitali}{Giuseppe Vitali (1875--1932). Photograph, about 1920, author unknown. Public domain, via Wikimedia Commons.}
 
 \section{Distribution functions and densities}
 
-Before densities, one simple function can describe \emph{any} law for which its interval events have been defined. For every real $x$, ask how likely $X$ is to lie at or to the left of $x$. The answer is its \emph{cumulative distribution function} (CDF):
+How can one function describe any random number? Ask, for every real $x$, how likely $X$ is to lie at or to the left of $x$. The answer is the \emph{cumulative distribution function}, or CDF,
 \[
  F(x)=P(X\le x).
 \]
-As $x$ moves right, the event $\{X\le x\}$ only grows, so $F$ cannot decrease. For a fair die, $F$ is a staircase: the probability jumps by $1/6$ at each integer from $1$ through $6$. For a uniform point $U$ in $[0,1]$, it is
+As $x$ moves right, the event $\{X\le x\}$ only grows, so $F$ never decreases. For a fair die, $F$ is a staircase: it jumps by $1/6$ at each of $1,2,\ldots,6$. For a uniform point $U$ in $[0,1]$ it is a ramp,
 \[
  F_U(x)=
  \begin{cases}
@@ -28,70 +33,89 @@ As $x$ moves right, the event $\{X\le x\}$ only grows, so $F$ cannot decrease. F
  1,&x\ge1.
  \end{cases}
 \]
-Here there are no jumps, because no point has positive probability. In the models we construct below, $F(x)\to0$ as $x\to-\infty$, $F(x)\to1$ as $x\to\infty$, and $F$ is right-continuous. We verify these facts from interval formulas instead of borrowing a theorem about probabilities of arbitrary infinite events.
+The ramp has no jumps, because no single point has positive probability. Figure~\ref{fig:c05-cdfs} draws both, and a third CDF met in a moment. In every model built below, $F(x)\to0$ as $x\to-\infty$, $F(x)\to1$ as $x\to\infty$, and $F$ is right-continuous. We check these facts from interval formulas, model by model.
+
+\begin{figure}[ht]\centering\fig{c05-cdfs}
+\caption{Three distribution functions. A fair die climbs in six jumps of $\frac16$. A uniform point climbs at constant slope. The point $Y=\sqrt U$ climbs as $y^2$, slowly at first and steeply near $1$: it prefers large values, and $P(Y\le\frac12)=\frac14$.}
+\label{fig:c05-cdfs}
+\end{figure}
+
+When $F$ has a slope, the slope is the density. Here is the definition, in the form we can use.
 
 \begin{definition}[density]\label{def:density}
 A nonnegative function $f$ that is continuous except at finitely many points is a \emph{density} of $X$ when
 \[
  P(a<X\le b)=\int_a^b f(t)\,\dd t
 \]
-for all $a<b$, and $\int_{-\infty}^{\infty}f=1$. The integral is the one Volume~1 axiomatized, taken as a limit of integrals on bounded pieces when a limit of integration is infinite, and also when $f$ is unbounded at a finite exceptional point, provided that limit exists. A finite one-sided limit is the usual case. An integrable blow-up is allowed: the chord-length density below blows up at length $2$, and $1/(2\sqrt y)$ blows up at $0$.
+for all $a<b$, and $\int_{-\infty}^{\infty}f=1$. The integral is the one Volume~1 axiomatized, taken as a limit of integrals on bounded pieces when a limit of integration is infinite, and also when $f$ is unbounded at a finite exceptional point, provided that limit exists. A finite one-sided limit is the usual case. An integrable blow-up is allowed: the chord-length density in Section~\ref{c05:sec:bertrand} blows up at length $2$, and $1/(2\sqrt y)$ blows up at $0$.
 \end{definition}
 
-The density is \emph{not} the probability of one exact value. A density can even be greater than $1$ at some points; what must stay between $0$ and $1$ is its area over each interval. The total area under the density must be $1$.
+\begin{think}
+Can a density take the value $3$ somewhere? Can a probability? What must stay between $0$ and $1$?
+\end{think}
 
-If two functions in the class of Definition~\ref{def:density} both satisfy the interval identity, they agree wherever both are continuous. Indeed, their integrals over every interval agree, and the fundamental theorem of calculus recovers the value of a continuous integrand from sufficiently short intervals. Changing a density at finitely many isolated points does not alter its Riemann integrals. At a continuity point of $f$, the derivative of $\int_0^x f(t)\,\dd t$ is $f(x)$; that connects a density with the slope of its cumulative distribution function.
+A density is not the probability of one value. It can exceed $1$. What must stay between $0$ and $1$ is its area over each interval, and the whole area is $1$.
 
-For a worked example, choose $U$ uniformly from $[0,1]$, and set $Y=\sqrt U$. For $0\le y\le1$, the inequalities $Y\le y$ and $U\le y^2$ are equivalent, so
+Two densities for the same $X$ agree wherever both are continuous. Their integrals over every interval agree, and the fundamental theorem of calculus recovers a continuous integrand from its integrals over short intervals. Changing a density at finitely many points does not change any of its integrals. At a continuity point of $f$, the derivative of $\int_0^x f(t)\,\dd t$ is $f(x)$. That is the link between a density and the slope of the CDF.
+
+\begin{examplex}[a point that prefers the right]
+Choose $U$ uniformly from $[0,1]$ and set $Y=\sqrt U$. For $0\le y\le1$, the inequalities $Y\le y$ and $U\le y^2$ say the same thing, so
 \[
  F_Y(y)=P(Y\le y)=y^2.
 \]
-For an interval $0\le a<b\le1$, the probability is $b^2-a^2=\int_a^b 2y\,\dd y$. Thus $Y$ has density $f_Y(y)=2y$ on $(0,1)$ and zero outside. It rises above $1$ for $y>\frac12$, and this is perfectly legitimate. In Figure~\ref{fig:densityarea}, the shaded probability between $\frac14$ and $\frac34$ is
+For $0\le a<b\le1$, the probability of $(a,b]$ is $b^2-a^2=\int_a^b 2y\,\dd y$. So $Y$ has density $f_Y(y)=2y$ on $(0,1)$ and $0$ outside. It rises above $1$ for $y>\frac12$, and that is allowed. In Figure~\ref{fig:densityarea},
 \[
  P\bigl(\tfrac14<Y\le\tfrac34\bigr)
  =\int_{1/4}^{3/4}2y\,\dd y
  =\frac9{16}-\frac1{16}=\frac12.
 \]
+\end{examplex}
 
 \begin{figure}[ht]
 \centering
 \fig{ch05-densityarea}
-\caption{For $Y=\sqrt U$, with $U$ uniform on $[0,1]$, the density is $2y$. Probability is \emph{area}: the shaded interval $(1/4,3/4]$ has probability exactly $1/2$, although a single point has probability zero and the density reaches the value $2$.}
+\caption{For $Y=\sqrt U$ the density is $2y$. Probability is area: the shaded interval $(1/4,3/4]$ has probability exactly $1/2$, while the density itself climbs to $2$.}
 \label{fig:densityarea}
 \end{figure}
 
-The uniform law on $[0,1]$ has density $1$ on that interval and $0$ outside. An exponential random variable of rate $\lambda>0$ has density $\lambda e^{-\lambda x}$ for $x>0$, and that function integrates to $1$. The mean is computed after the expectation has been defined. The \emph{standard normal} density is
+Three densities come back again and again. The uniform law on $[0,1]$ has density $1$ there and $0$ outside. The exponential law of rate $\lambda>0$ has density $\lambda e^{-\lambda x}$ for $x>0$. Its integral is $[-e^{-\lambda x}]_0^\infty=1$. The \emph{standard normal} density is
 \[
  \phi(x)=\frac{1}{\sqrt{2\pi}}e^{-x^2/2}.
 \]
-Volume~1, Chapter~8, gives $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$. The integrand is even, so the integral over the whole line is $\sqrt{\pi}$. The substitution $u=x/\sqrt{2}$ turns that into $\int_{-\infty}^{\infty}e^{-x^2/2}\,\dd x=\sqrt{2\pi}$, so $\phi$ integrates to $1$.
+Volume~1, Chapter~8, gives $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$. The integrand is even, so the integral over the whole line is $\sqrt{\pi}$. The substitution $u=x/\sqrt{2}$ turns that into $\int_{-\infty}^{\infty}e^{-x^2/2}\,\dd x=\sqrt{2\pi}$. So $\phi$ has area $1$.
+
+What is the average of a random number with a density? For a die you multiply each value by its probability and add. For a density, cut the line into short pieces of width $\Delta x$. A piece near $x$ has probability about $f(x)\Delta x$, and it contributes about $x f(x)\Delta x$ to the average. As the pieces shrink, the sum becomes an integral.
 
 \begin{proposition}[expectation from a density]\label{prop:densitymean}
 Expectation has so far been a finite or countable sum. If $X$ has density $f$ and $\int |x|f(x)\,\dd x<\infty$, define $\mathbb E[X]=\int_{-\infty}^{\infty} x f(x)\,\dd x$. If $g$ is continuous and $\int |g|f<\infty$, define $\mathbb E[g(X)]=\int g(x)f(x)\,\dd x$. When $g$ is a step function, this integral equals the finite sum of value times probability.
 \end{proposition}
 \begin{proof}
-For discrete random variables we learned to compute $\mathbb E[g(X)]$ by multiplying each value $g(x)$ by the probability of that value, then adding. For a density, we divide the line into many short intervals. On an interval of width $\Delta x$, its probability is approximately $f(x)\Delta x$. The corresponding contribution to the average is approximately $g(x)f(x)\Delta x$. As the intervals become short, the Riemann sum approaches $\int g(x)f(x)\,\dd x$.
+For a continuous $g$ the integral is the definition. Two things need checking: that it agrees with the old sum when $g$ is a step function, and that a continuous $g$ is a limit of steps.
 
-Here that integral is the \emph{definition} when $g$ is continuous and the absolute integral is finite. What we need to check is that it agrees with the finite sum when $g$ is a step function, and that ordinary continuous $g$ can be approximated by such steps.
+\emph{Steps.} Let $g$ be constant on finitely many intervals and zero outside them, and put every discontinuity of $f$ among the partition points. On each piece the probability is the integral of $f$, so the sum of value times probability equals $\int g f$.
 
-Let $g$ be constant on finitely many intervals and zero outside them, and put every discontinuity of $f$ among the partition points. On each piece the probability is the integral of $f$, so the sum of value times probability equals $\int g f$.
-
-Now let $g$ be continuous on a compact interval $[A,B]$, zero outside, and let $f$ be bounded there. Uniform continuity gives a step function $s$, constant between the jumps of $f$, with $|g-s|<\varepsilon$ on $[A,B]$. Then
+\emph{A bounded window.} Let $g$ be continuous on a compact interval $[A,B]$, zero outside, and let $f$ be bounded there. Uniform continuity gives a step function $s$, constant between the jumps of $f$, with $|g-s|<\varepsilon$ on $[A,B]$. Then
 \[
  \Bigl|\int g f-\int s f\Bigr|\le\varepsilon\int_A^B f\le\varepsilon,
 \]
-and the step integral is a finite sum of values times probabilities. So the integral of $g f$ is a limit of expectations of explicit finite experiments.
+and the step integral is a finite sum of values times probabilities. So the integral of $g f$ is a limit of expectations of finite experiments.
 
-For a general continuous $g$ with $\int|g|f<\infty$, choose $A$ so that $\int_{|x|>A}|g|f<\varepsilon$. On $[-A,A]$ approximate $g$ by a step function $s$ that is zero outside $[-A,A]$, with the finitely many jumps of $f$ used as partition points. Then $\int s f$ is a finite sum of values times probabilities, and it lies within $\varepsilon$ of the integral of $g f$ over $[-A,A]$. The integral of $|g|f$ over the two tails is less than $\varepsilon$. The integral over the line is therefore within $2\varepsilon$ of that finite sum. There is no earlier sum that defines $\mathbb E[g(X)]$ for a continuous $g$. The integral is the definition, and the step comparison is the check that it extends the finite sum. If $f$ is unbounded at a finite point, the same comparison is applied on the intervals where $f$ is bounded, and the improper integral is the limit.
+\emph{The whole line.} For a general continuous $g$ with $\int|g|f<\infty$, choose $A$ so that $\int_{|x|>A}|g|f<\varepsilon$. On $[-A,A]$ approximate $g$ by a step function $s$ that is zero outside $[-A,A]$, with the jumps of $f$ among the partition points. Then $\int s f$ is a finite sum of values times probabilities, and it lies within $\varepsilon$ of the integral of $g f$ over $[-A,A]$. The two tails add less than $\varepsilon$. The integral over the line is within $2\varepsilon$ of that finite sum. If $f$ is unbounded at a finite point, run the same comparison on the intervals where $f$ is bounded, and take the improper integral as the limit.
 \end{proof}
 
-Return to the density $f_Y(y)=2y$ of the ruler example. Its average is
+\begin{examplex}[three averages]
+For the density $2y$ of $Y=\sqrt U$,
 \[
- \mathbb E[Y]=\int_0^1 y(2y)\,\dd y=\frac23.
+ \mathbb E[Y]=\int_0^1 y\cdot 2y\,\dd y=\frac23.
 \]
-That makes sense: values near $1$ are more likely than values near $0$. By comparison, the uniform point $U$ had mean $1/2$; the transformation $Y=\sqrt U$ pushes every value in $(0,1)$ to the right. Both results come from the same integral rule.
+The uniform point has mean $\frac12$, and the square root pushes every value of $(0,1)$ to the right, so $\frac23$ is the right direction.
 
-For the exponential density, integrate by parts with $u=x$ and $\mathrm dv=\lambda e^{-\lambda x}\,\dd x$. The boundary term $[-x e^{-\lambda x}]_0^{\infty}$ vanishes: at $0$ it is $0$, and at infinity $x e^{-\lambda x}\to0$ by the same series comparison used below for the Gaussian moment. The remaining integral is $\int_0^{\infty}e^{-\lambda x}\,\dd x=1/\lambda$. Thus $\mathbb E[X]=1/\lambda$.
+For the exponential law of rate $\lambda$, integrate by parts with $u=x$ and $\mathrm dv=\lambda e^{-\lambda x}\,\dd x$. The boundary term $[-x e^{-\lambda x}]_0^{\infty}$ is $0$: it vanishes at $0$, and $x e^{-\lambda x}\to0$ at infinity by the series comparison used below for the normal. What remains is $\int_0^{\infty}e^{-\lambda x}\,\dd x=1/\lambda$. So $\mathbb E[X]=1/\lambda$. A waiting time of rate $2$ per hour has mean half an hour.
+
+For the standard normal, $\mathbb E[Z]=0$ by symmetry, once we know the mean exists. The next paragraphs check that, and find the variance.
+\end{examplex}
+
+How fast does the normal density die away? The next bound answers in one line, and it is used again and again in Chapter~6.
 
 \begin{proposition}[Gaussian tail]\label{prop:gausstail}
 For $x>0$,
@@ -103,7 +127,9 @@ For $x>0$,
 On $[x,\infty)$ one has $1\le t/x$, so the integrand is at most $(t/x)e^{-t^2/2}$. The antiderivative of $t e^{-t^2/2}$ is $-e^{-t^2/2}$.
 \end{proof}
 
-The same integration gives the mean and the variance. Let $Z$ have density $\phi$. The integrand $x\phi(x)$ is odd. It is absolutely integrable, because
+At $x=3$ the bound gives $\int_3^\infty e^{-t^2/2}\,\dd t\le e^{-4.5}/3<0.0038$. Divide by $\sqrt{2\pi}$: a standard normal exceeds $3$ with probability less than $0.0015$.
+
+The same integrals give the mean and the variance of $Z$. The integrand $x\phi(x)$ is odd. It is absolutely integrable, because
 \[
  \int_0^{\infty} x e^{-x^2/2}\,\dd x=\bigl[-e^{-x^2/2}\bigr]_0^{\infty}=1,
 \]
@@ -111,32 +137,39 @@ so $\mathbb E|Z|=2/\sqrt{2\pi}=\sqrt{2/\pi}$ and the signed integral is $0$. Thu
 \[
  \int_0^A x^2 e^{-x^2/2}\,\dd x=\bigl[-x e^{-x^2/2}\bigr]_0^A+\int_0^A e^{-x^2/2}\,\dd x.
 \]
-The boundary term is $A e^{-A^2/2}$. It tends to $0$: the series for $e^y$ gives $e^{A^2/4}\ge (A^2/4)^2/2=A^4/32$ for every $A>0$, so $1/e^{A^2/4}\le 32/A^4$. Also $e^{-A^2/4}\le 1$, and therefore $A e^{-A^2/2}=A e^{-A^2/4}/e^{A^2/4}\le 32/A^3$. The remaining integral tends to $\sqrt{2\pi}/2$. Doubling and dividing by $\sqrt{2\pi}$ leaves
+The boundary term is $-A e^{-A^2/2}$, and it tends to $0$. Indeed the series for $e^y$ gives $e^{A^2/4}\ge (A^2/4)^2/2=A^4/32$ for every $A>0$, and $e^{-A^2/4}\le 1$, so $A e^{-A^2/2}=A e^{-A^2/4}/e^{A^2/4}\le 32/A^3$. The remaining integral tends to $\sqrt{2\pi}/2$. Doubling and dividing by $\sqrt{2\pi}$ leaves
 \[
  \mathbb E[Z^2]=\frac{2}{\sqrt{2\pi}}\cdot\frac{\sqrt{2\pi}}{2}=1.
 \]
-Since the mean is $0$, the variance is $1$. The shape also tells us how to read this distribution: the height $\phi(0)=1/\sqrt{2\pi}\approx0.399$ is \emph{not} a probability. To find the chance of a standard normal number falling between $-1$ and $1$, we calculate an area:
+The mean is $0$, so the variance is $1$. The height $\phi(0)=1/\sqrt{2\pi}\approx0.399$ is a density, not a probability. The chance of landing between $-1$ and $1$ is an area,
 \[
  P(-1<Z\le1)=\frac1{\sqrt{2\pi}}\int_{-1}^{1}e^{-x^2/2}\,\dd x
- \approx0.682689.
+ \approx0.6827.
 \]
-The exact answer is the displayed integral; the decimal is a numerical approximation. Chapter~6 uses the mean and variance when it scales sums toward this bell-shaped density.
+About two thirds of the mass sits within one unit of the centre. Chapter~6 uses this mean and this variance when it centres and scales sums.
 
 \section{Changing the variable}
 
-A density is a recipe for interval probabilities. A smooth function of the variable pushes those intervals forward, and the fundamental theorem brings the density back.
+If $X$ has a density and $Y$ is a smooth function of $X$, does $Y$ have a density, and which? The recipe is short. Write the CDF of $Y$ as a probability about $X$, then differentiate.
 
 \begin{examplex}[an exponential from one uniform]
 Let $U$ be uniform on $(0,1)$ and set $X=-\ln U$. For $x>0$,
 \[
  P(X>x)=P(U<e^{-x})=e^{-x},
 \]
-because $U$ has no atom at the endpoint. The distribution function on $(0,\infty)$ is $F(x)=1-e^{-x}$. Differentiating by the fundamental theorem gives the density $e^{-x}$. Integration by parts, Volume~1, Chapter~8, gives the mean:
+because $U$ has no atom at the endpoint. The CDF on $(0,\infty)$ is $F(x)=1-e^{-x}$. The fundamental theorem gives the density $e^{-x}$. Integration by parts, Volume~1, Chapter~8, gives the mean:
 \[
  \mathbb E[X]=\int_0^{\infty} x e^{-x}\,\dd x=\bigl[-xe^{-x}\bigr]_0^{\infty}+\int_0^{\infty}e^{-x}\,\dd x=1.
 \]
-The boundary term at infinity vanishes because $x e^{-x}\to0$, which is the standard limit from Volume~1. Scaling gives the rate. If $Y=X/\lambda$ for $\lambda>0$, then $P(Y>y)=e^{-\lambda y}$ and the density is $\lambda e^{-\lambda y}$, with mean $1/\lambda$. Chapter~10 starts from this tail.
+The boundary term at infinity vanishes because $x e^{-x}\to0$, a standard limit from Volume~1. Scaling gives any rate. If $Y=X/\lambda$ for $\lambda>0$, then $P(Y>y)=e^{-\lambda y}$, the density is $\lambda e^{-\lambda y}$, and the mean is $1/\lambda$. Chapter~10 starts from this tail.
 \end{examplex}
+
+The survival function $P(X>t)$ was simpler than the density here. There is a reason: for a nonnegative variable, the area under the survival function is the mean. Figure~\ref{fig:c05-tailarea} shows it for the exponential.
+
+\begin{figure}[ht]\centering\fig{c05-tailarea}
+\caption{For the exponential law of rate $1$, the area under the survival curve $P(X>t)=e^{-t}$ equals $1$, the mean. The dashed square has the same area.}
+\label{fig:c05-tailarea}
+\end{figure}
 
 \begin{examplex}[the mean as an integral of the tail]
 Suppose $X\ge0$ has a density $f$ and $\int_0^{\infty} x f(x)\,\dd x<\infty$. Then
@@ -147,20 +180,20 @@ Let $F(t)=\int_0^t f$. For $0\le t\le A$,
 \[
  P(X>t)=\int_t^A f+\int_A^{\infty} f=F(A)-F(t)+P(X>A).
 \]
-Integrate in $t$ from $0$ to $A$. The constant terms contribute $A P(X>A)$. Integration by parts gives
+Integrate in $t$ from $0$ to $A$. The constant term $P(X>A)$ contributes $A P(X>A)$. Integration by parts gives
 \[
  \int_0^A\bigl(F(A)-F(t)\bigr)\,\dd t=A F(A)-\Bigl[t F(t)\Bigr]_0^A+\int_0^A t f(t)\,\dd t=\int_0^A t f(t)\,\dd t.
 \]
-The remainder $A P(X>A)$ is at most $\int_A^{\infty} x f(x)\,\dd x$, which tends to $0$ as $A\to\infty$ because the mean integral converges. Therefore the tail integral equals the mean.
+The remainder $A P(X>A)$ is at most $\int_A^{\infty} x f(x)\,\dd x$, which tends to $0$ as $A\to\infty$ because the mean integral converges. So the tail integral equals the mean.
 
-Check it on the exponential of rate $1$: $\int_0^{\infty} e^{-t}\,\dd t=1$, which is the mean just computed.
+Check it on the exponential of rate $1$: $\int_0^{\infty} e^{-t}\,\dd t=1$, the mean just computed. Check it on $Y=\sqrt U$: $\int_0^1(1-t^2)\,\dd t=1-\frac13=\frac23$, the mean found before.
 \end{examplex}
 
 \section{Repeated integrals}
 
-Volume~1 integrates functions of one real variable. But consider throwing two independent darts at a square. Each point has two coordinates. If we want the probability of a rectangle, we first average in one coordinate and then in the other. Is the result the same if we reverse the order?
+Throw two independent darts at a square. Each landing point has two coordinates. To find the chance of a rectangle, average over one coordinate and then over the other. Does the order matter?
 
-For continuous functions on a \emph{bounded rectangle}, we can prove this directly with Riemann sums. It is a special case of what is often called Fubini's theorem. We do not need the more general measure-theoretic theorem for arbitrary sets or functions.
+For continuous functions on a bounded rectangle it does not, and Riemann sums prove it. This is the simplest case of what is called Fubini's theorem.
 
 \begin{proposition}[continuous Fubini on a rectangle]\label{prop:fubini}
 Let $f$ be continuous on the rectangle $[a,b]\times[c,d]$. Then
@@ -171,99 +204,124 @@ Let $f$ be continuous on the rectangle $[a,b]\times[c,d]$. Then
 Both inner integrals are continuous in the outer variable.
 \end{proposition}
 \begin{proof}
-Volume~1 proves Heine's theorem on a segment: a continuous function there is uniformly continuous. The rectangle needs the same fact in two coordinates. Continuity of $f$ at a point $(x,y)$ of the rectangle means $f(x_n,y_n)\to f(x,y)$ whenever $(x_n,y_n)$ tends to $(x,y)$ inside the rectangle. Suppose uniform continuity fails. Then some $\varepsilon>0$ has pairs of points at distance less than $1/n$ whose $f$-values differ by at least $\varepsilon$. The first coordinates are bounded. Bolzano--Weierstrass, from Volume~1, Chapter~3, produces a subsequence along which they converge, and a further subsequence along which the second coordinates converge. The limit lies in the closed rectangle, and the paired points converge to the same limit because the distance tends to $0$. Continuity makes both $f$-values tend to the value at that limit, so their difference tends to $0$, which contradicts the gap $\varepsilon$. Thus $f$ is uniformly continuous on the rectangle.
+\emph{Uniform continuity.} Volume~1 proves Heine's theorem on a segment: a continuous function there is uniformly continuous. The rectangle needs the same fact in two coordinates. Continuity of $f$ at a point $(x,y)$ of the rectangle means $f(x_n,y_n)\to f(x,y)$ whenever $(x_n,y_n)$ tends to $(x,y)$ inside the rectangle. Suppose uniform continuity fails. Then some $\varepsilon>0$ has pairs of points at distance less than $1/n$ whose $f$-values differ by at least $\varepsilon$. The first coordinates are bounded. Bolzano--Weierstrass, from Volume~1, Chapter~3, gives a subsequence along which they converge, and a further subsequence along which the second coordinates converge. The limit lies in the closed rectangle, and the paired points converge to the same limit because their distance tends to $0$. Continuity makes both $f$-values tend to the value at that limit, so their difference tends to $0$. That contradicts the gap $\varepsilon$.
 
-Divide $[a,b]$ and $[c,d]$ into intervals of lengths at most $\delta$. Pick one point $(x_i,y_j)$ in each small rectangle, with side lengths $\Delta x_i,\Delta y_j$. Form the finite sum
+\emph{One sum, two orders.} Divide $[a,b]$ and $[c,d]$ into intervals of lengths at most $\delta$. Pick one point $(x_i,y_j)$ in each small rectangle, with side lengths $\Delta x_i,\Delta y_j$, and form
 \[
  R_\delta=\sum_i\sum_j f(x_i,y_j)\,\Delta x_i\Delta y_j.
 \]
-If $|f(x,y)-f(x',y')|<\varepsilon$ whenever the points are within the same small rectangle, replacing any sampled value by another value in its cell changes $R_\delta$ by at most $\varepsilon(b-a)(d-c)$. Thus the sums have a common limit as the mesh tends to zero.
+If $|f(x,y)-f(x',y')|<\varepsilon$ whenever the two points share a small rectangle, then replacing any sampled value by another value in its cell changes $R_\delta$ by at most $\varepsilon(b-a)(d-c)$. So the sums have a common limit as the mesh tends to zero.
 
 For the integral in $y$ first, apply the one-variable Riemann-sum definition on each $y$-interval. The same uniform error estimate holds for every fixed $x_i$, so
 \[
  \int_a^b\Bigl(\int_c^d f(x,y)\,\dd y\Bigr)\,\dd x
  =\lim_{\delta\to0}R_\delta.
 \]
-Reversing $x$ and $y$ gives exactly the same finite sum and hence the same limit. To check continuity of the inner integral, note that
+Exchanging $x$ and $y$ gives the same finite sum, hence the same limit.
+
+\emph{Continuity of the inner integral.}
 \[
  \left|\int_c^d f(x,y)\,\dd y-\int_c^d f(x',y)\,\dd y\right|
- \le(d-c)\sup_{y\in[c,d]}|f(x,y)-f(x',y)|.
+ \le(d-c)\sup_{y\in[c,d]}|f(x,y)-f(x',y)|,
 \]
-The right-hand side tends to zero as $x'\to x$ by uniform continuity. The other inner integral is handled in the same way.
+and the right-hand side tends to zero as $x'\to x$ by uniform continuity. The other inner integral is the same.
 \end{proof}
 
-This is the rectangle version of Fubini used in this volume. It is not the theorem for arbitrary nonnegative measurable functions, which Volume~7 proves. For an improper integral we use it on compact rectangles first and pass to a limit only when the tails are controlled, for example by the explicit Gaussian decay proved above. The existence of two iterated improper integrals alone would not justify exchanging their order.
+This rectangle version is the one used in this volume. For an improper integral, use it on bounded rectangles first, and pass to the limit only when the tails are controlled, for example by the Gaussian decay of Proposition~\ref{prop:gausstail}. Two iterated improper integrals that both exist can still disagree, so the tails must be checked.
+
+Disks need one more fact: the area of a sector. It comes from Volume~1's quarter circle.
 
 \begin{lemmax}[sectors]\label{lem:sector}
 The disk of radius $a>0$ has area $\pi a^2$. A sector of that disk with angle $\theta\in[0,2\pi]$ has area $\tfrac12 a^2\theta$.
 \end{lemmax}
 \begin{proof}
-Volume~1, Chapter~8, evaluates the quarter-disk integral $\int_0^1\sqrt{1-x^2}\,\dd x=\pi/4$. The upper half of the unit disk is $\int_{-1}^1\sqrt{1-x^2}\,\dd x$. The substitution $x=-u$ folds the left half onto the right, so the upper half has area $\pi/2$. The lower half is the region between $y=-\sqrt{1-x^2}$ and $y=0$, so its area is the same integral $\int_{-1}^1\sqrt{1-x^2}\,\dd x$. The unit disk has area $\pi$. The two halves meet on a diameter. That segment sits in a strip of width $\eta$ and length $2$, which has area $2\eta$, so it does not change the area.
+\emph{The disk.} Volume~1, Chapter~8, evaluates the quarter-disk integral $\int_0^1\sqrt{1-x^2}\,\dd x=\pi/4$. The upper half of the unit disk is $\int_{-1}^1\sqrt{1-x^2}\,\dd x$. The substitution $x=-u$ folds the left half onto the right, so the upper half has area $\pi/2$. The lower half is the region between $y=-\sqrt{1-x^2}$ and $y=0$, with the same area. So the unit disk has area $\pi$. The two halves meet on a diameter, which sits in a strip of width $\eta$ and length $2$, of area $2\eta$, so it adds nothing. For radius $a$, the integral is $\int_{-a}^a 2\sqrt{a^2-x^2}\,\dd x$, and the substitution $x=au$ multiplies it by $a^2$. The area is $\pi a^2$.
 
-For the disk of radius $a$, the same integral is $\int_{-a}^a 2\sqrt{a^2-x^2}\,\dd x$. The substitution $x=au$ multiplies the integral by $a^2$ and returns the unit disk, so the area is $\pi a^2$.
-
-Now take a sector of the unit disk of angle $\theta\in[0,\pi/2)$, running from the positive horizontal axis. Its area is the triangle under the ray $y=x\tan\theta$ out to $x=\cos\theta$, plus the area under the circle from there to $1$:
+\emph{A sector from the axis.} Take a sector of the unit disk of angle $\theta\in[0,\pi/2)$, starting at the positive horizontal axis. It is the triangle under the ray $y=x\tan\theta$ out to $x=\cos\theta$, plus the region under the circle from there to $1$:
 \[
  \int_0^{\cos\theta}x\tan\theta\,\dd x+\int_{\cos\theta}^1\sqrt{1-x^2}\,\dd x
  =\tfrac12\cos\theta\sin\theta+\int_{\cos\theta}^1\sqrt{1-x^2}\,\dd x.
 \]
-In the second integral put $x=\cos\phi$. Then $\dd x=-\sin\phi\,\dd\phi$, the limits run from $\theta$ down to $0$, and $\sqrt{1-x^2}=\sin\phi$ because sine is nonnegative on $[0,\pi/2]$. The integral equals $\int_0^\theta\sin^2\phi\,\dd\phi$. The addition formula gives $\cos 2\phi=1-2\sin^2\phi$. Volume~1, Chapter~3, has the chain rule, and Chapter~8 records $\sin'=\cos$, so the derivative of $\sin 2\phi$ is $2\cos 2\phi$. Therefore
+In the second integral put $x=\cos\phi$. Then $\dd x=-\sin\phi\,\dd\phi$, the limits run from $\theta$ down to $0$, and $\sqrt{1-x^2}=\sin\phi$ because sine is nonnegative on $[0,\pi/2]$. The integral is $\int_0^\theta\sin^2\phi\,\dd\phi$. The addition formula gives $\cos 2\phi=1-2\sin^2\phi$. Volume~1, Chapter~3, has the chain rule, and Chapter~8 records $\sin'=\cos$, so the derivative of $\sin 2\phi$ is $2\cos 2\phi$. Therefore
 \[
  \int_0^\theta\sin^2\phi\,\dd\phi=\int_0^\theta\frac{1-\cos 2\phi}2\,\dd\phi=\frac\theta2-\frac12\sin\theta\cos\theta.
 \]
-The cosine terms cancel, and the sector has area $\theta/2$. The angle $\theta=\pi/2$ is the quarter disk already computed, of area $\pi/4$, which is the same formula. The angle $0$ has area $0$.
+The products $\sin\theta\cos\theta$ cancel, and the sector has area $\theta/2$. The angle $\theta=\pi/2$ is the quarter disk, of area $\pi/4$, which fits the same formula. The angle $0$ has area $0$.
 
-A sector in the first quadrant from angle $\alpha$ to angle $\beta$, with $0\le\alpha<\beta\le\pi/2$, is the difference of the two sectors that run from the positive axis out to $\beta$ and out to $\alpha$. They meet on the ray at angle $\alpha$. That ray sits in a strip of width $\eta$ and length $1$, of area $\eta$, so the shared boundary does not change the area. The difference is $(\beta-\alpha)/2$.
+\emph{Any sector.} A sector in the first quadrant from angle $\alpha$ to angle $\beta$, with $0\le\alpha<\beta\le\pi/2$, is the difference of the sectors from the axis out to $\beta$ and out to $\alpha$. They meet on a ray, which sits in a strip of width $\eta$ and length $1$, so the difference has area $(\beta-\alpha)/2$. A change of sign in $x$, in $y$, or in both carries such a sector into another quadrant and preserves the integral. A sector of angle $\theta\in[0,2\pi]$ splits at the axes into at most four pieces, each between two rays in one quadrant. The pieces meet on rays, the angles add to $\theta$, and the sector has area $\theta/2$.
 
-A change of sign in $x$, in $y$, or in both carries one of these sectors into another quadrant, and the substitution preserves the integral. A sector of angle $\theta\in[0,2\pi]$ splits at the axes into at most four pieces. Each piece lies between two rays in one quadrant, so it is a difference of the kind just computed, or a whole quadrant. The pieces meet on rays, and a ray again sits in a strip of arbitrarily small area. The angles add to $\theta$, so the sector has area $\theta/2$.
-
-For radius $a$ and angle $\theta\in[0,\pi/2)$, the same two pieces run out to $x=a\cos\theta$. The substitution $x=au$ multiplies each integral by $a^2$ and returns the unit sector, so the area is $\tfrac12 a^2\theta$. The quarter disk of radius $a$ is the case $\theta=\pi/2$, already scaled above. Differences, sign changes and sums of pieces multiply by the same factor $a^2$.
+\emph{Any radius.} For radius $a$, the same pieces run out to $a\cos\theta$, and the substitution $x=au$ multiplies each integral by $a^2$. Differences, sign changes and sums of pieces all scale by the same factor, so the area is $\tfrac12 a^2\theta$.
 \end{proof}
+
+Now integrate over a disk in polar coordinates. Cut the disk by circles and rays into small cells, as in Figure~\ref{fig:polar}. A cell at radius $r$ is nearly a rectangle with sides $\Delta r$ and $r\Delta\theta$. So its area is about $r\,\Delta r\,\Delta\theta$, and that factor $r$ is the whole secret.
 
 \begin{proposition}[polar rectangles]\label{prop:polar}
 Let $h$ be continuous and bounded on $\R^2$. For a fixed radius $a>0$,
 \[
  \int\!\!\int_{x^2+y^2\le a^2} h(x,y)\,\dd x\,\dd y
- =\int_0^{2\pi}\int_0^a h(r\cos\theta,r\sin\theta)\,r\,\dd r\,\dd\theta,
+ =\int_0^{2\pi}\int_0^a h(r\cos\theta,r\sin\theta)\,r\,\dd r\,\dd\theta.
 \]
-The left-hand side is defined by continuous \emph{bounded cutoffs}. For $0<\eta<a$, choose a radial continuous function $\chi_\eta$ that equals $1$ when the radius is at most $a-\eta$, equals $0$ when it is at least $a+\eta$, and stays between $0$ and $1$ (linear interpolation in between is enough). Integrate $h\chi_\eta$ on the square $[-a-\eta,a+\eta]^2$, using Proposition~\ref{prop:fubini}, and let $\eta\downarrow0$. Two such cutoffs can differ only in the annulus between radii $a-\eta$ and $a+\eta$, whose area is $\pi((a+\eta)^2-(a-\eta)^2)=4\pi a\eta$. Their integrals therefore differ by at most $4\pi a\eta\|h\|_\infty$. So this defines the disk integral unambiguously. Without the requirement $0\le\chi_\eta\le1$, a cutoff could contain arbitrarily high spikes, and that conclusion would not follow. The error in replacing the disk by polar rectangles tends to zero with the mesh, as shown in the proof. The letter $a$ denotes a fixed radius, not a random variable.
+The left-hand side is defined by continuous \emph{bounded cutoffs}. For $0<\eta<a$, choose a radial continuous function $\chi_\eta$ that equals $1$ when the radius is at most $a-\eta$, equals $0$ when it is at least $a+\eta$, and stays between $0$ and $1$ (linear interpolation in between is enough). Integrate $h\chi_\eta$ on the square $[-a-\eta,a+\eta]^2$, using Proposition~\ref{prop:fubini}, and let $\eta\downarrow0$. Two such cutoffs can differ only in the annulus between radii $a-\eta$ and $a+\eta$, whose area is $\pi((a+\eta)^2-(a-\eta)^2)=4\pi a\eta$. Their integrals therefore differ by at most $4\pi a\eta\|h\|_\infty$, and the disk integral is well defined. The bound $0\le\chi_\eta\le1$ is what keeps that difference small. The error in replacing the disk by polar rectangles tends to zero with the mesh, as shown in the proof. The letter $a$ denotes a fixed radius, not a random variable.
 \end{proposition}
 \begin{proof}
-Cut $0\le r\le a$ and $0\le\theta\le 2\pi$ into pieces of lengths $\Delta r$ and $\Delta\theta$. The region $r_i\le r\le r_i+\Delta r$, $\theta_j\le\theta\le\theta_j+\Delta\theta$ is a polar rectangle. Lemma~\ref{lem:sector} gives it the area of a sector of radius $r_i+\Delta r$ minus a sector of radius $r_i$,
+\emph{Cells.} Cut $0\le r\le a$ and $0\le\theta\le 2\pi$ into pieces of lengths $\Delta r$ and $\Delta\theta$. The region $r_i\le r\le r_i+\Delta r$, $\theta_j\le\theta\le\theta_j+\Delta\theta$ is a polar rectangle. Lemma~\ref{lem:sector} gives it the area of a sector of radius $r_i+\Delta r$ minus a sector of radius $r_i$,
 \[
  \tfrac12\bigl((r_i+\Delta r)^2-r_i^2\bigr)\Delta\theta=(r_i\Delta r+\tfrac12(\Delta r)^2)\Delta\theta.
 \]
-These cells fill the disk. Two cells meet on a radius or on a circular arc, and the outer boundary is the circle of radius $a$. A radius of length $a$ sits in a rectangle of width $\eta$ and length $a$, of area $a\eta$. An arc of radius $r$ sits in the annulus between $r-\eta$ and $r+\eta$, whose area is the difference of two disk areas, $4\pi r\eta$. The symmetric difference between the union of the closed cells and the disk is contained in these radii and in that outer circle. Its area can therefore be made smaller than any prescribed $\sigma>0$, whatever the mesh is.
+\emph{Boundaries.} The cells fill the disk. Two cells meet on a radius or on a circular arc, and the outer boundary is the circle of radius $a$. A radius of length $a$ sits in a rectangle of width $\eta$ and length $a$, of area $a\eta$. An arc of radius $r$ sits in the annulus between $r-\eta$ and $r+\eta$, of area $4\pi r\eta$. The symmetric difference between the union of the closed cells and the disk lies in these radii and in the outer circle. Its area can be made smaller than any prescribed $\sigma>0$, whatever the mesh.
 
-The disk sits inside the square $[-a,a]^2$. The argument at the start of the proof of Proposition~\ref{prop:fubini} makes a continuous function uniformly continuous on a compact rectangle, hence on the disk. Once every cell has small Euclidean diameter, $h$ varies by less than a prescribed $\varepsilon$ on that cell. The integral of $h$ over the disk and the sum of its integrals over the cells therefore differ by at most $\|h\|_\infty$ times the area of the boundaries. On each cell the integral of $h$ differs from $h(r_i\cos\theta_j,r_i\sin\theta_j)$ times the cell area by at most $\varepsilon$ times that area. Summing, the sampled cell-area sum differs from the disk integral by at most $\varepsilon\pi a^2+\|h\|_\infty\sigma$.
+\emph{Oscillation.} The disk sits inside the square $[-a,a]^2$. The first step of the proof of Proposition~\ref{prop:fubini} makes $h$ uniformly continuous on that square, hence on the disk. Once every cell has small diameter, $h$ varies by less than a prescribed $\varepsilon$ on each cell. The integral of $h$ over the disk and the sum of its integrals over the cells differ by at most $\|h\|_\infty$ times the area of the boundaries. On each cell, the integral of $h$ differs from $h(r_i\cos\theta_j,r_i\sin\theta_j)$ times the cell area by at most $\varepsilon$ times that area. Summing, the sampled cell-area sum differs from the disk integral by at most $\varepsilon\pi a^2+\|h\|_\infty\sigma$.
 
-The sampled sum that uses the weights $r_i\Delta r\Delta\theta$ instead of the cell areas differs from the cell-area sum by at most $\|h\|_\infty$ times $\sum\tfrac12(\Delta r)^2\Delta\theta$. That sum is at most $\pi a\cdot\Delta r$: each angular row contributes a full turn $2\pi$, and $\sum_i(\Delta r)^2\le(\max\Delta r)\sum_i\Delta r\le a\Delta r$. All three contributions, the oscillation, the boundary symmetric difference, and the $(\Delta r)^2$ weights, can be made small.
+\emph{The weights $r\,\Delta r\,\Delta\theta$.} The sampled sum with the weights $r_i\Delta r\Delta\theta$ instead of the cell areas differs from the cell-area sum by at most $\|h\|_\infty$ times $\sum\tfrac12(\Delta r)^2\Delta\theta$. That sum is at most $\pi a\cdot\Delta r$: each angular row contributes a full turn $2\pi$, and $\sum_i(\Delta r)^2\le(\max\Delta r)\sum_i\Delta r\le a\Delta r$. All three errors, the oscillation, the boundary and the $(\Delta r)^2$ term, can be made small.
 \end{proof}
-
-The factor $r$ is the area of a thin ring, divided by its thickness and by the angle. It is not an extra assumption.
 
 \begin{figure}[ht]
 \centering
 \fig{ch05-polar}
-\caption{One polar cell, from radius $r$ to $r+\Delta r$ and through an angle $\Delta\theta$. The outer arc has length $(r+\Delta r)\Delta\theta$. The area of the cell is $(r\Delta r+\tfrac12(\Delta r)^2)\Delta\theta$. The Riemann sum in the proof uses the weights $r\Delta r\Delta\theta$, and the extra $\tfrac12(\Delta r)^2$ term is shown to vanish with the mesh. The shaded cell is a schematic of that region.}
+\caption{One polar cell, from radius $r$ to $r+\Delta r$ and through an angle $\Delta\theta$. The outer arc has length $(r+\Delta r)\Delta\theta$. The area of the cell is $(r\Delta r+\tfrac12(\Delta r)^2)\Delta\theta$, and the small term $\tfrac12(\Delta r)^2\Delta\theta$ vanishes from the sum as the mesh shrinks. What remains is the weight $r\,\Delta r\,\Delta\theta$.}
 \label{fig:polar}
 \end{figure}
 
+A ring far from the centre is longer than a ring near it, in proportion to its radius. The factor $r$ in the formula records exactly that.
+
+\begin{beauty}
+Volume~1 found $\int_0^\infty e^{-u^2}\,\dd u=\sqrt{\pi}/2$, which gave $\int_{-\infty}^\infty e^{-x^2/2}\,\dd x=\sqrt{2\pi}$. Polar coordinates give the same constant again, in a few lines. Write $I_a=\int_{-a}^a e^{-x^2/2}\,\dd x$. On the square $[-a,a]^2$ the integrand $e^{-(x^2+y^2)/2}$ is a product, so Proposition~\ref{prop:fubini} gives the integral $I_a^2$. The square contains the disk of radius $a$ and sits inside the disk of radius $a\sqrt2$, and the integrand is positive. On a disk of radius $b$, Proposition~\ref{prop:polar} gives
+\[
+ \int_0^{2\pi}\int_0^b e^{-r^2/2}\,r\,\dd r\,\dd\theta=2\pi\bigl(1-e^{-b^2/2}\bigr),
+\]
+because $-e^{-r^2/2}$ is an antiderivative of $r e^{-r^2/2}$. So
+\[
+ 2\pi\bigl(1-e^{-a^2/2}\bigr)\le I_a^2\le 2\pi\bigl(1-e^{-a^2}\bigr).
+\]
+Let $a\to\infty$: $I_a^2\to2\pi$. The Gaussian constant is the area of a circle in disguise. The factor $r$, which looked like a nuisance, is exactly the derivative that makes $e^{-r^2/2}$ integrable by hand.
+\end{beauty}
+
 \section{Independent copies from digits}
 
-Chapter~1 built one uniform $U=\sum_{m\ge1}b_m 2^{-m}$ from infinitely many independent fair bits. Can we obtain not merely two independent uniform numbers, but an entire sequence of them, from that \emph{same} infinite string?
+Chapter~1 built one uniform $U=\sum_{m\ge1}b_m 2^{-m}$ from a stream of independent fair bits. Can the same stream feed two independent uniforms? A hundred? An endless sequence?
 
-Yes. Give the first uniform the digits in odd positions $1,3,5,\ldots$. Give the second uniform the positions $2,6,10,\ldots$. Give the third positions $4,12,20,\ldots$, and so on. No bit is reused, since every positive integer is a unique power of $2$ times an odd integer. Every uniform gets infinitely many fair digits. The formula below makes the allocation precise.
+Yes. Deal the bits like cards. Give the first uniform the odd positions $1,3,5,\ldots$. Give the second the positions $2,6,10,\ldots$, the odd multiples of $2$. Give the third the odd multiples of $4$, and so on. Every positive integer is a power of $2$ times an odd number in exactly one way, so no bit is used twice and none is wasted. Every uniform gets infinitely many fair digits. Figure~\ref{fig:c05-blocks} shows the first sixteen positions.
+
+\begin{figure}[ht]\centering\fig{c05-blocks}
+\caption{Dealing one stream of fair bits to many uniforms. Position $2^{k-1}(2m-1)$ goes to $U_k$ as its $m$th binary digit. Half the positions go to $U_1$, a quarter to $U_2$, an eighth to $U_3$, and every position goes somewhere.}
+\label{fig:c05-blocks}
+\end{figure}
+
+\begin{think}
+Which uniform owns position $24$? Which binary digit of it is that bit? Which uniform owns position $1000$?
+\end{think}
+
+Since $24=8\cdot3=2^3\cdot(2\cdot2-1)$, position $24$ is the second digit of $U_4$. Since $1000=8\cdot125=2^3\cdot(2\cdot63-1)$, position $1000$ is the $63$rd digit of $U_4$.
 
 \begin{proposition}[independent uniforms]\label{prop:manyuniforms}
 Enumerate the bit positions as $2^{k-1}(2m-1)$ for integers $k\ge1$ and $m\ge1$. Let $U_k$ be the number whose binary digits are the bits in the $k$th block, in order of $m$. On the exceptional sequence where all digits of a block are $1$, set that $U_k=0$ rather than $1$; the exception has outer content $0$, because it lies in the cylinder of the first $N$ ones for every $N$. Then each $U_k$ takes values in $[0,1)$ and is uniform on that interval, and every finite subcollection is independent: the joint probability of finitely many interval conditions is the product of the lengths.
 \end{proposition}
 \begin{proof}
-Each block is an infinite set of distinct bit positions, and distinct blocks are disjoint. A condition on the first $N$ digits of each of $U_{k_1},\ldots,U_{k_r}$ specifies exactly $rN$ independent fair bits, so one particular joint digit string has probability $2^{-rN}$. This is precisely the product of the lengths of the corresponding dyadic intervals.
+\emph{Dyadic conditions.} Each block is an infinite set of distinct bit positions, and distinct blocks are disjoint. A condition on the first $N$ digits of each of $U_{k_1},\ldots,U_{k_r}$ fixes exactly $rN$ independent fair bits, so one joint digit string has probability $2^{-rN}$. That is the product of the lengths of the corresponding dyadic intervals.
 
-For an arbitrary interval $I=(a,b]$ in $[0,1]$, cut $[0,1]$ into $2^N$ dyadic cells of length $2^{-N}$. Take the union $I_N^-$ of all cells lying entirely inside $I$, and the union $I_N^+$ of all cells that meet $I$. These are \emph{finite unions of dyadic intervals}, not necessarily single dyadic intervals. We have $I_N^-\subseteq I\subseteq I_N^+$ except possibly at dyadic endpoints, and their total lengths differ from $b-a$ by at most $2^{1-N}$. An individual endpoint has outer content zero, since it is contained in dyadic intervals of arbitrarily small length.
+\emph{Any interval.} For an interval $I=(a,b]$ in $[0,1]$, cut $[0,1]$ into $2^N$ dyadic cells of length $2^{-N}$. Let $I_N^-$ be the union of the cells inside $I$, and $I_N^+$ the union of the cells that meet $I$. These are finite unions of dyadic intervals. Apart from dyadic endpoints, $I_N^-\subseteq I\subseteq I_N^+$, and their total lengths differ from $b-a$ by at most $2^{1-N}$. A single endpoint has outer content zero, since it lies in dyadic intervals of arbitrarily small length.
 
-Apply this construction independently to each of finitely many coordinate intervals $I_1,\ldots,I_r$. Events specified by the resulting finite unions depend on finitely many distinct bits, so their joint probabilities are the products of their individual total lengths: expand the finite unions into disjoint dyadic cells and sum the independent cylinder probabilities. The desired rectangle event is squeezed between the inner and outer products. As $N\to\infty$ these products both approach $\prod_{i=1}^r |I_i|$. This proves the exact product probability for general interval conditions. The finite-union step is essential: a \emph{single} dyadic interval cannot approximate every interval from within to arbitrarily small length error.
+\emph{Squeeze.} Do this for each of finitely many coordinate intervals $I_1,\ldots,I_r$. Events given by the finite unions depend on finitely many distinct bits, so their joint probabilities are products of total lengths: expand each finite union into disjoint dyadic cells and add the cylinder probabilities. The rectangle event lies between the inner and outer products, and as $N\to\infty$ both tend to $\prod_{i=1}^r |I_i|$. Finite unions are needed here, because a single dyadic interval cannot fit inside every interval up to a small error.
 \end{proof}
 
 \begin{examplex}[the smaller and the larger of two uniforms]
@@ -271,39 +329,46 @@ Let $U$ and $V$ be the first two of these independent uniforms, and write $M=\ma
 \[
  P(M\le t)=P(U\le t)P(V\le t)=t^2,
 \]
-because the event is a product of intervals. Differentiating gives the density $2t$ of the larger value. Likewise $P(L>s)=(1-s)^2$ for $s\in[0,1]$, so the smaller value has density $2(1-s)$. The means are
+because the event is a product of intervals. The larger value has density $2t$, the same law as $\sqrt U$. Likewise $P(L>s)=(1-s)^2$ for $s\in[0,1]$, so the smaller value has density $2(1-s)$. The means are
 \[
  \mathbb E[M]=\int_0^1 2t\cdot t\,\dd t=\frac23,\qquad
  \mathbb E[L]=\int_0^1 2(1-s)s\,\dd s=\frac13.
 \]
-Exercise~\ref{ex:order} asks for the density of the $k$th among $n$ uniforms. Before that, we can find the \emph{joint} law of the smaller and larger numbers. It has twice the density of the original uniform square on the triangle where the smaller number comes first. Why twice? A pair with two different values can arrive in either order, $(u,v)$ or $(v,u)$, and both outcomes give the same sorted pair. The next proof counts those two possibilities exactly.
+Two random breaks on a metre stick sit, on average, at $\frac13$ and $\frac23$ of a metre. That suggests a gap of $\frac13$ between them. Exercise~\ref{ex:order} does the same for the $k$th of $n$ uniforms.
 \end{examplex}
+
+The pair $(L,M)$ has a joint density too. It lives on the triangle where the smaller number comes first, and it is twice the density of the square. Why twice? A pair of different values can arrive in either order, $(u,v)$ or $(v,u)$, and both give the same sorted pair.
 
 \begin{proposition}[the ordered pair]\label{prop:orderpair}
 Let $U$ and $V$ be independent and uniform on $[0,1]$, and set $L=\min(U,V)$, $M=\max(U,V)$. The joint density of $(L,M)$ is $2$ on the triangle $0<s<t<1$ and $0$ elsewhere. The gap $M-L$ has density $2(1-u)$ on $(0,1)$ and mean $1/3$.
 \end{proposition}
 \begin{proof}
-Take $0\le s<s+\Delta s\le t<t+\Delta t\le 1$, so the rectangle in the $(s,t)$ plane does not meet the diagonal. It has two preimages in the $(u,v)$ square: $u$ in the $s$-slot and $v$ in the $t$-slot, or the swap. Each preimage is a rectangle of area $\Delta s\,\Delta t$, and the two are disjoint. Independence gives each the probability $\Delta s\,\Delta t$. The joint probability is therefore $2\Delta s\,\Delta t$, which is the density $2$.
+Take $0\le s<s+\Delta s\le t<t+\Delta t\le 1$, so the small rectangle in the $(s,t)$ plane does not meet the diagonal. It has two preimages in the $(u,v)$ square: $u$ in the $s$-slot and $v$ in the $t$-slot, or the swap. Each preimage is a rectangle of area $\Delta s\,\Delta t$, and the two are disjoint. Independence gives each the probability $\Delta s\,\Delta t$. The joint probability is $2\Delta s\,\Delta t$, which is the density $2$.
 
 The gap exceeds $u\in(0,1)$ when $0<s<t<1$ and $t-s>u$. Integrate the density:
 \[
  P(M-L>u)=\int_0^{1-u} 2\bigl(1-(s+u)\bigr)\,\dd s=(1-u)^2.
 \]
-The survival function $(1-u)^2$ has derivative $-2(1-u)$. The density is the negative of that derivative, hence $2(1-u)$. The tail formula already checked for a nonnegative variable gives
+The survival function $(1-u)^2$ has derivative $-2(1-u)$, so the density is $2(1-u)$. The tail formula for a nonnegative variable gives
 \[
  \mathbb E[M-L]=\int_0^1(1-u)^2\,\dd u=\frac13,
 \]
 which is also $\mathbb E[M]-\mathbb E[L]=\tfrac23-\tfrac13$.
 \end{proof}
 
+So the two breaks on the metre stick are a third of a metre apart on average. The gap has the same law as the smaller break, $L$: both have density $2(1-u)$.
+
+Uniforms are raw material. How do you turn one into a variable with a chosen CDF $F$? Flip the graph of $F$ on its side.
+
 \begin{proposition}[inverse distribution function]\label{prop:inverse}
-Let $F$ be continuous and strictly increasing, with limits $0$ and $1$ at $\pm\infty$, and set $F^{-1}(u)=\inf\{x:F(x)\ge u\}$ for $u\in(0,1)$. If $U$ is uniform on $[0,1)$, define $F^{-1}(U)$ arbitrarily, say as $0$, on the event $\{U=0\}$ of probability $0$. With that harmless endpoint convention it is a random variable on the whole sample space and $P(F^{-1}(U)\le x)=F(x)$.
+Let $F$ be continuous and strictly increasing, with limits $0$ and $1$ at $\pm\infty$, and set $F^{-1}(u)=\inf\{x:F(x)\ge u\}$ for $u\in(0,1)$. If $U$ is uniform on $[0,1)$, define $F^{-1}(U)$ arbitrarily, say as $0$, on the event $\{U=0\}$ of probability $0$. With that endpoint convention it is a random variable on the whole sample space, and $P(F^{-1}(U)\le x)=F(x)$.
 \end{proposition}
 \begin{proof}
-For $u\in(0,1)$, strict increase and continuity give $F(F^{-1}(u))=u$ and $F^{-1}(F(x))=x$. The inequality $F^{-1}(u)\le x$ is equivalent to $u\le F(x)$. A uniform number falls in $(0,F(x)]$ with probability $F(x)$, and the separately defined event $\{U=0\}$ has probability zero.
+For $u\in(0,1)$, strict increase and continuity give $F(F^{-1}(u))=u$ and $F^{-1}(F(x))=x$. So $F^{-1}(u)\le x$ exactly when $u\le F(x)$. A uniform number falls in $(0,F(x)]$ with probability $F(x)$, and the event $\{U=0\}$ has probability zero.
 \end{proof}
 
-The inverse rule is easier to see with an exponential example. Let
+\begin{examplex}[the exponential, by inversion]
+Let
 \[
  F(x)=
  \begin{cases}
@@ -311,113 +376,140 @@ The inverse rule is easier to see with an exponential example. Let
   1-e^{-x},&x>0.
  \end{cases}
 \]
-It is not strictly increasing on the whole real line, so it is covered by the generalised inverse described below, not by the strict hypothesis of Proposition~\ref{prop:inverse}. For $0<u<1$, solve $u=1-e^{-x}$ to get
+This $F$ is flat on $(-\infty,0]$, so it is handled by the generalised inverse below rather than by the strict hypothesis of Proposition~\ref{prop:inverse}. For $0<u<1$, solve $u=1-e^{-x}$:
 \[
  Q(u)=-\ln(1-u).
 \]
-Thus a uniform $U$ becomes an exponential random variable $Q(U)$. For instance, $U=\frac12$ becomes $Q(U)=\ln2$: the halfway point on the vertical probability axis meets the curve at $x=\ln2$. Figure~\ref{fig:inversecdf} shows the two directions of this conversion.
+A uniform $U$ becomes an exponential variable $Q(U)$. At $U=\frac12$ the output is $\ln2\approx0.693$: half of all exponential waiting times of rate $1$ are shorter than $0.693$. At $U=0.9$ the output is $\ln10\approx2.303$. Figure~\ref{fig:inversecdf} shows the two directions.
+\end{examplex}
 
 \begin{figure}[ht]
 \centering
 \fig{ch05-inversecdf}
-\caption{Inverting the exponential distribution function $F(x)=1-e^{-x}$ converts a uniform probability level $u$ into a measurement $x$. At $u=1/2$, the result is $x=\ln2$. The drawn curve is the exact formula; $U$ itself is random, not the illustrated fixed midpoint.}
+\caption{Inverting $F(x)=1-e^{-x}$ turns a probability level $u$ on the vertical axis into a value $x$ on the horizontal axis. The level $u=1/2$ becomes $x=\ln2$.}
 \label{fig:inversecdf}
 \end{figure}
 
-For a strictly increasing distribution function the inverse is ordinary. For a nondecreasing distribution function with plateaus, use the first $x$ at which $F(x)\ge u$; this is the \emph{generalised inverse}
+When $F$ has flat stretches, use the first $x$ at which $F(x)\ge u$. This is the \emph{generalised inverse}
 \[
  Q(u)=\inf\{x:F(x)\ge u\},\qquad u\in(0,1).
 \]
-Right-continuity is what makes the event identity true. Suppose $u\le F(x)$. Then $x$ belongs to the set whose infimum is $Q(u)$, so $Q(u)\le x$. Suppose instead $F(x)<u$. Right-continuity gives $\lim_{y\downarrow x}F(y)=F(x)$, so some $\delta>0$ has $F(y)<u$ for every $y\in[x,x+\delta)$. No such $y$ lies in the set, and therefore $Q(u)\ge x+\delta>x$. The two directions together say $Q(u)\le x$ if and only if $u\le F(x)$. The endpoint $U=0$ is still a null set, as in Proposition~\ref{prop:inverse}. So $Q(U)\le x$ exactly when $U\le F(x)$, apart from that null endpoint.
+Right-continuity is what makes it work. Suppose $u\le F(x)$. Then $x$ belongs to the set whose infimum is $Q(u)$, so $Q(u)\le x$. Suppose instead $F(x)<u$. Right-continuity gives $\lim_{y\downarrow x}F(y)=F(x)$, so some $\delta>0$ has $F(y)<u$ for every $y\in[x,x+\delta)$. No such $y$ lies in the set, so $Q(u)\ge x+\delta>x$. Together: $Q(u)\le x$ if and only if $u\le F(x)$. The endpoint $U=0$ is a null set, as before, so $Q(U)\le x$ exactly when $U\le F(x)$, apart from that null endpoint, and $Q(U)$ has CDF $F$.
 
-Apply the strict-inverse construction to the standard normal distribution function $\Phi(x)=\int_{-\infty}^x\phi$. It is continuous and strictly increasing from $0$ to $1$. The variables $Z_k=\Phi^{-1}(U_k)$ are independent standard normals: every finite subcollection has the product distribution function, because the $U_k$ are independent and each coordinate transforms by $\Phi^{-1}$.
+Apply the strict inverse to the standard normal CDF $\Phi(x)=\int_{-\infty}^x\phi$, which is continuous and strictly increasing from $0$ to $1$. The variables $Z_k=\Phi^{-1}(U_k)$ are independent standard normals: every finite subcollection has the product CDF, because the $U_k$ are independent and each coordinate is transformed on its own.
 
-There is a subtle boundary between these constructions and the strong law. Theorem~\ref{thm:sllnbound} from Chapter~4 does \emph{not} apply directly to $X_k=F^{-1}(U_k)$: one such variable can depend on infinitely many digits, whereas that theorem assumes each summand depends on a finite block. We must not silently widen a theorem's hypothesis.
+Can Chapter~4's strong law now be applied to $X_k=F^{-1}(U_k)$? Not yet, as stated. Theorem~\ref{thm:sllnbound} asks each summand to depend on a finite block of digits, and $F^{-1}(U_k)$ can use infinitely many. For a bounded law, a squeeze removes that restriction.
 
-We can nevertheless extend it for bounded laws using elementary step approximations. Here is the additional step for a bounded nondecreasing transformation $Q$ of a uniform point, with finite endpoint values $Q(0)$ and $Q(1)$. (For a bounded law with a right-continuous distribution function $F$, the generalised inverse $Q(u)=\inf\{x:F(x)\ge u\}$ is such a transformation, after defining its endpoints by one-sided limits. The identity just proved says $Q(u)\le x$ exactly when $u\le F(x)$, so it has law $F$.) Partition $[0,1)$ into intervals $I_{j,m}=[j2^{-m},(j+1)2^{-m})$ and, on each interval, define the step bounds $L_m(u)=Q(j2^{-m})$ and $R_m(u)=Q((j+1)2^{-m})$. Then $L_m(U_k)\le Q(U_k)\le R_m(U_k)$, and both bounds depend only on the first $m$ digits of $U_k$. Moreover their expected gap is exactly
+Let $Q$ be bounded and nondecreasing on $[0,1]$, with finite endpoint values $Q(0)$ and $Q(1)$. (For a bounded law with a right-continuous CDF, the generalised inverse is such a function, once its endpoints are defined by one-sided limits, and it has law $F$ by the identity just proved.) Partition $[0,1)$ into the intervals $I_{j,m}=[j2^{-m},(j+1)2^{-m})$. On each one, let $L_m(u)=Q(j2^{-m})$ and $R_m(u)=Q((j+1)2^{-m})$. Then $L_m(U_k)\le Q(U_k)\le R_m(U_k)$, and both bounds depend only on the first $m$ digits of $U_k$. Their expected gap telescopes:
 \[
 \mathbb E[R_m(U_k)-L_m(U_k)]=2^{-m}\sum_{j=0}^{2^m-1}\bigl(Q((j+1)2^{-m})-Q(j2^{-m})\bigr)=2^{-m}(Q(1)-Q(0)).
 \]
-Since $Q$ is nondecreasing, $L_m\le Q\le R_m$ on each dyadic interval, so $\mathbb E[L_m]\le\int_0^1 Q\le\mathbb E[R_m]$. The two expectations differ by at most $2^{-m}(Q(1)-Q(0))$, hence both tend to the integral. For each fixed $m$, Chapter~4's strong law applies to the independent copies of $L_m(U_k)$ and $R_m(U_k)$. Intersecting the probability-one conclusions over all integers $m$ and squeezing the averages of $Q(U_k)$ between the two step averages gives convergence to $\int_0^1 Q$. Thus the finite-digit hypothesis can be removed for this bounded quantile model by an explicit approximation, without borrowing a general product-measure theorem.
+Since $L_m\le Q\le R_m$, also $\mathbb E[L_m]\le\int_0^1 Q\le\mathbb E[R_m]$, and both expectations tend to the integral. For each fixed $m$, Chapter~4's strong law applies to the independent copies of $L_m(U_k)$ and of $R_m(U_k)$. Intersect the probability-one conclusions over all integers $m$, and squeeze the averages of $Q(U_k)$ between the two step averages. They converge to $\int_0^1 Q$. So the strong law holds for bounded laws built by inversion, with no new theorem about infinite products.
 
 \section{Passing a limit under the integral}
 
-An integral is a limit of finite sums. Sometimes a sequence of functions also approaches a limiting function, and we would like to exchange those two limits:
+An integral is a limit of finite sums. When a sequence of functions also converges, we would like to swap the two limits:
 \[
  \lim_{n\to\infty}\int f_n(x)\,\dd x
  \stackrel{?}{=}\int\lim_{n\to\infty} f_n(x)\,\dd x.
 \]
-The equality is \emph{not} automatic. A very tall and narrow triangle can keep area $1$ while shrinking to one point. Exercise~\ref{ex:counter} makes exactly such a triangle. We need to prevent area from escaping to infinity or piling into a spike.
+Sometimes the swap fails. Look at Figure~\ref{fig:c05-tents}. Each tent has area $1$. At every fixed $x\ne0$ the tents are eventually $0$. The limit function is $0$ away from one point, with integral $0$, while every integral was $1$. The area did not vanish. It piled up into a spike.
 
-A useful sufficient condition is to control all the functions by a single integrable upper envelope and require ordinary uniform convergence on every bounded interval. This is a narrower, completely Riemann-integral version of dominated convergence; it is all the next chapter needs.
+\begin{figure}[ht]\centering\fig{c05-tents}
+\caption{Tents of height $n$ and base $2/n$, drawn for $n=2,4,8$. Each has area $1$. At $x=0.3$ the tents are $0$ from $n=4$ on. The area escapes into a spike, and no single integrable function lies above all of them.}
+\label{fig:c05-tents}
+\end{figure}
+
+Exercise~\ref{ex:counter} works this out. The cure is to forbid escape. Put every $f_n$ under one integrable roof, and ask for uniform convergence on each bounded interval. This is a Riemann-integral form of the dominated convergence theorem, and it is all Chapter~6 needs.
 
 \begin{theorem}[dominated convergence for continuous integrands]\label{thm:dct}
 Let $f_n$ and $f$ be continuous on $\R$, with $f_n\to f$ uniformly on every bounded interval, and suppose $|f_n(x)|\le g(x)$ for a continuous $g$ with $\int_{-\infty}^{\infty}g<\infty$. Then $\int f_n\to\int f$.
 \end{theorem}
 \begin{proof}
-The bound $|f|\le g$ passes to the limit, so the improper integral of $f$ exists absolutely. Fix $\varepsilon>0$ and choose $A$ so that $\int_{|x|>A}g<\varepsilon$. On $[-A,A]$ the convergence is uniform, so for large $n$ the integral of $|f_n-f|$ over that segment is less than $\varepsilon$. The two tails together contribute at most $2\varepsilon$, giving $|\int f_n-\int f|<3\varepsilon$. Since $\varepsilon$ is arbitrary, the difference tends to zero.
+The bound $|f|\le g$ passes to the limit, so the improper integral of $f$ converges absolutely. Fix $\varepsilon>0$ and choose $A$ with $\int_{|x|>A}g<\varepsilon$. On $[-A,A]$ the convergence is uniform, so for large $n$ the integral of $|f_n-f|$ over that segment is less than $\varepsilon$. The two tails together contribute at most $2\varepsilon$. So $|\int f_n-\int f|<3\varepsilon$ for large $n$.
 \end{proof}
 
-Differentiation under the integral sign in Chapter~6 requires more than this theorem by itself: the relevant difference quotients must converge locally uniformly and admit one integrable continuous bound. When those hypotheses are verified, the theorem applies to the quotients and justifies taking their integrals to the derivative.
+\begin{examplex}[a damped wave]
+Let $f_n(x)=e^{-x^2/2}\cos(x/n)$. At each $x$, $\cos(x/n)\to1$, so $f_n\to e^{-x^2/2}$. On $[-A,A]$ the convergence is uniform, because $|1-\cos u|\le u^2/2$ gives $|f_n(x)-e^{-x^2/2}|\le A^2/(2n^2)$ there. The roof is $g(x)=e^{-x^2/2}$, with integral $\sqrt{2\pi}$. Theorem~\ref{thm:dct} gives
+\[
+ \int_{-\infty}^\infty e^{-x^2/2}\cos(x/n)\,\dd x\longrightarrow\sqrt{2\pi}.
+\]
+Chapter~6 computes the left side exactly: it is $\sqrt{2\pi}\,e^{-1/(2n^2)}$. At $n=10$ that is $0.995\sqrt{2\pi}$.
+\end{examplex}
+
+Chapter~6 also differentiates under the integral sign. That needs the difference quotients to converge locally uniformly and to sit under one integrable continuous roof. Then Theorem~\ref{thm:dct}, applied to the quotients, carries the derivative inside.
 
 \section{Box--Muller}
 
-The inverse distribution function constructs one normal number from one uniform number, but its formula $\Phi^{-1}$ is not elementary. Box and Muller found a different route: use \emph{two} independent uniform numbers to choose a random radius and angle, then take Cartesian coordinates. The surprising result is that those two coordinates are themselves independent normal variables.
+Inversion turns one uniform into one normal, but $\Phi^{-1}$ has no formula you can write down. George Box and Mervin Muller found another route in 1958. Use \emph{two} independent uniforms to choose a radius and an angle, then take Cartesian coordinates. The two coordinates come out as two independent normals.
 
-Think of drawing a point in the plane. One number tells us how far it is from the origin, and another tells us the direction. In polar coordinates a thin ring farther from the centre has more area, because it has a longer circumference. This accounts for the factor $r$ in the next calculation; without it the distribution would be wrong.
+Think of a point in the plane. One number says how far it is from the origin, the other says in which direction. A thin ring far from the centre has more area than a ring near it, because it is longer. So the radius cannot be uniform: the factor $r$ of Proposition~\ref{prop:polar} has to be built into its law.
+
+\begin{examplex}[one turn of the crank]
+Take $U=e^{-2}\approx0.1353$ and $V=\frac18$. Then $R=\sqrt{-2\ln U}=\sqrt4=2$ and $\Theta=2\pi/8=\pi/4$. The output is $X=2\cos(\pi/4)=\sqrt2$ and $Y=2\sin(\pi/4)=\sqrt2$. With $U=e^{-1/2}\approx0.6065$ and $V=\frac12$, the radius is $1$, the angle is $\pi$, and the output is $(-1,0)$. Small values of $U$ give large radii: $P(R>3)=P(U<e^{-4.5})\approx0.011$.
+\end{examplex}
 
 \begin{theorem}[Box--Muller]\label{thm:boxmuller}
 Let $U$ and $V$ be independent uniforms on $(0,1)$. Set $R=\sqrt{-2\ln U}$ and $\Theta=2\pi V$, and set $X=R\cos\Theta$, $Y=R\sin\Theta$. Then $X$ and $Y$ are independent standard normals.
 \end{theorem}
 \begin{proof}
-The distribution function of $R$ is $P(\sqrt{-2\ln U}\le r)=P(U\ge e^{-r^2/2})=1-e^{-r^2/2}$ for $r>0$, so $R$ has density $r e^{-r^2/2}$ on $(0,\infty)$. The angle $\Theta$ is independent of $U$, hence of $R$, and uniform on $(0,2\pi)$. For a bounded continuous function $q$ on $\R^2$, Proposition~\ref{prop:polar} and the product density of $(R,\Theta)$ give
+\emph{The radius and the angle.} The CDF of $R$ is $P(\sqrt{-2\ln U}\le r)=P(U\ge e^{-r^2/2})=1-e^{-r^2/2}$ for $r>0$, so $R$ has density $r e^{-r^2/2}$ on $(0,\infty)$. The angle $\Theta$ is independent of $U$, hence of $R$, and uniform on $(0,2\pi)$.
+
+\emph{Test functions.} For a bounded continuous function $q$ on $\R^2$, Proposition~\ref{prop:polar} and the product density of $(R,\Theta)$ give
 \begin{align*}
 \mathbb E[q(X,Y)]
 &=\int_0^{2\pi}\int_0^{\infty} q(r\cos\theta,r\sin\theta)\,\frac{1}{2\pi}e^{-r^2/2}\,r\,\dd r\,\dd\theta\\
 &=\int\!\!\int_{\R^2} q(x,y)\,\frac{1}{2\pi}e^{-(x^2+y^2)/2}\,\dd x\,\dd y.
 \end{align*}
-The identity is first the polar formula on the disk of radius $T$, then the limit $T\to\infty$. Here $T$ is a cutoff, not the random radius $R$. The integral of the product density outside that disk is at most the Gaussian tail $\int_{r>T} r e^{-r^2/2}\,\dd r=e^{-T^2/2}$, which tends to $0$. The Jacobian factor $r$ cancels the $r$ in the density of $R$. The remaining function of $(x,y)$ is the product $\phi(x)\phi(y)$.
+The identity is the polar formula on the disk of radius $T$, followed by the limit $T\to\infty$. Here $T$ is a cutoff, not the random radius. The product density outside that disk has integral at most $\int_{r>T} r e^{-r^2/2}\,\dd r=e^{-T^2/2}$, which tends to $0$. The factor $r$ in the density of $R$ is the factor $r$ of polar area, so it disappears in Cartesian coordinates. What remains is the product $\phi(x)\phi(y)$.
 
-A bounded continuous test function is not yet a rectangle probability. Fix $a<b$ and $c<d$, and write $R_{xy}=(a,b]\times(c,d]$. The coordinates $(X,Y)$ fall in $R_{xy}$ exactly when $(R,\Theta)$ falls in the polar preimage
+\emph{From test functions to rectangles.} A rectangle probability is the expectation of an indicator, which is not continuous, so one more squeeze is needed. Fix $a<b$ and $c<d$, and write $R_{xy}=(a,b]\times(c,d]$. The point $(X,Y)$ falls in $R_{xy}$ exactly when $(R,\Theta)$ falls in the polar preimage
 \[
  E=\bigl\{(r,\theta):r>0,\;\theta\in(0,2\pi],\;(r\cos\theta,r\sin\theta)\in R_{xy}\bigr\}.
 \]
-Independence of $R$ and $\Theta$ prices every finite union of half-open $(r,\theta)$-rectangles: the probability is the integral of the product density $(1/(2\pi))\,r e^{-r^2/2}$ over that union, because each factor is the one-variable probability already computed for $R$ or for $\Theta$. The function $r e^{-r^2/2}$ has derivative $e^{-r^2/2}(1-r^2)$, so its maximum on $[0,\infty)$ is $e^{-1/2}$, at $r=1$. The product density is therefore at most $e^{-1/2}/(2\pi)$.
+Independence of $R$ and $\Theta$ prices every finite union of half-open $(r,\theta)$-rectangles: the probability is the integral of the product density $(1/(2\pi))\,r e^{-r^2/2}$ over that union, because each factor is a one-variable probability already computed. The function $r e^{-r^2/2}$ has derivative $e^{-r^2/2}(1-r^2)$, so its maximum on $[0,\infty)$ is $e^{-1/2}$, at $r=1$. The product density is therefore at most $e^{-1/2}/(2\pi)$.
 
-Cut off the tails before covering the boundary. For $T>0$, $P(R>T)=e^{-T^2/2}$. For $0<\rho<T$, $P(R<\rho)=1-e^{-\rho^2/2}\le\rho^2/2$. Both can be made smaller than any prescribed $\eta>0$. On the compact annulus $\rho\le r\le T$, the part of $\partial E$ is carried by the four sides of $R_{xy}$. Take the vertical side $x=b$ with $y$ running through a compact interval of length $L_y$ (and likewise the side $x=a$, and the two horizontal sides with the roles of the coordinates exchanged). On that side $r=\sqrt{b^2+y^2}$ and $\theta=\operatorname{atan2}(y,b)$. Where $r\ge\rho$,
+\emph{Tails.} For $T>0$, $P(R>T)=e^{-T^2/2}$. For $0<\rho<T$, $P(R<\rho)=1-e^{-\rho^2/2}\le\rho^2/2$. Both can be made smaller than any prescribed $\eta>0$.
+
+\emph{The boundary has small area.} On the compact annulus $\rho\le r\le T$, the boundary of $E$ is carried by the four sides of $R_{xy}$. Take the vertical side $x=b$ with $y$ running through a compact interval of length $L_y$ (the side $x=a$ and the two horizontal sides are the same, with the coordinates exchanged). On that side $r=\sqrt{b^2+y^2}$ and $\theta=\operatorname{atan2}(y,b)$. Where $r\ge\rho$,
 \[
  \Bigl|\frac{\mathrm dr}{\mathrm dy}\Bigr|=\frac{|y|}{r}\le 1,
  \qquad
  \Bigl|\frac{\mathrm d\theta}{\mathrm dy}\Bigr|=\frac{|b|}{r^2}\le\frac1\rho.
 \]
-The path $(r(y),\theta(y))$ therefore has speed at most $1+1/\rho$, and its Euclidean length is at most $(1+1/\rho)L_y$. If $b=0$ the side is a ray of constant angle, parameterised by $r$ itself, and the length is the length of the $y$-interval. The four sides together have some finite length $L$, depending only on $a,b,c,d,\rho,T$.
+So the path $(r(y),\theta(y))$ has speed at most $1+1/\rho$, and length at most $(1+1/\rho)L_y$. If $b=0$ the side is a ray of constant angle, parametrised by $r$ itself, and its length is the length of the $y$-interval. The four sides together have some finite length $L$, depending only on $a,b,c,d,\rho,T$.
 
-Parameterise each side by arc length and cut it into $n$ pieces of length $L/n$. Each piece has Euclidean diameter at most $L/n$, so it sits in a closed $(r,\theta)$-square of side $L/n$. Those $n$ squares, intersected with $[\rho,T]\times[0,2\pi]$, are $(r,\theta)$-rectangles of total area at most $L^2/n$. Choose $n>L^2/\eta$. Their total probability is at most $e^{-1/2}\eta/(2\pi)$. Every grid square of side $L/n$ that meets the boundary meets one of these squares after the side is enlarged by one grid step, which at most multiplies the area by $9$ if each cover square is replaced by the $3\times 3$ block of grid squares around it. The resulting cover still has probability at most $9e^{-1/2}\eta/(2\pi)$, and it contains every grid square that meets $\partial E$ inside the annulus. Those squares lie along the four sides of the rectangle. A grid square that meets the circle $r=\rho$ or the circle $r=T$ need not meet $\partial E$, so it is not charged to that cover.
+Parametrise each side by arc length and cut it into $n$ pieces of length $L/n$. Each piece sits in a closed $(r,\theta)$-square of side $L/n$. Those $n$ squares, intersected with $[\rho,T]\times[0,2\pi]$, have total area at most $L^2/n$. Choose $n>L^2/\eta$. Their total probability is at most $e^{-1/2}\eta/(2\pi)$. Every grid square of side $L/n$ that meets the boundary lies in the $3\times3$ block of grid squares around one of these cover squares, which multiplies the area by at most $9$. The enlarged cover has probability at most $9e^{-1/2}\eta/(2\pi)$, and it contains every grid square that meets $\partial E$ inside the annulus.
 
-The side of the grid is $h=L/n$. Shrink $h$ further, if needed, until $e^{-1/2}h\le\eta/2$. Any grid square that meets $r=\rho$ and also meets the annulus is contained, inside the annulus, in the strip $\rho\le r\le\rho+h$. The outer circle gives the strip $T-h\le r\le T$. Each strip runs over a full turn of $\theta$, so its area is $2\pi h$. The product density is at most $e^{-1/2}/(2\pi)$, and each strip therefore has probability at most $e^{-1/2}h\le\eta/2$. For fixed $\rho$ and $T$ the two strips together have probability at most $\eta$, which tends to $0$ as $\eta\downarrow0$.
+The grid side is $h=L/n$. Shrink $h$ further, if needed, until $e^{-1/2}h\le\eta/2$. A grid square that meets the circle $r=\rho$ and the annulus lies, inside the annulus, in the strip $\rho\le r\le\rho+h$. The outer circle gives the strip $T-h\le r\le T$. Each strip runs over a full turn of $\theta$, so its area is $2\pi h$ and its probability is at most $e^{-1/2}h\le\eta/2$.
 
-Let $U_{\mathrm{in}}$ be the union of the grid squares wholly contained in $E\cap\{\rho\le r\le T\}$. It is a finite union of $(r,\theta)$-rectangles, so its probability equals the integral of the product density over $U_{\mathrm{in}}$. Inside the annulus, $E\cap\{\rho\le r\le T\}$ differs from $U_{\mathrm{in}}$ by squares that meet $\partial E$ and by squares that meet one of the two circles. Both the probability of the annulus piece and the integral of the product density over it differ from the common value on $U_{\mathrm{in}}$ by at most the boundary cover plus the two strips. Adding the tails $R<\rho$ and $R>T$,
+\emph{The squeeze.} Let $U_{\mathrm{in}}$ be the union of the grid squares wholly inside $E\cap\{\rho\le r\le T\}$. It is a finite union of $(r,\theta)$-rectangles, so its probability equals the integral of the product density over it. Inside the annulus, $E$ differs from $U_{\mathrm{in}}$ only by squares that meet $\partial E$ or one of the two circles. Both the probability of the annulus piece and the integral of the product density over it differ from the common value on $U_{\mathrm{in}}$ by at most the boundary cover plus the two strips. Adding the tails $R<\rho$ and $R>T$,
 \[
  \bigl|P((R,\Theta)\in E)-\textstyle\int_{E\cap\{\rho\le r\le T\}}(1/(2\pi))\,r e^{-r^2/2}\,\mathrm dr\,\mathrm d\theta\bigr|
 \]
-is at most $18e^{-1/2}\eta/(2\pi)+2\eta+e^{-T^2/2}+\rho^2/2$. Proposition~\ref{prop:polar}, applied to the difference of the disks of radii $T$ and $\rho$ and to a continuous cutoff of the indicator of $R_{xy}$ that differs from that indicator only on an $\eta$-neighbourhood of the four sides, identifies the integral with $\int_a^b\int_c^d\phi(x)\phi(y)\,\mathrm dy\,\mathrm dx$, up to an error of the same order: the neighbourhood consists of two vertical strips of width $2\eta$ and height $(d-c)+2\eta$, and two horizontal strips of width $2\eta$ and height $(b-a)+2\eta$, so its area is at most $4\eta\bigl((b-a)+(d-c)+4\eta\bigr)$. Since $\phi\le 1/\sqrt{2\pi}$, the integral of $\phi(x)\phi(y)$ over those strips is at most that area times $1/(2\pi)$. Send $\eta\downarrow0$, then $\rho\downarrow0$ and $T\to\infty$. Therefore
+is at most $18e^{-1/2}\eta/(2\pi)+2\eta+e^{-T^2/2}+\rho^2/2$. Proposition~\ref{prop:polar}, applied to the difference of the disks of radii $T$ and $\rho$ and to a continuous cutoff of the indicator of $R_{xy}$ that differs from it only within distance $\eta$ of the four sides, identifies the integral with $\int_a^b\int_c^d\phi(x)\phi(y)\,\mathrm dy\,\mathrm dx$, up to an error of the same order. That neighbourhood consists of two vertical strips of width $2\eta$ and height $(d-c)+2\eta$ and two horizontal strips of width $2\eta$ and length $(b-a)+2\eta$, so its area is at most $4\eta\bigl((b-a)+(d-c)+4\eta\bigr)$, and $\phi(x)\phi(y)\le1/(2\pi)$ on it. Send $\eta\downarrow0$, then $\rho\downarrow0$ and $T\to\infty$:
 \[
  P(a<X\le b,\; c<Y\le d)=\int_a^b\int_c^d\phi(x)\phi(y)\,\dd y\,\dd x.
 \]
-Letting $c\to-\infty$ and $d\to\infty$, the same tail bound gives $P(a<X\le b)=\int_a^b\phi(x)\,\dd x$, since $\int\phi=1$. The same holds with the coordinates swapped. The joint density is $\phi(x)\phi(y)$, in the sense of the rectangle probabilities of this chapter, and $X$ and $Y$ are independent standard normals.
+Letting $c\to-\infty$ and $d\to\infty$, the same tail bound gives $P(a<X\le b)=\int_a^b\phi(x)\,\dd x$, since $\int\phi=1$, and likewise for $Y$. Rectangle probabilities are products of the two normal probabilities, so $X$ and $Y$ are independent standard normals.
 \end{proof}
 
-One uniform would have been enough to construct one normal, by Proposition~\ref{prop:inverse}. Box--Muller instead produces \emph{two} normals at once. The result is not merely that each coordinate has the familiar bell-curve density: the factorisation $\phi(x)\phi(y)$ of the full rectangle probability proves the coordinates are independent.
+Figure~\ref{fig:c05-boxmuller} shows the map at work on $400$ points. One uniform would have been enough for one normal, by Proposition~\ref{prop:inverse}. Box--Muller gives two at once, and the factorisation $\phi(x)\phi(y)$ of every rectangle probability is what makes them independent, not only normal one at a time.
 
-When using the uniform variables $U_k$ from the preceding digit construction, we may change the values of $U$ or $V$ on their zero-probability endpoint events to any fixed value in $(0,1)$, such as $1/2$, so that $\ln U$ is always defined. This changes no interval probability. The radius is not uniform; it has the density $r e^{-r^2/2}$, which weights the longer rings correctly.
+\begin{figure}[ht]\centering\fig{ch05-boxmuller}
+\caption{Box--Muller on $400$ points. Left: pairs $(U_1,U_2)$ in the unit square, shaded by which quarter $U_2$ falls in. Right: their images $(R\cos\Theta,R\sin\Theta)$. Each quarter of the square becomes a quarter turn of the plane, and the points crowd towards the centre the way two independent normals do.}
+\label{fig:c05-boxmuller}
+\end{figure}
 
-The radius $R$ has tail $P(R>r)=e^{-r^2/2}$ for $r>0$, from the distribution function in the proof. The tail formula above therefore gives
+When the uniforms come from the digit construction, give $U$ and $V$ a fixed value in $(0,1)$, such as $\tfrac12$, on their endpoint events of probability zero, so that $\ln U$ is always defined. No interval probability changes.
+
+The radius has tail $P(R>r)=e^{-r^2/2}$ for $r>0$. The tail formula gives its mean:
 \[
- \mathbb E[R]=\int_0^{\infty}e^{-r^2/2}\,\dd r=\sqrt{\frac{\pi}{2}},
+ \mathbb E[R]=\int_0^{\infty}e^{-r^2/2}\,\dd r=\sqrt{\frac{\pi}{2}}\approx1.2533,
 \]
-the half-line integral of Volume~1, Chapter~8, after the substitution $u=r/\sqrt{2}$ in $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$.
+from Volume~1's half-line integral $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$ and the substitution $u=r/\sqrt{2}$.
 
-Sums of independent copies of a normal are again normal, by Lemma~\ref{lem:normalsum} in the next chapter. The shape of a general sum is that chapter's theorem.
+Add two independent normals and you get a normal again: Lemma~\ref{lem:normalsum} in the next chapter proves it. Add a hundred dice and you get something very close to a normal. That is the next chapter's theorem.
 
 \input{chapters/ch05-geometric}
 
@@ -448,18 +540,18 @@ Let $U_1,\ldots,U_n$ be independent uniforms on $[0,1]$, and let $U_{(k)}$ be th
 \[
  n\binom{n-1}{k-1}t^{k-1}(1-t)^{n-k}\qquad\text{on }[0,1],
 \]
-and that $\mathbb E[U_{(k)}]=k/(n+1)$. The beta integral is evaluated by parts in the solution. Exercise~\ref{ex:gamma} is the gamma integral on $(0,\infty)$, which is a different integral.
+and that $\mathbb E[U_{(k)}]=k/(n+1)$. (The integral $\int_0^1t^k(1-t)^{n-k}\,\dd t$ can be done by parts, one power at a time.)
 \end{exercise}
 
 \begin{figure}[ht]
 \centering
 \fig{ch05-cantor}
-\caption{The first two stages of the middle-thirds construction. Each stage removes the open middle third of every remaining interval. The total length left after $n$ stages is $(2/3)^n$, so the intersection can be covered by intervals of arbitrarily small total length. The next exercise puts a random series on what remains.}
+\caption{The first two stages of the middle-thirds construction. Each stage removes the open middle third of every remaining interval. After $n$ stages the total length left is $(2/3)^n$, so what survives can be covered by intervals of arbitrarily small total length. The next exercise puts a random point on it.}
 \label{fig:cantor}
 \end{figure}
 
 \begin{exercise}[$\star\star$]\label{ex:cantor}
-Let $B_1,B_2,\ldots$ be independent fair bits and $X=\sum_{k\ge1}2B_k 3^{-k}$. Let $C$ be the set of numbers in $[0,1]$ that have a ternary expansion using only the digits $0$ and $2$.
+Let $B_1,B_2,\ldots$ be independent fair bits and $X=\sum_{k\ge1}2B_k 3^{-k}$. Let $C$ be the set of numbers in $[0,1]$ that have a ternary expansion using only the digits $0$ and $2$ (Figure~\ref{fig:cantor}).
 \begin{enumerate}[label=(\alph*)]
 \item Show that the total length of the intervals that remain at stage $n$ of the middle-thirds construction is $(2/3)^n$, so $C$ can be covered by intervals of arbitrarily small total length.
 \item Show that $P(X\in C)=1$ and that $P(X=x)=0$ for every single $x$.
@@ -475,9 +567,8 @@ Let $U$ be uniform on $(0,1)$ and set $Y=U^2$. Find the distribution function an
 In the Box--Muller construction, show that $R^2=X^2+Y^2$ has density $\tfrac12 e^{-r/2}$ on $(0,\infty)$, the exponential law of rate $1/2$.
 \end{exercise}
 
-
 \begin{exercise}[$\star\star$]\label{pb:passone}
-Waiting to pass $1$. Let $U_1,U_2,\ldots$ be independent and uniform on $[0,1]$.
+\emph{Waiting to pass $1$.} Let $U_1,U_2,\ldots$ be independent and uniform on $[0,1]$.
 \begin{enumerate}[label=(\alph*)]
 \item Let $N$ be the least $n$ with $U_1+\cdots+U_n>1$. Show that $P(N>n)=1/n!$, that $\mathbb E[N]=e$ and that $\operatorname{Var} N=3e-e^2$.
 \item Let $L$ be the least $n$ with $U_{n+1}<U_n$, the length of the opening increasing run. Show that $L+1$ has the same law as $N$.
@@ -486,17 +577,29 @@ Waiting to pass $1$. Let $U_1,U_2,\ldots$ be independent and uniform on $[0,1]$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{pb:stick}
-Breaking a stick. A stick of length $1$ is broken at $n-1$ independent uniform points, $n\ge3$.
+\emph{Breaking a stick.} A stick of length $1$ is broken at $n-1$ independent uniform points, $n\ge3$.
 \begin{enumerate}[label=(\alph*)]
 \item Show that every piece is shorter than $1/2$ with probability $1-n/2^{n-1}$. For $n=3$ this is $1/4$, the probability that three pieces form a triangle.
 \item A further point $T$ is chosen uniformly on the stick, independently of the breaks. Show that the piece containing $T$ has expected length $2/(n+1)$.
 \end{enumerate}
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c05:ex:memory}
+\emph{No memory.} Let $X$ be exponential of rate $\lambda>0$. Show that $P(X>s+t\mid X>s)=P(X>t)$ for all $s,t\ge0$. A light bulb with an exponential lifetime of mean $1000$ hours has already burned for $2000$ hours. What is the chance that it lasts another $1000$?
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c05:ex:disk}
+Let $X$ and $Y$ be the two outputs of Box--Muller. Find the probability that the point $(X,Y)$ lies in the unit disk, and the radius $r$ of the disk centred at the origin that holds the point with probability $\frac12$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c05:ex:bent}
+\emph{The bent wire.} A wire is bent into a right angle with two arms of length $d/2$, and thrown on boards of width $d$: the position of the corner across the boards is uniform modulo $d$, the direction $\alpha$ of the first arm is uniform on $[0,2\pi)$, independent of it, and the second arm points in the direction $\alpha+\pi/2$. Show that the wire crosses a line twice with probability $(2-\sqrt2)/(2\pi)$, and that it crosses at least once with probability $(2+\sqrt2)/(2\pi)\approx0.543$. Compare with a straight needle of length $d$.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:counter}
-The area of a triangle is half base times height. For $n=2^m$ the intervals $[2^{-m-1},2^{-m})$ are disjoint, and the tent of that index has integral $1/8$ on each of them. An integrable dominant would then have infinite integral. The height $1/(4|x|)$ is the maximum of $n(1-n|x|)$ at the real number $n=1/(2|x|)$. It is not the height of an integer-indexed tent unless that number is an integer.
+The area of a triangle is half base times height. For $n=2^m$ the intervals $[2^{-m-1},2^{-m})$ are disjoint, and the tent of that index has integral $1/8$ on each of them. An integrable roof would then have infinite integral.
 \end{hint}
 \begin{hint}{ex:densityunique}
 Differentiate $\int_0^x(f-g)$ by the fundamental theorem.
@@ -522,30 +625,39 @@ $P(Y\le y)=P(U\le\sqrt y)$ for $y\in(0,1)$. Differentiate, then integrate $y$ ti
 \begin{hint}{ex:radius}
 $U=e^{-R^2/2}$, and $U$ is uniform.
 \end{hint}
-
-
 \begin{hint}{pb:passone}
 Condition on the first uniform and integrate. For a positive integer, $\mathbb E[N]=\sum_{n\ge0}P(N>n)$ and $\mathbb E[N^2]=\sum_{k\ge1}(2k-1)P(N\ge k)$.
 \end{hint}
 \begin{hint}{pb:stick}
 The ordered breaks have density $(n-1)!$. The spacing map is triangular. Each spacing then has tail $(1-t)^{n-1}$, and two long pieces cannot occur together.
 \end{hint}
+\begin{hint}{c05:ex:memory}
+Write the conditional probability as a ratio of two tails.
+\end{hint}
+\begin{hint}{c05:ex:disk}
+$X^2+Y^2=R^2=-2\ln U$.
+\end{hint}
+\begin{hint}{c05:ex:bent}
+The two arms rise or fall by $(d/2)\sin\alpha$ and $(d/2)\cos\alpha$. Two crossings happen when one line lies between the corner and both ends. Then use the workshop's expected count.
+\end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:counter}
 \idea A tall thin tent has area $1$ and disappears at each fixed $x\ne0$. No single integrable function sits above all of them.
-\writeup The graph consists of two right triangles of base $1/n$ and height $n$, or one triangle of base $2/n$ and height $n$. Its area is $\tfrac12\cdot(2/n)\cdot n=1$. For $x\ne0$, eventually $1/n<|x|$, so $f_n(x)=0$. At $0$, $f_n(0)=n$ does not converge to $0$, but a single point does not affect the integral of the limit if one sets the limit equal to $0$ everywhere. If a continuous $g$ dominated every tent, it would satisfy $g(0)\ge f_n(0)=n$ for every $n$, which is impossible for a real-valued continuous function. Moreover, $f_n$ does not converge to a finite value at $0$ and does not converge uniformly on any interval containing $0$. Thus neither the local-uniform-convergence hypothesis nor the continuous-dominant hypothesis of Theorem~\ref{thm:dct} holds. No integrable dominant exists either. For $n=2^m$ with $m\ge1$, the half-open interval $I_m=[2^{-m-1},2^{-m})$ runs from $1/(2n)$ to $1/n$. On it the tent falls linearly from height $n/2$ to height $0$, so its integral over $I_m$ is the triangular area $\tfrac12\cdot(1/(2n))\cdot(n/2)=1/8$. These intervals are pairwise disjoint: the right endpoint of $I_{m+1}$ is the left endpoint of $I_m$, and that point belongs only to $I_m$. Any function sitting above every tent therefore has integral at least $\sum_{m\ge1}1/8=\infty$. Pointwise convergence away from a single point is not enough for the stated theorem.
+\writeup The graph is a triangle of base $2/n$ and height $n$, so its area is $\tfrac12\cdot(2/n)\cdot n=1$. For $x\ne0$, eventually $1/n<|x|$, and then $f_n(x)=0$. At $0$, $f_n(0)=n$ does not converge, but a single point does not affect the integral of the limit, which we may take to be $0$ everywhere.
+
+Theorem~\ref{thm:dct} asks for two things, and both fail. The convergence is not uniform on any interval containing $0$, since $f_n(0)=n$. And there is no roof. A continuous $g$ above every tent would need $g(0)\ge n$ for every $n$. In fact no integrable roof exists at all. For $n=2^m$ with $m\ge1$, the interval $I_m=[2^{-m-1},2^{-m})$ runs from $1/(2n)$ to $1/n$. On it the tent falls linearly from height $n/2$ to $0$, so its integral over $I_m$ is $\tfrac12\cdot(1/(2n))\cdot(n/2)=1/8$. These intervals are disjoint: the right end of $I_{m+1}$ is the left end of $I_m$, and that point belongs only to $I_m$. A function above every tent has integral at least $\sum_{m\ge1}1/8=\infty$. Pointwise convergence away from one point is not enough.
 \end{solution}
 
 \begin{solution}{ex:densityunique}
 \idea The fundamental theorem recovers a continuous integrand from its integrals.
-\writeup Let $H(x)=\int_0^x(f-g)$. Then $H$ is identically $0$, and $H'=f-g$ by Volume~1, Chapter~8. So $f=g$.
+\writeup Let $H(x)=\int_0^x(f-g)$. The hypothesis makes $H$ identically $0$, and $H'=f-g$ by Volume~1, Chapter~8. So $f=g$.
 \end{solution}
 
 \begin{solution}{ex:tail}
-\idea The Gaussian decay beats any polynomial, and the comparison $t\ge x$ turns the integral into an exact derivative.
-\writeup For $t\ge x>0$, $e^{-t^2/2}\le (t/x)e^{-t^2/2}$. Integrate both sides from $x$ to $\infty$. The right-hand side equals $e^{-x^2/2}/x$. Divide by $\sqrt{2\pi}$ to pass from the integrand of $\phi$ to the probability.
+\idea The comparison $t\ge x$ turns the integrand into an exact derivative.
+\writeup For $t\ge x>0$, $e^{-t^2/2}\le (t/x)e^{-t^2/2}$. Integrate from $x$ to $\infty$. The right side gives $e^{-x^2/2}/x$. Divide by $\sqrt{2\pi}$ to pass from the integrand of $\phi$ to the probability $P(Z>x)$.
 \end{solution}
 
 \begin{solution}{ex:cauchy}
@@ -554,27 +666,27 @@ The ordered breaks have density $(n-1)!$. The spacing map is triangular. Each sp
 \end{solution}
 
 \begin{solution}{ex:gamma}
-\idea Each integration by parts lowers the power by one and produces a factor $n$.
-\writeup $I_1=\int_0^{\infty}e^{-x}\,\dd x=1$. For $n\ge1$, integrate $I_{n+1}=\int_0^{\infty}x^n e^{-x}\,\dd x$ by parts: $u=x^n$, $\mathrm dv=e^{-x}\,\dd x$, so $\mathrm du=nx^{n-1}\,\dd x$ and $v=-e^{-x}$. The boundary term $[-x^n e^{-x}]_0^{\infty}$ is $0$, because $x^n e^{-x}\to0$ at infinity by comparing with the series for $e^{x}$. Thus $I_{n+1}=n I_n$, and $I_n=(n-1)!$.
+\idea Each integration by parts lowers the power by one and brings out a factor $n$.
+\writeup $I_1=\int_0^{\infty}e^{-x}\,\dd x=1$. For $n\ge1$, integrate $I_{n+1}=\int_0^{\infty}x^n e^{-x}\,\dd x$ by parts with $u=x^n$ and $\mathrm dv=e^{-x}\,\dd x$, so $\mathrm du=nx^{n-1}\,\dd x$ and $v=-e^{-x}$. The boundary term $[-x^n e^{-x}]_0^{\infty}$ is $0$, because $x^n e^{-x}\to0$ at infinity by comparison with the series for $e^{x}$. So $I_{n+1}=n I_n$, and $I_n=(n-1)!$.
 \end{solution}
 
 \begin{solution}{ex:order}
-\idea One sample sits in a small bin at $t$, $k-1$ sit below, and the rest sit above. The mean is a ratio of factorials, from one integration by parts at a time.
-\writeup Choose which one of the $n$ samples falls in $(t,t+\Delta t)$, which $k-1$ of the others fall in $[0,t]$, and put the rest in $(t+\Delta t,1]$. For $0<t<t+\Delta t<1$ that probability is
+\idea One sample sits in a small bin at $t$, $k-1$ sit below, and the rest sit above. The mean is a ratio of factorials, found one integration by parts at a time.
+\writeup Choose which of the $n$ samples falls in $(t,t+\Delta t)$, which $k-1$ of the others fall in $[0,t]$, and put the rest in $(t+\Delta t,1]$. For $0<t<t+\Delta t<1$ that probability is
 \[
  n\binom{n-1}{k-1}\,(\Delta t)\,t^{k-1}(1-t-\Delta t)^{n-k}.
 \]
-The factor $(1-t-\Delta t)^{n-k}=(1-t)^{n-k}+O(\Delta t)$. The probability that two or more samples fall in the small interval is at most $\binom{n}{2}(\Delta t)^2$. Dividing the whole probability by $\Delta t$ and sending $\Delta t\to0$ gives the density $n\binom{n-1}{k-1}t^{k-1}(1-t)^{n-k}$ on $(0,1)$.
+The factor $(1-t-\Delta t)^{n-k}$ equals $(1-t)^{n-k}+O(\Delta t)$. The probability that two or more samples fall in the small interval is at most $\binom{n}{2}(\Delta t)^2$. Divide by $\Delta t$ and let $\Delta t\to0$: the density is $n\binom{n-1}{k-1}t^{k-1}(1-t)^{n-k}$ on $(0,1)$.
 
 Set $I(k,m)=\int_0^1 t^k(1-t)^m\,\dd t$ for integers $k,m\ge0$. For $k\ge1$, integrate by parts with $u=t^k$ and $\mathrm dv=(1-t)^m\,\dd t$. Then $\mathrm du=kt^{k-1}\,\dd t$ and $v=-(1-t)^{m+1}/(m+1)$. The boundary term vanishes at both ends, and
 \[
  I(k,m)=\frac{k}{m+1}I(k-1,m+1).
 \]
-Iterate until the power of $t$ is gone:
+Repeat until the power of $t$ is gone:
 \[
  I(k,m)=\frac{k!}{(m+1)\cdots(m+k)}I(0,m+k)=\frac{k!\,m!}{(m+k+1)!},
 \]
-because $I(0,r)=\int_0^1(1-t)^r\,\dd t=1/(r+1)$. Therefore
+because $I(0,r)=\int_0^1(1-t)^r\,\dd t=1/(r+1)$. So
 \[
  \int_0^1 t^{k}(1-t)^{n-k}\,\dd t=I(k,n-k)=\frac{k!(n-k)!}{(n+1)!}.
 \]
@@ -584,41 +696,41 @@ The mean is
  =n\cdot\frac{(n-1)!}{(k-1)!(n-k)!}\cdot\frac{k!(n-k)!}{(n+1)!}
  =\frac{k}{n+1}.
 \]
+For $n=2$ this is $\frac13$ and $\frac23$, the two breaks of the opening question.
 \end{solution}
 
 \begin{solution}{ex:cantor}
-\idea The series for $X$ is a ternary expansion that never uses the digit $1$. The removed middle thirds are exactly the numbers that are forced to use the digit $1$.
-\writeup (a) Stage $0$ is $[0,1]$, length $1$. Each stage removes the open middle third of every remaining closed interval, and leaves two closed intervals of one third the length. After $n$ stages, $2^n$ intervals of length $3^{-n}$ remain, with total length $(2/3)^n\to0$. The set $C$ is contained in the remaining set at every stage.
+\idea The series for $X$ is a ternary expansion that never uses the digit $1$. The removed middle thirds are exactly the numbers forced to use the digit $1$.
+\writeup (a) Stage $0$ is $[0,1]$, of length $1$. Each stage removes the open middle third of every remaining closed interval and leaves two closed intervals of a third the length. After $n$ stages, $2^n$ intervals of length $3^{-n}$ remain, with total length $(2/3)^n\to0$. The set $C$ lies in the remaining set at every stage.
 
-(b) The number $X$ has ternary expansion $0.(2B_1)(2B_2)(2B_3)\ldots$, because $2B_k\in\{0,2\}$. So $X\in C$ for every outcome. A base-$3$ expansion that uses only the digits $0$ and $2$ is unique: the other expansion of an endpoint uses a digit $1$, which this series never produces. Each $x\in C$ therefore has exactly one bit-string preimage. A single infinite bit string has probability $0$, being contained in cylinders of length $2^{-N}$ for every $N$.
+(b) The number $X$ has ternary expansion $0.(2B_1)(2B_2)(2B_3)\ldots$, because $2B_k\in\{0,2\}$. So $X\in C$ for every outcome. A base-$3$ expansion that uses only the digits $0$ and $2$ is unique: the other expansion of an endpoint uses a digit $1$, which this series never produces. Each $x\in C$ therefore has exactly one bit-string preimage. A single infinite bit string has probability $0$, since it lies in cylinders of probability $2^{-N}$ for every $N$.
 
-(c) We can check continuity without assuming an unproved general continuity theorem for probabilities. Fix $x$ and $\varepsilon>0$. At stage $n$ of the construction, each retained interval carries probability $2^{-n}$, and at most two such intervals can meet a sufficiently short interval around $x$ (their distinct interiors have a positive gap unless they share an endpoint). Choose $n$ with $2^{1-n}<\varepsilon$, then choose the neighbourhood small enough to meet at most two stage-$n$ intervals. Its probability is at most $2^{1-n}<\varepsilon$, proving continuity of $P(X\le x)$. Suppose a continuous $f$ were a density. On each removed middle-third interval the probability is $0$, so $\int f=0$ there, and continuity forces $f=0$ on that interval. Every subinterval of $[0,1]$ meets a removed middle third. An interval already inside an earlier removal, such as $(0.4,0.5)$ inside $(1/3,2/3)$, contains no later removal, but it meets the removal that contains it. The union of the removed intervals is therefore dense. A continuous function that vanishes on a dense set vanishes throughout $[0,1]$. In fact our argument proves something stronger than the exercise asks: a density continuous \emph{except at finitely many points}, as in Definition~\ref{def:density}, would be zero at every continuity point in $[0,1]$ for the same reason. The finite exceptional set does not change its integral. The putative density must also vanish at every continuity point outside $[0,1]$, since every interval wholly outside has probability zero. Thus its integral would be $0$, contradicting the required total probability $1$. This law has a continuous distribution function but no density of the kind allowed in this chapter.
+(c) Continuity can be checked directly. Fix $x$ and $\varepsilon>0$. At stage $n$, each retained interval carries probability $2^{-n}$, and a short enough interval around $x$ meets at most two of them, since distinct retained intervals are separated by a removed gap unless they share an endpoint. Choose $n$ with $2^{1-n}<\varepsilon$, then a neighbourhood of $x$ that meets at most two stage-$n$ intervals. Its probability is at most $2^{1-n}<\varepsilon$, so $P(X\le x)$ is continuous.
+
+Suppose a continuous $f$ were a density. On each removed middle third the probability is $0$, so $\int f=0$ there, and continuity forces $f=0$ on that interval. Every subinterval of $[0,1]$ meets a removed middle third. An interval inside an earlier removal, such as $(0.4,0.5)$ inside $(1/3,2/3)$, meets the removal that contains it. So the removed intervals are dense, and a continuous function that vanishes on a dense set vanishes on $[0,1]$. The same argument handles a density continuous except at finitely many points, as in Definition~\ref{def:density}: it vanishes at every continuity point in $[0,1]$, and the finitely many exceptions do not change the integral. It also vanishes at continuity points outside $[0,1]$, since intervals there have probability zero. Its integral would be $0$, not $1$. This law has a continuous distribution function and no density of the kind allowed in this chapter.
 \end{solution}
 
 \begin{solution}{ex:usquare}
-\idea Squaring folds nothing on $(0,1)$, because the square root is the inverse there.
-\writeup For $y\in(0,1)$, $P(Y\le y)=P(U\le\sqrt y)=\sqrt y$, since $U$ is uniform on $(0,1)$. The distribution function is $0$ for $y\le0$ and $1$ for $y\ge1$. Differentiating on $(0,1)$ gives $1/(2\sqrt y)$. The limit at $0$ is infinite, and the integral from $\varepsilon$ to $1$ tends to $1$ as $\varepsilon\downarrow0$, so this is a density under the improper-integral clause of the definition. Then
+\idea On $(0,1)$ the square root undoes the square, so the CDF of $Y$ is a CDF of $U$ in disguise.
+\writeup For $y\in(0,1)$, $P(Y\le y)=P(U\le\sqrt y)=\sqrt y$. The CDF is $0$ for $y\le0$ and $1$ for $y\ge1$. Differentiating on $(0,1)$ gives the density $1/(2\sqrt y)$. It blows up at $0$, but the integral from $\varepsilon$ to $1$ tends to $1$ as $\varepsilon\downarrow0$, so it is a density under the improper-integral clause of the definition. Then
 \[
  \mathbb E[Y]=\lim_{\varepsilon\downarrow0}\int_\varepsilon^1 y\cdot\frac{1}{2\sqrt y}\,\dd y=\int_0^1\frac12 y^{1/2}\,\dd y=\frac13.
 \]
-The same number is $\mathbb E[U^2]=\int_0^1 u^2\,\dd u=1/3$, which is the definition of the expectation for this bounded continuous function of $U$.
+The same number is $\mathbb E[U^2]=\int_0^1 u^2\,\dd u=1/3$, the expectation of the bounded continuous function $u\mapsto u^2$ of $U$.
 \end{solution}
 
 \begin{solution}{ex:radius}
-\idea Box--Muller sets $U=e^{-R^2/2}$, and $U$ is uniform, so $R^2$ is a transformation of a uniform.
-\writeup $P(R^2>t)=P(-2\ln U>t)=P(U<e^{-t/2})=e^{-t/2}$ for $t>0$, because $U$ is uniform on $(0,1)$ and $-2\ln u$ is decreasing in $u$. The survival function $e^{-t/2}$ is the exponential law of rate $1/2$, whose density is $\tfrac12 e^{-t/2}$.
+\idea Box--Muller sets $U=e^{-R^2/2}$, so $R^2$ is a transformation of a uniform.
+\writeup $P(R^2>t)=P(-2\ln U>t)=P(U<e^{-t/2})=e^{-t/2}$ for $t>0$, because $U$ is uniform on $(0,1)$ and $-2\ln u$ is decreasing. The survival function $e^{-t/2}$ is that of the exponential law of rate $1/2$, whose density is $\tfrac12 e^{-t/2}$.
 \end{solution}
 
-
 \begin{solution}{pb:passone}
-\idea The sum stays at most $1$ on a simplex, and the volume of that simplex is $1/n!$. The same volume is the probability of an increasing run.
-\writeup (a) The event $N>n$ is $U_1+\cdots+U_n\le1$. More generally, for $0\le x\le1$ the probability $P(U_1+\cdots+U_n\le x)$ equals $x^n/n!$. For $n=1$ this is the length of $[0,x]$. If it holds for $n-1$, condition on $U_n=t$: the event requires $0\le t\le x$ and a sum of $n-1$ independent uniforms at most $x-t$, so
+\idea The sum stays at most $1$ on a simplex, whose volume is $1/n!$. The same volume is the probability of an increasing run.
+\writeup (a) The event $N>n$ is $U_1+\cdots+U_n\le1$. More generally, for $0\le x\le1$, $P(U_1+\cdots+U_n\le x)=x^n/n!$. For $n=1$ this is the length of $[0,x]$. If it holds for $n-1$, condition on $U_n=t$: the event needs $0\le t\le x$ and a sum of $n-1$ independent uniforms at most $x-t$, so
 \[
  P(U_1+\cdots+U_n\le x)=\int_0^x\frac{(x-t)^{n-1}}{(n-1)!}\,\mathrm dt=\frac{x^n}{n!}.
 \]
-Thus $P(N>n)=1/n!$.
-
-Since $N$ is a positive integer, $N=\sum_{n\ge0}\mathbf 1_{N>n}$ and
+So $P(N>n)=1/n!$. Since $N$ is a positive integer, $N=\sum_{n\ge0}\mathbf 1_{N>n}$ and
 \[
  \mathbb E[N]=\sum_{n\ge0}\frac1{n!}=e.
 \]
@@ -626,36 +738,69 @@ Also $N^2=\sum_{k\ge1}(2k-1)\mathbf 1_{N\ge k}$, so
 \[
  \mathbb E[N^2]=\sum_{k\ge1}(2k-1)P(N\ge k)=\sum_{j\ge0}\frac{2j+1}{j!},
 \]
-where $j=k-1$ and $P(N\ge k)=P(N>k-1)=1/(k-1)!$. Split the series: $\sum j/j!=\sum_{j\ge1}1/(j-1)! =e$ and $\sum 1/j!=e$, hence $\mathbb E[N^2]=2e+e=3e$. The variance is $3e-e^2$.
+with $j=k-1$ and $P(N\ge k)=P(N>k-1)=1/(k-1)!$. Split the series: $\sum_j j/j!=\sum_{j\ge1}1/(j-1)! =e$ and $\sum_j 1/j!=e$, so $\mathbb E[N^2]=2e+e=3e$. The variance is $3e-e^2\approx0.766$.
 
-(b) Any of the $k!$ orders of $(U_1,\ldots,U_k)$ is equally likely, so $P(U_1<\cdots<U_k)=1/k!$. The opening run has length at least $k$ on the event $U_1\le\cdots\le U_k$. That event differs from the strict chain by ties, and a tie has probability $0$. Therefore $P(L+1>k)=P(L\ge k)=1/k!=P(N>k)$. The two positive integers have the same tail, hence the same law.
+(b) The $k!$ orders of $(U_1,\ldots,U_k)$ are equally likely, so $P(U_1<\cdots<U_k)=1/k!$. The opening run has length at least $k$ on the event $U_1\le\cdots\le U_k$, which differs from the strict chain by ties of probability $0$. So $P(L+1>k)=P(L\ge k)=1/k!=P(N>k)$. The two positive integers have the same tails, hence the same law.
 
 (c) Consider the set of $(x_1,\ldots,x_n)$ with every $x_i\ge0$ and $x_1+\cdots+x_n\le1$. The map
 \[
  (x_1,\ldots,x_n)\mapsto(x_1,\,x_1+x_2,\,\ldots,\,x_1+\cdots+x_n)
 \]
-is linear and triangular, with ones on the diagonal, so its determinant is $1$. Integrating one coordinate at a time, each new coordinate differs from the previous one by the coordinate being integrated, and the derivative of that step is $1$. The integral is unchanged, so the map preserves volume. It sends the simplex onto $\{0\le y_1\le\cdots\le y_n\le1\}$. The increasing event in part~(b) is that image, up to the ties of probability zero. Its probability equals the volume of the simplex. Integrating one coordinate at a time shows that this volume is $1/n!$, which is the probability already computed.
+is linear and triangular with ones on the diagonal. Integrating one coordinate at a time, each new coordinate is a shift of the coordinate being integrated, so the integral is unchanged and the map preserves volume. It sends the simplex onto $\{0\le y_1\le\cdots\le y_n\le1\}$. The increasing event of part~(b) is that image, up to ties of probability zero, so its probability equals the volume of the simplex, $1/n!$.
 \end{solution}
 
 \begin{solution}{pb:stick}
-\idea Two long pieces cannot fit on one stick. The piece that contains a random point is a length-biased pick of the spacings, and the spacings have a common tail.
-\writeup Let $0<U_{(1)}<\cdots<U_{(n-1)}<1$ be the ordered breaks, and write the spacings as $L_1=U_{(1)}$, $L_j=U_{(j)}-U_{(j-1)}$ for $2\le j\le n-1$, and $L_n=1-U_{(n-1)}$. The unordered sample has density $1$ on the cube. Exactly $(n-1)!$ orders are possible, so the ordered tuple has density $(n-1)!$ on $0<t_1<\cdots<t_{n-1}<1$. This is the count in Proposition~\ref{prop:orderpair}, with $(n-1)!$ preimages instead of two. The map $(L_1,\ldots,L_{n-1})\mapsto(L_1,L_1+L_2,\ldots,L_1+\cdots+L_{n-1})$ is triangular with ones on the diagonal. Integrating one coordinate at a time, each step has derivative $1$, so the integral is unchanged and the density remains $(n-1)!$ on $L_i\ge0$ and $L_1+\cdots+L_{n-1}\le1$.
+\idea Two long pieces cannot fit on one stick. The piece that contains a random point is picked in proportion to its length, and all the spacings have the same tail.
+\writeup Let $0<U_{(1)}<\cdots<U_{(n-1)}<1$ be the ordered breaks, and write the spacings as $L_1=U_{(1)}$, $L_j=U_{(j)}-U_{(j-1)}$ for $2\le j\le n-1$, and $L_n=1-U_{(n-1)}$. The unordered sample has density $1$ on the cube. Exactly $(n-1)!$ orders are possible, so the ordered tuple has density $(n-1)!$ on $0<t_1<\cdots<t_{n-1}<1$, as in Proposition~\ref{prop:orderpair} with $(n-1)!$ preimages instead of two. The map $(L_1,\ldots,L_{n-1})\mapsto(L_1,L_1+L_2,\ldots,L_1+\cdots+L_{n-1})$ is triangular with ones on the diagonal, so it preserves integrals, and the density stays $(n-1)!$ on $L_i\ge0$, $L_1+\cdots+L_{n-1}\le1$.
 
-For $1\le i\le n-1$ and $0\le t\le1$, shift $L_i$ by $t$. The conditions $L_i>t$ and the remaining variables nonnegative with total at most $1$ become a copy of the same simplex scaled to length $1-t$. Part~(a) of Exercise~\ref{pb:passone} gives that simplex volume $(1-t)^{n-1}/(n-1)!$. Multiplying by the density $(n-1)!$ yields $P(L_i>t)=(1-t)^{n-1}$. The last spacing exceeds $t$ exactly when every break lies in $(0,1-t)$, which has the same probability.
+For $1\le i\le n-1$ and $0\le t\le1$, shift $L_i$ by $t$. The conditions $L_i>t$, the other variables nonnegative, and total at most $1$, become a copy of the same simplex scaled to size $1-t$. Exercise~\ref{pb:passone}(a) gives its volume $(1-t)^{n-1}/(n-1)!$. Multiplying by the density $(n-1)!$ gives $P(L_i>t)=(1-t)^{n-1}$. The last spacing exceeds $t$ exactly when every break lies in $(0,1-t)$, which has the same probability.
 
-(a) Take $t=1/2$. Every spacing is at least $1/2$ with probability $2^{1-n}$. Two of them cannot both be strictly longer than $1/2$, because their sum would exceed $1$. The event that two of them equal $1/2$ and the others equal $0$ has probability $0$. The probability that some piece is at least $1/2$ is $n/2^{n-1}$, and the complementary probability is $1-n/2^{n-1}$. For $n=3$ this is $1/4$. Three positive lengths that sum to $1$ form a triangle exactly when each is shorter than $1/2$.
+(a) Take $t=1/2$. Each spacing exceeds $1/2$ with probability $2^{1-n}$. Two spacings cannot both exceed $1/2$, because their sum would exceed $1$, and the event that two of them equal $1/2$ has probability $0$. So the probability that some piece is at least $1/2$ is $n/2^{n-1}$, and the complement has probability $1-n/2^{n-1}$. For $n=3$ this is $1/4$. Three positive lengths with sum $1$ form a triangle exactly when each is shorter than $1/2$.
 
-(b) Given the breaks, $T$ falls in piece $i$ with probability $L_i$. The length found by $T$ therefore has expectation $\mathbb E[\sum_i L_i^2]$. For a random variable $L$ with values in $[0,1]$, $L^2=\int_0^1 2t\,\mathbf 1_{L>t}\,\mathrm dt$, so the expectation is $\int_0^1 2t\,P(L>t)\,\mathrm dt$. The common tail $P(L_1>t)=(1-t)^{n-1}$ gives
+(b) Given the breaks, $T$ falls in piece $i$ with probability $L_i$. So the length found by $T$ has expectation $\mathbb E[\sum_i L_i^2]$. For $L$ with values in $[0,1]$, $L^2=\int_0^1 2t\,\mathbf 1_{L>t}\,\mathrm dt$, so $\mathbb E[L^2]=\int_0^1 2t\,P(L>t)\,\mathrm dt$. The common tail gives
 \[
- \mathbb E[L_1^2]=\int_0^1 2t\,P(L_1>t)\,\mathrm dt=\int_0^1 2t(1-t)^{n-1}\,\mathrm dt.
+ \mathbb E[L_1^2]=\int_0^1 2t(1-t)^{n-1}\,\mathrm dt.
 \]
-The substitution $u=1-t$ produces $2\int_0^1(u^{n-1}-u^n)\,\mathrm du=2/n-2/(n+1)=2/(n(n+1))$. Summing the $n$ identical expectations yields $2/(n+1)$.
+The substitution $u=1-t$ gives $2\int_0^1(u^{n-1}-u^n)\,\mathrm du=2/n-2/(n+1)=2/(n(n+1))$. The $n$ equal terms add to $2/(n+1)$. For $n=2$ pieces, that would be $\frac23$: the piece under a random point is longer than the average piece, $\frac12$, because long pieces are easier to hit.
+\end{solution}
+
+\begin{solution}{c05:ex:memory}
+\idea For an exponential, the tail is a power $e^{-\lambda t}$, and powers turn sums into products.
+\writeup The event $X>s+t$ lies inside $X>s$, so
+\[
+ P(X>s+t\mid X>s)=\frac{P(X>s+t)}{P(X>s)}=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=P(X>t).
+\]
+For the bulb, the mean is $1/\lambda=1000$ hours. The $2000$ hours already burned are forgotten, and the chance of another $1000$ is $e^{-1}\approx0.368$, the same as for a new bulb.
+\end{solution}
+
+\begin{solution}{c05:ex:disk}
+\idea The squared radius is exponential of rate $\frac12$, by Exercise~\ref{ex:radius}.
+\writeup The point lies in the disk of radius $r$ when $R^2\le r^2$. Since $P(R^2>s)=e^{-s/2}$, this has probability $1-e^{-r^2/2}$. For $r=1$ it is $1-e^{-1/2}\approx0.393$. A standard normal coordinate lies in $(-1,1]$ with probability $0.683$, but the pair is in the unit disk only $39\%$ of the time. For probability $\frac12$, solve $e^{-r^2/2}=\frac12$: $r=\sqrt{2\ln2}\approx1.177$.
+\end{solution}
+
+\begin{solution}{c05:ex:bent}
+\idea The wire spans less than one board, so it meets at most one line, and it meets that line twice exactly when both arms reach across it. The expected count, $2/\pi$, then gives the rest.
+\writeup The first arm points in direction $(\cos\alpha,\sin\alpha)$ and the second in $(-\sin\alpha,\cos\alpha)$. Measured across the boards, their ends are displaced from the corner by $(d/2)\sin\alpha$ and $(d/2)\cos\alpha$. Let $H\in[0,d)$ be the distance from the corner up to the next line; it is uniform and independent of $\alpha$, and the next line below is at distance $d-H$.
+
+The solution of the workshop mission shows that the wire never reaches two different lines. So two crossings happen exactly when both arms cross the line above, or both cross the line below. Both cross the line above when $\sin\alpha>0$, $\cos\alpha>0$, and $H<(d/2)\min(\sin\alpha,\cos\alpha)$. Given such an $\alpha$, this has probability $\frac12\min(\sin\alpha,\cos\alpha)$. Both cross the line below when $\sin\alpha<0$, $\cos\alpha<0$, and $d-H<(d/2)\min(|\sin\alpha|,|\cos\alpha|)$, with the same conditional probability. The two quadrants contribute equally, so
+\[
+ P(N=2)=2\cdot\frac1{2\pi}\int_0^{\pi/2}\frac12\min(\sin\alpha,\cos\alpha)\,\dd\alpha
+ =\frac1{2\pi}\cdot2\int_0^{\pi/4}\sin\alpha\,\dd\alpha
+ =\frac{2-\sqrt2}{2\pi}\approx0.093.
+\]
+Here the integral over $[0,\pi/2]$ was split at $\pi/4$, where sine and cosine cross, and the two halves are equal by the symmetry $\alpha\mapsto\pi/2-\alpha$. The workshop gives $\mathbb E[N]=2/\pi$, and $\mathbb E[N]=P(N=1)+2P(N=2)$. So
+\[
+ P(N\ge1)=P(N=1)+P(N=2)=\frac2\pi-P(N=2)=\frac{4-(2-\sqrt2)}{2\pi}=\frac{2+\sqrt2}{2\pi}\approx0.543.
+\]
+A straight needle of length $d$ crosses with probability $2/\pi\approx0.637$. Bending keeps the expected count but lets some throws spend two crossings on one line, so fewer throws cross at all.
 \end{solution}
 
 \section*{Sources and further reading}
 
 \begin{enumerate}
-\item G.~Vitali, Sul problema della misura dei gruppi di punti di una retta, Bologna, 1905. The obstruction to a length for every subset, under countable additivity and translation invariance.
-\item Volume~1, Chapter~8, for the integral as Volume~1 axiomatized it, the fundamental theorem, and $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$.
+\item G.~Vitali, \emph{Sul problema della misura dei gruppi di punti di una retta}, Bologna, 1905. A set of real numbers with no translation-invariant, countably additive length.
+\item Volume~1, Chapter~8, for the integral, the fundamental theorem, and $\int_0^{\infty}e^{-u^2}\,\dd u=\sqrt{\pi}/2$.
+\item J.~Bertrand, \emph{Calcul des probabilit\'es}, Gauthier-Villars, 1889. The three chords of Theorem~\ref{thm:bertrand}.
+\item G.-L. Leclerc, comte de Buffon, \emph{Essai d'arithm\'etique morale}, in the \emph{Histoire naturelle}, suppl\'ement, tome~4, 1777. The needle of Theorem~\ref{thm:buffon}.
 \item G.~E.~P.~Box and M.~E.~Muller, A note on the generation of random normal deviates, \emph{Ann.\ Math.\ Statist.} \textbf{29} (1958), 610--611. Theorem~\ref{thm:boxmuller}.
 \end{enumerate}

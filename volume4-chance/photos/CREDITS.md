@@ -37,3 +37,22 @@ public-domain claim there is not a clean licence for that plate.
 | `figures/ch08-reflectstep.tex` | One walk of length 8, first hit of height 2 at time 2, and the path with only that initial segment reflected. | Heights \(0,1,2,3,2,1,2,1,2\) and \(4,3,2,3,2,1,2,1,2\). This is the first step of the proof of Theorem `thm:rwreflect`, not the later translation and sign flip. |
 
 Older plates already in `figures/` were not redrawn.
+
+## Portraits
+
+Ten portraits are copies of files already in the series, with the same
+credits; each chapter caption repeats the credit. No scene was edited. Print
+height is the series cap of 1.65 in, or pixel-height/300 when that is shorter.
+
+| Local file | Copied from | Credit (as printed) |
+| --- | --- | --- |
+| `pascal.jpg` | `volume1-first-principles/photos/` | Blaise Pascal (1623–1662). Anonymous copy of a portrait by François Quesnel, c. 1690, Palace of Versailles. Public domain, via Wikimedia Commons. |
+| `fermat.jpg` | `volume1-first-principles/photos/` | Pierre de Fermat (c. 1607–1665). Portrait, seventeenth century, artist unknown. Public domain, via Wikimedia Commons. |
+| `demoivre.jpg` | `volume1-first-principles/photos/` | Abraham de Moivre (1667–1754). Portrait, 1736, artist unknown. Public domain, via Wikimedia Commons. |
+| `chebyshev.jpg` | `volume1-first-principles/photos/` | Pafnuty Chebyshev (1821–1894). Photograph, c. 1890. Public domain, via Wikimedia Commons. |
+| `erdos.jpg` | `volume1-first-principles/photos/` | Paul Erdős (1913–1996) in Budapest, 1992. Photograph by Topsy Kretts, CC BY 3.0, via Wikimedia Commons. |
+| `poisson.jpg` | `volume5-calculation/photos/` | Siméon Denis Poisson (1781–1840). Lithograph by François-Séraphin Delpech, after Nicolas Eustache Maurin. Public domain. |
+| `borel.jpg` | `volume7-spaces/photos/` | Émile Borel (1871–1956). Autochrome by Auguste Léon, Boulogne, 6 January 1918. Public domain, via Wikimedia Commons. |
+| `vitali.jpg` | `volume7-spaces/photos/` | Giuseppe Vitali (1875–1932). Photograph, about 1920, author unknown. Public domain, via Wikimedia Commons. |
+| `kolmogorov.jpg` | `volume7-spaces/photos/` | Andrey Kolmogorov (1903–1987). Photograph by Konrad Jacobs. Mathematisches Forschungsinstitut Oberwolfach, photo 7493. CC BY-SA 2.0 de. |
+| `lyapunov.jpg` | `volume8-analysis/photos/` | Aleksandr Lyapunov (1857–1918). Photographer unknown, published by 1908. Public domain, via Wikimedia Commons. |

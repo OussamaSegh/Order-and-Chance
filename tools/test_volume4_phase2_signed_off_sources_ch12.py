@@ -25,12 +25,13 @@ SOURCE = Path(__file__).resolve().parents[1] / "volume4-chance" / "chapters" / "
 # Labels unchanged. Not a new sign-off.
 # 2026-11-28 round 6: subadditivity bounds the union of the covering cubes by the sum of their masses.
 # Labels unchanged. Not a new sign-off.
-BLOB = "469320b99e879ff6d915844a1a9620f09313bca7"
+BLOB = "31c6453c7300a605ab0218ab6b7413a0c7553340"
 PROOFS = """prop:bmgauss lem:levylevel thm:levy prop:scaling lem:squares
 thm:qv thm:dyadicito thm:pwz prop:bmmart prop:restart
 thm:reflection prop:bmsquare""".split()
 EXERCISES = """ex:maxjoint ex:bridge ex:zeros ex:hittingdensity
-ex:pvariation ex:putcall ex:onestep""".split()
+ex:pvariation ex:putcall ex:onestep
+c12:ex:scale c12:ex:qvlevel c12:ex:median c12:ex:onestepcall c12:ex:twotimes""".split()
 
 
 def git_blob_sha(data):
