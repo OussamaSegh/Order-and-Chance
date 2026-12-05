@@ -17,7 +17,7 @@ Now let the game run. Sooner or later a tail comes, and from then on the fortune
 \end{figure}
 
 Jean Ville used betting strategies like this one in his 1939 thesis on random sequences, and his thesis brought the word ``martingale'' into probability. Joseph Doob built the general theory in the 1940s and collected it in his book \emph{Stochastic Processes} (1953).
-% PORTRAIT: Jean Ville — his 1939 thesis named the martingale and proved the inequality of the last section.
+% PORTRAIT: Jean Ville — his 1939 thesis brought the word martingale into probability and proved the inequality of the last section.
 
 This chapter needs the conditional expectation of Volume~7 and the martingales of Volume~4. The first job is to find the condition that stops the leak. It is uniform integrability. With it, a martingale is a list of predictions of one final value, and optional stopping holds at every stopping time, bounded or not.
 
@@ -220,9 +220,26 @@ For the fair game $p=q$, the walk does reach $a$ almost surely, while $\mathbb E
 
 \section{Martingales that run backwards}
 
-Martingales accumulate information. Sometimes the natural structure \emph{forgets} it: a decreasing sequence of $\sigma$-algebras $\mathcal G_0\supseteq\mathcal G_1\supseteq\cdots$, and
-the predictions $\mathbb E[X\mid\mathcal G_n]$ of a fixed variable with less and less information. These \emph{backward martingales} converge even more easily than forward ones: they are
-automatically uniformly integrable.
+So far information grew: each toss told us more. Here is a natural case where it shrinks.
+
+\begin{examplex}[forgetting the order of dice]\label{c9:exa:dice}
+Roll a die again and again. The first five rolls are $6,2,5,5,3$. A friend shows you the whole infinite sequence of rolls, with one twist: the first $n$ rolls are shuffled, so you see their values but not their order. What is your best guess for the first roll?
+\begin{itemize}
+\item With $n=1$ nothing is hidden. The guess is $6$.
+\item With $n=2$ you see the values $\{6,2\}$ in an unknown order. Each is the first roll with chance $\frac12$, so the guess is $\frac{6+2}2=4$.
+\item With $n=3$ you see $\{6,2,5\}$, and the guess is $\frac{13}3\approx4.33$.
+\item With $n=4$ and $n=5$ the guesses are $\frac{18}4=4.5$ and $\frac{21}5=4.2$.
+\end{itemize}
+Each guess is the running mean $S_n/n$. As $n$ grows you know less and less about the first roll, and the guess drifts toward something that no longer depends on the first few rolls at all. For a fair die, that something is $3.5$.
+\end{examplex}
+
+In the example the information decreases: a decreasing sequence of $\sigma$-algebras $\mathcal G_0\supseteq\mathcal G_1\supseteq\cdots$, and predictions $\mathbb E[X\mid\mathcal G_n]$ of one fixed variable from less and less. Read backwards in $n$, from a large $N$ down to $0$, the predictions form an ordinary martingale. That is why they are called \emph{backward martingales}.
+
+\begin{think}
+A forward martingale needs a condition, such as boundedness in $L^1$, before it converges. Does a backward martingale $\mathbb E[X\mid\mathcal G_n]$ need any condition beyond the integrability of $X$?
+\end{think}
+
+It needs none. Run backwards, every one of these martingales ends at the same place, $\mathbb E[X\mid\mathcal G_0]$, so the upcrossing bound never grows with $N$. And they are predictions of one variable, so Lemma~\ref{lem:condui} makes them uniformly integrable for free.
 
 \begin{theorem}[L\'evy's downward theorem]\label{thm:levydown}
 Let $X$ be integrable, $\mathcal G_0\supseteq\mathcal G_1\supseteq\cdots$ $\sigma$-algebras and $\mathcal G_\infty=\bigcap_n\mathcal G_n$. Then
@@ -231,25 +248,28 @@ Let $X$ be integrable, $\mathcal G_0\supseteq\mathcal G_1\supseteq\cdots$ $\sigm
 \]
 \end{theorem}
 \begin{proof}
-Let $M_n=\mathbb E[X\mid\mathcal G_n]$. For fixed $N$, the reversed sequence $M_N,M_{N-1},\dots,M_0$ is a martingale for the increasing filtration $\mathcal G_N\subseteq\cdots\subseteq\mathcal G_0$, by the tower
-rule. Let $a<b$. The upcrossings of $[a,b]$ by this reversed sequence are the downcrossings of $[a,b]$ by $M_0,\dots,M_N$; call their number $D_N$. By the upcrossing inequality (Volume~4, Theorem~11.6) applied
-to the reversed martingale, $(b-a)\,\mathbb ED_N\le\mathbb E[(M_0-a)^-]\le\mathbb E|X|+|a|$, a bound independent of $N$. By monotone convergence, the total number of downcrossings of $[a,b]$ by $(M_n)$ has finite mean, so it is
-finite almost surely. If $\liminf M_n<a<b<\limsup M_n$ there are infinitely many downcrossings; so, taking all rational $a<b$, $M_n$ converges almost surely in $[-\infty,\infty]$. By Fatou's lemma
-$\mathbb E\liminf|M_n|\le\mathbb E|X|$, so the limit $M_\infty$ is finite almost surely. The family $(M_n)$ is uniformly integrable by Lemma~\ref{lem:condui}, so $M_n\to M_\infty$ in $L^1$ by Vitali's theorem.
+\emph{Convergence.} Let $M_n=\mathbb E[X\mid\mathcal G_n]$. Fix $N$. By the tower rule, the reversed sequence $M_N,M_{N-1},\dots,M_0$ is a martingale for the increasing filtration $\mathcal G_N\subseteq\cdots\subseteq\mathcal G_0$.
+Let $a<b$. An upcrossing of $[a,b]$ by the reversed sequence is a downcrossing of $[a,b]$ by $M_0,\dots,M_N$. Call the number of these $D_N$. The upcrossing inequality (Volume~4, Theorem~11.6), applied to the reversed martingale, whose last value is $M_0$, gives
+\[
+(b-a)\,\mathbb ED_N\le\mathbb E[(a-M_0)_+]\le\mathbb E|X|+|a|.
+\]
+The bound does not depend on $N$. By monotone convergence the total number of downcrossings of $[a,b]$ by $(M_n)$ has finite mean, so it is finite almost surely.
+If $\liminf M_n<a<b<\limsup M_n$, there are infinitely many downcrossings. Taking all rational pairs $a<b$, $M_n$ converges almost surely in $[-\infty,\infty]$.
+Fatou's lemma gives $\mathbb E\liminf|M_n|\le\mathbb E|X|$, so the limit $M_\infty$ is finite almost surely. The family $(M_n)$ is uniformly integrable by Lemma~\ref{lem:condui}, so $M_n\to M_\infty$ in $L^1$ by Vitali's theorem.
 
-Taking $M_\infty=\limsup_{n\ge m}M_n$ (where finite), $M_\infty$ is $\mathcal G_m$-measurable for every $m$, hence $\mathcal G_\infty$-measurable. For $A\in\mathcal G_\infty$, $A\in\mathcal G_n$ for all $n$, so
-$\mathbb E[M_n\mathbf 1_A]=\mathbb E[X\mathbf 1_A]$, and letting $n\to\infty$ in $L^1$ gives $\mathbb E[M_\infty\mathbf 1_A]=\mathbb E[X\mathbf 1_A]$.
+\emph{Identifying the limit.} Take the version $M_\infty=\limsup_nM_n$ where this is finite, and $0$ elsewhere. The $\limsup$ does not change if we drop the first $m$ terms, and $M_n$ is $\mathcal G_m$-measurable for $n\ge m$. So $M_\infty$ is $\mathcal G_m$-measurable for every $m$, hence $\mathcal G_\infty$-measurable.
+For $A\in\mathcal G_\infty$ we have $A\in\mathcal G_n$ for all $n$, so $\mathbb E[M_n\mathbf 1_A]=\mathbb E[X\mathbf 1_A]$. Let $n\to\infty$ in $L^1$: $\mathbb E[M_\infty\mathbf 1_A]=\mathbb E[X\mathbf 1_A]$.
 \end{proof}
 
 \subsection*{The strong law, by symmetry}
 
-Here is perhaps the most elegant proof of the strong law of large numbers: the empirical mean is a backward martingale. The decreasing information is ``the values of the sequence, but not
-the order of the first $n$ of them''.
+The dice example said that the running mean is a backward martingale. To make that precise we need the information ``all the values, but not the order of the first $n$''.
 
-Let $X=(X_1,X_2,\dots)$ be a sequence of random variables, viewed as a random element of $\R^\N$. For $n\ge1$, let $\mathcal E_n$ be the $\sigma$-algebra of events $\{X\in B\}$ where $B\subseteq\R^\N$ is
-measurable and invariant under every permutation of the first $n$ coordinates. (Invariant sets form a $\sigma$-algebra, so $\mathcal E_n$ is one.) These decrease, and $\mathcal E_\infty=\bigcap_n\mathcal E_n$ is
-the $\sigma$-algebra of exchangeable events of Chapter~1. (If $A=\{X\in B_n\}$ with $B_n$ invariant under the permutations of the first $n$ coordinates, for each $n$, then $A=\{X\in B\}$ with $B=\bigcup_N\bigcap_{n\ge N}B_n$, which is invariant under every finite permutation.) Any function of $X$ that is symmetric in $X_1,\dots,X_n$, such as $S_n=X_1+\dots+X_n$, or $X_{n+1}$, is $\mathcal E_n$-measurable.
-Recall that $X$ is \emph{exchangeable} if its law is invariant under finite permutations: $(X_{\pi(1)},X_{\pi(2)},\dots)$ has the same law as $X$ for every finite permutation $\pi$. An i.i.d.\ sequence is exchangeable.
+View the sequence $X=(X_1,X_2,\dots)$ as one random element of $\R^\N$. For $n\ge1$, let $\mathcal E_n$ be the $\sigma$-algebra of events $\{X\in B\}$, where $B\subseteq\R^\N$ is measurable and does not change when the first $n$ coordinates are permuted. (Invariant sets form a $\sigma$-algebra, so $\mathcal E_n$ is one.)
+These $\sigma$-algebras decrease. Their intersection $\mathcal E_\infty=\bigcap_n\mathcal E_n$ is the $\sigma$-algebra of exchangeable events of Chapter~1. (If $A=\{X\in B_n\}$ with $B_n$ invariant under the permutations of the first $n$ coordinates, for each $n$, then $A=\{X\in B\}$ with $B=\bigcup_N\bigcap_{n\ge N}B_n$, and this $B$ is invariant under every finite permutation.)
+A function of $X$ that is symmetric in $X_1,\dots,X_n$ is $\mathcal E_n$-measurable. So are $S_n=X_1+\dots+X_n$ and $X_{n+1}$.
+
+Recall that $X$ is \emph{exchangeable} if its law does not change under finite permutations: $(X_{\pi(1)},X_{\pi(2)},\dots)$ has the law of $X$ for every finite permutation $\pi$. An i.i.d.\ sequence is exchangeable. The next lemma is the dice computation in general: given the unordered values, every arrangement is equally likely, so a prediction is an average over arrangements.
 
 \begin{lemma}[symmetrization]\label{lem:symm}
 Let $X$ be exchangeable, $n\ge k\ge1$, and $h:\R^k\to\R$ measurable with $h(X_1,\dots,X_k)$ integrable. Then
@@ -279,20 +299,26 @@ $L=\mathbb E[X_1\mid\mathcal E_\infty]$. Every event of $\mathcal E_\infty$ is e
 constant (as in Corollary~\ref{cor:tailconst}: $c\mapsto P(L\le c)$ takes only the values $0$ and $1$). The constant is $\mathbb EL=\mathbb EX_1$.
 \end{proof}
 
-We proved the strong law in Chapter~2 by Etemadi's method; this proof adds the convergence in $L^1$ for free, and, more importantly, it generalizes at once to averages over pairs, triples and
-so on (Exercise~\ref{ex:ustat}): the statistician's $U$-statistics.
+Chapter~2 proved the strong law by Etemadi's method. This proof gives convergence in $L^1$ as well. It also works at once for averages over pairs, triples and so on (Exercise~\ref{ex:ustat}), which statisticians call $U$-statistics. For the die of the example, the limit is $3.5$, whatever the first rolls were.
 
 \section{De Finetti's theorem}
 
-Bruno de Finetti opened his treatise \emph{Theory of Probability} (1970; English translation 1974) with a provocation set in capital letters:
-``PROBABILITY DOES NOT EXIST''. He meant that probability is not a property of coins or dice, like their mass, but a degree of belief of a person; the
-abandonment of objective probability, he wrote, was as necessary as the abandonment of ``Phlogiston, the Cosmic Ether, Absolute Space and Time, \ldots, or Fairies and Witches''.
-This raises a puzzle. Statisticians speak constantly of ``the unknown probability $\theta$ that this coin falls heads''. If probability does not exist, what are they estimating?
+Bruno de Finetti opened his treatise \emph{Theory of Probability} (1970; English translation 1974) with a sentence in capital letters: ``PROBABILITY DOES NOT EXIST''. He meant that probability is not a property of a coin, like its mass. It is a degree of belief held by a person. Giving up objective probability, he wrote, was as necessary as giving up ``Phlogiston, the Cosmic Ether, Absolute Space and Time, \ldots, or Fairies and Witches''.
+% PORTRAIT: Bruno de Finetti — the representation theorem of this section is his answer to his own slogan.
 
-De Finetti's answer, in a memoir of 1931 and in his lectures at the Institut Henri Poincar\'e in 1935 (published in 1937), was a theorem. Suppose your beliefs about a sequence of tosses are
-\emph{exchangeable}: the order of the results does not matter to you, only how many heads and tails occur. Then, necessarily, you behave exactly as if there were an unknown parameter $\Theta$,
-with some prior law, and the tosses were independent with probability $\Theta$ of heads, given $\Theta$. The ``unknown probability'' is not a physical property; it is the limiting frequency,
-and its existence is a theorem about your beliefs.
+That leaves a puzzle. Statisticians speak all the time of ``the unknown probability $\theta$ that this coin falls heads''. If probability does not exist, what are they estimating? A small example shows the shape of the answer.
+
+\begin{examplex}[a coin drawn from a box]\label{c9:exa:box}
+A box holds two coins: a fair one and a two-headed one. Pick one at random and toss it forever. Let $X_i=1$ if toss $i$ is heads. Conditioning on the coin,
+\[
+P(X_1=1)=\tfrac12\cdot\tfrac12+\tfrac12\cdot1=\tfrac34,\qquad P(X_1=X_2=1)=\tfrac12\cdot\tfrac14+\tfrac12\cdot1=\tfrac58.
+\]
+So $P(X_2=1\mid X_1=1)=\frac{5/8}{3/4}=\frac56$, which is more than $\frac34$. The tosses are not independent: a head is evidence for the two-headed coin. After three heads, $P(X_1=X_2=X_3=1)=\frac12\cdot\frac18+\frac12=\frac9{16}$, and the chance that you hold the two-headed coin has risen from $\frac12$ to $\frac{1/2}{9/16}=\frac89$.
+
+The order of the results does not matter, though. Any sequence of $n$ results with $s$ heads has probability $\frac12\cdot2^{-n}+\frac12\mathbf 1_{\{s=n\}}$, which depends only on $s$ and $n$. The sequence is exchangeable. And the frequency $S_n/n$ tends to $\frac12$ or to $1$: it finds the coin.
+\end{examplex}
+
+De Finetti's theorem says that the example is the general case. In a memoir of 1931, and in lectures at the Institut Henri Poincar\'e in 1935 (published in 1937), he proved the following. Suppose your beliefs about a sequence of tosses are \emph{exchangeable}: the order of the results does not matter to you, only how many heads and tails occur. Then you behave exactly as if a parameter $\Theta$ had been drawn from some prior law, and the tosses were independent with probability $\Theta$ of heads, given $\Theta$. The ``unknown probability'' is not a physical property. It is the limiting frequency, and its existence is a theorem about your beliefs.
 
 \begin{theorem}[de Finetti, 1931]\label{thm:definetti}
 Let $X_1,X_2,\dots$ be an exchangeable sequence with values in $\{0,1\}$, and $S_n=X_1+\dots+X_n$. Then:
@@ -310,26 +336,34 @@ and $\mu$ is the only probability on $[0,1]$ with this property.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-Write $(a)_j=a(a-1)\cdots(a-j+1)$ for the falling factorial. Fix $n$ and $x$ with $s$ ones, and let $m\ge n$. Apply Lemma~\ref{lem:symm} with $k=n$ and $h=\mathbf 1_{\{x\}}$. A tuple of distinct indices
-$(i_1,\dots,i_n)$ in $\{1,\dots,m\}$ has $(X_{i_1},\dots,X_{i_n})=x$ when the $s$ positions where $x$ has a one receive distinct indices $i$ with $X_i=1$, in order, and the others distinct indices
-with $X_i=0$: there are $(S_m)_s(m-S_m)_{n-s}$ such tuples. So
+\emph{The urn formula.} Write $(a)_j=a(a-1)\cdots(a-j+1)$ for the falling factorial. Fix $n$ and $x$ with $s$ ones, and let $m\ge n$. Apply Lemma~\ref{lem:symm} with $k=n$ and $h=\mathbf 1_{\{x\}}$.
+A tuple of distinct indices $(i_1,\dots,i_n)$ in $\{1,\dots,m\}$ has $(X_{i_1},\dots,X_{i_n})=x$ when the $s$ positions where $x$ has a one receive, in order, distinct indices $i$ with $X_i=1$, and the other positions receive distinct indices with $X_i=0$. There are $(S_m)_s(m-S_m)_{n-s}$ such tuples, out of $(m)_n$. So
 \begin{equation}\label{eq:urnformula}
 P\bigl((X_1,\dots,X_n)=x\mid\mathcal E_m\bigr)=\frac{(S_m)_s\,(m-S_m)_{n-s}}{(m)_n}.
 \end{equation}
-For $n=1$ and $x=(1)$ this reads $\mathbb E[X_1\mid\mathcal E_m]=\frac{S_m}m$, which by Theorem~\ref{thm:levydown} converges almost surely to $\Theta=\mathbb E[X_1\mid\mathcal E_\infty]$: this is (a). In general, the left side
-of~\eqref{eq:urnformula} converges almost surely to $P((X_1,\dots,X_n)=x\mid\mathcal E_\infty)$, again by Theorem~\ref{thm:levydown}. On the right, the numerator is a product of $s$ factors $S_m-j$ and $n-s$ factors $m-S_m-j$, and the
-denominator a product of $n$ factors $m-j$, with $j<n$; divided by $m$, each factor tends to $\Theta$, $1-\Theta$ or $1$. So
+\emph{Part (a).} For $n=1$ and $x=(1)$ the formula reads $\mathbb E[X_1\mid\mathcal E_m]=\frac{S_m}m$. By Theorem~\ref{thm:levydown} this converges almost surely to $\Theta=\mathbb E[X_1\mid\mathcal E_\infty]$.
+
+\emph{Parts (b) and (c).} Let $m\to\infty$ in~\eqref{eq:urnformula}. The left side converges almost surely to $P((X_1,\dots,X_n)=x\mid\mathcal E_\infty)$, again by Theorem~\ref{thm:levydown}. On the right, the numerator is a product of $s$ factors $S_m-j$ and $n-s$ factors $m-S_m-j$, and the denominator is a product of $n$ factors $m-j$, always with $j<n$. Divide each factor by $m$. It tends to $\Theta$, to $1-\Theta$ or to $1$. So
 \[
 P\bigl((X_1,\dots,X_n)=x\mid\mathcal E_\infty\bigr)=\Theta^s(1-\Theta)^{n-s}.
 \]
-Since $\Theta$ is $\mathcal E_\infty$-measurable, conditioning both sides on $\sigma(\Theta)\subseteq\mathcal E_\infty$ (tower rule) gives (b), and taking expectations gives the formula in (c).
-For uniqueness: taking $x=(1,\dots,1)$, the formula determines $\int\theta^n\,\mu(\dd\theta)$ for every $n$, hence $\int p\,\dd\mu$ for every polynomial $p$. Polynomials are uniformly dense in the continuous
+Since $\Theta$ is $\mathcal E_\infty$-measurable, conditioning both sides on $\sigma(\Theta)\subseteq\mathcal E_\infty$ (tower rule) gives (b). Taking expectations gives the formula in (c).
+
+\emph{Uniqueness.} Taking $x=(1,\dots,1)$, the formula determines $\int\theta^n\,\mu(\dd\theta)$ for every $n$, hence $\int p\,\dd\mu$ for every polynomial $p$. Polynomials are uniformly dense in the continuous
 functions on $[0,1]$ (Weierstrass; Bernstein's proof is Volume~7, Exercise~4.6), so $\int f\,\dd\mu$ is determined for every continuous $f$, and so is $\mu([0,t])$, the decreasing limit of $\int f_k\,\dd\mu$ for
 continuous $f_k$ equal to $1$ on $[0,t]$, to $0$ on $[t+\frac1k,1]$ and linear in between. Two probabilities on $[0,1]$ with the same distribution function are equal.
 \end{proof}
 
-Formula~\eqref{eq:urnformula} has a concrete meaning: given the first $m$ results as an unordered collection, the first $n$ behave like draws \emph{without replacement} from an urn containing $S_m$ ones and
-$m-S_m$ zeros. As $m\to\infty$, drawing without replacement from a huge urn becomes drawing with replacement: independent tosses of a $\Theta$-coin.
+Formula~\eqref{eq:urnformula} has a concrete meaning. Given the first $m$ results as an unordered collection, the first $n$ behave like draws \emph{without replacement} from an urn holding $S_m$ ones and $m-S_m$ zeros. As $m\to\infty$, drawing without replacement from a huge urn becomes drawing with replacement: independent tosses of a $\Theta$-coin.
+
+\begin{examplex}[a small urn and a large one]\label{c9:exa:urn}
+Suppose four tosses contain three heads. By exchangeability the four orders $1110$, $1101$, $1011$, $0111$ are equally likely. Two of them start with two heads, so
+\[
+P(X_1=X_2=1\mid\mathcal E_4)=\tfrac24=\tfrac{3\cdot2}{4\cdot3},
+\]
+which is~\eqref{eq:urnformula} with $(S_4)_2=3\cdot2$ and $(4)_2=4\cdot3$. A coin with $\Theta=\frac34$ would give $\Theta^2=\frac9{16}\approx0.56$ instead. The urn is small and drawing a head uses one up.
+Now take $m=100$ tosses with $60$ heads. The formula gives $\frac{60\cdot59}{100\cdot99}\approx0.3576$, and the coin with $\Theta=0.6$ gives $0.36$. With a large urn the two answers almost agree, and in the limit they do.
+\end{examplex}
 
 \begin{example}[P\'olya's urn again]\label{ex:polyadf}
 In Exercise~\ref{ex:polya} we saw that the colours drawn from P\'olya's urn (one red and one green ball to start) are exchangeable, with
@@ -353,9 +387,23 @@ limit of the empirical measures (Hewitt and Savage, 1955).
 
 \subsection*{Bayesian learning succeeds}
 
-Take the Bayesian story literally: a parameter $\Theta$ with prior law $\mu$ on $[0,1]$, and given $\Theta$, independent tosses with $P(X_i=1\mid\Theta)=\Theta$. Concretely, let $\Theta,U_1,U_2,\dots$ be independent,
-$\Theta$ with law $\mu$ and the $U_i$ uniform on $[0,1]$, and $X_i=\mathbf 1_{\{U_i<\Theta\}}$. After $n$ tosses, the Bayesian's \emph{posterior law} is the conditional law of $\Theta$ given $\mathcal F_n=\sigma(X_1,\dots,X_n)$,
-and her estimate is the posterior mean $\mathbb E[\Theta\mid\mathcal F_n]$. Does she learn the truth?
+Now take the Bayesian story literally. A parameter $\Theta$ has a prior law $\mu$ on $[0,1]$. Given $\Theta$, the tosses are independent with $P(X_i=1\mid\Theta)=\Theta$. After $n$ tosses, the Bayesian's \emph{posterior law} is the conditional law of $\Theta$ given $\mathcal F_n=\sigma(X_1,\dots,X_n)$. Her estimate is the posterior mean $\mathbb E[\Theta\mid\mathcal F_n]$.
+
+\begin{examplex}[the posterior after $10$ and $100$ tosses]\label{c9:exa:posterior}
+Take the uniform prior. If $n$ tosses show $s$ heads, Bayes' rule multiplies the prior density $1$ by the likelihood $\theta^s(1-\theta)^{n-s}$ and normalises. The posterior density is
+\[
+\frac{(n+1)!}{s!\,(n-s)!}\,\theta^s(1-\theta)^{n-s},
+\]
+the Beta$(s+1,n-s+1)$ density. After $7$ heads in $10$ tosses it is Beta$(8,4)$: mean $\frac8{12}\approx0.667$, standard deviation $0.131$. After $70$ heads in $100$ it is Beta$(71,31)$: mean $\frac{71}{102}\approx0.696$, standard deviation $0.045$. Figure~\ref{c9:fig:posterior} draws the three densities. The posterior mean $\frac{s+1}{n+2}$ is also the probability that the next toss is heads. This is Laplace's rule of succession.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c09-posterior}
+\caption{A Bayesian with a uniform prior watches a coin. Grey: the prior. Rust: the posterior after $7$ heads in $10$ tosses. Black: after $70$ heads in $100$. The posterior narrows around the observed frequency $0.7$; its width shrinks like $1/\sqrt n$.}
+\label{c9:fig:posterior}
+\end{figure}
+
+Does the posterior always close in on the truth? To ask this as one probability question, build everything on one space. Let $\Theta,U_1,U_2,\dots$ be independent, $\Theta$ with law $\mu$ and each $U_i$ uniform on $[0,1]$, and put $X_i=\mathbf 1_{\{U_i<\Theta\}}$.
 
 \begin{theorem}[Doob, 1949]\label{thm:doobconsistency}
 In this model, $\mathbb E[\Theta\mid\mathcal F_n]\to\Theta$ almost surely and in $L^1$, and for every Borel set $B$, the posterior probability $P(\Theta\in B\mid\mathcal F_n)$ tends to $\mathbf 1_{\{\Theta\in B\}}$ almost surely.
@@ -369,29 +417,54 @@ by the strong law for each fixed $\theta$. So $\Theta$ is almost surely equal to
 the first claim, and Corollary~\ref{cor:levy01} applied to $\{\Theta\in B\}\in\mathcal F_\infty$ (up to a null set) gives the second.
 \end{proof}
 
-The theorem is a statement about \emph{almost every} $\theta$ for the prior $\mu$, and the caveat is real: David Freedman showed in 1963 that for parameters outside a set of prior measure one,
-Bayes estimates can fail to be consistent, once the parameter space is infinite-dimensional. For a coin, all is well: if $\mu$ has a positive density, the posterior concentrates around every $\theta$.
-Consistency can be put to work in \emph{Thompson sampling}, proposed by William R.\ Thompson in 1933 for allocating patients to treatments and now used to choose which advertisement to
-show: sample $\Theta$ from each posterior, play the best-looking arm, update.
+In one sentence: the posterior mean is a prediction of $\Theta$, and the tosses eventually reveal $\Theta$. Figure~\ref{c9:fig:posterior} shows the closing in for one coin.
+
+The theorem speaks about \emph{almost every} $\theta$ for the prior $\mu$. The caveat is real. David Freedman showed in 1963 that once the parameter space is infinite-dimensional, Bayes estimates can fail to be consistent at parameters outside a set of prior measure one. For a coin all is well: if $\mu$ has a positive density, the posterior concentrates around every $\theta$.
+Consistency is put to work in \emph{Thompson sampling}, proposed by William R.\ Thompson in 1933 for allocating patients to treatments and now used to choose which advertisement to show. Sample a $\Theta$ from each arm's posterior, play the arm whose sample is best, update, repeat.
 
 \begin{think}
-A sequence is exchangeable and you observe $X_1=\dots=X_{10}=1$. Is the probability that $X_{11}=1$ greater or smaller than $P(X_1=1)$? Show that $\operatorname{Cov}(X_1,X_2)=\operatorname{Var}\Theta\ge0$:
-in an infinite exchangeable sequence, outcomes can never be negatively correlated. Laplace's rule of succession, $P(X_{n+1}=1\mid S_n=s)=\frac{s+1}{n+2}$, is the case of a uniform prior.
+An infinite sequence is exchangeable, and you observe $X_1=\dots=X_{10}=1$. Is $X_{11}=1$ now more likely or less likely than $X_1=1$ was before you looked? Could it go either way?
 \end{think}
+
+It is never less likely. By de Finetti's theorem,
+\[
+P(X_{11}=1\mid X_1=\dots=X_{10}=1)=\frac{\mathbb E\Theta^{11}}{\mathbb E\Theta^{10}}.
+\]
+By Cauchy--Schwarz, $(\mathbb E\Theta^k)^2\le\mathbb E\Theta^{k-1}\,\mathbb E\Theta^{k+1}$, so the ratios $\mathbb E\Theta^{k+1}/\mathbb E\Theta^k$ never decrease in $k$. At $k=0$ the ratio is $\mathbb E\Theta=P(X_1=1)$. With a uniform prior the answer is Laplace's $\frac{11}{12}$, against $\frac12$ before. For the coin from the box it is about $0.9995$. The case $k=1$ says $\operatorname{Cov}(X_1,X_2)=\operatorname{Var}\Theta\ge0$ (Exercise~\ref{ex:finiteexch}): in an infinite exchangeable sequence, outcomes are never negatively correlated.
 
 \section{Kakutani's dichotomy}
 
-You are given an infinite sequence of tosses and told that it comes either from a fair coin or from a coin whose bias at toss $n$ is $\frac12+\varepsilon_n$, with $\varepsilon_n\to0$. With the whole infinite sequence in
-hand, can you decide without error? If $\varepsilon_n=\frac1{10}$, certainly: the frequency tells. If $\varepsilon_n=2^{-n-1}$, the differences decay so fast that the two infinite laws are equivalent, as the theorem below will show. Shizuo Kakutani
-proved in 1948 that there is nothing in between: two infinite product measures with equivalent one-coordinate marginals are either singular or equivalent.
+You are handed an infinite sequence of tosses. It came either from a fair coin, or from a coin whose bias at toss $n$ is $\frac12+\varepsilon_n$, with $\varepsilon_n\to0$. With the whole infinite sequence in hand, can you decide without error? If $\varepsilon_n=\frac1{10}$ for every $n$, certainly: the frequency tells you. If $\varepsilon_n=2^{-n-1}$, the coins differ so little that no test can be sure, as we shall see. Where is the line?
 
-Two probabilities $P$ and $Q$ on the same space are \emph{equivalent} if they have the same null sets, and \emph{mutually singular}, $P\perp Q$, if there is an event $A$ with $P(A)=0$ and $Q(A)=1$ (Volume~7,
-Chapter~10). For probabilities $p$ and $q$ on $\R$ with $q\ll p$, the \emph{Hellinger affinity} is
+Two probabilities $P$ and $Q$ on the same space are \emph{equivalent} if they have the same null sets. They are \emph{mutually singular}, written $P\perp Q$, if some event $A$ has $P(A)=0$ and $Q(A)=1$ (Volume~7, Chapter~10). Singular laws can be told apart without error: answer ``$Q$'' when $A$ happens.
+
+\begin{think}
+In general two probabilities can be neither equivalent nor singular. Take $P$ the fair coin on one toss and $Q=\frac12P+\frac12\delta_1$, where $\delta_1$ always gives heads. For the laws of whole infinite sequences of \emph{independent} tosses, do you expect such in-between cases?
+\end{think}
+
+Shizuo Kakutani proved in 1948 that there are none: two infinite product laws are either equivalent or singular. The number that decides is a measure of overlap. For probabilities $p$ and $q$ on $\R$ with $q\ll p$, the \emph{Hellinger affinity} is
 \[
 \rho(p,q)=\int\sqrt{\frac{\dd q}{\dd p}}\;\dd p\in[0,1],
 \]
-where $\frac{\dd q}{\dd p}$ is the Radon--Nikodym derivative (Volume~7, Theorem~11.4). By Cauchy--Schwarz, $\rho\le\bigl(\int\frac{\dd q}{\dd p}\dd p\bigr)^{1/2}=1$, with equality only if $\frac{\dd q}{\dd p}=1$, that is $p=q$. If $p$ and $q$ are equivalent, $\rho>0$
-and $\rho(p,q)=\rho(q,p)$, since both equal $\int\sqrt{fg}\,\dd\lambda$ for densities $f$, $g$ of $p$, $q$ with respect to $\lambda=p+q$.
+where $\frac{\dd q}{\dd p}$ is the Radon--Nikodym derivative (Volume~7, Theorem~11.4). By Cauchy--Schwarz, $\rho\le\bigl(\int\frac{\dd q}{\dd p}\dd p\bigr)^{1/2}=1$, with equality only if $\frac{\dd q}{\dd p}=1$, that is, $p=q$. If $p$ and $q$ are equivalent, then $\rho>0$ and $\rho(p,q)=\rho(q,p)$, since both equal $\int\sqrt{fg}\,\dd\lambda$ for densities $f$, $g$ of $p$, $q$ with respect to $\lambda=p+q$.
+
+\begin{examplex}[a fair coin against a $0.6$ coin]\label{c9:exa:coin-affinity}
+Let $p$ be the fair coin and $q$ the coin with $q(1)=0.6$. Then
+\[
+\rho(p,q)=\sqrt{0.5\cdot0.6}+\sqrt{0.5\cdot0.4}\approx0.5477+0.4472=0.99494.
+\]
+One toss hardly separates them. Now look at $n$ tosses. The likelihood ratio is $M_n=\prod_{k\le n}f(X_k)$, with $f(1)=\frac{0.6}{0.5}=1.2$ and $f(0)=\frac{0.4}{0.5}=0.8$. Under the fair coin, $\mathbb E\sqrt{M_n}=\rho^n$, which is $0.60$ for $n=100$ and $0.0062$ for $n=1000$. And $\log M_n$ is a sum of independent steps $\log1.2$ or $\log0.8$ with mean $\frac12\log0.96\approx-0.0204$, so it drifts to $-\infty$ at that rate.
+
+Change the alternative to bias $\frac12+\frac1{4n}$ at toss $n$. The affinities $\rho_n$ are now $1-\frac1{32n^2}+O(n^{-4})$, and their product converges to a positive number. Under the fair coin, $\log M_n$ moves a little in the first tosses and then settles at a finite value. Figure~\ref{c9:fig:likelihood} shows four runs of each.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c09-likelihood}
+\caption{The log-likelihood ratio $\log M_n$ of an alternative against the fair coin, computed from fair tosses (fixed seed, four runs each). Rust: the alternative is a $0.6$ coin. Every run falls along the dashed line of slope $-0.0204$, and the two laws become singular. Black: the alternative has bias $\frac12+\frac1{4n}$. Every run settles at a finite level, and the two laws are equivalent.}
+\label{c9:fig:likelihood}
+\end{figure}
+
+The two pictures are the two cases of the theorem. Either the likelihood ratio goes to $0$ under $P$, and an event separates the laws, or it converges in $L^1$ to a density.
 
 \begin{theorem}[Kakutani, 1948]\label{thm:kakutani}
 For each $n$, let $p_n$ and $q_n$ be equivalent probabilities on $\R$, and let $P=\bigotimes_np_n$ and $Q=\bigotimes_nq_n$ be the product probabilities on $\R^\N$ (Volume~7, Theorem~12.8). Then $P$ and $Q$ are
@@ -402,23 +475,21 @@ either equivalent or mutually singular:
 In the first case, $\frac{\dd Q}{\dd P}=\prod_{n=1}^\infty f_n(X_n)$, an almost surely convergent product, where $f_n=\frac{\dd q_n}{\dd p_n}$ and $X_n$ is the $n$-th coordinate.
 \end{theorem}
 \begin{proof}
-Work under $P$, where the coordinates $X_n$ are independent with laws $p_n$, with $\mathcal F_n=\sigma(X_1,\dots,X_n)$. Let $\rho_n=\rho(p_n,q_n)$ and
+\emph{Setup.} Work under $P$, where the coordinates $X_n$ are independent with laws $p_n$, and let $\mathcal F_n=\sigma(X_1,\dots,X_n)$. Let $\rho_n=\rho(p_n,q_n)$ and
 \[
 M_n=\prod_{k\le n}f_k(X_k).
 \]
-Since $\mathbb E_Pf_k(X_k)=q_k(\R)=1$, $M_n$ is a non-negative martingale with mean $1$. For $B\subseteq\R^n$ a product of Borel sets, $Q((X_1,\dots,X_n)\in B)=\mathbb E_P[M_n\mathbf 1_{\{(X_1,\dots,X_n)\in B\}}]$, by
-independence; both sides are probabilities in $B$, so by uniqueness (Volume~7, Theorem~7.5) this holds for all Borel $B\subseteq\R^n$:
+Since $\mathbb E_Pf_k(X_k)=q_k(\R)=1$, $M_n$ is a non-negative martingale with mean $1$. For $B\subseteq\R^n$ a product of Borel sets, independence gives $Q((X_1,\dots,X_n)\in B)=\mathbb E_P[M_n\mathbf 1_{\{(X_1,\dots,X_n)\in B\}}]$. Both sides are probabilities in $B$, so by uniqueness (Volume~7, Theorem~7.5) this holds for all Borel $B\subseteq\R^n$:
 \begin{equation}\label{eq:densityn}
 Q(A)=\mathbb E_P[M_n\mathbf 1_A]\qquad\text{for }A\in\mathcal F_n.
 \end{equation}
 
-\emph{Case $\prod\rho_n>0$.} The variables $N_n=\prod_{k\le n}\sqrt{f_k(X_k)}/\rho_k$ form a non-negative martingale, with $\mathbb E_PN_n^2=\prod_{k\le n}\rho_k^{-2}\le c^{-2}$, where
-$c=\prod_{k=1}^\infty\rho_k>0$ (the partial products decrease to $c$). By Doob's inequality (Volume~4, Theorem~11.9; the stopped-sum proof uses only the conditional-expectation inequality, which holds for this filtration) and monotone convergence, $\mathbb E_P\sup_nN_n^2\le4c^{-2}$. Since
-$M_n=N_n^2\prod_{k\le n}\rho_k^2\le N_n^2$, the martingale $(M_n)$ is dominated by an integrable variable, so it is uniformly integrable and converges almost surely and in $L^1$ to some $M_\infty$, with
-$M_n=\mathbb E_P[M_\infty\mid\mathcal F_n]$ (Theorem~\ref{thm:uimart}). The probability $Q'(A)=\mathbb E_P[M_\infty\mathbf 1_A]$ agrees with $Q$ on every $\mathcal F_n$, by~\eqref{eq:densityn}, hence on $\sigma(\bigcup_n\mathcal F_n)$, the product
-$\sigma$-algebra. So $Q\ll P$ with density $M_\infty$. Exchanging the roles of $p_n$ and $q_n$, which does not change $\rho_n$, gives $P\ll Q$.
+\emph{Case $\prod\rho_n>0$.} Let $c=\prod_{k=1}^\infty\rho_k>0$; the partial products decrease to $c$. The variables $N_n=\prod_{k\le n}\sqrt{f_k(X_k)}/\rho_k$ form a non-negative martingale with $\mathbb E_PN_n^2=\prod_{k\le n}\rho_k^{-2}\le c^{-2}$.
+Doob's inequality (Volume~4, Theorem~11.9, valid for this filtration as the reminder explains) and monotone convergence give $\mathbb E_P\sup_nN_n^2\le4c^{-2}$.
+Since $M_n=N_n^2\prod_{k\le n}\rho_k^2\le N_n^2$, the martingale $(M_n)$ is dominated by an integrable variable. So it is uniformly integrable, and by Theorem~\ref{thm:uimart} it converges almost surely and in $L^1$ to some $M_\infty$, with $M_n=\mathbb E_P[M_\infty\mid\mathcal F_n]$.
+The probability $Q'(A)=\mathbb E_P[M_\infty\mathbf 1_A]$ agrees with $Q$ on every $\mathcal F_n$, by~\eqref{eq:densityn}, hence on $\sigma(\bigcup_n\mathcal F_n)$, the product $\sigma$-algebra. So $Q\ll P$ with density $M_\infty$. Exchanging the roles of $p_n$ and $q_n$, which does not change $\rho_n$, gives $P\ll Q$.
 
-\emph{Case $\prod\rho_n=0$.} Now $\mathbb E_P\sqrt{M_n}=\prod_{k\le n}\rho_k\to0$. Choose $n_1<n_2<\cdots$ with $\mathbb E_P\sqrt{M_{n_j}}\le4^{-j}$, and let $A_j=\{M_{n_j}>1\}\in\mathcal F_{n_j}$. Then
+\emph{Case $\prod\rho_n=0$.} Now $\mathbb E_P\sqrt{M_n}=\prod_{k\le n}\rho_k\to0$. The plan is to separate the laws with the events $\{M_n>1\}$. Choose $n_1<n_2<\cdots$ with $\mathbb E_P\sqrt{M_{n_j}}\le4^{-j}$, and let $A_j=\{M_{n_j}>1\}\in\mathcal F_{n_j}$. Then
 $P(A_j)\le\mathbb E_P\sqrt{M_{n_j}}\le4^{-j}$ by Markov's inequality applied to $\sqrt{M_{n_j}}$, and by~\eqref{eq:densityn},
 \[
 Q(A_j^c)=\mathbb E_P\bigl[M_{n_j}\mathbf 1_{\{M_{n_j}\le1\}}\bigr]\le\mathbb E_P\sqrt{M_{n_j}}\le4^{-j},
@@ -431,8 +502,8 @@ since $m\le\sqrt m$ for $0\le m\le1$. Let $A=\limsup_jA_j$. By Borel--Cantelli, 
 \[
 \rho(p_n,q_n)=\int\sqrt{\varphi(x)\varphi(x-a_n)}\,\dd x=e^{-a_n^2/8}.
 \]
-So the shifted sequence $(Z_n+a_n)$ of independent standard Gaussians has a law equivalent to that of $(Z_n)$ if $\sum a_n^2<\infty$, and singular otherwise. This is the discrete shadow of the Cameron--Martin
-theorem for Brownian motion: shifting a Brownian path on a fixed interval $[0,T]$ by a deterministic function $h$ gives an equivalent law exactly when $h(0)=0$, $h$ is absolutely continuous, and $h'\in L^2[0,T]$ (the Cameron--Martin theorem, quoted here).
+The product of affinities is $\exp\bigl(-\frac18\sum a_n^2\bigr)$. So the shifted sequence $(Z_n+a_n)$ of independent standard Gaussians has a law equivalent to that of $(Z_n)$ if $\sum a_n^2<\infty$, and singular otherwise. Figure~\ref{fig:v11-ch09-affinity} compares the shifts $a_n=1/n$ and $a_n=1/\sqrt n$.
+This is the discrete shadow of a theorem about Brownian motion, which we quote without proof, the Cameron--Martin theorem: shifting a Brownian path on $[0,T]$ by a deterministic function $h$ gives an equivalent law exactly when $h(0)=0$, $h$ is absolutely continuous, and $h'\in L^2[0,T]$.
 
 (b) Let $p_n$ be the fair coin and $q_n$ the coin with $P(1)=\frac12+\varepsilon_n$, where $|\varepsilon_n|<1/2$ and $\varepsilon_n\to0$. Then
 \[
@@ -441,16 +512,31 @@ theorem for Brownian motion: shifting a Brownian path on a fixed interval $[0,T]
 Since $\prod(1-u_n)>0$ if and only if $\sum u_n<\infty$ (for $0\le u_n<1$), the biased sequence can be detected with certainty if and only if $\sum\varepsilon_n^2=\infty$. For $\varepsilon_n=\frac14n^{-1/2}$ it can, although the bias tends to $0$; for $\varepsilon_n=\frac14n^{-0.51}$ it cannot. The coefficient $1/4$ keeps every marginal equivalent to the fair coin.
 \end{example}
 
+\begin{figure}[ht]
+\centering\fig{c09-affinity}
+\caption{Products of Hellinger affinities $\prod_{n\le N}e^{-a_n^2/8}$ for Gaussian coordinates shifted by $a_n$ (logarithmic axis in $N$). Black: $a_n=1/n$; the product levels off at $e^{-\pi^2/48}\approx0.814$ and the shifted law is equivalent to the unshifted one. Rust: $a_n=1/\sqrt n$; the product behaves like $N^{-1/8}$, and reaches $0.17$ only at $N=10^6$, but it does tend to $0$, and the two laws are singular.}
+\label{fig:v11-ch09-affinity}
+\end{figure}
+
 \section{Peeking at the data: Ville's inequality}
 
-An online shop tests a new design of its checkout page. Half the visitors see the old page, half the new one, and the analyst computes, every morning, the usual test statistic: with $n$ visitors per
-group and $D_n$ the difference in the number of purchases, she declares a difference as soon as the absolute standardised difference exceeds $1.96$, a two-sided test with asymptotic level $5\%$ at a single fixed look. A one-sided test for improvement would use a different normal critical value.
-But she looks every day, and stops at the first success. By the law of the iterated logarithm (Theorem~\ref{thm:hartmanwintner}), even when the two pages are identical, the standardized difference exceeds
-$1.96$, indeed exceeds any fixed level, infinitely often, almost surely. Given enough patience, the analyst is \emph{certain} to declare a winner that does not exist. A simulation shows how fast: with $30$ looks the
-false alarm rate is about $28\%$, with $100$ looks about $37\%$, not the advertised $5\%$. Armitage, McPherson and Rowe computed
-these numbers in 1969, for clinical trials analysed as the patients arrive.
+An online shop tests a new design of its checkout page. Half the visitors see the old page and half see the new one. With $n$ visitors per group and $D_n$ the difference in the number of purchases, the analyst computes the usual standardised difference. She declares a winner when its absolute value exceeds $1.96$. At one fixed look, that test has asymptotic level $5\%$.
 
-Ville's thesis contains the remedy. A non-negative supermartingale cannot often become large.
+But she looks every morning, and stops at the first success.
+
+\begin{think}
+Suppose the two pages are identical. If she looks $100$ times, how often will she declare a winner? Guess a number before reading on.
+\end{think}
+
+About $37\%$ of the time. Figure~\ref{c9:fig:peeking} shows the false alarm rate as the number of looks grows: $5\%$ with one look, $28\%$ with $30$ looks, $37\%$ with $100$, and more than half with $1000$. Worse, the law of the iterated logarithm (Theorem~\ref{thm:hartmanwintner}) says that the standardised difference exceeds $1.96$, indeed any fixed level, infinitely often, almost surely. Given enough patience, the analyst is \emph{certain} to declare a winner that does not exist. Armitage, McPherson and Rowe computed these numbers in 1969, for clinical trials analysed as the patients arrive.
+
+\begin{figure}[ht]
+\centering\fig{c09-peeking}
+\caption{Peeking inflates the error. The chance that a two-sided $5\%$ test, applied after each of the first $K$ observations of pure noise, rejects at least once (simulation with Gaussian increments, fixed seed, $20\,000$ runs). It starts at $5\%$ and keeps climbing. A betting test with Ville's inequality stays below the horizontal line for every $K$.}
+\label{c9:fig:peeking}
+\end{figure}
+
+Ville's thesis contains the remedy. A non-negative supermartingale rarely becomes large, and this stays true however long you watch it.
 
 \begin{theorem}[Ville's inequality, 1939]\label{thm:ville}
 Let $(M_n)_{n\ge0}$ be a non-negative supermartingale and $c>0$. Then
@@ -467,9 +553,21 @@ c\,P(T\le n)\le\mathbb E\bigl[M_{T\wedge n}\mathbf 1_{\{T\le n\}}\bigr]\le\mathb
 using $M_{T\wedge n}=M_T\ge c$ on $\{T\le n\}$ and $M\ge0$. Let $n\to\infty$: $P(T<\infty)\le\mathbb EM_0/c$. This bounds the event that the threshold is attained. To handle a supremum equal to $c$ that is never attained, use any $0<d<c$: $\{\sup_nM_n\ge c\}\subseteq\{\exists n:M_n\ge d\}$, whose probability is at most $\mathbb EM_0/d$. Let $d\uparrow c$ to obtain the stated inequality.
 \end{proof}
 
-Think of $M_n$ as the capital of a gambler who bets against the hypothesis, starting with one euro, at fair odds if the hypothesis is true. Ville's inequality says that the chance that the
-gambler ever multiplies his euro by $20$ is at most $5\%$. So ``reject the hypothesis as soon as the gambler's capital reaches $1/\alpha$'' is a test of level $\alpha$, \emph{whatever the stopping rule}: one may look
-after every observation, stop when one likes, or never stop. Here is such a gambler for the fair coin.
+Think of $M_n$ as the capital of a gambler who bets against the hypothesis. She starts with one euro, and the odds are fair if the hypothesis is true. Ville's inequality says that the chance that she ever turns her euro into $20$ is at most $5\%$. So ``reject the hypothesis as soon as the capital reaches $1/\alpha$'' is a test of level $\alpha$, \emph{whatever the stopping rule}. You may look after every observation, stop when you like, or never stop.
+
+\begin{examplex}[a gambler against the fair coin]\label{c9:exa:gambler}
+The hypothesis is ``the coin is fair''. The gambler does not know which bias to bet on, so she spreads her euro evenly over all biases $\theta\in[0,1]$. The part of her euro placed on $\theta$ is multiplied by $2\theta$ at each head and by $2(1-\theta)$ at each tail: fair odds, if the coin is fair. After $n$ tosses with $s$ heads her capital is
+\[
+M_n=\int_0^1(2\theta)^s\bigl(2(1-\theta)\bigr)^{n-s}\,\dd\theta=\frac{2^n\,s!\,(n-s)!}{(n+1)!}.
+\]
+Suppose every toss is a head. Then $M_n=\frac{2^n}{n+1}$, and the capital runs
+\[
+1,\ 1,\ \tfrac43,\ 2,\ 3.2,\ 5.33,\ 9.14,\ 16,\ 28.4\qquad(n=0,\dots,8).
+\]
+It first passes $20$ at the eighth head, so eight straight heads reject the fair coin at level $5\%$, however the analyst chose when to stop. Eight heads in ten tosses, on the other hand, give $M_{10}=\frac{2^{10}\cdot8!\cdot2!}{11!}\approx2.07$, far from $20$.
+\end{examplex}
+
+The next theorem says that this gambler is honest when the coin is fair, and gets rich when it is not.
 
 \begin{theorem}[an anytime-valid test of a coin]\label{thm:anytime}
 Let $X_1,X_2,\dots$ be tosses with values in $\{0,1\}$, $S_n=X_1+\dots+X_n$, and
@@ -496,6 +594,8 @@ By the strong law $S_n/n\to\theta$, and $H(\theta)<\log2$ for $\theta\neq\frac12
 and $M_n\to\infty$.
 \end{proof}
 
+Figure~\ref{fig:ville} shows both halves of the theorem at once.
+
 \begin{figure}[ht]
 \centering\fig{ch09-ville}
 \caption{The capital $M_n$ of the betting test of Theorem~\ref{thm:anytime}, logarithmic scale, for $n\le3000$. Grey: ten runs with a fair coin; Ville's inequality says that at most $5\%$ of such runs ever reach the
@@ -503,36 +603,62 @@ rust line $1/\alpha=20$. Charcoal: ten runs with $\theta=0.58$; each crosses the
 \label{fig:ville}
 \end{figure}
 
-The betting test pays a modest price for its freedom: with a fixed sample size, the classical test needs fewer observations to detect a given bias. But an analyst who wants to stop early or monitor continuously needs a method with a valid sequential error guarantee. Ville's inequality gives one such method. Such \emph{e-values}, \emph{confidence sequences} and \emph{anytime-valid} tests, going back to Ville and to Herbert Robbins'
-work of 1967--1970, are today a lively part of statistics, driven in part by online experiments (the survey of Ramdas, Gr\"unwald, Vovk and Shafer is a good entry point). Exercise~\ref{ex:confseq} turns the test into a confidence sequence: an interval for an unknown
-bias that is valid at all times simultaneously.
+The betting test pays a modest price for its freedom. With a fixed sample size, the classical test needs fewer observations to detect a given bias. But an analyst who wants to stop early, or to watch continuously, needs an error guarantee that survives the watching, and Ville's inequality gives one. Such \emph{e-values}, \emph{confidence sequences} and \emph{anytime-valid} tests go back to Ville and to Herbert Robbins' work of 1967--1970. They are now an active part of statistics, pushed along by online experiments; the survey of Ramdas, Gr\"unwald, Vovk and Shafer is a good entry point. Exercise~\ref{ex:confseq} turns the test into a confidence sequence: an interval for an unknown bias that is valid at all times at once.
 
 \begin{think}
-In Theorem~\ref{thm:anytime}, the prior on $\theta$ was uniform. What happens with a prior concentrated near $\frac12$? Near $0.9$? A gambler who knows the true $\theta$ would bet with the likelihood ratio
-$\prod(2\theta)^{X_i}(2-2\theta)^{1-X_i}$: how fast does its capital grow, and why is this growth rate the exponent of the Chernoff--Stein lemma (Theorem~\ref{thm:chernoffstein})?
+In Theorem~\ref{thm:anytime} the gambler spread her euro uniformly. Suppose instead she knew the true bias $\theta$ and put everything on it, so that $M_n=\prod_{i\le n}(2\theta)^{X_i}(2-2\theta)^{1-X_i}$. How fast would her capital grow?
 \end{think}
 
+Take logarithms. Under the $\theta$-coin, $\log M_n$ is a sum of independent steps with mean $\theta\log(2\theta)+(1-\theta)\log(2-2\theta)=\log2-H(\theta)$. This is the relative entropy $D(\theta\,\|\,\tfrac12)$ of the $\theta$-coin from the fair coin, so $M_n\approx e^{nD(\theta\|1/2)}$. For $\theta=0.6$ the rate is $0.0201$ per toss. This is the exponent of the Chernoff--Stein lemma (Theorem~\ref{thm:chernoffstein}) with $\mu_0$ the $\theta$-coin and $\mu_1$ the fair coin. Betting on the truth grows the capital as fast as any test can separate the two coins. The uniform gambler does almost as well without knowing $\theta$: the bound in the proof shows that she trails the best single bias chosen in hindsight by at most a factor $n+1$.
 
+
+\section{Workshop: can a stopping rule beat a fair coin?}\label{c9:sec:workshop}
+
+You bet one euro at a time on a fair coin. You cannot change the coin, but you may choose when to quit, using everything you have seen so far. Can some rule for quitting leave you ahead on average?
+
+Start with the smallest rules. Quit as soon as you are up $1$ or down $1$: that happens after one toss, and the mean gain is $\frac12\cdot1-\frac12\cdot1=0$. Quit when you are up $1$ or down $2$ euros.
+
+\begin{examplex}[up one or down two]\label{c9:exa:up-one}
+Let $w$ be the chance of reaching $+1$ first. From $0$, a head wins at once. A tail takes you to $-1$, and from there a head returns you to $0$ while a tail ends the game at $-2$. So
+\[
+w=\tfrac12+\tfrac14\,w,\qquad w=\tfrac23.
+\]
+The mean gain is $\frac23\cdot1-\frac13\cdot2=0$. You win more often, but when you lose you lose twice as much.
+\end{examplex}
+
+The pattern continues. With the rule ``up $1$ or down $L$'' you win with probability $\frac L{L+1}$ and the mean gain is $\frac L{L+1}-\frac L{L+1}=0$. Figure~\ref{c9:fig:credit-limit} shows how fast the winning chance climbs: $0.91$ for $L=10$, $0.98$ for $L=60$.
 
 \begin{figure}[ht]
-\centering\fig{ch09-affinity}
-\caption{Hellinger affinities for shifted standard Gaussian coordinates. For shifts $a_n=n^{-1}$, the product stays positive; for $a_n=n^{-1/2}$, it tends to zero. Kakutani's theorem turns this difference into equivalence versus singularity of the product laws.}
-\label{fig:v11-ch09-affinity}
+\centering\fig{c09-credit-limit}
+\caption{The chance of being one euro ahead before being $L$ euros behind. Black: a fair coin, $\frac L{L+1}$, which tends to $1$. Rust: one-euro bets on red at European roulette, $\frac{1-r^L}{1-r^{L+1}}$ with $r=\frac{19}{18}$, which never passes $\frac{18}{19}$ (dashed), however much credit the bank gives.}
+\label{c9:fig:credit-limit}
 \end{figure}
 
-\section{What we proved, and what comes next}
+So let $L$ be infinite. Quit the first time you are ahead. The think box of the first section says that this happens with probability one. You always walk away one euro up. Is the fair coin beaten?
 
-The epigraph asked what forbids a fair game from converging to zero while its mean stays at one. Uniform integrability does: a martingale is
-uniformly integrable exactly when it converges in $L^1$, exactly when it is the sequence of predictions $\mathbb E[X\mid\mathcal F_n]$ of a final value
-(Theorem~\ref{thm:uimart}), and then optional stopping holds at every stopping time (Theorem~\ref{thm:uiost}). L\'evy's upward and downward theorems
-(Theorems~\ref{thm:levyup} and~\ref{thm:levydown}) gave the strong law by symmetry, de Finetti's theorem on exchangeable sequences
-(Theorem~\ref{thm:definetti}) and Doob's consistency of Bayesian learning (Theorem~\ref{thm:doobconsistency}). Kakutani's dichotomy
-(Theorem~\ref{thm:kakutani}) says that two infinite product measures are equivalent or mutually singular, and Ville's inequality
-(Theorem~\ref{thm:ville}) gives tests that remain valid however often one looks.
+It is not, and the reason is the subject of this chapter. To follow that rule you need unlimited credit, and you need it for a very long time: $\mathbb ET=\infty$ (Exercise~\ref{ex:symwalk}). The stopped walk is not uniformly integrable. The missing mean lives on the rare paths that sink deep before they come back.
 
-The backward martingales of this chapter averaged over permutations of the coordinates. The next chapter averages along a single orbit of a
-transformation: the time average of one long trajectory, and when it equals the space average. That is ergodic theory, and its first theorem, Birkhoff's,
-is again a strong law.
+Now change the point of view. Stop asking about particular rules, and fix only what a real gambler has: a credit limit. Let $T$ be any stopping time, finite almost surely, such that your fortune never falls below $-L$ before you stop: $S_{T\wedge n}\ge-L$ for all $n$. Then $S_{T\wedge n}+L$ is a non-negative martingale, and for each $n$ the bounded time $T\wedge n$ keeps the mean, $\mathbb ES_{T\wedge n}=0$ (Volume~4, Theorem~11.4). Fatou's lemma gives
+\[
+\mathbb E[S_T+L]\le\liminf_n\mathbb E[S_{T\wedge n}+L]=L,\qquad\text{so}\qquad\mathbb ES_T\le0.
+\]
+No rule for quitting, however clever, gives a positive mean to a gambler with finite credit. If the gains are capped as well, as in ``up $1$ or down $L$'', the stopped walk is bounded, hence uniformly integrable. Theorem~\ref{thm:uiost} then gives $\mathbb ES_T=0$ exactly, and so the winning chance $\frac L{L+1}$.
+
+Roulette is worse. There each bet has mean $-\frac1{37}$, so $\mathbb ES_{T\wedge n}\le0$, the same Fatou argument gives $\mathbb ES_T\le0$, and the example of the gambler against the house showed that even infinite credit cannot push the chance of ever being one euro ahead past $\frac{18}{19}$. With $L=10$ the chance is $0.883$ and the mean gain is $-0.29$ euro.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} The original \emph{martingale} was a betting system: bet $1$ euro on a fair coin, double the stake after each loss, and quit after the first win. You start with $1023$ euros. What is the chance that you walk away one euro richer, and what is your mean gain?
+
+\textbf{Hint 1.} $1023=1+2+4+\dots+512$. How many losses in a row can you pay for? \textbf{Hint 2.} After the first win, add up the stakes you lost before it.
+
+\textbf{Solution.} The stakes $1,2,4,\dots,512$ add up to $1023$, so you can afford ten bets. If the first win comes at bet $k\le10$, you lost $1+2+\dots+2^{k-2}=2^{k-1}-1$ and won $2^{k-1}$, a net gain of $1$. That happens unless the first ten tosses are all tails. So you gain $1$ with probability $\frac{1023}{1024}$ and lose $1023$ with probability $\frac1{1024}$. The mean gain is $\frac{1023}{1024}-\frac{1023}{1024}=0$. The system turns many small wins and one rare large loss into a fair game, as the credit-limit argument says it must. On red at roulette, ten straight losses have probability $(19/37)^{10}\approx0.0013$, and the mean gain is about $-0.31$ euro.
+
+\section*{What this chapter prepares}
+\addcontentsline{toc}{section}{What this chapter prepares}
+
+A fair game can lose its mean in the limit, and uniform integrability is exactly what stops the leak. A uniformly integrable martingale is a list of predictions of one final value, it converges in $L^1$, and optional stopping holds at every stopping time, finite or not. Predictions along shrinking information converge too, with no condition at all. That gave the strong law by symmetry and de Finetti's theorem: an infinite exchangeable sequence of bits is a coin with a random bias. Likelihood ratios are martingales as well. They gave Kakutani's dichotomy, equivalent or singular and nothing in between, and Ville's inequality, which keeps a test honest however often you look.
+
+The backward martingales of this chapter averaged over rearrangements of the coordinates. The next question is what an average along one trajectory sees. Press $1/x$ on a calculator, again and again, starting from $\pi-3$, and record the integer parts: $7,15,1,292,\dots$. Of the first $1000$ digits, $413$ equal $1$, close to $\log_2\frac43\approx0.415$. Why that number, and why should one long orbit see the same average as a random point? That is Birkhoff's ergodic theorem, the strong law once more, now without independence.
 
 \section{Exercises}
 
@@ -592,6 +718,23 @@ For standard Gaussian coordinates compare the shifted product laws with shifts $
 Under independent fair bits put $M_n=\prod_{k=1}^n(1+\delta(2X_k-1))$, $0<\delta<1$. Prove the martingale property and bound the chance of reaching $20$. Under independent bits of bias $p$, find the almost sure limit of $n^{-1}\log M_n$.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c9:ex:up-or-down}
+A fair $\pm1$ walk starts at $0$ and stops at the time $T$ when it first reaches $1$ or $-L$, where $L\ge1$ is an integer. Use optional stopping to show that $P(S_T=1)=\frac L{L+1}$. Then use the martingale $S_n^2-n$ to show that $\mathbb ET=L$. What happens to both answers as $L\to\infty$, and how does that fit the workshop?
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c9:ex:coin-test}
+Let $P$ be the law of fair tosses and $Q$ the law of tosses of a $0.6$ coin, and let $M_n$ be the likelihood ratio of the first $n$ tosses, as in the example of a fair coin against a $0.6$ coin. Decide ``$Q$'' when $M_n>1$ and ``$P$'' otherwise.
+(a) Show that both error probabilities, $P(M_n>1)$ and $Q(M_n\le1)$, are at most $\rho^n$, where $\rho\approx0.99494$ is the Hellinger affinity.
+(b) How many tosses make both errors at most $1\%$, according to this bound?
+(c) Describe the rule $M_n>1$ in terms of the number of heads.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c9:ex:laplace}
+Let $X_1,X_2,\dots$ be exchangeable bits whose de Finetti measure $\mu$ is uniform on $[0,1]$.
+(a) Show that $P(X_{n+1}=1\mid S_n=s)=\frac{s+1}{n+2}$ (Laplace's rule of succession).
+(b) For the coin drawn from the box of the de Finetti section (fair or two-headed, each with probability $\frac12$), compute $P(X_{n+1}=1\mid S_n=s)$ for every $s\le n$. Why does the answer jump when $s=n$?
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:doubling}
@@ -630,6 +773,18 @@ The affinity product is $\exp(-\sum a_n^2/8)$.
 
 \begin{hint}{ex:v11-ch09-bet}
 Each fair factor has conditional mean one; use the strong law for logarithms.
+\end{hint}
+
+\begin{hint}{c9:ex:up-or-down}
+The stopped walk lies in $[-L,1]$. For the second part, $\mathbb E[S_{T\wedge n}^2]=\mathbb E[T\wedge n]$; let $n\to\infty$ on both sides.
+\end{hint}
+
+\begin{hint}{c9:ex:coin-test}
+Copy the case $\prod\rho_n=0$ of the proof of Kakutani's theorem: Markov's inequality for $\sqrt{M_n}$, and $m\le\sqrt m$ for $m\le1$.
+\end{hint}
+
+\begin{hint}{c9:ex:laplace}
+(a) Both $P(S_n=s,X_{n+1}=1)$ and $P(S_n=s)$ are Beta integrals. (b) Condition on the coin; the two-headed coin can only produce $s=n$.
 \end{hint}
 
 \section{Solutions}
@@ -711,6 +866,38 @@ $C_n$ is an interval.
 \begin{solution}{ex:v11-ch09-bet}
 \idea Each fair factor has conditional mean one; use the strong law for logarithms.
 \writeup Each factor is $1+\delta$ or $1-\delta$, both positive. Under fair bits its conditional mean is one, so $M_n$ is a nonnegative martingale with $M_0=1$. Ville's inequality bounds the probability of reaching $20$ by $1/20$. Under bias $p$ the logarithms are i.i.d.\ bounded variables, so the strong law gives $n^{-1}\log M_n\to p\log(1+\delta)+(1-p)\log(1-\delta)$ almost surely. A positive limit gives exponential growth; a negative one gives exponential decay.
+\end{solution}
+
+\begin{solution}{c9:ex:up-or-down}
+\idea The stopped walk is bounded, so it keeps its mean; the second martingale measures the time.
+\writeup The walk reaches $1$ or $-L$ in finite time almost surely: in every block of $L+1$ steps it exits with probability at least $2^{-L-1}$, so $P(T>k(L+1))\le(1-2^{-L-1})^k$. In particular $\mathbb ET<\infty$. The stopped walk $S_{T\wedge n}$ takes values in $[-L,1]$, so it is bounded and uniformly integrable, and Theorem~\ref{thm:uiost} gives $\mathbb ES_T=0$. With $w=P(S_T=1)$ this reads $w-L(1-w)=0$, so $w=\frac L{L+1}$.
+
+Next, $S_n^2-n$ is a martingale, since $\mathbb E[(S_n+\xi)^2-S_n^2-1\mid\mathcal F_n]=2S_n\mathbb E\xi+\mathbb E\xi^2-1=0$. Stopping at the bounded time $T\wedge n$ (Volume~4, Theorem~11.4) gives $\mathbb E[S_{T\wedge n}^2]=\mathbb E[T\wedge n]$. As $n\to\infty$, the left side tends to $\mathbb ES_T^2$ by bounded convergence, and the right side to $\mathbb ET$ by monotone convergence. So
+\[
+\mathbb ET=\mathbb ES_T^2=\tfrac L{L+1}\cdot1+\tfrac1{L+1}\cdot L^2=L.
+\]
+As $L\to\infty$, the winning chance tends to $1$ and the mean duration grows without bound. In the limit you win surely and wait forever on average: the rule ``quit when ahead'' of the workshop, with $\mathbb ET=\infty$.
+\end{solution}
+
+\begin{solution}{c9:ex:coin-test}
+\idea The proof of Kakutani's theorem already contains a test with explicit errors.
+\writeup (a) The affinity of one toss is $\rho=\sqrt{0.5\cdot0.6}+\sqrt{0.5\cdot0.4}\approx0.99494$, and by independence $\mathbb E_P\sqrt{M_n}=\rho^n$. Markov's inequality applied to $\sqrt{M_n}$ gives $P(M_n>1)\le\mathbb E_P\sqrt{M_n}=\rho^n$. By~\eqref{eq:densityn}, and since $m\le\sqrt m$ for $0\le m\le1$,
+\[
+Q(M_n\le1)=\mathbb E_P\bigl[M_n\mathbf 1_{\{M_n\le1\}}\bigr]\le\mathbb E_P\sqrt{M_n}=\rho^n.
+\]
+(b) We need $\rho^n\le0.01$, that is $n\ge\frac{\log0.01}{\log\rho}\approx907.1$. So $908$ tosses suffice for this bound.
+(c) With $s$ heads in $n$ tosses, $M_n=1.2^s\,0.8^{n-s}$. So $M_n>1$ means $s\log1.5>n\log1.25$, that is $s>n\,\frac{\log1.25}{\log1.5}\approx0.5503\,n$. The rule says ``$Q$'' when the frequency of heads is above $0.5503$, a threshold between $0.5$ and $0.6$, as you would expect.
+\end{solution}
+
+\begin{solution}{c9:ex:laplace}
+\idea Predictions in an exchangeable sequence are ratios of moments of the de Finetti measure.
+\writeup (a) By Theorem~\ref{thm:definetti}~(c), each sequence of $n$ results with $s$ ones has probability $\int_0^1\theta^s(1-\theta)^{n-s}\dd\theta=\frac{s!\,(n-s)!}{(n+1)!}$, and there are $\binom ns$ of them, so $P(S_n=s)=\frac1{n+1}$. In the same way, $P(S_n=s,X_{n+1}=1)=\binom ns\frac{(s+1)!\,(n-s)!}{(n+2)!}=\frac{s+1}{(n+1)(n+2)}$. Divide: $P(X_{n+1}=1\mid S_n=s)=\frac{s+1}{n+2}$.
+
+(b) The fair coin gives each sequence probability $2^{-n}$. The two-headed coin gives probability $1$ to the all-heads sequence and $0$ to every other. For $s<n$ only the fair coin is possible, and $P(X_{n+1}=1\mid S_n=s)=\frac12$. For $s=n$,
+\[
+P(X_{n+1}=1\mid S_n=n)=\frac{\frac12\,2^{-n-1}+\frac12}{\frac12\,2^{-n}+\frac12}=\frac{1+2^{-n-1}}{1+2^{-n}},
+\]
+which is $\frac34$ for $n=0$ and $0.9995$ for $n=10$. One tail rules out the two-headed coin for ever, so the prediction falls to $\frac12$ at once.
 \end{solution}
 
 \section*{Sources and further reading}

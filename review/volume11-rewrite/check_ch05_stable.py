@@ -42,4 +42,41 @@ check_true("1 - sin y/y >= c0 y^2/(1+y^2) with c0 > 0 (min ratio on (0,200])", r
 check_true("1 - sin y/y >= 1/2 for |y| >= 2", np.all(1 - np.sin(ys[ys >= 2]) / ys[ys >= 2] >= 0.5))
 # Example ex:lkexamples (c): Gaussian part of theta = sigma^2/6
 check("t^2 - (1/2) int_{-1}^1 (t+s)^2 ds = -1/3 (t=0.7)", 0.7 ** 2 - 0.5 * integrate.quad(lambda s: (0.7 + s) ** 2, -1, 1)[0], -1 / 3, 1e-12)
+
+# --- numbers added in the Volume 1 style rewrite ---
+from scipy.special import i0, gamma as G
+from scipy.stats import binom, poisson
+check("opening: P(|N(0,1/100)|>1)", 2 * stats.norm.sf(10), 1.524e-23, 1e-25)
+check("opening: Cauchy P(|X|>1)", 1 - 2 / math.pi * math.atan(1), 0.5, 1e-15)
+check("spiral: |phi(pi/3)| = e^{-pi^2/72}", math.exp(-math.pi ** 2 / 72), 0.872, 5e-4)
+check("spiral: sqrt of it", math.exp(-math.pi ** 2 / 144), 0.934, 5e-4)
+check("Poisson(3): P(N=0), P(N=1)", math.exp(-3) + 3 * math.exp(-3), 0.0498 + 0.1494, 2e-4)
+check("+-1 jumps at rate 2: P(X=0) = e^-2 I0(2)", math.exp(-2) * sum(1 / math.factorial(m) ** 2 for m in range(30)), 0.3085, 5e-5)
+check("same, via Bessel", math.exp(-2) * i0(2), 0.3085, 5e-5)
+check("compensation: rate and mean at eps=1e-4", (1e4 - 1) + math.log(1e4), 9999 + 9.21, 0.005)
+k = np.arange(0, 200)
+check("TV(Bin(5,.4), Poi(2))", 0.5 * np.abs(binom.pmf(k, 5, 0.4) - poisson.pmf(k, 2)).sum(), 0.125, 5e-4)
+check("TV(Bin(100,.02), Poi(2))", 0.5 * np.abs(binom.pmf(k, 100, 0.02) - poisson.pmf(k, 2)).sum(), 0.0046, 5e-5)
+check("Bin(5,.4) at 0 and 2", binom.pmf(0, 5, .4) + binom.pmf(2, 5, .4), 0.0778 + 0.3456, 1e-4)
+def medabs(a):
+    from scipy import optimize
+    F = lambda q: 2 / math.pi * integrate.quad(lambda t: math.sin(q * t) / t * math.exp(-t ** a), 0, 200, limit=2000)[0] - 0.5
+    return optimize.brentq(F, 0.05, 10)
+for a, val in [(0.5, 20.5), (1.0, 1.0), (1.5, 0.38), (2.0, 0.24)]:
+    check(f"median |S_16/16| for alpha={a}", medabs(a) * 16 ** (1 / a - 1), val, 0.06)
+check("Pareto: Cauchy(pi/2) P(|Y|<=1)", 2 / math.pi * math.atan(2 / math.pi), 0.361, 5e-4)
+check("think: a_2=4 gives alpha=1/2, a_3=9", 3 ** (1 / (math.log(2) / math.log(4))), 9.0, 1e-12)
+check("P(tau_1>5) = 5/16", 1 - 1 / 2 - 1 / 8 - 1 / 16, 5 / 16, 1e-15)
+check("P(tau_1=5) = (1/5) P(S_5=1)", math.comb(5, 3) / 32 / 5, 2 / 32, 1e-15)
+check_true("P(tau_1>2m) = P(S_2m=0) for m<200 (from the hitting-time formula)",
+           all(abs(1 - sum(math.comb(2 * j + 1, j + 1) / (2 * j + 1) / 2 ** (2 * j + 1) for j in range(m)) - math.comb(2 * m, m) / 4 ** m) < 1e-12 for m in range(200)))
+check("P(tau_1>100)", math.comb(100, 50) / 2 ** 100, 0.0796, 5e-5)
+check("P(tau_1>1000)", math.comb(1000, 500) / 2 ** 1000, 0.0252, 5e-5)
+check("P(tau_10 <= 220) ~ 1/2", sum(10 / kk * math.comb(kk, (kk + 10) // 2) / 2 ** kk for kk in range(10, 221, 2)), 0.501, 5e-4)
+cub = lambda x: integrate.quad(lambda t: math.cos(t * x) * math.exp(-t ** 3), 0, 40, limit=400)[0] / math.pi
+check("workshop: f(0) = Gamma(4/3)/pi", cub(0), 0.284, 5e-4)
+check("workshop: f(4.55)", cub(4.55), -0.016, 5e-4)
+check_true("workshop: f changes sign near 3.57 and 7.83", cub(3.55) > 0 > cub(3.59) and cub(7.81) < 0 < cub(7.85))
+check("workshop: Laplace density cf at t=0.7", integrate.quad(lambda x: math.cos(0.7 * x) * math.exp(-x), 0, np.inf)[0], 1 / (1 + 0.49), 1e-10)
+check("ex c5:bernoulli: L(pi) = log(1/2)", math.log(0.75 - 0.25), -0.693, 5e-4)
 finish()

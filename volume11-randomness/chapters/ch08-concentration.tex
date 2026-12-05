@@ -21,14 +21,18 @@ The count depends on every one of the hundred throws, and yet it hardly moves. I
 The reason is plain. Move one ball to another bin and the count changes by at most one. No single throw has much say. That is the whole idea of this chapter: a function of many independent inputs, none of which matters much, is nearly constant. The work is to say how nearly, with numbers.
 
 The idea is also geometric. Paul L\'evy saw it on spheres of high dimension in his 1922 lectures on functional analysis. Vitali Milman made it a working tool in 1971, in a new proof of Dvoretzky's theorem on sections of convex bodies. Here is the geometric version in one line. A Gaussian vector with a million coordinates has length $1000$, give or take about one. The square of the length is a sum, so the law of large numbers explains the $1000$. The length itself is not a sum, and we want tools that do not need one.
+% PORTRAIT: Paul L\'evy — he saw concentration on high-dimensional spheres in his 1922 lectures, the geometric root of the chapter.
 
 The chapter builds four of them, each sharper than the last. The Efron--Stein inequality bounds a variance by the sensitivities to single coordinates. McDiarmid's inequality turns a bound on each sensitivity into a Gaussian tail; that is the tool for the bins. For Gaussian inputs, the Lipschitz constant alone controls the tail, and the dimension drops out of the bound; random projections of data are the first payoff. Last comes Talagrand's convex distance of 1995. It sees that a long increasing subsequence is certified by its own entries, so the bound can depend on the size of that certificate rather than on the size of the whole input. The longest increasing subsequence of a random permutation is the thread: it appears in the first section and returns at the end.
 
 \begin{reminder}[from Volume 4, Volume 7 and Chapter 6]
 Hoeffding's lemma: if $Y$ takes values in an interval of length $c$ and $\mathbb EY=0$, then $\mathbb Ee^{\lambda Y}\le e^{\lambda^2c^2/8}$ (Volume~4, Lemma~4.1).
 
-Azuma's inequality (Volume~4, Theorem~11.10) bounds martingales with bounded increments, adapted to finite partitions. For coordinates taking finitely many values it gives a bounded-differences estimate. Suppose independent coordinates $X_i$ form $F=f(X)$, with $\mathbb E|F|<\infty$, and changing only coordinate $i$ changes $f$ by at most $c_i$. Then, for $C=\sum_i c_i^2>0$ and $t>0$,
-$P(|F-\mathbb EF|\ge t)\le2e^{-t^2/(2C)}$. If $C=0$, $F$ is constant and the deviation probability is zero. To see this, reveal the coordinates one by one and set $M_i=\mathbb E[F\mid X_1,\dots,X_i]$. After the first $i-1$ coordinates are fixed, the possible values of the next conditional average lie in an interval of length at most $c_i$, so $|M_i-M_{i-1}|\le c_i$. Apply Azuma to $M_i$ and $-M_i$. Figure~\ref{fig:v11-ch08-reveal-tree} draws the reveal for two fair signs.
+Azuma's inequality (Volume~4, Theorem~11.10) bounds martingales with bounded increments, adapted to finite partitions. For coordinates taking finitely many values it gives a bounded-differences estimate. Suppose independent coordinates $X_i$ form $F=f(X)$, with $\mathbb E|F|<\infty$. Suppose also that changing only coordinate $i$ changes $f$ by at most $c_i$. Then, for $C=\sum_i c_i^2>0$ and $t>0$,
+\[
+P(|F-\mathbb EF|\ge t)\le2e^{-t^2/(2C)}.
+\]
+If $C=0$, $F$ is constant and the deviation probability is zero. To see the bound, reveal the coordinates one by one and set $M_i=\mathbb E[F\mid X_1,\dots,X_i]$. After the first $i-1$ coordinates are fixed, the possible values of the next conditional average lie in an interval of length at most $c_i$, so $|M_i-M_{i-1}|\le c_i$. Apply Azuma to $M_i$ and $-M_i$. Figure~\ref{fig:v11-ch08-reveal-tree} draws the reveal for two fair signs.
 
 Theorem~\ref{thm:mcdiarmid} below removes the restriction to finitely many values and improves the exponent. It uses Fubini's theorem (Volume~7, Theorem~9.6) to integrate out the remaining independent coordinates. The Gaussian integration by parts $\mathbb E\,Zf(Z)=\mathbb Ef'(Z)$ is Lemma~\ref{lem:stein}.
 \end{reminder}
@@ -188,7 +192,7 @@ How close? Guess the standard deviation of $|Z|$ in dimension one million. Is it
 \begin{examplex}[the length of a Gaussian vector]\label{c8:ex:rayleigh}
 In the plane, $|Z|$ has density $re^{-r^2/2}$ on $r>0$. So $\mathbb E|Z|=\int_0^\infty r^2e^{-r^2/2}\dd r=\sqrt{\pi/2}\approx1.2533$, while $\mathbb E|Z|^2=2$. The variance is $2-\frac\pi2\approx0.429$.
 
-In dimension $n$ the same computation in polar coordinates gives $\mathbb E|Z|=\sqrt2\,\Gamma(\frac{n+1}2)/\Gamma(\frac n2)$. For $n=100$ this is $9.97503$, and the variance is $100-9.97503^2\approx0.499$. For $n=10^6$ the mean is $999.99975$ and the variance is $0.499$ again.
+In dimension $n$ the same computation in polar coordinates gives $\mathbb E|Z|=\sqrt2\,\Gamma(\frac{n+1}2)/\Gamma(\frac n2)$. For $n=100$ this is $9.97503$, and the variance is $100-9.97503^2\approx0.499$. For $n=10^6$ the mean is $999.99975$ and the variance is $0.49999987$, a hair below $\frac12$.
 \end{examplex}
 
 So the first guess was right: the standard deviation is about $0.7$ in every dimension. The length is a function of $n$ coordinates, and none of them matters much. There is a cleaner way to say ``none matters much'' for Gaussian inputs: the length is $1$-Lipschitz, $\bigl||z|-|w|\bigr|\le|z-w|$. The main theorem of this section, Theorem~\ref{thm:gaussconc}, uses only that.
@@ -400,26 +404,47 @@ Figure~\ref{c8:fig:jl} shows the same effect on a small data set. The theorem's 
 
 \section{Talagrand's convex distance}
 
-Bounded differences treat all coordinates alike. Many functions, like the length of a longest increasing subsequence, change by one when \emph{some} coordinate changes,
-but only a few coordinates matter for any given input. Talagrand found the right distance for this.
+Go back to the seven numbers $2,7,1,3,5,4,6$ of Figure~\ref{fig:v11-ch08-certificate}. Bounded differences treat all seven positions alike: each may move the length by one, so McDiarmid's inequality sees $C=7$, and for $n$ numbers it sees $C=n$. That gives fluctuations of order $\sqrt n$. Yet only the four positions of the certificate could lower the length. Efron--Stein used the certificate to bound the variance. Michel Talagrand found, in his 1995 paper, a distance that uses it to bound the tails.
+% PORTRAIT: Michel Talagrand — his convex distance (1995) is the last and sharpest tool of the chapter; Abel Prize 2024.
 
-For a product space $\Omega=\prod_iE_i$ (in this section each $E_i$ is countable, so that everything is measurable), $x\in\Omega$ and $A\subseteq\Omega$, the \emph{convex distance} is
+Here is the distance. Let $\Omega=\prod_iE_i$, where in this section each $E_i$ is countable, so that every set is measurable. For $x\in\Omega$ and $A\subseteq\Omega$, the \emph{convex distance} is
 \[
 d_T(x,A)=\sup_{\alpha}\ \inf_{y\in A}\ \sum_{i:\,x_i\ne y_i}\alpha_i,
 \]
-the supremum over $\alpha\in\R^n$ with $\alpha_i\ge0$ and $\sum\alpha_i^2=1$. With $\alpha=\frac1{\sqrt n}(1,\dots,1)$ it is at least $\frac1{\sqrt n}$ times the Hamming distance; the freedom to
-choose $\alpha$ \emph{depending on $x$} is the point.
+the supremum over $\alpha\in\R^n$ with $\alpha_i\ge0$ and $\sum\alpha_i^2=1$. Read it as a game. You choose the weights $\alpha$. Then an opponent picks the point $y$ of $A$ that is cheapest to reach, paying $\alpha_i$ for each coordinate where $y$ differs from $x$. With equal weights $\alpha_i=\frac1{\sqrt n}$ the cost is the Hamming distance divided by $\sqrt n$. The point of the definition is that you may choose the weights \emph{after} seeing $x$.
+
+\begin{examplex}[two small convex distances]\label{c8:ex:convexdist}
+First take $n=3$, $A=\{(0,0,0)\}$ and $x=(1,0,0)$. Only coordinate $1$ differs. Put all the weight there, $\alpha=(1,0,0)$, and the cost is $1$. No unit vector does better, since the cost is $\alpha_1\le1$. So $d_T(x,A)=1$. Equal weights would give only $\frac1{\sqrt3}\approx0.577$.
+
+Now take the square $\{0,1\}^2$, $A=\{(1,0),(0,1)\}$ and $x=(1,1)$. Reaching $(1,0)$ costs $\alpha_2$, and reaching $(0,1)$ costs $\alpha_1$. The opponent pays $\min(\alpha_1,\alpha_2)$. Your best reply is $\alpha_1=\alpha_2=\frac1{\sqrt2}$, so $d_T(x,A)=\frac1{\sqrt2}\approx0.707$.
+
+Figure~\ref{c8:fig:convexhull} finds the same number as a Euclidean distance. For each $y\in A$, record the coordinates where $y$ differs from $x$ as a $0$--$1$ vector: $(0,1)$ for $y=(1,0)$, and $(1,0)$ for $y=(0,1)$. Add the vector $(1,1)$, which dominates both, and take the convex hull. Its point nearest the origin is $(\frac12,\frac12)$, at distance $\frac1{\sqrt2}$.
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{c08-convexhull}
+\caption{The convex distance from $x=(1,1)$ to $A=\{(1,0),(0,1)\}$ in $\{0,1\}^2$. Each point of $A$ gives the $0$--$1$ vector of coordinates where it differs from $x$. Those vectors, and the vector $(1,1)$ that dominates them, span the shaded triangle $V_A(x)$. Its point nearest the origin is $v^*=(\frac12,\frac12)$, and $d_T(x,A)=|v^*|=\frac1{\sqrt2}$.}
+\label{c8:fig:convexhull}
+\end{figure}
+
+The picture works for every $x$ and $A$.
 
 \begin{lemma}[convex distance as a Euclidean distance]\label{lem:dtgeom}
 Let $U_A(x)$ be the set of $s\in\{0,1\}^n$ such that some $y\in A$ has $y_i=x_i$ whenever $s_i=0$, and $V_A(x)$ its convex hull. If $A\ne\emptyset$, then
 $d_T(x,A)=\min\{|v|:v\in V_A(x)\}$.
 \end{lemma}
 \begin{proof}
-For a given $\alpha$, $\inf_{y\in A}\sum_{x_i\ne y_i}\alpha_i=\min_{s\in U_A(x)}\alpha\cdot s=\min_{v\in V_A(x)}\alpha\cdot v$ (the indicator of $\{x_i\ne y_i\}$ belongs to $U_A(x)$, every $s\in U_A(x)$ dominates one
-such indicator, and a linear function is minimized on a convex hull at a vertex). If $v\in V_A(x)$, $\alpha\cdot v\le|v|$, so $d_T\le\min|v|$. Conversely let $v^*$ be the point of the compact
-convex set $V_A(x)$ closest to $0$. If $v^*=0$ both sides vanish. Otherwise, for $v\in V_A(x)$ and $0<s\le1$, $|v^*+s(v-v^*)|^2\ge|v^*|^2$ gives $v\cdot v^*\ge|v^*|^2$;
-so $\alpha=v^*/|v^*|$, which has non-negative coordinates, gives $\min_{v\in V}\alpha\cdot v\ge|v^*|$.
+\emph{The cost of fixed weights.} For a given $\alpha$,
+\[
+\inf_{y\in A}\sum_{x_i\ne y_i}\alpha_i=\min_{s\in U_A(x)}\alpha\cdot s=\min_{v\in V_A(x)}\alpha\cdot v.
+\]
+The first equality holds because the indicator of $\{i:x_i\ne y_i\}$ belongs to $U_A(x)$, and every $s\in U_A(x)$ dominates one such indicator. The second holds because a linear function is minimized on a convex hull at a vertex.
+
+\emph{Upper bound.} If $v\in V_A(x)$, then $\alpha\cdot v\le|v|$ by Cauchy--Schwarz. So $d_T(x,A)\le\min|v|$.
+
+\emph{Lower bound.} Let $v^*$ be the point of the compact convex set $V_A(x)$ closest to $0$. If $v^*=0$ both sides vanish. Otherwise take $v\in V_A(x)$ and $0<s\le1$. The point $v^*+s(v-v^*)$ lies in $V_A(x)$, so $|v^*+s(v-v^*)|^2\ge|v^*|^2$. Expand, divide by $s$ and let $s\to0$: $v\cdot v^*\ge|v^*|^2$. So $\alpha=v^*/|v^*|$, which has non-negative coordinates, gives $\min_{v\in V_A(x)}\alpha\cdot v\ge|v^*|$.
 \end{proof}
+
+Now the inequality. It says that if $A$ is not too small, then few points are far from $A$ in the convex distance, and the tail is Gaussian.
 
 \begin{theorem}[Talagrand's convex distance inequality]\label{thm:talagrand}
 For every $A\subseteq\Omega$ with $P(X\in A)>0$,
@@ -433,32 +458,33 @@ The consequence follows by Markov's inequality. We prove the first inequality by
 \emph{An inequality of numbers.} For $0\le r\le1$,
 \[
 \min_{0\le\lambda\le1}r^{-\lambda}e^{(1-\lambda)^2/4}\le2-r.
-\] If $r<e^{-1/2}$, take $\lambda=0$: $e^{1/4}<1.29<2-e^{-1/2}$. Otherwise take
-$\lambda=1+2\log r\in[0,1]$; the value is $\exp(-u-u^2)$ with $u=\log r\in[-\frac12,0]$, and $\psi(u)=\log(2-e^u)+u+u^2$ satisfies $\psi(0)=0$, $\psi'(0)=0$ and
-$\psi''(u)=2-\frac{2e^u}{(2-e^u)^2}\ge0$ for $u\le0$, so $\psi'\le0$ and $\psi\ge0$ on $[-\frac12,0]$: $e^{-u-u^2}\le2-e^u$.
+\]
+If $r<e^{-1/2}$, take $\lambda=0$: then $e^{1/4}<1.29<2-e^{-1/2}$. Otherwise take $\lambda=1+2\log r$, which lies in $[0,1]$. With $u=\log r\in[-\frac12,0]$ the value is $\exp(-u-u^2)$. Let $\psi(u)=\log(2-e^u)+u+u^2$. Then $\psi(0)=0$, $\psi'(0)=0$, and
+\[
+\psi''(u)=2-\frac{2e^u}{(2-e^u)^2}\ge0\qquad\text{for }u\le0.
+\]
+So $\psi'\le0$ and $\psi\ge0$ on $[-\frac12,0]$, which says $e^{-u-u^2}\le2-e^u$.
 
-\emph{$n=1$.} Here $d_T(x,A)$ is $0$ if $x\in A$ and $1$ otherwise. With $p=P(A)$: $p+(1-p)e^{1/4}\le\frac1p$, since $\frac1p-p=(1-p)\frac{1+p}p\ge2(1-p)$.
+\emph{The case $n=1$.} Here $d_T(x,A)$ is $0$ if $x\in A$ and $1$ otherwise. With $p=P(A)$ we need $p+(1-p)e^{1/4}\le\frac1p$. This holds because $e^{1/4}<2$ and $\frac1p-p=(1-p)\frac{1+p}p\ge2(1-p)$.
 
-\emph{From $n$ to $n+1$.} Write points of $\Omega\times E$ as $(x,\omega)$. Let $B=\{x:(x,\omega)\in A\text{ for some }\omega\}$ and $A_\omega=\{x:(x,\omega)\in A\}$. If $s\in U_{A_\omega}(x)$ then $(s,0)\in U_A(x,\omega)$
-(the witness $y$ in $A_\omega$ gives the witness $(y,\omega)$ in $A$); if $s\in U_B(x)$ then $(s,1)\in U_A(x,\omega)$. Hence for $v\in V_{A_\omega}(x)$, $w\in V_B(x)$ and $\lambda\in[0,1]$, the point
-$(\lambda v+(1-\lambda)w,\,1-\lambda)$ lies in $V_A(x,\omega)$, and by Lemma~\ref{lem:dtgeom} and the convexity of $|\cdot|^2$,
+\emph{From $n$ to $n+1$.} Write points of $\Omega\times E$ as $(x,\omega)$. Let $B=\{x:(x,\omega)\in A\text{ for some }\omega\}$ be the shadow of $A$, and $A_\omega=\{x:(x,\omega)\in A\}$ its slice at $\omega$. If $s\in U_{A_\omega}(x)$ then $(s,0)\in U_A(x,\omega)$, because a witness $y$ in $A_\omega$ gives the witness $(y,\omega)$ in $A$. If $s\in U_B(x)$ then $(s,1)\in U_A(x,\omega)$. Hence for $v\in V_{A_\omega}(x)$, $w\in V_B(x)$ and $\lambda\in[0,1]$, the point
+$(\lambda v+(1-\lambda)w,\,1-\lambda)$ lies in $V_A(x,\omega)$. By Lemma~\ref{lem:dtgeom} and the convexity of $|\cdot|^2$,
 \[
 d_T((x,\omega),A)^2\le(1-\lambda)^2+\lambda\,d_T(x,A_\omega)^2+(1-\lambda)\,d_T(x,B)^2.
 \]
-Fix $\omega$ with $P(A_\omega)>0$. Exponentiate, integrate in $x$, use H\"older's inequality with exponents $\frac1\lambda$, $\frac1{1-\lambda}$, and the induction hypothesis for $A_\omega$ and $B$:
+Fix $\omega$ with $P(A_\omega)>0$. Exponentiate, integrate in $x$, and use H\"older's inequality with exponents $\frac1\lambda$ and $\frac1{1-\lambda}$ and the induction hypothesis for $A_\omega$ and $B$:
 \[
 \int e^{d_T((x,\omega),A)^2/4}P(\dd x)\le e^{(1-\lambda)^2/4}P(A_\omega)^{-\lambda}P(B)^{-(1-\lambda)}=\frac1{P(B)}\,r^{-\lambda}e^{(1-\lambda)^2/4},
 \]
-with $r=P(A_\omega)/P(B)\le1$. Minimize over $\lambda$: the integral is at most $\frac{2-r}{P(B)}$, a bound that also holds when $P(A_\omega)=0$ (take $\lambda=0$). Integrate over $\omega$; since
+with $r=P(A_\omega)/P(B)\le1$. Minimize over $\lambda$: the integral is at most $\frac{2-r}{P(B)}$. This bound also holds when $P(A_\omega)=0$ (take $\lambda=0$). Integrate over $\omega$. Since
 $\int P(A_\omega)\,P(\dd\omega)=P(A)$, with $a=P(A)/P(B)\in(0,1]$,
 \[
-\mathbb Ee^{d_T(X,A)^2/4}\le\frac{2-a}{P(B)}=\frac{a(2-a)}{P(A)}\le\frac1{P(A)} ,
+\mathbb Ee^{d_T(X,A)^2/4}\le\frac{2-a}{P(B)}=\frac{a(2-a)}{P(A)}\le\frac1{P(A)},
 \]
-since $a(2-a)=1-(1-a)^2\le1$.
+because $a(2-a)=1-(1-a)^2\le1$.
 \end{proof}
 
-How is it used? The function only needs short \emph{certificates}: if $f(x)\ge s$ can be witnessed by a few coordinates, the convex distance controls how far below $s$
-a nearby point can go.
+How is it used? The function needs short \emph{certificates}. If $f(x)\ge s$ can be witnessed by a few coordinates, the convex distance controls how far below $s$ a nearby point can go.
 
 \begin{theorem}[concentration of increasing subsequences]\label{thm:lisconc}
 Let $L_n$ be the length of the longest increasing subsequence of a uniform random permutation of $\{1,\dots,n\}$, and $M_n$ a median of $L_n$. For $t>0$,
@@ -467,29 +493,16 @@ P(L_n\ge M_n+t)\le2e^{-t^2/4(M_n+t)},\qquad P(L_n\le M_n-t)\le2e^{-t^2/4M_n}.
 \]
 \end{theorem}
 \begin{proof}
-\emph{The certificate.} Let $X_1,\dots,X_n$ be independent with values in a countable totally ordered set, $\ell(x)$ the length of the longest strictly increasing subsequence of
-$x$, and $a\ge0$. Let $A=\{y:\ell(y)\le a\}$. If $P(X\in A)=0$, the product probability bound below is immediate. Otherwise, for $\ell(x)=\ell\ge a+t>0$, let $I$ be the index set of a longest increasing subsequence of $x$ and $\alpha=\mathbf 1_I/\sqrt\ell$. For $y\in A$, the indices of $I$
-where $y$ agrees with $x$ carry an increasing subsequence of $y$, so there are at most $a$ of them, and $\sum_{x_i\ne y_i}\alpha_i\ge\frac{\ell-a}{\sqrt\ell}$. As $\frac{\ell-a}{\sqrt\ell}$ increases with $\ell$,
+\emph{The certificate.} Let $X_1,\dots,X_n$ be independent with values in a countable totally ordered set, let $\ell(x)$ be the length of the longest strictly increasing subsequence of
+$x$, and let $a\ge0$. Put $A=\{y:\ell(y)\le a\}$. If $P(X\in A)=0$, the product bound below is immediate. Otherwise let $\ell(x)=\ell\ge a+t>0$. Let $I$ be the index set of a longest increasing subsequence of $x$, and $\alpha=\mathbf 1_I/\sqrt\ell$. For $y\in A$, the indices of $I$
+where $y$ agrees with $x$ carry an increasing subsequence of $y$, so there are at most $a$ of them. Hence $\sum_{x_i\ne y_i}\alpha_i\ge\frac{\ell-a}{\sqrt\ell}$. As $\frac{\ell-a}{\sqrt\ell}$ increases with $\ell$,
 $\ell(x)\ge a+t$ implies $d_T(x,A)\ge\frac t{\sqrt{a+t}}$, and Theorem~\ref{thm:talagrand} gives
 \[
 P(\ell(X)\le a)\,P(\ell(X)\ge a+t)\le e^{-t^2/4(a+t)}.
 \]
-\emph{Back to permutations.} Take $X_i$ uniform on $\{1,\dots,m\}$. With probability at least $1-\binom n2\frac1m$ the values are distinct, and then their relative order is a uniform permutation;
-so as $m\to\infty$ the law of $\ell(X)$ tends to the law of $L_n$, and the inequality holds for $L_n$. With $a=M_n$, $P(L_n\le M_n)\ge1/2$ gives the first bound. For $0<t\le M_n$, put $a=M_n-t$ and use $P(L_n\ge M_n)\ge1/2$ for the second. For $t>M_n$ the lower-tail event is empty, so the second bound also holds.
+\emph{Back to permutations.} Take $X_i$ uniform on $\{1,\dots,m\}$. With probability at least $1-\binom n2\frac1m$ the values are distinct, and then their relative order is a uniform permutation.
+So as $m\to\infty$ the law of $\ell(X)$ tends to the law of $L_n$, and the inequality holds for $L_n$. With $a=M_n$, $P(L_n\le M_n)\ge\frac12$ gives the first bound. For $0<t\le M_n$, put $a=M_n-t$ and use $P(L_n\ge M_n)\ge\frac12$ for the second. For $t>M_n$ the lower-tail event is empty, so the second bound also holds.
 \end{proof}
-
-Ulam asked in 1961 how $L_n$ behaves. John Hammersley proved in 1972 that $L_n/\sqrt n$ converges in probability to a constant $c$, and in 1977 Benjamin Logan and Larry Shepp, and
-independently Anatoly Vershik and Sergei Kerov, showed that $c=2$. With $M_n\approx2\sqrt n$, Theorem~\ref{thm:lisconc} says that the fluctuations are at most of order
-$n^{1/4}$, which is what Talagrand obtained in 1995. The truth is smaller still: in 1999 Jinho Baik, Percy Deift and Kurt Johansson proved that
-$(L_n-2\sqrt n)/n^{1/6}$ converges to the Tracy--Widom law of the largest eigenvalue of a random Hermitian matrix, a connection nobody had expected (Figure~\ref{fig:lis}).
-
-\begin{figure}[ht]
-\centering\fig{ch08-lis}
-\caption{A uniform random permutation of $\{1,\dots,300\}$ drawn as the points $(i,\sigma(i))$, with a longest increasing subsequence in rust; its length is $29$,
-compared with $2\sqrt{300}\approx34.6$ (the correction of order $n^{1/6}$ is negative). Concentration says that every random permutation of this size has an
-increasing path of nearly the same length.}
-\label{fig:lis}
-\end{figure}
 
 \begin{think}
 In the proof of Theorem~\ref{thm:lisconc}, the certificate of $\ell(x)\ge s$ has size $s$, and the bound depends on $s$, not on $n$. What would the bounded difference inequality
@@ -497,18 +510,70 @@ give for $L_n$? For which other functions (the size of a largest clique in a ran
 you find small certificates?
 \end{think}
 
-\section{What we proved, and what comes next}
+Bounded differences give $P(|L_n-\mathbb EL_n|\ge t)\le2e^{-2t^2/n}$, a window of order $\sqrt n$. Put numbers in for a million points. The median is close to $2\sqrt n=2000$. To push the bound below $0.01$, McDiarmid needs $t\approx1630$, almost the whole mean. Talagrand's two bounds need $t\approx217$ above the median and $t\approx206$ below it. The window shrinks from order $\sqrt n$ to order $n^{1/4}$. For the largest clique, a clique of size $s$ is certified by its $\binom s2$ edges, so the same method applies. For the travelling salesman the certificate is less obvious, and Talagrand's paper treats it with more work.
 
-The epigraph claimed that a function of many independent variables that depends little on each of them is nearly constant, and asked how nearly.
-The variance is at most the sum of the sensitivities to single coordinates (Theorem~\ref{thm:efronstein}); with bounded differences the tails are
-Gaussian (Theorem~\ref{thm:mcdiarmid}); a Lipschitz function of a Gaussian vector has Gaussian tails with no dependence on the dimension
-(Theorem~\ref{thm:gaussconc}), through the Ornstein--Uhlenbeck semigroup and the logarithmic Sobolev inequality; and when only a few coordinates
-certify a large value, Talagrand's convex distance gives tails at the scale of the certificate (Theorems~\ref{thm:talagrand} and~\ref{thm:lisconc}).
-Random projections (Theorem~\ref{thm:jl}) and increasing subsequences were the applications. Quoted, not proved: the limit $2\sqrt n$ of Logan, Shepp,
-Vershik and Kerov, and the Tracy--Widom fluctuations of Baik, Deift and Johansson.
+Ulam asked in 1961 how $L_n$ behaves. John Hammersley proved in 1972 that $L_n/\sqrt n$ converges in probability to a constant $c$. In 1977 Benjamin Logan and Larry Shepp, and
+independently Anatoly Vershik and Sergei Kerov, showed that $c=2$. With $M_n\approx2\sqrt n$, Theorem~\ref{thm:lisconc} says that the fluctuations are at most of order
+$n^{1/4}$, which is what Talagrand obtained in 1995. The truth is smaller still. In 1999 Jinho Baik, Percy Deift and Kurt Johansson proved that
+$(L_n-2\sqrt n)/n^{1/6}$ converges to the Tracy--Widom law of the largest eigenvalue of a random Hermitian matrix, a connection nobody had expected (Figure~\ref{fig:lis}). We quote these limits without proof.
 
-The first two inequalities in this chapter revealed coordinates one at a time and controlled the conditional averages $\mathbb E[F\mid X_1,\dots,X_k]$: a martingale. The next chapter returns to martingales in general filtrations: when they converge in mean, how they run backwards in
-time, and what they say about exchangeable data and about tests that may be checked as often as we like.
+\begin{figure}[ht]
+\centering\fig{ch08-lis}
+\caption{A uniform random permutation of $\{1,\dots,300\}$ drawn as the points $(i,\sigma(i))$, with a longest increasing subsequence in rust. Its length is $29$,
+compared with $2\sqrt{300}\approx34.6$ (the correction of order $n^{1/6}$ is negative). Concentration says that every random permutation of this size has an
+increasing path of nearly the same length.}
+\label{fig:lis}
+\end{figure}
+
+\section{Workshop: how far does the chromatic number wander?}\label{c8:sec:workshop}
+
+Colour the vertices of a graph so that the two ends of every edge get different colours. The least number of colours that works is the \emph{chromatic number} $\chi(G)$. Now make the graph random. On $n$ labelled vertices, include each of the $\binom n2$ possible edges with probability $\frac12$, independently. Computing $\chi$ for a single graph is already hard, and nobody has a formula for its mean. Can we still show that $\chi$ hardly moves?
+
+\begin{examplex}[all $64$ graphs on four vertices]\label{c8:ex:chifour}
+Four vertices have $\binom42=6$ possible edges, so there are $2^6=64$ graphs, all equally likely. One has no edges and needs one colour. The complete graph needs four. A graph needs at most two colours exactly when its vertices split into two sides with every edge going across. Forty-one graphs on four labelled vertices split this way, the empty graph among them, so forty need exactly two colours. The other $64-1-40-1=22$ need three. So
+\[
+P(\chi=1)=\tfrac1{64},\quad P(\chi=2)=\tfrac{40}{64},\quad P(\chi=3)=\tfrac{22}{64},\quad P(\chi=4)=\tfrac1{64}.
+\]
+The mean is $\frac{1+80+66+4}{64}=\frac{151}{64}\approx2.36$, and the variance is $\frac{1199}{4096}\approx0.29$. Even on four vertices the chromatic number is usually $2$ or $3$.
+\end{examplex}
+
+\emph{A first attempt.} The independent inputs are the edges. Adding one edge raises $\chi$ by at most one: take a best colouring and give one end of the new edge a brand-new colour. Removing an edge cannot raise $\chi$, and by the same argument read backwards it lowers $\chi$ by at most one. So each of the $\binom n2$ edges has $c_i=1$, and McDiarmid's inequality gives
+\[
+P\bigl(|\chi-\mathbb E\chi|\ge t\bigr)\le2e^{-4t^2/(n(n-1))}.
+\]
+The window is of order $n$. But $\chi\le n$ always, so this says nothing at all. The inputs are too fine: every one of the $\binom n2$ edges is charged a full unit, though no single edge is likely to matter.
+
+\emph{A change of view.} Group the edges by their later endpoint. Let $X_j$ be the set of edges between vertex $j$ and the vertices $1,\dots,j-1$ (Figure~\ref{c8:fig:exposure}). So $X_1$ is empty, $X_2$ decides one possible edge, and $X_j$ decides $j-1$ of them. Different $X_j$ decide different edges, so $X_2,\dots,X_n$ are independent, and the graph is a function of them.
+
+\begin{figure}[ht]\centering\fig{c08-exposure}
+\caption{Revealing a random graph one vertex at a time. The input $X_j$ is the set of edges from vertex $j$ back to the earlier vertices. Solid lines are edges present, dotted lines edges absent. The five inputs decide disjoint sets of edges, so they are independent. Changing all of $X_5$ at once, the rust edges, still moves the chromatic number by at most one.}
+\label{c8:fig:exposure}
+\end{figure}
+
+Now change one input $X_j$ completely. Every edge that changed touches vertex $j$. Take a best colouring of the old graph and give vertex $j$ a colour used nowhere else. That colours the new graph properly, with one extra colour at most. So $\chi$ rises by at most one, and by symmetry it falls by at most one. Each of the $n-1$ inputs has $c_j=1$.
+
+\emph{The clean argument.} McDiarmid's inequality with $C=n-1$ gives
+\[
+P\bigl(|\chi-\mathbb E\chi|\ge t\bigr)\le2e^{-2t^2/(n-1)}.
+\]
+The window is now of order $\sqrt n$. For a million vertices, $t=2000$ gives $2e^{-8}\approx6.7\times10^{-4}$. The mean, by contrast, grows like $n/(2\log_2n)$, a result of B\'ela Bollob\'as from 1988; for $n=10^6$ this leading term is about $25\,000$. So the chromatic number of a random graph is pinned to a window that is a vanishing fraction of its size, and we never had to compute it. Eli Shamir and Joel Spencer used this vertex-by-vertex reveal for the chromatic number in 1987.
+
+The small case keeps us honest. For four vertices, Efron--Stein with the same three inputs gives $\operatorname{Var}\chi\le\frac12\cdot3=1.5$, against the true $0.29$. The bound is crude for tiny graphs. What matters is that it grows like $n$, not like $n^2$.
+
+\subsection*{Try it, then take a hint}
+
+\begin{enumerate}
+\item The \emph{clique number} $\omega(G)$ is the size of the largest set of vertices joined pairwise by edges. Show that $P(|\omega-\mathbb E\omega|\ge t)\le2e^{-2t^2/(n-1)}$.
+\emph{Hint:} changing $X_j$ can only add or remove vertex $j$ from a largest clique.
+\item Why does the vertex-by-vertex reveal give a poor bound for the number of triangles?
+\emph{Hint:} changing $X_n$ can create or destroy $\binom{n-1}2$ triangles at once.
+\end{enumerate}
+
+\section*{What this chapter prepares}
+
+A function of many independent inputs, none of which matters much, is nearly constant, and we can now say how nearly. The Efron--Stein inequality bounds its variance by the sensitivities to single inputs. McDiarmid's inequality turns bounded sensitivities into a Gaussian tail; it pinned down the empty bins and the chromatic number. For Gaussian inputs the Lipschitz constant alone sets the tail, in every dimension: a Gaussian vector with a million coordinates has length $1000$ give or take one, and random projections keep distances. Talagrand's convex distance charges only the coordinates that certify a value, and it put the longest increasing subsequence in a window of order $n^{1/4}$.
+
+The first two proofs revealed the inputs one at a time and watched the running averages $M_k=\mathbb E[F\mid X_1,\dots,X_k]$. That is a martingale with finitely many steps and bounded increments. The next question is what happens when a martingale runs forever. Bet one euro on heads, all in, again and again. The fortune has mean $1$ after every toss, and yet it ends at $0$ with probability one. Chapter~9 finds the condition that stops this leak.
 
 \section{Exercises}
 
@@ -555,6 +620,19 @@ For $h(x)=a\cdot x+b$ on $\R^n$, compute $P_th$, its gradient, and its variance 
 In $\{0,1\}^n$, let $A=\{0\}$ and let $x$ have exactly $k$ coordinates equal to $1$. Compute $d_T(x,A)$ and compare it with the Hamming-distance lower bound $k/\sqrt n$. When does equality hold?
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c8:ex:simplexdist}
+In $\{0,1\}^n$ with $n\ge2$, let $x=(1,\dots,1)$ and let $A$ be the set of the $n$ points with exactly one coordinate equal to $1$. Show that $d_T(x,A)=\frac{n-1}{\sqrt n}$. Check that $n=2$ gives the square of Figure~\ref{c8:fig:convexhull}, and compare with Exercise~\ref{ex:v11-ch08-cube-distance}: here the equal weights are already the best choice.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c8:ex:binsvar}
+Throw $m$ balls into $n$ bins and let $Y$ be the number of empty bins. Use the positive-part form of the Efron--Stein inequality to show that
+$\operatorname{Var}Y\le m\bigl(1-\frac1n\bigr)^{m-1}$. Evaluate the bound for $m=n=100$ and compare it with the exact variance $9.74$ and with the bound $\frac m2$ from bounded differences.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c8:ex:median}
+Let $F:\R^n\to\R$ be $L$-Lipschitz, $Z$ a standard Gaussian vector and $M$ a median of $F(Z)$. Show that $|M-\mathbb EF(Z)|\le L\sqrt{2\log2}\approx1.18L$. Deduce that the median length of a standard Gaussian vector in $\R^{10^6}$ lies between $998.8$ and $1001.2$.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:esequality}
@@ -587,6 +665,16 @@ The Gaussian noise in the semigroup has mean zero.
 \end{hint}
 \begin{hint}{ex:v11-ch08-cube-distance}
 Use Cauchy--Schwarz on the $k$ nonzero coordinates of the mismatch vector.
+\end{hint}
+
+\begin{hint}{c8:ex:simplexdist}
+Use Lemma~\ref{lem:dtgeom}. The set $U_A(x)$ contains the vectors $\mathbf1-e_k$; by symmetry the nearest point of their hull is their average.
+\end{hint}
+\begin{hint}{c8:ex:binsvar}
+Rethrow ball $i$. The count of empty bins drops only if the ball lands in a bin that no other ball occupies.
+\end{hint}
+\begin{hint}{c8:ex:median}
+If $M\ge\mathbb EF+s$ with $s>0$, then $\frac12\le P(F\ge M)\le P(F-\mathbb EF\ge s)$. Apply Theorem~\ref{thm:gaussconc}.
 \end{hint}
 
 \section{Solutions}
@@ -649,6 +737,37 @@ Take $K=\{z\in[0,1]^n:F(z)\le M\}$ and $A=K\cap E$. If $F(x)\ge M+t$, the Lipsch
 \writeup If $J=\{i:x_i=1\}$, then $d_T(x,A)=\sup_{\alpha\ge0,|\alpha|=1}\sum_{i\in J}\alpha_i$. Cauchy--Schwarz bounds this by $\sqrt k$. For $k>0$, choose $\alpha_i=1/\sqrt k$ on $J$ and zero elsewhere, attaining $\sqrt k$. For $k=0$ the distance is zero. The Hamming lower bound is $k/\sqrt n$, which is at most $\sqrt k$ because $k\le n$. Equality holds exactly at $k=0$ or $k=n$. The freedom to concentrate weights on mismatching coordinates is what improves the bound.
 \end{solution}
 
+\begin{solution}{c8:ex:simplexdist}
+\idea Every point of $A$ differs from $x$ in all but one coordinate, so every point is equally far in the Hamming sense, and the convex hull is symmetric.
+\writeup The point $e_k\in A$ agrees with $x$ only at coordinate $k$. So $U_A(x)$ consists of the vectors $s$ with $s\ge\mathbf1-e_k$ for some $k$, and its convex hull $V_A(x)$ contains $v=\frac1n\sum_k(\mathbf1-e_k)$, whose coordinates all equal $\frac{n-1}n$. Then $|v|=\frac{n-1}{\sqrt n}$, so $d_T(x,A)\le\frac{n-1}{\sqrt n}$ by Lemma~\ref{lem:dtgeom}.
+
+For the other direction take equal weights $\alpha_i=\frac1{\sqrt n}$. Every $y\in A$ differs from $x$ in $n-1$ coordinates, so it costs $\frac{n-1}{\sqrt n}$. Hence $d_T(x,A)\ge\frac{n-1}{\sqrt n}$.
+
+For $n=2$ the value is $\frac1{\sqrt2}$, the number in Figure~\ref{c8:fig:convexhull}. Here the Hamming lower bound $\frac{n-1}{\sqrt n}$ is attained. In Exercise~\ref{ex:v11-ch08-cube-distance} it is not, because there the mismatches sit on only $k$ coordinates, and weights concentrated on them do better.
+\end{solution}
+
+\begin{solution}{c8:ex:binsvar}
+\idea Only a rethrow into an otherwise empty bin can lower the count, and that has a probability we can compute.
+\writeup Fix ball $i$. Let $Y_{-i}$ be the number of bins that no ball other than $i$ occupies, $b$ the bin of ball $i$ and $b'$ its bin after the rethrow. Then $Y=Y_{-i}-\mathbf1\{b\text{ free of others}\}$ and $Y^{(i)}=Y_{-i}-\mathbf1\{b'\text{ free of others}\}$, so
+\[
+Y-Y^{(i)}=\mathbf1\{b'\text{ free of others}\}-\mathbf1\{b\text{ free of others}\}\in\{-1,0,1\}.
+\]
+Hence $(Y-Y^{(i)})_+^2\le\mathbf1\{b'\text{ free of others}\}$. The bin $b'$ is uniform and independent of the other $m-1$ balls, and each of those misses it with probability $1-\frac1n$. So $\mathbb E(Y-Y^{(i)})_+^2\le(1-\frac1n)^{m-1}$. Sum over the $m$ balls and use $\operatorname{Var}Y\le\sum_i\mathbb E(Y-Y^{(i)})_+^2$.
+
+For $m=n=100$ the bound is $100\cdot0.99^{99}\approx37.0$. Bounded differences with $c_i=1$ give $\frac12\sum_i\mathbb E(Y-Y^{(i)})^2\le\frac m2=50$. The exact variance is $9.74$. Counting only the harmful rethrows helps. The count drops only if, in addition, $b'\ne b$ and the old bin $b$ keeps another ball; tracking that too gives $100\cdot0.99\,(0.99^{99}-0.98^{99})\approx23.2$. That is still above $9.74$: here the Efron--Stein inequality itself is not sharp.
+\end{solution}
+
+\begin{solution}{c8:ex:median}
+\idea A median cannot sit far out in a tail that holds less than half the mass.
+\writeup If $L=0$, $F$ is constant and $M=\mathbb EF$. Let $L>0$ and suppose $M-\mathbb EF=s>0$. A median satisfies $P(F(Z)\ge M)\ge\frac12$, so by Theorem~\ref{thm:gaussconc}
+\[
+\tfrac12\le P\bigl(F(Z)-\mathbb EF(Z)\ge s\bigr)\le e^{-s^2/2L^2}.
+\]
+Taking logarithms, $s^2\le2L^2\log2$. If $\mathbb EF-M=s>0$, apply the same argument to $-F$, which is $L$-Lipschitz with median $-M$. So $|M-\mathbb EF|\le L\sqrt{2\log2}\approx1.177L$.
+
+For $F(z)=|z|$ in dimension $10^6$, $L=1$, and the worked example on the length of a Gaussian vector gives $\mathbb E|Z|=999.99975$. So the median lies within $1.18$ of $999.99975$, inside $[998.8,1001.2]$. (The cruder bounds $999\le\mathbb E|Z|\le1000$ of Exercise~\ref{ex:thinshellmean} would give $[997.8,1001.2]$.)
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{itemize}
@@ -665,6 +784,7 @@ and Lindenstrauss'', \emph{Random Structures Algorithms} 22 (2003), 60--65 (the 
 and the limiting form of Young tables'', \emph{Soviet Math.\ Dokl.}\ 18 (1977), 527--531. J.~Baik, P.~Deift and K.~Johansson, ``On the distribution of the length of the longest increasing
 subsequence of random permutations'', \emph{J.\ Amer.\ Math.\ Soc.}\ 12 (1999), 1119--1178. D.~Romik, \emph{The Surprising Mathematics of Longest Increasing Subsequences}, Cambridge
 University Press, 2015, tells the whole story, Ulam's question included.
+\item \emph{Random graphs.} E.~Shamir and J.~Spencer, ``Sharp concentration of the chromatic number on random graphs $G_{n,p}$'', \emph{Combinatorica} 7 (1987), 121--129 (the vertex-by-vertex reveal of the workshop). B.~Bollob\'as, ``The chromatic number of random graphs'', \emph{Combinatorica} 8 (1988), 49--55.
 \item S.~Boucheron, G.~Lugosi and P.~Massart, \emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}, Oxford University Press, 2013. The modern reference, with
 Efron--Stein, entropy methods and many applications.
 \item M.~Ledoux, \emph{The Concentration of Measure Phenomenon}, AMS, 2001. The geometric and semigroup point of view, Herbst's argument included.

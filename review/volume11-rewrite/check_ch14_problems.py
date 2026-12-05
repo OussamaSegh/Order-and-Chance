@@ -146,7 +146,7 @@ check_true("mission: 40 choices give 1 for n=10", signed(10)[1] == 40)
 check("mission prediction", 2 * 2 ** 10 / math.sqrt(2 * math.pi * 385) * math.exp(-1 / 770), 41.6, 0.05)
 # digit differences, m=2 lucky
 check_true("670 lucky strings of four digits", sum((10 - abs(j)) ** 2 for j in range(-9, 10)) == 670)
-check("m=2 Edgeworth", 1e4 / math.sqrt(66 * math.pi) * (1 - 101 / 2640), 668.0, 0.05)
+check("m=2 Edgeworth", 1e4 / math.sqrt(66 * math.pi) * (1 - 101 / 2640), 667.9, 0.05)
 check_true("series tail: McDiarmid needs m>=1.06e5", 2 * math.exp(-106000 * 1e-4 / 2) <= 0.01 < 2 * math.exp(-105000 * 1e-4 / 2))
 # Kac, degree 1 and 2
 check("E N_1 (Kac)", 4 * integrate.quad(rho, 0, 1, args=(1,))[0], 1.0, 1e-6)
