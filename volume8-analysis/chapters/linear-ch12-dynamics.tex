@@ -5,6 +5,7 @@ The motion of a machine with its governor consists in general of a uniform motio
 expressed as the sum of several component motions. These components may be of four different kinds.
 \upshape(James Clerk Maxwell, \emph{On Governors}, 1868)
 \end{center}
+\noindent\emph{This appendix uses Volume~1, the triangular form and matrix exponential of Appendix~\ref{linear:ch:eigen}, the positive matrices of Appendix~\ref{linear:ch:inequalities}, and Volume~3's Perron--Frobenius theorem. Chapter~\ref{ch:operators} proves its Gelfand formula for operators, and Chapter~\ref{ch:cheeger} applies its powers to random walks.}
 
 Watt's centrifugal governor used spinning weighted arms to close a steam valve when an engine ran too fast. It worked, mostly. Some engines instead \emph{hunted}: their speed rose and fell in growing oscillations. Tuning by trial and error did not explain why a device built to remove a disturbance could amplify it.
 
@@ -18,27 +19,23 @@ A=\begin{pmatrix}0.9&10\\0&0.9\end{pmatrix},\qquad A^2=\begin{pmatrix}0.81&18\\0
 \]
 The diagonal shrinks. The corner grows.
 
-\begin{think}
-For $A=\begin{pmatrix}0.9&10\\0&0.9\end{pmatrix}$, both eigenvalues lie inside the unit circle. Compute its first few powers and find the upper-right entry in $A^k$. How can that entry become much larger than one while all powers eventually tend to zero?
-\end{think}
-
-This appendix uses Appendix~\ref{linear:ch:eigen}, the matrix norms and positivity of the earlier appendices, and Volume~3's Perron--Frobenius theorem. It asks four questions about a matrix that acts over and over again. When do its powers, or its exponential, die out? Gelfand's formula and the stability theorem answer with eigenvalues, and they also explain the growing corner. How can we certify decay without computing eigenvalues? Lyapunov's quadratic energy does it. How fast can an iterative method shrink its error? The answer is a polynomial problem that Chebyshev solved. Which states can an input reach, and at what cost? Kalman's rank condition and a Gramian answer that.
+This appendix is about a matrix that acts over and over again, as a governor acts on an engine or an iterative method acts on its error. The eigenvalues decide where the powers end up. They miss other things: how far the powers wander first, how to certify decay without finding eigenvalues, how fast an algorithm can be made to converge, and what an outside push can achieve.
 
 \section{Powers of a matrix and Gelfand's formula}
 
-Write $\rho(A)=\max|\lambda|$ for the spectral radius, the largest modulus of an eigenvalue. An induced matrix norm is submultiplicative, and $\rho(A)\le\|A\|$: on an eigenvector, $\|Ax\|=|\lambda|\|x\|$. The inequality can be far from equality, as the corner above shows. The fix is to measure lengths with a ruler adapted to $A$.
+Write $\rho(A)=\max|\lambda|$ for the spectral radius, the largest modulus of an eigenvalue. Chapter~\ref{ch:operators} writes the same number $r(a)$. An induced matrix norm is submultiplicative, and $\rho(A)\le\|A\|$: on an eigenvector, $\|Ax\|=|\lambda|\|x\|$. The inequality can be far from equality, as the corner above shows. The fix is to measure lengths with a ruler adapted to $A$.
 
 \begin{examplex}[squeezing out the corner]\label{linear-ch12-dynamics:ex:adapted}
 Take $A=\begin{pmatrix}\frac12&1\\0&\frac12\end{pmatrix}$, so $\rho(A)=\frac12$. Its Euclidean norm is $\|A\|_2=(1+\sqrt2)/2\approx1.207$, more than one: one step can lengthen a vector (Figure~\ref{fig:linear-ch12-dynamics-adapted}, left). Now rescale the second coordinate. With $D=\operatorname{diag}(1,\delta)$,
 \[
 D^{-1}AD=\begin{pmatrix}\frac12&\delta\\0&\frac12\end{pmatrix}.
 \]
-The corner has shrunk by the factor $\delta$, and the diagonal is untouched. At $\delta=0.1$ the norm is about $0.552$, and at $\delta=0.01$ about $0.505$. In the coordinates $y=D^{-1}x$, every step shrinks lengths by at least $45$ per cent (Figure~\ref{fig:linear-ch12-dynamics-adapted}, right). The price is a distorted ruler: lengths in the new coordinates and the old differ by up to the factor $1/\delta$.
+The corner has shrunk by the factor $\delta$, and the diagonal is untouched. At $\delta=0.1$ the norm is about $0.552$, and at $\delta=0.01$ about $0.505$. In the coordinates $y=D^{-1}x$ with $\delta=0.1$, every step multiplies lengths by at most $0.552$ (Figure~\ref{fig:linear-ch12-dynamics-adapted}, right). The price is a distorted ruler: lengths in the new coordinates and the old differ by up to the factor $1/\delta$.
 \end{examplex}
 
 \begin{figure}[ht]
 \centering\fig{linear-ch12-dynamics-adapted}
-\caption{The unit circle (dashed) and its image (charcoal). Left: under $A=\bigl(\begin{smallmatrix}1/2&1\\0&1/2\end{smallmatrix}\bigr)$ the image pokes out of the circle; the longest image vector (rust) has length $1.21$, although both eigenvalues are $\frac12$. Right: after the change of scale $D=\operatorname{diag}(1,0.1)$ the same map shrinks every vector, by at least the factor $0.55$.}
+\caption{The unit circle (dashed) and its image (charcoal). Left: under $A=\bigl(\begin{smallmatrix}1/2&1\\0&1/2\end{smallmatrix}\bigr)$ the image pokes out of the circle; the longest image vector (rust) has length $1.21$, although both eigenvalues are $\frac12$. Right: after the change of scale $D=\operatorname{diag}(1,0.1)$ the same map shrinks every vector to at most $0.552$ of its length.}
 \label{fig:linear-ch12-dynamics-adapted}
 \end{figure}
 
@@ -65,7 +62,11 @@ For any norm on the matrix space, $\rho(A)=\lim_{k\to\infty}\|A^k\|^{1/k}$.
 For the Euclidean operator norm, an eigenvector gives $\rho(A)^k\le\|A^k\|_2$. The preceding upper bound makes the limit superior of $\|A^k\|_2^{1/k}$ at most $\rho+\varepsilon$. Let $\varepsilon\downarrow0$. For another norm, the equivalence constants disappear after taking $k$th roots.
 \end{proof}
 
-Gelfand's formula speaks about $k$th roots, and a $k$th root hides any polynomial factor. Now the box at the start can be answered. If $N=E_{12}$, then $N^2=0$, and for $k\ge1$ the binomial theorem gives
+\begin{think}
+For $A=\begin{pmatrix}0.9&10\\0&0.9\end{pmatrix}$, both eigenvalues lie inside the unit circle. Compute its first few powers and find the upper-right entry in $A^k$. How can that entry become much larger than one while all powers eventually tend to zero?
+\end{think}
+
+Gelfand's formula speaks about $k$th roots, and a $k$th root hides any polynomial factor. That is the answer to the box. If $N=E_{12}$, then $N^2=0$, and for $k\ge1$ the binomial theorem gives
 \[(\lambda I+cN)^k=\lambda^kI+kc\lambda^{k-1}N.\]
 At $\lambda=9/10$ and $c=10$, the corner entry is $10k(9/10)^{k-1}$: $10$, $18$, $24.3$, \ldots. Consecutive terms have ratio $9(k+1)/(10k)$, which exceeds one until $k=9$ and equals one there. So the corner peaks at $k=9$ and $k=10$, at about $38.7$, before the factor $0.9^k$ wins. Figure~\ref{linear:fig:transient} shows the whole run. The rate $0.9$ is the same as for the normal matrix $0.9I$; the non-normal matrix also carries the factor $k$. For a normal matrix, $\|A^k\|_2=\rho(A)^k$ exactly. Transient growth of this kind matters in practice, for example in fluid flows, where it can carry a small disturbance into the range where nonlinear terms take over.
 
@@ -112,7 +113,7 @@ In the plane, Figure~\ref{linear:fig:phase} shows nodes, spirals, centres and sa
 \centering
 \fig{linear-ch12-phase}
 \caption{Phase portraits of $x'=Ax$ in the plane. Stable node and stable spiral: every trajectory tends to $0$. Centre: closed
-orbits, neither stable nor unstable in the sense of Theorem~\ref{linear:thm:stability}. Saddle: trajectories come in along the stable
+orbits, which stay bounded but do not tend to $0$, so the matrix is not stable in the sense of Theorem~\ref{linear:thm:stability}. Saddle: trajectories come in along the stable
 eigenvector and leave along the unstable one (rust).}
 \label{linear:fig:phase}
 \end{figure}
@@ -193,7 +194,7 @@ The polynomial $p(\lambda)=(1-\lambda)(1-\lambda/100)$ has $p(0)=1$ and vanishes
 For $0<m<L$, put $\ell(\lambda)=(L+m-2\lambda)/(L-m)$, $\xi_0=\ell(0)=(\kappa+1)/(\kappa-1)$ and $p_k=T_k\circ\ell/T_k(\xi_0)$. Then $p_k(0)=1$ and
 \[\max_{[m,L]}|p_k|=\frac1{T_k(\xi_0)}\le2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^k.
 \]
-No degree-at-most-$k$ polynomial equal to one at zero has a smaller maximum. For $m=L$, the degree-zero optimum is one and every degree bound $k\ge1$ has optimum zero, attained by $1-\lambda/m$; the displayed divided formula is replaced by this singleton case.
+No polynomial of degree at most $k$ that equals one at zero has a smaller maximum. If $m=L$, the spectral set is one point: the optimum is one for $k=0$, and zero for every $k\ge1$, attained by $1-\lambda/m$.
 \end{theorem}
 \begin{proof}
 Take $m<L$. The map $\ell$ sends $[m,L]$ onto $[-1,1]$. The identity $T_k(\cos\theta)=\cos k\theta$ (Exercise~\ref{linear:ex:chebyshevrec}) gives $|T_k|\le1$ on $[-1,1]$, with the value $\pm1$ at the endpoints. For $x=\cosh u>1$, the identity $T_k(\cosh u)=\cosh(ku)$ gives $T_k(x)\ge e^{ku}/2$, and $e^u=x+\sqrt{x^2-1}$. Since $\xi_0+\sqrt{\xi_0^2-1}=(\sqrt\kappa+1)/(\sqrt\kappa-1)$, the bound follows.
@@ -270,7 +271,7 @@ To reach $x_T=1$ from $0$, the least energy is $1/W_T=2/(1-e^{-2T})$. For $T=1$ 
 A unit-mass cart with position $q$ and force $u$ obeys $q''=u$. For the state $(q,q')$,
 \[A=\begin{pmatrix}0&1\\0&0\end{pmatrix},\qquad B=\binom01,\qquad K=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
 \]
-The rank is two: one force controls both position and velocity. Two identical carts driven by the same force behave differently. Their Kalman matrix has rank two in a four-dimensional state space. Indeed their position difference has zero second derivative whatever the input, so an initial relative displacement can never be corrected.
+The rank is two: one force controls both position and velocity. Two identical carts driven by the same force are another matter. Their Kalman matrix has rank two in a four-dimensional state space. Indeed their position difference has zero second derivative whatever the input, so an initial relative displacement can never be corrected.
 \end{example}
 
 For the cart, the least-energy trip from rest at $0$ to rest at $1$ uses a force that falls linearly from $6/T^2$ to $-6/T^2$: push, then brake (Figure~\ref{fig:v8appFcart}). Its energy is $12/T^3$, as Exercise~\ref{ex:v8cFd} shows. Halving the time multiplies the cost by eight.
@@ -341,13 +342,13 @@ The peak grows linearly with the corner, about $|c|/e$, and it happens near $t=1
 
 \textbf{Hint 1.} The corner entry of $A^k$ is $kcr^{k-1}$, by the binomial theorem with $N^2=0$. \textbf{Hint 2.} Compare consecutive values: $(k+1)r^k/(kr^{k-1})=r(k+1)/k$.
 
-\textbf{Solution.} The norm of $A^k$ is at least the modulus of its corner entry, $|c|kr^{k-1}$. The ratio $r(k+1)/k$ is at least one exactly when $k\le r/(1-r)$. So $kr^{k-1}$ increases up to $k=\lfloor r/(1-r)\rfloor$ and decreases after $\lceil r/(1-r)\rceil$; when $r/(1-r)$ is an integer, the two neighbours tie. For $r=0.9$, $r/(1-r)=9$, so $k=9$ and $k=10$ tie, with $kr^{k-1}=9\cdot0.9^8\approx3.874$. The corner reaches $38.74$, and the norm, computed exactly, peaks at $38.75$ at $k=9$. That is the peak in Figure~\ref{linear:fig:transient}. The discrete time scale is $1/(1-r)=10$ steps, the analogue of $t=1$.
+\textbf{Solution.} The norm of $A^k$ is at least the modulus of its corner entry, $|c|kr^{k-1}$. The ratio $r(k+1)/k$ is at least one exactly when $k\le r/(1-r)$, and it equals one only when $k=r/(1-r)$. So $kr^{k-1}$ increases strictly as long as $k<r/(1-r)$, and decreases strictly afterwards. Its maximum sits at $k=\lfloor1/(1-r)\rfloor$; when $1/(1-r)$ is an integer, the value at the $k$ just before ties with it. For $r=0.9$, $r/(1-r)=9$, so $k=9$ and $k=10$ tie, with $kr^{k-1}=9\cdot0.9^8\approx3.874$. The corner reaches $38.74$, and the norm, computed exactly, peaks at $38.75$ at $k=9$. That is the peak in Figure~\ref{linear:fig:transient}. The discrete time scale is $1/(1-r)=10$ steps, the analogue of $t=1$.
 
-\section*{What this chapter prepares}
+\section*{What this appendix prepares}
 
-This appendix measured a matrix that acts repeatedly. The spectral radius decides the eventual rate, and Gelfand's formula $\rho(A)=\lim\|A^k\|^{1/k}$ recovers it from norms alone. Before that rate takes over, a non-normal matrix can amplify by a factor as large as its corner, about $|c|/e$. A Lyapunov energy certifies decay without eigenvalues. Chebyshev polynomials show that a Krylov method needs about $\sqrt\kappa$ steps, not $\kappa$. Kalman's rank condition says which states an input reaches, and the Gramian prices the trip.
+The spectral radius decides the eventual rate of a matrix that acts repeatedly, and Gelfand's formula $\rho(A)=\lim\|A^k\|^{1/k}$ recovers it from norms alone. Before that rate takes over, a non-normal matrix can amplify by a factor as large as its corner, about $|c|/e$. A Lyapunov energy certifies decay without eigenvalues, and Chebyshev polynomials show that a good iterative method needs about $\sqrt\kappa$ steps, not $\kappa$.
 
-Two chapters of the book use these facts in infinite or larger settings. Chapter~\ref{ch:operators} proves Gelfand's formula $r(a)=\lim\|a^n\|^{1/n}$ for any element of a Banach algebra, where the spectrum is no longer a list of eigenvalues and the proof above, built on Schur's triangular form, is not available. Chapter~\ref{ch:cheeger} studies the powers of a random-walk matrix on a graph: the second largest eigenvalue modulus plays the part of $\rho$ here, and it decides how fast a walk forgets where it started.
+Two chapters use these facts in larger settings. Chapter~\ref{ch:operators} proves Gelfand's formula $r(a)=\lim\|a^n\|^{1/n}$ for any element of a Banach algebra, where the spectrum is no longer a list of eigenvalues and the proof above, built on Schur's triangular form, is not available. Chapter~\ref{ch:cheeger} studies the powers of a random-walk matrix on a graph: the second largest eigenvalue modulus plays the part of $\rho$ here, and it decides how fast a walk forgets where it started.
 
 \section{Exercises}
 
@@ -403,7 +404,7 @@ Let $A_c=\left(\begin{smallmatrix}-1&c\\0&-1\end{smallmatrix}\right)$ with real 
 Suppose $A^*P+PA=-Q$ with $P,Q\succ0$. Prove that $A+E$ remains stable whenever
 \[\|E\|_2<\frac{\lambda_{\min}(Q)}{2\|P\|_2}.
 \]
-Thus the same quadratic form certifies stability throughout an explicit neighbourhood of $A$.
+So the same quadratic form certifies stability throughout an explicit neighbourhood of $A$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:v8cFd}
 A cart satisfies $q''=u$ and starts at rest at zero. Among continuous forces reaching $q(T)=1$, $q'(T)=0$, find the least-energy force and trajectory. Prove that the minimum energy is $12/T^3$ and explain the curves in Figure~\ref{fig:v8appFcart}.
@@ -527,7 +528,7 @@ The hyperbolic addition identity gives the identical induction for $\cosh$. The 
 \writeup For any $v$,
 \[v^*W_Tv=\int_0^T\|B^*e^{\tau A^*}v\|^2\dd\tau.
 \]
-If this vanishes, continuity and differentiation at zero give $v\perp\operatorname{col}K$, hence $v=0$. Thus $W_T\succ0$. Set $w=W_T^{-1}x_T$. The proposed control reaches $W_Tw=x_T$. Another admissible input differs by $d$ with $\int_0^T e^{(T-s)A}Bd(s)\dd s=0$, whence
+If this vanishes, continuity and differentiation at zero give $v\perp\operatorname{col}K$, hence $v=0$. So $W_T\succ0$. Set $w=W_T^{-1}x_T$. The proposed control reaches $W_Tw=x_T$. Another admissible input differs by $d$ with $\int_0^T e^{(T-s)A}Bd(s)\dd s=0$, whence
 \[\int_0^T u_\star(s)^*d(s)\dd s=w^*\int_0^T e^{(T-s)A}Bd(s)\dd s=0.
 \]
 Expanding the squared norm gives $\int\|u\|^2=\int\|u_\star\|^2+\int\|d\|^2$. The first term is $w^*W_Tw=x_T^*W_T^{-1}x_T$, proving the minimum and its value.
@@ -561,7 +562,7 @@ Its positive first entry proves $P\succ0$. The equation gives $(x^{\mathsf T}Px)
 \writeup For every $x$, Cauchy--Schwarz and the operator norms give
 \[x^*\bigl((A+E)^*P+P(A+E)\bigr)x\le-\bigl(\lambda_{\min}(Q)-2\|P\|_2\|E\|_2\bigr)\|x\|_2^2.
 \]
-The parenthesis is positive under the stated condition. Thus the perturbed Lyapunov inequality is strictly negative definite, and Theorem~\ref{linear:thm:lyapunov} proves stability.
+The parenthesis is positive under the stated condition. So the perturbed Lyapunov inequality is strictly negative definite, and Theorem~\ref{linear:thm:lyapunov} proves stability.
 \end{solution}
 \begin{solution}{ex:v8cFd}
 \idea The Gramian determines the affine force and its exact cost.

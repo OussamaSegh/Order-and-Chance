@@ -37,3 +37,16 @@ Three files were added for the rewrite. Each is a byte-for-byte copy of a portra
 | `poisson.jpg` | Siméon Denis Poisson (1781–1840). Lithograph by François-Séraphin Delpech, after Nicolas Eustache Maurin. [File:SiméonDenisPoisson.jpg](https://commons.wikimedia.org/wiki/File:Sim%C3%A9onDenisPoisson.jpg). | `volume5-calculation/photos/` | Public domain | 1280×1920 | `8d97a7f3e247117a5fe2ffebce71ec93b4d700d01fea3256d5484d353ace94fa` |
 
 Dedekind's print height is capped at 1.08 in (326 pixels at 300 ppi).
+
+## Added 4 December 2026
+
+These portraits were downloaded from Wikimedia Commons on 4 December 2026 (Einstein from the Library of Congress). No scene was edited. Files larger than 1500 pixels tall were scaled down to 1500; all were re-saved as JPEG. Print height is capped at pixel-height/300 so the short side stays at least 300 ppi.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `hardy.jpg` | G. H. Hardy (1877–1947), about 1927. Photograph, photographer unknown. With Littlewood he wrote the singular series of 1923 that repairs Cramér's model. [File:Ghhardy@72.jpg](https://commons.wikimedia.org/wiki/File:Ghhardy@72.jpg). | Public domain | 312×368 | `d00ae17a57315fc072f34ebc3534ad31d9ffafa3feb5c87b49edf339347e3a7c` |
+| `weyl.jpg` | Hermann Weyl (1885–1955). ETH-Bibliothek Zürich, Bildarchiv, Portr_00890. His paper of 1916 proves that polynomial sequences are equidistributed. [File:Hermann Weyl ETH-Bib Portr 00890.jpg](https://commons.wikimedia.org/wiki/File:Hermann_Weyl_ETH-Bib_Portr_00890.jpg). | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | 462×479 | `1a772c10fe0ce20aa72f70c9ccc58c886938c8d240c7812b7aa6d91dfdce078c` |
+| `vinogradov.jpg` | Ivan Vinogradov (1891–1983). Photograph, 1945 or earlier, photographer unknown. He bounded character sums and proved the three-primes theorem in 1937. [File:Виноградов Иван Матвеевич.jpg](https://commons.wikimedia.org/wiki/File:Виноградов_Иван_Матвеевич.jpg). | Public domain | 185×276 | `5676be9c40b8ccea04f2c09db1aa2750fd736156a42d578d4fae8d3f55aaa1c1` |
+| `hecke.jpg` | Erich Hecke (1887–1947). Mathematisches Forschungsinstitut Oberwolfach, photo 9258, credited to Konrad Jacobs. His operators of 1937 turn the multiplicativity of $\tau$ into linear algebra. [File:Erich Hecke.jpg](https://commons.wikimedia.org/wiki/File:Erich_Hecke.jpg). | [CC BY-SA 2.0 de](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 291×400 | `5a5d6a4bad38ee80fdf27c7906e38c02e580fd3d8ea603cbfc98b24d23f59470` |
+
+The share-alike terms apply to the Creative Commons photographs above, not to the text of the book.

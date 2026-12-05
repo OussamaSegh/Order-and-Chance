@@ -57,7 +57,7 @@ the four citations to them in Volumes 8 and 14 and the citation test were update
 
 ## Open items for the author
 
-- Portraits for Galois, Noether, Sylow, Kronecker and Moore are missing (no source reachable); the text reads without them.
+- Portraits for Galois, Noether, Sylow, Kronecker and Moore were added on 4 December 2026 (see `photos/CREDITS.md`).
 - The Paley footnote cites arXiv:2610.27175 (Egan et al., Oct 2026): verify.
 - `ex:cubefaces` now asks for colourings using all 3 colours (answer 30); the 57 count moved to the workshop.
 - Ch. 5 mentions without proof that $GL_2(\mathbb F_p)$ is not solvable for $p\ge5$.

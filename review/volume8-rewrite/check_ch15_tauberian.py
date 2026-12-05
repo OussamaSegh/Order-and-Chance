@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Volume 8, Chapter 15: Ces\`aro means of the Abel-not-Ces\`aro example, Karamata on powers, the Fejer pair, the trapezoid,
+r"""Volume 8, Chapter 15: Ces\`aro means of the Abel-not-Ces\`aro example, Karamata on powers, the Fejer pair, the trapezoid,
 the sinc bound 2/pi, the Landau-Ramanujan constant, the partition bound, quicksort (exact formula, monotonicity, the
 million-item numbers), the oscillating example of Wiener-Ikehara, Wiener on Z, and Tauber's age."""
 from math import pi, sqrt, log, lgamma, gamma, sin, cos, isclose
@@ -89,4 +89,9 @@ check_true("two-sided inverse: a*b = delta_0", all(abs(conv(n) - (1 if n == 0 el
 check("two-sided inverse sums to 1", sum(bk.values()), 1, 1e-12)
 check_true("(-2)^n is killed by 2,5,2", all(2*(-2)**n + 5*(-2)**(n - 1) + 2*(-2)**(n - 2) == 0 for n in range(2, 30)))
 check("zeta(2) - 1", pi**2/6 - 1, 0.645, 5e-4)
+# round 2 additions
+check("cosine example: amplitude |1/(1+i)|", abs(1/(1 + 1j)), 1/2**0.5, 1e-12)
+check("workshop: x_20 change 0.003*2^20 > 3000", 0.003*2**20, 3145.728, 1e-6)
+check("workshop: backward coefficients sum", sum((-1)**(k - 1)*3/2**k for k in range(1, 80)), 1, 1e-12)
+check("workshop: backward coefficients absolute sum", sum(3/2**k for k in range(1, 80)), 3, 1e-12)
 finish()

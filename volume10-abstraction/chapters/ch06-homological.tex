@@ -1,24 +1,64 @@
 \chapter{Homological Algebra}
 
 \begin{center}\itshape
-Tensoring the injection $\Z\xrightarrow{2}\Z$ with $\Z/2$ turns it into the zero map. The lost kernel is a copy of $\Z/2$. Tor records this loss. Ext records the matching failure of Hom, and turns that failure into a way to classify short exact sequences.
+Multiplication by $2$ is injective on $\Z$. Tensor it with $\Z/2$ and it becomes the zero map.\\
+Where did the injectivity go, and can we measure how much was lost?
 \end{center}
 
-Take the presentation $\Z\xrightarrow{2}\Z\to\Z/2\to0$. Before tensoring, multiplication by $2$ has no kernel. Afterwards it has a whole kernel: every element of $\Z/2$ is killed. Keeping the presentation, rather than only its quotient, lets us see what happened. That is the starting point of homological algebra.
+Start with the presentation
+\[
+\Z\xrightarrow{\;2\;}\Z\longrightarrow\Z/2\longrightarrow0 .
+\]
+Multiplication by $2$ on $\Z$ has kernel $0$. Now tensor every term with a finite abelian group $N$. Since $\Z\otimes N\cong N$, the first map becomes multiplication by $2$ on $N$. Try three groups. On $\Z/3$ it is still injective, because $2\cdot1=2$ and $2\cdot2=1$. On $\Z/4$ its kernel is $\{0,2\}$. On $\Z/2$ it is the zero map, and its kernel is all of $\Z/2$.
 
-A presentation lists generators and their relations. There may also be relations between those relations. In $K[x,y]$, for instance, the generators $x,y$ of the ideal $(x,y)$ satisfy $(-y)x+xy=0$. We can list these new relations, then list relations among them, continuing as long as needed. The resulting exact sequence is a resolution.
+So one injection loses different amounts for different $N$. In every case the lost part is the same kind of thing: the elements $x\in N$ with $2x=0$. This chapter gives that lost kernel a name, $\operatorname{Tor}_1(\Z/2,N)$, and proves that it does not depend on how $\Z/2$ was presented.
 
-Sylvester used the word \emph{syzygy} for such a relation in 1853. The word came from astronomy, where a syzygy is an alignment of celestial bodies. Hilbert's 1890 work on invariants showed that this process has a finite stopping bound over a polynomial ring in finitely many variables. We will quote that bound later; our calculations will use resolutions we can construct and check directly.
+Hom loses something too. Take the sequence $0\to\Z/2\xrightarrow{j}\Z/4\xrightarrow{q}\Z/2\to0$ with $j(n)=2n$ and $q$ the reduction modulo $2$. Try to lift the identity of $\Z/2$ to a map $s\colon\Z/2\to\Z/4$ with $qs=\mathrm{id}$. The element $s(1)$ must satisfy $2s(1)=0$, so it is $0$ or $2$. Both reduce to $0$, not $1$. The lift fails. The failure has a class in a group called $\operatorname{Ext}^1(\Z/2,\Z/2)$, and that class is exactly what stops $\Z/4$ from being $\Z/2\oplus\Z/2$.
 
-Cartan and Eilenberg's \emph{Homological Algebra} (1956) made the method systematic: replace an object by a resolution, apply the construction you want to study, and compute the homology of the resulting complex. The names Tor and Ext come from torsion and extensions. They describe the first examples, although the constructions reach much further.
+Chapter~3 found these two defects: tensor can destroy injectivity, and Hom can destroy surjectivity. Here we measure them. The plan needs four tools. A \emph{resolution} keeps a module's relations, and the relations among those relations. The \emph{comparison theorem} shows that any two resolutions give the same answers. \emph{Tor} and \emph{Ext} are the homology left over after we apply tensor or Hom to a resolution. Then two payoffs: $\operatorname{Ext}^1$ classifies extensions such as $\Z/4$, and the \emph{universal coefficient theorem} predicts how the homology of a complex changes when the coefficients change.
 
-There is a useful challenge in Lang's \emph{Algebra}: ``Take any book on homological algebra, and prove all the theorems without looking at the proofs given in that book.'' Trying a diagram chase yourself does help. It also shows where care is needed: a lift exists because of projectivity, a quotient is legitimate because a boundary vanishes, and a choice disappears because two lifts are homotopic. We will name these steps rather than leave them to the diagram.
+Relations among relations are old. In 1853 Sylvester called them \emph{syzygies}, an astronomer's word for three bodies in a line. In 1890 Hilbert proved that over a polynomial ring in $n$ variables the chain of syzygies stops after at most $n$ steps. Cartan and Eilenberg's book \emph{Homological Algebra} (1956) turned the method into a system: replace a module by a resolution, apply the construction you care about, and take homology.
+% PORTRAIT: Samuel Eilenberg — co-author of Cartan–Eilenberg (1956), with Mac Lane the source of group extensions and homology (1942).
+% PORTRAIT: Henri Cartan — co-author of Homological Algebra (1956), which set up Tor and Ext as derived functors.
 
-Here $R$ is a commutative ring with identity, and every module is unital. We use the chain complexes and chain homotopies introduced in Volume~9, Chapter~6. Their proofs used addition and homomorphisms only, so they apply to $R$-modules. For reference, a chain complex has maps $d_n:C_n\to C_{n-1}$ with $d_nd_{n+1}=0$. Its cycles and boundaries are $Z_n=\ker d_n$ and $B_n=\operatorname{im}d_{n+1}$, and its homology is $Z_n/B_n$. Unless stated otherwise, complexes vanish in negative degrees.
+Lang's \emph{Algebra} sets a challenge: ``Take any book on homological algebra, and prove all the theorems without looking at the proofs given in that book.'' Try it with this chapter. You will find that each diagram chase turns on one of three moves. A lift exists because a module is projective. A quotient makes sense because a boundary vanishes. A choice drops out because two lifts are homotopic. We name the move each time.
 
-\section{Resolutions}
+Throughout, $R$ is a commutative ring with identity and modules are unital. Chain complexes and chain homotopies come from Volume~9, Chapter~6. Their proofs use only addition and homomorphisms, so they hold for $R$-modules. As a reminder, a chain complex has maps $d_n\colon C_n\to C_{n-1}$ with $d_nd_{n+1}=0$. Its cycles are $Z_n=\ker d_n$, its boundaries are $B_n=\operatorname{im}d_{n+1}$, and its homology is $H_n=Z_n/B_n$. Unless we say otherwise, complexes are zero in negative degrees.
 
-A module need not be free, but it is always a quotient of a free module. The kernel tells us what that free module failed to describe faithfully. Resolving the kernel repeats the same idea one degree higher.
+\section{Resolutions: relations among relations}
+
+A module need not be free, but it is always a quotient of a free module. The kernel of that quotient map lists the relations. The kernel need not be free either, so we present it in turn, and keep going. The first question is whether the answer depends on the choices. Here is a small module presented in two different ways.
+
+\begin{examplex}[two resolutions of $\Z/6$]\label{c7:ex:zsix}
+The obvious presentation is
+\[
+0\longrightarrow\Z\xrightarrow{\;6\;}\Z\longrightarrow\Z/6\longrightarrow0 .
+\]
+There is another. The classes of $2$ and $3$ generate $\Z/6$, because $3-2=1$. So
+\[
+\varepsilon\colon\Z^2\longrightarrow\Z/6,\qquad(a,b)\longmapsto2a+3b
+\]
+is onto. Its kernel contains $(3,0)$ and $(0,2)$, since $6\equiv0$. Nothing else is needed. Suppose $2a+3b\equiv0\pmod6$. Reading modulo $2$ gives $b\equiv0\pmod2$. Reading modulo $3$ gives $2a\equiv0$, hence $a\equiv0\pmod3$. So $a=3s$ and $b=2t$, and $(a,b)=s(3,0)+t(0,2)$. The kernel is free with basis $(3,0),(0,2)$, and
+\[
+0\longrightarrow\Z^2\xrightarrow{\ \left(\begin{smallmatrix}3&0\\0&2\end{smallmatrix}\right)\ }\Z^2\xrightarrow{\ (2\ \ 3)\ }\Z/6\longrightarrow0
+\]
+is exact. The free modules have different ranks in the two presentations.
+
+Now tensor each relation map with $\Z/2$, as in the opening. The first becomes multiplication by $6$ on $\Z/2$, which is $0$; its kernel is $\Z/2$. The second becomes the diagonal map $(x,y)\mapsto(3x,2y)=(x,0)$ on $(\Z/2)^2$; its kernel is $\{(0,0),(0,1)\}\cong\Z/2$. Figure~\ref{c7:fig:tworesolutions} sets the two side by side. Different presentations, same lost kernel.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c07-tworesolutions}
+\caption{Two free resolutions of $\Z/6$. On the left, the relation maps. On the right, the same maps after tensoring with $\Z/2$. The modules and matrices differ, but both lose a kernel isomorphic to $\Z/2$.}
+\label{c7:fig:tworesolutions}
+\end{figure}
+
+\begin{think}
+Repeat the experiment with $\Z/4$ in place of $\Z/2$. Before you compute, guess: do the two resolutions of $\Z/6$ still lose the same amount?
+\end{think}
+
+They do. Multiplication by $6$ on $\Z/4$ is multiplication by $2$, with kernel $\{0,2\}$. On $(\Z/4)^2$ the diagonal map is $(x,y)\mapsto(3x,2y)$. The factor $3$ is invertible modulo $4$, since $3\cdot3=9\equiv1$, so the first coordinate contributes nothing. The second contributes $\{0,2\}$. Both kernels are $\Z/2$. The comparison theorem below shows that this is no accident.
 
 \begin{definition}\label{def:resolution}
 A \emph{projective resolution} of an $R$-module $M$ is an exact augmented sequence
@@ -29,58 +69,91 @@ A \emph{projective resolution} of an $R$-module $M$ is an exact augmented sequen
 in which every $P_n$ is projective. The notation $P_\bullet\to M$ includes the augmentation $\varepsilon$. The underlying complex $P_\bullet$ ends in $P_0\to0$; it has $H_0(P_\bullet)\cong M$ and $H_n(P_\bullet)=0$ for $n>0$.
 \end{definition}
 
-To construct a free resolution, put one basis vector above each element of $M$, and send that vector to the chosen element. This gives a surjection $P_0\to M$. Do the same for its kernel to obtain $P_1\to\ker\varepsilon$, and compose with the inclusion into $P_0$. Repeating gives all the differentials. Exactness holds because each new free module maps onto the entire preceding kernel. As with the lifting argument for free modules in Chapter~3, arbitrary choices of preimages use the usual axiom of choice.
+Every module has a free resolution. Put one basis vector above each element of $M$, and send it to that element. This gives a surjection $\varepsilon\colon P_0\to M$. Do the same for $\ker\varepsilon$: a free $P_1$ maps onto $\ker\varepsilon$, and composing with the inclusion into $P_0$ gives $d_1$. Repeat with $\ker d_1$, and so on. The sequence is exact because each new free module maps onto the whole of the previous kernel. Choosing preimages for an infinite basis uses the axiom of choice, as in the lifting argument for free modules in Chapter~3.
 
-For an integer $n\ge1$,
+In practice we use small resolutions. For an integer $n\ge1$,
 \[
-0\longrightarrow\Z\xrightarrow{n}\Z\longrightarrow\Z/n\longrightarrow0
+0\longrightarrow\Z\xrightarrow{\;n\;}\Z\longrightarrow\Z/n\longrightarrow0
 \]
-is a free resolution of length one. The left map is injective because $n\ne0$. If $n=1$, the quotient is zero and the same resolution still works. Multiplication by $0$ would not give a length-one resolution of $\Z$, so we will keep $n\ge1$ in this calculation.
+is a free resolution of length one. The left map is injective because $n\ne0$. For $n=1$ the quotient is the zero module, and the resolution still works. Multiplication by $0$ is not injective, so we keep $n\ge1$.
 
-A two-variable example already needs another step. Set $R=K[x,y]$. Then $K=R/(x,y)$ has the resolution
+Two variables already need one more step.
+
+\begin{examplex}[the Koszul resolution of $K$ over $K\lbrack x,y\rbrack$]\label{c7:ex:koszul}
+Let $K$ be a field, $R=K[x,y]$, and regard $K=R/(x,y)$ as an $R$-module. The generators $x$ and $y$ of the ideal $(x,y)$ satisfy one obvious relation, $(-y)\cdot x+x\cdot y=0$. That gives a sequence
 \[
 0\longrightarrow R\xrightarrow{\ (-y,\ x)\ }R^2
-\xrightarrow{\ (x\ \ y)\ }R\longrightarrow K\longrightarrow0.
+\xrightarrow{\ (x\ \ y)\ }R\longrightarrow K\longrightarrow0,
 \]
-Here the first map sends $c$ to $(-cy,cx)$, and the second sends $(a,b)$ to $ax+by$. Their composite is zero. If $ax+by=0$, reducing modulo $x$ gives $y\bar b=0$ in $K[y]$, so $b=xc$ for some $c\in R$. Substitution gives $x(a+cy)=0$, hence $a=-cy$ because $R$ is a domain. Thus the middle kernel is precisely the first image. The first map is injective, again because $R$ is a domain; the last kernel is $(x,y)$. This checks every place in the sequence. It is the two-variable \emph{Koszul resolution}.
+where the first map sends $c$ to $(-cy,cx)$ and the second sends $(a,b)$ to $ax+by$. Check each place.
+\begin{itemize}
+\item \emph{At $K$.} The quotient map $R\to K$ is onto, with kernel $(x,y)$, which is the image of $(x\ \ y)$.
+\item \emph{At $R^2$.} The composite sends $c$ to $-cyx+cxy=0$. Conversely, suppose $ax+by=0$. Set $x=0$: then $b(0,y)\,y=0$ in the domain $K[y]$, so $b(0,y)=0$ and $x$ divides $b$. Write $b=xc$. Then $x(a+cy)=0$, so $a=-cy$, because $R$ is a domain. Hence $(a,b)=(-cy,cx)$ is in the image.
+\item \emph{At the left $R$.} If $(-cy,cx)=0$ then $cx=0$, so $c=0$.
+\end{itemize}
+The top row of Figure~\ref{c7:fig:koszul} draws the three free modules as boxes, one per basis vector. The ranks are $1,2,1$, the binomial coefficients of $2$.
+\end{examplex}
 
-These resolutions are convenient, not unique. Even the zero module has many resolutions: one can add a complex $0\to R\xrightarrow{1}R\to0$ without changing any homology. We need a way to show that all choices give the same eventual answer.
+\begin{figure}[ht]
+\centering
+\fig{c07-koszul}
+\caption{The Koszul resolution of $K$ over $R=K[x,y]$, one box per basis vector. Top row: over $R$, with the matrix entries on the arrows. Bottom row: after tensoring with $K$, where $x$ and $y$ act as $0$. Every arrow is zero, so each box survives as homology.}
+\label{c7:fig:koszul}
+\end{figure}
+
+Resolutions are convenient, not unique. We already have two for $\Z/6$. You can always make another by adding a piece $0\to R\xrightarrow{1}R\to0$ in two neighbouring degrees: it is exact, so it changes no homology. We need a reason why every choice gives the same final answer. The reason is that maps between modules lift to maps between resolutions, and the lift is unique up to homotopy.
 
 \begin{theorem}[comparison theorem]\label{thm:comparison}
 Suppose $P_\bullet\to M$ is a projective resolution and
-$\cdots\to Q_1\to Q_0\to N\to0$ is exact; the $Q_n$ need not be projective. Every homomorphism $f:M\to N$ lifts to a chain map $f_\bullet:P_\bullet\to Q_\bullet$ with
+$\cdots\to Q_1\to Q_0\to N\to0$ is exact; the $Q_n$ need not be projective. Every homomorphism $f\colon M\to N$ lifts to a chain map $f_\bullet\colon P_\bullet\to Q_\bullet$ with
 $\varepsilon_Qf_0=f\varepsilon_P$. Any two lifts of $f$ are chain homotopic.
 \end{theorem}
 
-\begin{proof}
-\emph{Lift one degree at a time.} The map $\varepsilon_Q:Q_0\to N$ is onto. Projectivity of $P_0$ therefore lifts $f\varepsilon_P$ to some $f_0:P_0\to Q_0$.
-Suppose maps through degree $n$ have been chosen. The next square asks for
-\[
-d_Qf_{n+1}=f_nd_P.
-\]
-The right side lands in $\ker d_Q$: applying $d_Q$ gives
-$f_{n-1}d_Pd_P=0$. For $n=0$ use $\varepsilon_Q$ as the outgoing differential and the augmentation identity instead. Exactness of $Q_\bullet\to N$ says that $Q_{n+1}$ maps onto this kernel. Projectivity of $P_{n+1}$ supplies the required lift. This induction constructs the chain map.
+Figure~\ref{c7:fig:comparison} shows the shape of the proof. The lifts are built from right to left, one square at a time. Each square asks for a lift through a surjection, and projectivity supplies it.
 
-\emph{Measure the difference between two lifts.} Subtract the lifts, obtaining a chain map $g_\bullet$ above the zero map $M\to N$. We seek maps $h_n:P_n\to Q_{n+1}$ such that
+\begin{figure}[ht]
+\centering
+\fig{c07-comparison}
+\caption{The comparison theorem. The dashed maps $f_0,f_1,f_2,\ldots$ are chosen one at a time, from right to left. The dotted diagonal maps $h_n\colon P_n\to Q_{n+1}$ form a homotopy between two such choices.}
+\label{c7:fig:comparison}
+\end{figure}
+
+\begin{proof}
+\emph{Step 0: the first lift.} The map $\varepsilon_Q\colon Q_0\to N$ is onto. Since $P_0$ is projective, the map $f\varepsilon_P\colon P_0\to N$ lifts to some $f_0\colon P_0\to Q_0$ with $\varepsilon_Qf_0=f\varepsilon_P$.
+
+\emph{Step 1.} We want $f_1$ with $d_Qf_1=f_0d_P$. The right side lands in $\ker\varepsilon_Q$, because $\varepsilon_Qf_0d_P=f\varepsilon_Pd_P=0$. Exactness of $Q$ at $Q_0$ says that $d_Q\colon Q_1\to\ker\varepsilon_Q$ is onto. Projectivity of $P_1$ supplies $f_1$.
+
+\emph{Step $n+1$, for $n\ge1$.} Suppose $f_n$ and $f_{n-1}$ satisfy $d_Qf_n=f_{n-1}d_P$. We want $f_{n+1}$ with $d_Qf_{n+1}=f_nd_P$. The right side lands in $\ker d_Q$, since
+$d_Qf_nd_P=f_{n-1}d_Pd_P=0$. Exactness of $Q$ at $Q_n$ makes $d_Q\colon Q_{n+1}\to\ker d_Q$ onto, and projectivity of $P_{n+1}$ supplies $f_{n+1}$. Induction builds the whole chain map.
+
+\emph{Two lifts differ by a homotopy.} Subtract two lifts of $f$. The difference $g_\bullet$ is a chain map lying over the zero map $M\to N$, so $\varepsilon_Qg_0=0$. We want maps $h_n\colon P_n\to Q_{n+1}$ with
 \[
 g_n=d_Qh_n+h_{n-1}d_P,\qquad h_{-1}=0.
 \]
-In degree zero, $\varepsilon_Qg_0=0$, so $g_0$ lands in $\operatorname{im}(Q_1\to Q_0)$. Lift through this image to get $h_0$ with $d_Qh_0=g_0$.
+In degree $0$, $g_0$ lands in $\ker\varepsilon_Q$, which is the image of $Q_1$. Projectivity of $P_0$ gives $h_0$ with $d_Qh_0=g_0$.
 
-Suppose the homotopy has been constructed below degree $n$. The part still to be lifted is $g_n-h_{n-1}d_P$. Its outgoing differential is
+Now let $n\ge1$ and suppose $h_{n-1}$ and $h_{n-2}$ are built. The part still to be lifted is $g_n-h_{n-1}d_P$. Apply $d_Q$, and use that $g$ is a chain map and the identity in degree $n-1$:
 \[
 \begin{aligned}
 d_Q(g_n-h_{n-1}d_P)
  &=g_{n-1}d_P-d_Qh_{n-1}d_P\\
+ &=(d_Qh_{n-1}+h_{n-2}d_P)d_P-d_Qh_{n-1}d_P\\
  &=h_{n-2}d_Pd_P=0.
 \end{aligned}
 \]
-Exactness of $Q$ and projectivity of $P_n$ now lift it to $h_n$. This proves the homotopy identity in every degree.
+So $g_n-h_{n-1}d_P$ lands in $\ker d_Q$, which is the image of $Q_{n+1}$ by exactness. Projectivity of $P_n$ gives $h_n$ with $d_Qh_n=g_n-h_{n-1}d_P$. That is the homotopy identity in degree $n$.
 \end{proof}
 
-The theorem does not claim that the lifted maps are unique. Their ambiguity is precisely a homotopy, and homotopic maps induce the same map on homology. That is enough for our construction.
+The lifted maps are not unique. Their ambiguity is exactly a homotopy, and homotopic maps induce the same map on homology. That is all we will need.
 
-A short exact sequence should also admit compatible resolutions. The direct sum supplies the terms, even when the original sequence does not split.
+Next, a short exact sequence of modules should have resolutions that fit together. The trick is to use the direct sum of the two outer resolutions in the middle, even when the module sequence does not split. Figure~\ref{c7:fig:horseshoe} shows the shape that gives the lemma its name.
+
+\begin{figure}[ht]
+\centering
+\fig{c07-horseshoe}
+\caption{The horseshoe lemma. The outer columns resolve $A$ and $C$. The middle column uses their direct sums. The only new ingredient is the dashed lift $\lambda\colon P''_0\to B$. The middle differentials may mix the two summands, and that mixing is where a nonsplit $B$ is remembered.}
+\label{c7:fig:horseshoe}
+\end{figure}
 
 \begin{lemma}[horseshoe lemma]\label{lem:horseshoe}
 Given an exact sequence $0\to A\xrightarrow{i}B\xrightarrow{p}C\to0$ and projective resolutions $P'_\bullet\to A$, $P''_\bullet\to C$, there is a projective resolution $P_\bullet\to B$ with
@@ -89,25 +162,35 @@ $0\to P'_\bullet\to P_\bullet\to P''_\bullet\to0$, compatible with $i,p$ at the 
 \end{lemma}
 
 \begin{proof}
-Lift $\varepsilon'':P''_0\to C$ to $\lambda:P''_0\to B$ through $p$. Define
+\emph{The augmentation.} Lift $\varepsilon''\colon P''_0\to C$ through the surjection $p$, to a map $\lambda\colon P''_0\to B$ with $p\lambda=\varepsilon''$. Define
 \[
-\varepsilon:P'_0\oplus P''_0\longrightarrow B,
+\varepsilon\colon P'_0\oplus P''_0\longrightarrow B,
 \qquad \varepsilon(x,y)=i\varepsilon'(x)+\lambda(y).
 \]
-This is onto: given $b$, choose $y$ above $p(b)$; then $b-\lambda(y)$ lies in $i(A)$, and choose $x$ above its preimage in $A$. The inclusion of $P'_0$ and projection onto $P''_0$ commute with the augmentations.
+It is onto. Given $b\in B$, choose $y$ with $\varepsilon''(y)=p(b)$. Then $p(b-\lambda(y))=0$, so $b-\lambda(y)=i(a)$ for some $a\in A$. Choose $x$ with $\varepsilon'(x)=a$. Then $\varepsilon(x,y)=b$. The inclusion of $P'_0$ and the projection onto $P''_0$ commute with the augmentations.
 
-Let $K',K,K''$ be the three augmentation kernels. The snake lemma of Chapter~3 gives
+\emph{One degree up.} Let $K',K,K''$ be the kernels of $\varepsilon',\varepsilon,\varepsilon''$. Apply the snake lemma of Chapter~3 to the map from $0\to P'_0\to P_0\to P''_0\to0$ down to $0\to A\to B\to C\to0$. All three vertical maps are onto, so the cokernels vanish and the snake gives an exact sequence
 \[
-0\longrightarrow K'\longrightarrow K\longrightarrow K''\longrightarrow0,
+0\longrightarrow K'\longrightarrow K\longrightarrow K''\longrightarrow0.
 \]
-because both outer augmentations are onto. The tails $P'_{\ge1}$ and $P''_{\ge1}$ resolve $K'$ and $K''$. Repeat the same construction on this new short exact sequence. It yields a surjection $P'_1\oplus P''_1\to K$; compose with $K\hookrightarrow P_0$ to define the middle differential. At the next step resolve its kernel, and continue. Each step gives the required commuting squares and exactness. The terms are projective because a finite direct sum of projectives is projective.
+The tails $P'_{\ge1}$ and $P''_{\ge1}$ resolve $K'$ and $K''$. Run the first paragraph again on this new short exact sequence. It gives a surjection $P'_1\oplus P''_1\to K$; composing with $K\hookrightarrow P_0$ defines $d_1$. Then resolve the next kernel the same way, and continue. Each step gives commuting squares and exactness. Every $P_n$ is projective, since a finite direct sum of projectives is projective.
 \end{proof}
 
-The resulting short exact sequence is split in every degree. Its differentials may mix the summands, so it need not split as a sequence of complexes. This distinction is why it can resolve a nonsplit extension of modules.
+In each degree the sequence $0\to P'_n\to P_n\to P''_n\to0$ splits. The differentials of $P_\bullet$ may mix the summands, so the sequence of complexes need not split. That mixing is how a resolution of the form $P'\oplus P''$ can resolve a nonsplit module such as $\Z/4$. Exercise~\ref{c7:ex:horseshoe} carries out the construction for $0\to\Z/2\to\Z/4\to\Z/2\to0$ and finds the off-diagonal entry.
 
-\section{Tor and Ext}
+\section{Tor and Ext: measuring the loss}
 
-The resolution is exact before we apply another construction. Afterwards exactness may fail. The resulting homology groups record the failure degree by degree.
+A resolution is exact. Apply tensor or Hom to it and exactness may fail. The failure, degree by degree, is the homology of the new complex. Work it out once by hand before the definition.
+
+\begin{examplex}[one resolution, two constructions]\label{c7:ex:firsttor}
+Delete $\Z/2$ from the resolution $0\to\Z\xrightarrow2\Z\to\Z/2\to0$. What remains is the complex $P_\bullet$: one copy of $\Z$ in degree $1$, one in degree $0$, joined by multiplication by $2$. Take $N=\Z/4$.
+
+\emph{Tensor.} Since $\Z\otimes\Z/4\cong\Z/4$, the complex $P_\bullet\otimes\Z/4$ is $\Z/4\xrightarrow{2}\Z/4$ in degrees $1,0$. Its homology in degree $1$ is the kernel $\{0,2\}\cong\Z/2$. In degree $0$ it is the cokernel $(\Z/4)/\{0,2\}\cong\Z/2$, which is $\Z/2\otimes\Z/4$, as it should be.
+
+\emph{Hom.} A homomorphism $\Z\to\Z/4$ is fixed by its value $v$ at $1$, so $\operatorname{Hom}(\Z,\Z/4)\cong\Z/4$. Precomposing with multiplication by $2$ turns $v$ into $2v$. So $\operatorname{Hom}(P_\bullet,\Z/4)$ is again $\Z/4\xrightarrow{2}\Z/4$, but now from degree $0$ to degree $1$. In degree $0$ the kernel is $\{0,2\}$. That is $\operatorname{Hom}(\Z/2,\Z/4)$: a map from $\Z/2$ must send $1$ to an element killed by $2$. In degree $1$ the cokernel is $\Z/2$.
+
+The same multiplication map appears in both constructions. Tensor reads it from degree $1$ to degree $0$; Hom reads it the other way. The kernel and the cokernel trade places.
+\end{examplex}
 
 \begin{definition}\label{def:torext}
 For a projective resolution $P_\bullet\to M$ and an $R$-module $N$, define
@@ -115,10 +198,10 @@ For a projective resolution $P_\bullet\to M$ and an $R$-module $N$, define
 \operatorname{Tor}_n^R(M,N)=H_n(P_\bullet\otimes_R N),\qquad
 \operatorname{Ext}^n_R(M,N)=H^n(\operatorname{Hom}_R(P_\bullet,N)).
 \]
-In the tensor complex the differential is $d_n\otimes1$. In the Hom cochain complex the map from degree $n$ to degree $n+1$ sends $u:P_n\to N$ to $u\circ d_{n+1}$. Thus cohomology means kernel modulo image with the arrows pointing towards increasing degrees.
+In the tensor complex the differential is $d_n\otimes1$. In the Hom cochain complex the map from degree $n$ to degree $n+1$ sends $u\colon P_n\to N$ to $u\circ d_{n+1}$. Thus cohomology means kernel modulo image with the arrows pointing towards increasing degrees.
 \end{definition}
 
-Since $d_nd_{n+1}=0$, both new differentials square to zero. The chosen convention for Hom uses no extra signs; all connecting maps below use that convention consistently.
+Both new differentials square to zero, because $d_nd_{n+1}=0$. The Hom convention uses no extra signs, and every connecting map below uses the same convention. In the example just before the definition we found $\operatorname{Tor}_1(\Z/2,\Z/4)\cong\Z/2$ and $\operatorname{Ext}^1(\Z/2,\Z/4)\cong\Z/2$. The next proposition says the choice of resolution does not matter, and identifies degree zero.
 
 \begin{proposition}\label{prop:torextbasic}
 \leavevmode
@@ -132,27 +215,36 @@ $\operatorname{Ext}^0(M,N)\cong\operatorname{Hom}_R(M,N)$.
 \end{proposition}
 
 \begin{proof}
-\emph{Independence and maps.} If $P,Q$ resolve $M$, lift $\mathrm{id}_M$ in both directions by Theorem~\ref{thm:comparison}. The composites and the appropriate identity maps lift the same identity of $M$, so they are homotopic. Tensoring a homotopy with $N$ preserves the homotopy equation. Applying Hom turns it into a cochain homotopy equation, again making the induced maps on cohomology equal. Hence the maps on homology or cohomology are inverse isomorphisms. Two choices of a comparison lift are homotopic, so the isomorphism itself is independent of the lift. Comparison lifts through a third resolution compose to the same isomorphism; this is the meaning of canonical here.
+\emph{(a) Independence.} Let $P$ and $Q$ resolve $M$. Theorem~\ref{thm:comparison} lifts $\mathrm{id}_M$ to chain maps $P\to Q$ and $Q\to P$. Their composite $P\to P$ lifts $\mathrm{id}_M$, and so does the identity of $P$. By the uniqueness half of the theorem the two are homotopic, and the same holds on $Q$.
 
-For $M\to M'$, lift the map to resolutions and apply tensor or Hom. Tensor retains the direction, whereas precomposition in Hom reverses it. A map $N\to N'$ acts by $1\otimes u$ or by postcomposition, keeping its direction in both cases. The uniqueness up to homotopy proves the identity and composition rules for these functors.
+Tensoring a homotopy with $N$ keeps the homotopy equation. Applying Hom turns it into a cochain homotopy equation. Either way, homotopic maps induce equal maps on homology, so the induced maps are inverse isomorphisms. Two choices of lift are homotopic, so the isomorphism does not depend on the lift. Going through a third resolution gives the same composite. That is what ``canonical'' means here.
 
-\emph{Degree zero.} Tensor is right exact by Chapter~3, so
+\emph{(a) Functors.} For $M\to M'$, lift the map to resolutions and apply tensor or Hom. Tensor keeps the direction, and precomposition in Hom reverses it. A map $N\to N'$ acts by $1\otimes u$ or by postcomposition, and keeps its direction in both cases. Uniqueness up to homotopy gives the identity and composition rules.
+
+\emph{(b) Degree zero.} Tensor is right exact by Chapter~3, so
 \[
 P_1\otimes N\longrightarrow P_0\otimes N
 \longrightarrow M\otimes N\longrightarrow0
 \]
-is exact. Its last quotient is $H_0(P\otimes N)$. The left exactness of Hom gives
+is exact. The last term is the cokernel of the first map, which is $H_0(P\otimes N)$. Hom is left exact, so
 \[
 0\longrightarrow\operatorname{Hom}(M,N)
 \longrightarrow\operatorname{Hom}(P_0,N)
-\longrightarrow\operatorname{Hom}(P_1,N),
+\longrightarrow\operatorname{Hom}(P_1,N)
 \]
-whose first nonzero term is the kernel defining $H^0$.
+is exact, and $\operatorname{Hom}(M,N)$ is the kernel that defines $H^0$.
 
-\emph{Vanishing.} If $M$ is projective, take the resolution with $P_0=M$, augmentation the identity, and $P_n=0$ for $n>0$. It has no positive-degree terms after either construction. If $N$ is flat, tensoring preserves exactness of the original resolution, so all positive homology vanishes. If $N$ is injective, the contravariant functor $\operatorname{Hom}(-,N)$ preserves exactness and all positive cohomology vanishes. To apply exactness to a long sequence, break it at each image into short exact sequences.
+\emph{(c) Vanishing.} If $M$ is projective, use the resolution with $P_0=M$, $\varepsilon=\mathrm{id}$, and $P_n=0$ for $n>0$. Nothing is left in positive degrees. If $N$ is flat, tensoring with $N$ keeps the resolution exact, so all positive homology vanishes. If $N$ is injective, $\operatorname{Hom}(-,N)$ keeps it exact, so all positive cohomology vanishes. To apply these exactness properties to a long sequence, cut it at each image into short exact sequences.
 \end{proof}
 
-The two variables play different roles in the definition, but short exact sequences in either variable give a long sequence of error terms.
+Exactness is lost in a predictable way. Go back to $0\to\Z\xrightarrow2\Z\to\Z/2\to0$ and tensor it with $\Z/2$. You get $\Z/2\xrightarrow{0}\Z/2\to\Z/2\to0$. The right end is still exact; the left end is not, because the first map is zero. Figure~\ref{c7:fig:lestor} shows the repair. A row of $\operatorname{Tor}_1$ groups sits above, and a connecting map $\delta$ carries $\operatorname{Tor}_1(\Z/2,\Z/2)=\Z/2$ onto exactly the kernel that was lost. The next theorem says this always happens.
+
+\begin{figure}[ht]
+\centering
+\fig{c07-lestor}
+\caption{Tensoring $0\to\Z\xrightarrow{2}\Z\to\Z/2\to0$ with $\Z/2$. The bottom row is not exact at its left end: the map $2=0$ has kernel $\Z/2$. The connecting map $\delta$ fills the gap from $\operatorname{Tor}_1(\Z/2,\Z/2)=\Z/2$. The two $\operatorname{Tor}_1$ groups of $\Z$ are zero, because $\Z$ is free.}
+\label{c7:fig:lestor}
+\end{figure}
 
 \begin{theorem}[long exact sequences]\label{thm:les}
 An exact sequence $0\to A\to B\to C\to0$ induces the four long exact sequences below:
@@ -175,17 +267,16 @@ In every degree the connecting maps lower the Tor index by one and raise the Ext
 \end{theorem}
 
 \begin{proof}
-\emph{Change the first variable.} Use the horseshoe lemma to resolve the given short exact sequence by
-$0\to P'_\bullet\to P_\bullet\to P''_\bullet\to0$.
-It splits in each degree. Tensor and Hom both preserve split exact sequences, so applying either produces a short exact sequence of complexes, with the order reversed for Hom. The zigzag lemma proved in Volume~9, Lemma~6.2, now gives the first and third long sequences. For a cochain complex the same chase raises the index instead of lowering it. Proposition~\ref{prop:torextbasic}(b) identifies the degree-zero ends. The inclusion and projection of these resolutions lift the original module maps, so their induced maps are the functorial ones just defined.
+\emph{Change the first variable.} The horseshoe lemma resolves the sequence by
+$0\to P'_\bullet\to P_\bullet\to P''_\bullet\to0$, which splits in each degree. Tensor and Hom both keep split exact sequences exact. So applying either gives a short exact sequence of complexes, with the order reversed for Hom. The zigzag lemma, Volume~9, Lemma~6.2, turns it into a long exact sequence; for a cochain complex the same chase raises the index instead of lowering it. Proposition~\ref{prop:torextbasic}(b) identifies the degree-zero ends. The inclusion and projection of resolutions lift the module maps $A\to B\to C$, so the induced maps are the functorial ones. This gives the first and third sequences.
 
-\emph{Change the second variable.} Fix a projective resolution $P_\bullet\to M$. A projective module is flat by Chapter~3. Thus
+\emph{Change the second variable.} Fix a projective resolution $P_\bullet\to M$. A projective module is flat by Chapter~3, so
 $0\to P_n\otimes A\to P_n\otimes B\to P_n\otimes C\to0$ is exact for each $n$.
 Projectivity also makes
-$0\to\operatorname{Hom}(P_n,A)\to\operatorname{Hom}(P_n,B)\to\operatorname{Hom}(P_n,C)\to0$ exact. Their maps commute with the differentials. Apply the zigzag lemma again, and identify degree zero as before.
+$0\to\operatorname{Hom}(P_n,A)\to\operatorname{Hom}(P_n,B)\to\operatorname{Hom}(P_n,C)\to0$ exact. These maps commute with the differentials. The zigzag lemma again gives the second and fourth sequences, and degree zero is identified as before.
 \end{proof}
 
-For example, a map $M\to C$ may fail to lift through $B\to C$. Its connecting class in $\operatorname{Ext}^1(M,A)$ is zero exactly when it does lift. This is what exactness at $\operatorname{Hom}(M,C)$ says.
+Read the fourth sequence at $\operatorname{Hom}(M,C)$. A map $M\to C$ may fail to lift through $B\to C$. Exactness there says it lifts exactly when its connecting class in $\operatorname{Ext}^1(M,A)$ is zero. In the opening, the identity of $\Z/2$ did not lift through $\Z/4\to\Z/2$; its class in $\operatorname{Ext}^1(\Z/2,\Z/2)$ is not zero.
 
 \begin{corollary}\label{cor:torflat}
 An $R$-module $N$ is flat exactly when
@@ -193,21 +284,20 @@ $\operatorname{Tor}_1^R(M,N)=0$ for every $R$-module $M$.
 \end{corollary}
 
 \begin{proof}
-Flatness gives the vanishing by Proposition~\ref{prop:torextbasic}(c). For the reverse direction, take an arbitrary inclusion $A\hookrightarrow B$ and put $C=B/A$. The first long exact sequence contains
+If $N$ is flat, the groups vanish by Proposition~\ref{prop:torextbasic}(c). Conversely, suppose they all vanish. Take any inclusion $A\hookrightarrow B$ and put $C=B/A$. The first long exact sequence contains
 \[
 \operatorname{Tor}_1(C,N)\longrightarrow A\otimes N\longrightarrow B\otimes N.
 \]
-If the first group is zero, the last arrow is injective. This holds for every inclusion, which is the flatness criterion from Chapter~3; right exactness already handles the remaining terms.
+The first group is zero, so the second arrow is injective. Tensoring with $N$ therefore keeps every injection injective, which is the flatness criterion of Chapter~3.
 \end{proof}
 
-A single projective presentation also shifts a calculation down one degree. If
-$0\to K\to P\to M\to0$ is exact and $P$ is projective, the vanishing of its positive Tor and Ext terms gives
+One projective presentation already moves a calculation down a degree. Let $0\to K\to P\to M\to0$ be exact with $P$ projective. In the long exact sequences, the positive Tor and Ext groups of $P$ vanish. What is left says
 \[
 \operatorname{Tor}_{n+1}(M,N)\cong\operatorname{Tor}_n(K,N),\qquad
 \operatorname{Ext}^{n+1}(M,N)\cong\operatorname{Ext}^n(K,N)
-\quad(n\ge1).
+\qquad(n\ge1),
 \]
-At the endpoint the formulas are a kernel and a cokernel instead:
+and, at the bottom end,
 \[
 \begin{aligned}
 \operatorname{Tor}_1(M,N)&\cong\ker(K\otimes N\to P\otimes N),\\
@@ -215,7 +305,15 @@ At the endpoint the formulas are a kernel and a cokernel instead:
 \operatorname{coker}(\operatorname{Hom}(P,N)\to\operatorname{Hom}(K,N)).
 \end{aligned}
 \]
-These are called \emph{dimension shifting}. They let us compute first-degree groups without constructing the rest of a resolution explicitly.
+This is called \emph{dimension shifting}. It computes first-degree groups from one presentation, without building the rest of a resolution.
+
+\begin{examplex}[$\operatorname{Ext}^1(\Z/2,\Z)$ from one presentation]\label{c7:ex:dimshift}
+Use $0\to2\Z\to\Z\to\Z/2\to0$, so $K=2\Z$ and $P=\Z$. A homomorphism $\varphi\colon2\Z\to\Z$ is fixed by the integer $\varphi(2)$, and every integer occurs. So $\operatorname{Hom}(2\Z,\Z)\cong\Z$. A map $\psi\colon\Z\to\Z$ restricts to the map with $\varphi(2)=2\psi(1)$, which is even. So the restrictions are the even integers, and
+\[
+\operatorname{Ext}^1(\Z/2,\Z)\cong\Z/2\Z=\Z/2.
+\]
+The nonzero class is the map $\varphi$ with $\varphi(2)=1$. It does not extend to $\Z$, because it would have to send $1$ to $\tfrac12$. For Tor the same presentation gives $\operatorname{Tor}_1(\Z/2,N)\cong\ker(2\Z\otimes N\to\Z\otimes N)$. Identify both sides with $N$; the map is multiplication by $2$, and its kernel is $\{x\in N:2x=0\}$. That matches the opening.
+\end{examplex}
 
 \begin{example}\label{ex:torextz}
 Let $n\ge1$ and let $N$ be an abelian group. Resolve $\Z/n$ by multiplication by $n$. Tensoring produces $N\xrightarrow{n}N$; Hom produces the same map, because a homomorphism $\Z\to N$ is determined by its value at $1$. Consequently
@@ -231,7 +329,20 @@ Both constructions vanish in degrees at least two. For positive integers $m,n$, 
 In contrast, $\operatorname{Ext}^1(\Z/n,\Z)\cong\Z/n$. The kernel $N[n]$ is the $n$-torsion in $N$: this calculation explains the name Tor.
 \end{example}
 
-For a small check, multiplication by $4$ on $\Z/6$ has kernel $\{0,3\}$ and image $\{0,2,4\}$. Its kernel and cokernel both have order two. When $n=1$ both are zero, as they must be for the zero module $\Z/1$.
+Check one case by hand. Take $m=4$ and $n=6$. Multiplication by $4$ on $\Z/6$ has kernel $\{0,3\}$ and image $\{0,2,4\}$. The kernel has two elements, and the cokernel has $6/3=2$. Both are $\Z/2$, and $\gcd(4,6)=2$. When $m=1$ both are zero, as they must be for the zero module $\Z/1$. Figure~\ref{c7:fig:gcdgrid} lays out all the orders for $m,n\le12$.
+
+\begin{figure}[ht]
+\centering
+\fig{c07-gcdgrid}
+\caption{The order of $\operatorname{Tor}_1(\Z/m,\Z/n)$, which is also the order of $\operatorname{Ext}^1(\Z/m,\Z/n)$, for $1\le m,n\le12$. Blank cells are $1$: when $m$ and $n$ are coprime, nothing is lost. Diagonal cells, where the group is $\Z/n$ itself, are shaded in the second colour. The picture is symmetric in $m$ and $n$.}
+\label{c7:fig:gcdgrid}
+\end{figure}
+
+\begin{think}
+Over $\Z$ every example so far has had $\operatorname{Tor}_n=0$ and $\operatorname{Ext}^n=0$ for $n\ge2$. Is that a feature of cyclic groups, or of $\Z$?
+\end{think}
+
+It is a feature of $\Z$, and of every principal ideal domain. A relation module over $\Z$ is a subgroup of a free group, and such a subgroup is already free. So the resolution stops after one step.
 
 \begin{proposition}\label{prop:pidvanish}
 If $R$ is a principal ideal domain and $M$ is finitely generated, then for every module $N$ and every $n\ge2$,
@@ -241,26 +352,47 @@ If $R$ is a principal ideal domain and $M$ is finitely generated, then for every
 \end{proposition}
 
 \begin{proof}
-Choose a surjection $R^k\to M$ with kernel $K$. A principal ideal domain is Noetherian. Proposition~\ref{prop:noethmodules} therefore makes $K$ finitely generated. As a submodule of the free module $R^k$, it is torsion-free. Theorem~\ref{thm:pidflat} says that a finitely generated torsion-free module over a principal ideal domain is free. Hence
-$0\to K\to R^k\to M\to0$ is a projective resolution with no terms above degree one, and both claimed groups vanish.
+Choose a surjection $R^k\to M$ with kernel $K$. A principal ideal domain is Noetherian, so Proposition~\ref{prop:noethmodules} makes $K$ finitely generated. As a submodule of $R^k$ it is torsion-free. Theorem~\ref{thm:pidflat} says that a finitely generated torsion-free module over a principal ideal domain is free. So
+$0\to K\to R^k\to M\to0$ is a projective resolution with nothing above degree one, and both groups vanish for $n\ge2$.
 \end{proof}
 
-There is a stronger statement for arbitrary modules over a principal ideal domain. Its proof uses the theorem that submodules of arbitrary free modules are free; the infinitely generated case needs an additional choice argument and is quoted here. It is not needed in the finite-complex arguments below.
+The same holds for every module over a principal ideal domain, finitely generated or not. That case needs the theorem that every submodule of a free module over a principal ideal domain is free, and for infinite rank its proof uses a further choice argument. This chapter stays with finitely generated modules, where the proposition is enough.
 
-Hilbert's syzygy theorem is another quoted result. Over $K[x_1,\ldots,x_n]$, every finitely generated module has a projective resolution of length at most $n$, so Tor and Ext vanish above degree $n$. The Koszul calculation for $K[x,y]$ has a nonzero second Tor group, as we will compute in Exercise~\ref{ex:koszul}. This illustrates sharpness for two variables; the general bound is not proved in this chapter.
+Hilbert's syzygy theorem is the polynomial version. Over $K[x_1,\ldots,x_n]$, every finitely generated module has a projective resolution of length at most $n$, so Tor and Ext vanish above degree $n$. We state it without proof. The bound is sharp for two variables: the bottom row of Figure~\ref{c7:fig:koszul} shows $\operatorname{Tor}_2^{K[x,y]}(K,K)=K\ne0$, and Exercise~\ref{ex:koszul} checks it.
 
 \begin{think}
-There is a natural symmetry
-$\operatorname{Tor}_n(M,N)\cong\operatorname{Tor}_n(N,M)$ over a commutative ring. A proof can resolve both variables and compare the double complex $P_\bullet\otimes Q_\bullet$; that proof is quoted, not used here. For finitely generated abelian groups, Exercise~\ref{ex:torsym} proves the symmetry directly from cyclic summands. Compare $\operatorname{Ext}^1(\Z/2,\Z)$ with $\operatorname{Ext}^1(\Z,\Z/2)$ before expecting the same symmetry for Ext.
+Over a commutative ring there is a natural isomorphism
+$\operatorname{Tor}_n(M,N)\cong\operatorname{Tor}_n(N,M)$. Its general proof resolves both variables and compares them inside the double complex $P_\bullet\otimes Q_\bullet$, which this book does not build. Figure~\ref{c7:fig:gcdgrid} shows the symmetry for cyclic groups, and Exercise~\ref{ex:torsym} proves it for all finitely generated abelian groups. Before you expect the same of Ext, compare $\operatorname{Ext}^1(\Z/2,\Z)$ with $\operatorname{Ext}^1(\Z,\Z/2)$.
 \end{think}
 
 \section{Ext classifies extensions}
 
-The two groups $\Z/4$ and $(\Z/2)^2$ both fit between $\Z/2$ and $\Z/2$ in a short exact sequence. Ext will distinguish the two possibilities, and remember more than the isomorphism type of the middle group.
+The groups $\Z/4$ and $(\Z/2)^2$ both contain a copy of $\Z/2$ with quotient $\Z/2$. Example~\ref{ex:torextz}, with $n=2$ and $N=\Z/2$, gives $\operatorname{Ext}^1(\Z/2,\Z/2)\cong\Z/2$, a group with two elements. Two groups, two elements. This section shows that the match is not a coincidence, and that Ext remembers more than the middle group.
 
 An \emph{extension of $M$ by $N$} is an exact sequence
 $0\to N\xrightarrow{j}E\xrightarrow{q}M\to0$.
-An equivalence from this extension to another one is a homomorphism $\theta:E\to E'$ with $\theta j=j'$ and $q'\theta=q$. The short five lemma of Chapter~3 makes $\theta$ an isomorphism. Requiring the maps on the two ends to be the identity is part of this definition. The split extension has middle term $N\oplus M$, with its usual inclusion and projection.
+An equivalence from this extension to another one, $0\to N\xrightarrow{j'}E'\xrightarrow{q'}M\to0$, is a homomorphism $\theta\colon E\to E'$ with $\theta j=j'$ and $q'\theta=q$. The short five lemma of Chapter~3 makes $\theta$ an isomorphism. Notice what is fixed: the maps on the two ends must be the identity. The \emph{split extension} has middle term $N\oplus M$, with its usual inclusion and projection.
+
+To read a class from an extension of $\Z/2$, lift the generator $1\in\Z/2$ to some $u\in E$ and double it. Since $q(2u)=2\cdot1=0$, the element $2u$ lies in $j(N)$.
+
+\begin{examplex}[$\Z/4$ and $(\Z/2)^2$ as extensions]\label{c7:ex:zfour}
+Take $N=M=\Z/2$.
+
+\emph{The cyclic group.} Let $E=\Z/4$, $j(n)=2n$, and $q$ the reduction modulo $2$. Lift $1$ to $u=1$. Then $2u=2=j(1)$. Another lift is $u=3$, and $2u=6=2=j(1)$ again. The answer $1\in\Z/2$ does not depend on the lift.
+
+\emph{The Klein group.} Let $E=(\Z/2)^2$, $j(n)=(n,0)$, and $q(a,b)=b$. Lift $1$ to $u=(0,1)$. Then $2u=(0,0)=j(0)$. The other lift $(1,1)$ also doubles to $0$.
+
+Figure~\ref{c7:fig:extensions} draws both groups with the copy of $N$ marked. The rule ``lift, double, read off in $N$'' gives $1$ for $\Z/4$ and $0$ for $(\Z/2)^2$. A section exists exactly when some lift doubles to zero. That happens for the Klein group and not for $\Z/4$, as the opening showed.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c07-extensions}
+\caption{Two extensions of $\Z/2$ by $\Z/2$. Filled dots are the copy $j(\Z/2)$. In $\Z/4$ every lift $u$ of the generator doubles to $2=j(1)$, so the class is $1$. In $(\Z/2)^2$ the lift $(0,1)$ doubles to $0$, so the class is $0$ and the extension splits.}
+\label{c7:fig:extensions}
+\end{figure}
+
+The rule in the example is the special case $P=\Z$, $K=2\Z$ of the general construction. There, a lift $\beta\colon P\to E$ of the presentation sends the relation module $K$ into $j(N)$, and the resulting map $K\to N$ is the class.
 
 \begin{theorem}\label{thm:extclass}
 Equivalence classes of extensions of $M$ by $N$ are in bijection with
@@ -270,49 +402,56 @@ $\operatorname{Ext}^1_R(M,N)$. The zero class corresponds precisely to the split
 \begin{proof}
 Choose a projective presentation
 $0\to K\xrightarrow{\iota}P\xrightarrow{\pi}M\to0$.
-Dimension shifting identifies the desired group with
+Dimension shifting identifies $\operatorname{Ext}^1(M,N)$ with
 \[
 \operatorname{Hom}(K,N)/\{\psi\iota:\psi\in\operatorname{Hom}(P,N)\}.
 \]
-We will explain why a map on the relations $K$ describes an extension, and why changing it by a restriction does not change the extension class.
+We read a class from each extension, build an extension from each class, and check that the two constructions undo each other.
 
-\emph{Read a class from an extension.} For an extension $E$, projectivity lifts $\pi$ to a map $\beta:P\to E$ with $q\beta=\pi$. On $K$, its image lies in $\ker q=j(N)$. Since $j$ is injective, there is a unique map $\varphi:K\to N$ such that
+\emph{From an extension to a class.} Given an extension $E$, projectivity lifts $\pi$ to a map $\beta\colon P\to E$ with $q\beta=\pi$. On $K$, $q\beta\iota=\pi\iota=0$, so $\beta\iota$ lands in $\ker q=j(N)$. Since $j$ is injective, there is a unique $\varphi\colon K\to N$ with
 $\beta\iota=j\varphi$.
-If $\beta'$ is another lift, $q(\beta'-\beta)=0$, so $\beta'-\beta=j\psi$ for a unique $\psi:P\to N$. Then
-$\varphi'=\varphi+\psi\iota$. Thus the coset $[\varphi]$ does not depend on the lift. If $\theta:E\to E'$ is an equivalence, $\theta\beta$ is a lift for $E'$ and gives exactly the same $\varphi$. Denote the resulting class by $\Theta(E)$.
+If $\beta'$ is another lift, then $q(\beta'-\beta)=0$, so $\beta'-\beta=j\psi$ for a unique $\psi\colon P\to N$. Then
+$\varphi'=\varphi+\psi\iota$. So the coset $[\varphi]$ does not depend on the lift. If $\theta\colon E\to E'$ is an equivalence, then $\theta\beta$ is a lift for $E'$, and it gives the same $\varphi$ because $\theta j=j'$. Call the class $\Theta(E)$.
 
-\emph{Build an extension from a class.} Given $\varphi:K\to N$, define
+\emph{From a class to an extension.} Given $\varphi\colon K\to N$, define
 \[
 E_\varphi=(N\oplus P)/\{(\varphi(k),-\iota(k)):k\in K\}.
 \]
-The set being divided out is a submodule, as it is the image of a homomorphism from $K$. Set $j(n)=[(n,0)]$ and
-$q[(n,p)]=\pi(p)$. The second map is well defined and onto. If $j(n)=0$, then
-$(n,0)=(\varphi(k),-\iota(k))$ for some $k$. Injectivity of $\iota$ gives $k=0$ and then $n=0$. Finally, if $q[(n,p)]=0$, write $p=\iota(k)$. The relation in the quotient gives
-\[
-[(n,\iota(k))]=[(n+\varphi(k),0)],
-\]
-so this element is in $j(N)$. This proves exactness at all three nonzero terms.
-
+The set we divide by is a submodule, the image of a homomorphism from $K$. Set $j(n)=[(n,0)]$ and
+$q[(n,p)]=\pi(p)$. The map $q$ is well defined, because it kills $(\varphi(k),-\iota(k))$, and it is onto. Now check exactness.
+\begin{itemize}
+\item \emph{$j$ is injective.} If $j(n)=0$, then
+$(n,0)=(\varphi(k),-\iota(k))$ for some $k$. Injectivity of $\iota$ gives $k=0$, and then $n=0$.
+\item \emph{$\ker q\subseteq\operatorname{im}j$.} If $q[(n,p)]=0$, then $\pi(p)=0$, so $p=\iota(k)$. The relation gives
+$[(n,\iota(k))]=[(n+\varphi(k),0)]=j(n+\varphi(k))$.
+\item \emph{$qj=0$.} Clear from the formulas.
+\end{itemize}
 If $\varphi'=\varphi+\psi\iota$, the rule
 \[
 [(n,p)]\longmapsto[(n-\psi(p),p)]
 \]
-defines an equivalence $E_\varphi\to E_{\varphi'}$. Indeed, it carries a relation
+is an equivalence $E_\varphi\to E_{\varphi'}$. It is well defined, because it sends the relation
 $(\varphi(k),-\iota(k))$ to
-$(\varphi(k)+\psi\iota(k),-\iota(k))$; its inverse adds $\psi(p)$. Thus the constructed extension depends only on $[\varphi]$.
+$(\varphi(k)+\psi\iota(k),-\iota(k))=(\varphi'(k),-\iota(k))$. Its inverse adds $\psi(p)$. So $E_\varphi$ depends only on the class $[\varphi]$.
 
-\emph{Check that the constructions undo each other.} In $E_\varphi$, take $\beta(p)=[(0,p)]$. Then
-$\beta\iota(k)=[(\varphi(k),0)]=j\varphi(k)$, so its class is $[\varphi]$. Conversely, starting with $E$ and a lift $\beta$, the map
+\emph{The two constructions undo each other.} In $E_\varphi$, take the lift $\beta(p)=[(0,p)]$. Then
+$\beta\iota(k)=[(0,\iota(k))]=[(\varphi(k),0)]=j\varphi(k)$, so $\Theta(E_\varphi)=[\varphi]$. Conversely, start with $E$, a lift $\beta$, and its $\varphi$. The map
 \[
 N\oplus P\longrightarrow E,\qquad(n,p)\longmapsto j(n)+\beta(p)
 \]
-kills every relation $(\varphi(k),-\iota(k))$. It descends to a homomorphism $E_\varphi\to E$ commuting with the inclusion and projection, hence to an equivalence by the short five lemma.
+kills every relation, since $j\varphi(k)-\beta\iota(k)=0$. It descends to a homomorphism $E_\varphi\to E$ that commutes with the inclusions and projections. The short five lemma makes it an equivalence.
 
-For $\varphi=0$ the quotient is
-$(N\oplus P)/(0\oplus\iota(K))\cong N\oplus M$ with its prescribed maps. The zero class therefore gives the split extension, and bijectivity proves the converse.
+\emph{The zero class.} For $\varphi=0$ the quotient is
+$(N\oplus P)/(0\oplus\iota(K))\cong N\oplus M$ with its usual maps. So the zero class gives the split extension, and since the correspondence is a bijection, only the zero class does.
 \end{proof}
 
-The construction explains why the quotient in Ext is necessary. The map $\varphi$ records where a relation goes after its generators have been lifted. A different choice of lifted generators changes $\varphi$ by a map already defined on all of $P$.
+The quotient in Ext has a plain meaning. The map $\varphi$ records where the relations go once the generators have been lifted. Lift the generators differently and $\varphi$ changes by a map $\psi\iota$ that was already defined on all of $P$.
+
+For a cyclic module $M=\Z/m$ the recipe is short. Use $P=\Z$ and $K=m\Z$. Lift $1\in\Z/m$ to some $u\in E$. Then $mu=j(x)$ for a unique $x\in N$, and $\varphi(m)=x$. A restriction $\psi\iota$ sends $m$ to $m\psi(1)\in mN$. So evaluation at $m$ identifies $\operatorname{Ext}^1(\Z/m,N)$ with $N/mN$, matching Example~\ref{ex:torextz}, and
+\[
+\text{the class of }E\text{ is }[x]\in N/mN,\qquad\text{where }mu=j(x).
+\]
+The comparison of $\Z/4$ with $(\Z/2)^2$ above was the case $m=2$.
 
 \begin{example}\label{ex:extzp}
 For a prime $p$, the group $\operatorname{Ext}^1(\Z/p,\Z/p)\cong\Z/p$ gives exactly $p$ equivalence classes of extensions with these ends. The zero class has middle group $(\Z/p)^2$. The other $p-1$ classes all have middle group $\Z/p^2$, with different prescribed maps: for $a=1,\ldots,p-1$, take
@@ -322,11 +461,19 @@ j(n)=pn,\qquad q(x)=ax\pmod p.
 Exercise~\ref{ex:extzp2} computes the corresponding class as $a^{-1}$ modulo $p$. For $p=2$ this leaves just one nonsplit class. For $p=3$ two different extension classes have the same middle group $\Z/9$.
 \end{example}
 
-Baer's addition of extensions combines two short exact sequences by a pullback and a quotient. Exercise~\ref{ex:baersum} constructs it and proves that $\Theta$ turns it into addition in Ext. There is also a higher extension interpretation of $\operatorname{Ext}^n$, due to Yoneda: one uses exact sequences
+\begin{think}
+Take $p=3$. The extensions with $q(x)=x\bmod3$ and $q(x)=2x\bmod3$ both have middle group $\Z/9$, and multiplication by $2$ is an automorphism of $\Z/9$. Why does that automorphism not make the two extensions equivalent?
+\end{think}
+
+Test it. Multiplication by $2$ sends $j(1)=3$ to $6=j(2)$, not to $j(1)$. It moves the copy of $N$ by the automorphism $n\mapsto2n$, and an equivalence must fix $N$ pointwise. Try any automorphism $x\mapsto vx$ of $\Z/9$ instead. Fixing $j(1)=3$ forces $3v\equiv3\pmod9$, so $v\equiv1\pmod3$. Then $2vx\equiv2x\not\equiv x\pmod3$ for $x=1$, so the quotient maps do not match. The recipe above agrees: with $a=1$ the lift is $u=1$ and $3u=j(1)$; with $a=2$ the lift is $u=2$ and $3u=6=j(2)$. The classes are $1$ and $2$. Ext classifies the extension with its two end maps, not just the middle group.
+
+Classes can be added. Baer's sum of two extensions takes a pullback and then a quotient; Exercise~\ref{ex:baersum} builds it and shows that $\Theta$ turns it into addition in Ext. There is also a description of $\operatorname{Ext}^n$ for $n>1$, due to Yoneda, by longer exact sequences
 $0\to N\to E_n\to\cdots\to E_1\to M\to0$.
-That statement is quoted here. For $n>1$, its equivalence relation is generated by morphisms of extensions in either direction, fixing the two ends; it does not require all middle maps to be isomorphisms. The short-extension proof above does not by itself prove the higher statement.
+For $n>1$ two such sequences are identified when a chain of morphisms, in either direction and fixing the two ends, joins them; the middle maps need not be isomorphisms. The proof above is the case $n=1$; the longer sequences are left to the sources.
 
 \section{Universal coefficients}
+
+The same integer matrix can behave differently over different coefficients. Multiplication by $2$ is injective on $\Z$ and zero on $\Z/2$. So changing coefficients can create a cycle that was not there before. The projective plane shows it.
 
 \begin{figure}[ht]
 \centering
@@ -336,9 +483,25 @@ $a+b-a-b=0$, $a+b-a+b=2b$ and $a+a=2a$.}
 \label{fig:surfaces}
 \end{figure}
 
-The same integer matrix can behave differently over different coefficient groups. Multiplication by $2$ is injective on $\Z$ and zero on $\Z/2$. A coefficient change can therefore create a cycle that was not present before. This is what happens in the projective-plane complex.
+\begin{examplex}[the projective plane with three coefficient groups]\label{c7:ex:rp2three}
+Figure~\ref{fig:surfaces} gives the projective plane one vertex, one edge $a$ and one disc whose boundary runs along $a$ twice. Its boundary complex, from Volume~9, Chapter~6, is
+\[
+\Z\xrightarrow{\;2\;}\Z\xrightarrow{\;0\;}\Z\qquad\text{in degrees }2,1,0.
+\]
+\emph{Over $\Z$.} Multiplication by $2$ is injective, so $H_2=0$. In degree $1$ every element is a cycle and the boundaries are $2\Z$, so $H_1=\Z/2$. In degree $0$, $H_0=\Z$.
 
-We work first with algebraic complexes of finitely generated free modules. The examples from polygons use the finite boundary complexes already computed in Volume~9, Chapter~6. This avoids assuming a comparison theorem for arbitrary cell structures or a freeness theorem for infinitely generated modules.
+\emph{Over $\Z/3$.} Tensor with $\Z/3$. The top map is multiplication by $2$ on $\Z/3$, still injective. So $H_2=0$, $H_1=(\Z/3)/2(\Z/3)=0$, and $H_0=\Z/3$.
+
+\emph{Over $\Z/2$.} The top map is now $0$. So $H_2=\Z/2$, $H_1=\Z/2$, and $H_0=\Z/2$. A top class has appeared, although $H_2$ over $\Z$ was zero.
+\end{examplex}
+
+\begin{think}
+Predict, without computing the complex again: with coefficients $\Z/5$, does a top class appear? With $\Z/6$?
+\end{think}
+
+A top class appears exactly when multiplication by $2$ on the coefficient group $A$ has a kernel, that is, when $A[2]\ne0$. For $\Z/5$ the kernel is $0$: no new class. For $\Z/6$ the kernel is $\{0,3\}$: a new class $\Z/2$. That kernel is $\operatorname{Tor}_1(\Z/2,A)$ by Example~\ref{ex:torextz}, and $\Z/2$ is $H_1$ over $\Z$. The next theorem says that the new top class always comes from the torsion one degree down.
+
+We work with algebraic complexes of finitely generated free modules. The polygon examples are of that kind.
 
 \begin{theorem}[universal coefficient theorems]\label{thm:uct}
 Let $R$ be a principal ideal domain, let $C_\bullet$ be a chain complex of finitely generated free $R$-modules, and let $A$ be any $R$-module. For every degree $n$ there are short exact sequences
@@ -355,48 +518,48 @@ Both sequences are natural in $C$ and $A$. Both split, although the splittings n
 \end{theorem}
 
 \begin{proof}
-Write $Z_n=\ker d_n$, $B_n=\operatorname{im}d_{n+1}$, and let $i_n:B_n\hookrightarrow Z_n$ be inclusion. As submodules of finitely generated free modules over a principal ideal domain, $Z_n$ and $B_n$ are finitely generated and free. We therefore have two useful sequences:
+\emph{Setup.} Write $Z_n=\ker d_n$, $B_n=\operatorname{im}d_{n+1}$, and let $i_n\colon B_n\hookrightarrow Z_n$ be the inclusion. Both are submodules of finitely generated free modules over a principal ideal domain. By Proposition~\ref{prop:noethmodules} and Theorem~\ref{thm:pidflat}, as in the proof of Proposition~\ref{prop:pidvanish}, they are finitely generated and free. We use two short exact sequences:
 \[
 0\to Z_n\to C_n\xrightarrow{d_n}B_{n-1}\to0,
 \qquad
 0\to B_n\xrightarrow{i_n}Z_n\to H_n(C)\to0.
 \]
-The first splits because its quotient is free. The second is a free resolution of $H_n(C)$ of length one.
+The first splits because its quotient $B_{n-1}$ is free. The second is a free resolution of $H_n(C)$ of length one.
 
-\emph{Find the homology sequence.} Regard $Z_n$ and $B_{n-1}$ as the degree-$n$ terms of complexes with zero differentials. Inclusion and $d$ form a short exact sequence of complexes
-$0\to Z_\bullet\to C_\bullet\to B_{\bullet-1}\to0$.
-It is split in each degree and thus stays exact after tensoring with $A$. The zigzag sequence contains
+\emph{The homology sequence.} Regard the $Z_n$, and the $B_{n-1}$, as complexes with zero differentials. Inclusion and $d$ form a short exact sequence of complexes
+$0\to Z_\bullet\to C_\bullet\to B_{\bullet-1}\to0$, whose degree-$n$ terms are $Z_n$, $C_n$, $B_{n-1}$.
+It splits in each degree, so it stays exact after tensoring with $A$. Zero differentials mean the homology of $Z\otimes A$ and $B\otimes A$ is just the terms themselves. The zigzag sequence therefore reads
 \[
 B_n\otimes A\xrightarrow{\delta}Z_n\otimes A
 \longrightarrow H_n(C\otimes A)
 \longrightarrow B_{n-1}\otimes A\xrightarrow{\delta}Z_{n-1}\otimes A.
 \]
-The connecting map on the left is $i_n\otimes1$. To see this on a generator, lift $b\in B_n$ to $c\in C_{n+1}$ with $d_{n+1}c=b$. The differential of $c\otimes a$ is $b\otimes a$, now read in $Z_n\otimes A$. The same computation works for finite sums of generators. Exactness now gives a short exact sequence with outside terms
+The connecting map $\delta$ is $i\otimes1$. Check it on a generator $b\otimes a$ of $B_n\otimes A$. Lift $b$ to $c\in C_{n+1}$ with $d_{n+1}c=b$. The differential of $c\otimes a$ is $b\otimes a$, now read in $Z_n\otimes A$. Sums of generators behave the same way. Exactness now gives a short exact sequence with outer terms
 $\operatorname{coker}(i_n\otimes1)$ and $\ker(i_{n-1}\otimes1)$.
-Right exactness identifies the first with $H_n(C)\otimes A$. The free resolution of $H_{n-1}(C)$ identifies the second with its first Tor group. This proves the first displayed sequence of the theorem.
+Tensor is right exact, so the first is $H_n(C)\otimes A$. The free resolution $B_{n-1}\to Z_{n-1}$ of $H_{n-1}(C)$ identifies the second with $\operatorname{Tor}_1(H_{n-1}(C),A)$. That is the first sequence.
 
-\emph{Split that sequence.} Choose a retraction $r_n:C_n\to Z_n$ of the inclusion, using the first split sequence above. The map
+\emph{Split it.} Choose a retraction $r_n\colon C_n\to Z_n$ of the inclusion, using the first split sequence above. The map
 \[
 C_n\otimes A\longrightarrow H_n(C)\otimes A,
 \qquad c\otimes a\longmapsto[r_n(c)]\otimes a
 \]
-kills boundaries, since $r_n(d_{n+1}c')=d_{n+1}c'\in B_n$. Its restriction to cycles therefore induces a map from $H_n(C\otimes A)$ to $H_n(C)\otimes A$. On $[z\otimes a]$ it gives $[z]\otimes a$, so it retracts the injection in the first sequence.
+kills boundaries, since $r_n(d_{n+1}c')=d_{n+1}c'\in B_n$ has class zero. Restricted to cycles it induces a map $H_n(C\otimes A)\to H_n(C)\otimes A$. On $[z\otimes a]$ it gives $[z]\otimes a$, so it is a left inverse of the injection in the first sequence.
 
-\emph{Find the cohomology sequence.} Apply $\operatorname{Hom}(-,A)$ to the same degreewise split sequence of complexes. The cochain zigzag sequence now has, in degree $n$,
+\emph{The cohomology sequence.} Apply $\operatorname{Hom}(-,A)$ to the same degreewise split sequence of complexes. The cochain zigzag sequence gives, in degree $n$,
 \[
 0\to\operatorname{coker}(i_{n-1}^*)
 \to H^n(\operatorname{Hom}(C,A))
 \to\ker(i_n^*)\to0,
 \]
-where $i_k^*: \operatorname{Hom}(Z_k,A)\to\operatorname{Hom}(B_k,A)$ is restriction. One can identify the last map directly: a cochain cocycle $u:C_n\to A$ kills $B_n$, so its restriction to $Z_n$ descends to $H_n(C)$. Boundaries restrict to zero. The kernel of $i_n^*$ is consequently $\operatorname{Hom}(H_n(C),A)$ by left exactness. The cokernel of $i_{n-1}^*$ is $\operatorname{Ext}^1(H_{n-1}(C),A)$, computed from the free resolution above.
+where $i_k^*\colon\operatorname{Hom}(Z_k,A)\to\operatorname{Hom}(B_k,A)$ is restriction. The last map can be seen directly. A cocycle $u\colon C_n\to A$ kills $B_n$, so its restriction to $Z_n$ descends to $H_n(C)$, and coboundaries restrict to zero. By left exactness of Hom, $\ker(i_n^*)=\operatorname{Hom}(H_n(C),A)$. The free resolution above computes $\operatorname{coker}(i_{n-1}^*)=\operatorname{Ext}^1(H_{n-1}(C),A)$.
 
-\emph{Split the cohomology sequence.} If $v:H_n(C)\to A$, compose
+\emph{Split it.} Given $v\colon H_n(C)\to A$, form
 \[
 C_n\xrightarrow{r_n}Z_n\longrightarrow H_n(C)\xrightarrow{v}A.
 \]
-This cochain kills $B_n$, hence is a cocycle. Its class maps to $v$. It is therefore a section of the surjection in the cohomology sequence.
+This cochain kills $B_n$, so it is a cocycle, and its class maps to $v$. That is a section of the surjection.
 
-\emph{Check naturality and the endpoint.} The short exact sequences before choosing $r_n$ use only kernels, images, inclusions, differentials and tensor or Hom maps. A chain map sends cycles to cycles and boundaries to boundaries; the zigzag construction commutes with these maps. Coefficient homomorphisms also commute with every map used. Thus the exact sequences are natural, with the contravariance in $C$ for cohomology understood. Retractions $r_n$ are choices and need not commute with chain maps, so this argument makes no naturality claim for the splittings. In degree zero take $H_{-1}=B_{-1}=0$; the same proof gives the usual degree-zero isomorphisms.
+\emph{Naturality, and the ends.} Before the choice of $r_n$, the sequences use only kernels, images, inclusions, differentials, and tensor or Hom maps. A chain map sends cycles to cycles and boundaries to boundaries, and the zigzag construction commutes with it. Coefficient homomorphisms commute with every map used. So the exact sequences are natural, contravariantly in $C$ for cohomology. The retractions $r_n$ are choices and need not commute with chain maps, so no naturality is claimed for the splittings; Exercise~\ref{ex:v10new-ch07-splitting} shows it can fail. In degree zero take $H_{-1}=B_{-1}=0$, and the same proof gives the degree-zero isomorphisms.
 \end{proof}
 
 \begin{example}\label{ex:rp2uct}
@@ -414,7 +577,7 @@ $H^2(\operatorname{Hom}(C,\Z))\cong\operatorname{Ext}^1(\Z/2,\Z)\cong\Z/2$.
 The top integer homology is zero, while top integer cohomology is not: the torsion from degree one appears one degree higher in cohomology.
 \end{example}
 
-Figure~\ref{fig:v10new-ch07-coefficients} shows the actual differential before and after the coefficient change. It is the same multiplication formula; only the coefficient module has changed.
+Figure~\ref{fig:v10new-ch07-coefficients} shows the actual differential before and after the coefficient change. The formula is the same multiplication by $2$. Only the coefficients changed.
 
 \begin{figure}[ht]
 \centering
@@ -423,13 +586,13 @@ Figure~\ref{fig:v10new-ch07-coefficients} shows the actual differential before a
 \label{fig:v10new-ch07-coefficients}
 \end{figure}
 
-Over a field $K$, all modules are vector spaces and are free. Tor and Ext in positive degrees vanish, leaving
+Over a field $K$ every module is a vector space, hence free. Tor and Ext vanish in positive degrees, and the second sequence becomes
 $H^n(\operatorname{Hom}_K(C,K))\cong\operatorname{Hom}_K(H_n(C),K)$.
-This is an algebraic statement about a chain complex and its dual. The general de Rham theorem, quoted in Volume~9, Chapter~3, needs a separate comparison between differential forms and singular cochains. Coefficient duality alone does not prove that comparison.
+This is a statement about a chain complex and its dual. The de Rham theorem, quoted in Volume~9, Chapter~3, is a different comparison, between differential forms and singular cochains, and duality of coefficients does not prove it.
 
-The finite generation in Theorem~\ref{thm:uct} is also deliberate. Singular chain groups usually have infinitely many basis elements. The theorem as proved here applies to finite boundary complexes, not directly to those singular complexes. The more general universal coefficient theorem is true, but its proof needs freeness of submodules of arbitrary free modules over a principal ideal domain. We have not used that quoted extension of the result.
+The hypothesis of finite generation matters. Singular chain groups usually have infinitely many basis elements, so the theorem as proved here does not apply to them directly. The general universal coefficient theorem is still true. Its proof needs the fact mentioned after Proposition~\ref{prop:pidvanish}: over a principal ideal domain, a submodule of a free module of any rank is free.
 
-There is another way to picture the splitting in the proof. Choose lifts in $C_n$ of a basis of $B_{n-1}$. Together with $Z_n$ they give $C_n\cong Z_n\oplus B_{n-1}$. The differential kills the first summand and carries the second isomorphically onto its image in $Z_{n-1}$. Figure~\ref{fig:v10new-ch07-cycles} displays this description. A change of lifts changes the decomposition, explaining why the resulting split form of universal coefficients has no preferred choice.
+The splitting in the proof has a picture. Choose lifts in $C_n$ of a basis of $B_{n-1}$. Together with $Z_n$ they give $C_n\cong Z_n\oplus B_{n-1}$. The differential kills the first summand and carries the second isomorphically onto its copy in $Z_{n-1}$. Figure~\ref{fig:v10new-ch07-cycles} draws this. Different lifts give different decompositions, which is why the split form of universal coefficients has no preferred choice.
 
 \begin{figure}[ht]
 \centering
@@ -439,16 +602,47 @@ There is another way to picture the splitting in the proof. Choose lifts in $C_n
 \end{figure}
 
 \begin{beauty}
-For a free abelian group $F$, $\operatorname{Ext}^1(F,\Z)=0$. Whitehead asked whether this vanishing forces an arbitrary abelian group to be free. Stein proved the converse for countable groups in 1951. For uncountable groups, Shelah's 1974 work showed that the usual set-theoretic axioms do not decide the question, assuming those axioms are consistent. In the constructible universe every Whitehead group is free; under Martin's axiom together with the failure of the continuum hypothesis there are nonfree examples. These are quoted results, with sources below. Even the question of when every extension splits can reach the foundations of set theory.
+For a free abelian group $F$, $\operatorname{Ext}^1(F,\Z)=0$. J.~H.~C. Whitehead asked whether the converse holds: if $\operatorname{Ext}^1(A,\Z)=0$, must $A$ be free? Stein proved in 1951 that it does for countable $A$. For uncountable groups, Shelah showed in 1974 that the usual axioms of set theory do not decide the question, assuming those axioms are consistent. In the constructible universe every such group is free. Under Martin's axiom together with the failure of the continuum hypothesis there are nonfree ones. A question about when every extension of $A$ by $\Z$ splits reaches the foundations of set theory.
 \end{beauty}
 
-\section{What we proved, and what comes next}
+\section{Workshop: when are two extensions the same?}\label{c7:sec:workshop}
 
-A lost injection now has a name: its new kernel is reached by a connecting map from Tor. A failed lifting problem has a class in Ext. Resolutions make these descriptions independent of arbitrary presentations, and the horseshoe lemma lets the descriptions fit together along a short exact sequence.
+Here is a question you can attack with a pencil. How many extensions
+\[
+0\longrightarrow\Z/2\xrightarrow{\;j\;}E\xrightarrow{\;q\;}\Z/4\longrightarrow0
+\]
+are there, up to equivalence?
 
-For finitely generated modules over a principal ideal domain, a single relation module is free, so only first-degree Tor and Ext can survive. That small amount of information already classifies extensions and explains the coefficient changes in the projective-plane and Klein-bottle complexes. Keeping the maps in an extension, rather than merely its middle module, was essential.
+\emph{Small cases first.} The middle group $E$ has order $8$. If $E$ is abelian it is $\Z/8$, $\Z/4\oplus\Z/2$, or $(\Z/2)^3$. The last is impossible: every element of $(\Z/2)^3$ has order at most $2$, so no quotient of it is $\Z/4$. Take $E=\Z/8$. The map $j$ must send $1$ to the only element of order $2$, which is $4$. The map $q$ must be onto $\Z/4$ with kernel $\{0,4\}$, so $q(x)=ax\bmod4$ with $a=1$ or $a=3$. That is two sets of data on $\Z/8$, plus the split extension $\Z/4\oplus\Z/2$.
 
-Spectral sequences and derived categories are further ways to organise complexes; they remain pointers here. We can already ask a more concrete question. When a group acts on an abelian group, how do its multiplication law and that action constrain an extension? The next chapter writes the answer using functions of one or two group elements. The carry in ordinary addition will be our first example.
+\emph{A tempting count.} Example~\ref{ex:extzp} had $p-1$ different classes on $\Z/p^2$, one for each unit $a$. By analogy, $a=1$ and $a=3$ should give two different classes here, and three in all.
+
+\emph{The count fails.} Ext says otherwise. By Example~\ref{ex:torextz}, $\operatorname{Ext}^1(\Z/4,\Z/2)\cong(\Z/2)/4(\Z/2)=\Z/2$, which has only two elements. So two of the three candidates must be equivalent. Look for the equivalence. Try $\theta(x)=3x$ on $\Z/8$. It fixes $j(1)=4$, because $12\equiv4\pmod8$. And if $q_3(x)=3x\bmod4$, then $q_3(\theta(x))=9x\equiv x\pmod4$, which is $q_1(x)$. So $\theta$ is an equivalence from the $a=1$ extension to the $a=3$ extension.
+
+\emph{The change of view.} Searching for maps is slow. Compute the class instead, with the recipe after Theorem~\ref{thm:extclass}: lift the generator $1\in\Z/4$ to some $u\in E$, and read $4u=j(x)$.
+
+\begin{examplex}[the classes of order eight]\label{c7:ex:eight}
+\emph{$E=\Z/8$, $a=1$.} The lift is $u=1$, and $4u=4=j(1)$. The class is $1$.
+
+\emph{$E=\Z/8$, $a=3$.} The lift is $u=3$, since $3\cdot3=9\equiv1\pmod4$. Then $4u=12=4=j(1)$. The class is again $1$.
+
+\emph{$E=\Z/4\oplus\Z/2$.} Every element is killed by $4$, so $4u=0$ for every lift. The class is $0$, and this holds for every choice of $j$ and $q$ on this group.
+\end{examplex}
+
+\emph{The clean argument.} The class is $x$ in $(\Z/2)/4(\Z/2)=\Z/2$, read from $4u=j(x)$. On $\Z/8$, any lift $u$ of a generator is odd, so $4u=4=j(1)$ and the class is $1$. On a group of exponent $4$, $4u=0$ and the class is $0$. So there are exactly two extensions up to equivalence: the split one, and $\Z/8$ with either choice of $q$. In Example~\ref{ex:extzp} the twist by $a$ survived because $3u$ in $\Z/9$ depends on $u$ modulo $3$, and $u$ is $a^{-1}$. Here $4u$ in $\Z/8$ depends only on $u$ modulo $2$, and every unit modulo $4$ is odd. The twist is absorbed.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Find all extensions $0\to\Z/4\to E\to\Z/6\to0$ up to equivalence, and name a middle group for each.
+
+\textbf{Hint 1.} Count first: $\operatorname{Ext}^1(\Z/6,\Z/4)\cong(\Z/4)/6(\Z/4)$. \textbf{Hint 2.} For a nonsplit one, look for a cyclic $E$ in which $6u=j(1)$.
+
+\textbf{Solution.} Multiplication by $6$ on $\Z/4$ is multiplication by $2$, with image $\{0,2\}$. So $\operatorname{Ext}^1(\Z/6,\Z/4)\cong\Z/2$, and there are exactly two classes. The split one has middle group $\Z/4\oplus\Z/6$, which is isomorphic to $\Z/2\oplus\Z/12$. For the other, take $E=\Z/24$, $j(n)=6n$, and $q$ the reduction modulo $6$. The map $j$ is injective, its image $\{0,6,12,18\}$ is the kernel of $q$, and $q$ is onto. Lift $1$ to $u=1$: then $6u=6=j(1)$, and $1$ is not in $2(\Z/4)$. The class is nonzero. Every nonsplit extension is equivalent to this one, so its middle group is $\Z/24$.
+
+\section*{What this chapter prepares}
+
+A resolution keeps a module's relations, and the relations among them. The comparison theorem showed that the choice of resolution does not matter, and Tor and Ext came out as the homology left over after tensor or Hom. Tor measures the injectivity that tensor destroys: the lost kernel when $\Z\xrightarrow2\Z$ meets $\Z/2$. $\operatorname{Ext}^1$ classifies extensions together with their end maps, which is why $\Z/9$ carries two different nonsplit extensions of $\Z/3$ by $\Z/3$. Universal coefficients then explained the new top class of the projective plane over $\Z/2$.
+
+Every extension in this chapter was an extension of modules, read off from a projective presentation. The next chapter extends groups. Its first example is the carry in base ten. Write numbers modulo $100$ as two digits. Then $\Z/100$ is an extension of $\Z/10$ by $\Z/10$, and adding $7$ and $5$ in the units place produces a carry of $1$. The carry is a function of two digits. The next question is why no choice of digit symbols removes it. The answer is a class in the second cohomology group $H^2(\Z/10,\Z/10)\cong\Z/10$, and it opens the part of the book on representations.
 
 \section{Exercises}
 
@@ -464,7 +658,7 @@ $\operatorname{Ext}^1(\Z/2,\Z)$ and $\operatorname{Ext}^1(\Z,\Z/2)$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:koszul}
-Put $R=K[x,y]$ and regard $K$ as $R/(x,y)$. Starting from the checked Koszul resolution, compute all the groups $\operatorname{Tor}_n^R(K,K)$ and $\operatorname{Ext}^n_R(K,R)$, including degree zero.
+Put $R=K[x,y]$ and regard $K$ as $R/(x,y)$. Starting from the Koszul resolution checked in the first section, compute all the groups $\operatorname{Tor}_n^R(K,K)$ and $\operatorname{Ext}^n_R(K,R)$, including degree zero.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:extzp2}
@@ -513,8 +707,20 @@ Let $m\ge1$ and let $C$ have $C_2=C_1=C_0=\Z$, with $d_2=m$ and $d_1=0$, and zer
 \end{exercise}
 
 \begin{exercise}[$\star\star\star$]\label{ex:v10new-ch07-splitting}
-Take $C_1=\Z^2$, $C_0=\Z$, $d_1(x,y)=2x$, and no other nonzero chain groups. Let $F:C\to C$ be the chain automorphism
+Take $C_1=\Z^2$, $C_0=\Z$, $d_1(x,y)=2x$, and no other nonzero chain groups. Let $F\colon C\to C$ be the chain automorphism
 $F_1(x,y)=(x,y+x)$, $F_0=\mathrm{id}$. Compute the homology of $C$ and of $C\otimes\Z/2$, and the maps induced by $F$. Show that no splitting of the degree-one homology universal coefficient sequence for this $C$ and $A=\Z/2$ commutes with $F$. Thus the splitting assertion in Theorem~\ref{thm:uct} cannot be made natural in $C$ in general.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c7:ex:polytor}
+Let $K$ be a field, $R=K[x]$, and let $a,b\ge1$. Compute $\operatorname{Tor}_n^R\bigl(R/(x^a),R/(x^b)\bigr)$ and $\operatorname{Ext}^n_R\bigl(R/(x^a),R/(x^b)\bigr)$ for every $n\ge0$. Give the dimension of each over $K$, and compare with Example~\ref{ex:torextz}.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c7:ex:torsion}
+Let $A$ be an abelian group. Use the second-variable long exact sequence for $0\to\Z\to\Q\to\Q/\Z\to0$ to prove that $\operatorname{Tor}_1(A,\Q/\Z)$ is isomorphic to the torsion subgroup $\{a\in A:na=0\text{ for some }n\ge1\}$. Check the answer for $A=\Z/6\oplus\Z$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c7:ex:horseshoe}
+Run the horseshoe lemma on $0\to\Z/2\xrightarrow{i}\Z/4\xrightarrow{p}\Z/2\to0$, with $i(n)=2n$, $p$ the reduction modulo $2$, and both outer resolutions equal to $0\to\Z\xrightarrow2\Z\to\Z/2\to0$. Take $\lambda(1)=1$. Find the matrix of the middle differential $d_1\colon\Z^2\to\Z^2$, check that its cokernel is $\Z/4$, and explain why no choice of $\lambda$ makes $d_1$ diagonal.
 \end{exercise}
 
 \section{Hints}
@@ -559,6 +765,18 @@ The tensor complex has differential $A\xrightarrow{m}A$ from degree two to degre
 The integer $H_1$ is generated by $(0,1)$. Modulo two every vector is a cycle, and the quotient map in the universal coefficient sequence records the first coordinate. The automorphism adds that coordinate to the second.
 \end{hint}
 
+\begin{hint}{c7:ex:polytor}
+Resolve $R/(x^a)$ by $0\to R\xrightarrow{x^a}R\to R/(x^a)\to0$, exactly as for $\Z/n$. Everything comes down to the kernel and cokernel of multiplication by $x^a$ on $R/(x^b)$.
+\end{hint}
+
+\begin{hint}{c7:ex:torsion}
+$\Q$ is flat by Chapter~3, and so is $\Z$. The sequence leaves $\operatorname{Tor}_1(A,\Q/\Z)$ as the kernel of $A\to A\otimes\Q$.
+\end{hint}
+
+\begin{hint}{c7:ex:horseshoe}
+The augmentation is $\varepsilon(x,y)=2x+y\bmod4$. The first column of $d_1$ comes from $P'$. For the second, you need an element of $\ker\varepsilon$ whose second coordinate is $2$.
+\end{hint}
+
 \section{Solutions}
 
 \begin{solution}{ex:kleinuct}
@@ -570,7 +788,7 @@ Over $\Q$ the nonzero boundary spans the second coordinate, so $H_2=0$, $H_1=\Q$
 
 For universal coefficients, the degree-two tensor term from $H_2$ is zero, while
 $\operatorname{Tor}_1(\Z\oplus\Z/2,A)\cong A[2]$.
-Thus $A=\Z/2$ creates precisely the computed top class, and $A=\Z$ or $\Q$ does not. In degree one the Tor term from $H_0=\Z$ vanishes, and
+So $A=\Z/2$ creates exactly the computed top class, and $A=\Z$ or $\Q$ does not. In degree one the Tor term from $H_0=\Z$ vanishes, and
 $H_1\otimes A\cong A\oplus A/2A$, giving the same answers.
 
 With integer cochains the complex is
@@ -582,20 +800,20 @@ $\operatorname{Ext}^1(\Z\oplus\Z/2,\Z)=\Z/2$, with zero Hom from $H_2$. Groups i
 
 \begin{solution}{ex:torsym}
 \idea Decompose both finitely generated groups into free and cyclic parts, for which first Tor is already known.
-\writeup A finite direct sum of projective resolutions is a resolution of the direct sum. Tensor distributes over that sum, and the kernels and images of a finite direct sum are the corresponding sums of kernels and images. Consequently first Tor is additive in each variable. Write
+\writeup A finite direct sum of projective resolutions is a resolution of the direct sum. Tensor distributes over that sum, and the kernels and images of a finite direct sum of maps are the sums of the kernels and images. So first Tor is additive in each variable. Write
 \[
 M\cong\Z^a\oplus\bigoplus_i\Z/m_i,
 \qquad N\cong\Z^b\oplus\bigoplus_j\Z/n_j.
 \]
-Terms involving $\Z$ vanish: in the first variable it is projective, and in the second it is flat. Each remaining term is $\Z/\gcd(m_i,n_j)$ by Example~\ref{ex:torextz}. Thus both orders of the two variables give a finite direct sum of the same finite cyclic groups. This proves the claimed isomorphism and finiteness without using the general quoted symmetry theorem.
+Terms involving $\Z$ vanish: in the first variable $\Z$ is projective, and in the second it is flat. Each remaining term is $\Z/\gcd(m_i,n_j)$ by Example~\ref{ex:torextz}. Both orders of the variables give a finite direct sum of the same finite cyclic groups. This proves the isomorphism and the finiteness without the general symmetry theorem.
 For Ext, the same example gives $\operatorname{Ext}^1(\Z/2,\Z)=\Z/2$, while projectivity of $\Z$ gives $\operatorname{Ext}^1(\Z,\Z/2)=0$. They are not isomorphic.
 \end{solution}
 
 \begin{solution}{ex:koszul}
-\idea The two variables act as zero on $K$, while the dual Koszul complex over $R$ retains its nonzero maps.
-\writeup The resolution checked at the start is
+\idea The two variables act as zero on $K$, while the dual Koszul complex over $R$ keeps its nonzero maps.
+\writeup The resolution is
 $0\to R\xrightarrow{(-y,x)}R^2\xrightarrow{(x\ \ y)}R\to K\to0$.
-After tensoring with $K$, every entry $x,y$ becomes zero. Thus the complex is $0\to K\xrightarrow0K^2\xrightarrow0K\to0$, and
+After tensoring with $K$, every entry $x,y$ becomes zero, as in Figure~\ref{c7:fig:koszul}. The complex is $0\to K\xrightarrow0K^2\xrightarrow0K\to0$, and
 \[
 \operatorname{Tor}_0^R(K,K)=K,\quad
 \operatorname{Tor}_1^R(K,K)=K^2,\quad
@@ -608,18 +826,18 @@ Applying $\operatorname{Hom}_R(-,R)$ instead gives
 0\longrightarrow R\xrightarrow{c\mapsto(cx,cy)}R^2
 \xrightarrow{(a,b)\mapsto-ay+bx}R\longrightarrow0.
 \]
-The first map has zero kernel, so $\operatorname{Ext}^0=0$. If $-ay+bx=0$, reduction modulo $x$ shows $x\mid a$, say $a=cx$; substitution gives $b=cy$. Hence the middle kernel is the first image and $\operatorname{Ext}^1=0$. The final image is $(x,y)$, so
-$\operatorname{Ext}^2\cong R/(x,y)=K$. All later groups vanish. This works in every characteristic, including characteristic two: the signs change their appearance but the displayed compositions and divisibility arguments remain valid.
+The first map has zero kernel, so $\operatorname{Ext}^0=0$. If $-ay+bx=0$, setting $x=0$ shows that $x$ divides $a$, say $a=cx$; substituting gives $b=cy$. Hence the middle kernel is the first image and $\operatorname{Ext}^1=0$. The final image is the ideal generated by $-y$ and $x$, which is $(x,y)$, so
+$\operatorname{Ext}^2\cong R/(x,y)=K$. All later groups vanish. Nothing here depends on the characteristic of $K$.
 \end{solution}
 
 \begin{solution}{ex:extzp2}
 \idea Evaluate the lifted defining relation $p$ and express the result through the specified injection.
-\writeup Multiplication by $p$ injects $\Z/p$ into $\Z/p^2$ with image $p\Z/p^2$. Since $a$ is a unit modulo $p$, this image is exactly $\ker q$ and $q$ is onto. Thus we do have an extension.
+\writeup Multiplication by $p$ injects $\Z/p$ into $\Z/p^2$ with image $p\Z/p^2$. Since $a$ is a unit modulo $p$, this image is exactly $\ker q$, and $q$ is onto. So we do have an extension.
 Use $P=\Z$, $K=p\Z$, $\pi(1)=1$. Choose $u\in\Z/p^2$ with $au\equiv1\pmod p$ and define $\beta(1)=u$. Then
 $\beta(p)=pu=j(u\bmod p)$, so the relation map has $\varphi(p)=a^{-1}\pmod p$.
-Every restriction to $p\Z$ of a map $\Z\to\Z/p$ is zero, since it sends $p$ to $p$ times its value at $1$. Therefore evaluation at $p$ identifies the Ext quotient with $\Z/p$, and gives exactly the asserted class. These $p-1$ nonzero classes are distinct.
+Every restriction to $p\Z$ of a map $\Z\to\Z/p$ is zero, since it sends $p$ to $p$ times its value at $1$. So evaluation at $p$ identifies the Ext quotient with $\Z/p$ and gives exactly the asserted class. These $p-1$ nonzero classes are distinct.
 
-One can also check the maps directly. An equivalence $E_a\to E_b$ is multiplication by a unit $u$ modulo $p^2$. Compatibility with $j$ forces $u\equiv1\pmod p$; compatibility with the quotient maps forces $bu\equiv a\pmod p$. Hence $b=a$. Together with the split class this accounts for all $p$ extensions.
+You can also check the maps directly. An equivalence $E_a\to E_b$ is multiplication by a unit $v$ modulo $p^2$. Compatibility with $j$ forces $v\equiv1\pmod p$; compatibility with the quotient maps forces $bv\equiv a\pmod p$. Hence $b=a$. Together with the split class this accounts for all $p$ extensions.
 \end{solution}
 
 \begin{solution}{ex:baersum}
@@ -633,15 +851,15 @@ q[(e_1,e_2)]=q_1(e_1)=q_2(e_2).
 The quotient map is well defined because $D$ maps to zero. It is onto: choose one preimage of a given $m$ in each $E_i$. If $j(n)=0$, there is $n'$ with
 $(j_1(n),0)=(j_1(n'),-j_2(n'))$; injectivity of $j_2$ gives $n'=0$, and injectivity of $j_1$ gives $n=0$. If $q[(e_1,e_2)]=0$, write $e_i=j_i(n_i)$. Its class is $j(n_1+n_2)$, which proves exactness.
 
-Fix the projective presentation used in Theorem~\ref{thm:extclass}, and choose lifts $\beta_i:P\to E_i$ with $\beta_i\iota=j_i\varphi_i$. The pair $(\beta_1,\beta_2)$ lands in $X$ and gives a lift $\beta$ to $E$. On $k\in K$ its class is
+Fix the projective presentation used in Theorem~\ref{thm:extclass}, and choose lifts $\beta_i\colon P\to E_i$ with $\beta_i\iota=j_i\varphi_i$. The pair $(\beta_1,\beta_2)$ lands in $X$ and gives a lift $\beta$ to $E$. On $k\in K$ its class is
 $[(j_1\varphi_1(k),j_2\varphi_2(k))]=j(\varphi_1(k)+\varphi_2(k))$.
-It follows that $\Theta(E)=[\varphi_1+\varphi_2]$, the sum of the two Ext classes. Independence from the chosen lifts follows from the already proved independence in that theorem.
+So $\Theta(E)=[\varphi_1+\varphi_2]$, the sum of the two Ext classes. Independence from the chosen lifts was proved in that theorem.
 \end{solution}
 
 \begin{solution}{ex:extqz}
 \idea An injective coefficient group turns Ext into a quotient of Hom, and factorial denominators give many compatible homomorphisms.
 \writeup Apply Theorem~\ref{thm:les} in the second variable to
-$0\to\Z\to\Q\to\Q/\Z\to0$. Since $\Q$ is divisible, it is injective by Chapter~3, and $\operatorname{Ext}^1(\Q,\Q)=0$. Also $\operatorname{Hom}(\Q,\Z)=0$: the image of a rational must be divisible by every positive integer, so is zero. Every homomorphism $\Q\to\Q$ is multiplication by a rational $c$, since its value at $1$ determines its values at $1/n$ and then at every rational. The long exact sequence therefore identifies
+$0\to\Z\to\Q\to\Q/\Z\to0$. Since $\Q$ is divisible, it is injective by Chapter~3, and $\operatorname{Ext}^1(\Q,\Q)=0$. Also $\operatorname{Hom}(\Q,\Z)=0$: the image of a rational must be divisible in $\Z$ by every positive integer, so it is zero. Every homomorphism $\Q\to\Q$ is multiplication by a rational $c$, since its value at $1$ determines its values at $1/n$ and then at every rational. The long exact sequence therefore identifies
 \[
 \operatorname{Ext}^1(\Q,\Z)\cong
 \operatorname{Hom}(\Q,\Q/\Z)/\{q\mapsto cq+\Z:c\in\Q\}.
@@ -650,7 +868,7 @@ The displayed copy of $\Q$ is injected: if $cq\in\Z$ for every rational $q$, the
 
 Set $x_n=u(1/n!)$ for $n\ge1$. Compatibility requires
 $(n+1)x_{n+1}=x_n$. Conversely such a sequence defines
-$u(a/n!)=ax_n$; passing to a common factorial denominator shows that this value is independent of the representation. Start with $x_1=0$. For every chosen $x_n$, multiplication by $n+1$ on $\Q/\Z$ is onto and has exactly $n+1$ elements in each fibre. At every step one can choose between at least two continuations. Choosing two fixed continuations at each stage embeds the set of infinite binary sequences into these homomorphisms. That set is uncountable, so the Hom group is uncountable. Its quotient by the countable subgroup $\Q$ is therefore nonzero.
+$u(a/n!)=ax_n$; passing to a common factorial denominator shows that this value is independent of the representation. Start with $x_1=0$. For every chosen $x_n$, multiplication by $n+1$ on $\Q/\Z$ is onto and has exactly $n+1$ elements in each fibre. So at every step there are at least two continuations. Fixing two continuations at each stage embeds the set of infinite binary sequences into these homomorphisms. That set is uncountable, so the Hom group is uncountable, and its quotient by the countable subgroup $\Q$ is nonzero.
 
 Choose a nonzero class and the corresponding extension
 $0\to\Z\xrightarrow{j}E\xrightarrow{q}\Q\to0$.
@@ -659,21 +877,21 @@ It does not split. In fact $E$ contains no subgroup isomorphic to $\Q$. If $D\co
 
 \begin{solution}{ex:v10new-ch07-dualnumbers}
 \idea A nilpotent element can keep the same nonzero relation module alive in every degree.
-\writeup Write $r=a+b\epsilon$ uniquely with $a,b\in K$. Then $\epsilon r=a\epsilon$. Its image is $K\epsilon$, and its kernel is also $K\epsilon$. The quotient map $R\to k$ has that kernel, so every place of the augmented sequence is exact. Every term is free of rank one. This verifies the resolution without appealing to a general periodic-resolution theorem.
+\writeup Write $r=a+b\epsilon$ uniquely with $a,b\in K$. Then $\epsilon r=a\epsilon$. Its image is $K\epsilon$, and its kernel is also $K\epsilon$. The quotient map $R\to k$ has that kernel, so every place of the augmented sequence is exact. Every term is free of rank one.
 
 On $k$, multiplication by $\epsilon$ is zero. Both tensoring with $k$ and applying $\operatorname{Hom}_R(-,k)$ therefore give a complex with one copy of $k$ in each nonnegative degree and all differentials zero. Hence
 $\operatorname{Tor}_n^R(k,k)\cong k$ and
 $\operatorname{Ext}^n_R(k,k)\cong k$ for every $n\ge0$.
-If a finite projective resolution of length $d$ existed, its tensor complex would have no terms in degree $d+1$ and would give zero Tor there. Independence of resolutions contradicts the nonzero group just computed. Thus no such finite resolution exists.
+If a projective resolution of finite length $d$ existed, its tensor complex would have no term in degree $d+1$ and would give zero Tor there. Independence of the resolution contradicts the nonzero group just computed. So no such resolution exists.
 \end{solution}
 
 \begin{solution}{ex:v10new-ch07-connecting}
 \idea The connecting class records what happens to a lifted defining relation of the quotient.
 \writeup The standard presentation of $\Z/s$ is
 $s\Z\hookrightarrow\Z\to\Z/s$. Lift $1\in\Z$ to $1\in\Z/(rs)$. Its relation $s$ maps to $s=j(1)$, so the relation map sends $s$ to $1\in\Z/r$. The connecting class is therefore
-$[1]\in(\Z/r)/s(\Z/r)$ with the stated convention. Exactness of the Hom--Ext sequence says that the identity lifts to a section precisely when this class is zero. This happens exactly when $1$ lies in $s(\Z/r)$, or equivalently $\gcd(r,s)=1$.
+$[1]\in(\Z/r)/s(\Z/r)$ with the stated convention. Exactness of the Hom--Ext sequence says that the identity lifts to a section precisely when this class is zero. That happens exactly when $1$ lies in $s(\Z/r)$, that is, when $\gcd(r,s)=1$.
 
-For a direct section in that case, choose $v$ with $rv\equiv1\pmod s$ and put $t=rv\in\Z/(rs)$. Then $q(t)=1$ and $st=srv=0$ modulo $rs$. Sending $\bar k\in\Z/s$ to $kt$ is well defined and is a section. The formulas also handle $r=1$ or $s=1$: the zero end group causes no exception. If the gcd is larger than one, the nonzero class proves nonsplitting.
+For a direct section in that case, choose $v$ with $rv\equiv1\pmod s$ and put $t=rv\in\Z/(rs)$. Then $q(t)=1$ and $st=srv=0$ modulo $rs$. Sending $\bar k\in\Z/s$ to $kt$ is well defined and is a section. The formulas also cover $r=1$ or $s=1$. If the gcd is larger than one, the nonzero class proves that the sequence does not split.
 \end{solution}
 
 \begin{solution}{ex:v10new-ch07-coefficients}
@@ -690,7 +908,7 @@ H^0=A,\qquad H^1=A[m],\qquad H^2=A/mA,
 with zero groups elsewhere.
 
 The integer homology is $H_0(C)=\Z$, $H_1(C)=\Z/m$, $H_2(C)=0$. In degree two the tensor sequence contributes
-$\operatorname{Tor}_1(\Z/m,A)=A[m]$, despite $H_2(C)=0$. In degree one it gives $(\Z/m)\otimes A=A/mA$ and no Tor from $H_0$. For cohomology, degree one is
+$\operatorname{Tor}_1(\Z/m,A)=A[m]$, even though $H_2(C)=0$. In degree one it gives $(\Z/m)\otimes A=A/mA$ and no Tor from $H_0$. For cohomology, degree one is
 $\operatorname{Hom}(\Z/m,A)=A[m]$, while degree two is
 $\operatorname{Ext}^1(\Z/m,A)=A/mA$. These identifications also hold when $m=1$, where both middle torsion terms vanish.
 \end{solution}
@@ -702,15 +920,48 @@ $\{(0,y):y\in\Z\}$ and the cokernel is $\Z/2$. Thus
 $H_1(C)=\Z$, generated by $(0,1)$, and $H_0(C)=\Z/2$.
 The map $F$ is a chain map because $d_1F_1(x,y)=2x=F_0d_1(x,y)$; its inverse replaces $y+x$ by $y-x$. On both integer homology groups it acts as the identity.
 
-After tensoring with $\Z/2$, the differential is zero and
-$H_1(C\otimes\Z/2)=(\Z/2)^2$, $H_0(C\otimes\Z/2)=\Z/2$. In degree one the universal coefficient sequence is
+After tensoring with $\Z/2$, the differential is zero, so
+$H_1(C\otimes\Z/2)=(\Z/2)^2$ and $H_0(C\otimes\Z/2)=\Z/2$. In degree one the universal coefficient sequence is
 \[
 0\longrightarrow\Z/2\xrightarrow{y\mapsto(0,y)}
 (\Z/2)^2\xrightarrow{(x,y)\mapsto x}\Z/2\longrightarrow0.
 \]
-The last coordinate description follows either from the connecting chase or from lifting the boundary generator $2$ by $(1,0)$. The induced middle map is
-$(x,y)\mapsto(x,y+x)$, while the outside maps are identity maps. A section must send $1$ to $(1,a)$ for some $a\in\Z/2$. Commuting with $F$ would require
-$(1,a+1)=(1,a)$, which is impossible. Thus no splitting for this object commutes with its automorphism $F$. A splitting natural in all chain maps would have to commute with every chain automorphism, proving the claimed obstruction.
+The description of the last map follows from the connecting chase: $(x,y)$ maps to $d_1(x,y)\otimes1=2x\otimes1$ in $B_0\otimes\Z/2=2\Z\otimes\Z/2\cong\Z/2$, which is $x$ modulo $2$. The induced middle map is
+$(x,y)\mapsto(x,y+x)$, while the outside maps are identities. A section must send $1$ to $(1,a)$ for some $a\in\Z/2$. Commuting with $F$ would require
+$(1,a+1)=(1,a)$, which is impossible. So no splitting for this complex commutes with its automorphism $F$. A splitting natural in all chain maps would have to commute with every chain automorphism, so no natural splitting exists.
+\end{solution}
+
+\begin{solution}{c7:ex:polytor}
+\idea A principal ideal $(x^a)$ in a domain gives a length-one resolution, just like $n\Z$ in $\Z$.
+\writeup Since $R$ is a domain, multiplication by $x^a$ is injective, so $0\to R\xrightarrow{x^a}R\to R/(x^a)\to0$ is a free resolution. Tensoring with $N=R/(x^b)$, or applying $\operatorname{Hom}(-,N)$, gives the same map $N\xrightarrow{x^a}N$, read in opposite directions. So $\operatorname{Tor}_0$ and $\operatorname{Ext}^1$ are its cokernel, $\operatorname{Tor}_1$ and $\operatorname{Ext}^0$ are its kernel, and everything vanishes in degrees $n\ge2$.
+
+Put $c=\min(a,b)$. The image of $x^a$ in $R/(x^b)$ is $(x^a)+(x^b)=(x^c)$ modulo $(x^b)$, so the cokernel is $R/(x^c)$. For the kernel, the class of $f$ is killed when $x^b$ divides $x^af$. If $a\ge b$ that is every $f$, and the kernel is $R/(x^b)=R/(x^c)$. If $a<b$ it means $x^{b-a}\mid f$, so the kernel is $(x^{b-a})/(x^b)$, which is isomorphic to $R/(x^a)$ by $g\mapsto x^{b-a}g$. In all cases
+\[
+\operatorname{Tor}_0\cong\operatorname{Tor}_1\cong\operatorname{Ext}^0\cong\operatorname{Ext}^1\cong R/(x^{\min(a,b)}),
+\]
+each of dimension $\min(a,b)$ over $K$. For $a=2$, $b=5$ the kernel is spanned by the classes of $x^3,x^4$. This is Example~\ref{ex:torextz} with $\gcd(m,n)$ replaced by the greatest common divisor $x^{\min(a,b)}$ of $x^a$ and $x^b$.
+\end{solution}
+
+\begin{solution}{c7:ex:torsion}
+\idea A flat module in the middle of a short exact sequence leaves only one Tor group alive.
+\writeup The second-variable Tor sequence of Theorem~\ref{thm:les} for $0\to\Z\to\Q\to\Q/\Z\to0$ contains
+\[
+\operatorname{Tor}_1(A,\Q)\longrightarrow\operatorname{Tor}_1(A,\Q/\Z)\longrightarrow A\otimes\Z\longrightarrow A\otimes\Q.
+\]
+The group $\Q$ is flat by Chapter~3, so $\operatorname{Tor}_1(A,\Q)=0$ by Proposition~\ref{prop:torextbasic}(c). Hence $\operatorname{Tor}_1(A,\Q/\Z)$ is the kernel of $A\cong A\otimes\Z\to A\otimes\Q$, $a\mapsto a\otimes1$. Chapter~3 identified $A\otimes\Q$ with fractions $a/s$, where $a/1=0$ exactly when $ta=0$ for some $t\ge1$. So the kernel is the torsion subgroup.
+
+For $A=\Z/6\oplus\Z$ the torsion subgroup is $\Z/6\oplus0$. Directly, Tor is additive, $\operatorname{Tor}_1(\Z,\Q/\Z)=0$ since $\Z$ is free, and $\operatorname{Tor}_1(\Z/6,\Q/\Z)$ is the $6$-torsion of $\Q/\Z$ by Example~\ref{ex:torextz}. That is $\{0,\tfrac16,\ldots,\tfrac56\}+\Z\cong\Z/6$. The two answers agree. This is one more reason for the name Tor.
+\end{solution}
+
+\begin{solution}{c7:ex:horseshoe}
+\idea The lift $\lambda$ cannot respect the splitting of $\Z^2$, and the off-diagonal entry it creates is exactly what makes the cokernel cyclic.
+\writeup The augmentation is $\varepsilon(x,y)=i\varepsilon'(x)+\lambda(y)=2x+y\bmod4$. The first basis vector of $P_1=\Z^2$ comes from $P'_1$, so $d_1$ sends it to $(2,0)$. The second must map to an element of $\ker\varepsilon$ that projects to the relation $2\in P''_0$. So we need $(x,2)$ with $2x+2\equiv0\pmod4$, which means $x$ is odd. Take $x=-1$. Then
+\[
+d_1=\begin{pmatrix}2&-1\\0&2\end{pmatrix}.
+\]
+Check: $\varepsilon(2,0)=4\equiv0$ and $\varepsilon(-1,2)=-2+2=0$. The determinant is $4$, so the cokernel has order $4$. The vector $(0,1)$ has order $4$ in it: $(0,2)=(-1,2)+(1,0)$, and $(1,0)$ is not in the image, since $(1,0)=s(2,0)+t(-1,2)$ forces $t=0$ and then $2s=1$. So the cokernel is $\Z/4$, as it must be.
+
+A different $\lambda$ sends $1$ to $1$ or $3$, the two elements of $\Z/4$ over $1\in\Z/2$. Either way the solution $x$ of $2x+2\lambda(1)\equiv0\pmod4$ is odd. If $d_1$ were diagonal, its cokernel would be a direct sum $\Z/2\oplus\Z/2$, not $\Z/4$. The odd entry is the nonsplitting of $\Z/4$, written into the resolution.
 \end{solution}
 
 \section*{Sources and further reading}
@@ -718,8 +969,8 @@ $(1,a+1)=(1,a)$, which is impossible. Thus no splitting for this object commutes
 
 J.~J.~Sylvester, ``On a theory of the syzygetic relations of two rational integral functions'', \emph{Phil.\ Trans.\ R.\ Soc.\ London} 143 (1853), 407--548; D.~Hilbert, ``Über die Theorie der algebraischen Formen'', \emph{Math.\ Ann.} 36
 (1890), 473--534; R.~Baer, ``Erweiterung von Gruppen und ihren Isomorphismen'', \emph{Math.\ Z.} 38 (1934), 375--416; S.~Eilenberg and S.~Mac Lane, ``Group extensions and homology'', \emph{Ann.\ of Math.} 43 (1942), 757--831;
-H.~Cartan and S.~Eilenberg, \emph{Homological Algebra} (Princeton University Press, 1956); N.~Yoneda, ``On the homology theory of modules'', \emph{J.\ Fac.\ Sci.\ Univ.\ Tokyo} 7 (1954), 193--227; S.~Shelah, ``Infinite abelian groups,
-Whitehead problem and some constructions'', \emph{Israel J.\ Math.} 18 (1974), 243--256. Lang's exercise is in S.~Lang, \emph{Algebra}, in the chapter on general homology theory.
+H.~Cartan and S.~Eilenberg, \emph{Homological Algebra} (Princeton University Press, 1956); N.~Yoneda, ``On the homology theory of modules'', \emph{J.\ Fac.\ Sci.\ Univ.\ Tokyo} 7 (1954), 193--227; K.~Stein, ``Analytische Funktionen mehrerer komplexer Ver\"anderlichen zu vorgegebenen Periodizit\"atsmoduln und das zweite Cousinsche Problem'', \emph{Math.\ Ann.} 123 (1951), 201--222, for the countable case of Whitehead's problem; S.~Shelah, ``Infinite abelian groups,
+Whitehead problem and some constructions'', \emph{Israel J.\ Math.} 18 (1974), 243--256. Lang's challenge is in S.~Lang, \emph{Algebra}, in the chapter on general homology theory.
 
 For more: C.~A.~Weibel, \emph{An Introduction to Homological Algebra} (Cambridge University Press, 1994), Chapters 1, 2 and 3, and his ``History of homological algebra'', in I.~M.~James (ed.), \emph{History of Topology} (1999); A.~Hatcher, \emph{Algebraic
 Topology} (2002), Section~3.1 and 3.A, for universal coefficients; P.~C.~Eklof, ``Whitehead's problem is undecidable'', \emph{Amer.\ Math.\ Monthly} 83 (1976), 775--788, for the beauty box.

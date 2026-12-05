@@ -87,4 +87,17 @@ check("M(e^-x^2)(3) = sqrt(pi)/4", mp.quad(lambda x: x*x*mp.e**(-x*x), [0, mp.in
 r = mp.mpf(2)**20; logM = sum(mp.log(1 + r/mp.mpf(2)**n) for n in range(200))
 check_true(f"log M(2^20) = {float(logM):.1f} within O(log r) of 200 ln 2 = 138.6", abs(logM - 200*mp.log(2)) < 3*mp.log(r))
 check("psi(10^6) quoted in the bridge", sum(mp.log(p)*int(mp.floor(mp.log(10**6)/mp.log(p) + 1e-12)) for p in __import__('sympy').primerange(2, 10**6 + 1)), 999586.6, 0.1)
+# round 2 additions
+import numpy as _np
+for T, v in ((1000, 9.04), (10000, 5.96)):
+    m = max(abs(mp.zeta(0.5 + 1j*t)) for t in _np.arange(T, T + 10.0001, 0.005))
+    check(f"max |zeta(1/2+it)| on [{T},{T+10}]", m, v, 1e-2)
+check_true("hand certificate: pi^2/ln2 > 7117/500", mp.pi**2/mp.log(2) > mp.mpf(7117)/500)
+check_true("hand certificate: truncated exp sum > 50000000/33", mp.fsum([(mp.mpf(7117)/500)**j/mp.factorial(j) for j in range(70)]) > mp.mpf(50000000)/33)
+q_ = mp.mpf(33)/50000000
+check_true("hand certificate: bound with q < 33/5e7 is below 1.6e-6", 2*q_/(mp.mpf(83)/100*(1 - q_)*mp.sqrt(1 - q_**4)) < mp.mpf(1.6e-6))
+# round 3: residues of Gamma(s) x^{-s} at s=-k rebuild e^{-x}
+for _k in range(5):
+    _res = mp.limit(lambda s: (s + _k)*mp.gamma(s), -_k)
+    check(f"Res Gamma at -{_k} = (-1)^k/k!", _res, (-1)**_k/mp.factorial(_k), 1e-8)
 finish()

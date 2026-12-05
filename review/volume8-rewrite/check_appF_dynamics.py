@@ -78,4 +78,10 @@ check("1 - 1/lambda_max", 1 - 1/np.linalg.eigvalsh(Ps).max(), 0.78, 0.005)
 check("A^k norm formula 2^-k(sqrt(1+k^2)+k) at k = 5", np.linalg.norm(np.linalg.matrix_power(As, 5), 2), 2**-5*(sqrt(26) + 5), 1e-12)
 Pc = solve_continuous_lyapunov(np.array([[-1., 3], [0, -1]]).T, -np.eye(2))
 check("ex v8cFb: P for c = 3", np.abs(Pc - [[0.5, 0.75], [0.75, 0.5 + 9/4]]).max(), 0, 1e-12)
+# round 2
+check("adapted norm at delta = 0.1 is 0.552", np.linalg.norm(np.array([[0.5, 0.1], [0, 0.5]]), 2), 0.552, 5e-4)
+for r in [0.5, 0.6, 0.75, 0.8, 0.9, 0.95, 0.97]:
+    vals = [k*r**(k - 1) for k in range(1, 200)]; kmax = int(np.argmax(vals)) + 1
+    check_true(f"k r^(k-1) maximised at floor(1/(1-r)) for r = {r}", abs(vals[kmax - 1] - vals[int(np.floor(1/(1 - r) + 1e-9)) - 1]) < 1e-12)
+
 finish()

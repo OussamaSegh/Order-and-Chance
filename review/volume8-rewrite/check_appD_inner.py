@@ -105,4 +105,9 @@ check_true("tls scatter (5 4; 4 4)", np.allclose(S4, [[5, 4], [4, 4]])); l4 = np
 check("tls slope (sqrt65-1)/8 ~ 0.883", (l4[1] - 5) / 4, 0.883, 5e-4); check("tls min ~0.469", l4[0], 0.469, 5e-4)
 check_true("tls slope between 0.8 and 1", 0.8 < (sqrt(65) - 1) / 8 < 1)
 check("Chebyshev weights pi/n integrate T_0", 5 * pi / 5, pi, 1e-12)
+# --- round 2: two compromises in the workshop
+check("average of the regression slopes", (0.5 + 2 / 3) / 2, 0.583, 5e-4)
+from math import atan, tan, degrees
+check("angle of slope 1/2 in degrees", degrees(atan(0.5)), 26.6, 0.05); check("angle of slope 2/3", degrees(atan(2 / 3)), 33.7, 0.05)
+check("slope of the average angle", tan((atan(0.5) + atan(2 / 3)) / 2), 0.580, 5e-4)
 finish()

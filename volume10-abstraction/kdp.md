@@ -1,16 +1,16 @@
 # Description
 
-The number 6 factors as 2 × 3 and as (1 + √−5)(1 − √−5). In the ring of numbers a + b√−5, these are genuinely different factorizations. Prime ideals restore uniqueness. Why do they succeed where numbers fail?
+In the numbers a + b√−5, the number 6 factors as 2 × 3 and as (1 + √−5)(1 − √−5), and none of the four factors can be broken further. Unique factorisation has failed. Replace numbers by ideals and it comes back. This book is about that move: study an object through the maps that enter and leave it, and the right construction is often forced.
 
-Volume 10 of Order and Chance follows the maps between algebraic structures. Categories, functors and universal properties describe products, free objects and adjoints. Concrete tensors lead to Kronecker products, matrix equations and Strassen's algorithm. Tensor products of modules and the snake lemma then make exact sequences into working tools.
+Part I builds the language. Categories, functors, universal properties and Yoneda's lemma say how an object is known by its maps. Concrete tensors explain why Strassen could multiply 2 × 2 matrices with seven multiplications instead of eight. Tensor products of modules, exact sequences and the snake lemma become working tools.
 
-Hilbert's basis theorem and Nullstellensatz connect systems of polynomial equations with ideals. Localisation studies a ring near one prime. Dimension, primary decomposition and Dedekind domains prepare the ideal theory used in algebraic number theory. Projective resolutions, Tor and Ext measure failures of exactness, while group cohomology classifies extensions and explains carrying in ordinary addition.
+Part II is commutative algebra. Hilbert's basis theorem shows that finitely many polynomial equations always do the job of infinitely many, and the Nullstellensatz matches solutions with ideals. Localisation looks at a ring near one prime, and dimension counts chains of primes. In a Dedekind domain every nonzero ideal factors uniquely into prime ideals. Tor and Ext measure what exactness loses.
 
-The final three chapters develop representation theory. Wedderburn's theorem, induction, Mackey's formula and character arguments lead to Burnside's theorem. Specht modules and Young tableaux describe the symmetric group, with proofs of the hook-length formula and Robinson–Schensted correspondence. For compact matrix groups, Peter–Weyl gives Fourier completeness. Weyl's character formula for U(n) then turns trace moments into counts of permutations with a bound on their longest increasing subsequence.
+Part III turns to symmetry. Group cohomology classifies extensions, and the carry in school addition turns out to be a 2-cocycle. Wedderburn's theorem splits a group algebra into matrix blocks, induction builds representations from subgroups, and Burnside's pᵃqᵇ theorem follows. Young diagrams give every irreducible representation of the symmetric group, with hook lengths for their dimensions. On compact groups, Haar measure and Weyl's character formula show that the moments of the trace of a random unitary matrix count permutations.
 
-Small examples precede abstract arguments where they help. Theorems on the main path come with proofs; further quoted results are identified explicitly. Each chapter has graded exercises, hints and full solutions in idea/writeup form.
+Every chapter opens with a small case you can check by hand, works examples before the general statement, and includes a proof workshop that shows how an argument is found. Every graded exercise has a hint and a complete solution, and a Field Guide to Abstraction helps you choose a method when no chapter heading supplies one.
 
-The book assumes the algebra and finite-group characters of Volume 3, topology and integration from Volume 7, Hilbert-space methods from Volume 8, and the geometry and homology of Volume 9. It prepares the representation calculations used for shuffling in Volume 11 and the Dedekind-domain theory applied in Volume 13.
+For readers who know the algebra and finite-group characters of Volume 3 of Order and Chance; the last chapter also uses Volumes 7 to 9.
 
 # Keywords
 

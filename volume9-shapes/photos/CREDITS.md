@@ -61,3 +61,28 @@
   towers. The adjacent credit repeats subject, date, attribution, publication
   year and public-domain source. EPUB alternative text explains the straight
   bars and curved frame. The photograph is unnumbered.
+
+## Portraits reused from other volumes (December 2026 rewrite)
+
+Each file below is a byte-identical copy of the file in the named folder; its full provenance and public-domain evidence are recorded in that folder's credits.
+
+| File | Copied from | SHA-256 |
+|---|---|---|
+| `cauchy.jpg` | `volume1-first-principles/photos/` | `698c31e9d55daf8fd57d5c7544d36ec0c7eea5341dc8d060ca1f7efa17429907` |
+| `descartes.jpg` | `volume1-first-principles/photos/` | `6e3c1a51b0ca449e7a8d344def985e26221e43eb97630b047e4507c36a2f97a5` |
+| `euler.jpg` | `volume1-first-principles/photos/` | `8cf8672f45157d315c862e5c15b23398db9c11277a2554355c7344da25fa6dec` |
+| `frobenius.jpg` | `volume3-symmetry/photos/` | `672210d75291a22866b1b636d3a674281885730ff2bec09af5547a39ddc34c2f` |
+| `gauss.jpg` | `volume1-first-principles/photos/` | `5c665924edf1f54c3fac2a987f0da27bbf3e7a834f8674f7317c18fc65116f18` |
+| `haar.jpg` | `volume8-analysis/photos/` | `ef488aaf6fa80132567437ec0680b3880d5a74317942bc8c633b79e4baebdb2e` |
+| `hamilton.jpg` | `volume1-first-principles/photos/` | `9f5dad9fc34d05bb847166836542c5b34cda020591eec216a555ba6b32735d1b` |
+| `minkowski.jpg` | `volume1-first-principles/photos/` | `a3e408fb401ccd313fe672afc95184878ede7c444e0776c6e593de78ed1364cc` |
+| `pascal.jpg` | `volume1-first-principles/photos/` | `7394363fa46a90beb6ad8cf2ad88fd55d0266b291f09cf8c2fcbe8e2c50387c0` |
+| `radon.jpg` | `volume7-spaces/photos/` | `99a03008cd62a04244ff793a2a57a5092f3a948bb739e8704fa580e9aa0cd1c2` |
+| `schwarz.jpg` | `volume8-analysis/photos/` | `d93f1c676dc16dc66c344891b4fd87942438a6c653dce58344367490ff526300` |
+| `sylvester.jpg` | `volume1-first-principles/photos/` | `b1129001b3b0aff5bb2cc82e1cdc4668032adcd8365c0f84cf9d9dbb37b19d57` |
+| `weierstrass.jpg` | `volume1-first-principles/photos/` | `83b6111d492acb7ed3dd1284d40c04da6c31d53f3f73c81c23dc1572b2b62481` |
+
+## New portraits (December 2026 rewrite)
+
+- `lie.jpg`: from [File:Lie-2.jpg](https://commons.wikimedia.org/wiki/File:Lie-2.jpg), public domain, artist field: Lie, Sophus; date field: 1888. Commons licence: Public domain. Downscaled from 2917x4385. Retrieved 2026-12-04; the API record is in `lie-source-evidence.json`.
+- `poincare.jpg`: from [File:Henri Poincaré, PA03199.jpg](https://commons.wikimedia.org/wiki/File:Henri_Poincar%C3%A9,_PA03199.jpg), public domain, artist field: Manuel (artist) (designer); date field: {Unknown}. Commons licence: Public domain. Downscaled from 2057x3005. Retrieved 2026-12-04; the API record is in `poincare-source-evidence.json`.

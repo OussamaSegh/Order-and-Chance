@@ -97,4 +97,27 @@ for nn, p in zip([1,2,3], [2.47, 22.2, 61.7]): check(f"(n-1/2)^2 pi^2, n={nn}", 
 check_true("int (sin pi xi/(pi xi))^2 = 1", sp.integrate(sp.sinc(sp.pi*X)**2, (X, -sp.oo, sp.oo)) == 1)
 check("Poisson trace r=0.6", (1+r)/(1-r), 4, 1e-12)
 check("lambda_+ for 1+xy", (4+sqrt(13))/6, 1.268, 5e-4); check("lambda_- for 1+xy", (4-sqrt(13))/6, 0.066, 5e-4)
+# round 2: opening, workshop, Mercer diagonal, Sturm-Liouville q=60x, mode counts
+import numpy as _np
+from scipy import linalg as _la
+_T = lambda n: 2*_np.eye(n)-_np.eye(n,k=1)-_np.eye(n,k=-1)
+check("99 beads: first rescaled eigenvalue", _la.eigvalsh(_T(99))[0]*100**2, 9.8688, 1e-4)
+check("99 beads: second rescaled eigenvalue", _la.eigvalsh(_T(99))[1]*100**2, 39.465, 1e-3)
+check("99 beads gap vs bound pi^4/120000", pi**2-4e4*_np.sin(pi/200)**2, pi**4/120000, 1e-7)
+for _N, _v in [(1, .811), (2, .901), (4, .950), (16, .987)]:
+    check(f"Mercer diagonal at x=1, N={_N}", sum(8/((2*k-1)**2*pi**2) for k in range(1, _N+1)), _v, 6e-4)
+check("first three KL modes carry 93%", 8/pi**2*(1+1/9+1/25), 0.93, 4e-3)
+_n = 3000; _h = 1/(_n+1); _x = _np.arange(1, _n+1)*_h
+_ev = _la.eigvalsh(_T(_n)/_h**2+_np.diag(60*_x), subset_by_index=[0, 3])
+for _k, _v in enumerate([36.2, 70.4, 119.5, 188.3]): check(f"q=60x eigenvalue {_k+1}", _ev[_k], _v, 0.06)
+check("lambda_14 upper bound", 196*pi**2+60, 1994.4, 0.05); check("lambda_15 lower bound", 225*pi**2, 2220.7, 0.05)
+check_true("exactly 318 modes below 10^6", int(_np.floor(_np.sqrt(1e6-60)/pi)) == 318 == int(_np.floor(1e3/pi)))
+check("ten beads: top rescaled eigenvalue", 484*_np.sin(10*pi/22)**2, 474.2, 0.05)
+check("b_- for 1+xy", (-2-sqrt(13))/3, -1.869, 5e-4); check("b_+ for 1+xy", (-2+sqrt(13))/3, 0.535, 5e-4)
+# round 3: adding an edge to the path 1-2-3 (Exercise ex:graphlaplacian)
+_Lp = _np.array([[1,-1,0],[-1,2,-1],[0,-1,1]], float); _Lt = 3*_np.eye(3) - _np.ones((3,3))
+_mp = _np.linalg.eigvalsh(_Lp); _mt = _np.linalg.eigvalsh(_Lt)
+check_true("path 0,1,3 and triangle 0,3,3", _np.allclose(_mp, [0,1,3]) and _np.allclose(_mt, [0,3,3]))
+check_true("triangle = path + (e1-e3)(e1-e3)^T", _np.allclose(_Lt - _Lp, _np.outer([1,0,-1],[1,0,-1])))
+check_true("interlacing mu_k <= mu'_k <= mu_{k+1}", all(_mp[k] - 1e-12 <= _mt[k] <= (_mp[k+1] if k < 2 else 9) + 1e-12 for k in range(3)))
 finish()

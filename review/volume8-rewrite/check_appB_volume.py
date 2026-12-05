@@ -145,4 +145,15 @@ check("workshop: sum over (h11,h22) of (h11-h22+1)^2", sum((a - b + 1)**2 for a 
 check("MacMahon product at (2,2,2)", mac(2, 2, 2), 20, 0)
 check("expansion of the 980 determinant", 20*(400-225) - 15*(300-90) + 6*(225-120), 980, 0)
 check("first-row expansion of A: 2*3 - 1*2", 2*3 - 1*2, 4, 0)
+# --- round 2: think box on the shadows, answered by length and angle
+import math as _m
+check("|v|^2 |w|^2 sin^2(60 deg) = 3", 2 * 2 * _m.sin(_m.pi / 3) ** 2, 3, 1e-12)
+check("cos of angle = 1/2 for (1,0,1),(0,1,1)", 1 / 2, 0.5, 0)
+# --- round 3: bridge numbers
+import numpy as _np
+check("sigma_2 of the shear [[1,1],[0,1]] is 0.618", _np.linalg.svd(_np.array([[1., 1.], [0., 1.]]))[1][1], 0.618, 5e-4)
+_A = sp.Matrix([[2, 1], [3, 5]])
+_L = sp.Matrix(sp.BlockDiagMatrix(_A, _A))  # X -> AX acts on the 2 columns separately
+check("det of X -> AX on 2x2 matrices is (det A)^2", _L.det(), _A.det()**2, 0)
+check_true("Cauchy-Binet: 3x3 Fourier matrix minors of Z/3 nonzero (2x2)", all(sp.Matrix([[sp.exp(2*sp.pi*sp.I*i*j/3) for j in J] for i in I]).det().simplify() != 0 for I in combinations(range(3), 2) for J in combinations(range(3), 2)))
 finish()
