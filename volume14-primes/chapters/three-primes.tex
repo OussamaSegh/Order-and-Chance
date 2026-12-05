@@ -5,11 +5,33 @@ seems to be a sum of three primes. How can one count the ways\\
 without knowing where a single prime is?
 \end{center}
 
-Goldbach's letter of 1742 asked, in the language of the time, whether every integer greater than $2$ is a sum of three primes (Goldbach counted $1$ as a prime). Euler replied that it would follow from the statement that every even number is a sum of two primes, which he was sure of and could not prove. Nobody can, still.
+Take the number $21$ and write it as a sum of three primes in every way you can. There are five ways, if the order does not matter:
+\[
+21=2+2+17=3+5+13=3+7+11=5+5+11=7+7+7.
+\]
+If the order matters, $2+2+17$ gives three arrangements, $3+5+13$ and $3+7+11$ give six each, $5+5+11$ gives three, and $7+7+7$ gives one. That is $19$ ordered triples. Call this number $r_3(21)$.
+
+Now go a little further out. A computer finds
+\[
+r_3(999)=4497,\qquad r_3(1001)=6468,\qquad r_3(1003)=6453,\qquad r_3(1005)=4239.
+\]
+The four numbers are almost equal in size, yet $999$ and $1005$ have about a third fewer representations than their neighbours. Both are multiples of $3$. Figure~\ref{c7:fig:counts} shows that this is no accident: the odd $N$ up to $800$ fall on two curves, and the lower curve is the multiples of $3$.
+
+\begin{figure}[ht]
+\centering
+\fig{c07-counts}
+\caption{The number $r_3(N)$ of ordered triples of primes with $p_1+p_2+p_3=N$, for the odd $N$ from $9$ to $807$. The multiples of $3$ (rust) sit on a lower curve, about two thirds as high as the others. The chapter explains the factor $\frac23$ and the growth like $N^2/(\log N)^3$.}
+\label{c7:fig:counts}
+\end{figure}
+
+There is a reason you can see already. If $3\mid N$ and none of the three primes is $3$, then each prime is $1$ or $2$ modulo $3$, and the three residues must add up to $0$ modulo $3$. Of the eight patterns in $\{1,2\}^3$, only $(1,1,1)$ and $(2,2,2)$ do that. When $N$ is $1$ or $2$ modulo $3$, three patterns out of eight work. In $21$ you can see it: the three representations that avoid $3$, namely $2+2+17$, $5+5+11$ and $7+7+7$, have residues $(2,2,2)$, $(2,2,2)$ and $(1,1,1)$.
+
+Goldbach's letter of 1742 asked, in the language of the time, whether every integer greater than $2$ is a sum of three primes. Goldbach counted $1$ as a prime. Euler replied that it would follow from the statement that every even number is a sum of two primes, which he was sure of and could not prove. Nobody can, still.
 
 The previous chapter counted sums of $k$-th powers by the circle method (Chapter~\ref{ch:waring}). In 1923 Hardy and Littlewood treated three primes the same way, but only under the generalized Riemann hypothesis. In 1937 Vinogradov removed the hypothesis with his estimate of Chapter~\ref{ch:expsums}.
+% PORTRAIT: Ivan Matveevich Vinogradov — his 1937 minor arc estimate is what makes the three primes theorem unconditional.
 
-This chapter proves his theorem. The major arcs come from Siegel--Walfisz (Lemma~\ref{lem:majorarc}) and the minor arcs from Vinogradov (Theorem~\ref{thm:vinogradov3}).
+This chapter proves his theorem. The count is an integral over the circle, and the proof cuts the circle in two. Near a fraction $\frac aq$ with small $q$, the primes behave like a random set with the right residues modulo $q$; Siegel--Walfisz makes this exact (Lemma~\ref{lem:majorarc}), and Ramanujan's sums count the residues. Those local counts multiply into one number, the \emph{singular series}, which carries the factor $\frac23$ of Figure~\ref{c7:fig:counts}. Everywhere else on the circle, Vinogradov's estimate (Theorem~\ref{thm:vinogradov3}) shows that the integrand is small.
 
 \begin{reminder}[from Chapter~\ref{ch:expsums}]
 \emph{Geometric sums.} For an interval $I$, $\bigl|\sum_{n\in I}e(\beta n)\bigr|\le\min\bigl(|I|+1,\frac1{2\|\beta\|}\bigr)$.
@@ -18,29 +40,83 @@ This chapter proves his theorem. The major arcs come from Siegel--Walfisz (Lemma
 
 \section{The singular series of three primes}
 
-The number we want is
+We count with the von Mangoldt weights, because they make the Fourier analysis clean. The number we want is
 \[
 R(N)=\sum_{n_1+n_2+n_3=N}\Lambda(n_1)\Lambda(n_2)\Lambda(n_3)=\int_0^1S(\alpha)^3e(-N\alpha)\dd\alpha,
 \]
-where $S(\alpha)=\sum_{n\le N}\Lambda(n)e(n\alpha)$; the integral picks out the coefficient of $e(N\alpha)$. The main term will contain a product over primes that records the local obstructions. Its ingredients are Ramanujan's sums for every $a$, not only for $a$ prime to $q$.
+where $S(\alpha)=\sum_{n\le N}\Lambda(n)e(n\alpha)$. The integral picks out the coefficient of $e(N\alpha)$ in $S(\alpha)^3$. Almost every triple counted by $R(N)$ is a triple of primes, each with weight close to $\log N$, so $R(N)$ is about $(\log N)^3r_3(N)$ (Exercise~\ref{ex:r3count}).
+
+The main term will be a product over the primes, one factor for each prime $p$. The factor at $p$ compares two chances: that three random units modulo $p$ add up to $N$, and that three random residues do. The opening already found the factor at $3$.
+
+\begin{examplex}[the local factors at $2$ and $3$, counted]\label{c7:eg:local}
+Work modulo $3$. A prime other than $3$ is a unit modulo $3$, so it is $1$ or $2$. The eight unit triples split by the class of their sum: two have sum $0$, three have sum $1$, three have sum $2$. If the three residues were independent and uniform among all three classes, each class of $N$ would get $\frac83$ of the eight. The actual share divided by $\frac83$ is
+\[
+\frac{2}{8/3}=\frac34\quad\text{if }3\mid N,\qquad\frac{3}{8/3}=\frac98\quad\text{if }3\nmid N.
+\]
+The ratio $\frac{3/4}{9/8}=\frac23$ is the gap between the two curves of Figure~\ref{c7:fig:counts}.
+
+Modulo $2$ there is only one unit, $1$, and $1+1+1\equiv1$. An odd $N$ gets the one unit triple out of one, against an expected $\frac12$, so its factor is $2$. An even $N$ gets none, and its factor is $0$. Figure~\ref{fig:v14-extra-07-a} draws both counts.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c07-local}
+\caption{The local factors at $2$ and $3$. Each factor is the number of unit triples whose sum is $N$ modulo $p$, divided by the number $(p-1)^3/p$ that independent uniform residues would give. Modulo $2$ an even $N$ gets nothing. Modulo $3$ a multiple of $3$ gets two triples out of eight, the others three.}
+\label{fig:v14-extra-07-a}
+\end{figure}
+
+To do this for every prime and every modulus at once, we need a formula for the sum of $e(\frac{rN}q)$ over the units $r$ modulo $q$. It is \emph{Ramanujan's sum} $c_q(N)$. In the count above, $c_p(N)$ appears directly: the number of unit triples with sum $N$ modulo $p$ is $\frac{(p-1)^3-c_p(N)}p$ (Exercise~\ref{c7:ex:localcount}).
+
+\begin{examplex}[$c_6(N)$ two ways]\label{c7:eg:c6}
+The units modulo $6$ are $1$ and $5$, so $c_6(N)=e(\frac N6)+e(\frac{5N}6)=2\cos\frac{\pi N}3$. For $N=0,1,2,3,4,5$ this is
+\[
+2,\quad1,\quad-1,\quad-2,\quad-1,\quad1.
+\]
+Now try the divisor sum $\sum_{d\mid(6,N)}\mu(\frac6d)d$. For $N=1$ only $d=1$ occurs, giving $\mu(6)=1$. For $N=2$, $d=1,2$ give $\mu(6)+2\mu(3)=1-2=-1$. For $N=3$, $d=1,3$ give $1+3\mu(2)=-2$. For $N=0$ all four divisors occur: $1-2-3+6=2$. The two columns agree, and every value is an integer, though it started as a sum of complex numbers.
+\end{examplex}
 
 \begin{lemma}\label{lem:ramsum}
 For $q\ge1$ and an integer $N$, let $c_q(N)=\sum_{r\le q,\,(r,q)=1}e(\frac{rN}q)$. Then $c_q(N)=\sum_{d\mid(q,N)}\mu(\frac qd)d$. In particular $c_q(N)$ is a real integer, multiplicative in $q$, and $c_p(N)=p-1$ if $p\mid N$, $c_p(N)=-1$ if $p\nmid N$.
 \end{lemma}
 \begin{proof}
-By $\sum_{d\mid(r,q)}\mu(d)=\mathbf 1_{(r,q)=1}$,
+Detect the condition $(r,q)=1$ by $\sum_{d\mid(r,q)}\mu(d)=\mathbf 1_{(r,q)=1}$, and write $r=ds$:
 \[
-c_q(N)=\sum_{d\mid q}\mu(d)\sum_{s\le q/d}e\Bigl(\frac{sN}{q/d}\Bigr)=\sum_{d\mid q}\mu(d)\,\frac qd\,\mathbf 1_{\frac qd\mid N},
+c_q(N)=\sum_{d\mid q}\mu(d)\sum_{s\le q/d}e\Bigl(\frac{sN}{q/d}\Bigr)=\sum_{d\mid q}\mu(d)\,\frac qd\,\mathbf 1_{\frac qd\mid N}.
 \]
-and with $e=\frac qd$ this is $\sum_{e\mid q,\,e\mid N}\mu(\frac qe)e$. As a function of $q$ it is the Dirichlet convolution of $\mu$ with the multiplicative function $e\mapsto e\mathbf 1_{e\mid N}$, hence multiplicative. For $q=p$ the divisors are $e=1$, giving $-1$, and $e=p$ if $p\mid N$, giving $p$.
+The inner sum is a full sum of $\frac qd$-th roots of unity, so it is $\frac qd$ when $\frac qd\mid N$ and $0$ otherwise. Put $e=\frac qd$. The sum becomes $\sum_{e\mid q,\,e\mid N}\mu(\frac qe)e$. As a function of $q$ it is the Dirichlet convolution of $\mu$ with the multiplicative function $e\mapsto e\mathbf 1_{e\mid N}$, hence multiplicative. For $q=p$ the divisors are $e=1$, giving $-1$, and $e=p$ if $p\mid N$, giving $p$.
 \end{proof}
+
+The singular series will be a sum over $q$ with $\varphi(q)^3$ in the denominator. To control its tail we need $\varphi(q)$ not to be too small.
+
+\begin{think}
+The next lemma proves $\varphi(q)\ge\frac1{64}q^{3/4}$. The constant $\frac1{64}$ is generous. Guess the true minimum of $\varphi(q)/q^{3/4}$ over all $q\ge1$, and the $q$ where it occurs.
+\end{think}
+
+The proof writes $\frac{\varphi(q)}{q^{3/4}}$ as a product over the primes dividing $q$, with a factor at least $p^{1/4}(1-\frac1p)$ for each. That factor is $0.595$ at $p=2$, $0.877$ at $p=3$, and above $1$ for every $p\ge5$. So the product is smallest when $q$ is divisible by $2$ and $3$ and by nothing else, each to the first power: the minimum is at $q=6$, where $\varphi(6)/6^{3/4}=0.5217$. The lemma throws away a factor of $30$ to keep the proof to two lines.
 
 \begin{lemma}\label{lem:phi34}
 For every $q\ge1$, $\varphi(q)\ge\frac1{64}q^{3/4}$. Consequently $\sum_{q>Q}\frac1{\varphi(q)^2}\le\frac{2^{14}}{\sqrt Q}$ for $Q\ge1$.
 \end{lemma}
 \begin{proof}
-$\frac{\varphi(q)}{q^{3/4}}=\prod_{p^j\,\|\,q}p^{j/4}(1-\frac1p)\ge\prod_{p\mid q}p^{1/4}(1-\frac1p)$. For $p\ge16$ the factor is at least $2\cdot\frac12=1$, and for the six primes $p<16$ it is at least $2^{1/4}\cdot\frac12>\frac12$. So the product is at least $2^{-6}$. Then $\sum_{q>Q}\varphi(q)^{-2}\le2^{12}\sum_{q>Q}q^{-3/2}\le2^{12}(Q^{-3/2}+\int_Q^\infty t^{-3/2}\dd t)\le2^{12}\cdot\frac3{\sqrt Q}$.
+Write $\frac{\varphi(q)}{q^{3/4}}=\prod_{p^j\,\|\,q}p^{j/4}(1-\frac1p)\ge\prod_{p\mid q}p^{1/4}(1-\frac1p)$. For $p\ge16$ the factor is at least $2\cdot\frac12=1$. For the six primes $p<16$ it is at least $2^{1/4}\cdot\frac12>\frac12$. So the product is at least $2^{-6}$. Then
+\[
+\sum_{q>Q}\varphi(q)^{-2}\le2^{12}\sum_{q>Q}q^{-3/2}\le2^{12}\Bigl(Q^{-3/2}+\int_Q^\infty t^{-3/2}\dd t\Bigr)\le2^{12}\cdot\frac3{\sqrt Q}.\qedhere
+\]
 \end{proof}
+
+Now the series itself. Before the product formula, here is the series for $N=21$, term by term.
+
+\begin{examplex}[the singular series of $21$, summed by hand]\label{c7:eg:series21}
+Only squarefree $q$ contribute, because of $\mu(q)$. With Lemma~\ref{lem:ramsum}, $c_2(21)=-1$, $c_3(21)=2$, $c_7(21)=6$, and $c_6(21)=c_2(21)c_3(21)=-2$. The first terms of $\sum_q\frac{\mu(q)c_q(21)}{\varphi(q)^3}$ are
+\[
+\underbrace{1}_{q=1}+\underbrace{1}_{q=2}\underbrace{-\tfrac14}_{q=3}+\underbrace{\tfrac1{64}}_{q=5}\underbrace{-\tfrac14}_{q=6}\underbrace{-\tfrac1{36}}_{q=7}=1.4878\ldots
+\]
+The partial sums wander: $1$, $2$, $1.75$, $1.77$, $1.52$, $1.49$. The sum over all $q\le42$ is $1.4851$. The next proposition says that the whole series is the product
+\[
+\mathfrak S(21)=2\cdot\frac34\cdot\Bigl(1-\frac1{36}\Bigr)\prod_{p\ne2,3,7}\Bigl(1+\frac1{(p-1)^3}\Bigr)=1.4845\ldots,
+\]
+with the local factors $2$ and $\frac34$ of the example above in front. The product converges much faster than the series.
+\end{examplex}
 
 \begin{proposition}\label{prop:sing3}
 The \emph{singular series} $\mathfrak S(N)=\sum_{q\ge1}\frac{\mu(q)c_q(N)}{\varphi(q)^3}$ converges absolutely, and
@@ -50,10 +126,62 @@ The \emph{singular series} $\mathfrak S(N)=\sum_{q\ge1}\frac{\mu(q)c_q(N)}{\varp
 If $N$ is even, $\mathfrak S(N)=0$. If $N$ is odd, $1\le\mathfrak S(N)\le4$.
 \end{proposition}
 \begin{proof}
-Since $|c_q(N)|\le\varphi(q)$, the terms are at most $\varphi(q)^{-2}$ in absolute value, and Lemma~\ref{lem:phi34} gives absolute convergence. The term is a multiplicative function of $q$ (Lemma~\ref{lem:ramsum}), supported on squarefree $q$, so the series equals its Euler product $\prod_p(1-\frac{c_p(N)}{(p-1)^3})$, which is the product displayed. At $p=2$ the factor is $0$ if $2\mid N$ and $2$ otherwise. For odd $N$, the factors with $p\mid N$, $p\ge3$, are at least $\prod_{m\ge2}(1-\frac1{m^2})=\frac12$ in total, since the numbers $p-1$ are distinct integers $\ge2$ and the product telescopes: $\prod_{m=2}^M\frac{(m-1)(m+1)}{m^2}=\frac{M+1}{2M}$. The factors with $p\nmid N$ are at least $1$. So $\mathfrak S(N)\ge2\cdot\frac12=1$. Similarly $\mathfrak S(N)\le2\prod_{m\ge2}(1+\frac1{m^3})\le2\exp(\zeta(3)-1)<4$.
+\emph{Convergence.} Since $|c_q(N)|\le\varphi(q)$, the terms are at most $\varphi(q)^{-2}$ in absolute value, and Lemma~\ref{lem:phi34} gives absolute convergence.
+
+\emph{The product.} The term is a multiplicative function of $q$ (Lemma~\ref{lem:ramsum}), supported on squarefree $q$. So the series equals its Euler product $\prod_p(1-\frac{c_p(N)}{(p-1)^3})$. With $c_p(N)=p-1$ or $-1$, this is the product displayed.
+
+\emph{Bounds.} At $p=2$ the factor is $0$ if $2\mid N$ and $2$ otherwise. Let $N$ be odd. The factors with $p\mid N$, $p\ge3$, are of the form $1-\frac1{m^2}$ with distinct integers $m=p-1\ge2$. Their product is at least $\prod_{m\ge2}(1-\frac1{m^2})=\frac12$, because the product telescopes: $\prod_{m=2}^M\frac{(m-1)(m+1)}{m^2}=\frac{M+1}{2M}$. The factors with $p\nmid N$ are at least $1$. So $\mathfrak S(N)\ge2\cdot\frac12=1$. In the same way $\mathfrak S(N)\le2\prod_{m\ge2}(1+\frac1{m^3})\le2\exp(\zeta(3)-1)<4$.
 \end{proof}
 
+The factor at $p$ in the proposition is exactly the local count of the first example: $1-\frac{c_p(N)}{(p-1)^3}$ is the number of unit triples with sum $N$ modulo $p$, divided by $(p-1)^3/p$. The singular series is the product of the local chances.
+
+\begin{think}
+For even $N$ the singular series is $0$. But $R(N)$ is not $0$ for even $N$: $12=2+3+7$, and $2+2+(N-4)$ works whenever $N-4$ is prime. Why is there no contradiction with the asymptotic formula of the next section?
+\end{think}
+
+Every representation of an even $N$ as a sum of three primes uses the prime $2$, since three odd primes have an odd sum. So $R(N)$ for even $N$ comes from the triples with an entry equal to a power of $2$. There are at most $3\log_2N$ choices for that entry and its place, at most $N$ choices for a second entry, and the third entry is then fixed. Each triple weighs at most $(\log N)^3$. So $R(N)=O(N(\log N)^4)$ for even $N$. That is far below $N^2$, and the asymptotic formula $R(N)=\frac12\mathfrak S(N)N^2+O(N^2(\log N)^{-A})$ says only that $R(N)$ is $o(N^2)$. The main term records what happens to a positive proportion of triples. The prime $2$ is too rare to register.
+
 \section{Vinogradov's three primes theorem}
+
+The integral $\int_0^1S(\alpha)^3e(-N\alpha)\dd\alpha$ is dominated by the places where $|S(\alpha)|$ is large. Lemma~\ref{lem:majorarc} says where they are: at $\alpha=\frac aq+\beta$ with small $q$ and small $\beta$, $S(\alpha)$ is close to $\frac{\mu(q)}{\varphi(q)}T(\beta)$, where $T(\beta)=\sum_{n\le N}e(\beta n)$. Here is what that looks like for $N=1000$.
+
+\begin{examplex}[$S(\alpha)$ at five fractions]\label{c7:eg:fractions}
+Take $N=1000$. At $\alpha=0$, $S(0)=\psi(1000)=996.68$. At $\alpha=\frac12$ the sum is exact: $e(\frac n2)=(-1)^n$, and the only even $n$ with $\Lambda(n)\ne0$ are the powers $2,4,\dots,512$ of $2$. So
+\[
+S\bigl(\tfrac12\bigr)=-\psi(1000)+2\cdot9\log2=-984.20.
+\]
+The lemma predicts $\frac{\mu(2)}{\varphi(2)}\cdot1000=-1000$. A computer gives the next three:
+\[
+S\bigl(\tfrac13\bigr)=-488.45-6.20i,\qquad S\bigl(\tfrac14\bigr)=4.85-8.71i,\qquad S\bigl(\tfrac15\bigr)=-258.26+28.69i,
+\]
+against the predictions $-500$, $0$ and $-250$, since $\mu(4)=0$. The modulus is $\frac{|\mu(q)|}{\varphi(q)}$ times $N$, up to a few percent. Figure~\ref{c7:fig:zoom} follows $S(\frac13+\beta)$ as $\beta$ moves away from $0$. It tracks $-\frac12T(\beta)$ closely, and both fall off once $|\beta|$ is a few times $\frac1N$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c07-zoom}
+\caption{One major arc for $N=1000$: $|S(\frac13+\beta)|$ (solid) and $\frac12|T(\beta)|$ (dashed) for $|\beta|\le\frac6N$. Near $\frac13$ the prime sum is half of a geometric sum, because half of the primes are $1$ and half are $2$ modulo $3$. Both curves fall below $100$ once $|N\beta|>1.3$.}
+\label{c7:fig:zoom}
+\end{figure}
+
+So the circle splits into \emph{major arcs}, short intervals around the fractions $\frac aq$ with $q\le P$, and the rest, the \emph{minor arcs}. Figure~\ref{c7:fig:arcs} draws them to scale for small parameters. In the proof, $P$ is a power of $\log N$ and the major arcs have total length at most $\frac{2P^3}N$, which tends to $0$. Almost all of the circle is minor arcs.
+
+\begin{figure}[ht]
+\centering
+\fig{c07-arcs}
+\caption{The major arcs $|\alpha-\frac aq|\le\frac PN$ for $q\le P$, drawn to scale on $[0,1)$ with $P=5$ and $N=250$. There are ten fractions. Any two are at least $\frac1{20}$ apart, more than the width $\frac{2P}N=0.04$ of an arc, so the arcs do not overlap. They cover $0.4$ of the circle here. In the proof, with $P=(\log N)^B$, they cover a vanishing proportion.}
+\label{c7:fig:arcs}
+\end{figure}
+
+\begin{think}
+On the minor arcs we will know $\sup|S(\alpha)|\le N(\log N)^{-C}$ for a large $C$, and nothing more about individual values. Bounding $|S|^3$ by $\sup|S|^3$ gives $N^3(\log N)^{-3C}$ for the minor arc integral. Is that good enough against a main term of size $N^2$? If not, what other information about $S$ is free?
+\end{think}
+
+It is not good enough: $N^3(\log N)^{-3C}$ is much larger than $N^2$. The free information is the mean square. By Parseval, $\int_0^1|S(\alpha)|^2\dd\alpha=\sum_{n\le N}\Lambda(n)^2$, which is about $N\log N$. So spend one factor of $S$ on the supremum and two on the mean square:
+\[
+\int_{\mathfrak m}|S|^3\le\sup_{\mathfrak m}|S|\cdot\int_0^1|S|^2\le N(\log N)^{-C}\cdot2N\log N.
+\]
+That is $o(N^2)$ as soon as $C>1$. Everything rests on Vinogradov's estimate saving more than one power of $\log N$ on the minor arcs.
 
 \begin{theorem}[Vinogradov, 1937]\label{thm:threeprimes}
 For every $A>0$, as $N\to\infty$,
@@ -66,35 +194,46 @@ The implied constant cannot be computed by the proof.
 \begin{proof}
 Let $\mathcal L=\log N$, let $B=2A+12$ and $P=\mathcal L^B$, and assume $N$ is large.
 
-\emph{The arcs.} For $1\le q\le P$ and $(a,q)=1$, let $\mathfrak M(q,a)$ be the set of $\alpha$ modulo $1$ with $|\alpha-\frac aq|\le\frac PN$. Two distinct fractions with denominators at most $P$ differ by at least $\frac1{P^2}>\frac{2P}N$, so these arcs are disjoint. Let $\mathfrak M$ be their union, the \emph{major arcs}, and $\mathfrak m$ the complement, the \emph{minor arcs}. The measure of $\mathfrak M$ is at most $\sum_{q\le P}q\cdot\frac{2P}N\le\frac{2P^3}N$.
+\emph{Step 1: the arcs.} For $1\le q\le P$ and $(a,q)=1$, let $\mathfrak M(q,a)$ be the set of $\alpha$ modulo $1$ with $|\alpha-\frac aq|\le\frac PN$. Two distinct fractions with denominators at most $P$ differ by at least $\frac1{P^2}>\frac{2P}N$, so these arcs are disjoint. Let $\mathfrak M$ be their union, the major arcs, and $\mathfrak m$ the complement, the minor arcs. The measure of $\mathfrak M$ is at most $\sum_{q\le P}q\cdot\frac{2P}N\le\frac{2P^3}N$.
 
-\emph{Minor arcs.} Let $\alpha\in\mathfrak m$. By Lemma~\ref{lem:dirichlet} with $Q=\frac NP$ there are coprime $a$, $q$ with $q\le\frac NP$ and $|\alpha-\frac aq|\le\frac P{qN}\le\frac1{q^2}$. If $q\le P$, then $|\alpha-\frac aq|\le\frac PN$ and $\alpha\in\mathfrak M$; so $q>P$. Theorem~\ref{thm:vinogradov3} gives
+\emph{Step 2: minor arcs.} Let $\alpha\in\mathfrak m$. By Lemma~\ref{lem:dirichlet} with $Q=\frac NP$ there are coprime $a$, $q$ with $q\le\frac NP$ and $|\alpha-\frac aq|\le\frac P{qN}\le\frac1{q^2}$. If $q\le P$, then $|\alpha-\frac aq|\le\frac PN$ and $\alpha\in\mathfrak M$. So $q>P$, and Theorem~\ref{thm:vinogradov3} gives
 \[
 |S(\alpha)|\ll\Bigl(\frac N{\sqrt P}+N^{4/5}+\frac N{\sqrt P}\Bigr)\mathcal L^5\ll N\mathcal L^{5-B/2}.
 \]
-By Parseval, $\int_0^1|S|^2=\sum_{n\le N}\Lambda(n)^2\le\mathcal L\psi(N)\le2N\mathcal L$ (Chebyshev). So
+By Parseval and Chebyshev, $\int_0^1|S|^2=\sum_{n\le N}\Lambda(n)^2\le\mathcal L\psi(N)\le2N\mathcal L$. So
 \[
 \Bigl|\int_{\mathfrak m}S(\alpha)^3e(-N\alpha)\dd\alpha\Bigr|\le\sup_{\mathfrak m}|S|\int_0^1|S|^2\ll N^2\mathcal L^{6-B/2}=N^2\mathcal L^{-A}.
 \]
 
-\emph{Major arcs.} Let $\alpha=\frac aq+\beta\in\mathfrak M(q,a)$ and $T(\beta)=\sum_{n\le N}e(\beta n)$. Lemma~\ref{lem:majorarc}, with $A'=4B+A$ in place of $A$, gives $S(\alpha)=\frac{\mu(q)}{\varphi(q)}T(\beta)+O(E)$ with $E=PN\mathcal L^{-A'}$, since $|\beta|N\le P$. Both $S(\alpha)$ and $\frac{\mu(q)}{\varphi(q)}T(\beta)$ have modulus at most $2N$, and $|x^3-y^3|\le3\max(|x|,|y|)^2|x-y|$, so on $\mathfrak M$ the cube $S^3$ differs from $(\frac{\mu(q)}{\varphi(q)}T)^3$ by $O(N^2E)$. Integrated over $\mathfrak M$ this costs $O(N^2E\cdot\frac{P^3}N)=O(N^2\mathcal L^{4B-A'})=O(N^2\mathcal L^{-A})$. What remains is, since $\mu(q)^3=\mu(q)$ and $\sum_{(a,q)=1}e(-\frac{aN}q)=c_q(-N)=c_q(N)$,
+\emph{Step 3: major arcs.} Let $\alpha=\frac aq+\beta\in\mathfrak M(q,a)$. Lemma~\ref{lem:majorarc}, with $A'=4B+A$ in place of $A$, gives $S(\alpha)=\frac{\mu(q)}{\varphi(q)}T(\beta)+O(E)$ with $E=PN\mathcal L^{-A'}$, since $|\beta|N\le P$. Both $S(\alpha)$ and $\frac{\mu(q)}{\varphi(q)}T(\beta)$ have modulus at most $2N$, and $|x^3-y^3|\le3\max(|x|,|y|)^2|x-y|$. So on $\mathfrak M$ the cube $S^3$ differs from $(\frac{\mu(q)}{\varphi(q)}T)^3$ by $O(N^2E)$. Integrated over $\mathfrak M$ this costs $O(N^2E\cdot\frac{P^3}N)=O(N^2\mathcal L^{4B-A'})=O(N^2\mathcal L^{-A})$. What remains is
 \[
-\sum_{q\le P}\frac{\mu(q)c_q(N)}{\varphi(q)^3}\int_{-P/N}^{P/N}T(\beta)^3e(-N\beta)\dd\beta.
+\sum_{q\le P}\frac{\mu(q)c_q(N)}{\varphi(q)^3}\int_{-P/N}^{P/N}T(\beta)^3e(-N\beta)\dd\beta,
 \]
+because $\mu(q)^3=\mu(q)$ and $\sum_{(a,q)=1}e(-\frac{aN}q)=c_q(-N)=c_q(N)$.
 
-\emph{The singular integral.} Over the full interval, $\int_{-1/2}^{1/2}T(\beta)^3e(-N\beta)\dd\beta$ counts the triples of integers in $[1,N]$ with sum $N$, which is $\binom{N-1}2=\frac{N^2}2+O(N)$. For $\frac PN\le|\beta|\le\frac12$, $|T(\beta)|\le\frac1{2|\beta|}$, so the two tails together are at most $2\int_{P/N}^\infty\frac{\dd\beta}{8\beta^3}=\frac{N^2}{8P^2}$. So the integral over $|\beta|\le\frac PN$ is $\frac{N^2}2+O(\frac{N^2}{P^2})$.
+\emph{Step 4: the singular integral.} Over the full interval, $\int_{-1/2}^{1/2}T(\beta)^3e(-N\beta)\dd\beta$ counts the triples of integers in $[1,N]$ with sum $N$. There are $\binom{N-1}2=\frac{N^2}2+O(N)$ of them. For $\frac PN\le|\beta|\le\frac12$, $|T(\beta)|\le\frac1{2|\beta|}$, so the two tails together are at most $2\int_{P/N}^\infty\frac{\dd\beta}{8\beta^3}=\frac{N^2}{8P^2}$. So the integral over $|\beta|\le\frac PN$ is $\frac{N^2}2+O(\frac{N^2}{P^2})$.
 
-\emph{The singular series.} The sum over $q\le P$ of $|\frac{\mu(q)c_q(N)}{\varphi(q)^3}|\le\varphi(q)^{-2}$ is bounded, and by Lemma~\ref{lem:phi34} it differs from $\mathfrak S(N)$ by $O(P^{-1/2})$. So the major arcs give $\frac12\mathfrak S(N)N^2+O(N^2P^{-1/2})+O(N^2\mathcal L^{-A})$, and $P^{-1/2}=\mathcal L^{-A-6}$.
+\emph{Step 5: the singular series.} The terms $|\frac{\mu(q)c_q(N)}{\varphi(q)^3}|$ are at most $\varphi(q)^{-2}$, so their sum is bounded, and by Lemma~\ref{lem:phi34} the sum over $q\le P$ differs from $\mathfrak S(N)$ by $O(P^{-1/2})$. So the major arcs give $\frac12\mathfrak S(N)N^2+O(N^2P^{-1/2})+O(N^2\mathcal L^{-A})$, and $P^{-1/2}=\mathcal L^{-A-6}$.
 \end{proof}
+
+The singular integral in Step~4 is easy to check for a small $N$. For $N=6$ the triples of positive integers with sum $6$ are the ten arrangements of $(1,1,4)$, $(1,2,3)$ and $(2,2,2)$, and $\binom52=10$. The approximation $\frac{N^2}2=18$ is poor this early; the error $\frac{3N}2-1$ is the $O(N)$ of the proof (Exercise~\ref{ex:v14-extra-07-3}).
+
+\begin{examplex}[the formula at $N=1001$ and $N=1005$]\label{c7:eg:test}
+Take $N=1001=7\cdot11\cdot13$. The singular series has the factor $2$ at $p=2$, the factor $\frac98$ at $p=3$, and the three factors $1-\frac1{36}$, $1-\frac1{100}$, $1-\frac1{144}$ at $7$, $11$, $13$:
+\[
+\mathfrak S(1001)=2.1857\ldots,\qquad\tfrac12\mathfrak S(1001)\cdot1001^2=1.0951\times10^6.
+\]
+The exact value of $R(1001)$, computed from the primes, is $0.945$ times this. For $N=1005=3\cdot5\cdot67$ the factor at $3$ drops to $\frac34$, and $\mathfrak S(1005)=1.4156\ldots$. Here the ratio is $0.995$. At $N=10001$ the ratio is $0.993$, and Figure~\ref{fig:threeprimes} follows it to $10^5$. The singular series moves by a factor of $\frac32$ between neighbouring odd numbers, and the count moves with it.
+\end{examplex}
 
 \begin{corollary}[Vinogradov, 1937]\label{cor:threeprimes}
 Every sufficiently large odd number is a sum of three primes.
 \end{corollary}
 \begin{proof}
-Let $N$ be odd and large. By Proposition~\ref{prop:sing3} and the theorem, $R(N)\ge\frac12N^2-O(\frac{N^2}{\log N})\ge\frac13N^2$. The triples in which some $n_i$ is a power $p^j$ with $j\ge2$ contribute little: there are at most $\sqrt N\log_2N$ such $n_i\le N$, at most $N$ choices for the other two entries once one entry is fixed, three positions, and weight at most $(\log N)^3$, in total $O(N^{3/2}(\log N)^4)$. So the triples of primes contribute at least $\frac14N^2>0$, and some $p_1+p_2+p_3=N$.
+Let $N$ be odd and large. By Proposition~\ref{prop:sing3} and the theorem, $R(N)\ge\frac12N^2-O(\frac{N^2}{\log N})\ge\frac13N^2$. The triples in which some $n_i$ is a power $p^j$ with $j\ge2$ contribute little. There are at most $\sqrt N\log_2N$ such $n_i\le N$, at most $N$ choices for a second entry once one entry is fixed, three positions, and weight at most $(\log N)^3$: in total $O(N^{3/2}(\log N)^4)$. So the triples of primes contribute at least $\frac14N^2>0$, and some $p_1+p_2+p_3=N$.
 \end{proof}
 
-The corollary is ineffective: ``sufficiently large'' depends on the Siegel constant, which no one can compute. Later versions of the proof, which avoid Siegel's theorem by treating a possible exceptional zero separately, gave explicit bounds; Borozdin's bound of 1956, $N\ge3^{3^{15}}$, is a number with almost seven million digits. In 2013 Harald Helfgott closed the gap: every odd number greater than $5$ is a sum of three primes. His proof sharpens both arcs until the analytic argument covers every $N$ beyond a modest explicit bound, and a computer check by Helfgott and Platt, built on the verification of the binary conjecture up to $4\cdot10^{18}$ by Oliveira e Silva, Herzog and Pardi, does the rest.
+The corollary is ineffective. ``Sufficiently large'' depends on the Siegel constant, which no one can compute (Chapter~\ref{ch:siegel}). Later versions of the proof avoid Siegel's theorem by treating a possible exceptional zero separately, and they give explicit bounds. Borozdin's bound of 1956, $N\ge3^{3^{15}}$, is a number with almost seven million digits. In 2013 Harald Helfgott closed the gap: every odd number greater than $5$ is a sum of three primes. His proof sharpens both arcs until the analytic argument covers every $N$ beyond a modest explicit bound. A computer check by Helfgott and Platt, built on the verification of the binary conjecture up to $4\cdot10^{18}$ by Oliveira e Silva, Herzog and Pardi, does the rest. We quote his theorem and do not prove it.
 
 \begin{figure}[ht]
 \centering
@@ -103,34 +242,75 @@ The corollary is ineffective: ``sufficiently large'' depends on the Siegel const
 \label{fig:threeprimes}
 \end{figure}
 
-\begin{think}
-Why does the same method fail for two primes? The minor arc bound used $\int|S|^2\approx N\log N$ and a saving of a power of $\log N$ in $\sup_{\mathfrak m}|S|$. For two primes, the minor arc integral $\int_{\mathfrak m}S(\alpha)^2e(-N\alpha)\dd\alpha$ must be compared with a main term of size $N$, and the only general bound is $\int_{\mathfrak m}|S|^2$, which is about $N\log N$ (Exercise~\ref{ex:binary}). One factor of $S$ less, and the method has nothing left to absorb the loss. What it can still prove is that \emph{almost all} even numbers are sums of two primes (Exercise~\ref{ex:almostall}).
-\end{think}
-
-\begin{beauty}
-The count $R(N)$ is an integral over the circle. Near the fractions with small denominators the integrand is a product of a local factor, Ramanujan's sum modulo $q$, and an archimedean integral. Summing over $q$ assembles the local factors into the singular series, a product over the primes. The minor arcs are smaller than the main term, and that comparison is the work of the chapter.
-\end{beauty}
-
-The factor of $\mathfrak S(N)$ at $p=2$ is the whole difference between even and odd $N$. Figure~\ref{fig:v14-extra-07-a} records the two values. Figure~\ref{fig:v14-extra-07-b} compares $\mathfrak S(N)$ at four odd arguments. The odd values lie between $1$ and $4$, as Proposition~\ref{prop:sing3} says, and they drop when $N$ gains prime factors.
-
-\begin{figure}[ht]
-\centering
-\fig{v14c07-local}
-\caption{The Euler factor of $\mathfrak S(N)$ at $p=2$. It is $0$ when $N$ is even and $2$ when $N$ is odd, by Proposition~\ref{prop:sing3}.}
-\label{fig:v14-extra-07-a}
-\end{figure}
+The singular series depends on the small prime factors of $N$ and on nothing else of size. Figure~\ref{fig:v14-extra-07-b} compares it at four odd arguments. Each new small prime factor $p$ of $N$ replaces $1+\frac1{(p-1)^3}$ by $1-\frac1{(p-1)^2}$, and the values drop from $2.301$ at $N=1$ to $1.370$ at $N=105$, inside the interval $[1,4]$ of Proposition~\ref{prop:sing3}.
 
 \begin{figure}[ht]
 \centering
 \fig{v14c07-count}
-\caption{The singular series at the odd arguments $N=1,9,15,105$. The heights are about $2.301$, $1.534$, $1.416$ and $1.370$, all inside the interval $[1,4]$ of Proposition~\ref{prop:sing3}.}
+\caption{The singular series at the odd arguments $N=1,9,15,105$. The heights are about $2.301$, $1.534$, $1.416$ and $1.370$. The first drop, at $3$, is the factor $\frac23$; the drops at $5$ and $7$ are smaller, since $\frac{1-1/16}{1+1/64}$ and $\frac{1-1/36}{1+1/216}$ are closer to $1$.}
 \label{fig:v14-extra-07-b}
 \end{figure}
+
+\begin{beauty}
+The count $R(N)$ is an integral over the circle. Near the fractions with small denominators the integrand is a product of a local factor, Ramanujan's sum modulo $q$, and an archimedean integral. Summing over $q$ assembles the local factors into the singular series, a product over the primes of the chances of Figure~\ref{fig:v14-extra-07-a}. The minor arcs are smaller than the main term, and that comparison is the work of the chapter.
+\end{beauty}
+
+\section{Workshop: what breaks with two primes?}\label{c7:sec:workshop}
+
+Euler's version of the problem asks for two primes. The circle method writes the count the same way:
+\[
+R_2(n)=\sum_{m_1+m_2=n}\Lambda(m_1)\Lambda(m_2)=\int_0^1S(\alpha)^2e(-n\alpha)\dd\alpha .
+\]
+Start, as always, with the data.
+
+\begin{examplex}[two primes near $800$]\label{c7:eg:comet}
+Let $r_2(n)$ be the number of ordered pairs of primes with $p_1+p_2=n$. Figure~\ref{c7:fig:comet} plots it for the even $n\le802$. The points form a band, with the multiples of $3$ on top. Two neighbours show the effect: $r_2(780)=88$ and $r_2(800)=42$. The same local count as in the first example of this chapter predicts it. For two primes the factor at an odd $p$ is $\frac{p-1}{p-2}$ times a constant when $p\mid n$, so the prediction for the ratio is
+\[
+\frac{\text{factor of }780}{\text{factor of }800}=\frac{3-1}{3-2}\cdot\frac{13-1}{13-2}=\frac{24}{11}=2.18,
+\]
+the factor at $5$ being common to both. The actual ratio is $\frac{88}{42}=2.10$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c07-comet}
+\caption{The number $r_2(n)$ of ordered pairs of primes with $p_1+p_2=n$, for even $n\le802$. Every even $n$ from $4$ on has at least one pair. The multiples of $3$ (rust) form the upper edge of the band, as the singular series for two primes predicts. Nothing in this chapter proves that the band stays above $0$.}
+\label{c7:fig:comet}
+\end{figure}
+
+So the main term is right. The trouble is the error.
+
+\begin{think}
+Try the proof of Theorem~\ref{thm:threeprimes} on $R_2(n)$. The major arcs give a main term of size about $n$. Where exactly does the minor arc bound fail?
+\end{think}
+
+\emph{The failed attempt.} With one factor of $S$ less, the minor arc integral is $\int_{\mathfrak m}S(\alpha)^2e(-n\alpha)\dd\alpha$. The only bound that ignores the phases is $\int_{\mathfrak m}|S|^2$. There is no factor left to put the supremum on. And $\int_{\mathfrak m}|S|^2$ is not small: by Parseval the whole circle gives about $N\log N$, and the major arcs carry only $O(N\log\log N)$ of it (Exercise~\ref{ex:binary}). So the bound is $N\log N$, larger than the main term $n\le N$ by a factor $\log N$. The method proves nothing about a single $n$.
+
+\emph{The change of view.} Stop looking at one $n$. Write $E(n)$ for the minor arc part of $R_2(n)$. As $n$ varies, $E(n)$ is the $n$-th Fourier coefficient of the function $S(\alpha)^2\mathbf 1_{\mathfrak m}(\alpha)$. Parseval, applied to that function, adds up all the errors at once:
+\[
+\sum_n|E(n)|^2=\int_{\mathfrak m}|S(\alpha)|^4\dd\alpha\le\sup_{\mathfrak m}|S|^2\int_0^1|S|^2.
+\]
+Now there are four factors of $S$, and two of them can go on the supremum. With the bound $N\mathcal L^{5-B/2}$ of Step~2 and $\int|S|^2\le2N\mathcal L$, the right side is $O(N^3\mathcal L^{11-B})$.
+
+\emph{The clean argument.} A sum of squares that small cannot have many large terms. If $|E(n)|\ge\frac N8$ for $K$ values of $n$, those terms alone contribute at least $K\frac{N^2}{64}$, so $K\ll N\mathcal L^{11-B}$. Choose $B$ large. Then for all even $n\le N$ outside a set of size $O(N\mathcal L^{-A})$, the error is below $\frac N8$, while the main term is at least about $\frac n2$ for $n>\frac N2$. Those $n$ are sums of two primes. This is the theorem of Chudakov, van der Corput and Estermann (1937--1938): almost all even numbers are sums of two primes. Exercise~\ref{ex:almostall} carries out the details, including the singular series for two primes. What fails for a single $n$ is not the main term. It is the lack of a third factor of $S$.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} The step from $\sum_n|E(n)|^2$ to a count of bad $n$ is used in many places in this book. Prove it in general: if $\sum_n|a_n|^2\le X$ and $Y>0$, then $\#\{n:|a_n|\ge Y\}\le\frac X{Y^2}$. Then apply it with $X=N^3\mathcal L^{11-B}$ and $Y=\frac N8$.
+
+\textbf{Hint 1.} Throw away the $n$ with $|a_n|<Y$ from the sum. \textbf{Hint 2.} Each remaining term is at least $Y^2$.
+
+\textbf{Solution.} Let $K$ be the set of $n$ with $|a_n|\ge Y$. Then $X\ge\sum_{n\in K}|a_n|^2\ge|K|Y^2$, so $|K|\le\frac X{Y^2}$. With the numbers above, $|K|\le\frac{64N^3\mathcal L^{11-B}}{N^2}=64N\mathcal L^{11-B}$. For $N=10^6$ and $B=20$ this is $64\cdot10^6\cdot(13.8)^{-9}$, about $0.0001\cdot N$. The real constants in Step~2 are larger, so take this as a sense of scale, not a theorem about $10^6$.
+
+\section*{What this chapter prepares}
+
+The epigraph asked how to count the ways $N=p_1+p_2+p_3$ without knowing where any one prime is. The answer is to count all of them at once, as an integral over the circle. Near the fractions with small denominators, Siegel--Walfisz computes $S(\alpha)$, and the pieces add up to the singular series: a product of local chances, $0$ for even $N$ and between $1$ and $4$ for odd $N$. Everywhere else, Vinogradov's estimate and Parseval make the integral small. The result is Vinogradov's asymptotic formula, and with it his theorem: every sufficiently large odd number is a sum of three primes. Two primes are out of reach for a single $n$, because the minor arcs then cost as much as the main term, but almost every even number is a sum of two.
+
+Sums of primes gave way to the circle. The next chapter turns from sums of primes to differences of primes. The twin primes $1019$ and $1021$ are $2$ apart, while the average gap near $1000$ is about $7$. The next question is whether there is any fixed number $B$, like $2$ or $20$ or $7\cdot10^7$, such that $p_{n+1}-p_n\le B$ for infinitely many $n$. Chapter~\ref{ch:gpy} builds the weights of Goldston, Pintz and Yıldırım, and reduces that question to a ratio of two integrals and one property of the primes in arithmetic progressions.
 
 \section{Exercises}
 
 \begin{exercise}[$\star$]\label{ex:sing3}
-Show that for odd $N$, $\mathfrak S(N)=2\prod_{p\mid N,\,p>2}\bigl(1-\frac1{(p-1)^2}\bigr)\prod_{p\nmid N,\,p>2}\bigl(1+\frac1{(p-1)^3}\bigr)$. By what factor does the main term of $R(N)$ drop when $3\mid N$, compared with a nearby $N$ prime to $3$ and with the same other prime factors? Check it against the values of $\mathfrak S(N)$ in Figure~\ref{fig:threeprimes}.
+Show that for odd $N$, $\mathfrak S(N)=2\prod_{p\mid N,\,p>2}\bigl(1-\frac1{(p-1)^2}\bigr)\prod_{p\nmid N,\,p>2}\bigl(1+\frac1{(p-1)^3}\bigr)$. By what factor does the main term of $R(N)$ drop when $3\mid N$, compared with a nearby $N$ prime to $3$ and with the same other prime factors? Check it on $N=2001=3\cdot23\cdot29$ and the prime $N=3001$, where $\mathfrak S(2001)=1.5286\ldots$ and $\mathfrak S(3001)=2.3009\ldots$.
 \end{exercise}
 \begin{exercise}[$\star\star$]\label{ex:r3count}
 Let $r_3(N)$ be the number of ordered triples of primes with $p_1+p_2+p_3=N$. Deduce from Theorem~\ref{thm:threeprimes} that $r_3(N)\sim\frac{\mathfrak S(N)N^2}{2(\log N)^3}$ for odd $N\to\infty$.
@@ -146,7 +326,7 @@ Compute $c_6(15)$ from Lemma~\ref{lem:ramsum}, both from the divisor formula and
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v14-extra-07-2}
-For $N=10$, the proof of Theorem~\ref{thm:threeprimes} says that the number of ordered triples of integers in $[1,N]$ with sum $N$ is $\binom{N-1}2$. Compute this number, and compare it with $N^2/2$.
+For $N=10$, the proof of Theorem~\ref{thm:threeprimes} says that the number of ordered triples of positive integers with sum $N$ is $\binom{N-1}2$. Compute this number, and compare it with $N^2/2$.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v14-extra-07-3}
@@ -155,6 +335,18 @@ Prove $\binom{N-1}2=\frac{N^2}2-\frac{3N}2+1$ for every integer $N\ge2$. This is
 
 \begin{exercise}[$\star\star\star$]\label{ex:v14-extra-07-4}
 Let $P$ be the partial product for $\mathfrak S(9)$ over the primes $p\le19$. Show that $1.5335<P<1.5336$, and that the tail over $p>19$ is less than $1.00155$. Deduce $1.533<\mathfrak S(9)<1.536$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c7:ex:twentyone}
+Find all representations of $23$ and of $25$ as sums of three primes, and count the ordered ones. For each representation that does not use the prime $3$, write down the residues of the three primes modulo $3$, and check that they add up to $23$ or $25$ modulo $3$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c7:ex:localcount}
+Let $p$ be a prime and $N$ an integer. Show that the number of triples $(x_1,x_2,x_3)$ of units modulo $p$ with $x_1+x_2+x_3\equiv N\pmod p$ is $\frac{(p-1)^3-c_p(N)}p$. Deduce that the Euler factor of $\mathfrak S(N)$ at $p$ is this number divided by $\frac{(p-1)^3}p$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c7:ex:half}
+Show that $S(\frac12)=-\psi(N)+2\lfloor\log_2N\rfloor\log2$ exactly. Compare it with the prediction $\frac{\mu(2)}{\varphi(2)}\lfloor N\rfloor$ of Lemma~\ref{lem:majorarc}, and show that the difference is $o(N)$. What is the difference for $N=1000$, where $\psi(1000)=996.68\ldots$?
 \end{exercise}
 
 \section{Hints}
@@ -169,7 +361,7 @@ Each triple carries a weight $w$ with $w\le(\log N)^3$, and $w\ge(1-\eta)^3(\log
 On $\mathfrak M(q,a)$, $|S|\le\frac{|T|}{\varphi(q)}+O(E)$, and $\int_{-1/2}^{1/2}|T|^2\le N$.
 \end{hint}
 \begin{hint}{ex:almostall}
-Split $R_2(n)=\int_{\mathfrak M}+\int_{\mathfrak m}$. The major arcs give $\mathfrak S_2(n;P)\,n+O(N\log P/P)+O(N\mathcal L^{-A})$ with $\mathfrak S_2(n;P)=\sum_{q\le P}\frac{\mu(q)^2c_q(n)}{\varphi(q)^2}$, which is at least $1$ unless $\tau(n)$ is unusually large. The minor arc parts $E(n)$ satisfy $\sum_n|E(n)|^2\le\int_{\mathfrak m}|S|^4$ by Parseval.
+Split $R_2(n)=\int_{\mathfrak M}+\int_{\mathfrak m}$. The major arcs give $\mathfrak S_2(n;P)\,n+O(N\log P/P)+O(N\mathcal L^{-A})$ with $\mathfrak S_2(n;P)=\sum_{q\le P}\frac{\mu(q)^2c_q(n)}{\varphi(q)^2}$, which is at least $1$ unless $\tau(n)$ is unusually large. The minor arc parts $E(n)$ satisfy $\sum_n|E(n)|^2\le\int_{\mathfrak m}|S|^4$ by Parseval, as in the workshop.
 \end{hint}
 \begin{hint}{ex:v14-extra-07-1}
 The divisors of $\gcd(6,15)$ are $1$ and $3$. For an even $N$ the factor at $2$ is $1-1/(2-1)^2$.
@@ -187,11 +379,25 @@ Expand $(N-1)(N-2)/2$.
 Start from $\frac32$ and multiply by $1+1/(p-1)^3$ for $5\le p\le19$. Bound the tail by $\exp\bigl(1/(2\cdot18^2)\bigr)$.
 \end{hint}
 
+\begin{hint}{c7:ex:twentyone}
+Run through the smallest prime $p_1\le\frac N3$, then the middle one. For $23$ there are five unordered representations, and for $25$ also five.
+\end{hint}
+
+\begin{hint}{c7:ex:localcount}
+Write the count as $\frac1p\sum_{a\bmod p}\bigl(\sum_{x\not\equiv0}e(\frac{ax}p)\bigr)^3e(-\frac{aN}p)$. The inner sum is $p-1$ for $a\equiv0$ and $-1$ otherwise.
+\end{hint}
+
+\begin{hint}{c7:ex:half}
+$e(\frac n2)=(-1)^n$, and the even $n$ with $\Lambda(n)\ne0$ are the powers of $2$.
+\end{hint}
+
 \section{Solutions}
 
 \begin{solution}{ex:sing3}
 \idea Each prime contributes its own factor, so changing the divisibility by $3$ changes one factor only.
-\writeup For odd $N$ the factor at $p=2$ is $1+\frac1{(2-1)^3}=2$, and the other factors are as in Proposition~\ref{prop:sing3}. The factor at $3$ is $1-\frac14=\frac34$ if $3\mid N$ and $1+\frac18=\frac98$ if not; their ratio is $\frac{3/4}{9/8}=\frac23$. So, other things equal, odd multiples of $3$ have two thirds as many representations as three primes: if $3\mid N$, a representation with all $p_i\ne3$ needs residues modulo $3$ adding to $0$, from $\{1,2\}^3$ only $(1,1,1)$ and $(2,2,2)$ work, $2$ out of $8$; if $N\equiv1$ or $2$, three out of eight work. In Figure~\ref{fig:threeprimes}, the prime $N=3001$ has $\mathfrak S(N)=2.301$, the generic value $2\prod_{p>2}(1+\frac1{(p-1)^3})$ up to a factor $1-O(\frac1{N^3})$, while $N=2001=3\cdot23\cdot29$ has $\mathfrak S(N)=1.529$; the factors at $23$ and $29$ change it by less than $0.4\%$, and $\frac{1.529}{2.301}=0.664\approx\frac23$.
+\writeup For odd $N$ the factor at $p=2$ is $1+\frac1{(2-1)^3}=2$, and the other factors are as in Proposition~\ref{prop:sing3}. The factor at $3$ is $1-\frac14=\frac34$ if $3\mid N$ and $1+\frac18=\frac98$ if not. Their ratio is $\frac{3/4}{9/8}=\frac23$. So, other things equal, odd multiples of $3$ have two thirds as many representations as three primes. The count behind it is the one in the first example of the chapter: if $3\mid N$, a representation with all $p_i\ne3$ needs residues modulo $3$ adding to $0$, and from $\{1,2\}^3$ only $(1,1,1)$ and $(2,2,2)$ work, $2$ out of $8$; if $N\equiv1$ or $2$, three out of eight work.
+
+For the check: $3001$ is prime, so $\mathfrak S(3001)$ is the generic value $2\prod_{p>2}(1+\frac1{(p-1)^3})=2.3009\ldots$ times the factor $\frac{1-1/3000^2}{1+1/3000^3}$, which is $1-O(10^{-7})$. For $2001=3\cdot23\cdot29$ the factors at $23$ and $29$ change the value by less than $0.4\%$, and $\frac{1.5286}{2.3009}=0.664\approx\frac23$.
 \end{solution}
 \begin{solution}{ex:r3count}
 \idea The logarithmic weights are essentially constant, $\log N$, for all but a negligible set of triples.
@@ -203,10 +409,10 @@ The proof of Corollary~\ref{cor:threeprimes} shows $R'(N)=R(N)+O(N^{3/2}(\log N)
 \[
 r_3(N)\le\frac{R'(N)}{(1-\eta)^3(\log N)^3}+3N^{2-\eta}=\frac{(1+o(1))\mathfrak S(N)N^2}{2(1-\eta)^3(\log N)^3}.
 \]
-As $\eta$ is arbitrary and $\mathfrak S(N)\le4$, the asymptotic follows.
+As $\eta$ is arbitrary and $\mathfrak S(N)\le4$, the asymptotic follows. The convergence is slow: at $N=1001$, $r_3(N)$ is still $1.95$ times the right side, because $\log p$ is well below $\log N$ for most primes $p\le N$.
 \end{solution}
 \begin{solution}{ex:binary}
-\idea On the major arcs $S$ is a scaled copy of $T$, whose square integral is only $N$; the factor $\frac1{\varphi(q)^2}$ summed against the $\varphi(q)$ arcs gives $\sum\frac1{\varphi(q)}\asymp\log P$.
+\idea On the major arcs $S$ is a scaled copy of $T$, whose square integral is only $N$. The factor $\frac1{\varphi(q)^2}$ summed against the $\varphi(q)$ arcs gives $\sum\frac1{\varphi(q)}\asymp\log P$.
 \writeup On $\mathfrak M(q,a)$, $|S|^2\le2\frac{|T|^2}{\varphi(q)^2}+2|S-\frac{\mu(q)}{\varphi(q)}T|^2\le2\frac{|T(\beta)|^2}{\varphi(q)^2}+O(E^2)$ with $E=PN\mathcal L^{-A'}$. Since $\int_{-1/2}^{1/2}|T|^2=\lfloor N\rfloor$,
 \[
 \int_{\mathfrak M}|S|^2\le2N\sum_{q\le P}\frac{\varphi(q)}{\varphi(q)^2}+O\Bigl(E^2\frac{P^3}N\Bigr)=2N\sum_{q\le P}\frac1{\varphi(q)}+O(NP^5\mathcal L^{-2A'}).
@@ -216,17 +422,21 @@ By Lemma~\ref{lem:phisum}, $\sum_{q\le P}\frac1{\varphi(q)}\le e(1+\log P)\ll\lo
 \begin{solution}{ex:almostall}
 \idea Bessel's inequality turns a bound for $\int_{\mathfrak m}|S|^4$, which is fine (one factor of $\sup|S|$ to spare), into a bound for the number of $n$ whose minor arc contribution is large.
 \writeup Use the arcs of Theorem~\ref{thm:threeprimes} with $P=\mathcal L^B$, $B$ to be chosen, and $A'$ large. For $n\le N$, $R_2(n)=\int_0^1S^2e(-n\alpha)=M(n)+E(n)$, the major and minor parts.
+
 \emph{Minor arcs.} $E(n)$ is the $n$-th Fourier coefficient of $S^2\mathbf 1_{\mathfrak m}$, so by Parseval $\sum_{n}|E(n)|^2=\int_{\mathfrak m}|S|^4\le\sup_{\mathfrak m}|S|^2\int_0^1|S|^2\ll N^2\mathcal L^{10-B}\cdot N\mathcal L$. Hence $|E(n)|\ge\frac N8$ for at most $O(N\mathcal L^{11-B})$ values of $n$.
+
 \emph{Major arcs.} As in the theorem, $|S^2-\frac{\mu(q)^2}{\varphi(q)^2}T^2|\ll NE$ on $\mathfrak M(q,a)$, which costs $O(NE\frac{P^3}N)=O(N\mathcal L^{4B-A'})$, and
 \[
 M(n)=\sum_{q\le P}\frac{\mu(q)^2c_q(n)}{\varphi(q)^2}\int_{-P/N}^{P/N}T^2e(-n\beta)\dd\beta+O(N\mathcal L^{4B-A'}).
 \]
 The full integral is $n-1$ (pairs in $[1,N]^2$ with sum $n\le N$), and the tails are at most $2\int_{P/N}^\infty\frac{\dd\beta}{4\beta^2}=\frac N{2P}$. As $|c_q(n)|\le\varphi(q)$, $\sum_{q\le P}\frac{|c_q(n)|}{\varphi(q)^2}\le e(1+\log P)$, so $M(n)=\mathfrak S_2(n;P)(n-1)+O(\frac{N\log P}P)+O(N\mathcal L^{4B-A'})$.
-\emph{The singular series.} As in Proposition~\ref{prop:sing3}, the full series $\mathfrak S_2(n)=\sum_q\frac{\mu(q)^2c_q(n)}{\varphi(q)^2}$, if absolutely convergent, equals $\prod_{p\mid n}(1+\frac1{p-1})\prod_{p\nmid n}(1-\frac1{(p-1)^2})$, which for even $n$ is $2\prod_{p\mid n,p>2}\frac p{p-1}\prod_{p\nmid n,p>2}(1-\frac1{(p-1)^2})\ge2\cdot\frac12=1$, by the telescoping product. For convergence and the tail, by Lemma~\ref{lem:ramsum} $|c_q(n)|\le\sum_{d\mid(q,n)}d$, so, with Lemma~\ref{lem:phi34},
+
+\emph{The singular series.} As in Proposition~\ref{prop:sing3}, the full series $\mathfrak S_2(n)=\sum_q\frac{\mu(q)^2c_q(n)}{\varphi(q)^2}$, if absolutely convergent, equals $\prod_{p\mid n}(1+\frac1{p-1})\prod_{p\nmid n}(1-\frac1{(p-1)^2})$. For even $n$ this is $2\prod_{p\mid n,p>2}\frac p{p-1}\prod_{p\nmid n,p>2}(1-\frac1{(p-1)^2})\ge2\cdot\frac12=1$, by the telescoping product. For convergence and the tail, by Lemma~\ref{lem:ramsum} $|c_q(n)|\le\sum_{d\mid(q,n)}d$, so, with Lemma~\ref{lem:phi34},
 \[
 \sum_{q>P}\frac{\mu(q)^2|c_q(n)|}{\varphi(q)^2}\le2^{12}\sum_{d\mid n}d\sum_{m>P/d}(dm)^{-3/2}\le2^{12}\sum_{d\mid n}d\cdot d^{-3/2}\cdot3\Bigl(\frac dP\Bigr)^{1/2}=\frac{3\cdot2^{12}\tau(n)}{\sqrt P},
 \]
 using $\sum_{m>Y}m^{-3/2}\le3Y^{-1/2}$ for $Y\ge1$ and the trivial bound $\sum_mm^{-3/2}\le3\le3(\frac dP)^{1/2}$ when $d>P$. The $n\le N$ with $\tau(n)>P^{1/4}$ number at most $P^{-1/4}\sum_{n\le N}\tau(n)\le2N\mathcal L^{1-B/4}$. For the other even $n$, $\mathfrak S_2(n;P)\ge1-O(P^{-1/4})\ge\frac34$.
+
 \emph{Conclusion.} For even $n\in\left]\frac N2,N\right]$ outside both exceptional sets, $R_2(n)\ge\frac34(\frac N2-1)-o(N)-\frac N8\ge\frac N8$ for $N$ large. Choosing $B=4A+20$ and $A'=4B+A$, the exceptional sets have $O(N\mathcal L^{-A})$ elements. When $R_2(n)\ge\frac N8$, the pairs involving a prime power $p^j$, $j\ge2$, contribute $O(\sqrt N\mathcal L^3)$, so $n$ is a sum of two primes. Applying this to $N,\frac N2,\frac N4,\dots$ covers all even $n\le N$ with $O(N\mathcal L^{-A})$ exceptions.
 \end{solution}
 \begin{solution}{ex:v14-extra-07-1}
@@ -235,9 +445,9 @@ using $\sum_{m>Y}m^{-3/2}\le3Y^{-1/2}$ for $Y\ge1$ and the trivial bound $\sum_m
 \[
 c_6(15)=\mu(6)\cdot1+\mu(2)\cdot3=1+(-1)\cdot3=-2.
 \]
-Also $c_2(15)=-1$ because $2\nmid15$, and $c_3(15)=2$ because $3\mid15$. The product is $-2$.
+Also $c_2(15)=-1$ because $2\nmid15$, and $c_3(15)=2$ because $3\mid15$. The product is $-2$. Since $15\equiv3\pmod6$, this agrees with the table $c_6(3)=-2$ in the example of $c_6(N)$.
 
-If $2\mid N$, the factor of $\mathfrak S(N)$ at $p=2$ is $1-1/(2-1)^2=0$. The whole product vanishes. Figure~\ref{fig:v14-extra-07-a} is the two cases.
+If $2\mid N$, the factor of $\mathfrak S(N)$ at $p=2$ is $1-1/(2-1)^2=0$. The whole product vanishes. Figure~\ref{fig:v14-extra-07-a} shows the reason: modulo $2$ the only unit triple is $(1,1,1)$, and its sum is odd.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-07-2}
@@ -247,7 +457,7 @@ If $2\mid N$, the factor of $\mathfrak S(N)$ at $p=2$ is $1-1/(2-1)^2=0$. The wh
 
 \begin{solution}{ex:v14-extra-07-3}
 \idea Expand the binomial coefficient and collect powers of $N$.
-\writeup 
+\writeup
 \[
 \binom{N-1}2=\frac{(N-1)(N-2)}2=\frac{N^2-3N+2}2=\frac{N^2}2-\frac{3N}2+1.
 \]
@@ -255,7 +465,7 @@ The error against $N^2/2$ is exactly $\frac{3N}2-1$, which is $O(N)$. At $N=10$ 
 \end{solution}
 
 \begin{solution}{ex:v14-extra-07-4}
-\idea The Euler product for $\mathfrak S(9)$ starts with the factors at $2$ and $3$, and the tail after $19$ is smaller than a geometric integral.
+\idea The Euler product for $\mathfrak S(9)$ starts with the factors at $2$ and $3$, and the tail after $19$ is smaller than an integral.
 \writeup Since $3\mid9$ and $2\nmid9$,
 \[
 \mathfrak S(9)=\frac32\prod_{p\ge5}\Bigl(1+\frac1{(p-1)^3}\Bigr).
@@ -280,11 +490,11 @@ For the tail, $\log(1+x)<x$ when $x>0$, so
 \[
 \prod_{p>19}\Bigl(1+\frac1{(p-1)^3}\Bigr)<\exp\Bigl(\sum_{p>19}\frac1{(p-1)^3}\Bigr).
 \]
-Here $p-1\ge22$, and $\sum_{m\ge22}m^{-3}<\sum_{k\ge19}k^{-3}$. For the decreasing function $x^{-3}$, the sum from $k=19$ is less than $\int_{18}^\infty x^{-3}\,\dd x=1/(2\cdot18^2)=1/648$. For $0<y\le1$,
+Here $p-1\ge22$, and $\sum_{m\ge22}m^{-3}<\sum_{k\ge19}k^{-3}$. For the decreasing function $x^{-3}$, the sum from $k=19$ is less than $\int_{18}^\infty x^{-3}\,\dd x=1/(2\cdot18^2)=1/648$. Now use $e^y<1+y+y^2$ for $0<y\le1$. It holds because
 \[
-e^y=1+y+\sum_{k\ge2}\frac{y^k}{k!}<1+y+y^2\sum_{k\ge2}\frac1{k!},
+e^y-1-y=\sum_{k\ge2}\frac{y^k}{k!}\le y^2\sum_{k\ge2}\frac1{k!}=y^2(e-2)<y^2,
 \]
-For $k\ge1$, $k!\ge2^{k-1}$, so $1/k!\le2^{1-k}$ and $\sum_{k\ge1}1/k!\le2$. The inequality is strict at $k=3$, hence $e<3$ and $\sum_{k\ge2}1/k!=e-2<1$. Thus $e^y<1+y+y^2$. Therefore the tail is less than
+as $e<3$. Therefore the tail is less than
 \[
 1+\frac1{648}+\frac1{648^2}=\frac{420553}{419904}.
 \]
@@ -295,11 +505,36 @@ This is less than $1.00155$ because $420553\cdot100000<100155\cdot419904$. Every
 The height $1.534$ drawn for $N=9$ in Figure~\ref{fig:v14-extra-07-b} lies in this interval. Proposition~\ref{prop:sing3} only gave $1\le\mathfrak S(9)\le4$.
 \end{solution}
 
-\section{What we proved, and what comes next}
+\begin{solution}{c7:ex:twentyone}
+\idea List by the smallest prime, then count arrangements: three equal primes give one order, two equal give three, all different give six.
+\writeup For $23$: $2+2+19$, $3+3+17$, $3+7+13$, $5+5+13$, $5+7+11$. The ordered count is $3+3+6+3+6=21$. For $25$: $3+3+19$, $3+5+17$, $3+11+11$, $5+7+13$, $7+7+11$. The ordered count is $3+6+3+6+3=21$.
 
-The epigraph asked how to count representations $N=p_1+p_2+p_3$ without knowing where any one prime is. The circle method does it by integrating $S(\alpha)^3e(-N\alpha)$ over the circle. Near the fractions with small denominators, Siegel--Walfisz computes $S(\alpha)$ (Lemma~\ref{lem:majorarc}), and the pieces add up to the singular series, an Euler product of local densities that is bounded below for odd $N$ (Proposition~\ref{prop:sing3}). Everywhere else, Vinogradov's estimate (Theorem~\ref{thm:vinogradov3}) and Parseval make the integral small. The result is the asymptotic formula of Theorem~\ref{thm:threeprimes}, and with it Corollary~\ref{cor:threeprimes}: every sufficiently large odd number is a sum of three primes. ``Sufficiently large'' is not a number here, because Siegel's theorem is ineffective (Chapter~\ref{ch:siegel}); Helfgott's proof for every odd number above $5$ is quoted.
+The representations without $3$ are $2+2+19$, $5+5+13$, $5+7+11$ for $23$, and $5+7+13$, $7+7+11$ for $25$. Their residues modulo $3$ are $(2,2,1)$, $(2,2,1)$, $(2,1,2)$, with sum $5\equiv2\equiv23$, and $(2,1,1)$, $(1,1,2)$, with sum $4\equiv1\equiv25$. Every one is among the three admissible patterns of its class, as the first example of the chapter predicts.
+\end{solution}
 
-Two primes are beyond the method: the minor arcs then contribute as much as the major arcs. The next chapter turns from sums of primes to differences of primes, and asks how close consecutive primes come.
+\begin{solution}{c7:ex:localcount}
+\idea Detect the congruence with the additive characters modulo $p$; the sum of $e(\frac{ax}p)$ over the units is $c_p(a)$.
+\writeup Since $\frac1p\sum_{a\bmod p}e(\frac{am}p)$ is $1$ when $p\mid m$ and $0$ otherwise, the count is
+\[
+\frac1p\sum_{a\bmod p}\Bigl(\sum_{x\not\equiv0}e\Bigl(\frac{ax}p\Bigr)\Bigr)^3e\Bigl(-\frac{aN}p\Bigr).
+\]
+For $a\equiv0$ the inner sum is $p-1$. For $a\not\equiv0$ it is the sum of all non-trivial $p$-th roots of unity, which is $-1$. So the count is
+\[
+\frac1p\Bigl((p-1)^3-\sum_{a\not\equiv0}e\Bigl(-\frac{aN}p\Bigr)\Bigr)=\frac{(p-1)^3-c_p(-N)}p=\frac{(p-1)^3-c_p(N)}p.
+\]
+Dividing by $\frac{(p-1)^3}p$ gives $1-\frac{c_p(N)}{(p-1)^3}$, which is the Euler factor in the proof of Proposition~\ref{prop:sing3}. For $p=3$: $c_3(N)=2$ if $3\mid N$, giving $\frac{8-2}3=2$ triples, and $c_3(N)=-1$ otherwise, giving $3$. These are the counts of Figure~\ref{fig:v14-extra-07-a}.
+\end{solution}
+
+\begin{solution}{c7:ex:half}
+\idea At $\alpha=\frac12$ the phases are signs, and the only even prime powers are powers of $2$.
+\writeup $S(\frac12)=\sum_{n\le N}\Lambda(n)(-1)^n$. Odd $n$ contribute $-\Lambda(n)$ and even $n$ contribute $+\Lambda(n)$, so $S(\frac12)=-\psi(N)+2\sum_{n\le N,\,2\mid n}\Lambda(n)$. An even $n$ with $\Lambda(n)\ne0$ is a power $2^j$ with $1\le j\le\lfloor\log_2N\rfloor$, each with $\Lambda=\log2$. This gives the formula.
+
+Lemma~\ref{lem:majorarc} with $q=2$ and $\beta=0$ predicts $-\lfloor N\rfloor$, since $\mu(2)=-1$ and $\varphi(2)=1$. The difference is
+\[
+S\bigl(\tfrac12\bigr)+\lfloor N\rfloor=\bigl(\lfloor N\rfloor-\psi(N)\bigr)+2\lfloor\log_2N\rfloor\log2,
+\]
+which is $o(N)$ by the prime number theorem $\psi(N)\sim N$. For $N=1000$, $\lfloor\log_21000\rfloor=9$, and the difference is $1000-996.68+12.48=15.80$, so $S(\frac12)=-984.20$.
+\end{solution}
 
 \section*{Sources and further reading}
 
