@@ -5,45 +5,131 @@ Can one hear the shape of a drum?\\
 \upshape(Mark Kac, 1966)
 \end{center}
 
-In 1845 a student at the University of K\"onigsberg, Gustav Kirchhoff, aged twenty-one, stated the two laws that every
-electrician knows: the currents into a junction add up to zero, and the voltages around a closed loop add up to zero. Two
-years later he solved the problem they pose. Given a network of wires with resistances and a battery, how much current
-flows in each wire? The answer is a quotient of two determinants, and Kirchhoff noticed something strange about these
-determinants: when every resistance is $1$, they count the \emph{spanning trees} of the network, the ways of choosing
-wires that connect every junction without forming a loop. This was the first theorem of spectral graph theory, in the city
-whose bridges had started graph theory a century earlier.
+Take a triangle drawn with three wires.
+How many ways can you keep some of the wires so that the three corners stay connected and no loop is left?
+Delete any one wire and the other two form a path through all three corners.
+Delete two and a corner falls off.
+So there are exactly three ways.
+Each of them is a \emph{spanning tree}: a set of edges that reaches every vertex and contains no cycle.
 
-Mark Kac asked in 1966 whether the frequencies of a drum, the eigenvalues of its Laplacian, determine its shape. For
-graphs the answer is no (Exercise~\ref{spectral:ex:cospectral}), but the eigenvalues know a remarkable amount: the number of spanning
-trees and the number of Eulerian circuits. This chapter proves those two counts. How cheaply the graph can be cut, and how fast a walk forgets its start, are proved in Volume~8.
-Volume~8, Chapter~5 studies the adjacency matrix itself (the friendship theorem, Moore graphs,
-Hoffman's bound, Huang's theorem); here the main character is the \emph{Laplacian}. Chapter~8 uses this appendix (the Laplacian and Rayleigh's quotient); this appendix uses nothing from Chapter~8, and can be read first.
+Now try the square.
+Again you must delete exactly one of its four sides, so it has four spanning trees.
+The complete graph $K_4$, with four corners and all six wires between them, is harder.
+Count before you read on.
 
 \begin{think}
 How many spanning trees does the complete graph $K_4$ have? Draw them all. Now guess how many spanning trees the cube graph
 $Q_3$ has, with its $8$ vertices and $12$ edges.
 \end{think}
 
+Drawing works for $K_4$, and it stops working soon after.
+In 1847 Gustav Kirchhoff, then twenty-three, published a way to find the current in every wire of an electrical network.
+His answer was a quotient of two determinants, and when every resistance is $1$ the determinants count spanning trees.
+He had stated his two laws of currents and voltages two years earlier, as a student in K\"onigsberg, the city whose seven bridges had started graph theory in Euler's hands a century before.
+
+This appendix turns Kirchhoff's determinant into a product of eigenvalues.
+It needs one matrix, the \emph{Laplacian} of a graph, and one fact about it: its quadratic form is a sum of squares, one for each edge.
+From that fact the zero eigenvalues count the pieces of the graph, and the determinant of a smaller matrix counts its spanning trees.
+The same determinant, applied to a directed graph, also counts the ways to walk along every arc exactly once.
+That count settles an old puzzle about cyclic binary words, the de Bruijn sequences.
+
+Kac asked in 1966 whether the frequencies of a drum, the eigenvalues of its Laplacian, determine its shape.
+For graphs the answer is no (Exercise~\ref{spectral:ex:cospectral}), but the eigenvalues still know a great deal.
+How cheaply a graph can be cut, and how fast a walk on it forgets its start, are proved in Volume~8.
+Volume~8, Chapter~5 also studies the adjacency matrix itself (the friendship theorem, Moore graphs, Hoffman's bound, Huang's theorem).
+Here the main character is the Laplacian.
+Chapter~8 uses this appendix (the Laplacian and Rayleigh's quotient); this appendix uses nothing from Chapter~8, and can be read first.
+
+\begin{reminder}[from linear algebra]
+A real symmetric matrix has real eigenvalues and an orthonormal basis of eigenvectors (the spectral theorem, Volume~1, Theorem~7.9).
+A determinant is linear in each row separately, and it is $0$ when some rows add up to the zero row.
+The eigenvalues of a matrix $M$ are the roots of $\det(tI-M)$, counted with multiplicity.
+\end{reminder}
+
 \section{The Laplacian}
 
-Let $G$ be a graph (multiple edges allowed, no loops) with vertex set $V=\{1,\dots,n\}$. Its \emph{adjacency matrix} $A$ has $a_{uv}$ equal to the
-number of edges between $u$ and $v$, its \emph{degree matrix} $D$ is diagonal with the degrees $d(v)$, and its \emph{Laplacian} is
+Start with the smallest graph that has something to say, the path $1$--$2$--$3$.
+Each vertex records its degree, and each edge records a $-1$ between its two ends.
+
+\begin{examplex}[the path on three vertices]\label{cA:ex:path}
+The path $P_3$ has degrees $1,2,1$ and edges $12$ and $23$.
+Put the degrees on the diagonal and $-1$ for each edge:
+\[
+L=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}.
+\]
+Every row adds up to $0$, so $L(1,1,1)^{\mathsf T}=0$.
+For $x=(x_1,x_2,x_3)$, multiply out:
+\[
+x^{\mathsf T}Lx=x_1^2+2x_2^2+x_3^2-2x_1x_2-2x_2x_3=(x_1-x_2)^2+(x_2-x_3)^2.
+\]
+One square for each edge.
+You can check that $(1,0,-1)$ and $(1,-2,1)$ are eigenvectors too: $L(1,0,-1)^{\mathsf T}=(1,0,-1)^{\mathsf T}$ and $L(1,-2,1)^{\mathsf T}=(3,-6,3)^{\mathsf T}$.
+So the eigenvalues are $0$, $1$ and $3$.
+\end{examplex}
+
+Figure~\ref{fig:v12pathlaplacian} draws the three eigenvectors as heights over the vertices.
+The constant vector has eigenvalue $0$: it does not change along any edge.
+The vector that changes most from neighbour to neighbour, $(1,-2,1)$, has the largest eigenvalue.
+
+\begin{figure}[ht]
+\centering
+\fig{cA-pathlaplacian}
+\caption{The Laplacian of the path $1$--$2$--$3$ has degrees on the diagonal and $-1$ for each edge. Its eigenvectors, drawn as heights over the vertices, are ordered by how much they wiggle: flat for $\mu=0$, one sign change for $\mu=1$, two for $\mu=3$.}
+\label{fig:v12pathlaplacian}
+\end{figure}
+
+Here is the general definition.
+Let $G$ be a graph (multiple edges allowed, no loops) with vertex set $V=\{1,\dots,n\}$.
+Its \emph{adjacency matrix} $A$ has $a_{uv}$ equal to the number of edges between $u$ and $v$.
+Its \emph{degree matrix} $D$ is diagonal, with the degrees $d(v)$.
+Its \emph{Laplacian} is
 \[
 L=D-A.
 \]
-Orient each edge arbitrarily and let $B$ be the $n\times m$ \emph{incidence matrix}: the column of an edge from $u$ to $v$ has $+1$ in row $u$, $-1$ in
-row $v$, and $0$ elsewhere. Then $(BB^{\mathsf T})_{uv}=\sum_eb_{ue}b_{ve}$ is $d(u)$ if $u=v$ and minus the number of edges between $u$ and $v$ otherwise:
-$L=BB^{\mathsf T}$, whatever the orientation. Hence, for $x\in\R^V$,
+
+The sum of squares in the example is no accident, and there is a clean way to see it.
+Orient each edge as you like, and let $B$ be the $n\times m$ \emph{incidence matrix}: the column of an edge from $u$ to $v$ has $+1$ in row $u$, $-1$ in row $v$, and $0$ elsewhere.
+For the path, with edges oriented $1\to2$ and $2\to3$,
+\[
+B=\begin{pmatrix}1&0\\-1&1\\0&-1\end{pmatrix},\qquad BB^{\mathsf T}=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}=L.
+\]
+In general $(BB^{\mathsf T})_{uv}=\sum_eb_{ue}b_{ve}$.
+For $u=v$ each edge at $u$ contributes $(\pm1)^2=1$, so the sum is $d(u)$.
+For $u\ne v$ each edge between them contributes $(+1)(-1)=-1$, and other edges contribute $0$.
+So $L=BB^{\mathsf T}$, whatever the orientation, and for $x\in\R^V$,
 \[
 x^{\mathsf T}Lx=\|B^{\mathsf T}x\|^2=\sum_{uv\in E}(x_u-x_v)^2.
 \]
-The Laplacian measures how much a function on the vertices varies along the edges: it is a discrete version of $\int|\nabla f|^2$, which
-explains the name. By the spectral theorem (Volume~1, Theorem~7.9), $L$ has real eigenvalues
+The Laplacian measures how much a function on the vertices varies along the edges.
+It is a discrete version of $\int|\nabla f|^2$, which explains the name.
+
+By the spectral theorem, $L$ has real eigenvalues
 \[
 0=\mu_1\le\mu_2\le\dots\le\mu_n
 \]
-and an orthonormal basis of eigenvectors $\varphi_1,\dots,\varphi_n$; they are non-negative since $x^{\mathsf T}Lx\ge0$, and $\mu_1=0$ since $L\mathbf1=0$, where $\mathbf1$ is the all-ones
-vector. We can take $\varphi_1=\frac1{\sqrt n}\mathbf1$. For a $d$-regular graph, $L=dI-A$, and the eigenvalues of $L$ are $d-\lambda$ for the eigenvalues $\lambda$ of $A$.
+and an orthonormal basis of eigenvectors $\varphi_1,\dots,\varphi_n$.
+They are non-negative, because $x^{\mathsf T}Lx\ge0$.
+The smallest is $\mu_1=0$, because $L\mathbf1=0$, where $\mathbf1$ is the all-ones vector; we take $\varphi_1=\frac1{\sqrt n}\mathbf1$.
+For a $d$-regular graph, $L=dI-A$, so the eigenvalues of $L$ are $d-\lambda$ for the eigenvalues $\lambda$ of $A$.
+
+\begin{think}
+On the path, which vectors $x$ make $x^{\mathsf T}Lx=0$? Now delete the edge $23$, so that vertex $3$ is alone. Which vectors make the sum of squares vanish now?
+\end{think}
+
+On the path, $(x_1-x_2)^2+(x_2-x_3)^2=0$ forces $x_1=x_2=x_3$: only the constants.
+Without the edge $23$ only $(x_1-x_2)^2$ is left, so $x_1=x_2$ and $x_3$ is free.
+The zero eigenvalue now has two independent eigenvectors, $(1,1,0)$ and $(0,0,1)$, one for each piece.
+Proposition~\ref{spectral:prop:components} below says this always happens.
+
+The second eigenvalue is the first one with something to say.
+Rayleigh's idea is to find it by minimising a ratio, and one trial on the path shows how.
+
+\begin{examplex}[two guesses for $\mu_2$ on the path]
+Take vectors orthogonal to $\mathbf1$, so their entries add up to $0$, and compute the ratio $x^{\mathsf T}Lx/x^{\mathsf T}x$.
+For $x=(2,-1,-1)$: the squares are $(2+1)^2+(-1+1)^2=9$ and $x^{\mathsf T}x=6$, ratio $1.5$.
+For $x=(1,0,-1)$: the squares are $1+1=2$ and $x^{\mathsf T}x=2$, ratio $1$.
+The second guess is the eigenvector of $\mu_2=1$, and no vector with sum $0$ does better.
+\end{examplex}
 
 \begin{lemma}[Rayleigh]\label{spectral:lem:rayleigh}
 Let $M$ be a real symmetric matrix with eigenvalues $\nu_1\le\dots\le\nu_n$ and orthonormal eigenvectors $\psi_1,\dots,\psi_n$. If $x\ne0$ is orthogonal to
@@ -53,8 +139,11 @@ $\psi_1,\dots,\psi_{k-1}$, then $x^{\mathsf T}Mx\ge\nu_kx^{\mathsf T}x$, with eq
 \]
 \end{lemma}
 \begin{proof}
-Write $x=\sum_ic_i\psi_i$; then $x^{\mathsf T}x=\sum_ic_i^2$ and $x^{\mathsf T}Mx=\sum_i\nu_ic_i^2$. If $c_1=\dots=c_{k-1}=0$, this is at least $\nu_k\sum_ic_i^2$; and it is always at most
-$\nu_n\sum_ic_i^2$. For $L$, take $\psi_1=\varphi_1$, proportional to $\mathbf1$.
+Write $x=\sum_ic_i\psi_i$.
+Orthonormality gives $x^{\mathsf T}x=\sum_ic_i^2$ and $x^{\mathsf T}Mx=\sum_i\nu_ic_i^2$.
+If $c_1=\dots=c_{k-1}=0$, every remaining $\nu_i$ is at least $\nu_k$, so the sum is at least $\nu_k\sum_ic_i^2$; for $x=\psi_k$ it equals $\nu_k$.
+Every $\nu_i$ is at most $\nu_n$, so the sum is always at most $\nu_n\sum_ic_i^2$.
+For $L$, take $k=2$ and $\psi_1=\varphi_1$, which is proportional to $\mathbf1$.
 \end{proof}
 
 Volume~8, Theorem~3.4 (Courant--Fischer) describes every eigenvalue in this way; we need only the second one.
@@ -63,12 +152,27 @@ Volume~8, Theorem~3.4 (Courant--Fischer) describes every eigenvalue in this way;
 The multiplicity of the eigenvalue $0$ of $L$ is the number of connected components of $G$. In particular $\mu_2>0$ if and only if $G$ is connected.
 \end{proposition}
 \begin{proof}
-$Lx=0$ implies $x^{\mathsf T}Lx=\sum_{uv\in E}(x_u-x_v)^2=0$, so $x$ is constant along every edge, hence on every component; conversely such $x$ satisfy $B^{\mathsf T}x=0$,
-so $Lx=BB^{\mathsf T}x=0$. The kernel of $L$ is therefore the space of functions constant on each component, of dimension the number of components.
+If $Lx=0$, then $x^{\mathsf T}Lx=\sum_{uv\in E}(x_u-x_v)^2=0$.
+So $x$ takes the same value at the two ends of every edge, hence it is constant on every component.
+Conversely, a vector constant on each component satisfies $B^{\mathsf T}x=0$, so $Lx=BB^{\mathsf T}x=0$.
+The kernel of $L$ is therefore the space of vectors constant on each component.
+The indicator vectors of the components form a basis of it, so its dimension is the number of components.
 \end{proof}
 
 Miroslav Fiedler called $\mu_2$ the \emph{algebraic connectivity} of $G$ (1973), and the eigenvectors of $\mu_2$ are now called \emph{Fiedler vectors}.
-Volume~8 shows that $\mu_2$ measures not only whether $G$ is connected but how well.
+Figure~\ref{cA:fig:fiedler} shows why the name fits.
+Two triangles joined by a single edge are connected, but only just, and $\mu_2=\frac{5-\sqrt{17}}2\approx0.44$ is small.
+The Fiedler vector is negative on one triangle and positive on the other: its signs find the weak edge.
+Volume~8 turns this picture into a theorem, Cheeger's inequality, which says how well $\mu_2$ measures connection.
+
+\begin{figure}[ht]
+\centering
+\fig{cA-fiedler}
+\caption{Two triangles joined by one edge. The Fiedler vector, scaled so that its largest entry is $1$, takes the values written beside the vertices: $-1,-1,-0.56$ on one side and $0.56,1,1$ on the other. Cutting where it changes sign cuts the single bridge.}
+\label{cA:fig:fiedler}
+\end{figure}
+
+For regular graphs the adjacency spectra of Volume~8 give the Laplacian spectra at once, by $\mu=d-\lambda$.
 
 \begin{example}\label{spectral:ex:lapspectra}
 From the adjacency spectra of Volume~8, Example~5.1, for regular graphs: the complete graph $K_n$ has Laplacian eigenvalues $0$ and $n$ (multiplicity $n-1$);
@@ -76,36 +180,106 @@ the cycle $C_n$ has $2-2\cos\frac{2\pi j}n$, $j=0,\dots,n-1$; the hypercube $Q_n
 has adjacency eigenvalues $3$, $1$ (five times) and $-2$ (four times) by Volume~8, Theorem~5.4, hence Laplacian eigenvalues $0$, $2$ (five times), $5$ (four times).
 \end{example}
 
+For $K_3$ this says $0,3,3$, and you can check it by hand: $L=3I-J$, where $J$ is the all-ones matrix, and $J$ has eigenvalues $3,0,0$.
+
 \section{Counting spanning trees}
 
-The cleanest route to Kirchhoff's theorem goes through directed graphs, where the theorem is due to Tutte (1948). Let $G$ be a directed graph on
-$V=\{1,\dots,n\}$, with multiple arcs and loops allowed. Let $a_{uv}$ be the number of arcs from $u$ to $v$, $d^+(u)$ the out-degree of $u$ (loops
-included), and $L=D^+-A$. Loops cancel on the diagonal, so they do not affect $L$. A \emph{spanning arborescence rooted at $w$} (or \emph{in-tree}) is a set of
-$n-1$ arcs, one leaving each vertex $u\ne w$, such that following them from any vertex leads to $w$. For a matrix $M$ indexed by $V$, write $M_w$ for $M$ with the row
-and column of $w$ deleted.
+Kirchhoff's determinant is easiest to meet on the triangle.
+
+\begin{examplex}[three trees, one determinant]\label{cA:ex:triangle}
+The Laplacian of the triangle $K_3$ is
+\[
+L=\begin{pmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{pmatrix}.
+\]
+Its determinant is $0$, since the rows add up to zero.
+Delete the row and the column of vertex $3$.
+What is left has determinant $2\cdot2-(-1)(-1)=3$, the number of spanning trees in Figure~\ref{fig:v12treedeletion}.
+For the square $C_4$, deleting a row and a column leaves
+\[
+\det\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}=2\cdot3-(-1)(-2)=4,
+\]
+and the square has four spanning trees.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{cA-triangletrees}
+\caption{The triangle has three spanning trees, one for each deleted edge. Deleting the row and column of one vertex from its Laplacian leaves a $2\times2$ matrix with determinant $3$.}
+\label{fig:v12treedeletion}
+\end{figure}
+
+Why should a determinant count trees?
+The cleanest proof goes through directed graphs, where the theorem is due to William Tutte (1948).
+% PORTRAIT: W. T. Tutte — proved the directed matrix-tree theorem and is the T of the BEST theorem.
+Let $G$ be a directed graph on $V=\{1,\dots,n\}$, with multiple arcs and loops allowed.
+Let $a_{uv}$ be the number of arcs from $u$ to $v$, let $d^+(u)$ be the out-degree of $u$ (loops included), and put $L=D^+-A$.
+A loop at $u$ adds $1$ to $d^+(u)$ and $1$ to $a_{uu}$, so loops cancel on the diagonal and do not affect $L$.
+A \emph{spanning arborescence rooted at $w$} (or \emph{in-tree}) is a set of $n-1$ arcs, one leaving each vertex $u\ne w$, such that following them from any vertex leads to $w$.
+For a matrix $M$ indexed by $V$, write $M_w$ for $M$ with the row and column of $w$ deleted.
+
+Before the proof, watch it work on the triangle, with each edge replaced by two arcs, one in each direction.
+
+\begin{examplex}[four choices, three trees]\label{cA:ex:expansion}
+Root the triangle at $w=3$.
+Row $u$ of $L$ is the sum, over the arcs $a$ leaving $u$, of $e_u-e_{h(a)}$, where $h(a)$ is the head of the arc.
+After deleting coordinate $3$, an arc into $3$ contributes $e_u$ alone.
+So row $1$ of $L_3$ is $(1,-1)+(1,0)$, from the arcs $1\to2$ and $1\to3$, and row $2$ is $(-1,1)+(0,1)$, from $2\to1$ and $2\to3$.
+The determinant is linear in each row, so it splits into four determinants, one for each choice of an arc out of $1$ and an arc out of $2$:
+\[
+\det\begin{pmatrix}1&-1\\-1&1\end{pmatrix}+\det\begin{pmatrix}1&-1\\0&1\end{pmatrix}+\det\begin{pmatrix}1&0\\-1&1\end{pmatrix}+\det\begin{pmatrix}1&0\\0&1\end{pmatrix}=0+1+1+1=3.
+\]
+The first choice, $1\to2$ and $2\to1$, is a cycle that never reaches $3$, and its rows add up to zero.
+The other three choices are the three trees, each pointing towards $3$ (Figure~\ref{cA:fig:expansion}).
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{cA-expansion}
+\caption{Expanding the determinant of $L_3$ for the triangle, row by row, gives one term for each way of choosing an arc out of vertex $1$ and an arc out of vertex $2$. The choice that forms a cycle contributes $0$; each choice that leads to the root $3$ contributes $1$.}
+\label{cA:fig:expansion}
+\end{figure}
+
+The proof below is the same expansion on any directed graph.
 
 \begin{theorem}[matrix-tree theorem, directed form]\label{spectral:thm:dirmatrixtree}
 The number $t_w(G)$ of spanning arborescences rooted at $w$ is $\det L_w$.
 \end{theorem}
 \begin{proof}
-Row $u$ of $L$ is $\sum_{a}(e_u-e_{h(a)})$, the sum over the arcs $a$ leaving $u$, where $h(a)$ is the head of $a$ and $e_v$ the standard basis vector (a loop gives
-$e_u-e_u=0$). Deleting the column of $w$ is linear, so the rows of $L_w$ are sums of the truncated vectors $\bar e_u-\bar e_{h(a)}$, where $\bar e_w=0$. The determinant is linear in each
-row, so
+\emph{Expand.}
+Row $u$ of $L$ is $\sum_{a}(e_u-e_{h(a)})$, the sum over the arcs $a$ leaving $u$, where $e_v$ is the standard basis vector.
+A loop gives $e_u-e_u=0$.
+Deleting the column of $w$ is linear, so the rows of $L_w$ are sums of the truncated vectors $\bar e_u-\bar e_{h(a)}$, where $\bar e_w=0$.
+The determinant is linear in each row, so
 \[
 \det L_w=\sum_f\det M_f,
 \]
-the sum over all maps $f$ choosing an arc $f(u)$ leaving each vertex $u\ne w$, where $M_f$ has rows $\bar e_u-\bar e_{h(f(u))}$. The chosen arcs form a graph in which every $u\ne w$ has exactly one
-outgoing arc. Two cases.
+the sum over all maps $f$ choosing an arc $f(u)$ leaving each vertex $u\ne w$, where $M_f$ has rows $\bar e_u-\bar e_{h(f(u))}$.
+The chosen arcs form a graph in which every $u\ne w$ has exactly one outgoing arc.
+There are two cases.
 
-If following the chosen arcs from some vertex never reaches $w$, the path must eventually repeat a vertex: there is a cycle $u_1\to u_2\to\dots\to u_k\to u_1$ of chosen arcs, avoiding $w$ (a loop
-is the case $k=1$). The sum of the rows $u_1,\dots,u_k$ of $M_f$ is $\sum_i(\bar e_{u_i}-\bar e_{u_{i+1}})=0$ (indices modulo $k$), so $\det M_f=0$.
+\emph{A cycle gives $0$.}
+Suppose that following the chosen arcs from some vertex never reaches $w$.
+The path must then repeat a vertex, so there is a cycle $u_1\to u_2\to\dots\to u_k\to u_1$ of chosen arcs avoiding $w$ (a loop is the case $k=1$).
+The sum of the rows $u_1,\dots,u_k$ of $M_f$ is $\sum_i(\bar e_{u_i}-\bar e_{u_{i+1}})=0$, with indices modulo $k$.
+So $\det M_f=0$.
 
-Otherwise the chosen arcs form an arborescence rooted at $w$. Number the vertices $u\ne w$ by increasing distance to $w$ along the chosen arcs. The head of $f(u)$ is
-$w$ or a vertex closer to $w$, hence earlier. So in this order, $M_f$ is lower triangular with $1$ on the diagonal, and $\det M_f=1$. The sum counts the arborescences.
+\emph{A tree gives $1$.}
+Otherwise the chosen arcs form an arborescence rooted at $w$.
+Number the vertices $u\ne w$ by increasing distance to $w$ along the chosen arcs.
+The head of $f(u)$ is $w$ or a vertex closer to $w$, hence earlier in this order.
+So, with rows and columns in this order, $M_f$ is lower triangular with $1$ on the diagonal, and $\det M_f=1$.
+The sum counts the arborescences.
 \end{proof}
 
-An undirected graph is turned into a directed one by replacing each edge $uv$ by the two arcs $u\to v$ and $v\to u$. The matrix $D^+-A$ is then the Laplacian of
-the graph, and the arborescences rooted at $w$ are the spanning trees, each oriented towards $w$.
+An undirected graph becomes a directed one when each edge $uv$ is replaced by the two arcs $u\to v$ and $v\to u$.
+The matrix $D^+-A$ is then the Laplacian of the graph.
+The arborescences rooted at $w$ are the spanning trees, each oriented towards $w$.
+So $\det L_w$ counts spanning trees for every choice of $w$.
+
+To turn that determinant into eigenvalues, look at the triangle once more.
+Its characteristic polynomial is $\det(tI-L)=t(t-3)^2=t^3-6t^2+9t$.
+The coefficient of $t$ is $9$, which is $3+3+3$, the three determinants $\det L_w$, and also $3\cdot3$, the product of the non-zero eigenvalues.
+Dividing by the number of vertices gives $\tau(K_3)=3$.
 
 \begin{corollary}[Kirchhoff, 1847]\label{spectral:cor:kirchhoff}
 For a graph $G$ on $n$ vertices and any vertex $w$, the number $\tau(G)$ of spanning trees equals $\det L_w$, and
@@ -114,9 +288,14 @@ For a graph $G$ on $n$ vertices and any vertex $w$, the number $\tau(G)$ of span
 \]
 \end{corollary}
 \begin{proof}
-The first formula is Theorem~\ref{spectral:thm:dirmatrixtree} for the doubled graph. For the second, expand the characteristic polynomial: for any $n\times n$ matrix $M$, the coefficient of
-$t$ in $\det(tI-M)$ is $(-1)^{n-1}\sum_w\det M_w$ (choose the entry $t$ in one diagonal position $w$, and the constant terms elsewhere). For $M=L$, $\det(tI-L)=\prod_i(t-\mu_i)=t\prod_{i\ge2}(t-\mu_i)$, whose
-coefficient of $t$ is $(-1)^{n-1}\mu_2\cdots\mu_n$. Hence $\sum_w\det L_w=\mu_2\cdots\mu_n$, and each of the $n$ terms is $\tau(G)$.
+The first formula is Theorem~\ref{spectral:thm:dirmatrixtree} for the doubled graph.
+
+For the second, look at the coefficient of $t$ in a characteristic polynomial.
+For any $n\times n$ matrix $M$, the coefficient of $t$ in $\det(tI-M)$ is $(-1)^{n-1}\sum_w\det M_w$.
+To see this, expand the determinant and collect the terms with exactly one factor $t$: the $t$ comes from one diagonal entry $w$, and the rest is the determinant of $-M_w$, which is $(-1)^{n-1}\det M_w$.
+For $M=L$, $\det(tI-L)=\prod_i(t-\mu_i)=t\prod_{i\ge2}(t-\mu_i)$, since $\mu_1=0$.
+Its coefficient of $t$ is $(-1)^{n-1}\mu_2\cdots\mu_n$.
+Hence $\sum_w\det L_w=\mu_2\cdots\mu_n$, and each of the $n$ terms is $\tau(G)$.
 \end{proof}
 
 \begin{corollary}\label{spectral:cor:treecounts}
@@ -126,12 +305,18 @@ $\tau(K_n)=n^{n-2}$, and the hypercube has
 \]
 \end{corollary}
 \begin{proof}
-By Example~\ref{spectral:ex:lapspectra}, $\tau(K_n)=\frac1nn^{n-1}$, which is Cayley's formula, now recovered by Borchardt's eigenvalue method of 1860. For the hypercube,
-$\tau(Q_n)=2^{-n}\prod_{j=1}^n(2j)^{\binom nj}$, and $\sum_{j=1}^n\binom nj=2^n-1$.
+By Example~\ref{spectral:ex:lapspectra}, $\tau(K_n)=\frac1nn^{n-1}$, which is Cayley's formula, now recovered from the eigenvalues.
+For the hypercube, $Q_n$ has $2^n$ vertices, so $\tau(Q_n)=2^{-n}\prod_{j=1}^n(2j)^{\binom nj}$.
+The powers of $2$ in the product add up to $\sum_{j=1}^n\binom nj=2^n-1$, and $2^{2^n-1-n}$ is what remains after dividing by $2^n$.
 \end{proof}
 
-So $Q_3$ has $2^4\cdot1\cdot2^3\cdot3=384$ spanning trees, and the Petersen graph $\frac1{10}2^5\cdot5^4=2000$. Proofs of the hypercube formula without eigenvalues are much harder: Olivier Bernardi found a combinatorial one only in 2012, and a simple bijection is still sought.
-It is a case where eigenvalues see further than combinatorics.
+Carl Borchardt had found $n^{n-2}$ by a determinant in 1860, nearly thirty years before Arthur Cayley's paper of 1889 that gave the formula its name.
+
+Now the pause at the start of the appendix has its answer.
+The complete graph $K_4$ has $4^2=16$ spanning trees, drawn in Figure~\ref{spectral:fig:k4trees}.
+The cube $Q_3$ has $2^{8-3-1}\cdot1^3\cdot2^3\cdot3^1=16\cdot8\cdot3=384$, one of which is drawn in Figure~\ref{cA:fig:cube}.
+The count grows much faster than the number of edges.
+The Petersen graph, with Laplacian eigenvalues $0$, $2$ five times and $5$ four times, has $\frac1{10}2^5\cdot5^4=2000$.
 
 \begin{figure}[ht]
 \centering
@@ -140,11 +325,43 @@ It is a case where eigenvalues see further than combinatorics.
 \label{spectral:fig:k4trees}
 \end{figure}
 
+\begin{figure}[ht]
+\centering
+\fig{cA-cube}
+\caption{The cube $Q_3$, its vertices labelled by three bits, with one of its $384$ spanning trees in red. Every tree on $8$ vertices has $7$ edges, so each tree leaves out $5$ of the $12$ edges (dashed).}
+\label{cA:fig:cube}
+\end{figure}
+
+Proofs of the hypercube formula without eigenvalues are much harder.
+Olivier Bernardi found a combinatorial one only in 2012, and a simple bijection is still sought.
+Here the eigenvalues see further than the pictures.
+
 \section{Eulerian circuits}
 
-The directed theorem has a beautiful partner. A directed graph is \emph{Eulerian} if $d^+(v)=d^-(v)$ for every vertex and every vertex can be reached from every
-other (Hierholzer's argument splices closed tours until every arc is used, giving an Eulerian circuit). How many Eulerian circuits are there? We count them as
-cyclic sequences of arcs, so that rotating a circuit does not give a new one.
+The directed theorem has a partner that counts walks instead of trees.
+A directed graph is \emph{Eulerian} if $d^+(v)=d^-(v)$ for every vertex and every vertex can be reached from every other.
+Such a graph has an \emph{Eulerian circuit}, a closed walk that uses every arc exactly once.
+(Hierholzer's argument proves it: walk until you are stuck, which can only happen where you started, then splice in a closed tour from a vertex with unused arcs, and repeat until every arc is used.)
+How many Eulerian circuits are there?
+We count them as cyclic sequences of arcs, so that starting the same circuit at a different arc does not give a new one.
+
+\begin{examplex}[one vertex, three loops]\label{cA:ex:loops}
+Take one vertex with three loops $a$, $b$, $c$.
+Every ordering of the loops is an Eulerian circuit.
+There are $3!=6$ orderings, and each cyclic sequence appears $3$ times, once for each starting loop.
+So there are $2$ circuits, $abc$ and $acb$.
+The answer $2=(3-1)!$ is the number of ways to order the loops that come after $a$.
+\end{examplex}
+
+The example has no tree in it, because a single vertex has only the empty arborescence.
+In general the count is a product of two things: how to order the arcs at each vertex, and which arc to leave by for the last time.
+
+\begin{think}
+In an Eulerian circuit, mark at each vertex $v\ne w$ the arc by which the circuit leaves $v$ for the last time. Can the marked arcs contain a cycle? Try the doubled triangle, with arcs both ways along each edge.
+\end{think}
+
+They cannot, and the proof below says why: after the last exit from $v$ the circuit still has to leave the next vertex, later.
+So the last exits are an arborescence, and the theorem is the converse bookkeeping.
 
 \begin{theorem}[BEST theorem: de Bruijn, van Aardenne-Ehrenfest, Smith, Tutte, 1941--1951]\label{spectral:thm:best}
 Let $G$ be an Eulerian directed graph and $w$ a vertex. The number of Eulerian circuits of $G$ is
@@ -153,45 +370,98 @@ Let $G$ be an Eulerian directed graph and $w$ a vertex. The number of Eulerian c
 \]
 \end{theorem}
 \begin{proof}
-Fix an arc $e$ leaving $w$. Each Eulerian circuit can be rotated in exactly one way into an \emph{Eulerian trail} starting with $e$, a sequence of all arcs starting with $e$, each arc
-starting where the previous one ends, and ending at $w$. We count these trails. For such a trail $W$ and $v\ne w$, let $\ell(v)$ be the arc by which $W$ leaves $v$ for the last time.
+\emph{Setup.}
+Fix an arc $e$ leaving $w$.
+Each Eulerian circuit can be rotated in exactly one way into an \emph{Eulerian trail} starting with $e$: a sequence of all the arcs, starting with $e$, each arc starting where the previous one ends, and ending at $w$.
+We count these trails.
+For such a trail $W$ and $v\ne w$, let $\ell(v)$ be the arc by which $W$ leaves $v$ for the last time.
 
-\emph{The last exits form an arborescence rooted at $w$.} Each $v\ne w$ has exactly one arc $\ell(v)$. If $\ell(v)$ goes from $v$ to $u\ne w$, then after traversing $\ell(v)$ the trail is at $u$, and it
-must leave $u$ later, since it ends at $w\ne u$: the last exit from $u$ comes after the last exit from $v$. Along the arcs $\ell$, the times of last exits increase, so there is no cycle, and
-following the arcs $\ell$ from any vertex leads to $w$.
+\emph{The last exits form an arborescence rooted at $w$.}
+Each $v\ne w$ has exactly one arc $\ell(v)$.
+Suppose $\ell(v)$ goes from $v$ to $u\ne w$.
+After traversing $\ell(v)$ the trail is at $u$, and it must leave $u$ later, since it ends at $w\ne u$.
+So the last exit from $u$ comes after the last exit from $v$.
+Along the arcs $\ell$ the times of last exits increase, so they contain no cycle, and following them from any vertex leads to $w$.
 
-\emph{The trail is determined by the arborescence and some orders.} Record, for each $v\ne w$, the order in which $W$ uses the arcs leaving $v$ other than $\ell(v)$, which are used before
-$\ell(v)$; and for $w$, the order in which it uses the arcs leaving $w$ other than $e$, which comes first. The number of choices of these orders is $\prod_v(d^+(v)-1)!$. Conversely, given an
-arborescence $T$ rooted at $w$ and such orders, the trail is rebuilt by the following rule: start with $e$; each time you are at a vertex, leave by its next unused arc in the prescribed
-order, where for $v\ne w$ the arc of $T$ comes last. This rule reproduces $W$ from its own data. It remains to show that for any $T$ and any orders, the rule produces an Eulerian trail
-(whose last exits are then the arcs of $T$, and whose orders are the given ones).
+\emph{The trail is determined by the arborescence and some orders.}
+For each $v\ne w$, record the order in which $W$ uses the arcs leaving $v$ other than $\ell(v)$; these all come before $\ell(v)$.
+For $w$, record the order in which $W$ uses the arcs leaving $w$ other than $e$, which comes first.
+The number of choices of these orders is $\prod_v(d^+(v)-1)!$.
+Conversely, take any arborescence $T$ rooted at $w$ and any such orders, and build a walk by this rule: start with $e$; each time you are at a vertex, leave by its next unused arc in the prescribed order, where for $v\ne w$ the arc of $T$ comes last.
+Applied to the data of $W$, the rule reproduces $W$.
+It remains to show that for any $T$ and any orders the rule produces an Eulerian trail.
+Its last exits are then the arcs of $T$, and its orders are the given ones, so the correspondence is a bijection.
 
-The walk can only stop at a vertex with no unused arc leaving it. When it is at $v\ne w$, it has entered $v$ once more than it has left it, so it has used at most $d^-(v)-1=d^+(v)-1$ arcs leaving $v$:
-it never stops at $v\ne w$. So it stops at $w$, having used all the arcs leaving $w$, and since it started and ended at $w$, it has entered $w$ as often as it has left it: all $d^-(w)=d^+(w)$ arcs
-entering $w$ are used. Suppose some arc leaving a vertex $v$ is unused. Then the arc of $T$ at $v$, which comes last, is unused; it goes to a vertex $u$. If $u\ne w$, then $u$ has an unused entering arc,
-so it was entered fewer than $d^-(u)$ times and left as often as entered, fewer than $d^+(u)$ times: the arc of $T$ at $u$ is unused too. Following $T$ we reach $w$ through an unused arc entering $w$,
-a contradiction. So every arc is used: the walk is an Eulerian trail.
+\emph{The rule never gets stuck early.}
+The walk can only stop at a vertex with no unused arc leaving it.
+When it is at $v\ne w$, it has entered $v$ one more time than it has left it.
+So it has used at most $d^-(v)-1=d^+(v)-1$ arcs leaving $v$, and it does not stop at $v$.
+So it stops at $w$, having used every arc leaving $w$.
+It started and ended at $w$, so it entered $w$ as often as it left: all $d^-(w)=d^+(w)$ arcs entering $w$ are used.
+
+\emph{Every arc is used.}
+Suppose some arc leaving a vertex $v$ is unused.
+Then $v\ne w$, and the arc of $T$ at $v$, which comes last, is unused; say it goes to $u$.
+If $u\ne w$, then $u$ has an unused entering arc.
+So $u$ was entered fewer than $d^-(u)$ times, left as often as entered, hence fewer than $d^+(u)$ times, and the arc of $T$ at $u$ is unused too.
+Following $T$ we reach $w$ through an unused arc entering $w$, a contradiction.
+So the walk is an Eulerian trail.
 \end{proof}
 
-Since $\mathrm{ec}(G)$ and the product do not depend on $w$, neither does $t_w(G)$ for an Eulerian graph, a fact not obvious at all from the definition. Here is the application that de Bruijn
-had in mind. A binary \emph{de Bruijn sequence of order $n$} is a cyclic word of length $2^n$ in which every binary word of length $n$ appears exactly once as a window
-(the Eulerian circuit construction below proves existence). How many are there?
+Check the theorem on the doubled triangle.
+Each vertex has out-degree $2$, so every factor $(2-1)!$ is $1$, and $t_w=3$ by the example on page~\pageref{cA:ex:expansion}.
+The theorem predicts $3$ Eulerian circuits, and Exercise~\ref{cA:ex:doubledtriangle} asks you to list them.
+Since $\mathrm{ec}(G)$ and the product do not depend on $w$, neither does $t_w(G)$ for an Eulerian graph.
+That is not obvious at all from the definition, and Exercise~\ref{spectral:ex:arborescences} shows it fails without the Eulerian condition.
+
+Here is the application that de Bruijn had in mind.
+% PORTRAIT: Nicolaas Govert de Bruijn — counted the binary de Bruijn sequences in 1946 and is the B of the BEST theorem.
+A binary \emph{de Bruijn sequence of order $n$} is a cyclic word of length $2^n$ in which every binary word of length $n$ appears exactly once as a window.
+For $n=2$, the cyclic word $0011$ has windows $00$, $01$, $11$, $10$ (the last one wraps around), each of the four words once.
+It is the only one up to rotation: $0101$ misses $00$, and the others are rotations of $0011$.
+
+\begin{think}
+How many binary de Bruijn sequences of order $3$ are there, up to rotation? They have length $8$ and start, after a rotation, with $000$.
+\end{think}
+
+The words of length $n$ overlap: the window $a_1\cdots a_n$ is followed by a window $a_2\cdots a_nb$.
+So a de Bruijn sequence is a walk.
+The \emph{de Bruijn graph} $D(2,n)$ has the $2^{n-1}$ words of length $n-1$ as vertices, and an arc from $a_1\cdots a_{n-1}$ to $a_2\cdots a_{n-1}b$ for each $b\in\{0,1\}$, labelled by the $n$-letter word $a_1\cdots a_{n-1}b$.
+Every word of length $n$ is exactly one arc, so a de Bruijn sequence, read window by window, is an Eulerian circuit, and conversely the first letters of the arcs of an Eulerian circuit spell a de Bruijn sequence.
+Every vertex has in-degree and out-degree $2$, and the shifts reach any word from any other, so $D(2,n)$ is Eulerian.
+
+\begin{examplex}[reading a sequence off a tree]\label{cA:ex:readoff}
+In $D(2,3)$, root at $w=00$ and take the arborescence of thick arcs in Figure~\ref{spectral:fig:best}: $01\to10$, $10\to00$, $11\to10$.
+Start with the loop $000$ at $00$, and at every other vertex leave by the non-tree arc first.
+From $00$ the only unused arc goes to $01$.
+From $01$ take the non-tree arc to $11$; from $11$ the non-tree loop back to $11$; then the tree arc to $10$.
+From $10$ take the non-tree arc to $01$, then the tree arc of $01$ to $10$, then the tree arc of $10$ to $00$.
+The walk is $00\to00\to01\to11\to11\to10\to01\to10\to00$, all eight arcs once.
+Their first letters spell $00011101$, and its eight cyclic windows $000,001,011,111,110,101,010,100$ are all different.
+\end{examplex}
 
 \begin{corollary}[Flye Sainte-Marie, 1894; de Bruijn, 1946]\label{spectral:cor:debruijncount}
 There are exactly $2^{2^{n-1}-n}$ binary de Bruijn sequences of order $n$, counted up to rotation.
 \end{corollary}
 \begin{proof}
-For $n=1$ there is one, $01$. For $n\ge2$, the usual overlapping-word construction matches de Bruijn sequences up to rotation with the Eulerian circuits of the de Bruijn graph $D(2,n)$, whose $N=2^{n-1}$
-vertices are the words of length $n-1$, with an arc from $a_1\cdots a_{n-1}$ to $a_2\cdots a_{n-1}b$ for each $b\in\{0,1\}$ (two of the arcs are loops). Every vertex has out-degree $2$, so by
-Theorem~\ref{spectral:thm:best} the number of circuits is $t_w\cdot1!^N=t_w$, and it remains to count arborescences.
+For $n=1$ there is one, $01$.
+For $n\ge2$, the construction above matches de Bruijn sequences up to rotation with the Eulerian circuits of $D(2,n)$, which has $N=2^{n-1}$ vertices (two of its arcs are loops).
+Every vertex has out-degree $2$, so by Theorem~\ref{spectral:thm:best} the number of circuits is $t_w\cdot1!^N=t_w$.
+It remains to count arborescences.
 
-There is exactly one walk of length $n-1$ from any vertex to any other (shift in the letters of the target), so $A^{n-1}=J$, the all-ones matrix. The eigenvalues of $J$ are $N$ once and $0$
-with multiplicity $N-1$, and they are the $(n-1)$-th powers of the eigenvalues of $A$, with multiplicities (triangularise $A$ over $\C$). Since $A\mathbf1=2\mathbf1$ and $2^{n-1}=N$, the eigenvalues
-of $A$ are $2$ once and $0$ with multiplicity $N-1$, and those of $L=2I-A$ are $0$ once and $2$ with multiplicity $N-1$. As in Corollary~\ref{spectral:cor:kirchhoff}, $\sum_w\det L_w=2^{N-1}$; all terms are equal
-to $t_w$, so $t_w=\frac{2^{N-1}}N=2^{2^{n-1}-1-(n-1)}$.
+There is exactly one walk of length $n-1$ from any vertex to any other: shift in the letters of the target, one at a time.
+So $A^{n-1}=J$, the all-ones matrix.
+The eigenvalues of $J$ are $N$ once and $0$ with multiplicity $N-1$.
+They are the $(n-1)$-th powers of the eigenvalues of $A$, with multiplicities (triangularise $A$ over $\C$).
+So $A$ has exactly one non-zero eigenvalue.
+Since $A\mathbf1=2\mathbf1$, that eigenvalue is $2$, and indeed $2^{n-1}=N$.
+The eigenvalues of $L=2I-A$ are therefore $0$ once and $2$ with multiplicity $N-1$.
+As in the proof of Corollary~\ref{spectral:cor:kirchhoff}, $\sum_w\det L_w=2^{N-1}$.
+All the terms are equal to $t_w$, because $t_w$ does not depend on $w$ in an Eulerian graph, so $t_w=\frac{2^{N-1}}N=2^{2^{n-1}-1-(n-1)}$.
 \end{proof}
 
-For $n=3$ there are $2^{4-3}=2$ of them, $00010111$ and $00011101$; for $n=4$ there are $16$, and for $n=6$ already $2^{26}$. Figure~\ref{spectral:fig:best} shows the bijection at work for $n=3$.
+For $n=3$ there are $2^{4-3}=2$ of them, $00010111$ and $00011101$; for $n=4$ there are $16$, and for $n=6$ already $2^{26}$.
+Figure~\ref{spectral:fig:best} shows the bijection at work for $n=3$.
 
 \begin{figure}[ht]
 \centering
@@ -201,25 +471,108 @@ non-tree arc first, the rule of the BEST theorem walks $00\to00\to01\to11\to11\t
 \label{spectral:fig:best}
 \end{figure}
 
-How cheaply a regular graph can be cut, and how far its second eigenvalue sits from the spectral radius of the tree, are proved in Volume~8, with the expanders and the Riemann hypothesis for graphs.
+\section{Workshop: how many spanning trees does a wheel have?}\label{cA:sec:workshop}
+
+A \emph{wheel} $W_n$ is a cycle of $n$ vertices, the rim, together with one more vertex, the hub, joined to every rim vertex.
+The smallest one, $W_3$, is $K_4$, so $\tau(W_3)=16$.
+Figure~\ref{cA:fig:wheel} draws the first three wheels, each with one of its spanning trees.
 
 \begin{figure}[ht]
 \centering
-\fig{v12treedeletion}
-\caption{A spanning tree of a triangle is obtained by deleting exactly one edge; there are three choices.}
-\label{fig:v12treedeletion}
+\fig{cA-wheel}
+\caption{The wheels $W_3$, $W_4$, $W_5$: a rim cycle and a hub (shaded) joined to every rim vertex. One spanning tree of each is drawn in red. The counts $16$, $45$, $121$ are two less than the Lucas numbers $18$, $47$, $123$.}
+\label{cA:fig:wheel}
 \end{figure}
 
-\begin{figure}[ht]
-\centering
-\fig{v12pathlaplacian}
-\caption{The Laplacian of a three-vertex path records degrees on the diagonal and negative edge multiplicities off it.}
-\label{fig:v12pathlaplacian}
-\end{figure}
+\emph{Count by hand first.}
+Take $W_4$ and sort its trees by how many rim edges they leave out.
+A tree cannot keep all four rim edges, because they form a cycle.
+If it leaves out $k\ge1$ rim edges, the rim falls into $k$ arcs, and each arc must hang from the hub by exactly one spoke: one spoke per arc keeps the arc connected to the hub, and two would close a cycle.
+An arc of $m$ vertices offers $m$ spokes.
+Leave out one rim edge: $4$ ways, one arc of $4$ vertices, $4\cdot4=16$ trees.
+Leave out two: $4$ adjacent pairs give arcs of $1$ and $3$ vertices, $3$ trees each; $2$ opposite pairs give arcs of $2$ and $2$, $4$ trees each; $12+8=20$ trees.
+Leave out three: $4$ ways, arcs of $1,1,2$, $2$ trees each, $8$ trees.
+Leave out all four: every rim vertex needs its own spoke, $1$ tree.
+The total is $16+20+8+1=45$.
 
-\section{What we proved, and what comes next}
+The method is correct, and it gives a sum over all ways of cutting the rim into arcs.
+For $W_{10}$ the sum has one term for each non-empty set of rim edges left out, $2^{10}-1=1023$ terms, and it hides any pattern.
+Kirchhoff's determinant is faster.
+A machine, or a patient afternoon, gives
+\[
+\tau(W_3),\dots,\tau(W_7)=16,\ 45,\ 121,\ 320,\ 841.
+\]
+The odd wheels give squares, $4^2$, $11^2$, $29^2$, but $45$ and $320$ are not squares, so that clue covers only half the cases.
+Add $2$ instead: $18$, $47$, $123$, $322$, $843$.
+These are the Lucas numbers $L_6,L_8,\dots,L_{14}$, where $L_0=2$, $L_1=1$ and $L_{m+1}=L_m+L_{m-1}$.
+The suspect is $\tau(W_n)=L_{2n}-2$.
+Five agreements are a suspect, not a verdict.
 
-The epigraph asked whether the eigenvalues of a graph determine it. They do not (Exercise~\ref{spectral:ex:cospectral}), but they count. The Laplacian is $BB^{\mathsf T}$, its smallest non-zero eigenvalue detects connectivity (Proposition~\ref{spectral:prop:components}), and the matrix-tree theorem, in its directed form (Theorem~\ref{spectral:thm:dirmatrixtree}), counts spanning trees by a determinant; Kirchhoff's corollary turns the count into the product of the non-zero eigenvalues (Corollary~\ref{spectral:cor:kirchhoff}), which gives Cayley's formula and the trees of the hypercube (Corollary~\ref{spectral:cor:treecounts}). The BEST theorem (Theorem~\ref{spectral:thm:best}) counts Eulerian circuits by arborescences, and with it the de Bruijn sequences (Corollary~\ref{spectral:cor:debruijncount}). Chapter~8 uses the Laplacian and Rayleigh's quotient from here to turn random walks into electrical networks.
+\emph{Change the point of view.}
+Instead of counting trees, find the eigenvalues of the Laplacian of $W_n$.
+Put $x=0$ on the hub and, on the rim, an eigenvector $y$ of the cycle Laplacian with eigenvalue $\lambda\ne0$; such a $y$ is orthogonal to $\mathbf1$, so its entries add up to $0$.
+A rim vertex $v$ has degree $3$: two rim neighbours and the hub.
+So
+\[
+(Lx)_v=3y_v-y_{v-1}-y_{v+1}-0=(2y_v-y_{v-1}-y_{v+1})+y_v=(\lambda+1)y_v.
+\]
+At the hub, $(Lx)_{\mathrm{hub}}=n\cdot0-\sum_vy_v=0$.
+So $x$ is an eigenvector with eigenvalue $\lambda+1$.
+By Example~\ref{spectral:ex:lapspectra} this gives the $n-1$ eigenvalues $3-2\cos\frac{2\pi j}n$, $j=1,\dots,n-1$.
+The last two eigenvectors are $\mathbf1$, with eigenvalue $0$, and the vector equal to $n$ at the hub and $-1$ on the rim, with eigenvalue $n+1$ (check both coordinates).
+The wheel has $n+1$ vertices, so Kirchhoff's corollary gives
+\[
+\tau(W_n)=\frac1{n+1}(n+1)\prod_{j=1}^{n-1}\Bigl(3-2\cos\frac{2\pi j}n\Bigr)=\prod_{j=0}^{n-1}\Bigl(3-2\cos\frac{2\pi j}n\Bigr),
+\]
+where the factor $j=0$ is $3-2=1$ and changes nothing.
+
+\emph{The clean argument.}
+A product of cosines over all $n$-th roots of unity collapses.
+For $t>0$ and real $\theta$,
+\[
+t+\frac1t-2\cos\theta=\frac1t\bigl(t-e^{i\theta}\bigr)\bigl(t-e^{-i\theta}\bigr).
+\]
+With $\omega=e^{2\pi i/n}$, the numbers $\omega^j$ and the numbers $\omega^{-j}$, $j=0,\dots,n-1$, are both the $n$-th roots of unity, so each product $\prod_j(t-\omega^{\pm j})$ is $t^n-1$.
+Hence
+\[
+\prod_{j=0}^{n-1}\Bigl(t+\frac1t-2\cos\frac{2\pi j}n\Bigr)=\frac{(t^n-1)^2}{t^n}=t^n-2+t^{-n}.
+\]
+Choose $t$ with $t+\frac1t=3$, namely $t=\frac{3+\sqrt5}2=\varphi^2$, where $\varphi=\frac{1+\sqrt5}2$ is the golden ratio.
+Then
+\[
+\tau(W_n)=\varphi^{2n}+\varphi^{-2n}-2=L_{2n}-2,
+\]
+because $L_m=\varphi^m+(-1/\varphi)^m$, and for even $m$ the second term is $\varphi^{-m}$.
+For $n=3$: $\varphi^6+\varphi^{-6}=18$, and $18-2=16$.
+The suspect is convicted.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Remove one edge from the complete graph $K_n$, with $n\ge3$. How many spanning trees are left? Check your answer against $K_4$ minus an edge, which has $8$.
+
+\textbf{Hint 1.} There are $n^{n-2}$ trees in $K_n$, each with $n-1$ edges, and by symmetry every edge lies in the same number of them.
+\textbf{Hint 2.} Or use eigenvalues: if $e=uv$, the vector $e_u-e_v$ is still an eigenvector after the edge is removed.
+
+\textbf{Solution.} Count pairs (tree, edge of that tree): there are $(n-1)n^{n-2}$ of them.
+The $\binom n2$ edges of $K_n$ share them equally, so each edge lies in $\frac{(n-1)n^{n-2}}{n(n-1)/2}=2n^{n-3}$ trees.
+The trees that avoid $e$ number $n^{n-2}-2n^{n-3}=(n-2)n^{n-3}$.
+With eigenvalues: removing $e$ subtracts $(e_u-e_v)(e_u-e_v)^{\mathsf T}$ from the Laplacian of $K_n$.
+This lowers the eigenvalue of $e_u-e_v$ from $n$ to $n-2$ and leaves the vectors orthogonal to both $\mathbf1$ and $e_u-e_v$ at eigenvalue $n$.
+So $\tau=\frac1n(n-2)n^{n-2}=(n-2)n^{n-3}$, again.
+For $n=4$: $2\cdot4=8$.
+
+\section*{What this chapter prepares}
+
+A graph has a Laplacian, and its quadratic form is a sum of squares, one for each edge.
+That one fact made the zero eigenvalues count the pieces of the graph, and made $\mu_2$ a measure of how well the graph holds together.
+Kirchhoff's determinant counts spanning trees, and it equals the product of the non-zero eigenvalues divided by the number of vertices.
+That gave $n^{n-2}$ trees for $K_n$, $384$ for the cube, and $L_{2n}-2$ for the wheel.
+The same determinant in a directed graph counts arborescences, and the BEST theorem turns them into Eulerian circuits and de Bruijn sequences.
+
+Kirchhoff wanted currents, not trees, and Chapter~8 goes back to the wires.
+In the square with unit resistors, the resistance between two adjacent corners is $\frac34$: one wire in parallel with a path of three.
+It is also a ratio of tree counts: merge the two corners and the square becomes a triangle with $3$ spanning trees, against $\tau(C_4)=4$.
+The next question is what happens when the network is infinite, like the grid $\Z^d$.
+Chapter~8 shows that a random walker comes back home exactly when the resistance from its start to infinity is infinite, and it uses the Laplacian and Rayleigh's quotient from this appendix to decide when.
 
 \section{Exercises}
 
@@ -245,26 +598,42 @@ Let $G$ be the directed graph on $\{1,2,3\}$ with arcs $1\to2$, $2\to3$, $3\to1$
 Theorem~\ref{spectral:thm:dirmatrixtree}, and check by listing the arborescences. Is $G$ Eulerian?
 \end{exercise}
 
-
-
-
-
-
-
 \begin{exercise}[$\star$]\label{spectral:ex:v12pathlap}
-For the three-vertex path $P_3$, write its Laplacian, find its eigenvalues, and check the matrix-tree theorem.
+For the three-vertex path $P_3$, write its Laplacian, find its eigenvalues, and check Kirchhoff's formula $\tau=\frac1n\mu_2\cdots\mu_n$.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{spectral:ex:v12trianglecount}
 Find the Laplacian eigenvalues of $K_3$ and use them to count its spanning trees.
 \end{exercise}
 
-\begin{exercise}[$\star\star$]\label{spectral:ex:v12cyclecount}
+\begin{exercise}[$\star$]\label{spectral:ex:v12cyclecount}
 Prove that a simple cycle $C_n$ has exactly $n$ spanning trees for $n\ge3$, without computing any determinant.
 \end{exercise}
 
-\begin{exercise}[$\star\star\star$]\label{spectral:ex:v12besttwo}
+\begin{exercise}[$\star$]\label{spectral:ex:v12besttwo}
 Consider the directed graph on two vertices with one arc $1\to2$ and one arc $2\to1$. Count the arborescences rooted at either vertex and its Eulerian circuits up to cyclic rotation, then verify BEST.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{cA:ex:degreebound}
+Let $G$ be a graph on $n\ge2$ vertices with smallest degree $\delta$. Use Rayleigh's lemma with the vector $x=e_v-\frac1n\mathbf1$, for a vertex $v$ of degree $\delta$, to show that
+\[
+\mu_2\le\frac n{n-1}\,\delta.
+\]
+Which graph from this appendix gives equality?
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{cA:ex:doubledtriangle}
+Replace each edge of the triangle by two arcs, one in each direction. List all the Eulerian circuits of this directed graph, up to rotation, and check that there are as many as the BEST theorem predicts.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{cA:ex:cycleproduct}
+Use the identity
+$\prod_{j=0}^{n-1}\bigl(t+\frac1t-2\cos\frac{2\pi j}n\bigr)=t^n-2+t^{-n}$
+from the workshop to prove that
+\[
+\prod_{j=1}^{n-1}\Bigl(2-2\cos\frac{2\pi j}n\Bigr)=n^2.
+\]
+Deduce $\tau(C_n)=n$ from Kirchhoff's formula, and check the case $n=4$ by hand.
 \end{exercise}
 
 \section{Hints}
@@ -284,52 +653,71 @@ In $D(q,n)$, $A^{n-1}=J$ again.
 \begin{hint}{spectral:ex:arborescences}
 $L=D^+-A$ is $3\times3$; delete a row and a column.
 \end{hint}
-
 \begin{hint}{spectral:ex:v12pathlap}
-Use the vector of all ones and compute the characteristic polynomial.
+The all-ones vector gives the eigenvalue $0$. For the others, try vectors with entries adding up to $0$, or compute the characteristic polynomial.
 \end{hint}
-
 \begin{hint}{spectral:ex:v12trianglecount}
 Write the Laplacian as $3I-J$, where $J$ is the all-ones matrix.
 \end{hint}
-
 \begin{hint}{spectral:ex:v12cyclecount}
-A spanning tree needs $n-1$ edges and cannot contain a cycle.
+A spanning tree has $n-1$ edges and cannot contain a cycle.
 \end{hint}
-
 \begin{hint}{spectral:ex:v12besttwo}
-Each root has exactly one incoming arborescence; both out-degrees equal one.
+Each root has exactly one arborescence; both out-degrees equal one.
+\end{hint}
+\begin{hint}{cA:ex:degreebound}
+The squares $(x_a-x_b)^2$ vanish except on the edges at $v$.
+\end{hint}
+\begin{hint}{cA:ex:doubledtriangle}
+Rotate every circuit so that it starts with the arc $1\to2$, then decide where to go from $2$.
+\end{hint}
+\begin{hint}{cA:ex:cycleproduct}
+Divide both sides of the identity by the factor $j=0$, simplify, and let $t\to1$.
 \end{hint}
 
 \section{Solutions}
 
 \begin{solution}{spectral:ex:kmntrees}
-\idea Symmetry suggests vectors constant on each side, and vectors that the matrix $J$ kills.
-\writeup Let the sides be $X$ ($|X|=m$, degree $n$) and $Y$ ($|Y|=n$, degree $m$). A vector supported on $X$ with sum $0$ satisfies $Lx=nx$: on $X$, $(Lx)_v=nx_v$, and on $Y$, $(Lx)_y=-\sum_{v\in X}x_v=0$. This gives
-the eigenvalue $n$ with multiplicity $m-1$, and likewise $m$ with multiplicity $n-1$. Vectors constant on each side, $x=\alpha\mathbf1_X+\beta\mathbf1_Y$, give $Lx=n(\alpha-\beta)\mathbf1_X+m(\beta-\alpha)\mathbf1_Y$: eigenvalues
-$0$ (for $\alpha=\beta$) and $m+n$ (for $\alpha=n$, $\beta=-m$). That is $m+n$ eigenvalues in all. By Corollary~\ref{spectral:cor:kirchhoff}, $\tau=\frac1{m+n}n^{m-1}m^{n-1}(m+n)=m^{n-1}n^{m-1}$.
+\idea Symmetry suggests vectors constant on each side, and vectors that sum to zero on one side.
+\writeup Let the sides be $X$ ($|X|=m$, degree $n$) and $Y$ ($|Y|=n$, degree $m$).
+A vector $x$ supported on $X$ with sum $0$ satisfies $Lx=nx$: on $X$, $(Lx)_v=nx_v$, and on $Y$, $(Lx)_y=-\sum_{v\in X}x_v=0$.
+This gives the eigenvalue $n$ with multiplicity $m-1$, and likewise $m$ with multiplicity $n-1$.
+Vectors constant on each side, $x=\alpha\mathbf1_X+\beta\mathbf1_Y$, give $Lx=n(\alpha-\beta)\mathbf1_X+m(\beta-\alpha)\mathbf1_Y$: eigenvalues $0$ (for $\alpha=\beta$) and $m+n$ (for $\alpha=n$, $\beta=-m$).
+That is $m+n$ eigenvalues in all.
+By Corollary~\ref{spectral:cor:kirchhoff}, $\tau=\frac1{m+n}n^{m-1}m^{n-1}(m+n)=m^{n-1}n^{m-1}$.
+For $K_{2,3}$ this gives $2^2\cdot3=12$.
 \end{solution}
 
 \begin{solution}{spectral:ex:delcontrees}
 \idea A tree either avoids $e$, and is a tree of $G-e$, or contains $e$, and becomes a tree of $G/e$ after contraction.
-\writeup Spanning trees of $G$ without $e$ are exactly the spanning trees of $G-e$. Contracting $e=uv$ in a spanning tree containing $e$ gives a spanning tree of $G/e$ (the edges of $G/e$ are those of $G$
-other than $e$, with $u$ and $v$ identified; parallel copies of $e$ become loops, which no tree uses), and conversely adding $e$ back to a spanning tree of $G/e$ gives a spanning tree of $G$ containing $e$.
-For $K_4$: $K_4-e$ is a square with one diagonal, whose $8$ spanning trees are the $4$ paths around the square plus the $4$ trees using the diagonal and two of the four sides that do not form a
-triangle with it ($\binom42$ choices minus $2$ triangles). $K_4/e$ has three vertices $w,a,b$ with double edges $wa$ and $wb$ and a single edge $ab$: its trees are pairs of edges not both between the same
-two vertices, $2\cdot2+2\cdot1+2\cdot1=8$. Total $16$.
+\writeup Spanning trees of $G$ without $e$ are exactly the spanning trees of $G-e$.
+Contracting $e=uv$ in a spanning tree containing $e$ gives a spanning tree of $G/e$.
+(The edges of $G/e$ are those of $G$ other than $e$, with $u$ and $v$ identified; parallel copies of $e$ become loops, which no tree uses.)
+Conversely, adding $e$ back to a spanning tree of $G/e$ gives a spanning tree of $G$ containing $e$.
+
+For $K_4$: $K_4-e$ is a square with one diagonal.
+Its $8$ spanning trees are the $4$ paths around the square, plus the $4$ trees that use the diagonal and two of the four sides without closing a triangle with it ($\binom42=6$ pairs of sides, minus the $2$ that close a triangle).
+$K_4/e$ has three vertices $w,a,b$, with double edges $wa$ and $wb$ and a single edge $ab$.
+Its trees are the pairs of edges not joining the same two vertices: $2\cdot2+2\cdot1+2\cdot1=8$.
+The total is $16$.
 \end{solution}
 
 \begin{solution}{spectral:ex:cospectral}
 \idea Two small graphs with the same numbers of vertices, edges, triangles and closed walks of every length.
-\writeup The characteristic polynomial of the adjacency matrix of the star is $t^3(t^2-4)$ (its rank is $2$ and $\operatorname{tr}A^2=8$, $\operatorname{tr}A=0$): eigenvalues $\pm2$ and $0,0,0$. The square has eigenvalues $2,0,0,-2$ (Volume~8, Example~5.1), and the isolated vertex
-adds $0$. So both have spectrum $\{2,0,0,0,-2\}$. The Laplacians differ: the star has $0,1,1,1,5$ (it is $K_{1,4}$, Exercise~\ref{spectral:ex:kmntrees}), the other graph $0,0,2,2,4$. By Proposition~\ref{spectral:prop:components} the
-Laplacian spectrum sees that the second graph is disconnected; the adjacency spectrum cannot.
+\writeup The adjacency matrix of the star has rank $2$, trace $0$ and $\operatorname{tr}A^2=8$, so its characteristic polynomial is $t^3(t^2-4)$: eigenvalues $\pm2$ and $0,0,0$.
+The square has eigenvalues $2,0,0,-2$ (Volume~8, Example~5.1), and the isolated vertex adds $0$.
+So both have spectrum $\{2,0,0,0,-2\}$.
+The Laplacians differ: the star has $0,1,1,1,5$ (it is $K_{1,4}$, Exercise~\ref{spectral:ex:kmntrees}), the other graph $0,0,2,2,4$.
+By Proposition~\ref{spectral:prop:components} the Laplacian spectrum sees that the second graph is disconnected; the adjacency spectrum cannot.
 \end{solution}
 
 \begin{solution}{spectral:ex:debruijnq}
 \idea The same computation as Corollary~\ref{spectral:cor:debruijncount}, with factorials that no longer equal $1$.
-\writeup $D(q,n)$ has $N=q^{n-1}$ vertices, each of out-degree $q$, and exactly one walk of length $n-1$ between any two vertices, so $A^{n-1}=J$. As before the eigenvalues of $A$ are $q$ once and $0$ otherwise
-(as $q^{n-1}=N$), and those of $L=qI-A$ are $0$ once and $q$ with multiplicity $N-1$. So $Nt_w=q^{N-1}$ and $t_w=q^{N-n}$. By Theorem~\ref{spectral:thm:best}, $\mathrm{ec}=q^{N-n}((q-1)!)^N=\frac{(q!)^N}{q^n}$.
+\writeup $D(q,n)$ has $N=q^{n-1}$ vertices, each of out-degree $q$, and exactly one walk of length $n-1$ between any two vertices, so $A^{n-1}=J$.
+As before the eigenvalues of $A$ are $q$ once and $0$ otherwise (as $q^{n-1}=N$), and those of $L=qI-A$ are $0$ once and $q$ with multiplicity $N-1$.
+So $Nt_w=q^{N-1}$ and $t_w=q^{N-n}$.
+By Theorem~\ref{spectral:thm:best}, $\mathrm{ec}=q^{N-n}((q-1)!)^N=\frac{(q!)^N}{q^n}$.
+For $q=3$, $n=2$ this is $6^3/9=24$; one of them is $001022112$.
 \end{solution}
 
 \begin{solution}{spectral:ex:arborescences}
@@ -338,40 +726,84 @@ Laplacian spectrum sees that the second graph is disconnected; the adjacency spe
 \[
 L=\begin{pmatrix}3&-2&-1\\-1&2&-1\\-1&-1&2\end{pmatrix}.
 \]
-Then $t_1=\det\begin{pmatrix}2&-1\\-1&2\end{pmatrix}=3$, $t_2=\det\begin{pmatrix}3&-1\\-1&2\end{pmatrix}=5$, $t_3=\det\begin{pmatrix}3&-2\\-1&2\end{pmatrix}=4$. For instance, rooted at $1$: choose the arcs out of $2$ and $3$ so that no cycle $2\to3\to2$
-appears: $(2\to1,3\to1)$, $(2\to1,3\to2)$, $(2\to3,3\to1)$, three arborescences. The in-degree of $2$ is $3$ while its out-degree is $2$: $G$ is not Eulerian, and indeed $t_w$ depends on $w$.
+Then $t_1=\det\begin{pmatrix}2&-1\\-1&2\end{pmatrix}=3$, $t_2=\det\begin{pmatrix}3&-1\\-1&2\end{pmatrix}=5$, $t_3=\det\begin{pmatrix}3&-2\\-1&2\end{pmatrix}=4$.
+For instance, rooted at $1$: choose the arcs out of $2$ and $3$ so that no cycle $2\to3\to2$ appears: $(2\to1,3\to1)$, $(2\to1,3\to2)$, $(2\to3,3\to1)$, three arborescences.
+The in-degree of $2$ is $3$ while its out-degree is $2$: $G$ is not Eulerian, and indeed $t_w$ depends on $w$.
 \end{solution}
 
-
-
-
-
-
-
 \begin{solution}{spectral:ex:v12pathlap}
-\idea Use the vector of all ones and compute the characteristic polynomial.
-\writeup The Laplacian is $L=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}$. Its characteristic polynomial is $\lambda(\lambda-1)(\lambda-3)$, so its eigenvalues are $0,1,3$. The matrix-tree theorem gives $\tau(P_3)=(1\cdot3)/3=1$. Directly, the whole path is the only spanning tree.
+\idea The example at the start of the appendix found the eigenvectors; the characteristic polynomial confirms them.
+\writeup The Laplacian is $L=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}$.
+Its characteristic polynomial is $\lambda(\lambda-1)(\lambda-3)$, so its eigenvalues are $0,1,3$.
+Kirchhoff's formula gives $\tau(P_3)=(1\cdot3)/3=1$.
+Directly, the path is a tree, so it is its own only spanning tree.
 \end{solution}
 
 \begin{solution}{spectral:ex:v12trianglecount}
 \idea Write the Laplacian as $3I-J$, where $J$ is the all-ones matrix.
-\writeup The all-ones vector is an eigenvector of $J$ with eigenvalue $3$; vectors orthogonal to it have eigenvalue $0$. Thus $3I-J$ has eigenvalues $0,3,3$. The matrix-tree theorem gives $\tau(K_3)=3\cdot3/3=3$. Deleting each of the three edges gives precisely these three distinct spanning trees.
+\writeup The all-ones vector is an eigenvector of $J$ with eigenvalue $3$, and $J$ kills every vector orthogonal to it.
+Thus $3I-J$ has eigenvalues $0,3,3$.
+Kirchhoff's formula gives $\tau(K_3)=3\cdot3/3=3$.
+Deleting each of the three edges gives these three spanning trees (Figure~\ref{fig:v12treedeletion}).
 \end{solution}
 
 \begin{solution}{spectral:ex:v12cyclecount}
-\idea A spanning tree needs $n-1$ edges and cannot contain a cycle.
-\writeup The cycle has $n$ vertices and $n$ edges. Every spanning tree must remove at least one edge to destroy the unique cycle, and exactly one edge to retain $n-1$ edges. Removing any single edge leaves a connected path containing all vertices, so it is a spanning tree. Each of the $n$ choices removes a different edge. Therefore $\tau(C_n)=n$, matching the determinant formula.
+\idea A spanning tree has $n-1$ edges and cannot contain a cycle.
+\writeup The cycle has $n$ vertices and $n$ edges.
+A spanning tree on $n$ vertices has $n-1$ edges, so it leaves out exactly one edge of the cycle.
+Removing any single edge leaves a path through all $n$ vertices, which is a spanning tree.
+The $n$ choices of edge give $n$ different trees.
+Therefore $\tau(C_n)=n$, as the determinant formula also gives (Exercise~\ref{cA:ex:cycleproduct}).
 \end{solution}
 
 \begin{solution}{spectral:ex:v12besttwo}
-\idea Each root has exactly one incoming arborescence; both out-degrees equal one.
-\writeup An arborescence directed into vertex $1$ must consist of $2\to1$, and into $2$ it must consist of $1\to2$. Thus $t_1=t_2=1$. There is exactly one Eulerian circuit up to rotation: follow one arc and return by the other. BEST gives $t_w\prod_v(d^+(v)-1)!=1\cdot(0!)^2=1$. The convention of counting circuits up to rotation is essential here.
+\idea Each root has exactly one arborescence; both out-degrees equal one.
+\writeup An arborescence rooted at $1$ must consist of the arc $2\to1$, and one rooted at $2$ of the arc $1\to2$.
+Thus $t_1=t_2=1$.
+There is exactly one Eulerian circuit up to rotation: follow one arc and return by the other.
+BEST gives $t_w\prod_v(d^+(v)-1)!=1\cdot(0!)^2=1$.
+Without the rotation convention you would count two trails, one starting with each arc.
+\end{solution}
+
+\begin{solution}{cA:ex:degreebound}
+\idea A test vector concentrated at one vertex.
+\writeup The entries of $x=e_v-\frac1n\mathbf1$ add up to $1-n\cdot\frac1n=0$, so $x\perp\mathbf1$.
+Adding a constant to every entry does not change any difference $x_a-x_b$, so $x^{\mathsf T}Lx=\sum_{ab\in E}\bigl((e_v)_a-(e_v)_b\bigr)^2$.
+A square is $1$ for each edge at $v$ and $0$ otherwise, so $x^{\mathsf T}Lx=d(v)=\delta$.
+Also $x^{\mathsf T}x=\bigl(1-\frac1n\bigr)^2+(n-1)\frac1{n^2}=\frac{n-1}n$.
+By Lemma~\ref{spectral:lem:rayleigh}, $\mu_2\le\delta\cdot\frac n{n-1}$.
+For $K_n$, $\delta=n-1$ and $\mu_2=n$, so the bound is an equality.
+For the star $K_{1,4}$ it gives $\mu_2\le\frac54$, and in fact $\mu_2=1$.
+\end{solution}
+
+\begin{solution}{cA:ex:doubledtriangle}
+\idea Fix the first arc and branch.
+\writeup Each circuit uses each of the six arcs once, so after a rotation it starts with $1\to2$.
+From $2$ you can go to $3$ or back to $1$.
+If you go $1\to2\to1$, you must continue $1\to3$. From $3$, going to $1$ would leave the arcs $3\to2$ and $2\to3$ stranded, so the walk goes $3\to2\to3\to1$: the circuit $1\,2\,1\,3\,2\,3\,1$.
+If you go $1\to2\to3$, then from $3$ you go to $1$ or back to $2$.
+Going to $1$ forces $1\to3\to2\to1$: the circuit $1\,2\,3\,1\,3\,2\,1$.
+Going back to $2$ forces $2\to1\to3\to1$: the circuit $1\,2\,3\,2\,1\,3\,1$.
+So there are $3$ circuits.
+BEST predicts $t_w\prod_v(2-1)!=3$, with $t_w=3$ from the example on page~\pageref{cA:ex:expansion}.
+\end{solution}
+
+\begin{solution}{cA:ex:cycleproduct}
+\idea The factor $j=0$ is $(t-1)^2/t$; dividing it out leaves a polynomial that is easy to evaluate at $t=1$.
+\writeup For $t>0$, the factor $j=0$ is $t+\frac1t-2=\frac{(t-1)^2}t$.
+For $t\ne1$ it is not zero, and dividing gives
+\[
+\prod_{j=1}^{n-1}\Bigl(t+\frac1t-2\cos\frac{2\pi j}n\Bigr)=\frac{(t^n-1)^2}{t^{n-1}(t-1)^2}=\frac{(1+t+\dots+t^{n-1})^2}{t^{n-1}}.
+\]
+Both sides are continuous at $t=1$, so letting $t\to1$ gives $\prod_{j=1}^{n-1}(2-2\cos\frac{2\pi j}n)=n^2$.
+By Example~\ref{spectral:ex:lapspectra} these are the non-zero Laplacian eigenvalues of $C_n$, so Kirchhoff's formula gives $\tau(C_n)=\frac{n^2}n=n$.
+For $n=4$ the factors are $2-2\cos\frac\pi2=2$, $2-2\cos\pi=4$, $2-2\cos\frac{3\pi}2=2$, and $2\cdot4\cdot2=16=4^2$.
 \end{solution}
 
 \section*{Sources and further reading}
 
 \begin{itemize}
-\item \emph{The stories.} M.~Kac, \emph{Can one hear the shape of a drum?}, American Mathematical Monthly 73 (1966), 1--23. C.~W.~Borchardt, \emph{\"Uber eine der Interpolation entsprechende Darstellung der Eliminations-Resultante}, Journal f\"ur die reine und angewandte Mathematik 57 (1860), 111--121. C.~Flye Sainte-Marie, \emph{Question 48}, L'Interm\'ediaire des Math\'ematiciens 1 (1894), 107--110. N.~G.~de Bruijn, \emph{A combinatorial problem}, Proceedings of the Koninklijke Nederlandse Akademie van Wetenschappen 49 (1946), 758--764. C.~A.~B.~Smith and W.~T.~Tutte, \emph{On unicursal paths in a network of degree 4}, American Mathematical Monthly 48 (1941), 233--237. Kirchhoff's age and student years: the MacTutor History of Mathematics archive, entry ``Gustav Robert Kirchhoff''.
+\item \emph{The stories.} M.~Kac, \emph{Can one hear the shape of a drum?}, American Mathematical Monthly 73 (1966), 1--23. C.~W.~Borchardt, \emph{\"Uber eine der Interpolation entsprechende Darstellung der Eliminations-Resultante}, Journal f\"ur die reine und angewandte Mathematik 57 (1860), 111--121. C.~Flye Sainte-Marie, \emph{Question 48}, L'Interm\'ediaire des Math\'ematiciens 1 (1894), 107--110. N.~G.~de Bruijn, \emph{A combinatorial problem}, Proceedings of the Koninklijke Nederlandse Akademie van Wetenschappen 49 (1946), 758--764. C.~A.~B.~Smith and W.~T.~Tutte, \emph{On unicursal paths in a network of degree 4}, American Mathematical Monthly 48 (1941), 233--237. Kirchhoff's age and student years: the MacTutor History of Mathematics archive, entry ``Gustav Robert Kirchhoff''. A.~Cayley, \emph{A theorem on trees}, Quarterly Journal of Pure and Applied Mathematics 23 (1889), 376--378. C.~Hierholzer, \emph{\"Uber die M\"oglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren}, Mathematische Annalen 6 (1873), 30--32.
 \item G.~Kirchhoff, \emph{\"Uber die Aufl\"osung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Str\"ome gef\"uhrt wird}, Annalen der Physik
 und Chemie 72 (1847), 497--508; W.~T.~Tutte, \emph{The dissection of equilateral triangles into equilateral triangles}, Proceedings of the Cambridge Philosophical Society 44 (1948),
 463--482, for the directed theorem; T.~van Aardenne-Ehrenfest and N.~G.~de Bruijn, \emph{Circuits and trees in oriented linear graphs}, Simon Stevin 28 (1951), 203--217, for BEST.
@@ -384,7 +816,7 @@ of linear sized tolerant networks}, Discrete Mathematics 72 (1988), 15--19; A.~L
 \emph{A proof of Alon's second eigenvalue conjecture and related problems}, Memoirs of the AMS 195 (2008).
 \item S.~Hoory, N.~Linial and A.~Wigderson, \emph{Expander graphs and their applications}, Bulletin of the AMS 43 (2006), 439--561: the survey to read next, written for a wide audience. A.~Marcus, D.~A.~Spielman
 and N.~Srivastava, \emph{Interlacing families I: bipartite Ramanujan graphs of all degrees}, Annals of Mathematics 182 (2015), 307--325: a research paper of a dozen pages whose method, a careful use of
-real-rooted polynomials and interlacing (Volume~8, Chapter~7), is within reach after this chapter.
-\item D.~A.~Spielman, \emph{Spectral and Algebraic Graph Theory}, book draft, Yale, 2019 (freely available), the reference for this chapter's point of view; A.~E.~Brouwer and W.~H.~Haemers,
+real-rooted polynomials and interlacing (Volume~8, Chapter~7), is within reach after this appendix.
+\item D.~A.~Spielman, \emph{Spectral and Algebraic Graph Theory}, book draft, Yale, 2019 (freely available), the reference for this appendix's point of view; A.~E.~Brouwer and W.~H.~Haemers,
 \emph{Spectra of Graphs}, Springer, 2012; O.~Bernardi, \emph{On the spanning trees of the hypercube and other products of graphs}, Electronic Journal of Combinatorics 19(4) (2012), P51.
 \end{itemize}

@@ -5,35 +5,118 @@ Place the eigenvalues of a random unitary matrix beside the zeros of the zeta fu
 Why can nobody tell the two pictures apart?
 \end{center}
 
-In 1972 Hugh Montgomery, a young American number theorist visiting the Institute for Advanced Study in Princeton, had a formula in his pocket. Assuming the Riemann hypothesis, he had studied how the
-zeros $\frac12+i\gamma$ of the zeta function are spaced, and he had found that the pairs of zeros seem to obey a law: the density of pairs at distance $u$ (in units of the mean spacing) should be $1-\bigl(\frac{\sin\pi u}{\pi u}\bigr)^2$.
-The function vanishes at $u=0$: the zeros repel each other. At afternoon tea Sarvadaman Chowla introduced him to Freeman Dyson. Montgomery started to explain what he was doing, and Dyson, as Montgomery later told the
-writer Karl Sabbagh, recognised the formula at once: it was the pair correlation of the eigenvalues of a random Hermitian matrix, which Dyson had computed ten years earlier while thinking about heavy nuclei.
-A number theorist and a physicist had found the same function for reasons that had, apparently, nothing to do with each other.
+Spin a pointer twelve times and mark where it stops on a circle.
+Then pick a $12\times12$ unitary matrix at random and mark its twelve eigenvalues, which also lie on the unit circle.
+Figure~\ref{fig:v12cuecircle} shows one run of each.
+The spun points clump and leave holes: two of them are $0.06$ radians apart, and the widest gap is $1.2$ radians.
+The eigenvalues look like a clock face that someone has shaken a little.
+Their gaps all lie between $0.25$ and $0.75$ radians, around the average $2\pi/12\approx0.52$.
 
-Fifteen years later Andrew Odlyzko, at Bell Laboratories, computed $10^5$ consecutive zeros around the $10^{12}$-th zero, rescaled them, and drew the histogram of their spacings next to the random matrix prediction. The curves are
-indistinguishable to the eye. That is an observation, not a theorem, and it is still only an observation. In 2000 Jon Keating and Nina Snaith went one step further: they computed the moments of the characteristic polynomial of a random unitary matrix, and the result, offered as a conjecture, predicted the moments of the
-zeta function on the critical line, including two constants, $42$ and $24024$, that number theorists were obtaining at the same time by much harder heuristics.
+\begin{figure}[ht]
+\centering
+\fig{c10-twocircles}
+\caption{Left: twelve independent uniform points on the circle. Right: the twelve eigenvalues of one Haar random matrix in $U(12)$. The independent points form clumps and holes. The eigenvalues keep their distance, and their gaps stay close to the mean gap $2\pi/12$.}
+\label{fig:v12cuecircle}
+\end{figure}
 
-This chapter proves everything on the random matrix side. The eigenvalues of a random unitary matrix, seen at the scale of their spacing, form the \emph{sine process}; they are so rigid that the number of them in an arc
-fluctuates only by $\sqrt{\log}$ of its length; and the characteristic polynomial factors, in law, into independent pieces, which gives its moments in closed form and a central limit theorem for its logarithm. On the zeta side every
-statement is labelled for what it is: one theorem, Montgomery's, proved in Volume~14 and quoted here for comparison only; conjectures; and an observation on ten thousand zeros computed numerically.
+``At random'' has a precise meaning here.
+A random unitary matrix is one drawn from \emph{Haar measure}: the only probability law on $U(n)$ that does not change when you multiply by a fixed unitary matrix.
+Alfr\'ed Haar constructed such invariant measures on groups in 1933, and Volume~9 built Haar measure on $U(n)$.
 
-\begin{reminder}[from Volume 4, Volume 8, Volume 9 and Volume 11]
-$U$ is Haar distributed on $U(n)$, with eigenvalues $e^{i\theta_1},\dots,e^{i\theta_n}$, $\theta_j\in[0,2\pi)$. Haar measure is left and right invariant and unique (Volume~9, Theorem~8.3). \emph{Heine's identity}: for $f$ bounded and
-Borel on the circle, $\mathbb E\prod_jf(e^{i\theta_j})=\det\bigl(\hat f(j-k)\bigr)_{0\le j,k\le n-1}$ (Volume~9, Theorem~8.13). With $K_n(\theta,\varphi)=\sum_{a=0}^{n-1}e^{ia(\theta-\varphi)}$, the \emph{correlation functions} are determinants: for bounded Borel
-$g$ on $[0,2\pi)^k$,
+\portrait{haar}{Alfr\'ed Haar (1885--1933). Photographer and date unknown. Public domain, via Wikimedia Commons. His invariant measure is what ``a random unitary matrix'' means.}
+
+\begin{think}
+Take $n=2$. Two independent uniform points on the circle land within $18^\circ$ (that is, $\frac\pi{10}$) of each other with probability exactly $\frac1{10}$. Guess the same probability for the two eigenvalues of a random matrix in $U(2)$. Is it $\frac1{20}$? $\frac1{100}$?
+\end{think}
+
+\begin{examplex}[two eigenvalues]\label{c10:exa:utwo}
+Let $e^{i\theta_1},e^{i\theta_2}$ be the eigenvalues of a Haar random $U\in U(2)$, and $\varphi=\theta_1-\theta_2$, read in $(-\pi,\pi]$.
+Weyl's integration formula (Volume~9, Theorem~8.8) gives the pair $(\theta_1,\theta_2)$ the density
 \[
-\mathbb E\sum_{j_1,\dots,j_k\text{ distinct}}g(\theta_{j_1},\dots,\theta_{j_k})=\int_{[0,2\pi)^k}g(\varphi)\det\bigl(K_n(\varphi_a,\varphi_b)\bigr)_{a,b\le k}\frac{\dd\varphi_1\cdots\dd\varphi_k}{(2\pi)^k}
+\frac12\,|e^{i\theta_1}-e^{i\theta_2}|^2\,\frac1{(2\pi)^2}=\frac{2-2\cos\varphi}{2(2\pi)^2}.
 \]
-(Volume~9, Theorem~8.15), and $|K_n(\theta,\varphi)|=\bigl|\frac{\sin(n(\theta-\varphi)/2)}{\sin((\theta-\varphi)/2)}\bigr|\le n$. Dyson's pair correlation $1-(\frac{\sin\pi u}{\pi u})^2$ is Volume~9, Corollary~8.16. \emph{Hadamard's inequality}: a positive semidefinite
-matrix has determinant at most the product of its diagonal entries (Volume~8, Theorem~E.5). \emph{Lyapunov's condition}: if the rows $X_{n,1},\dots,X_{n,k_n}$ are independent and centred with $\sum_k\mathbb EX_{n,k}^2=1$ and
-$\sum_k\mathbb E|X_{n,k}|^{2+\delta}\to0$, then $\sum_kX_{n,k}\Rightarrow N(0,1)$ (Volume~11, Corollary~4.2). Slutsky's lemma: Volume~4, Exercise~6.1.
+Integrate out $\theta_1$ with $\varphi$ fixed. The angle $\varphi$ has density $\frac{1-\cos\varphi}{2\pi}$ on $(-\pi,\pi]$, drawn in Figure~\ref{c10:fig:pairtwo}.
+It integrates to $1$, because $\int_{-\pi}^{\pi}\cos\varphi\,\dd\varphi=0$.
+Now take $\delta=\frac\pi{10}$:
+\[
+P(|\varphi|<\delta)=\frac1{2\pi}\int_{-\delta}^{\delta}(1-\cos\varphi)\,\dd\varphi=\frac{\delta-\sin\delta}{\pi}=0.1-\frac{0.309017}{\pi}\approx0.0016.
+\]
+Independent points give $\frac{2\delta}{2\pi}=0.1$. The eigenvalues are sixty times less likely to come that close.
+For small $\delta$ the answer is about $\frac{\delta^3}{6\pi}$ against $\frac\delta\pi$. Halving the distance divides the chance by eight, not by two.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c10-pairtwo}
+\caption{The angle $\varphi$ between the two eigenvalues of a random matrix in $U(2)$ has density $\frac{1-\cos\varphi}{2\pi}$ (solid). Independent points give the flat density $\frac1{2\pi}$ (dashed). Over the shaded strip $|\varphi|<\frac\pi{10}$ the flat density has area $0.1$; the solid curve has area $0.0016$, too thin to see.}
+\label{c10:fig:pairtwo}
+\end{figure}
+
+The factor $|e^{i\theta_1}-e^{i\theta_2}|^2$ is the whole story. It vanishes when the two eigenvalues meet, so they push each other apart.
+For $n$ eigenvalues there is one such factor for every pair.
+
+\portrait{weyl}{Hermann Weyl (1885--1955). ETH-Bibliothek Z\"urich, Bildarchiv, Portr\_00890. CC BY-SA 3.0. His integration formula of 1925 puts the factor $|e^{i\theta_j}-e^{i\theta_k}|^2$ into the law of the eigenvalues.}
+
+% PORTRAIT: Hugh Montgomery — found the pair correlation of the zeta zeros in 1972.
+% PORTRAIT: Freeman Dyson — recognised Montgomery's formula as the pair correlation of random matrices.
+In 1972 Hugh Montgomery, a young American number theorist, had a formula in his pocket.
+Assuming the Riemann hypothesis, he had studied how the zeros $\frac12+i\gamma$ of the zeta function are spaced.
+The pairs of zeros seemed to obey a law: at distance $u$, measured in units of the mean spacing, the density of pairs should be $1-\bigl(\frac{\sin\pi u}{\pi u}\bigr)^2$.
+That function vanishes at $u=0$: the zeros repel each other.
+At afternoon tea at the Institute for Advanced Study in Princeton, Sarvadaman Chowla introduced him to Freeman Dyson.
+As Montgomery later told the writer Karl Sabbagh, Dyson recognised the formula at once.
+It was the pair correlation of the eigenvalues of a random Hermitian matrix, which Dyson had computed ten years earlier while thinking about heavy nuclei.
+
+In 1987 Andrew Odlyzko, at Bell Laboratories, published the spacings of $10^5$ consecutive zeros near the $10^{12}$-th zero, rescaled, next to the random matrix prediction.
+The two curves are indistinguishable to the eye.
+That is an observation, and it is still only an observation.
+In 2000 Jon Keating and Nina Snaith computed the moments of the characteristic polynomial of a random unitary matrix.
+Their formula, offered as a conjecture for zeta, produced two constants, $42$ and $24024$, that number theorists had just reached by much harder heuristics.
+
+This chapter proves the matrix side of that story.
+First we count eigenvalues in an arc. The count turns out to be a sum of independent coin flips, and its variance grows only like $\frac1{\pi^2}\log$ of the expected count.
+Then we zoom in until the mean spacing is $1$, and the eigenvalues become the \emph{sine process} of Montgomery's formula.
+Then we build the matrix one column at a time. This writes its characteristic polynomial as a product of independent factors, which gives every moment in closed form and a central limit theorem for its logarithm.
+On the zeta side, one theorem, Montgomery's, is quoted for comparison and proved in Volume~14. The rest is conjecture or observation, and each statement says which.
+
+\begin{reminder}[from Volumes 4, 8, 9 and 11]
+\begin{itemize}
+\item $U$ is Haar distributed on $U(n)$, with eigenvalues $e^{i\theta_1},\dots,e^{i\theta_n}$, $\theta_j\in[0,2\pi)$. Haar measure is left and right invariant and unique (Volume~9, Theorem~8.3).
+\item \emph{Heine's identity} (Volume~9, Theorem~8.13): for $f$ bounded and Borel on the circle, $\mathbb E\prod_jf(e^{i\theta_j})=\det\bigl(\hat f(j-k)\bigr)_{0\le j,k\le n-1}$.
+\item \emph{Correlation functions} (Volume~9, Theorem~8.15): with $K_n(\theta,\varphi)=\sum_{a=0}^{n-1}e^{ia(\theta-\varphi)}$, for $1\le k\le n$ and bounded Borel $g$ on $[0,2\pi)^k$,
+\[
+\mathbb E\sum_{j_1,\dots,j_k\text{ distinct}}g(\theta_{j_1},\dots,\theta_{j_k})=\int_{[0,2\pi)^k}g(\varphi)\det\bigl(K_n(\varphi_a,\varphi_b)\bigr)_{a,b\le k}\frac{\dd\varphi_1\cdots\dd\varphi_k}{(2\pi)^k}.
+\]
+Also $|K_n(\theta,\varphi)|=\bigl|\frac{\sin(n(\theta-\varphi)/2)}{\sin((\theta-\varphi)/2)}\bigr|\le n$. Dyson's pair correlation $1-(\frac{\sin\pi u}{\pi u})^2$ is Volume~9, Corollary~8.16.
+\item \emph{Hadamard's inequality} (Volume~8, Theorem~E.5): a positive semidefinite matrix has determinant at most the product of its diagonal entries.
+\item \emph{Lyapunov's condition} (Volume~11, Corollary~4.2): if $X_{n,1},\dots,X_{n,k_n}$ are independent and centred, $\sum_k\mathbb EX_{n,k}^2=1$ and $\sum_k\mathbb E|X_{n,k}|^{2+\delta}\to0$, then $\sum_kX_{n,k}\Rightarrow N(0,1)$.
+\item \emph{Slutsky's lemma}: Volume~4, Exercise~6.1.
+\end{itemize}
 \end{reminder}
 
 \section{Counting eigenvalues}
 
-For a Borel set $D\subset[0,2\pi)$ let $N(D)=\#\{j:\theta_j\in D\}$ and $|D|$ its length. The first surprise is that $N(D)$, a count of strongly dependent points, is a sum of \emph{independent} coin flips.
+For a Borel set $D\subset[0,2\pi)$ let $N(D)=\#\{j:\theta_j\in D\}$ be the number of eigenangles in $D$, and $|D|$ its length.
+The eigenvalues push each other, so the events ``$\theta_j\in D$'' are far from independent.
+Yet the count $N(D)$ is a sum of \emph{independent} coin flips.
+Here is that surprise in its smallest case.
+
+\begin{examplex}[two eigenvalues and a half circle]\label{c10:exa:halfcircle}
+Take $n=2$ and the half circle $D=[0,\pi)$. Both eigenangles miss $D$ exactly when both lie in $D^c=[\pi,2\pi)$.
+Apply the correlation formula with $k=2$ and $g=\mathbf 1_{D^c}\otimes\mathbf 1_{D^c}$. Since $\det\bigl(K_2(\varphi_a,\varphi_b)\bigr)=4-|1+e^{i(\varphi_1-\varphi_2)}|^2=2-2\cos(\varphi_1-\varphi_2)$, and the sum over ordered pairs counts the event twice,
+\[
+2P\bigl(N(D)=0\bigr)=\frac1{4\pi^2}\int_\pi^{2\pi}\!\!\int_\pi^{2\pi}\bigl(2-2\cos(\varphi_1-\varphi_2)\bigr)\dd\varphi_1\dd\varphi_2=\frac{2\pi^2-2\cdot4}{4\pi^2},
+\]
+because $\int\!\!\int\cos(\varphi_1-\varphi_2)=\bigl|\int_\pi^{2\pi}e^{i\varphi}\dd\varphi\bigr|^2=|{-2}|^2=4$.
+So $P(N(D)=0)=\frac14-\frac1{\pi^2}\approx0.149$. Turning the circle by $\pi$ swaps $D$ and $D^c$, so $P(N(D)=2)$ is the same, and $P(N(D)=1)\approx0.703$.
+Two independent points would give $\frac14,\frac12,\frac14$.
+
+Now toss two independent coins with heads probabilities $p_\pm=\frac12\pm\frac1\pi$, that is $0.818$ and $0.182$.
+Both come up tails with probability $(1-p_+)(1-p_-)=\frac14-\frac1{\pi^2}$, and both heads with probability $p_+p_-=\frac14-\frac1{\pi^2}$.
+The two laws agree. The numbers $p_\pm$ are the eigenvalues of the matrix $\begin{pmatrix}1/2&-i/\pi\\ i/\pi&1/2\end{pmatrix}$, whose entries are $\int_De^{i(a-b)\theta}\frac{\dd\theta}{2\pi}$.
+\end{examplex}
+
+The next proposition says that this always happens.
 
 \begin{proposition}[a sum of independent Bernoulli variables]\label{prop:bernoulli}
 Let $M_D$ be the $n\times n$ matrix $\bigl(\int_De^{i(a-b)\theta}\frac{\dd\theta}{2\pi}\bigr)_{0\le a,b<n}$. It is Hermitian with eigenvalues $p_1,\dots,p_n\in[0,1]$, and $N(D)$ has the law of $B_1+\dots+B_n$ with independent $B_j\sim\mathrm{Bernoulli}(p_j)$. In particular
@@ -43,24 +126,46 @@ Let $M_D$ be the $n\times n$ matrix $\bigl(\int_De^{i(a-b)\theta}\frac{\dd\theta
 \end{proposition}
 
 \begin{proof}
-For $v\in\mathbb C^n$,
+\emph{The eigenvalues lie in $[0,1]$.} For $v\in\mathbb C^n$,
 \[
 v^*M_Dv=\sum_{a,b}\bar v_av_b\int_De^{i(a-b)\theta}\frac{\dd\theta}{2\pi}=\int_D\Bigl|\sum_a\bar v_ae^{ia\theta}\Bigr|^2\frac{\dd\theta}{2\pi}.
 \]
-This is at least $0$, and at most the same integral over the whole circle, which is $\|v\|^2$ by orthogonality of
-the $e^{ia\theta}$. So $M_D$ is Hermitian with $0\le M_D\le I$, and its eigenvalues lie in $[0,1]$.
+This is at least $0$. It is at most the same integral over the whole circle, which is $\|v\|^2$ because the functions $e^{ia\theta}$ are orthonormal.
+So $M_D$ is Hermitian with $0\le M_D\le I$, and its eigenvalues lie in $[0,1]$.
 
-Fix $z\in\mathbb C$ and let $f=1+(z-1)\mathbf 1_D$, so that $\prod_jf(e^{i\theta_j})=z^{N(D)}$. Its Fourier coefficients are $\hat f(m)=\delta_{m0}+(z-1)\int_De^{-im\theta}\frac{\dd\theta}{2\pi}$, so the Toeplitz matrix of Heine's identity is
-$I+(z-1)M_D^{\mathsf T}$, and
+\emph{The generating function.} Fix $z\in\mathbb C$ and let $f=1+(z-1)\mathbf 1_D$, so that $\prod_jf(e^{i\theta_j})=z^{N(D)}$.
+Its Fourier coefficients are $\hat f(m)=\delta_{m0}+(z-1)\int_De^{-im\theta}\frac{\dd\theta}{2\pi}$, so the Toeplitz matrix of Heine's identity is $I+(z-1)M_D^{\mathsf T}$, and
 \[
 \mathbb Ez^{N(D)}=\det\bigl(I+(z-1)M_D^{\mathsf T}\bigr)=\prod_{j=1}^n\bigl(1+(z-1)p_j\bigr)=\prod_{j=1}^n(1-p_j+p_jz).
 \]
-The right side is the generating function of $B_1+\dots+B_n$. Two random variables with values in $\{0,\dots,n\}$ whose generating polynomials agree have the same law. The mean and variance of the sum are
-$\sum p_j=\operatorname{tr}M_D=\frac{n|D|}{2\pi}$ and $\sum p_j(1-p_j)=\operatorname{tr}M_D-\operatorname{tr}M_D^2$.
+The right side is the generating function of $B_1+\dots+B_n$.
+Two random variables with values in $\{0,\dots,n\}$ whose generating polynomials agree have the same law.
+
+\emph{Mean and variance.} The sum has mean $\sum p_j=\operatorname{tr}M_D=\frac{n|D|}{2\pi}$ and variance $\sum p_j(1-p_j)=\operatorname{tr}M_D-\operatorname{tr}M_D^2$.
 \end{proof}
 
-The representation is an instance of a theorem of Ben Hough, Manjunath Krishnapur, Yuval Peres and B\'alint Vir\'ag (2006) on all determinantal point processes. It reduces every question about $N(D)$ to the eigenvalues of
-$M_D$, and the variance needs only their sum and the sum of their squares.
+Ben Hough, Manjunath Krishnapur, Yuval Peres and B\'alint Vir\'ag proved in 2006 that the same representation holds for every determinantal point process.
+It turns every question about $N(D)$ into a question about the eigenvalues of $M_D$.
+
+Most of those eigenvalues are boring.
+Figure~\ref{c10:fig:coins} shows them for $n=20$ and a quarter circle, where $\mathbb EN(D)=5$.
+Three coins have $p_j>0.99$: they almost surely land heads.
+Thirteen have $p_j<0.001$: they almost surely land tails.
+Only four coins in the middle are really random, and the variance $\sum p_j(1-p_j)$ is $0.498$.
+Twenty independent uniform points would give a binomial count with variance $20\cdot\frac14\cdot\frac34=3.75$.
+
+\begin{figure}[ht]
+\centering
+\fig{c10-coins}
+\caption{The twenty coin probabilities $p_j$ for the arc $[0,\frac\pi2)$ and $n=20$, in decreasing order. Their sum is the mean count $5$. Three coins are almost sure heads, thirteen almost sure tails, and the randomness of the count lives in the four coins between.}
+\label{c10:fig:coins}
+\end{figure}
+
+\begin{think}
+An arc expects $1000$ eigenvalues of a large random unitary matrix. For independent points the count would be about $1000\pm31$. Guess the standard deviation for eigenvalues: $10$? $3$? Less than $2$?
+\end{think}
+
+The variance needs only $\operatorname{tr}M_D$ and $\operatorname{tr}M_D^2$, and for an arc both are explicit.
 
 \begin{theorem}[the number variance]\label{thm:numbervariance}
 Let $D$ be an arc of length $2\pi\alpha$, and $L=n\alpha$ the expected number of eigenvalues in it. Then
@@ -74,30 +179,52 @@ and there is an absolute constant $C$ such that $\bigl|\operatorname{Var}N(D)-\f
 \end{theorem}
 
 \begin{proof}
-By rotation invariance ($e^{i\varphi}U$ is again Haar distributed) we may take $D=[0,2\pi\alpha)$. Then $(M_D)_{ab}=c_{a-b}$ with $c_m=\int_0^{2\pi\alpha}e^{im\theta}\frac{\dd\theta}{2\pi}$, so $c_0=\alpha$ and $|c_m|=\frac{|\sin\pi m\alpha|}{\pi|m|}$ for $m\ne0$. Counting the
-pairs $(a,b)$ with $a-b=\pm m$,
+\emph{The exact formula.} The law of $U$ does not change under $U\mapsto e^{i\varphi}U$, so we may take $D=[0,2\pi\alpha)$.
+Then $(M_D)_{ab}=c_{a-b}$ with $c_m=\int_0^{2\pi\alpha}e^{im\theta}\frac{\dd\theta}{2\pi}$. So $c_0=\alpha$, and $|c_m|=\frac{|\sin\pi m\alpha|}{\pi|m|}$ for $m\ne0$.
+Counting the pairs $(a,b)$ with $a-b=\pm m$,
 \[
 \operatorname{tr}M_D^2=\sum_{a,b}|c_{a-b}|^2=n\alpha^2+2\sum_{m=1}^{n-1}(n-m)\frac{\sin^2\pi m\alpha}{\pi^2m^2}.
 \]
-Parseval's identity for the indicator of the arc gives $\sum_{m\in\mathbb Z}|c_m|^2=\int_0^{2\pi\alpha}\frac{\dd\theta}{2\pi}=\alpha$, that is $\alpha-\alpha^2=2\sum_{m\ge1}\frac{\sin^2\pi m\alpha}{\pi^2m^2}$. Hence
+Parseval's identity for the indicator of the arc gives $\sum_{m\in\mathbb Z}|c_m|^2=\int_0^{2\pi\alpha}\frac{\dd\theta}{2\pi}=\alpha$, that is, $\alpha-\alpha^2=2\sum_{m\ge1}\frac{\sin^2\pi m\alpha}{\pi^2m^2}$. Hence
 \begin{align*}
 \operatorname{Var}N(D)&=n(\alpha-\alpha^2)-2\sum_{m=1}^{n-1}(n-m)\frac{\sin^2\pi m\alpha}{\pi^2m^2}\\
 &=\frac{2n}{\pi^2}\sum_{m\ge1}\frac{\sin^2\pi m\alpha}{m^2}\\
 &\quad-\frac2{\pi^2}\sum_{m=1}^{n-1}(n-m)\frac{\sin^2\pi m\alpha}{m^2},
 \end{align*}
-which is \eqref{eq:numbervariance}. Now let $1\le L\le\frac n2$, so $\frac1n\le\alpha\le\frac12$. In \eqref{eq:numbervariance}, $n\sum_{m\ge n}\frac{\sin^2\pi m\alpha}{m^2}\le n\sum_{m\ge n}\frac1{m^2}\le2$. Split the other sum at $\frac1\alpha$. For $m\le\frac1\alpha$,
-$\sin^2\pi m\alpha\le\pi^2m^2\alpha^2$, and these terms add up to at most $\pi^2\alpha^2\sum_{m\le1/\alpha}m\le\pi^2$. For $\frac1\alpha<m<n$ write $\sin^2\pi m\alpha=\frac12-\frac12\cos2\pi m\alpha$. The constant part gives
-$\frac12\sum_{1/\alpha<m<n}\frac1m=\frac12\log(n\alpha)+O(1)$. For the oscillating part, the partial sums $S(M)=\sum_{A\le m\le M}\cos2\pi m\alpha$ satisfy $|S(M)|\le\frac2{|1-e^{2\pi i\alpha}|}=\frac1{\sin\pi\alpha}\le\frac1{2\alpha}$
-(concavity of $\sin$ on $[0,\frac\pi2]$), and summation by parts gives, with $A$ the first integer above $\frac1\alpha$,
+which is \eqref{eq:numbervariance}.
+
+\emph{The easy pieces.} Now let $1\le L\le\frac n2$, so $\frac1n\le\alpha\le\frac12$.
+In \eqref{eq:numbervariance}, $n\sum_{m\ge n}\frac{\sin^2\pi m\alpha}{m^2}\le n\sum_{m\ge n}\frac1{m^2}\le2$.
+Split the other sum at $\frac1\alpha$. For $m\le\frac1\alpha$, $\sin^2\pi m\alpha\le\pi^2m^2\alpha^2$, and these terms add up to at most $\pi^2\alpha^2\sum_{m\le1/\alpha}m\le\pi^2$.
+
+\emph{The main piece.} For $\frac1\alpha<m<n$ write $\sin^2\pi m\alpha=\frac12-\frac12\cos2\pi m\alpha$.
+The constant part gives $\frac12\sum_{1/\alpha<m<n}\frac1m=\frac12\log(n\alpha)+O(1)$.
+For the oscillating part, the partial sums $S(M)=\sum_{A\le m\le M}\cos2\pi m\alpha$ satisfy
+\[
+|S(M)|\le\frac2{|1-e^{2\pi i\alpha}|}=\frac1{\sin\pi\alpha}\le\frac1{2\alpha},
+\]
+since $\sin\pi\alpha\ge2\alpha$ on $[0,\frac12]$ by concavity. Summation by parts gives, with $A$ the first integer above $\frac1\alpha$,
 \[
 \Bigl|\sum_{m=A}^{B}\frac{\cos2\pi m\alpha}m\Bigr|=\Bigl|\frac{S(B)}B+\sum_{m=A}^{B-1}S(m)\Bigl(\frac1m-\frac1{m+1}\Bigr)\Bigr|\le\frac1{2\alpha}\cdot\frac1A\le\frac12.
 \]
 Altogether $\sum_{m<n}\frac{\sin^2\pi m\alpha}m=\frac12\log L+O(1)$ with an absolute $O(1)$, and the variance is $\frac1{\pi^2}\log L+O(1)$.
 \end{proof}
 
-Compare with $n$ independent uniform points: then $N(D)$ is binomial, with variance $n\alpha(1-\alpha)\approx L$. An arc that expects $1000$ independent points sees about $1000\pm32$ of them; an arc that expects
-$1000$ eigenvalues sees $1000\pm0.84$, since $\sqrt{\log1000}/\pi\approx0.84$. The eigenvalues are not random points: they are a crystal that has been gently shaken. Still, a variance that tends to infinity, however slowly, is
-enough for a Gaussian limit, and the coin flips make it easy.
+Now answer the question in the box.
+Put $n=100000$ independent uniform points on the circle and take an arc with $L=1000$. The count is binomial, with variance $1000\cdot0.99=990$: about $1000\pm31$.
+For eigenvalues, the formula \eqref{eq:numbervariance} with the same $n$ and $L$ gives variance $1.04$: about $1000\pm1$.
+The leading term $\frac1{\pi^2}\log1000=0.70$ accounts for most of it, and Figure~\ref{c10:fig:numbervariance} shows that the remaining $0.35$ stays put as $L$ grows.
+The eigenvalues are a crystal that has been gently shaken.
+
+\begin{figure}[ht]
+\centering
+\fig{c10-numbervariance}
+\caption{The variance of the number of eigenvalues in an arc that expects $L$ of them, computed from \eqref{eq:numbervariance} with $n=100000$, on a logarithmic scale in $L$. It runs parallel to $\frac1{\pi^2}\log L$, about $0.35$ above it. For independent points the variance would be about $L$, which at $L=1000$ is a thousand times higher than this page.}
+\label{c10:fig:numbervariance}
+\end{figure}
+
+Still, the variance tends to infinity, however slowly.
+A sum of independent coin flips whose variance tends to infinity is asymptotically Gaussian, and the coins make that easy to prove.
 
 \begin{corollary}[Costin--Lebowitz, Soshnikov]\label{cor:countclt}
 If $D_n$ are arcs of lengths $2\pi\alpha_n$ with $L_n=n\alpha_n\to\infty$ and $\alpha_n\le\frac12$, then
@@ -107,10 +234,17 @@ If $D_n$ are arcs of lengths $2\pi\alpha_n$ with $L_n=n\alpha_n\to\infty$ and $\
 \end{corollary}
 
 \begin{proof}
-By Proposition~\ref{prop:bernoulli}, $N(D_n)$ has the law of $\sum_jB_{n,j}$ with independent Bernoulli variables of parameters $p_{n,j}$; let $\sigma_n^2=\sum_jp_{n,j}(1-p_{n,j})=\operatorname{Var}N(D_n)$, which tends to infinity
-by Theorem~\ref{thm:numbervariance}. The variables $X_{n,j}=(B_{n,j}-p_{n,j})/\sigma_n$ are centred with total variance $1$, and since $|B-p|\le1$,
-$\sum_j\mathbb E|X_{n,j}|^3\le\sigma_n^{-3}\sum_j\mathbb E(B_{n,j}-p_{n,j})^2=\sigma_n^{-1}\to0$. Lyapunov's condition holds with $\delta=1$, so $(N(D_n)-L_n)/\sigma_n\Rightarrow N(0,1)$, and $\sigma_n^2\sim\frac1{\pi^2}\log L_n$; conclude with Slutsky's lemma.
+By Proposition~\ref{prop:bernoulli}, $N(D_n)$ has the law of $\sum_jB_{n,j}$ with independent Bernoulli variables of parameters $p_{n,j}$.
+Let $\sigma_n^2=\sum_jp_{n,j}(1-p_{n,j})=\operatorname{Var}N(D_n)$. It tends to infinity by Theorem~\ref{thm:numbervariance}.
+The variables $X_{n,j}=(B_{n,j}-p_{n,j})/\sigma_n$ are centred with total variance $1$. Since $|B-p|\le1$,
+\[
+\sum_j\mathbb E|X_{n,j}|^3\le\sigma_n^{-3}\sum_j\mathbb E(B_{n,j}-p_{n,j})^2=\sigma_n^{-1}\to0.
+\]
+Lyapunov's condition holds with $\delta=1$, so $(N(D_n)-L_n)/\sigma_n\Rightarrow N(0,1)$.
+Finally $\sigma_n^2\sim\frac1{\pi^2}\log L_n$, and Slutsky's lemma finishes the proof.
 \end{proof}
+
+Ovidiu Costin and Joel Lebowitz proved this for the sine process in 1995, and Alexander Soshnikov extended it in 2000.
 
 \section{The sine kernel}
 

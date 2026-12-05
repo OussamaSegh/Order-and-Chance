@@ -1,85 +1,216 @@
 \chapter{Continuous Martingales}
 
 \begin{center}\itshape
-A fair game watched continuously is a continuous martingale. Brownian motion is one, and its squared\\
-increments add up to elapsed time. Does every continuous fair game carry such a clock,\\
+Double the stake after every loss, and the first win pays back every loss and one coin more.\\
+Why does this not beat a fair game? And does every continuous fair game carry a clock,\\
 read off a single path, that ticks exactly as fast as the game is wild?
 \end{center}
 
-In the eighteenth century a \emph{martingale} was a betting system, the most famous one: bet one coin on red; if you lose, double the stake; stop at the first win. Whatever happens, the first
-win pays back every loss and one coin more, so the gambler wins one coin with probability one. The catch, of course, is that the losses on the way can be as large as you like, and no
-casino and no purse are infinite. Where the word itself comes from is not settled. The historian Roger Mansuy collected the candidates in 2009: the strap of a horse's harness that stops it
-from throwing its head, a style of trousers fastened at the back, and the inhabitants of Martigues in Provence, who were reputed, unfairly no doubt, to be naive enough to play such a system.
+Take a fair coin and a purse of $1023$ coins.
+Bet $1$ coin on heads.
+If you lose, bet $2$.
+If you lose again, bet $4$, then $8$, and so on, and stop at the first win.
+The first win always pays back all the losses and one coin more.
+After four losses you are down $1+2+4+8=15$ coins, the fifth stake is $16$, and a win brings you to $-15+16=+1$.
+Figure~\ref{c3:fig:doubling} draws the first five ways the game can end.
 
-The word entered mathematics in 1939, in the doctoral thesis of Jean Ville, \emph{\'Etude critique de la notion de collectif}. Ville was attacking Richard von Mises's definition of a random
-sequence, and his weapon was a precise notion of a fair game: a sequence of capitals in which, given the past, the expected next capital is the present one. He called it a martingale and
-proved the inequality that bears his name, which we met in Volume~11: a non-negative martingale starting at $1$ exceeds $c$ with probability at most $1/c$. Joseph Doob read Ville and
-turned the idea into a theory in the 1940s: convergence, optional stopping, the maximal inequalities of Volume~4. His book \emph{Stochastic Processes} (1953) made Ville's word the standard one.
+\begin{think}
+The purse pays for $1+2+4+\dots+512=1023$ coins of stakes, so you can afford ten bets.
+What is the chance that the system wins its coin? And what is your expected gain?
+Guess both before reading on.
+\end{think}
 
-This chapter moves martingales from integer times to continuous time. Much of the theory comes for free from the discrete one, by looking at dyadic times and using the continuity of the
-paths. One result is genuinely new and is the hinge of everything that follows: every continuous martingale $M$ has a \emph{quadratic variation} $\langle M\rangle$, an increasing process such
-that $M^2-\langle M\rangle$ is again a martingale, and which is the limit of the sums of squared increments, exactly as $\langle B\rangle_t=t$ for Brownian motion (Volume~4). Its existence
-for general martingales was proved by Paul-Andr\'e Meyer in 1962, as a consequence of his decomposition of submartingales, and the calculus of brackets $\langle M,N\rangle$ was developed by
-Hiroshi Kunita and Shinzo Watanabe in 1967. In Chapter~4 it will become the clock of the It\^o integral, and we shall see that a continuous martingale is nothing but a Brownian motion run with
-the clock $\langle M\rangle$.
+The system fails only if all ten tosses are tails, which has probability $2^{-10}=1/1024$.
+Then you have lost all $1023$ coins.
+Otherwise you win $1$ coin.
+So the system wins with probability $1023/1024$, and the expected gain is
+\[
+\frac{1023}{1024}\cdot1-\frac1{1024}\cdot1023=0.
+\]
+The game is fair, and no system makes it unfair.
+The doubling system turns many small wins into one rare, ruinous loss, and the two cancel exactly.
+With an infinite purse the rare loss never comes, and the system wins for sure.
+This chapter shows where that ``for sure'' breaks down when the game runs in continuous time.
 
-On the way we meet the \emph{exponential martingales} $e^{\lambda B_t-\lambda^2t/2}$, which give the laws of hitting times with almost no computation, and the \emph{local martingales},
-processes which are martingales until they are stopped and which, surprisingly, need not be martingales at all.
+\begin{figure}[ht]
+\centering
+\fig{c03-doubling}
+\caption{The doubling system. Each path is one way the game can end: the first win comes at round $1$, $2$, $3$, $4$ or $5$. Every path ends at $+1$ (dashed line). The dip before the win doubles each time; the rust path is down $15$ coins before its win.}
+\label{c3:fig:doubling}
+\end{figure}
+
+In the eighteenth century this system was called a \emph{martingale}.
+Where the word comes from is not settled.
+The historian Roger Mansuy collected the candidates in 2009: the strap of a horse's harness that stops it from throwing its head, a style of trousers fastened at the back, and the people of Martigues in Provence, who were reputed, unfairly no doubt, to be naive enough to play such a system.
+
+The word entered mathematics in 1939, in the doctoral thesis of Jean Ville, \emph{\'Etude critique de la notion de collectif}.
+% PORTRAIT: Jean Ville — he named the martingale and proved the inequality that bears his name.
+Ville was attacking Richard von Mises's definition of a random sequence.
+His weapon was a precise notion of a fair game: a sequence of capitals in which, given the past, the expected next capital is the present one.
+He called it a martingale, and proved the inequality that bears his name, which we met in Volume~11: a non-negative martingale starting at $1$ ever exceeds $c$ with probability at most $1/c$.
+Joseph Doob read Ville and turned the idea into a theory in the 1940s: convergence, optional stopping, the maximal inequalities of Volume~4.
+His book \emph{Stochastic Processes} (1953) made Ville's word the standard one.
+
+\portrait{doob}{Joseph L.~Doob (1910--2004), 1969. Photograph by Konrad Jacobs. Mathematisches Forschungsinstitut Oberwolfach, photo 919. CC BY-SA 2.0 de. His convergence and stopping theorems are the tools of this chapter.}
+
+This chapter moves martingales from whole-number times to continuous time.
+Most of the theory comes from the discrete one almost for free.
+Look at the game at the times $k2^{-n}$, apply the discrete theorem, and let $n$ grow; continuity of the paths does the rest.
+
+One result is new, and every later chapter leans on it.
+For Brownian motion, the squared increments over a partition of $[0,t]$ add up to about $t$.
+Every continuous martingale $M$ has such a sum too.
+Its limit is an increasing process $\langle M\rangle$, the \emph{quadratic variation}, and $M^2-\langle M\rangle$ is again a martingale.
+It is a clock that runs fast when the game is wild and stops when the game stops.
+Paul-Andr\'e Meyer proved its existence for general martingales in 1962, as a consequence of his decomposition of submartingales.
+% PORTRAIT: Paul-André Meyer — his 1962 decomposition gives the quadratic variation of every martingale.
+Hiroshi Kunita and Shinzo Watanabe developed the calculus of the joint brackets $\langle M,N\rangle$ in 1967.
+In Chapter~4 this clock measures the size of the It\^o integral, and a continuous martingale turns out to be a Brownian motion run on the clock $\langle M\rangle$.
+
+To get there we need four things.
+Stopping times say when a player may stop.
+Local martingales are the games that are fair until they are stopped, and the doubling system is the warning that they need not be fair forever.
+The quadratic variation is the clock.
+The exponential martingales $e^{\lambda B_t-\lambda^2t/2}$ then give the laws of hitting times with almost no computation.
 
 \begin{reminder}[from Volumes 4 and 11]
-\emph{Discrete martingales.} Doob's maximal inequality (Volume~4, Theorem~11.9): if $X$ is a non-negative submartingale and $X^*_n=\max_{k\le n}X_k$, then $\lambda P(X^*_n\ge\lambda)\le\mathbb E X_n$, and
-$\mathbb E(X^*_n)^2\le4\,\mathbb EX_n^2$. Volume~4, Theorem~11.12 proves $L^2$ martingale convergence for finite half-open interval partitions only. For general filtrations, Volume~11, Theorem~9.2 proves almost-sure convergence for uniformly integrable martingales; a uniform $L^2$ bound implies uniform integrability, and orthogonal increments then give $L^2$ convergence and $M_n=\mathbb E[M_\infty\mid\mathcal F_n]$.
-Increments of a square integrable martingale are orthogonal. Optional stopping for uniformly integrable martingales (Volume~11, Theorem~9.5): $M_T=\mathbb E[M_\infty\mid\mathcal F_T]$ for every
-stopping time $T$. Conditional expectations of one integrable variable form a uniformly integrable family (Volume~11, Lemma~9.1), and uniformly integrable sequences that converge almost
-surely converge in $L^1$. \emph{Brownian motion.} $\langle B\rangle_t=t$: the sums of squared increments along the dyadic partitions of $[0,t]$, with any final shorter interval, tend to $t$ (Volume~4, Theorem~12.7); $B_t/t\to0$ as $t\to\infty$, by
-time inversion (Volume~4, Proposition~12.5).
+\begin{itemize}
+\item \emph{Doob's maximal inequality} (Volume~4, Theorem~11.9). If $X$ is a non-negative submartingale and $X^*_n=\max_{k\le n}X_k$, then $\lambda P(X^*_n\ge\lambda)\le\mathbb E X_n$ and $\mathbb E(X^*_n)^2\le4\,\mathbb EX_n^2$.
+\item \emph{Convergence.} Volume~4, Theorem~11.12 proves $L^2$ martingale convergence only on refining partitions of the unit interval whose atoms are finite half-open interval unions.
+For general filtrations, Volume~11, Theorem~9.2 proves almost-sure convergence for uniformly integrable martingales.
+A uniform $L^2$ bound implies uniform integrability.
+\item \emph{Optional stopping} (Volume~11, Theorem~9.5). For a uniformly integrable martingale, $M_T=\mathbb E[M_\infty\mid\mathcal F_T]$ for every stopping time $T$.
+\item \emph{Uniform integrability.} The conditional expectations of one integrable variable form a uniformly integrable family (Volume~11, Lemma~9.1). A uniformly integrable sequence that converges almost surely converges in $L^1$.
+\item \emph{Orthogonality.} Increments of a square-integrable martingale over disjoint intervals are orthogonal.
+\item \emph{Brownian motion.} $\langle B\rangle_t=t$: the sums of squared increments along the dyadic partitions of $[0,t]$, with any final shorter interval, tend to $t$ (Volume~4, Theorem~12.7). Also $B_t/t\to0$ as $t\to\infty$, by time inversion (Volume~4, Proposition~12.5).
+\end{itemize}
 \end{reminder}
 
 \section{Filtrations and stopping times}
 
-A \emph{filtration} is an increasing family $(\mathcal F_t)_{t\ge0}$ of sub-$\sigma$-algebras of $\mathcal F$. A process $X$ is \emph{adapted} if each $X_t$ is $\mathcal F_t$-measurable. We set
-$\mathcal F_{t+}=\bigcap_{s>t}\mathcal F_s$ and $\mathcal F_\infty=\sigma\bigl(\bigcup_t\mathcal F_t\bigr)$.
+A gambler may decide to stop on the evidence of the past, never on the evidence of the future.
+Information that grows with time is the first thing to make precise.
+Three coin tosses show everything that is needed.
+
+\begin{examplex}[what three tosses reveal]
+Toss a fair coin three times.
+There are $8$ outcomes, from HHH to TTT.
+After the first toss you know one letter.
+The events you can decide are the ones that depend only on that letter: $\varnothing$, ``first toss H'', ``first toss T'', and the whole space.
+Call this family $\mathcal F_1$; it has $4$ events.
+After two tosses the outcomes fall into $4$ blocks (HH, HT, TH, TT), and $\mathcal F_2$ is the family of the $2^4=16$ unions of blocks.
+After three tosses, $\mathcal F_3$ holds all $2^8=256$ events.
+So $\mathcal F_1\subseteq\mathcal F_2\subseteq\mathcal F_3$: information only grows.
+
+Now compare two random times.
+The time of the \emph{first} head is decided as it happens.
+On HTH it is $1$, and you know that after one toss.
+The event ``first head at time $2$'' is ``TH'' followed by anything, a union of blocks of $\mathcal F_2$.
+The time of the \emph{last} head is different.
+On HHT it is $2$, but after two tosses you cannot know that the third toss will not be a head.
+The event ``last head at time $2$'' is the single outcome HHT, which is not a union of blocks of $\mathcal F_2$.
+The first head is a time you can stop at; the last head is not.
+\end{examplex}
+
+In continuous time the families of events are indexed by $t\ge0$.
+A \emph{filtration} is an increasing family $(\mathcal F_t)_{t\ge0}$ of sub-$\sigma$-algebras of $\mathcal F$: $\mathcal F_t$ is what is known at time $t$.
+A process $X$ is \emph{adapted} if each $X_t$ is $\mathcal F_t$-measurable.
+We write $\mathcal F_{t+}=\bigcap_{s>t}\mathcal F_s$ for what is known an instant after $t$, and $\mathcal F_\infty=\sigma\bigl(\bigcup_t\mathcal F_t\bigr)$ for everything ever known.
 
 \begin{definition}\label{def:usual}
 A filtration satisfies the \emph{usual conditions} if it is \emph{right-continuous}, $\mathcal F_{t+}=\mathcal F_t$ for all $t$, and \emph{complete}: $\mathcal F_0$ contains every subset of a
 null set of $\mathcal F$. A continuous adapted process $B$ is an \emph{$(\mathcal F_t)$-Brownian motion} if $B_0=0$ and, for all $s<t$, $B_t-B_s$ is $N(0,t-s)$ and independent of $\mathcal F_s$.
 \end{definition}
 
-Completeness is a convenience: a limit that exists almost surely can be declared adapted without worrying about the exceptional set. Right-continuity is more interesting: it says that
-nothing is learned by peeking an instant into the future. For Brownian motion this costs nothing, by the argument of Blumenthal's zero--one law.
+Completeness is a convenience.
+A limit that exists almost surely can be declared adapted without worrying about the exceptional set.
+Right-continuity is more interesting.
+It says that nothing is learned by peeking an instant into the future.
+For Brownian motion this costs nothing, by the argument behind Blumenthal's zero--one law in Chapter~2.
 
 \begin{proposition}\label{prop:brownfilt}
-Let $B$ be a Brownian motion, $\mathcal F^0_t=\sigma(B_s:s\le t)$, $\mathcal N$ the null sets of $\mathcal F$ and $\mathcal F_t=\sigma(\mathcal F^0_t\cup\mathcal N)$. Then $(\mathcal F_t)$ satisfies the usual conditions and
+Let $B$ be a Brownian motion on a complete probability space, $\mathcal F^0_t=\sigma(B_s:s\le t)$, $\mathcal N$ the null sets of $\mathcal F$ and $\mathcal F_t=\sigma(\mathcal F^0_t\cup\mathcal N)$. Then $(\mathcal F_t)$ satisfies the usual conditions and
 $B$ is an $(\mathcal F_t)$-Brownian motion. We call it the \emph{Brownian filtration}.
 \end{proposition}
 
+The idea of the proof: what you learn in the instant after $s$ is the start of a fresh Brownian motion, and that start becomes independent of everything else in the limit.
+
 \begin{proof}
-Adding null sets does not change independence, so $B$ is an $(\mathcal F_t)$-Brownian motion. For right-continuity, fix $s\ge0$ and let $\xi$ be bounded and $\mathcal F^0_\infty$-measurable. We claim
-that $\mathbb E[\xi\mid\mathcal F^0_{s+}]=\mathbb E[\xi\mid\mathcal F^0_s]$ almost surely. The events $A$ for which the claim holds with $\xi=\mathbf 1_A$ form a $\lambda$-system, so by the $\pi$-$\lambda$ theorem (Volume~11, Lemma~1.1) it suffices to treat the events
-$\{(B_{r_i})_i\in U,(B_{t_i}-B_s)_i\in V\}$ with $U,V$ open; their indicators are increasing limits of products of bounded continuous functions, and conditional monotone convergence reduces us to
+\emph{Brownian motion.} Adding null sets does not change independence, so $B$ is an $(\mathcal F_t)$-Brownian motion.
+Completeness holds because $\mathcal N\subseteq\mathcal F_0$, and the space is complete, so every subset of a null set is itself a null set.
+
+\emph{Step 1: a product.} Fix $s\ge0$.
+Take times $r_1,\dots,r_j\le s<t_1<\dots<t_k$ and bounded, continuous, non-negative functions $h,f$, and put
 \[
-\xi=h(B_{r_1},\dots,B_{r_j})\,f(B_{t_1}-B_s,\dots,B_{t_k}-B_s),\qquad r_i\le s<t_1<\dots<t_k,
+\xi=h(B_{r_1},\dots,B_{r_j})\,f(B_{t_1}-B_s,\dots,B_{t_k}-B_s).
 \]
-with $h,f$ bounded, continuous and non-negative; bounded $\xi$ then follow by linearity and uniform approximation. For $0<\varepsilon<t_1-s$, independence of the increments after $s+\varepsilon$ gives
-$\mathbb E[\xi\mid\mathcal F^0_{s+\varepsilon}]=h(B_{r_1},\dots,B_{r_j})\,\varphi_\varepsilon(B_{s+\varepsilon}-B_s)$, where $\varphi_\varepsilon(x)=\mathbb E f\bigl(x+B_{t_1}-B_{s+\varepsilon},\dots,x+B_{t_k}-B_{s+\varepsilon}\bigr)$.
-Conditioning on the smaller $\sigma$-algebra $\mathcal F^0_{s+}$,
+We show that $\mathbb E[\xi\mid\mathcal F^0_{s+}]=\mathbb E[\xi\mid\mathcal F^0_s]$ almost surely.
+Let $0<\varepsilon<t_1-s$.
+Write $B_{t_i}-B_s=(B_{s+\varepsilon}-B_s)+(B_{t_i}-B_{s+\varepsilon})$; the second part is independent of $\mathcal F^0_{s+\varepsilon}$.
+So
+\[
+\mathbb E[\xi\mid\mathcal F^0_{s+\varepsilon}]=h(B_{r_1},\dots,B_{r_j})\,\varphi_\varepsilon(B_{s+\varepsilon}-B_s),\qquad
+\varphi_\varepsilon(x)=\mathbb E f\bigl(x+B_{t_1}-B_{s+\varepsilon},\dots,x+B_{t_k}-B_{s+\varepsilon}\bigr).
+\]
+Condition both sides on the smaller $\sigma$-algebra $\mathcal F^0_{s+}\subseteq\mathcal F^0_{s+\varepsilon}$:
 \[
 \mathbb E[\xi\mid\mathcal F^0_{s+}]=h(B_{r_1},\dots,B_{r_j})\,\mathbb E\bigl[\varphi_\varepsilon(B_{s+\varepsilon}-B_s)\mid\mathcal F^0_{s+}\bigr].
 \]
-As $\varepsilon\to0$, $\varphi_\varepsilon(B_{s+\varepsilon}-B_s)=\mathbb E'f\bigl(x+B'_{t_i}-B'_{s+\varepsilon}\bigr)|_{x=B_{s+\varepsilon}-B_s}$ (with $B'$ an independent copy) tends to $c=\mathbb Ef(B_{t_1}-B_s,\dots,B_{t_k}-B_s)$
-by continuity of the paths and bounded convergence. Conditional bounded convergence gives $\mathbb E[\xi\mid\mathcal F^0_{s+}]=c\,h(B_{r_1},\dots,B_{r_j})=\mathbb E[\xi\mid\mathcal F^0_s]$.
+Let $\varepsilon\to0$.
+The point $x_\varepsilon=B_{s+\varepsilon}-B_s$ tends to $0$, and the arguments $x_\varepsilon+B_{t_i}-B_{s+\varepsilon}$ tend to $B_{t_i}-B_s$, by continuity of the paths.
+Since $f$ is bounded and continuous, bounded convergence gives $\varphi_\varepsilon(x_\varepsilon)\to c=\mathbb Ef(B_{t_1}-B_s,\dots,B_{t_k}-B_s)$.
+Conditional bounded convergence then gives
+$\mathbb E[\xi\mid\mathcal F^0_{s+}]=c\,h(B_{r_1},\dots,B_{r_j})$.
+The increments after $s$ are independent of $\mathcal F^0_s$, so this is also $\mathbb E[\xi\mid\mathcal F^0_s]$.
 
-Now let $A\in\mathcal F^0_{s+}$. Then $\mathbf 1_A=\mathbb E[\mathbf 1_A\mid\mathcal F^0_{s+}]=\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]$ almost surely, so $A$ differs from the $\mathcal F^0_s$-set $\{\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]=1\}$ by a null set:
-$\mathcal F^0_{s+}\subseteq\mathcal F_s$. Finally let $A\in\bigcap_{n}\mathcal F_{s+1/n}$. For each $n$ there is $A_n\in\mathcal F^0_{s+1/n}$ with $P(A\,\triangle\,A_n)=0$. The set $A'=\limsup_nA_n$ lies in
-$\mathcal F^0_{s+1/m}$ for every $m$ (drop the first terms), hence in $\mathcal F^0_{s+}\subseteq\mathcal F_s$, and $A\,\triangle\,A'\subseteq\bigcup_n(A\,\triangle\,A_n)$ is null. So $A\in\mathcal F_s$.
+\emph{Step 2: every bounded variable.}
+The events $A\in\mathcal F^0_\infty$ for which the claim holds with $\xi=\mathbf 1_A$ form a $\lambda$-system.
+It contains the events $\{(B_{r_i})_i\in U,\ (B_{t_i}-B_s)_i\in V\}$ with $U,V$ open, because their indicators are increasing limits of products as in Step~1, and conditional monotone convergence applies.
+These events form a $\pi$-system that generates $\mathcal F^0_\infty$.
+By the $\pi$-$\lambda$ theorem (Volume~11, Lemma~1.1) the claim holds for every indicator, then for simple variables by linearity, and then for every bounded $\mathcal F^0_\infty$-measurable $\xi$ by uniform approximation.
+
+\emph{Step 3: right-continuity.}
+Let $A\in\mathcal F^0_{s+}$.
+Then $\mathbf 1_A=\mathbb E[\mathbf 1_A\mid\mathcal F^0_{s+}]=\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]$ almost surely.
+So $A$ differs by a null set from the $\mathcal F^0_s$-set $\{\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]=1\}$, and $\mathcal F^0_{s+}\subseteq\mathcal F_s$.
+Finally let $A\in\bigcap_{n}\mathcal F_{s+1/n}$.
+For each $n$ there is $A_n\in\mathcal F^0_{s+1/n}$ with $P(A\,\triangle\,A_n)=0$.
+The set $A'=\limsup_nA_n$ lies in $\mathcal F^0_{s+1/m}$ for every $m$ (drop the first terms), hence in $\mathcal F^0_{s+}\subseteq\mathcal F_s$.
+And $A\,\triangle\,A'\subseteq\bigcup_n(A\,\triangle\,A_n)$ is null.
+So $A\in\mathcal F_s$.
 \end{proof}
 
 \emph{From now on, filtrations satisfy the usual conditions}, and Brownian motions are $(\mathcal F_t)$-Brownian motions; the Brownian filtration is the default.
+
+The three tosses separated two kinds of random time.
+Figure~\ref{c3:fig:stopping} shows the same split for a Brownian path.
+
+\begin{think}
+Let $\tau$ be the first time a Brownian path reaches $0.5$, and $g$ its last zero before time $1$.
+At time $t$, can you always say whether $\tau\le t$? Whether $g\le t$?
+\end{think}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-stopping}
+\caption{One Brownian path on $[0,1]$. The first passage $\tau$ at level $0.5$ is known the moment it happens. The last zero $g$ before time $1$ is not: to know that the path will not come back to $0$, you must watch it until time $1$ (grey bar).}
+\label{c3:fig:stopping}
+\end{figure}
+
+For $\tau$ the answer is yes: $\tau\le t$ exactly when the path has reached $0.5$ by time $t$, and that is read off the path up to $t$.
+For $g$ it is no.
+At time $t=0.9$ in the figure the path is above $0$, but whether it returns to $0$ before time $1$ is the future.
+Exercise~\ref{ex:lastzero} proves that $g$ is not a stopping time.
 
 \begin{definition}\label{def:stoptime}
 A \emph{stopping time} is a random variable $\tau$ with values in $[0,\infty]$ such that $\{\tau\le t\}\in\mathcal F_t$ for every $t$. Its \emph{past} is
 $\mathcal F_\tau=\{A\in\mathcal F_\infty:A\cap\{\tau\le t\}\in\mathcal F_t\text{ for all }t\}$. The \emph{stopped process} is $X^\tau_t=X_{\tau\wedge t}$.
 \end{definition}
+
+The past $\mathcal F_\tau$ holds the events you can decide at the moment you stop.
+For the first head in three tosses, the event ``the first toss was H'' is in $\mathcal F_\tau$, while ``the third toss was H'' is not.
+The next lemma collects the facts about stopping times used in the rest of the volume.
+Part~(d) is the bridge to discrete time: every stopping time is the decreasing limit of stopping times that take only dyadic values.
 
 \begin{lemma}\label{lem:stopping}
 Let $\sigma,\tau$ be stopping times and $X$ a continuous adapted process with values in $\R^d$.
@@ -93,24 +224,33 @@ $\mathcal F_\tau$-measurable, and $X^\tau$ is continuous and adapted.
 \end{lemma}
 
 \begin{proof}
-(a) $\{\sigma\wedge\tau\le t\}=\{\sigma\le t\}\cup\{\tau\le t\}$ and $\{\sigma\vee\tau\le t\}=\{\sigma\le t\}\cap\{\tau\le t\}$. If $\sigma\le\tau$ and $A\in\mathcal F_\sigma$, then
-$A\cap\{\tau\le t\}=\bigl(A\cap\{\sigma\le t\}\bigr)\cap\{\tau\le t\}\in\mathcal F_t$.
+(a) $\{\sigma\wedge\tau\le t\}=\{\sigma\le t\}\cup\{\tau\le t\}$ and $\{\sigma\vee\tau\le t\}=\{\sigma\le t\}\cap\{\tau\le t\}$.
+If $\sigma\le\tau$ and $A\in\mathcal F_\sigma$, then $A\cap\{\tau\le t\}=\bigl(A\cap\{\sigma\le t\}\bigr)\cap\{\tau\le t\}\in\mathcal F_t$.
 
-(b) Fix $t$ and let $X^{(n)}_s=X_{kt2^{-n}}$ for $s\in\,](k-1)t2^{-n},kt2^{-n}]$, $X^{(n)}_0=X_0$. Each $X^{(n)}$ is a finite sum of indicators of intervals times $\mathcal F_t$-measurable variables, so it is
-$\mathcal B[0,t]\otimes\mathcal F_t$-measurable, and $X^{(n)}_s\to X_s$ by continuity. For the second claim, $\tau\wedge t$ is $\mathcal F_t$-measurable, so $\omega\mapsto(\tau(\omega)\wedge t,\omega)$ is measurable
-from $\mathcal F_t$ to $\mathcal B[0,t]\otimes\mathcal F_t$, and its composition with $X$ shows that $X_{\tau\wedge t}$ is $\mathcal F_t$-measurable. Hence $X^\tau$ is adapted, and for a Borel set $\Gamma$,
+(b) Fix $t$.
+Let $X^{(n)}_s=X_{kt2^{-n}}$ for $s\in\,](k-1)t2^{-n},kt2^{-n}]$, and $X^{(n)}_0=X_0$.
+Each $X^{(n)}$ is a finite sum of indicators of intervals times $\mathcal F_t$-measurable variables, so it is $\mathcal B[0,t]\otimes\mathcal F_t$-measurable.
+By continuity $X^{(n)}_s\to X_s$, and a pointwise limit of measurable maps is measurable.
+For the second claim, $\tau\wedge t$ is $\mathcal F_t$-measurable.
+So $\omega\mapsto(\tau(\omega)\wedge t,\omega)$ is measurable from $\mathcal F_t$ to $\mathcal B[0,t]\otimes\mathcal F_t$, and composing it with $X$ shows that $X_{\tau\wedge t}$ is $\mathcal F_t$-measurable.
+Hence $X^\tau$ is adapted, and for a Borel set $\Gamma$,
 $\{X_\tau\in\Gamma\}\cap\{\tau\le t\}=\{X_{\tau\wedge t}\in\Gamma\}\cap\{\tau\le t\}\in\mathcal F_t$.
 
-(c) The function $s\mapsto d(X_s,F)$ is continuous and the set $\{s:X_s\in F\}$ is closed, so $\tau_F\le t$ if and only if $\inf_{s\le t}d(X_s,F)=0$, if and only if the infimum over the countable set
-$(\Q\cap[0,t])\cup\{t\}$ is $0$: an event of $\mathcal F_t$. For $G$ open, $\{\inf\{s:X_s\in G\}<t\}=\bigcup_{s\in\Q,s<t}\{X_s\in G\}\in\mathcal F_t$ by continuity, and then
-$\{\,\cdot\le t\}=\bigcap_n\{\,\cdot<t+1/n\}\in\mathcal F_{t+}=\mathcal F_t$.
+(c) The function $s\mapsto d(X_s,F)$ is continuous and the set $\{s:X_s\in F\}$ is closed.
+So $\tau_F\le t$ if and only if $\inf_{s\le t}d(X_s,F)=0$, if and only if the infimum over the countable set $(\Q\cap[0,t])\cup\{t\}$ is $0$: an event of $\mathcal F_t$.
+For $G$ open, write $\tau_G=\inf\{s:X_s\in G\}$.
+By continuity, $\{\tau_G<t\}=\bigcup_{s\in\Q,s<t}\{X_s\in G\}\in\mathcal F_t$.
+Then $\{\tau_G\le t\}=\bigcap_n\{\tau_G<t+1/n\}\in\mathcal F_{t+}=\mathcal F_t$.
 
-(d) $\tau_n=k2^{-n}$ exactly when $(k-1)2^{-n}\le\tau<k2^{-n}$, so $\{\tau_n\le t\}=\{\tau<2^{-n}\lfloor2^nt\rfloor\}$, and $\{\tau<u\}=\bigcup_m\{\tau\le u-1/m\}\in\mathcal F_u$. Clearly
-$\tau<\tau_n\le\tau+2^{-n}$, and $\tau_{n+1}\le\tau_n$.
+(d) $\tau_n=k2^{-n}$ exactly when $(k-1)2^{-n}\le\tau<k2^{-n}$.
+So $\{\tau_n\le t\}=\{\tau<2^{-n}\lfloor2^nt\rfloor\}$, and $\{\tau<u\}=\bigcup_m\{\tau\le u-1/m\}\in\mathcal F_u$.
+Clearly $\tau<\tau_n\le\tau+2^{-n}$, and $\tau_{n+1}\le\tau_n$.
 \end{proof}
 
-The hitting time of an open set needs right-continuity, and it is the reason for the usual conditions: the path may touch the boundary of $G$ at time $t$ and enter $G$ only at times
-$t+\varepsilon$, a fact decided by $\mathcal F_{t+}$ and not by $\mathcal F_t$.
+The hitting time of an open set is where right-continuity earns its place.
+A path may touch the boundary of $G$ at time $t$ and enter $G$ only at times $t+\varepsilon$.
+Whether it enters is decided by $\mathcal F_{t+}$, not by $\mathcal F_t$.
+For a closed set no peeking is needed: a continuous path that reaches $F$ is in $F$ at the hitting time.
 
 \section{Continuous martingales}
 
