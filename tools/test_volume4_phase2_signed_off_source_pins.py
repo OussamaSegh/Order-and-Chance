@@ -26,7 +26,7 @@ PINS = {
         # Writer repair 2026-11-11: the deepest sibling is named a leaf (V4R2-17). Labels unchanged. Not an independent sign-off.
         # 2026-11-11: ex:mcmillan appended. Earlier claim labels unchanged.
         # 2026-11-20: series review V4-019. Labels unchanged. Not a new sign-off.
-        "sha": "71f20a399543e1782cd3f837729f9ae07cf67bb7",
+        "sha": "4cbc0f9cc9674b047aaaf5b0e7e008449ce586e9",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
         "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound".split(),
     },
@@ -37,7 +37,7 @@ PINS = {
         # The new statement was checked in this preparation. Not an independent sign-off.
         # 2026-11-20: series review V4-011. Labels unchanged. Not a new sign-off.
         # 2026-11-27: W(k,2) is an integer, so it jumps past floor(x). Labels unchanged. Not a new sign-off.
-        "sha": "008a02189250d976814dea332f58a9c7ed13df06",
+        "sha": "e2fa9083070b769a80e9c6a4faaf1d5d2b4882c0",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom".split(),
     },

@@ -35,3 +35,13 @@ Five files were added in the December 2026 rewrite. Each is a byte-for-byte copy
 | `gauss-biermann.jpg` | Carl Friedrich Gauss. Portrait by Gottlieb Biermann, after Jensen's of 1840. | `volume1-first-principles/photos/gauss-biermann.jpg` | Public domain | 699×900 | `28e1ac6890fb4215f753a3a8d34a059487ff4685e9482a84780a790a1e455e3c` |
 | `hadamard.jpg` | Jacques Hadamard (1865–1963). Photograph (Commons File:Hadamard2.jpg). | `volume6-crossroads/photos/hadamard.jpg` | Public domain | 300×513 | `f99713dfa119dfc00b73173b06cb96f98fe96fd492d448d294000a2a5104eda0` |
 | `weierstrass.jpg` | Karl Weierstrass (1815–1897). Portrait by Conrad Fehr, 1895. | `volume1-first-principles/photos/weierstrass.jpg` | Public domain | 854×900 | `83b6111d492acb7ed3dd1284d40c04da6c31d53f3f73c81c23dc1572b2b62481` |
+
+## Added 4 December 2026
+
+These portraits were downloaded from Wikimedia Commons on 4 December 2026 (Einstein from the Library of Congress). No scene was edited. Files larger than 1500 pixels tall were scaled down to 1500; all were re-saved as JPEG. Print height is capped at pixel-height/300 so the short side stays at least 300 ppi.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `laplace.jpg` | Pierre-Simon Laplace (1749–1827). Coloured engraving, nineteenth century. [File:Laplace, Pierre-Simon, marquis de.jpg](https://commons.wikimedia.org/wiki/File:Laplace,_Pierre-Simon,_marquis_de.jpg). | Public domain | 256×300 | `72ebb0e5057824ced6a52ed4a8c52f420d7eba83c88e705268086e3bf56f6ff3` |
+| `hardy.jpg` | G. H. Hardy (1877–1947), about 1927. Photograph, photographer unknown. [File:Ghhardy@72.jpg](https://commons.wikimedia.org/wiki/File:Ghhardy@72.jpg). | Public domain | 312×368 | `d00ae17a57315fc072f34ebc3534ad31d9ffafa3feb5c87b49edf339347e3a7c` |
+| `goursat.jpg` | Édouard Goursat (1858–1936). Photograph, before 1930, photographer unknown. [File:Goursat Edouard.jpg](https://commons.wikimedia.org/wiki/File:Goursat_Edouard.jpg). | Public domain | 160×214 | `e1a4ce0c6bccd1abc61e31f50d3ec40fcf1acb179e2944543894407009203395` |

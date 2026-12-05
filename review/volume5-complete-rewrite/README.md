@@ -56,8 +56,8 @@ All new examples are unnumbered `examplex`.
 
 ## Open items for the author
 
-- Portraits still missing (no source reachable from the build environment): Stirling, Laplace,
-  MacMahon, Hardy, Goursat. New portraits are copies of public-domain files already in the series
+- Portraits for Laplace, Hardy and Goursat were added on 4 December 2026. Still missing: Stirling
+  (no portrait of him is known) and MacMahon (Commons file not reachable; marked `% PORTRAIT:`). New portraits are copies of public-domain files already in the series
   (de Moivre, Dirichlet, Gauss by Biermann, Weierstrass, Hadamard); see `photos/CREDITS.md`.
 - Ch 3 keeps the original's mention of a 2026 Zenodo preprint on the irrationality of ζ(5) and an
   Archive of Formal Proofs entry; the writers could not verify either. Confirm or cut.

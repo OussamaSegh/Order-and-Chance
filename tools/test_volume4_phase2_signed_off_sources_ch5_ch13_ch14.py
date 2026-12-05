@@ -30,7 +30,7 @@ SOURCES = {
     "ch05-geometric.tex": (
         # 2026-11-20: series review V4-015. Labels unchanged. Not a new sign-off.
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
-        "ab0038affece96eaa11d255ae9d3327a84eef392",
+        "256557177860a605f9930f3e3861f8d910f247ae",
         "thm:bertrand thm:buffon",
         "",
     ),
@@ -49,7 +49,7 @@ SOURCES = {
     "ch14-graphs.tex": (
         # 2026-11-20: series review V4-021. Labels unchanged. Not a new sign-off.
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
-        "f8923115d19a4412c590dcedc192631670321037",
+        "da774aa4acd78e54cae2bc443bb7bb1d4a03d6cf",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
