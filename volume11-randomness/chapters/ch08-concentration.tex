@@ -5,24 +5,58 @@ How nearly? Made quantitative, the principle explains why high-dimensional spher
 and why the longest increasing subsequence of a random permutation hardly fluctuates.
 \end{center}
 
-A million independent inputs may determine a quantity that is almost predictable. Consider the number of empty boxes when balls are thrown into bins. Moving one ball changes that number by at most one, even though the total depends on every ball. The small influence of each coordinate is what allows a sharp probability estimate.
+Take $100$ balls and $100$ bins. Throw each ball into a bin chosen at random, independently of the others, and count the bins that stay empty. A given bin misses all hundred balls with probability $(1-\frac1{100})^{100}\approx0.366$. So on average $36.6$ bins stay empty.
 
-Paul L\'evy's work on high-dimensional spheres in the 1920s and Vitali Milman's 1971 proof of Dvoretzky's theorem showed that concentration is also geometric. In a Gaussian vector with a million coordinates, the length is close to a thousand: the square of the length is a sum, but the length itself is a nonlinear function. We will bound such functions without reducing every problem to a sum.
+\begin{think}
+Guess before you read on. How far from $36.6$ does the count usually land? Within $1$? Within $5$? Would you expect to see $60$ empty bins once in a thousand tries?
+\end{think}
 
-Efron--Stein controls variance by replacing one coordinate at a time. McDiarmid turns a deterministic bound on each replacement into an exponential tail. Gaussian concentration uses the Euclidean Lipschitz constant, through a different tool: the Ornstein--Uhlenbeck semigroup. The dimension does not enter the resulting bound.
+The count depends on every one of the hundred throws, and yet it hardly moves. Its standard deviation is $3.1$. It lands between $28$ and $45$ with probability $0.996$. Sixty empty bins is so rare that you could throw balls all your life and never see it. Figure~\ref{c8:fig:emptybins} shows the whole law.
 
-Finally Talagrand's 1995 convex-distance inequality detects a feature that the earlier bounds miss. To certify a long increasing subsequence, it is enough to exhibit that subsequence; most coordinates need not be checked. The strength of the probability bound can depend on the size of this certificate rather than on the full input size.
+\begin{figure}[ht]\centering\fig{c08-emptybins}
+\caption{The exact law of the number of empty bins when $100$ balls fall into $100$ bins. The mean is $36.6$ and the standard deviation $3.1$. The shaded band, mean $\pm10$, holds all but about one throw in eight hundred. A quantity built from a hundred random inputs is nearly a constant.}
+\label{c8:fig:emptybins}
+\end{figure}
+
+The reason is plain. Move one ball to another bin and the count changes by at most one. No single throw has much say. That is the whole idea of this chapter: a function of many independent inputs, none of which matters much, is nearly constant. The work is to say how nearly, with numbers.
+
+The idea is also geometric. Paul L\'evy saw it on spheres of high dimension in his 1922 lectures on functional analysis. Vitali Milman made it a working tool in 1971, in a new proof of Dvoretzky's theorem on sections of convex bodies. Here is the geometric version in one line. A Gaussian vector with a million coordinates has length $1000$, give or take about one. The square of the length is a sum, so the law of large numbers explains the $1000$. The length itself is not a sum, and we want tools that do not need one.
+
+The chapter builds four of them, each sharper than the last. The Efron--Stein inequality bounds a variance by the sensitivities to single coordinates. McDiarmid's inequality turns a bound on each sensitivity into a Gaussian tail; that is the tool for the bins. For Gaussian inputs, the Lipschitz constant alone controls the tail, and the dimension drops out of the bound; random projections of data are the first payoff. Last comes Talagrand's convex distance of 1995. It sees that a long increasing subsequence is certified by its own entries, so the bound can depend on the size of that certificate rather than on the size of the whole input. The longest increasing subsequence of a random permutation is the thread: it appears in the first section and returns at the end.
 
 \begin{reminder}[from Volume 4, Volume 7 and Chapter 6]
 Hoeffding's lemma: if $Y$ takes values in an interval of length $c$ and $\mathbb EY=0$, then $\mathbb Ee^{\lambda Y}\le e^{\lambda^2c^2/8}$ (Volume~4, Lemma~4.1).
-Azuma's inequality (Volume~4, Theorem~11.10) bounds martingales with bounded increments, adapted to finite partitions. For coordinates taking finitely many values it gives a bounded-differences estimate: if independent coordinates $X_i$ form $F=f(X)$, with $\mathbb E|F|<\infty$, and changing only coordinate $i$ changes $f$ by at most $c_i$, then, for $C=\sum_i c_i^2>0$ and $t>0$,
-$P(|F-\mathbb EF|\ge t)\le2e^{-t^2/(2C)}$. If $C=0$, $F$ is constant and the deviation probability is zero. To see this, reveal the coordinates one by one and set $M_i=\mathbb E[F\mid X_1,\dots,X_i]$. After the first $i-1$ coordinates are fixed, the possible values of the next conditional average lie in an interval of length at most $c_i$, so $|M_i-M_{i-1}|\le c_i$. Apply Azuma to $M_i$ and $-M_i$. Theorem~\ref{thm:mcdiarmid} below removes the restriction to finitely many values and improves the exponent, using Fubini's theorem (Volume~7, Theorem~9.6) to integrate out the remaining independent coordinates. The Gaussian integration by parts $\mathbb E\,Zf(Z)=\mathbb Ef'(Z)$ is Lemma~\ref{lem:stein}.
+
+Azuma's inequality (Volume~4, Theorem~11.10) bounds martingales with bounded increments, adapted to finite partitions. For coordinates taking finitely many values it gives a bounded-differences estimate. Suppose independent coordinates $X_i$ form $F=f(X)$, with $\mathbb E|F|<\infty$, and changing only coordinate $i$ changes $f$ by at most $c_i$. Then, for $C=\sum_i c_i^2>0$ and $t>0$,
+$P(|F-\mathbb EF|\ge t)\le2e^{-t^2/(2C)}$. If $C=0$, $F$ is constant and the deviation probability is zero. To see this, reveal the coordinates one by one and set $M_i=\mathbb E[F\mid X_1,\dots,X_i]$. After the first $i-1$ coordinates are fixed, the possible values of the next conditional average lie in an interval of length at most $c_i$, so $|M_i-M_{i-1}|\le c_i$. Apply Azuma to $M_i$ and $-M_i$. Figure~\ref{fig:v11-ch08-reveal-tree} draws the reveal for two fair signs.
+
+Theorem~\ref{thm:mcdiarmid} below removes the restriction to finitely many values and improves the exponent. It uses Fubini's theorem (Volume~7, Theorem~9.6) to integrate out the remaining independent coordinates. The Gaussian integration by parts $\mathbb E\,Zf(Z)=\mathbb Ef'(Z)$ is Lemma~\ref{lem:stein}.
 \end{reminder}
 
-Throughout, $X=(X_1,\dots,X_n)$ has independent coordinates, $X_i$ with law $\mu_i$ on a measurable space $E_i$, and $f:E_1\times\dots\times E_n\to\R$ is measurable. For
-$x\in\prod E_i$ we write $x^{(i)}$ for $x$ with its $i$-th coordinate replaced: $X^{(i)}=(X_1,\dots,X_i',\dots,X_n)$, where $X'$ is an independent copy of $X$.
+\begin{figure}[ht]
+\centering\fig{ch08-reveal-tree}
+\caption{Revealing two independent fair signs gives a tree of conditional averages for $F=X_1+X_2$. The initial average is zero; each reveal changes it by at most one. The same reveal-and-control argument works for nonlinear bounded-difference functions.}
+\label{fig:v11-ch08-reveal-tree}
+\end{figure}
 
-\section{Variance: the Efron--Stein inequality}
+Throughout, $X=(X_1,\dots,X_n)$ has independent coordinates. The coordinate $X_i$ has law $\mu_i$ on a measurable space $E_i$, and $f:E_1\times\dots\times E_n\to\R$ is measurable. For
+$x\in\prod E_i$ we write $x^{(i)}$ for $x$ with its $i$-th coordinate replaced. In particular $X^{(i)}=(X_1,\dots,X_i',\dots,X_n)$, where $X'$ is an independent copy of $X$. So $X^{(i)}$ is the input after one coordinate has been drawn again.
+
+\section{Variance one coordinate at a time: Efron--Stein}
+
+The smallest interesting case already shows the inequality. Three coins are enough.
+
+\begin{examplex}[the largest of three coins]\label{c8:ex:maxbits}
+Toss three fair coins, scored $0$ or $1$, and let $f=\max(X_1,X_2,X_3)$. The maximum is $0$ only when all three coins show $0$, which has probability $\frac18$. So $f$ is $1$ with probability $\frac78$, and
+\[
+\operatorname{Var}f=\frac78\cdot\frac18=\frac7{64}\approx0.109.
+\]
+Now measure how much $f$ cares about one coin. Toss coin $1$ again and call the new value $X_1'$. The maximum changes only if coins $2$ and $3$ both show $0$ (probability $\frac14$) and the new toss differs from the old one (probability $\frac12$). Then it changes by exactly $1$. So
+\[
+\mathbb E\bigl(f(X)-f(X^{(1)})\bigr)^2=\frac14\cdot\frac12=\frac18,
+\]
+and the same holds for coins $2$ and $3$. Half the sum of the three sensitivities is $\frac12\cdot\frac38=\frac3{16}\approx0.19$. The variance, $0.109$, is smaller. The next theorem says it always is.
+\end{examplex}
 
 \begin{theorem}[Efron--Stein]\label{thm:efronstein}
 If $\mathbb Ef(X)^2<\infty$, then
@@ -30,47 +64,82 @@ If $\mathbb Ef(X)^2<\infty$, then
 \operatorname{Var}f(X)\le\frac12\sum_{i=1}^n\mathbb E\bigl[(f(X)-f(X^{(i)}))^2\bigr].
 \]
 \end{theorem}
+
+The proof cuts $f(X)-\mathbb Ef(X)$ into $n$ uncorrelated pieces, one per coordinate. Then it bounds each piece by a variance in one coordinate.
+
 \begin{proof}
-For $0\le k\le n$ let
+\emph{The pieces.} For $0\le k\le n$ let
 \[
-g_k(x_1,\dots,x_k)=\int f(x_1,\dots,x_k,y_{k+1},\dots,y_n)\,\mu_{k+1}(\dd y_{k+1})\cdots\mu_n(\dd y_n),
+g_k(x_1,\dots,x_k)=\int f(x_1,\dots,x_k,y_{k+1},\dots,y_n)\,\mu_{k+1}(\dd y_{k+1})\cdots\mu_n(\dd y_n).
 \]
-so that $g_n=f$ and $g_0=\mathbb Ef(X)$ (Fubini). Put $\Delta_k=g_k(X_1,\dots,X_k)-g_{k-1}(X_1,\dots,X_{k-1})$. For $j<k$, integrating $\Delta_k$ in $x_k$ with the earlier coordinates fixed gives $0$, so
+This averages out the coordinates not yet revealed. So $g_n=f$ and $g_0=\mathbb Ef(X)$ (Fubini). Put $\Delta_k=g_k(X_1,\dots,X_k)-g_{k-1}(X_1,\dots,X_{k-1})$. The pieces add up: $\sum_k\Delta_k=f(X)-\mathbb Ef(X)$.
+
+\emph{They are uncorrelated.} Let $j<k$. With $X_1,\dots,X_{k-1}$ fixed, $\Delta_j$ is fixed, and integrating $\Delta_k$ in $x_k$ gives $0$. So
 $\mathbb E\Delta_j\Delta_k=0$, and $\operatorname{Var}f(X)=\mathbb E\bigl(\sum_k\Delta_k\bigr)^2=\sum_k\mathbb E\Delta_k^2$.
 
-Now let $\bar f_k$ be the function $f$ with its $k$-th coordinate integrated out: $\bar f_k(x)=\int f(x_1,\dots,z,\dots,x_n)\,\mu_k(\dd z)$. Then
+\emph{One piece.} Let $\bar f_k$ be $f$ with its $k$-th coordinate integrated out: $\bar f_k(x)=\int f(x_1,\dots,z,\dots,x_n)\,\mu_k(\dd z)$. Then
 \[
 \Delta_k=\int\bigl(f-\bar f_k\bigr)(X_1,\dots,X_k,y_{k+1},\dots,y_n)\,\prod_{j>k}\mu_j(\dd y_j),
 \]
 and by the Cauchy--Schwarz inequality,
-$\mathbb E\Delta_k^2\le\mathbb E\bigl[(f-\bar f_k)(X)^2\bigr]$. Finally, for fixed values of the other coordinates, $\int(f-\bar f_k)^2\dd\mu_k$ is the variance of $f$ in the $k$-th
-coordinate, which is
+$\mathbb E\Delta_k^2\le\mathbb E\bigl[(f-\bar f_k)(X)^2\bigr]$. Finally, fix the other coordinates. Then $\int(f-\bar f_k)^2\dd\mu_k$ is the variance of $f$ in the $k$-th
+coordinate. A variance is half the mean square difference of two independent copies:
 \[
-\frac12\iint\bigl(f(\dots,z,\dots)-f(\dots,z',\dots)\bigr)^2\mu_k(\dd z)\,\mu_k(\dd z').
+\int(f-\bar f_k)^2\dd\mu_k=\frac12\iint\bigl(f(\dots,z,\dots)-f(\dots,z',\dots)\bigr)^2\mu_k(\dd z)\,\mu_k(\dd z').
 \]
-Integrating over the other coordinates gives $\frac12\mathbb E(f(X)-f(X^{(k)}))^2$.
+Integrating over the other coordinates gives $\frac12\mathbb E(f(X)-f(X^{(k)}))^2$. Add over $k$.
 \end{proof}
 
-For $f(x)=x_1+\dots+x_n$ this is an equality (Exercise~\ref{ex:esequality}). In general it says: the variance is at most the sum of the sensitivities to single coordinates.
-Since $f(X)-f(X^{(i)})$ is symmetric in law, $\frac12\mathbb E(f-f^{(i)})^2=\mathbb E[(f-f^{(i)})_+^2]$, where $f^{(i)}=f(X^{(i)})$, and only the coordinates whose change can \emph{lower}
-$f$ count. That makes the inequality powerful for maxima.
+For $f(x)=x_1+\dots+x_n$ the inequality is an equality (Exercise~\ref{ex:esequality}). In general it says: the variance is at most the sum of the sensitivities to single coordinates.
+
+There is a second form. The difference $f(X)-f(X^{(i)})$ has the same law as its negative, because swapping $X_i$ and $X_i'$ swaps the two terms. So $\frac12\mathbb E(f-f^{(i)})^2=\mathbb E[(f-f^{(i)})_+^2]$, where $f^{(i)}=f(X^{(i)})$. Only the replacements that \emph{lower} $f$ count.
+
+\begin{think}
+Go back to the three coins. Which re-tosses can lower the maximum? Now take the maximum of a thousand numbers. How many of the thousand coordinates can lower it by being drawn again?
+\end{think}
+
+For the coins, the maximum drops only when the re-tossed coin was the only $1$ and comes up $0$. That has probability $\frac18\cdot\frac12=\frac1{16}$ for each coin, and $3\cdot\frac1{16}=\frac3{16}$, the same as before. For a maximum of a thousand numbers, only the coordinate that holds the maximum can lower it. The other $999$ cost nothing. That makes the positive-part form strong for maxima, and for the longest increasing subsequence, which is a kind of maximum.
+
+Take the seven numbers $2,7,1,3,5,4,6$. The subsequence $2,3,5,6$ increases, and no five of the numbers do, so the longest increasing subsequence has length $4$. Figure~\ref{fig:v11-ch08-certificate} draws it. Now change one entry. If the entry is not one of $2,3,5,6$, the subsequence $2,3,5,6$ survives and the length stays at least $4$. If it is one of them, three survive. Only four of the seven positions can lower the length, and each by at most one.
+
+\begin{figure}[ht]
+\centering\fig{ch08-certificate}
+\caption{The sequence $2,7,1,3,5,4,6$. A longest increasing subsequence provides a certificate: the four highlighted positions already force the length to be at least four. Replacing other positions cannot destroy this particular subsequence. Replacing one highlighted position can destroy at most one of its entries.}
+\label{fig:v11-ch08-certificate}
+\end{figure}
 
 \begin{proposition}[increasing subsequences have small variance]\label{prop:lisvar}
 Let $X_1,\dots,X_n$ be i.i.d.\ uniform on $[0,1]$ and $L_n$ the length of their longest increasing subsequence. Then $\sqrt n\le\mathbb EL_n\le2e\sqrt n+1$ and
 $\operatorname{Var}L_n\le\mathbb EL_n$.
 \end{proposition}
 \begin{proof}
-Ties have probability $0$, and the order of the $X_i$ is a uniform random permutation. \emph{Mean.} By the Erd\H os--Szekeres theorem (Volume~1, Theorem~4.5), a sequence of
-$n$ distinct numbers with no increasing subsequence longer than $L$ and no decreasing one longer than $D$ has $n\le LD$. So $L_n+D_n\ge2\sqrt{L_nD_n}\ge2\sqrt n$; reversing
-the sequence shows that $L_n$ and $D_n$ have the same law, so $\mathbb EL_n\ge\sqrt n$. The upper bound is Exercise~\ref{ex:lismean}.
+Ties have probability $0$, and the order of the $X_i$ is a uniform random permutation.
+
+\emph{Mean.} By the Erd\H os--Szekeres theorem (Volume~1, Theorem~4.5), a sequence of
+$n$ distinct numbers with no increasing subsequence longer than $L$ and no decreasing one longer than $D$ has $n\le LD$. Let $D_n$ be the length of the longest decreasing subsequence. Then $L_n+D_n\ge2\sqrt{L_nD_n}\ge2\sqrt n$. Reversing
+the sequence shows that $L_n$ and $D_n$ have the same law, so $2\mathbb EL_n\ge2\sqrt n$. The upper bound is Exercise~\ref{ex:lismean}.
+
 \emph{Variance.} Fix a rule choosing one longest increasing subsequence $I$ of $X$. If $i\notin I$, replacing $X_i$ leaves $I$ increasing, so $L_n^{(i)}\ge L_n$. If $i\in I$, the
-replacement lowers $L_n$ by at most $1$. So $\sum_i(L_n-L_n^{(i)})_+^2\le|I|=L_n$, and Theorem~\ref{thm:efronstein} gives $\operatorname{Var}L_n\le\mathbb EL_n$.
+replacement lowers $L_n$ by at most $1$. So $\sum_i(L_n-L_n^{(i)})_+^2\le|I|=L_n$, and the positive-part form of Theorem~\ref{thm:efronstein} gives $\operatorname{Var}L_n\le\mathbb EL_n$.
 \end{proof}
 
-Thus $\mathbb EL_n$ is of order $\sqrt n$, and the standard deviation is $O(n^{1/4})$. Chebyshev's inequality gives the corresponding fluctuation bound in probability, not a deterministic bound on every permutation. This was the question asked by Stanis\l aw Ulam in 1961, and the story ends at the close of
-the chapter.
+So $\mathbb EL_n$ is of order $\sqrt n$, and the standard deviation is $O(n^{1/4})$. Chebyshev's inequality turns that into a statement in probability: most permutations have $L_n$ within a few multiples of $n^{1/4}$ of the mean. For $n=300$ the proposition gives $17.3\le\mathbb EL_{300}\le95.2$. A simulation of $20{,}000$ random permutations gives a mean of $30.6$ and a standard deviation of $2.1$, well inside the bound $\sqrt{30.6}\approx5.5$. Stanis\l aw Ulam asked about $L_n$ in 1961. The story ends at the close of the chapter.
 
-\section{Exponential bounds: McDiarmid's inequality}
+\section{Bounded differences: McDiarmid's inequality}
+
+A variance gives tails through Chebyshev's inequality, and those tails are slow. For the empty bins, Chebyshev with the exact variance $9.74$ gives $P(|Y-36.6|\ge15)\le9.74/225\approx0.043$. The true probability is about $1.2\times10^{-6}$. To do better we reveal the inputs one at a time, as in the reminder, and watch the running average.
+
+\begin{examplex}[three balls, revealed one at a time]\label{c8:ex:threeballs}
+Throw $3$ balls into $3$ bins and let $F$ be the number of empty bins. Before anything is revealed, each bin is empty with probability $(\frac23)^3$, so $M_0=\mathbb EF=3\cdot\frac8{27}=\frac89$.
+
+Reveal ball $1$. Its bin is now occupied. Each of the other two bins is empty with probability $(\frac23)^2=\frac49$. So $M_1=\frac89$, whichever bin ball $1$ chose.
+
+Reveal ball $2$. If it joins ball $1$, two bins remain open, each empty at the end with probability $\frac23$, so $M_2=\frac43$. If it lands elsewhere, one bin remains, empty with probability $\frac23$, so $M_2=\frac23$. The possible values of $M_2$ lie in an interval of length $\frac43-\frac23=\frac23$.
+
+Reveal ball $3$. From $M_2=\frac43$ the final count is $2$ or $1$. From $M_2=\frac23$ it is $1$ or $0$. In both cases the possible values lie in an interval of length $1$.
+
+Each step moves the running average inside an interval of length at most $1$, because one ball moves the count by at most one. Azuma's inequality uses the interval $[M_{k-1}-1,M_{k-1}+1]$, of length $2$. Hoeffding's lemma uses the true interval, of length $1$. That factor of two in length is a factor of four in the exponent.
+\end{examplex}
 
 \begin{theorem}[McDiarmid]\label{thm:mcdiarmid}
 Suppose $|f(x)-f(x^{(i)})|\le c_i$ for all $x$, all $i$ and all replacements of the $i$-th coordinate, and let $C=\sum_ic_i^2>0$. Then for $t>0$,
@@ -79,29 +148,79 @@ P\bigl(f(X)-\mathbb Ef(X)\ge t\bigr)\le e^{-2t^2/C},\qquad P\bigl(|f(X)-\mathbb 
 \]
 \end{theorem}
 \begin{proof}
-If all $c_i=0$, $f$ is constant, and both deviation probabilities are zero for $t>0$. For $C>0$, use $g_k$ and $\Delta_k$ as in the previous proof ($f$ is bounded, since changing coordinates one at a time moves it by at most $\sum c_i$), fix $x_1,\dots,x_{k-1}$. As a
-function of $z$, $g_k(x_1,\dots,x_{k-1},z)$ is an average over the later coordinates of functions whose values, as $z$ varies, lie in an interval of length $c_k$; so it
-takes values in an interval of length $c_k$, and its $\mu_k$-mean is $g_{k-1}(x_1,\dots,x_{k-1})$. By Hoeffding's lemma,
+If all $c_i=0$, $f$ is constant, and both deviation probabilities are zero for $t>0$. So let $C>0$. Changing the coordinates one at a time moves $f$ by at most $\sum c_i$, so $f$ is bounded. Use $g_k$ and $\Delta_k$ as in the previous proof.
+
+\emph{One step.} Fix $x_1,\dots,x_{k-1}$. As a
+function of $z$, $g_k(x_1,\dots,x_{k-1},z)$ is an average over the later coordinates of functions of $z$ whose values lie in an interval of length $c_k$. So
+it takes values in an interval of length $c_k$, and its $\mu_k$-mean is $g_{k-1}(x_1,\dots,x_{k-1})$. By Hoeffding's lemma,
 \[
 \int e^{\lambda(g_k(x_1,\dots,x_{k-1},z)-g_{k-1}(x_1,\dots,x_{k-1}))}\,\mu_k(\dd z)\le e^{\lambda^2c_k^2/8}.
 \]
-Integrating out $x_n$, then $x_{n-1}$, and so on (Fubini), $\mathbb Ee^{\lambda(f(X)-\mathbb Ef(X))}=\mathbb Ee^{\lambda(\Delta_1+\dots+\Delta_n)}\le e^{\lambda^2C/8}$. Markov's inequality with
-$\lambda=4t/C$ gives $e^{-\lambda t+\lambda^2C/8}=e^{-2t^2/C}$. Apply this to $-f$ for the lower tail.
+\emph{All steps.} Integrate out $x_n$, then $x_{n-1}$, and so on (Fubini). Each integration costs one factor $e^{\lambda^2c_k^2/8}$, so $\mathbb Ee^{\lambda(f(X)-\mathbb Ef(X))}=\mathbb Ee^{\lambda(\Delta_1+\dots+\Delta_n)}\le e^{\lambda^2C/8}$.
+
+\emph{The tail.} Markov's inequality gives $P(f(X)-\mathbb Ef(X)\ge t)\le e^{-\lambda t+\lambda^2C/8}$. With
+$\lambda=4t/C$ this is $e^{-2t^2/C}$. Apply the same bound to $-f$ for the lower tail.
 \end{proof}
+
+Back to $100$ balls in $100$ bins. The coordinates are the balls, $c_i=1$ and $C=100$. McDiarmid gives
+\[
+P(|Y-36.6|\ge15)\le2e^{-2\cdot225/100}=2e^{-4.5}\approx0.022.
+\]
+Azuma's form gives only $2e^{-225/200}\approx0.65$, and Chebyshev $0.043$. The true value is $1.2\times10^{-6}$. Figure~\ref{c8:fig:tails} compares all four for every $t$ up to $20$. McDiarmid knows only that each ball moves the count by at most one. It does not know the variance, so it is not sharp. But its tail is Gaussian, and from about $t=14$ on it beats Chebyshev with the exact variance.
+
+\begin{figure}[ht]\centering\fig{c08-tails}
+\caption{The tail $P(|Y-\mathbb EY|\ge t)$ for the number $Y$ of empty bins, $100$ balls in $100$ bins, on a logarithmic scale. Dots: the exact values. Solid: McDiarmid's bound $2e^{-2t^2/100}$. Dotted: the Azuma form $2e^{-t^2/200}$. Dashed: Chebyshev with the exact variance. The Gaussian bounds bend down; Chebyshev's flattens out.}
+\label{c8:fig:tails}
+\end{figure}
 
 Compared with Volume~4, the exponent improves by a factor of $4$, because Hoeffding's lemma sees that each increment lies in an interval of length $c_k$, not in
 $[-c_k,c_k]$. For the $m=10^6$ balls in $n=10^6$ bins of Volume~4, the probability that the number of empty bins deviates from its mean by $5000$ drops from at most
 $2e^{-12.5}$ to at most $2e^{-50}$.
 
-\section{Gaussian concentration}
+\section{Gaussian concentration: no dimension in the bound}
 
-Let $Z$ be a standard Gaussian vector in $\R^n$ and $\gamma$ its law. We work with functions in the class $\mathcal C$ of $C^2$ functions on $\R^n$ whose values and first and
-second partial derivatives are bounded by $Ce^{c|x|}$ for some constants: Gaussian expectations of such functions are finite, and we may differentiate under them
+Let $Z$ be a standard Gaussian vector in $\R^n$: its coordinates are independent standard Gaussians. Then $\mathbb E|Z|^2=n$. In dimension $n=10^6$ the length $|Z|$ is close to $1000$.
+
+\begin{think}
+How close? Guess the standard deviation of $|Z|$ in dimension one million. Is it about $0.7$, about $30$, or about $1000$?
+\end{think}
+
+\begin{examplex}[the length of a Gaussian vector]\label{c8:ex:rayleigh}
+In the plane, $|Z|$ has density $re^{-r^2/2}$ on $r>0$. So $\mathbb E|Z|=\int_0^\infty r^2e^{-r^2/2}\dd r=\sqrt{\pi/2}\approx1.2533$, while $\mathbb E|Z|^2=2$. The variance is $2-\frac\pi2\approx0.429$.
+
+In dimension $n$ the same computation in polar coordinates gives $\mathbb E|Z|=\sqrt2\,\Gamma(\frac{n+1}2)/\Gamma(\frac n2)$. For $n=100$ this is $9.97503$, and the variance is $100-9.97503^2\approx0.499$. For $n=10^6$ the mean is $999.99975$ and the variance is $0.499$ again.
+\end{examplex}
+
+So the first guess was right: the standard deviation is about $0.7$ in every dimension. The length is a function of $n$ coordinates, and none of them matters much. There is a cleaner way to say ``none matters much'' for Gaussian inputs: the length is $1$-Lipschitz, $\bigl||z|-|w|\bigr|\le|z-w|$. The main theorem of this section, Theorem~\ref{thm:gaussconc}, uses only that.
+
+The tool is a way of smoothing a function step by step until it is constant. We work with functions in the class $\mathcal C$ of $C^2$ functions on $\R^n$ whose values and first and
+second partial derivatives are bounded by $Ce^{c|x|}$ for some constants. Gaussian expectations of such functions are finite, and we may differentiate under them
 (dominated convergence). The \emph{Ornstein--Uhlenbeck semigroup} is
 \[
 P_th(x)=\mathbb E\,h\bigl(e^{-t}x+\sqrt{1-e^{-2t}}\,Z\bigr),\qquad t\ge0.
 \]
-It interpolates between $P_0h=h$ and $P_\infty h=\mathbb Eh(Z)$: for each $x$, $P_th(x)\to\mathbb Eh(Z)$ as $t\to\infty$ by dominated convergence.
+It pulls the point $x$ towards $0$ by the factor $e^{-t}$ and adds just enough Gaussian noise to keep the variance at one. It interpolates between $P_0h=h$ and $P_\infty h=\mathbb Eh(Z)$: for each $x$, $P_th(x)\to\mathbb Eh(Z)$ as $t\to\infty$ by dominated convergence. Here is one function, smoothed by hand.
+
+\begin{examplex}[smoothing $x^2$]\label{c8:ex:ouquad}
+Take $n=1$ and $h(x)=x^2$. Write $\sigma_t^2=1-e^{-2t}$. Since $Z$ has mean $0$ and variance $1$,
+\[
+P_th(x)=\mathbb E\bigl(e^{-t}x+\sigma_tZ\bigr)^2=e^{-2t}x^2+1-e^{-2t}.
+\]
+The parabola flattens towards the constant $1=\mathbb EZ^2$ (Figure~\ref{c8:fig:ouflatten}). Four facts can be read off.
+\begin{itemize}
+\item The mean is kept: $\mathbb EP_th(Z)=e^{-2t}+1-e^{-2t}=1=\mathbb Eh(Z)$.
+\item The slope shrinks: $(P_th)'(x)=2e^{-2t}x$. Also $P_t(h')(x)=\mathbb E\,2(e^{-t}x+\sigma_tZ)=2e^{-t}x$, so $(P_th)'=e^{-t}P_t(h')$.
+\item With $Lu=u''-xu'$, we get $L(P_th)=2e^{-2t}-2e^{-2t}x^2$, which is exactly $\frac{\partial}{\partial t}P_th$.
+\item Check the variance inequality proved below: $\operatorname{Var}Z^2=\mathbb EZ^4-1=2$, and $\mathbb E(h'(Z))^2=\mathbb E\,4Z^2=4$. Indeed $2\le4$.
+\end{itemize}
+\end{examplex}
+
+\begin{figure}[ht]\centering\fig{c08-ou-flatten}
+\caption{The Ornstein--Uhlenbeck semigroup applied to $h(x)=x^2$. The curves are $P_th(x)=e^{-2t}x^2+1-e^{-2t}$ for $t=0,\frac14,\frac12,1,2$. Each curve has the same Gaussian mean, $1$, and its slope is smaller by the factor $e^{-2t}$. As $t$ grows the function becomes the constant $\mathbb EZ^2=1$.}
+\label{c8:fig:ouflatten}
+\end{figure}
+
+The four facts hold for every function in $\mathcal C$.
 
 \begin{lemma}[Ornstein--Uhlenbeck calculus]\label{lem:ou}
 For $h,g\in\mathcal C$ and $t\ge0$, with $Lh=\Delta h-x\cdot\nabla h$:
@@ -113,15 +232,22 @@ For $h,g\in\mathcal C$ and $t\ge0$, with $Lh=\Delta h-x\cdot\nabla h$:
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-Write $\sigma_t=\sqrt{1-e^{-2t}}$ and $Y=e^{-t}x+\sigma_tZ$. (i) If $Z'$ is an independent copy of $Z$, then $e^{-t}Z'+\sigma_tZ$ is centred Gaussian with covariance $(e^{-2t}+\sigma_t^2)I=I$.
-(ii) Differentiate under the expectation. (iv) Apply the Gaussian integration-by-parts calculation of Lemma~\ref{lem:stein}(i) in the $i$-th coordinate to $u=g\,\partial_ih$. Its bounded-derivative hypothesis is not needed here: the exponential growth bounds on $u$ and $\partial_i u$ make the Gaussian-weighted integrals absolutely convergent and the boundary terms vanish. Integrate over the other coordinates by Fubini:
-$\mathbb E[\partial_ig\,\partial_ih+g\,\partial_i^2h]=\mathbb E[Z_ig\,\partial_ih]$; sum over $i$. (iii) For $t>0$, by the chain rule, $\frac{\partial}{\partial t}P_th(x)=\mathbb E\bigl[\nabla h(Y)\cdot(-e^{-t}x+\sigma_t'Z)\bigr]$.
+Write $\sigma_t=\sqrt{1-e^{-2t}}$ and $Y=e^{-t}x+\sigma_tZ$.
+
+(i) Let $Z'$ be an independent copy of $Z$. Then $e^{-t}Z'+\sigma_tZ$ is centred Gaussian with covariance $(e^{-2t}+\sigma_t^2)I=I$, so it has the law of $Z$.
+
+(ii) Differentiate under the expectation.
+
+(iv) Apply the Gaussian integration-by-parts calculation of Lemma~\ref{lem:stein}(i) in the $i$-th coordinate to $u=g\,\partial_ih$. Its bounded-derivative hypothesis is not needed here: the exponential growth bounds on $u$ and $\partial_i u$ make the Gaussian-weighted integrals absolutely convergent, and the boundary terms vanish. Integrate over the other coordinates by Fubini:
+$\mathbb E[\partial_ig\,\partial_ih+g\,\partial_i^2h]=\mathbb E[Z_ig\,\partial_ih]$. Sum over $i$.
+
+(iii) For $t>0$, by the chain rule, $\frac{\partial}{\partial t}P_th(x)=\mathbb E\bigl[\nabla h(Y)\cdot(-e^{-t}x+\sigma_t'Z)\bigr]$.
 Gaussian integration by parts in $Z$ turns $\mathbb E[\partial_ih(Y)Z_i]$ into $\sigma_t\mathbb E[\partial_i^2h(Y)]$, and $\sigma_t\sigma_t'=e^{-2t}$. So
 $\frac{\partial}{\partial t}P_th=e^{-2t}P_t(\Delta h)-e^{-t}x\cdot P_t(\nabla h)$, which by (ii) is $\Delta P_th-x\cdot\nabla P_th$. This expression extends continuously to $t=0$ by dominated convergence, giving the right derivative at zero.
 \end{proof}
 
-The semigroup trades time for smoothness: it starts from $h$, ends at a constant, and along the way (ii) shrinks gradients at rate $e^{-t}$. Integrating the change
-over time gives two inequalities.
+The semigroup trades time for smoothness. It starts from $h$, ends at a constant, and along the way (ii) shrinks gradients at rate $e^{-t}$. Add up the change
+over all time and you get two inequalities.
 
 \begin{theorem}[Gaussian Poincar\'e and logarithmic Sobolev inequalities]\label{thm:gausslsi}
 For $f\in\mathcal C$,
@@ -134,7 +260,9 @@ For $h=e^G$ with $G\in C^2$ having bounded first and second derivatives, writing
 \]
 \end{theorem}
 \begin{proof}
-Write $u_t=P_th$. We use $\phi(u)=u^2$ for the variance proof and $\phi(u)=u\log u$ for the entropy proof. In the first case $u_t$ and its derivatives have exponential growth bounds uniform in $t\ge0$. In the second, boundedness of $\nabla G$ gives both $h(x)\le C e^{c|x|}$ and $h(x)\ge C^{-1}e^{-c|x|}$. The same type of upper and lower bounds hold for $u_t$, uniformly in $t$, by the explicit Gaussian averaging formula. The first and second derivatives of $u_t$ have uniform exponential bounds as well. These estimates give integrable Gaussian dominators for the differentiations, integration by parts and endpoint limits below, including the logarithm and reciprocal of $u_t$ in the entropy case. By Lemma~\ref{lem:ou}(iii) and (iv),
+\emph{Setup.} Write $u_t=P_th$. We use $\phi(u)=u^2$ for the variance proof and $\phi(u)=u\log u$ for the entropy proof. In the first case $u_t$ and its derivatives have exponential growth bounds uniform in $t\ge0$. In the second, boundedness of $\nabla G$ gives both $h(x)\le C e^{c|x|}$ and $h(x)\ge C^{-1}e^{-c|x|}$. The same type of upper and lower bounds hold for $u_t$, uniformly in $t$, by the explicit Gaussian averaging formula. The first and second derivatives of $u_t$ have uniform exponential bounds as well. These estimates give integrable Gaussian dominators for the differentiations, integration by parts and endpoint limits below, including the logarithm and reciprocal of $u_t$ in the entropy case.
+
+\emph{The flow.} By Lemma~\ref{lem:ou}(iii) and (iv),
 \[
 \frac{\dd}{\dd t}\mathbb E\phi(u_t(Z))=\mathbb E\bigl[\phi'(u_t)Lu_t\bigr]=-\mathbb E\bigl[\phi''(u_t)|\nabla u_t|^2\bigr].
 \]
@@ -142,18 +270,20 @@ Integrating from $0$ to $\infty$ and using $u_t\to\mathbb Eh(Z)$,
 \begin{equation}\label{eq:ouint}
 \mathbb E\phi(h(Z))-\phi(\mathbb Eh(Z))=\int_0^\infty\mathbb E\bigl[\phi''(u_t)|\nabla u_t|^2\bigr]\dd t.
 \end{equation}
-\emph{Poincar\'e.} Take $h=f$ and $\phi(u)=u^2$. By (ii) and Jensen, $|\nabla u_t|^2=e^{-2t}|P_t\nabla f|^2\le e^{-2t}P_t(|\nabla f|^2)$, whose expectation is $e^{-2t}\mathbb E|\nabla f(Z)|^2$
-by (i). So the right side of~\eqref{eq:ouint} is at most $\int_0^\infty2e^{-2t}\dd t\,\mathbb E|\nabla f|^2$.
+\emph{Poincar\'e.} Take $h=f$ and $\phi(u)=u^2$, so the left side of~\eqref{eq:ouint} is the variance. By (ii) and Jensen, $|\nabla u_t|^2=e^{-2t}|P_t\nabla f|^2\le e^{-2t}P_t(|\nabla f|^2)$, whose expectation is $e^{-2t}\mathbb E|\nabla f(Z)|^2$
+by (i). So the right side of~\eqref{eq:ouint} is at most $\int_0^\infty2e^{-2t}\dd t\,\mathbb E|\nabla f|^2=\mathbb E|\nabla f|^2$.
 
 \emph{Log-Sobolev.} Here $h>0$, $h\in\mathcal C$, and we take $\phi(u)=u\log u$, $\phi''(u)=\frac1u$. By (ii) and the Cauchy--Schwarz inequality for the expectation defining $P_t$,
 \[
 |\nabla u_t|=e^{-t}|P_t\nabla h|\le e^{-t}P_t|\nabla h|=e^{-t}P_t\Bigl(\frac{|\nabla h|}{\sqrt h}\sqrt h\Bigr)\le e^{-t}\Bigl(P_t\frac{|\nabla h|^2}h\Bigr)^{1/2}(P_th)^{1/2}.
 \]
-So $\frac{|\nabla u_t|^2}{u_t}\le e^{-2t}P_t\frac{|\nabla h|^2}h$, and~\eqref{eq:ouint} with (i) gives $\operatorname{Ent}(h)\le\int_0^\infty e^{-2t}\dd t\,\mathbb E\frac{|\nabla h|^2}h$.
+So $\frac{|\nabla u_t|^2}{u_t}\le e^{-2t}P_t\frac{|\nabla h|^2}h$, and~\eqref{eq:ouint} with (i) gives $\operatorname{Ent}(h)\le\int_0^\infty e^{-2t}\dd t\,\mathbb E\frac{|\nabla h|^2}h=\frac12\mathbb E\frac{|\nabla h|^2}h$.
 \end{proof}
 
-The logarithmic Sobolev inequality is due to Leonard Gross (1975), and the semigroup proof is in the spirit of Bakry and \'Emery. Its strength is that it
-tensorizes without loss and turns into concentration by a two-line argument found by Ira Herbst in an unpublished letter.
+For a linear function $h(x)=a\cdot x+b$ the Poincar\'e inequality is an equality (Exercise~\ref{ex:v11-ch08-ou-linear}). For $x^2$ it gave $2\le4$, as in the worked example.
+
+The logarithmic Sobolev inequality is due to Leonard Gross (1975), and the semigroup proof is in the spirit of Dominique Bakry and Michel \'Emery. Its strength is that it
+passes to products without loss, and it turns into concentration by a two-line argument that Ira Herbst found and sent in a letter that was never published.
 
 \begin{theorem}[Gaussian concentration]\label{thm:gaussconc}
 Let $F:\R^n\to\R$ be $L$-Lipschitz for the Euclidean norm, with $L>0$. Then for $t>0$,
@@ -162,25 +292,30 @@ P\bigl(F(Z)-\mathbb EF(Z)\ge t\bigr)\le e^{-t^2/2L^2},\qquad\operatorname{Var}F(
 \]
 \end{theorem}
 \begin{proof}
-If $L=0$, $F$ is constant and the variance and deviation probabilities vanish. Otherwise divide by $L$ to reduce to $L=1$. \emph{Smooth case.} Suppose first that $F$ is $C^2$ with bounded second derivatives; being $1$-Lipschitz, $|\nabla F|\le1$. The Poincar\'e inequality gives
-$\operatorname{Var}F\le1$. For $\lambda>0$ let $H(\lambda)=\mathbb Ee^{\lambda F(Z)}$. The log-Sobolev inequality for $h=e^{\lambda F}$, for which $|\nabla h|^2/h=\lambda^2|\nabla F|^2h\le\lambda^2h$, reads
+If $L=0$, $F$ is constant and the variance and deviation probabilities vanish. Otherwise divide by $L$ to reduce to $L=1$.
+
+\emph{Smooth case.} Suppose first that $F$ is $C^2$ with bounded second derivatives. Being $1$-Lipschitz, it has $|\nabla F|\le1$. The Poincar\'e inequality gives
+$\operatorname{Var}F\le1$. For $\lambda>0$ let $H(\lambda)=\mathbb Ee^{\lambda F(Z)}$. Apply the log-Sobolev inequality to $h=e^{\lambda F}$, for which $|\nabla h|^2/h=\lambda^2|\nabla F|^2h\le\lambda^2h$. Since $\operatorname{Ent}(h)=\lambda H'(\lambda)-H(\lambda)\log H(\lambda)$, it reads
 \[
 \lambda H'(\lambda)-H(\lambda)\log H(\lambda)\le\frac{\lambda^2}2H(\lambda)
 \]
-(Herbst's argument). Divide by $\lambda^2H$: the function $K(\lambda)=\frac1\lambda\log H(\lambda)$ satisfies $K'(\lambda)\le\frac12$, and $K(\lambda)\to\frac{H'(0)}{H(0)}=\mathbb EF$ as $\lambda\to0$. So
-$\log\mathbb Ee^{\lambda(F-\mathbb EF)}\le\frac{\lambda^2}2$, and Markov's inequality with $\lambda=t$ gives $e^{-t^2/2}$.
+(Herbst's argument). Divide by $\lambda^2H$: the function $K(\lambda)=\frac1\lambda\log H(\lambda)$ satisfies $K'(\lambda)\le\frac12$. Also $K(\lambda)\to\frac{H'(0)}{H(0)}=\mathbb EF$ as $\lambda\to0$. So $K(\lambda)\le\mathbb EF+\frac\lambda2$, that is,
+$\log\mathbb Ee^{\lambda(F-\mathbb EF)}\le\frac{\lambda^2}2$. Markov's inequality with $\lambda=t$ gives $e^{-t^2/2}$.
 
-\emph{General case.} Let $W$ be a standard Gaussian vector independent of $Z$ and $F_\varepsilon(x)=\mathbb EF(x+\varepsilon W)$. It is $1$-Lipschitz, $|F_\varepsilon-F|\le\varepsilon\mathbb E|W|\le\varepsilon\sqrt n$, and it
+\emph{General case.} Smooth $F$ by a little Gaussian noise. Let $W$ be a standard Gaussian vector independent of $Z$ and $F_\varepsilon(x)=\mathbb EF(x+\varepsilon W)$. It is $1$-Lipschitz, and $|F_\varepsilon-F|\le\varepsilon\mathbb E|W|\le\varepsilon\sqrt n$. It
 is $C^2$ with bounded second derivatives: differentiating the Gaussian density of $x+\varepsilon W$ twice,
 $\partial_i\partial_jF_\varepsilon(x)=\varepsilon^{-2}\mathbb E[(F(x+\varepsilon W)-F(x))(W_iW_j-\delta_{ij})]$, bounded by $\varepsilon^{-1}\mathbb E[|W|\,|W_iW_j-\delta_{ij}|]$. For $0<2\varepsilon\sqrt n<t$,
-$P(F-\mathbb EF\ge t)\le P(F_\varepsilon-\mathbb EF_\varepsilon\ge t-2\varepsilon\sqrt n)\le e^{-(t-2\varepsilon\sqrt n)^2/2}$ and $\operatorname{Var}F\le(1+\varepsilon\sqrt n)^2$ (Minkowski's inequality for the standard deviations of $F_\varepsilon$ and $F-F_\varepsilon$); let $\varepsilon\to0$.
+\[
+P(F-\mathbb EF\ge t)\le P(F_\varepsilon-\mathbb EF_\varepsilon\ge t-2\varepsilon\sqrt n)\le e^{-(t-2\varepsilon\sqrt n)^2/2},
+\]
+and $\operatorname{Var}F\le(1+\varepsilon\sqrt n)^2$ (Minkowski's inequality for the standard deviations of $F_\varepsilon$ and $F-F_\varepsilon$). Let $\varepsilon\to0$.
 \end{proof}
 
 The bound does not depend on the dimension. Two consequences show what that means.
 
 \begin{example}[the thin shell]\label{ex:thinshell}
-$F(z)=|z|$ is $1$-Lipschitz, so $|Z|$ deviates from its mean by more than $t$ with probability at most $2e^{-t^2/2}$, while $\mathbb E|Z|^2=n$ and $\sqrt n-1\le\mathbb E|Z|\le\sqrt n$
-(Exercise~\ref{ex:thinshellmean}). A Gaussian vector in dimension $10^6$ has a length within $3$ of its mean, which is between $999$ and $1000$, with probability at least $0.97$: its
+$F(z)=|z|$ is $1$-Lipschitz, so $|Z|$ deviates from its mean by more than $t$ with probability at most $2e^{-t^2/2}$. Also $\mathbb E|Z|^2=n$ and $\sqrt n-1\le\mathbb E|Z|\le\sqrt n$
+(Exercise~\ref{ex:thinshellmean}). So a Gaussian vector in dimension $10^6$ has a length within $3$ of its mean, which is between $999$ and $1000$, with probability at least $1-2e^{-4.5}\ge0.97$. Its
 law is a thin shell, not a fuzzy ball (Figure~\ref{fig:thinshell}).
 \end{example}
 
@@ -200,9 +335,21 @@ Cauchy--Schwarz), so $\max_iG_i$ fluctuates around its mean by $O(1)$, \emph{wha
 
 \section{Random projections: Johnson--Lindenstrauss}
 
-A data set of $N$ points in $\R^d$, with $d$ huge (documents as word counts, images as pixels, users as ratings), must be stored and searched by distance. William Johnson
+A data set of $N$ points in $\R^d$, with $d$ huge, must be stored and searched by distance. Documents become word counts, images become pixels, users become lists of ratings. William Johnson
 and Joram Lindenstrauss proved in 1984, as a lemma in a paper about extending Lipschitz maps, that a \emph{random} linear map to dimension $k=O(\varepsilon^{-2}\log N)$
 preserves all pairwise distances up to a factor $1\pm\varepsilon$. The dimension $d$ does not appear.
+
+\begin{think}
+A million documents, each a vector of ten million word counts. You want a random linear map to fewer dimensions that keeps every one of the $5\times10^{11}$ pairwise distances within $10\%$. Guess how many dimensions you need: a hundred, ten thousand, or a million?
+\end{think}
+
+Start with one vector. Let $A$ be a $k\times d$ matrix of independent $N(0,\frac1k)$ entries and $u$ a fixed unit vector.
+
+\begin{examplex}[one vector, projected]\label{c8:ex:onevector}
+Each coordinate of $\sqrt k\,Au$ is $\sum_jg_{ij}u_j$ with $g_{ij}$ independent standard Gaussians. It is Gaussian with variance $\sum_ju_j^2=1$, and different rows are independent. So $k|Au|^2$ is a sum of $k$ squares of independent standard Gaussians: a chi-square variable with $k$ degrees of freedom. It has mean $k$ and variance $2k$. So $|Au|^2$ has mean $1$ and standard deviation $\sqrt{2/k}$.
+
+For $k=100$ the standard deviation is $0.14$. From the chi-square law, $|Au|^2$ falls outside $[0.9,1.1]$ with probability $0.479$. For $k=1000$ the standard deviation is $0.045$ and that probability is $0.025$. Ten times the dimension divides the failure probability by about twenty. The decay is exponential in $k$, and the next lemma proves it.
+\end{examplex}
 
 \begin{lemma}[chi-square tails]\label{lem:chisq}
 Let $Q=Z_1^2+\dots+Z_k^2$ with $Z_i$ independent standard Gaussians, and $0<\varepsilon<1$. Then
@@ -211,10 +358,23 @@ P\bigl(Q\ge(1+\varepsilon)k\bigr)\le e^{-\frac k2(\frac{\varepsilon^2}2-\frac{\v
 \]
 \end{lemma}
 \begin{proof}
-$\mathbb Ee^{\theta Z^2}=(1-2\theta)^{-1/2}$ for $\theta<\frac12$ (a Gaussian integral). Upper tail: with $\theta=\frac\varepsilon{2(1+\varepsilon)}$, Markov gives
-$P(Q\ge(1+\varepsilon)k)\le(1-2\theta)^{-k/2}e^{-\theta(1+\varepsilon)k}=\bigl((1+\varepsilon)e^{-\varepsilon}\bigr)^{k/2}$, and $\log(1+\varepsilon)-\varepsilon\le-\frac{\varepsilon^2}2+\frac{\varepsilon^3}3$. Lower tail: with
-$\theta=\frac\varepsilon{2(1-\varepsilon)}$, $P(Q\le(1-\varepsilon)k)\le\mathbb Ee^{-\theta Q}e^{\theta(1-\varepsilon)k}=\bigl((1-\varepsilon)e^{\varepsilon}\bigr)^{k/2}$, and $\log(1-\varepsilon)+\varepsilon\le-\frac{\varepsilon^2}2$.
+A Gaussian integral gives $\mathbb Ee^{\theta Z^2}=(1-2\theta)^{-1/2}$ for $\theta<\frac12$.
+
+\emph{Upper tail.} With $\theta=\frac\varepsilon{2(1+\varepsilon)}$, Markov gives
+\[
+P(Q\ge(1+\varepsilon)k)\le(1-2\theta)^{-k/2}e^{-\theta(1+\varepsilon)k}=\bigl((1+\varepsilon)e^{-\varepsilon}\bigr)^{k/2},
+\]
+and $\log(1+\varepsilon)-\varepsilon\le-\frac{\varepsilon^2}2+\frac{\varepsilon^3}3$.
+
+\emph{Lower tail.} With
+$\theta=\frac\varepsilon{2(1-\varepsilon)}$,
+\[
+P(Q\le(1-\varepsilon)k)\le\mathbb Ee^{-\theta Q}e^{\theta(1-\varepsilon)k}=\bigl((1-\varepsilon)e^{\varepsilon}\bigr)^{k/2},
+\]
+and $\log(1-\varepsilon)+\varepsilon\le-\frac{\varepsilon^2}2$.
 \end{proof}
+
+For $k=1000$ and $\varepsilon=0.1$ the lemma bounds the two tails by $0.097$ and $0.082$. The exact values are $0.015$ and $0.011$. The bound is loose by a constant factor, but its exponent has the right form, and the exponent is all the next theorem needs.
 
 \begin{theorem}[Johnson--Lindenstrauss]\label{thm:jl}
 Let $x_1,\dots,x_N\in\R^d$, $0<\varepsilon<1$, and $k>\frac{4\log N}{\varepsilon^2/2-\varepsilon^3/3}$. Let $A$ be a $k\times d$ matrix of independent $N(0,\frac1k)$ entries. Then with probability
@@ -224,13 +384,19 @@ at least $1-N^2e^{-\frac k2(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3)}>0$, fo
 \]
 \end{theorem}
 \begin{proof}
-For a fixed unit vector $u$, the coordinates of $\sqrt kAu$ are independent standard Gaussians (each is $\sum_jg_{ij}u_j$ with $g_{ij}$ i.i.d.\ $N(0,1)$ and $\sum u_j^2=1$),
-so $k|Au|^2$ has the law of $Q$ in Lemma~\ref{lem:chisq}, and $|Au|^2\notin[1-\varepsilon,1+\varepsilon]$ with probability at most $2e^{-\frac k2(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3)}$. Apply this to $u=(x_i-x_j)/|x_i-x_j|$ for all distinct pairs of point values. Coincident points satisfy the conclusion identically. There are at most $\binom N2<N^2/2$ nonzero differences, and use the union bound. The probability is positive by the choice of $k$.
+For a fixed unit vector $u$, the worked example above shows that $k|Au|^2$ has the law of $Q$ in Lemma~\ref{lem:chisq}. So $|Au|^2\notin[1-\varepsilon,1+\varepsilon]$ with probability at most $2e^{-\frac k2(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3)}$; the upper-tail exponent is the smaller of the two. Apply this to $u=(x_i-x_j)/|x_i-x_j|$ for all pairs of distinct point values. Coincident points satisfy the conclusion identically. There are at most $\binom N2<N^2/2$ nonzero differences, so the union bound gives the stated probability. It is positive by the choice of $k$, because $N^2e^{-\frac k2(\frac{\varepsilon^2}2-\frac{\varepsilon^3}3)}<N^2e^{-2\log N}=1$.
 \end{proof}
 
-For a million points and $\varepsilon=0.1$ the theorem asks for $k\ge11\,842$, independent of $d$: a database of a million documents described by ten million word counts
-can be compressed more than eight hundredfold and still be searched by distance. The constant is not the point; the logarithm is. In practice one uses $\pm1$ entries or sparse
-matrices, which are faster and satisfy the same lemma (Achlioptas, 2003).
+Now the guess. For a million points and $\varepsilon=0.1$ the theorem asks for $k\ge11\,842$, whatever $d$ is. A database of a million documents described by ten million word counts
+can be compressed more than eight hundredfold and still be searched by distance. The constant is not the point; the logarithm is. A billion points would need only $1.5$ times as many dimensions. In practice one uses $\pm1$ entries or sparse
+matrices, which are faster and satisfy the same lemma (Dimitris Achlioptas, 2003).
+
+\begin{figure}[ht]\centering\fig{c08-jl}
+\caption{Forty sparse random vectors in dimension $d=5000$, projected by a Gaussian matrix to $k=50$ and to $k=800$ dimensions. The histograms show the ratio $|Ax-Ay|^2/|x-y|^2$ for all $780$ pairs. At $k=50$ only $37\%$ of the ratios fall in the shaded band $1\pm0.1$; at $k=800$, $94\%$ do. The width of the histogram depends on $k$, not on $d$.}
+\label{c8:fig:jl}
+\end{figure}
+
+Figure~\ref{c8:fig:jl} shows the same effect on a small data set. The theorem's guarantee for $40$ points and $\varepsilon=0.1$ needs $k\ge3162$; at $k=800$ most pairs, but not all, are already inside the band.
 
 \section{Talagrand's convex distance}
 
@@ -330,18 +496,6 @@ In the proof of Theorem~\ref{thm:lisconc}, the certificate of $\ell(x)\ge s$ has
 give for $L_n$? For which other functions (the size of a largest clique in a random graph, the length of a shortest travelling salesman tour through random points) can
 you find small certificates?
 \end{think}
-
-\begin{figure}[ht]
-\centering\fig{ch08-reveal-tree}
-\caption{Revealing two independent fair signs gives a tree of conditional averages for $F=X_1+X_2$. The initial average is zero; each reveal changes it by at most one. The same reveal-and-control argument works for nonlinear bounded-difference functions.}
-\label{fig:v11-ch08-reveal-tree}
-\end{figure}
-
-\begin{figure}[ht]
-\centering\fig{ch08-certificate}
-\caption{A longest increasing subsequence provides a certificate: the four highlighted positions already force the length to be at least four. Replacing other positions cannot destroy this particular subsequence. Replacing one highlighted position can destroy at most one of its entries.}
-\label{fig:v11-ch08-certificate}
-\end{figure}
 
 \section{What we proved, and what comes next}
 

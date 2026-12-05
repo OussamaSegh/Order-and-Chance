@@ -1,25 +1,51 @@
-\chapter{Random Permutations and the Poisson--Dirichlet Law}
+\chapter{Cycles, Primes and the Broken Stick}
 \begin{center}\itshape
-Shuffle a deck of a million cards and look at its cycles. The small ones are independent Poisson variables; the big ones are a stick broken at random,\\
-again and again. Now take a random integer with a hundred digits and look at its prime factors on a logarithmic scale.\\
-Why should they be broken the same way as the cycles? They are: this is the most surprising universality of the book.
+Shuffle a deck of a million cards and follow its cycles. Take a random integer with a hundred digits\\
+and look at its prime factors on a logarithmic scale. Why should the two break into pieces of the same sizes?
 \end{center}
 
-A permutation partitions its elements into cycles; an integer partitions its logarithmic size among its prime factors. These two partitions arise from different finite models, yet their largest pieces have the same limiting law.
+Deal ten cards, labelled $1$ to $10$, into a row in shuffled order. Say the row reads
+\[
+4\quad7\quad8\quad9\quad3\quad6\quad10\quad5\quad2\quad1.
+\]
+Read it as a rule $\sigma$: the card in position $i$ is $\sigma(i)$. Follow card $1$. Position $1$ holds $4$, position $4$ holds $9$, then come $2$, $7$, $10$, and position $10$ holds $1$ again. That is a cycle of length $6$, written $(1\,4\,9\,2\,7\,10)$. Start again at the smallest label not yet seen, which is $3$: you get $3\to8\to5\to3$, a cycle of length $3$. Card $6$ sits in its own place. The ten cards split into cycles of lengths $6$, $3$ and $1$. Divide by $10$ and you have a stick of length $1$ broken into pieces $0.6$, $0.3$ and $0.1$.
 
-Golomb, Shepp and Lloyd studied the longest cycle of a uniform permutation. Dickman's earlier work on smooth integers produced the same function from a number-theoretic question. Billingsley proved the connection in 1972, and Kingman's Poisson--Dirichlet distributions provide the common language.
+An integer breaks a stick too. Take $n=1234567890=2\cdot3^2\cdot5\cdot3607\cdot3803$. Logarithms turn the product into a sum,
+\[
+\log n=\log2+2\log3+\log5+\log3607+\log3803,
+\]
+and dividing by $\log n$ gives pieces $0.033$, $0.105$, $0.077$, $0.391$ and $0.394$, which add up to $1$. Figure~\ref{c12:fig:two-sticks} draws both sticks.
 
-We first derive the exact cycle-type distribution and its Poisson conditioning relation. For the large cycles, a coupling with successive uniform breaks of a stick gives a direct limit theorem. The largest piece yields Dickman's delay equation. Finally we compare factorial moments of counts in intervals with the corresponding moments for large prime factors. This turns the common limiting law into a proof rather than an analogy.
+\begin{figure}[ht]
+\centering\fig{c12-two-sticks}
+\caption{Two broken sticks. Top: the cycles of the ten-card shuffle $\sigma$, each of length divided by $10$. Bottom: the prime powers of $1234567890$, each as $\log p^k$ divided by $\log1234567890$. The largest piece is rust. In both sticks the pieces add up to exactly $1$.}
+\label{c12:fig:two-sticks}
+\end{figure}
+
+One shuffle and one integer prove nothing. The surprise is about random ones. Shuffle $n$ cards uniformly, or pick an integer uniformly from $1$ to $x$, and let $n$ or $x$ grow. Then the large pieces of the two sticks have the same limiting law. For instance, the chance that one piece is longer than half the stick tends to $\log2\approx0.693$ in both cases. This chapter proves that, and the proof explains why.
+
+Four tools carry the argument. Cauchy's formula counts permutations by their cycle lengths, and it shows that the \emph{small} cycles behave like independent Poisson counts. Following one element at a time turns the \emph{long} cycles into a stick broken at uniform random points. The largest piece of that stick has a distribution function, Dickman's $\rho$, which solves a delay equation. Finally, the average number of pieces in an interval, and of pairs and triples of pieces, can be computed both for cycles and for primes. Those averages agree, and they determine the law.
+
+Karl Dickman, a Swedish actuary, met $\rho$ in 1930 while counting integers with no large prime factor. In 1964 Solomon Golomb, and in 1966 Larry Shepp and Stuart Lloyd, found that the longest cycle of a random permutation of $n$ elements has average length about $0.6243\,n$; the same constant had appeared in Dickman's work on the largest prime factor. Patrick Billingsley proved in 1972 that the two problems share one limit law, and John Kingman named it the Poisson--Dirichlet law in 1975.
+% PORTRAIT: Karl Dickman — the actuary whose 1930 paper on integers without large prime factors introduced the function rho.
 
 \begin{reminder}[from Volumes 4 and 6, and Chapters 3, 6 and 11]
 Volume~4, Proposition~6.13 writes the number of cycles as a sum of independent Bernoulli variables, with $P(B_k=1)=1/k$. The lengths in canonical cycle notation, each cycle opened at its smallest element, are Proposition~\ref{prop:firstcycle}. The total variation distance between laws on a countable set is
 $\|\mu-\nu\|=\max_A|\mu(A)-\nu(A)|=\frac12\sum_x|\mu(x)-\nu(x)|$ (Chapter~6). Chebyshev: $\pi(x)=O(\frac x{\log x})$ (Volume~6, Proposition~1.2). Mertens: $\sum_{p\le x}\frac1p=\log\log x+M+O(\frac1{\log x})$ (Volume~6, Theorem~1.5).
-Almost sure convergence implies convergence in law (Lemma~\ref{lem:together}).
+Almost sure convergence implies convergence in law (Lemma~\ref{lem:together}). Chapter~11 counted the cycles of a random permutation; this chapter measures their lengths.
 \end{reminder}
 
 \section{Small cycles are independent Poisson variables}
 
-For a permutation $\sigma$ of $\{1,\dots,n\}$, let $C_j(\sigma)$ be its number of cycles of length $j$, so that $\sum_jjC_j=n$. The vector $(C_1,\dots,C_n)$ is the \emph{cycle type} of $\sigma$.
+For a permutation $\sigma$ of $\{1,\dots,n\}$, let $C_j(\sigma)$ be its number of cycles of length $j$. Every element lies in exactly one cycle, so $\sum_jjC_j=n$. The vector $(C_1,\dots,C_n)$ is the \emph{cycle type} of $\sigma$. The ten-card shuffle above has $C_1=C_3=C_6=1$ and every other $C_j=0$. The first job is to count the permutations of a given type.
+
+\begin{examplex}[the type of $(1\,3)(2\,4\,5)$]\label{c12:ex:type23}
+How many permutations of $\{1,2,3,4,5\}$ have one cycle of length $2$ and one of length $3$, like $(1\,3)(2\,4\,5)$? Choose the pair for the $2$-cycle: $\binom52=10$ ways. The other three elements form a $3$-cycle in $2$ ways, $(a\,b\,c)$ or $(a\,c\,b)$. That makes $20$.
+
+Here is a second count that generalises. Write the five elements in a row, in any of $5!=120$ orders, and cut the row after the second place: $1\,3\,|\,2\,4\,5$ reads as $(1\,3)(2\,4\,5)$. Every permutation of the type arises. Each arises $2\cdot3=6$ times, because the $2$-cycle can be written from either of its elements and the $3$-cycle from any of its three. So there are $120/6=20$ of them again.
+\end{examplex}
+
+The same count, with one more factor, works for any type. If there are two cycles of the same length, they can also be listed in either order. That is the source of the $c_j!$ below.
 
 \begin{proposition}[Cauchy's formula]\label{prop:cauchy}
 If $c_1,\dots,c_n\ge0$ and $\sum_jjc_j=n$, the number of permutations of $\{1,\dots,n\}$ with cycle type $(c_1,\dots,c_n)$ is
@@ -28,58 +54,107 @@ If $c_1,\dots,c_n\ge0$ and $\sum_jjc_j=n$, the number of permutations of $\{1,\d
 \]
 \end{proposition}
 \begin{proof}
-Write the $n$ elements in a row, in one of $n!$ orders, and cut the row into $c_1$ blocks of length $1$, then $c_2$ blocks of length $2$, and so on. Read each block $(a_1\,a_2\cdots a_j)$ as a cycle. This gives a permutation of the required type, and every such permutation
-arises: list its cycles of length $1$, then those of length $2$, and so on. A given permutation arises exactly $\prod_jj^{c_j}c_j!$ times, since each cycle of length $j$ can be written starting from any of its $j$ elements, and the $c_j$ cycles of length $j$ can be listed in any of $c_j!$ orders.
+Write the $n$ elements in a row, in one of $n!$ orders. Cut the row into $c_1$ blocks of length $1$, then $c_2$ blocks of length $2$, and so on. Read each block $(a_1\,a_2\cdots a_j)$ as a cycle. This gives a permutation of the required type. Every such permutation arises: list its cycles of length $1$, then those of length $2$, and so on.
+
+A given permutation arises exactly $\prod_jj^{c_j}c_j!$ times. Each cycle of length $j$ can be written starting from any of its $j$ elements, and the $c_j$ cycles of length $j$ can be listed in any of $c_j!$ orders. Dividing $n!$ by this number gives the formula.
 \end{proof}
+
+For $n=4$ there are five types, and Figure~\ref{fig:v11-ch12-four-types} draws them. The counts are $6+8+3+6+1=24=4!$, as they must be. The type $2+2$ is the one where the extra factor shows: two $2$-cycles, so the denominator is $2^2\cdot2!=8$.
+
+\begin{figure}[ht]
+\centering\fig{c12-four-types}
+\caption{The five cycle types of a permutation of four elements, each drawn as its cycles, with the count from Cauchy's formula and the probability for a uniform permutation. Equal cycles contribute an extra factorial: two $2$-cycles give $2^2\cdot2!$ in the denominator. The counts add up to $24$.}
+\label{fig:v11-ch12-four-types}
+\end{figure}
+
+Cauchy's formula has a product shape. The factor $\frac{(1/j)^{c_j}}{c_j!}$ is, up to the constant $e^{-1/j}$, the probability that a Poisson variable with mean $\frac1j$ equals $c_j$. That suggests comparing the cycle counts with independent Poisson variables. Check the idea at $n=3$ before stating it.
+
+\begin{examplex}[three elements and three Poisson variables]\label{c12:ex:poisson3}
+Let $Z_1,Z_2,Z_3$ be independent Poisson variables with means $1$, $\frac12$ and $\frac13$, and put $T_3=Z_1+2Z_2+3Z_3$. There are three ways to get $T_3=3$: $(Z_1,Z_2,Z_3)=(3,0,0)$, $(1,1,0)$ or $(0,0,1)$. Write $H_3=1+\frac12+\frac13=\frac{11}6$. The three probabilities are
+\[
+e^{-H_3}\frac{1^3}{3!}=\frac{e^{-H_3}}6,\qquad e^{-H_3}\cdot1\cdot\frac12=\frac{e^{-H_3}}2,\qquad e^{-H_3}\cdot\frac13=\frac{e^{-H_3}}3.
+\]
+They add up to $e^{-H_3}(\frac16+\frac12+\frac13)=e^{-H_3}\approx0.160$. Given $T_3=3$, the three outcomes therefore have probabilities $\frac16$, $\frac12$ and $\frac13$. Among the six permutations of $\{1,2,3\}$, one is the identity, three are transpositions and two are $3$-cycles. The proportions are $\frac16$, $\frac12$ and $\frac13$ again.
+\end{examplex}
 
 \begin{theorem}[the conditioning relation]\label{thm:conditioning}
 Let $Z_1,Z_2,\dots$ be independent, $Z_j$ Poisson with mean $\frac1j$, and $T_n=\sum_{j=1}^njZ_j$. Then $P(T_n=n)=e^{-H_n}$, and the cycle type of a uniform random permutation of $\{1,\dots,n\}$ has the law of $(Z_1,\dots,Z_n)$ conditioned on $T_n=n$.
 \end{theorem}
 \begin{proof}
-For $c=(c_1,\dots,c_n)$, $P(Z_1=c_1,\dots,Z_n=c_n)=\prod_je^{-1/j}\frac{j^{-c_j}}{c_j!}=e^{-H_n}\prod_j\frac{j^{-c_j}}{c_j!}$. If $\sum_jjc_j=n$, Proposition~\ref{prop:cauchy} says that the probability of type $c$ is $\prod_j\frac{j^{-c_j}}{c_j!}$, which is $e^{H_n}P(Z=c)$.
-Summing over all types gives $1=e^{H_n}P(T_n=n)$, and then $P(C=c)=P(Z=c)/P(T_n=n)=P(Z=c\mid T_n=n)$.
+For $c=(c_1,\dots,c_n)$,
+\[
+P(Z_1=c_1,\dots,Z_n=c_n)=\prod_je^{-1/j}\frac{j^{-c_j}}{c_j!}=e^{-H_n}\prod_j\frac{j^{-c_j}}{c_j!}.
+\]
+If $\sum_jjc_j=n$, Proposition~\ref{prop:cauchy} says that the probability of type $c$ is $\prod_j\frac{j^{-c_j}}{c_j!}$, which is $e^{H_n}P(Z=c)$. Summing over all types gives $1=e^{H_n}P(T_n=n)$. Then $P(C=c)=P(Z=c)/P(T_n=n)=P(Z=c\mid T_n=n)$.
 \end{proof}
 
-The condition $T_n=n$ is a single linear constraint on the first $n$ independent variables, and it should not matter much to the first few of them. To make this precise we need the proportion $q_b(k)$ of permutations of $\{1,\dots,k\}$ with no cycle of length $\le b$
-(with $q_b(0)=1$). For $b=1$ these are the derangements, and $q_1(k)\to e^{-1}$ by Volume~4, Proposition~2.3.
+\begin{think}
+A deck of a million cards is shuffled uniformly. Call two cards \emph{swapped} if each sits in the other's place, a $2$-cycle. Which is more likely: no swapped pair, or exactly one? Guess the two probabilities before reading on.
+\end{think}
+
+The condition $T_n=n$ is a single linear constraint on $n$ independent variables. It should hardly affect the first few of them. To make this precise we need the proportion $q_b(k)$ of permutations of $\{1,\dots,k\}$ with no cycle of length $\le b$, with $q_b(0)=1$. For $b=1$ these are the derangements, and $q_1(k)\to e^{-1}$ by Volume~4, Proposition~2.3.
+
+\begin{examplex}[no cycle shorter than three]\label{c12:ex:q2}
+Take $b=2$: no fixed points and no $2$-cycles. For $k=3$ only the two $3$-cycles qualify, so $q_2(3)=\frac26$. For $k=4$ only the six $4$-cycles do, so $q_2(4)=\frac6{24}=\frac14$. For $k=5$, a $3$-cycle or a $4$-cycle would leave one or two elements, and those can only form cycles of length at most $2$; so only the $24$ five-cycles count, and $q_2(5)=\frac15$. For $k=6$ there are $120$ six-cycles and, by Cauchy's formula, $\frac{720}{3^2\cdot2!}=40$ permutations of type $3+3$. So $q_2(6)=\frac{160}{720}=\frac29\approx0.2222$. Compare $e^{-1-1/2}=e^{-3/2}\approx0.2231$. Figure~\ref{c12:fig:qb} continues the computation.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c12-qb}
+\caption{The proportion $q_b(k)$ of permutations of $k$ elements with no cycle of length at most $b$, for $b=1$ (charcoal), $b=2$ (rust) and $b=3$ (grey). Each settles on the dashed level $e^{-H_b}$ after a few wobbles, and by $k=12$ the dots and the lines agree to three decimals. Where dots coincide, two values are equal: $q_1(3)=q_2(3)=\frac13$ and $q_2(4)=q_3(4)=\frac14$.}
+\label{c12:fig:qb}
+\end{figure}
 
 \begin{lemma}\label{lem:qb}
 For every fixed $b\ge1$, $q_b(k)\to e^{-H_b}$ as $k\to\infty$.
 \end{lemma}
 \begin{proof}
-By Proposition~\ref{prop:cauchy}, $q_b(k)=\sum\prod_{j>b}\frac{j^{-c_j}}{c_j!}$, the sum over the $(c_j)_{j>b}$ with $\sum_jjc_j=k$. For $0\le x<1$, all terms being nonnegative, we may sum in any order:
+By Proposition~\ref{prop:cauchy}, $q_b(k)=\sum\prod_{j>b}\frac{j^{-c_j}}{c_j!}$, the sum over the $(c_j)_{j>b}$ with $\sum_jjc_j=k$. For $0\le x<1$ all terms are nonnegative, so we may sum in any order:
 \[
 \sum_{k\ge0}q_b(k)x^k=\prod_{j>b}\sum_{c\ge0}\frac{(x^j/j)^c}{c!}=\exp\Bigl(\sum_{j>b}\frac{x^j}j\Bigr)=\frac{g(x)}{1-x},\qquad g(x)=\exp\Bigl(-\sum_{j\le b}\frac{x^j}j\Bigr),
 \]
-using $\sum_{j\ge1}\frac{x^j}j=-\log(1-x)$. Expand $g(x)=\sum_ig_ix^i$: the exponential of a polynomial is an entire function, and $\sum_i|g_i|\le\exp(\sum_{j\le b}\frac1j)<\infty$. Comparing coefficients, $q_b(k)=\sum_{i\le k}g_i$, which converges to $\sum_ig_i=g(1)=e^{-H_b}$.
+using $\sum_{j\ge1}\frac{x^j}j=-\log(1-x)$. Expand $g(x)=\sum_ig_ix^i$. The exponential of a polynomial is an entire function, and $\sum_i|g_i|\le\exp(\sum_{j\le b}\frac1j)<\infty$. Dividing by $1-x$ takes partial sums, so comparing coefficients gives $q_b(k)=\sum_{i\le k}g_i$. This converges to $\sum_ig_i=g(1)=e^{-H_b}$.
 \end{proof}
+
+Check the formula against the example. For $b=2$, $g(x)=e^{-x-x^2/2}=1-x+0\cdot x^2+\frac13x^3-\frac1{12}x^4-\frac1{20}x^5+\frac1{45}x^6-\cdots$. The partial sums are $1,0,0,\frac13,\frac14,\frac15,\frac29$, exactly the values counted by hand.
 
 \begin{theorem}\label{thm:smallcycles}
 For every fixed $b$, the law of $(C_1,\dots,C_b)$ for a uniform permutation of $\{1,\dots,n\}$ converges in total variation, as $n\to\infty$, to the law of $(Z_1,\dots,Z_b)$, independent Poisson variables with means $1,\frac12,\dots,\frac1b$.
 \end{theorem}
 \begin{proof}
-Let $n>b$, $c=(c_1,\dots,c_b)$ and $m=\sum_{j\le b}jc_j$. Split $T_n=T_b+T_{b,n}$ with $T_{b,n}=\sum_{b<j\le n}jZ_j$, independent of $(Z_1,\dots,Z_b)$. By Theorem~\ref{thm:conditioning},
+\emph{Setup.} Let $n>b$, $c=(c_1,\dots,c_b)$ and $m=\sum_{j\le b}jc_j$. Split $T_n=T_b+T_{b,n}$ with $T_{b,n}=\sum_{b<j\le n}jZ_j$, which is independent of $(Z_1,\dots,Z_b)$. By Theorem~\ref{thm:conditioning},
 \[
 \begin{gathered}
 P\bigl((C_1,\dots,C_b)=c\bigr)=\frac{P\bigl((Z_1,\dots,Z_b)=c,\ T_{b,n}=n-m\bigr)}{P(T_n=n)}\\=P\bigl((Z_1,\dots,Z_b)=c\bigr)\frac{P(T_{b,n}=n-m)}{e^{-H_n}}.
 \end{gathered}
 \]
-For $0\le k\le n$, the event $T_{b,n}=k$ forces $Z_j=0$ for $j>k$, so
+\emph{The large variables.} For $0\le k\le n$, the event $T_{b,n}=k$ forces $Z_j=0$ for $j>k$, so
 \[
 P(T_{b,n}=k)=\sum\prod_{b<j\le k}e^{-1/j}\frac{j^{-c_j}}{c_j!}\prod_{k<j\le n}e^{-1/j}=e^{-(H_n-H_b)}q_b(k),
 \]
-the sum over the $(c_j)_{b<j\le k}$ with $\sum jc_j=k$. Hence, for $m\le n$, $P((C_1,\dots,C_b)=c)=P((Z_1,\dots,Z_b)=c)\,e^{H_b}q_b(n-m)$, and by Lemma~\ref{lem:qb} the ratio tends to $1$ for every fixed $c$. So the probability functions converge
-pointwise. Write $p_n(c)$ and $p(c)$ for them; then $(p(c)-p_n(c))^+\le p(c)$, and dominated convergence gives $\sum_c(p(c)-p_n(c))^+\to0$. Since both sum to $1$, $\sum_c|p(c)-p_n(c)|=2\sum_c(p(c)-p_n(c))^+\to0$.
+the sum over the $(c_j)_{b<j\le k}$ with $\sum jc_j=k$. Hence, for $m\le n$,
+\[
+P\bigl((C_1,\dots,C_b)=c\bigr)=P\bigl((Z_1,\dots,Z_b)=c\bigr)\,e^{H_b}q_b(n-m),
+\]
+and by Lemma~\ref{lem:qb} the ratio tends to $1$ for every fixed $c$.
+
+\emph{From points to total variation.} So the probability functions converge pointwise. Write $p_n(c)$ and $p(c)$ for them. Then $(p(c)-p_n(c))^+\le p(c)$, and dominated convergence gives $\sum_c(p(c)-p_n(c))^+\to0$. Both functions sum to $1$, so $\sum_c|p(c)-p_n(c)|=2\sum_c(p(c)-p_n(c))^+\to0$.
 \end{proof}
 
-So a shuffled deck of a million cards has, approximately, a Poisson$(1)$ number of fixed points, an independent Poisson$(\frac12)$ number of transpositions, an independent Poisson$(\frac13)$ number of $3$-cycles, and so on. The approximation is remarkably good: Richard Arratia and Simon Tavar\'e
-showed in 1992 that the total variation distance tends to $0$ superexponentially fast in $\frac nb$. But it says nothing about the long cycles, which hold almost all the elements: $\mathbb E\sum_{j\le b}jZ_j=b$, while the
-permutation has $n$ elements. For them we need another picture.
+Now answer the question about swapped pairs. The number of $2$-cycles is close to Poisson with mean $\frac12$. So no swapped pair has probability about $e^{-1/2}\approx0.607$, and exactly one has probability about $\frac12e^{-1/2}\approx0.303$. No swap is twice as likely as one. The approximation is already excellent for ten cards: by Cauchy's formula, the exact probabilities are $0.60651$ and $0.30339$, against $0.60653$ and $0.30327$.
+
+So a shuffled deck of a million cards has, approximately, a Poisson$(1)$ number of fixed points, an independent Poisson$(\frac12)$ number of $2$-cycles, an independent Poisson$(\frac13)$ number of $3$-cycles, and so on. Richard Arratia and Simon Tavar\'e showed in 1992 that the total variation distance tends to $0$ faster than exponentially in $\frac nb$. But the theorem says nothing about the long cycles, and they hold almost all the elements: $\mathbb E\sum_{j\le b}jZ_j=b$, while the permutation has $n$ elements. The long cycles need another picture.
 
 \section{The broken stick}
 
-Order the cycles of $\sigma$ as in the canonical notation: first the cycle containing $1$, then the cycle containing the smallest element not yet seen, and so on. Let $L_1,L_2,\dots$ be their lengths, with $L_i=0$ once the cycles are exhausted. Let $R_i=n-L_1-\dots-L_i$ be the number of
-elements not in the first $i$ cycles.
+Order the cycles of $\sigma$ as in the canonical notation: first the cycle containing $1$, then the cycle containing the smallest element not yet seen, and so on. This is how we read the ten-card shuffle in the opening. Let $L_1,L_2,\dots$ be the lengths of these cycles, with $L_i=0$ once the cycles are exhausted. Let $R_i=n-L_1-\dots-L_i$ be the number of elements not in the first $i$ cycles. For the ten-card shuffle, $(L_1,L_2,L_3)=(6,3,1)$ and $(R_1,R_2,R_3)=(4,1,0)$.
+
+\begin{think}
+In a uniform random permutation of a million elements, how long is the cycle that contains the element $1$? Is it typically about $\log n\approx14$, about $\sqrt n=1000$, or comparable to $n$ itself? Guess, then count the case $n=4$ below.
+\end{think}
+
+\begin{examplex}[the cycle of $1$ among four elements]\label{c12:ex:firstcycle4}
+Sort the $24$ permutations of $\{1,2,3,4\}$ by the length $k$ of the cycle through $1$. For $k=1$, the element $1$ is fixed and the other three are permuted freely: $3!=6$ permutations. For $k=2$, choose the partner of $1$ in $3$ ways and permute the other two in $2$ ways: $6$. For $k=3$, the cycle is $(1\,a\,b)$ with $(a,b)$ an ordered pair of distinct elements, $3\cdot2=6$ choices, and the last element is fixed: $6$. For $k=4$, the cycle is $(1\,a\,b\,c)$, $3!=6$ choices. Each length has probability exactly $\frac14$.
+\end{examplex}
 
 \begin{proposition}\label{prop:firstcycle}
 For a uniform permutation of $\{1,\dots,n\}$, $P(L_1=k)=\frac1n$ for $k=1,\dots,n$. Given the first cycle, the permutation induced on the other $n-L_1$ elements is uniform. Consequently, for $k_1,\dots,k_r\ge1$ with $k_1+\dots+k_r\le n$,
@@ -88,25 +163,41 @@ P(L_1=k_1,\dots,L_r=k_r)=\prod_{i=1}^r\frac1{n-k_1-\dots-k_{i-1}}.
 \]
 \end{proposition}
 \begin{proof}
-A permutation whose cycle through $1$ is $(1\,a_2\cdots a_k)$ is determined by the ordered list $a_2,\dots,a_k$ of distinct elements other than $1$, and by an arbitrary permutation of the $n-k$ others. So for each of the $\frac{(n-1)!}{(n-k)!}$ possible first cycles of length
-$k$ there are exactly $(n-k)!$ permutations: this proves both the conditional uniformity and $P(L_1=k)=\frac{(n-1)!}{n!}=\frac1n$. The second cycle is the cycle, in the uniform permutation of the remaining $n-k_1$ elements, of the smallest of them; so the same argument gives
-$P(L_2=k_2\mid L_1=k_1)=\frac1{n-k_1}$, and so on by induction.
+A permutation whose cycle through $1$ is $(1\,a_2\cdots a_k)$ is determined by the ordered list $a_2,\dots,a_k$ of distinct elements other than $1$, and by an arbitrary permutation of the $n-k$ others. So for each of the $\frac{(n-1)!}{(n-k)!}$ possible first cycles of length $k$ there are exactly $(n-k)!$ permutations. This proves the conditional uniformity, and it gives $P(L_1=k)=\frac{(n-1)!}{n!}=\frac1n$.
+
+The second cycle is the cycle, in the uniform permutation of the remaining $n-k_1$ elements, of the smallest of them. So the same argument gives $P(L_2=k_2\mid L_1=k_1)=\frac1{n-k_1}$, and so on by induction.
 \end{proof}
 
-Here is a way to produce these lengths with a knife. Take independent $U_1,U_2,\dots$ uniform on $(0,1]$ and set
+So the guess ``comparable to $n$'' was right. The cycle of a given element has a uniform length. A random permutation of a million elements puts the element $1$ in a cycle of length more than $500\,000$ with probability $\frac12$.
+
+The proposition is a recipe. The first cycle takes a uniform share of the $n$ elements. The second takes a uniform share of what is left, and so on. A continuous version of that recipe needs a knife. Take independent $U_1,U_2,\dots$ uniform on $(0,1]$ and set
 \[
 V_1=U_1,\qquad V_i=U_i\prod_{j<i}(1-U_j),\qquad W_i=\prod_{j\le i}(1-U_j).
 \]
-Break a stick of length $1$ at a uniform point and keep the piece $V_1$; break the rest, of length $W_1$, at a uniform point and keep the piece $V_2$; and so on. The sequence $(V_i)$ has the \emph{GEM law} (after Griffiths, Engen and McCloskey, who met it in genetics and ecology). Its
-decreasing rearrangement $V_{(1)}\ge V_{(2)}\ge\cdots$ has, by definition, the \emph{Poisson--Dirichlet law} $\mathrm{PD}(1)$.
+Break a stick of length $1$ at a uniform point and keep the piece $V_1$. Break the rest, of length $W_1$, at a uniform point and keep the piece $V_2$. Go on. The sequence $(V_i)$ has the \emph{GEM law}, after Griffiths, Engen and McCloskey, who met it in genetics and ecology. Its decreasing rearrangement $V_{(1)}\ge V_{(2)}\ge\cdots$ has, by definition, the \emph{Poisson--Dirichlet law} $\mathrm{PD}(1)$.
 
 \begin{lemma}\label{lem:gem}
 Almost surely, every $V_i$ is positive, $W_r\downarrow0$ and $\sum_iV_i=1$. For every $a$, $P(V_i=a)=0$.
 \end{lemma}
 \begin{proof}
-$V_i>0$ since $U_i>0$ and $U_j<1$ almost surely. $W_r$ decreases, and $\mathbb EW_r=2^{-r}\to0$, so its limit has expectation $0$ (bounded convergence) and is $0$ almost surely. By induction $\sum_{i\le r}V_i=1-W_r$, which gives the sum. Finally $U_i$ is independent of $W_{i-1}>0$
-and has a continuous law, so $P(V_i=a)=\mathbb E\bigl[P(U_i=a/W_{i-1}\mid W_{i-1})\bigr]=0$.
+$V_i>0$ since $U_i>0$ and $U_j<1$ almost surely. $W_r$ decreases, and $\mathbb EW_r=2^{-r}\to0$, so its limit has expectation $0$ (bounded convergence) and is $0$ almost surely. By induction $\sum_{i\le r}V_i=1-W_r$, which gives the sum. Finally $U_i$ is independent of $W_{i-1}>0$ and has a continuous law, so $P(V_i=a)=\mathbb E\bigl[P(U_i=a/W_{i-1}\mid W_{i-1})\bigr]=0$.
 \end{proof}
+
+The continuous stick and the cycles can be cut with the same knife. Round each cut up to a whole number of elements.
+
+\begin{examplex}[one knife, two sticks]\label{c12:ex:coupling10}
+Take $n=10$ and suppose the knife gives $U_1=0.37$, $U_2=0.81$, $U_3=0.5$. On the continuous stick the pieces are
+\[
+V_1=0.37,\qquad V_2=0.81\cdot0.63=0.5103,\qquad V_3=0.5\cdot0.63\cdot0.19=0.05985,
+\]
+with $W_3=0.05985$ left over. On the ten elements, the first cycle takes $L_1=\lceil10\cdot0.37\rceil=4$ elements and leaves $R_1=6$. The second takes $L_2=\lceil6\cdot0.81\rceil=\lceil4.86\rceil=5$ and leaves $R_2=1$. The third takes $L_3=\lceil1\cdot0.5\rceil=1$, and nothing is left. So $\frac{L_i}{10}=0.4,0.5,0.1$. The differences from $V_i$ are $0.03$, $0.0103$ and $0.04015$. Each rounding costs at most one element, so at most $\frac1{10}$ per break. Figure~\ref{c12:fig:coupling} shows the two sticks.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c12-coupling}
+\caption{The same three cuts on the continuous stick (top) and on ten elements (bottom). Each cut on the bottom is rounded up to a whole element, so the pieces drift apart by at most $\frac1{10}$ per cut. The white end of the top stick is the remainder $W_3$, which the next cuts would share.}
+\label{c12:fig:coupling}
+\end{figure}
 
 \begin{theorem}[the cycle lengths are a broken stick]\label{thm:gemcoupling}
 With the $U_i$ above, define $R_0=n$ and, recursively, $L_i=\lceil R_{i-1}U_i\rceil$, $R_i=R_{i-1}-L_i$. Then $(L_i)_{i\ge1}$ has the law of the canonical cycle lengths of a uniform permutation of $\{1,\dots,n\}$, and for every $i$,
@@ -115,13 +206,13 @@ With the $U_i$ above, define $R_0=n$ and, recursively, $L_i=\lceil R_{i-1}U_i\rc
 \]
 \end{theorem}
 \begin{proof}
-If $R_{i-1}=m\ge1$, then $\lceil mU_i\rceil$ is uniform on $\{1,\dots,m\}$ conditionally on the preceding lengths; this follows from the independence of $U_i$ from those lengths. If $m=0$, $L_i=0$. So $P(L_1=k_1,\dots,L_r=k_r)$ is the product of Proposition~\ref{prop:firstcycle}, for every $r$: the two sequences have the same law.
+\emph{The law.} If $R_{i-1}=m\ge1$, then $\lceil mU_i\rceil$ is uniform on $\{1,\dots,m\}$ conditionally on the preceding lengths, because $U_i$ is independent of them. If $m=0$, $L_i=0$. So $P(L_1=k_1,\dots,L_r=k_r)$ is the product of Proposition~\ref{prop:firstcycle}, for every $r$, and the two sequences have the same law.
 
-For the bounds, let $e_i=|\frac{R_i}n-W_i|$, so $e_0=0$. Since $R_{i-1}U_i\le L_i<R_{i-1}U_i+1$,
+\emph{The bounds.} Let $e_i=|\frac{R_i}n-W_i|$, so $e_0=0$. Since $R_{i-1}U_i\le L_i<R_{i-1}U_i+1$, and $W_i=W_{i-1}(1-U_i)$,
 \[
-\begin{aligned}\frac{R_i}n-W_i&=\frac{R_{i-1}}n-\frac{L_i}n-W_{i-1}(1-U_i)\eqbr=\Bigl(\frac{R_{i-1}}n-W_{i-1}\Bigr)(1-U_i)-\Bigl(\frac{L_i}n-\frac{R_{i-1}U_i}n\Bigr),\end{aligned}
+\begin{aligned}\frac{R_i}n-W_i&=\frac{R_{i-1}}n-\frac{L_i}n-W_{i-1}(1-U_i)\eqbr=\Bigl(\frac{R_{i-1}}n-W_{i-1}\Bigr)(1-U_i)-\Bigl(\frac{L_i}n-\frac{R_{i-1}U_i}n\Bigr).\end{aligned}
 \]
-so $e_i\le e_{i-1}+\frac1n$ and $e_i\le\frac in$. Similarly $|\frac{L_i}n-V_i|\le U_i\,e_{i-1}+\frac1n\le\frac in$.
+The last bracket lies in $[0,\frac1n)$. So $e_i\le e_{i-1}+\frac1n$, and $e_i\le\frac in$. Similarly $\frac{L_i}n-V_i=\bigl(\frac{L_i}n-\frac{R_{i-1}U_i}n\bigr)+U_i\bigl(\frac{R_{i-1}}n-W_{i-1}\bigr)$, so $|\frac{L_i}n-V_i|\le\frac1n+U_i\,e_{i-1}\le\frac in$.
 \end{proof}
 
 \begin{figure}[ht]
@@ -131,15 +222,18 @@ pieces $V_{(1)},V_{(2)},\dots$ of the coupled broken stick of Theorem~\ref{thm:g
 \label{fig:sticks}
 \end{figure}
 
-The first piece is uniform, so the cycle of a given element has a uniform length: a random permutation of a million elements puts the element $1$ in a cycle of length more than $500\,000$ with probability $\frac12$. To compare the \emph{largest} cycles we sort.
+Figure~\ref{fig:sticks} runs the coupling with $n=1000$. The canonical order puts the cycle of $1$ first, and that cycle need not be the longest. To compare the \emph{largest} cycles with the largest pieces, we sort both sequences. Sorting does not spread errors, by the next lemma.
 
 \begin{lemma}\label{lem:sortlip}
 For a sequence $x=(x_i)$ of nonnegative numbers tending to $0$, let $x_{(1)}\ge x_{(2)}\ge\cdots$ be its terms in decreasing order (with multiplicity, followed by zeros if $x$ has finitely many nonzero terms). Then $|x_{(k)}-y_{(k)}|\le\sup_i|x_i-y_i|$ for every $k$.
 \end{lemma}
 \begin{proof}
-$x_{(k)}=\max_S\min_{i\in S}x_i$, the maximum over the sets $S$ of $k$ indices: a set of $k$ indices contains an index of rank at least $k$, so the minimum is at most $x_{(k)}$, and the indices of the $k$ largest terms give equality. The maximum is attained, because only finitely many terms exceed any positive level. Let
-$\varepsilon=\sup_i|x_i-y_i|$ and $S$ attain the maximum for $x$; then $y_{(k)}\ge\min_{i\in S}y_i\ge\min_{i\in S}x_i-\varepsilon=x_{(k)}-\varepsilon$. By symmetry, $|x_{(k)}-y_{(k)}|\le\varepsilon$.
+First, $x_{(k)}=\max_S\min_{i\in S}x_i$, the maximum over the sets $S$ of $k$ indices. Indeed, a set of $k$ indices contains an index of rank at least $k$, so its minimum is at most $x_{(k)}$, and the indices of the $k$ largest terms give equality. The maximum is attained, because only finitely many terms exceed any positive level.
+
+Let $\varepsilon=\sup_i|x_i-y_i|$ and let $S$ attain the maximum for $x$. Then $y_{(k)}\ge\min_{i\in S}y_i\ge\min_{i\in S}x_i-\varepsilon=x_{(k)}-\varepsilon$. By symmetry, $|x_{(k)}-y_{(k)}|\le\varepsilon$.
 \end{proof}
+
+For example, $x=(0.5,0.3,0.2)$ and $y=(0.28,0.52,0.2)$ differ by $0.22$ in the first two places, but their sorted versions $(0.5,0.3,0.2)$ and $(0.52,0.28,0.2)$ differ by only $0.02$. Sorting can only help.
 
 \begin{theorem}[Poisson--Dirichlet limit for cycles]\label{thm:pdcycles}
 Let $L_{(1)}\ge L_{(2)}\ge\cdots$ be the cycle lengths of a uniform permutation of $\{1,\dots,n\}$ in decreasing order. In the coupling of Theorem~\ref{thm:gemcoupling},
@@ -149,9 +243,12 @@ Let $L_{(1)}\ge L_{(2)}\ge\cdots$ be the cycle lengths of a uniform permutation 
 In particular, for every $m$, $(\frac{L_{(1)}}n,\dots,\frac{L_{(m)}}n)$ converges in law to $(V_{(1)},\dots,V_{(m)})$.
 \end{theorem}
 \begin{proof}
-Fix $r$. For $i\le r$, $|\frac{L_i}n-V_i|\le\frac rn$. For $i>r$, both $\frac{L_i}n\le\frac{R_r}n\le W_r+\frac rn$ and $V_i\le W_r$ lie in $[0,W_r+\frac rn]$, so they differ by at most $W_r+\frac rn$. Apply Lemma~\ref{lem:sortlip}. The infimum tends to $0$: given $\varepsilon$, choose $r$ with
-$W_r<\varepsilon$ (Lemma~\ref{lem:gem}), then $n$ with $\frac rn<\varepsilon$. Almost sure convergence implies convergence in law.
+Fix $r$. For $i\le r$, $|\frac{L_i}n-V_i|\le\frac rn$ by Theorem~\ref{thm:gemcoupling}. For $i>r$, both $\frac{L_i}n\le\frac{R_r}n\le W_r+\frac rn$ and $V_i\le W_r$ lie in $[0,W_r+\frac rn]$, so they differ by at most $W_r+\frac rn$. Apply Lemma~\ref{lem:sortlip}.
+
+The infimum tends to $0$. Given $\varepsilon$, choose $r$ with $W_r<\varepsilon$ (Lemma~\ref{lem:gem}), then $n$ with $\frac rn<\varepsilon$. Almost sure convergence implies convergence in law.
 \end{proof}
+
+The theorem says two things. The rounding error of the first $r$ cuts is at most $\frac rn$, which is tiny when $n$ is large. Everything after the first $r$ cuts lives in a remainder of length about $W_r$, which is tiny when $r$ is large. Choose $r$ first, then $n$.
 
 \section{Dickman's function}
 

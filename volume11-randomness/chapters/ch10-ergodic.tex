@@ -6,29 +6,88 @@ It is the strong law of large numbers without independence; it tells us what the
 and, in Furstenberg's hands, it proves that a set of integers of positive density contains three terms in arithmetic progression.
 \end{center}
 
-A time average follows one orbit; a space average samples the whole probability space. A measure-preserving map leaves the distribution unchanged at each step, but that alone does not force these averages to agree: an orbit may be trapped in one invariant part.
+Take a calculator and the number $\pi-3=0.14159\ldots$. Press $1/x$ and write down the integer part. It is $7$. Subtract the $7$ and press $1/x$ again. This time the integer part is $15$. Keep going and you get $1$, then $292$, then $1,1,1,2,1,3$. These are the digits of the continued fraction of $\pi$ from Volume~2:
+\[
+\pi=[3;7,15,1,292,1,1,1,2,1,3,\dots].
+\]
+Each press of the key is one step of a single map, $x\mapsto\frac1x-\lfloor\frac1x\rfloor$. The digits are what you read off along the orbit of one point.
 
-In 1931 Koopman represented a measure-preserving transformation by an operator on a Hilbert space. Von Neumann proved convergence in mean square, and Birkhoff proved almost-everywhere convergence. The limiting average depends on the invariant information in the system and is constant when the system is ergodic.
+A computer goes further. Of the first $1000$ digits, $413$ equal $1$ and $178$ equal $2$. Figure~\ref{c10:fig:pidigits} sets the count of each digit beside the number $\log_2\bigl(1+\frac1{k(k+2)}\bigr)$, which is $0.415$ for $k=1$ and $0.170$ for $k=2$. The geometric mean of the thousand digits is $2.663$. Nobody has proved anything about the digits of $\pi$ in this direction. The numbers are still not arbitrary. They are what almost every real number does, and this chapter proves it.
 
-We begin with recurrence and Kac's mean return-time formula, then prove Birkhoff's theorem through the maximal ergodic lemma. Continued fractions provide the first application: the Gauss map has an invariant probability, and ergodicity gives digit frequencies and the growth rate of convergents. The second application is arithmetic: Furstenberg turns a set of integers into a shift system and uses recurrence to prove Roth's theorem. Volume~14 gives a Fourier-analytic proof.
+\begin{figure}[ht]
+\centering\fig{c10-pi-digits}
+\caption{How often each digit $k=1,\dots,8$ appears among the first $1000$ continued fraction digits of $\pi$ (grey), beside the frequency $\log_2\bigl(1+\frac1{k(k+2)}\bigr)$ that almost every number has (rust). About $41\%$ of the digits are $1$. Nobody knows whether $\pi$ is one of the typical numbers; its first thousand digits behave as if it were.}
+\label{c10:fig:pidigits}
+\end{figure}
+
+The count of digits is a \emph{time average}: one point, followed for a long time. The prediction is a \emph{space average}: all points of $(0,1)$ at once, weighted by a probability. The epigraph asks when the two agree. A map that leaves the probability unchanged is not enough. If the space splits into two pieces and every orbit stays in its own piece, then one orbit only learns about its own piece. The systems that cannot be split are called \emph{ergodic}. For them, Birkhoff's theorem of 1931 says that the two averages agree for almost every starting point.
+
+That is the strong law of large numbers again, with independence replaced by something much weaker. Chapter~9 ended with de Finetti's theorem: an exchangeable sequence is a mixture of independent ones. A mixture is the simplest system that splits, and it is the second example below.
+
+The chapter needs four tools. Recurrence says that a set of positive probability is visited again, and Kac's formula says how soon on average. A three-line inequality, the maximal ergodic lemma, carries the proof of Birkhoff's theorem. The Gauss map has an invariant probability, and that gives the digit counts of almost every number. Last, functions split into a part that rotates and a part that averages out. Furstenberg used that splitting in 1977 to prove that a set of integers of positive density contains three terms in arithmetic progression.
 
 \begin{reminder}[from Volumes 2, 4, 7 and 8, and Chapter 9]
 Volume~2 (Proposition~9.1 and Theorem~9.2): for irrational $x=[0;a_1,a_2,\dots]$ with convergents $p_n/q_n$ and complete quotients $x_{n+1}=[a_{n+1};a_{n+2},\dots]$,
-$x=\frac{x_{n+1}p_n+p_{n-1}}{x_{n+1}q_n+q_{n-1}}$ and $p_nq_{n-1}-p_{n-1}q_n=(-1)^{n-1}$. A bounded operator on a Hilbert space has an adjoint, by the Riesz--Fr\'echet theorem (Volume~8, Theorem~2.3); a compact self-adjoint operator $S$ has an orthonormal family of eigenvectors $e_n$ with non-zero eigenvalues of finite multiplicity, and $H=\ker S\oplus\overline{\operatorname{span}}(e_n)$ (Volume~8, Theorem~9.4);
-integral operators with square-integrable kernels are compact (Volume~8, Example~8.3); $(e^{2\pi ikx})_{k\in\Z}$ is a Hilbert basis of $L^2[0,1)$ (Volume~8, Theorem~2.7, rescaled).
-On a compact metric space every sequence of probabilities has a weakly convergent subsequence (Volume~7, Theorem~12.7). The conditional expectation on $\mathcal G$ (Volume~7, Theorem~11.16) is the orthogonal projection of $L^2$ on $L^2(\mathcal G)$, since $X-\mathbb E[X\mid\mathcal G]$ is orthogonal to every indicator of $\mathcal G$, hence to $L^2(\mathcal G)$;
-and L\'evy's zero--one law says $P(B\mid\mathcal F_n)\to\mathbf 1_B$ for $B\in\mathcal F_\infty$ (Corollary~\ref{cor:levy01}).
+$x=\frac{x_{n+1}p_n+p_{n-1}}{x_{n+1}q_n+q_{n-1}}$ and $p_nq_{n-1}-p_{n-1}q_n=(-1)^{n-1}$.
+
+A bounded operator on a Hilbert space has an adjoint, by the Riesz--Fr\'echet theorem (Volume~8, Theorem~2.3). A compact self-adjoint operator $S$ has an orthonormal family of eigenvectors $e_n$ with non-zero eigenvalues of finite multiplicity, and $H=\ker S\oplus\overline{\operatorname{span}}(e_n)$ (Volume~8, Theorem~9.4).
+Integral operators with square-integrable kernels are compact (Volume~8, Example~8.3). The functions $(e^{2\pi ikx})_{k\in\Z}$ form a Hilbert basis of $L^2[0,1)$ (Volume~8, Theorem~2.7, rescaled).
+
+On a compact metric space every sequence of probabilities has a weakly convergent subsequence (Volume~7, Theorem~12.7). The conditional expectation on $\mathcal G$ (Volume~7, Theorem~11.16) is the orthogonal projection of $L^2$ on $L^2(\mathcal G)$, since $X-\mathbb E[X\mid\mathcal G]$ is orthogonal to every indicator of $\mathcal G$, hence to $L^2(\mathcal G)$.
+L\'evy's zero--one law says $P(B\mid\mathcal F_n)\to\mathbf 1_B$ for $B\in\mathcal F_\infty$ (Corollary~\ref{cor:levy01}).
 \end{reminder}
 
 \section{Measure-preserving systems}
+
+A map preserves a probability when every event is exactly as likely after one step as before. On $[0,1)$ with length as the probability, you can check this on intervals.
+
+\begin{examplex}[intervals that keep their length]\label{c10:ex:keeplength}
+Take the doubling map $Dx=2x\bmod1$ and the interval $[0.2,0.5)$. The points that land in it after one step are those with $2x\in[0.2,0.5)$ or $2x\in[1.2,1.5)$, so
+\[
+D^{-1}[0.2,0.5)=[0.1,0.25)\cup[0.6,0.75).
+\]
+Each piece has length $0.15$, and the total is $0.3$, the length of $[0.2,0.5)$. The doubling map stretches every short interval to twice its length, yet the \emph{preimage} keeps the length, because it comes in two halves.
+
+The rotation $Rx=x+0.3\bmod1$ moves points rigidly. The preimage of $[0.1,0.4)$ is $[0.8,1)\cup[0,0.1)$, of length $0.2+0.1=0.3$. Again the length is kept.
+
+The squaring map $x\mapsto x^2$ fails. The preimage of $[0,\frac14)$ is $[0,\frac12)$, of length $\frac12$. Squaring pushes points towards $0$, so the probability piles up there.
+\end{examplex}
+
+We always look at preimages, $T^{-1}A=\{x:Tx\in A\}$. The event ``$Tx\in A$'' is the event ``$x\in T^{-1}A$'', so preserving the probability means $\mu(T^{-1}A)=\mu(A)$.
+
+The second example shows what can go wrong even when the probability is preserved.
+
+\begin{examplex}[a coin chosen once]\label{c10:ex:twocoins}
+A bag holds two coins: one fair, one with heads on both sides. Pick one coin at random, then toss it forever. Write $1$ for heads and $0$ for tails. The record is a sequence $(x_0,x_1,x_2,\dots)$, and the shift $\sigma(x_0,x_1,\dots)=(x_1,x_2,\dots)$ forgets the first toss. Forgetting a toss does not change the law of the record, so the shift preserves the probability.
+
+The space average of the first toss is
+\[
+P(x_0=1)=\tfrac12\cdot1+\tfrac12\cdot\tfrac12=\tfrac34.
+\]
+No single record has frequency of heads $\frac34$. If the two-headed coin was chosen, the frequency is $1$. If the fair coin was chosen, the strong law makes it $\frac12$ with probability one. The set
+\[
+B=\Bigl\{\text{the frequency of heads in }(x_0,x_1,\dots)\text{ is }1\Bigr\}
+\]
+does not change when the first toss is dropped, so $\sigma^{-1}B=B$. It has probability $\frac12$. The system splits into two halves, and each orbit stays in its half. Figure~\ref{c10:fig:twocoins} shows six records. None of them goes near $\frac34$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c10-twocoins}
+\caption{The running frequency of heads along six records of the two-coin system, on a logarithmic time scale. Records from the two-headed coin stay at $1$. Records from the fair coin settle near $\frac12$. The space average $\frac34$ (dashed) is the average of the two answers, and no record finds it.}
+\label{c10:fig:twocoins}
+\end{figure}
+
+The set $B$ is the obstruction. A set that the map sends into itself, and whose complement it also sends into itself, traps every orbit that starts in it. The definition names such sets and forbids them.
 
 \begin{definition}
 A \emph{measure-preserving system} $(X,\mathcal A,\mu,T)$ is a probability space with a measurable map $T:X\to X$ such that $\mu(T^{-1}A)=\mu(A)$ for every $A\in\mathcal A$. A set $B$ is \emph{invariant} if
 $T^{-1}B=B$, and $T$ is \emph{ergodic} if every invariant set has measure $0$ or $1$.
 \end{definition}
 
-Since $\mu\circ T^{-1}$ and $\mu$ are probabilities, it suffices to check $\mu(T^{-1}A)=\mu(A)$ for $A$ in a $\pi$-system generating $\mathcal A$ (Volume~7, Theorem~7.5). Equivalently, $\int f\circ T\,\dd\mu=\int f\,\dd\mu$ for every integrable $f$:
-the \emph{Koopman operator} $Uf=f\circ T$ is an isometry of each $L^p(\mu)$.
+The two-coin system is measure-preserving and not ergodic. It is de Finetti's mixture (Theorem~\ref{thm:definetti}) with a prior on two values.
+
+You never need to test every set. Since $\mu\circ T^{-1}$ and $\mu$ are probabilities, it suffices to check $\mu(T^{-1}A)=\mu(A)$ for $A$ in a $\pi$-system generating $\mathcal A$ (Volume~7, Theorem~7.5). For $[0,1)$ the intervals $[a,b)$ will do, which is what the worked example checked. Equivalently, $\int f\circ T\,\dd\mu=\int f\,\dd\mu$ for every integrable $f$.
+So the \emph{Koopman operator} $Uf=f\circ T$ is an isometry of each $L^p(\mu)$.
 
 \begin{example}\label{ex:mps}
 (a) \emph{Rotations.} On $[0,1)$ with Lebesgue measure $\lambda$, $R_\alpha x=x+\alpha\bmod1$: the preimage of an interval is an interval of the same length, or two pieces.
@@ -38,32 +97,68 @@ $\{x_1\in B_0,\dots,x_{k+1}\in B_k\}$, with the same measure. A sequence of i.i.
 (d) \emph{The Gauss map} $G(x)=\frac1x-\lfloor\frac1x\rfloor$ on $(0,1)\setminus\Q$ preserves the \emph{Gauss measure} $\gamma(\dd x)=\frac{\dd x}{(1+x)\log2}$ (Proposition~\ref{prop:gaussmeasure}).
 \end{example}
 
+\begin{think}
+Is the rotation by $\frac14$ ergodic? Look for a set of measure $\frac12$ that the rotation carries onto itself.
+\end{think}
+
+It is not. Cut $[0,1)$ into eight pieces of length $\frac18$ and keep every other one:
+\[
+B=[0,\tfrac18)\cup[\tfrac14,\tfrac38)\cup[\tfrac12,\tfrac58)\cup[\tfrac34,\tfrac78).
+\]
+A shift by $\frac14$ moves each kept piece onto the next kept piece, so $R_{1/4}^{-1}B=B$, and $\lambda(B)=\frac12$. Every rational rotation splits in the same way. Irrational rotations do not; we prove that once Birkhoff's theorem is in hand (Corollary~\ref{cor:ergexamples}).
+
+The first fact about a measure-preserving system needs no ergodicity at all. A set of positive measure cannot be left for good.
+
 \begin{theorem}[Poincar\'e recurrence, 1890]\label{thm:poincare}
 Let $\mu(A)>0$. Then almost every point of $A$ returns to $A$ infinitely often: $T^nx\in A$ for infinitely many $n$.
 \end{theorem}
 \begin{proof}
-Let $B=A\setminus\bigcup_{n\ge1}T^{-n}A$, the points of $A$ that never return. The sets $T^{-n}B$, $n\ge0$, are disjoint: if $x\in T^{-m}B\cap T^{-n}B$ with $m<n$, then $y=T^mx\in B$ and $T^{n-m}y\in B\subseteq A$, so
-$y$ returns. They have the same measure, and total measure at most $1$, so $\mu(B)=0$. If $x\in A$ visits $A$ only finitely often, its last visit $T^kx$ lies in $B$, so $x\in\bigcup_kT^{-k}B$, a null set.
+Let $B=A\setminus\bigcup_{n\ge1}T^{-n}A$, the points of $A$ that never return.
+
+The sets $T^{-n}B$, $n\ge0$, are disjoint. Indeed, suppose $x\in T^{-m}B\cap T^{-n}B$ with $m<n$. Then $y=T^mx$ lies in $B$, and $T^{n-m}y=T^nx$ lies in $B\subseteq A$. So $y$ returns to $A$, which a point of $B$ never does.
+
+These disjoint sets all have measure $\mu(B)$, and their total measure is at most $1$. So $\mu(B)=0$.
+
+Finally, if $x\in A$ visits $A$ only finitely often, its last visit $T^kx$ lies in $B$. Then $x\in\bigcup_kT^{-k}B$, a countable union of null sets.
 \end{proof}
 
-Poincar\'e stated it for the three-body problem in 1890; Ernst Zermelo turned it against Boltzmann in 1896: in a finite invariant probability model, almost every initial state in a positive-measure region returns to that region.
-The answer, as Boltzmann pointed out, is the waiting time. Mark Kac computed it in 1947.
+The counting is the whole proof: infinitely many disjoint copies of $B$, each as large as $B$, fit in a space of total measure $1$ only if $B$ is null.
+
+Poincar\'e stated the theorem for the three-body problem in 1890. In 1896 Ernst Zermelo turned it against Boltzmann. In a finite invariant probability model, almost every initial state in a positive-measure region returns to that region. So a gas that spreads through a box should one day gather again in one corner, and entropy should come back down.
+Boltzmann's answer was the waiting time. Mark Kac computed it in 1947.
+
+\begin{think}
+A two-state weather model has sunny days ($0$) and rainy days ($1$). After a sunny day, rain follows with probability $0.1$. After a rainy day, sun follows with probability $0.3$. In the long run, one day in four is rainy. Starting from a rainy day, how many days, on average, until the next rainy day? Guess before reading on.
+\end{think}
+
+\begin{examplex}[a return time computed by hand]\label{c10:ex:weather}
+Start on a rainy day. With probability $0.7$ the next day is rainy too, and the return time is $1$. With probability $0.3$ the next day is sunny. From a sunny day each new day brings rain with probability $0.1$, so the wait for rain is geometric with mean $\frac1{0.1}=10$. The mean return time is
+\[
+0.7\cdot1+0.3\cdot(1+10)=0.7+3.3=4.
+\]
+That is $1/0.25$, one over the long-run proportion of rainy days. The rain chain started from its long-run law is a measure-preserving system: the shift on weather records, as in the two-coin example. The next theorem says that the answer $4$ is no accident.
+\end{examplex}
+
+The theorem needs ergodicity in one place, to know that almost every point visits $A$. The following lemma is how ergodicity is used, here and later: a set or a function that is invariant up to a null set is treated like an invariant one.
 
 \begin{lemma}[almost invariant sets]\label{lem:almostinv}
 If $\mu(B\,\triangle\,T^{-1}B)=0$, then $B'=\bigcap_{N\ge0}\bigcup_{n\ge N}T^{-n}B$ is invariant and $\mu(B\,\triangle\,B')=0$. In particular, if $T$ is ergodic, then $\mu(B)\in\{0,1\}$; this applies when
 $T^{-1}B\subseteq B$, and to the sets $\{f>t\}$ of a measurable $f$ with $f\circ T=f$ almost everywhere, which is therefore almost everywhere constant.
 \end{lemma}
 \begin{proof}
-We have
+The set $B'$ is the set of points that lie in $T^{-n}B$ for infinitely many $n$. We have
 \[
 T^{-1}B'=\bigcap_N\bigcup_{n\ge N+1}T^{-n}B=B',
 \]
-since the unions decrease in $N$. Also,
+since the unions decrease in $N$. Also, as $T$ preserves $\mu$,
 \[
 \mu(T^{-k}B\triangle T^{-k-1}B)=\mu(T^{-k}(B\triangle T^{-1}B))=0.
 \]
 Thus each $T^{-n}B$ differs from $B$ by a null set, hence so does $B'$.
-If $T^{-1}B\subseteq B$, then $\mu(B\triangle T^{-1}B)=\mu(B)-\mu(T^{-1}B)=0$. For $f$ with $f\circ T=f$ a.e., $\{f>t\}\triangle T^{-1}\{f>t\}\subseteq\{f\circ T\neq f\}$; so $t\mapsto\mu(f>t)$ takes the values $0$ and $1$ only, and
+
+If $T^{-1}B\subseteq B$, then $\mu(B\triangle T^{-1}B)=\mu(B)-\mu(T^{-1}B)=0$.
+
+For $f$ with $f\circ T=f$ a.e., $\{f>t\}\triangle T^{-1}\{f>t\}\subseteq\{f\circ T\neq f\}$, a null set. So $t\mapsto\mu(f>t)$ takes the values $0$ and $1$ only, and
 $f$ is a.e.\ equal to the point where it jumps, as in Corollary~\ref{cor:tailconst}.
 \end{proof}
 
@@ -73,20 +168,49 @@ Let $T$ be ergodic, $\mu(A)>0$, and $\tau_A(x)=\min\{n\ge1:T^nx\in A\}$, the ret
 \int_A\tau_A\,\dd\mu=1,\qquad\text{that is,}\qquad\mathbb E\bigl[\tau_A\mid A\bigr]=\frac1{\mu(A)}.
 \]
 \end{theorem}
+
+Figure~\ref{c10:fig:tower} is the picture behind the formula. Sort the points of $A$ by their return time. Above the points with $\tau_A=j$ stack their next $j-1$ positions, one floor per step. Every point of $X$ that ever visits $A$ sits in exactly one floor, and the floors over $\{\tau_A=j\}$ each have measure $\mu(A\cap\{\tau_A=j\})$. If almost every point visits $A$, the total area is $1$:
+\[
+\sum_{j\ge1}j\,\mu(A\cap\{\tau_A=j\})=\int_A\tau_A\,\dd\mu=1.
+\]
+The proof below does the same bookkeeping without drawing the tower.
+
+\begin{figure}[ht]
+\centering\fig{c10-tower}
+\caption{Kakutani's tower. The base is $A$, cut according to the return time $\tau_A$. The column over $\{\tau_A=j\}$ has $j$ floors of equal measure. One step of $T$ climbs one floor, and from the top floor the point lands back in $A$. When the floors fill the space, their total area $\int_A\tau_A\,\dd\mu$ is $1$.}
+\label{c10:fig:tower}
+\end{figure}
+
 \begin{proof}
-For $n\ge0$ let $B_n=\bigcap_{k=0}^{n-1}T^{-k}A^c$, the points that avoid $A$ at times $0,\dots,n-1$ ($B_0=X$). Then $T^{-1}B_n$ is the set of points avoiding $A$ at times $1,\dots,n$, and splitting it according
-to time $0$,
+For $n\ge0$ let $B_n=\bigcap_{k=0}^{n-1}T^{-k}A^c$, the points that avoid $A$ at times $0,\dots,n-1$ ($B_0=X$).
+
+\emph{One step.} The set $T^{-1}B_n$ is the set of points avoiding $A$ at times $1,\dots,n$. Split it according to where the point is at time $0$:
 \[
 T^{-1}B_n=\bigl(A\cap\{\tau_A>n\}\bigr)\sqcup B_{n+1},\qquad\text{so}\qquad\mu(A\cap\{\tau_A>n\})=\mu(B_n)-\mu(B_{n+1}).
 \]
-Summing over $n<N$ gives $\sum_{n<N}\mu(A\cap\{\tau_A>n\})=1-\mu(B_N)$. The sets $B_N$ decrease to the set of points that never visit $A$, the complement of $C=\bigcup_{k\ge0}T^{-k}A$. Since
+
+\emph{Telescoping.} Summing over $n<N$ gives $\sum_{n<N}\mu(A\cap\{\tau_A>n\})=1-\mu(B_N)$.
+
+\emph{The limit.} The sets $B_N$ decrease to the set of points that never visit $A$, the complement of $C=\bigcup_{k\ge0}T^{-k}A$. Since
 $T^{-1}C\subseteq C$ and $\mu(C)\ge\mu(A)>0$, Lemma~\ref{lem:almostinv} gives $\mu(C)=1$. So $\int_A\tau_A\,\dd\mu=\sum_{n\ge0}\mu(A\cap\{\tau_A>n\})=1$.
 \end{proof}
 
-In an idealized ergodic model with independent, equally likely left and right positions for $N$ molecules, the event ``all molecules in the left half'' has probability about $2^{-N}$, and the mean time between its occurrences is about $2^N$ steps: for $N=10^{20}$ the
+Check the formula on the smallest example. On four equally likely states, let $T$ move each state one place round a cycle, as in Figure~\ref{fig:v11-ch10-cycle}. The set $A=\{0,2\}$ has measure $\frac12$, and from either of its states the next visit takes two steps: $1/\frac12=2$. Exercise~\ref{ex:v11-ch10-cycle} asks for the time average on the same cycle.
+
+\begin{figure}[ht]
+\centering
+\fig{ch10-cycle}
+\caption{One four-state orbit visits every state in a period. The time average is the uniform space average, and returns to the even states take two steps.}
+\label{fig:v11-ch10-cycle}
+\end{figure}
+
+Now Boltzmann's gas. In an idealized ergodic model with independent, equally likely left and right positions for $N$ molecules, the event ``all molecules in the left half'' has probability about $2^{-N}$. By Kac's lemma the mean time between its occurrences is about $2^N$ steps. Already for $N=100$ that is about $10^{30}$ steps. For $N=10^{20}$ molecules the
 universe is far too young. Poincar\'e was right, and so was Boltzmann.
 
 \section{The ergodic theorems}
+
+In 1931 Bernard Koopman replaced a measure-preserving map by the operator $Uf=f\circ T$ on a Hilbert space. John von Neumann used that idea the same year to prove that time averages converge in mean square. George David Birkhoff learned of it and soon proved convergence along almost every single orbit. His paper was printed first, in December 1931; von Neumann's followed in 1932.
+% PORTRAIT: George David Birkhoff — the pointwise ergodic theorem, Theorem~\ref{thm:birkhoff}, is his.
 
 \begin{theorem}[von Neumann's mean ergodic theorem, 1932]\label{thm:vonneumann}
 Let $U$ be a linear isometry of a Hilbert space $H$, $I=\{f:Uf=f\}$ and $P$ the orthogonal projection on $I$. Then for every $f\in H$,
@@ -95,21 +219,45 @@ A_Nf=\frac1N\sum_{n=0}^{N-1}U^nf\longrightarrow Pf\qquad\text{in }H.
 \]
 \end{theorem}
 \begin{proof}
-This is Volume~8, Theorem~2.10, proved there for every operator of norm at most $1$; a linear isometry has norm $1$. (The idea in one line: $H$ is the
-orthogonal sum of the invariant vectors and the closure of the vectors $g-Ug$, on which the averages telescope to $\frac1N(g-U^Ng)\to0$.)
+This is Volume~8, Theorem~2.10, proved there for every operator of norm at most $1$; a linear isometry has norm $1$. The idea in one line: $H$ is the
+orthogonal sum of the invariant vectors and the closure of the vectors $g-Ug$, and on $g-Ug$ the averages telescope to $\frac1N(g-U^Ng)\to0$.
 \end{proof}
 
-For a measure-preserving system and $f\in L^2$, the limit $Pf$ is an invariant function; if $T$ is ergodic, it is a constant (Lemma~\ref{lem:almostinv}), equal to $\int f\,\dd\mu$ since $\int A_Nf=\int f$.
-Birkhoff's theorem says much more: the averages converge along almost every single orbit. The key is a maximal inequality, whose shortest proof was found by Adriano Garsia in 1965.
+For a measure-preserving system and $f\in L^2$, the limit $Pf$ is an invariant function. If $T$ is ergodic, it is a constant (Lemma~\ref{lem:almostinv}), equal to $\int f\,\dd\mu$ since $\int A_Nf=\int f$.
+
+Convergence in mean square still allows a single orbit to misbehave. Birkhoff's theorem is about single orbits, so it is the one that speaks about the digits of a given number. The next example shows what ``almost every'' has to leave out.
+
+\begin{examplex}[binary digits along one orbit]\label{c10:ex:binary}
+Write $x\in[0,1)$ in base $2$, $x=0.d_1d_2d_3\ldots$. The doubling map deletes the first digit: $Dx=0.d_2d_3\ldots$. So with $f(x)=d_1(x)$, which is $1$ on $[\frac12,1)$ and $0$ elsewhere,
+\[
+\frac1n\sum_{k<n}f(D^kx)=\frac{d_1+\dots+d_n}n,
+\]
+the proportion of ones among the first $n$ digits. The space average is $\int f\,\dd\lambda=\frac12$.
+
+Some orbits get it right and some do not. For $x=\frac13=0.010101\ldots$ the proportion is $\frac12$. For $x=\frac17=0.001001\ldots$ it is $\frac13$. For $x=\frac12=0.1000\ldots$ it tends to $0$. A point chosen at random has independent fair digits, and the strong law gives $\frac12$ with probability one. Figure~\ref{c10:fig:binary} shows four random points and the point $\frac17$. The exceptions exist, and there are infinitely many of them, but together they have measure zero.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c10-binary}
+\caption{The proportion of ones among the first $n$ binary digits, which is the time average of $d_1$ under the doubling map. Four random starting points settle at the space average $\frac12$. The starting point $\frac17$ settles at $\frac13$: it is one of the null set of exceptions that ``almost every'' allows.}
+\label{c10:fig:binary}
+\end{figure}
+
+For the doubling map the strong law already gives the answer, because binary digits are independent. Birkhoff's theorem gives the same answer with no independence at all. The key is a maximal inequality, whose shortest proof was found by Adriano Garsia in 1965.
+
+Here is what it says in words. Follow the partial sums $S_0=0,S_1,S_2,\dots$ of $f$ along an orbit. Look at the points from which the walk rises above $0$ at some time up to $N$. On those points, $f$ has a non-negative integral. Points where $f$ is large help the walk get above zero, so this is believable; the lemma makes it exact.
 
 \begin{lemma}[maximal ergodic lemma]\label{lem:maxergodic}
 Let $f\in L^1(\mu)$, $S_n=\sum_{k<n}f\circ T^k$ (with $S_0=0$) and $M_N=\max(S_0,S_1,\dots,S_N)$. Then $\int_{\{M_N>0\}}f\,\dd\mu\ge0$.
 \end{lemma}
 \begin{proof}
-For $1\le n\le N$, $S_n=f+S_{n-1}\circ T\le f+M_N\circ T$. On $\{M_N>0\}$, $M_N=\max_{1\le n\le N}S_n\le f+M_N\circ T$. Hence, as $M_N\ge0$ everywhere and $M_N=0$ off $\{M_N>0\}$,
+For $1\le n\le N$, $S_n=f+S_{n-1}\circ T\le f+M_N\circ T$. On $\{M_N>0\}$ the maximum is not reached at $S_0=0$, so $M_N=\max_{1\le n\le N}S_n\le f+M_N\circ T$ there.
+
+Hence $f\ge M_N-M_N\circ T$ on $\{M_N>0\}$. Since $M_N\ge0$ everywhere and $M_N=0$ off $\{M_N>0\}$,
 \[
 \int_{\{M_N>0\}}f\,\dd\mu\ge\int_{\{M_N>0\}}(M_N-M_N\circ T)\,\dd\mu\ge\int_XM_N\,\dd\mu-\int_XM_N\circ T\,\dd\mu=0.
 \]
+The last equality is the invariance of $\mu$.
 \end{proof}
 
 \begin{theorem}[Birkhoff's ergodic theorem, 1931]\label{thm:birkhoff}
@@ -117,19 +265,26 @@ Let $(X,\mathcal A,\mu,T)$ be a measure-preserving system and $f\in L^1(\mu)$. T
 $\int_B\bar f\,\dd\mu=\int_Bf\,\dd\mu$ for every invariant $B$. If $T$ is ergodic, $\bar f=\int f\,\dd\mu$ almost everywhere.
 \end{theorem}
 \begin{proof}
-\emph{Almost sure convergence.} Let $a<b$ be rationals and $D=\{\liminf\frac{S_n}n<a<b<\limsup\frac{S_n}n\}$. Since $\frac{S_n\circ T}n=\frac{n+1}n\frac{S_{n+1}}{n+1}-\frac fn$, the set $D$ is invariant. Let
-$g=(f-b)\mathbf 1_D$; as $\mathbf 1_D\circ T^k=\mathbf 1_D$, its sums are $S_n(g)=\mathbf 1_D(S_n-nb)$. On $D$ some $S_n-nb$ is positive, so the sets $\{M_N(g)>0\}$ increase to $D$. The lemma and dominated convergence
-give $\int_D(f-b)\,\dd\mu\ge0$. The same argument with $g=(a-f)\mathbf 1_D$ gives $\int_D(a-f)\,\dd\mu\ge0$. Adding, $(a-b)\mu(D)\ge0$, so $\mu(D)=0$. Taking the union over all rational pairs, $\frac{S_n}n$ converges a.e.\ in $[-\infty,\infty]$; by
+\emph{Almost sure convergence.} If the averages do not converge at $x$, then there are rationals $a<b$ with $\liminf\frac{S_n}n<a<b<\limsup\frac{S_n}n$ at $x$. Fix such a pair and let $D$ be the set of these $x$. We show $\mu(D)=0$.
+
+First, $D$ is invariant. Indeed $\frac{S_n\circ T}n=\frac{n+1}n\frac{S_{n+1}}{n+1}-\frac fn$, so the averages at $Tx$ and at $x$ have the same $\liminf$ and $\limsup$.
+
+Let $g=(f-b)\mathbf 1_D$. As $\mathbf 1_D\circ T^k=\mathbf 1_D$, its partial sums are $S_n(g)=\mathbf 1_D(S_n-nb)$. On $D$ we have $\limsup\frac{S_n}n>b$, so some $S_n-nb$ is positive; off $D$ every $S_n(g)$ is $0$. So the sets $\{M_N(g)>0\}$ increase to $D$. The lemma applied to $g$, and dominated convergence,
+give $\int_D(f-b)\,\dd\mu\ge0$. The same argument with $g=(a-f)\mathbf 1_D$ gives $\int_D(a-f)\,\dd\mu\ge0$. Adding, $(a-b)\mu(D)\ge0$. As $a<b$, $\mu(D)=0$.
+
+Taking the union over all rational pairs, $\frac{S_n}n$ converges a.e.\ in $[-\infty,\infty]$. By
 Fatou's lemma $\int\liminf\frac{|S_n|}n\le\int|f|$, so the limit $\bar f$ is finite a.e.\ and integrable.
 
-\emph{Convergence in $L^1$.} If $f$ is bounded, by $c$ say, so are the averages, and dominated convergence applies. In general, let $h$ be bounded with $\|f-h\|_1<\varepsilon$. The averages of $f-h$ have norm less than
-$\varepsilon$, so $\limsup_{m,n}\|\frac{S_n}n-\frac{S_m}m\|_1\le2\varepsilon$: the averages are Cauchy in $L^1$, and their $L^1$ limit is $\bar f$ (a subsequence converges a.e.).
+\emph{Convergence in $L^1$.} If $f$ is bounded, by $c$ say, so are the averages, and dominated convergence applies. In general, let $h$ be bounded with $\|f-h\|_1<\varepsilon$. The averages of $f-h$ have $L^1$ norm less than
+$\varepsilon$, so $\limsup_{m,n}\|\frac{S_n}n-\frac{S_m}m\|_1\le2\varepsilon$. The averages are Cauchy in $L^1$, and their $L^1$ limit is $\bar f$, because a subsequence converges a.e.
 
 \emph{Properties of the limit.} The identity above gives $\bar f\circ T=\bar f$ wherever both limits exist, which is almost everywhere. For invariant $B$, $\int_Bf\circ T^k\,\dd\mu=\int(\mathbf 1_Bf)\circ T^k\,\dd\mu=\int_Bf\,\dd\mu$, so
 $\int_B\frac{S_n}n=\int_Bf$, and we pass to the $L^1$ limit. If $T$ is ergodic, $\bar f$ is a.e.\ constant by Lemma~\ref{lem:almostinv}, and the constant is $\int\bar f=\int f$.
 \end{proof}
 
-In other words, $\bar f=\mathbb E[f\mid\mathcal I]$, where $\mathcal I$ is the $\sigma$-algebra of invariant sets. Time averages equal space averages for every integrable observable exactly when $T$ is ergodic. The invariant conditional expectation can be represented by an invariant version: take the orbit-average limit where it exists and is finite, and zero elsewhere.
+In other words, $\bar f=\mathbb E[f\mid\mathcal I]$, where $\mathcal I$ is the $\sigma$-algebra of invariant sets. For that identity one takes the invariant version of the conditional expectation: the orbit-average limit where it exists and is finite, and zero elsewhere. Time averages equal space averages for every integrable observable exactly when $T$ is ergodic.
+
+In the two-coin system, with $f=x_0$, the limit $\bar f$ is $1$ on $B$ and $\frac12$ off $B$. That is the conditional expectation of $x_0$ given which coin was chosen. Its mean is $\frac34$, as the theorem promises for the invariant set $X$, but no orbit sees $\frac34$.
 
 \begin{corollary}[ergodicity of the examples]\label{cor:ergexamples}
 (a) Bernoulli shifts are ergodic; with $f(x)=x_0$, Birkhoff's theorem is the strong law of large numbers for i.i.d.\ integrable variables.
@@ -137,25 +292,39 @@ In other words, $\bar f=\mathbb E[f\mid\mathcal I]$, where $\mathcal I$ is the $
 (c) The doubling map is ergodic.
 \end{corollary}
 \begin{proof}
-(a) If $\sigma^{-1}B=B$, then $B=\sigma^{-n}B\in\sigma(x_n,x_{n+1},\dots)$ for every $n$: $B$ is a tail event, of probability $0$ or $1$ by Kolmogorov's law (Theorem~\ref{thm:kolmogorov01}).
+(a) If $\sigma^{-1}B=B$, then $B=\sigma^{-n}B\in\sigma(x_n,x_{n+1},\dots)$ for every $n$. So $B$ is a tail event, of probability $0$ or $1$ by Kolmogorov's law (Theorem~\ref{thm:kolmogorov01}).
 
-(b) If $\alpha=\frac pq$, the set $\bigcup_{j<q}[\frac jq,\frac jq+\frac1{2q})$ is invariant, of measure $\frac12$. If $\alpha$ is irrational and $f=\mathbf 1_B$ with $B$ invariant, compare Fourier coefficients: $f\circ R_\alpha$ has
-coefficients $\hat f(k)e^{2\pi ik\alpha}$, so $\hat f(k)(e^{2\pi ik\alpha}-1)=0$, and $\hat f(k)=0$ for $k\neq0$. So $f=\hat f(0)$ a.e., and $\mu(B)\in\{0,1\}$.
+(b) If $\alpha=\frac pq$, the set $\bigcup_{j<q}[\frac jq,\frac jq+\frac1{2q})$ is invariant, of measure $\frac12$; for $\alpha=\frac14$ it is the set $B$ found above.
 
-(c) If $f=\mathbf 1_B$ with $D^{-1}B=B$, then $f(2x\bmod1)=f(x)$; the coefficients of $x\mapsto f(2x\bmod1)$ are $\hat f(k/2)$ at even frequencies $k$, and $0$ at odd ones. Hence $\hat f(k)=\hat f(2k)=\hat f(4k)=\cdots$, which tends to $0$
-since $\sum|\hat f(k)|^2<\infty$. So $\hat f(k)=0$ for $k\neq0$, and $f$ is constant.
+If $\alpha$ is irrational and $f=\mathbf 1_B$ with $B$ invariant, compare Fourier coefficients. The function $f\circ R_\alpha$ has
+coefficients $\hat{f}(k)e^{2\pi ik\alpha}$, and it equals $f$. So $\hat{f}(k)(e^{2\pi ik\alpha}-1)=0$. For $k\neq0$ the bracket is non-zero, since $k\alpha$ is not an integer, so $\hat{f}(k)=0$. Hence $f=\hat{f}(0)$ a.e., and $\mu(B)\in\{0,1\}$.
+
+(c) If $f=\mathbf 1_B$ with $D^{-1}B=B$, then $f(2x\bmod1)=f(x)$. The Fourier coefficients of $x\mapsto f(2x\bmod1)$ are $\hat{f}(k/2)$ at even frequencies $k$, and $0$ at odd ones. Hence $\hat{f}(k)=\hat{f}(2k)=\hat{f}(4k)=\cdots$. These numbers tend to $0$,
+since $\sum|\hat{f}(k)|^2<\infty$. So $\hat{f}(k)=0$ for $k\neq0$, and $f$ is constant.
 \end{proof}
 
 \subsection*{Mixing}
 
-Ergodicity says that the system cannot be split into two invariant parts. A stronger property says that it forgets its past.
+Ergodicity says that the system cannot be split into two invariant parts. A stronger property says that it forgets where it started.
+
+\begin{think}
+Let $A=[0,\frac12)$ and rotate by the irrational $\alpha=\frac{\sqrt5-1}2$. Does the overlap $\lambda(A\cap R_\alpha^{-n}A)$ settle down as $n$ grows? Compare with two independent events of probability $\frac12$, whose overlap is $\frac14$.
+\end{think}
+
+It does not settle. The set $R_\alpha^{-n}A$ is the half-circle $A$ moved by $n\alpha$. Two half-circles that differ by a shift $t$ overlap in length $\frac12-\|t\|$, where $\|t\|$ is the distance from $t$ to the nearest integer. As $n$ runs, $\|n\alpha\|$ comes close to $0$ again and again, and close to $\frac12$ again and again. So the overlap keeps swinging between nearly $\frac12$ and nearly $0$; only its average over $n$ is $\frac14$ (Exercise~\ref{c10:ex:singlerec}). For the doubling map and $A=[0,\frac13)$ the overlaps are $\frac13,\frac16,\frac16,\frac18,\frac18,\dots$, and they tend to $\frac19=\lambda(A)^2$. Figure~\ref{c10:fig:mixing} shows both.
+
+\begin{figure}[ht]
+\centering\fig{c10-mixing}
+\caption{The overlap $\lambda(A\cap T^{-n}A)$ for $n=0,\dots,25$. Charcoal: the rotation by $\frac{\sqrt5-1}2$ with $A=[0,\frac12)$; the overlap swings forever and averages $\frac14$. Rust: the doubling map with $A=[0,\frac13)$; the overlap settles at $\lambda(A)^2=\frac19$. The rotation remembers; the doubling map forgets.}
+\label{c10:fig:mixing}
+\end{figure}
 
 \begin{definition}
 $T$ is \emph{mixing} if $\mu(A\cap T^{-n}B)\to\mu(A)\mu(B)$ for all measurable $A,B$.
 \end{definition}
 
-A mixing $T$ is ergodic: for invariant $B$, take $A=B$ to get $\mu(B)=\mu(B)^2$. Bernoulli shifts are mixing: if $A$ and $B$ are cylinders depending on the first $k$ coordinates, then for $n\ge k$, $A$ and
-$\sigma^{-n}B$ depend on disjoint blocks of independent coordinates, so $\mu(A\cap\sigma^{-n}B)=\mu(A)\mu(B)$; general sets are approximated by finite unions of cylinders within $\varepsilon$ (Lemma~\ref{lem:approx}), which
+A mixing $T$ is ergodic: for invariant $B$, take $A=B$ to get $\mu(B)=\mu(B)^2$. Bernoulli shifts are mixing. If $A$ and $B$ are cylinders depending on the first $k$ coordinates, then for $n\ge k$ the sets $A$ and
+$\sigma^{-n}B$ depend on disjoint blocks of independent coordinates, so $\mu(A\cap\sigma^{-n}B)=\mu(A)\mu(B)$. General sets are approximated by finite unions of cylinders within $\varepsilon$ (Lemma~\ref{lem:approx}), which
 changes both sides by at most $2\varepsilon$. Irrational rotations are ergodic, but rotations are never mixing (Exercise~\ref{ex:rotnotmix}): an interval just moves around, rigidly.
 
 \section{The digits of a random number}

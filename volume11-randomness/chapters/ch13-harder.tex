@@ -10,26 +10,98 @@ How soon? Point by point, or only on intervals? What if the pieces depend on eac
 or if there are infinitely many of them? Each question has an answer, and each answer has a price.
 \end{center}
 
-Lindeberg's replacement argument treats a sum as a collection of small random pieces. Replace one piece by a Gaussian with the same first two moments, control the change, and repeat. The method explains why very different finite models can have the same limiting distribution.
+Roll three dice. The total $S$ runs from $3$ to $18$, and the $216$ equally likely outcomes are easy to count. Exactly $27$ of them give $S=10$: the triples $(6,3,1)$, $(6,1,3)$, $(5,4,1)$ and so on. So $P(S=10)=\frac{27}{216}=0.125$.
 
-This chapter is a workshop in choosing the right probabilistic tool. Some problems reveal independence inside combinatorial objects; others use Stein's method to quantify a normal or Poisson approximation. Fourier inversion turns local limits into exact counting formulas. Infinite random sums lead to questions of convergence, smoothness and singularity, while the final problems use continued fractions and ergodic theory.
+Now pretend you know only two numbers about one die: its mean $\frac72$ and its variance $\frac{35}{12}$. Three dice then have mean $10.5$ and variance $\frac{35}4$. The bell curve with that mean and variance has height
+\[
+\frac1{\sqrt{2\pi\cdot35/4}}\,e^{-(10-10.5)^2/(2\cdot35/4)}=0.133
+\]
+at $10$. That is the guess $0.133$ against the truth $0.125$, from three dice and two numbers. Figure~\ref{c14:fig:three-dice} draws all sixteen values. The fit is good in the middle. At the ends it is worse: $P(S=3)=\frac1{216}=0.0046$, while the curve says $0.0054$.
 
-The problems are ordered by method, not by difficulty alone. Their solutions state the tools needed and show how the pieces fit together. Try the question below before reading the signed-sums solution.
+\begin{figure}[ht]
+\centering\fig{c14-three-dice}
+\caption{The law of the total of three dice (bars) and the Gaussian density with the same mean $10.5$ and variance $\frac{35}4$ (curve). Three pieces are already enough for the bell shape. The relative error is largest in the tails.}
+\label{c14:fig:three-dice}
+\end{figure}
+
+Why should two numbers about one die predict the shape of a sum? Jarl Waldemar Lindeberg gave the cleanest answer in 1922. Treat the sum as a pile of small random pieces. Swap one piece for a Gaussian with the same mean and variance. The sum changes only a little, because the two pieces agree in their first two moments. Swap the next piece, and the next. After the last swap the sum is exactly Gaussian, and the small changes add up to a small total. Harald Cramér remembered that when Lindeberg was told he did not publish enough, he replied, ``Well, I am really a farmer.''
+
+% PORTRAIT: Jarl Waldemar Lindeberg — his swapping argument is the thread through every problem of the chapter.
+
+Each problem in this chapter asks one of the questions that the swap leaves open. Some sums are built from pieces that do not look independent, and the first job is to find the independence hidden inside: in the digits of a number, in the shape of a tiling, in the roots of a polynomial. Other problems ask how fast the bell curve arrives, with Stein's method or with an exact formula that beats it. The local limit theorem turns a probability into a count, so it counts lucky tickets and cancelling signs. Then the sum stops being finite, and the question becomes whether its law is smooth, a dust, or something in between. The last two problems use the ergodic theorem on continued fractions and on a Cantor set.
+
+The problems come grouped by method, not by difficulty. Every one has a hint and a full solution after the workshop. Each solution opens with the idea, then writes it out, then names the tools it used. The notes headed ``Where it leads'' point to later research, and no solution depends on them. The table below lists each problem with its topic and the volumes it draws on.
+
+\section*{Map of the chapter}
+
+\begin{center}
+\small
+\adjustbox{max width=\linewidth}{\begin{tabular}{lll}
+Problem & Topic & Volumes used (11 is this one)\\\hline
+\ref{pb:pairwisebits} & pairwise independent signs: Chebyshev yes, Gauss no & 4\\
+\ref{pb:sawtooth} & Kac's lacunary sums $\sum B(2^kx)$ & 5, 11\\
+\ref{pb:peaks} & peaks of permutations, $m$-dependent central limit theorem & 4\\
+\ref{pb:tilings} & dominoes in a random tiling, renewal--reward & 4, 11\\
+\ref{pb:harper} & Harper's theorem on the blocks of a random partition & 1, 4, 5\\
+\ref{pb:fixedtv} & fixed points: exact distance to Poisson & 4, 11\\
+\ref{pb:kubslow} & Stein's bound for the Kubilius model, and a lower bound & 6, 11\\
+\ref{pb:twelve} & a fourth-order Lindeberg swap; twelve uniforms & 4\\
+\ref{pb:threeap} & three-term progressions in a random set (Chen--Stein) & 11\\
+\ref{pb:spearman} & Spearman's $\rho$ by exchangeable pairs & 4, 11\\
+\ref{pb:erdostaylor} & the Erdős--Taylor theorem on planar returns & 4, 5, 7\\
+\ref{pb:dice} & dice modulo $q$; a local limit theorem with span $3$ & 3, 11\\
+\ref{pb:squaresmodp} & sums of squares modulo $p$ mix in two steps & 2, 3, 11\\
+\ref{pb:lucky} & lucky tickets and the Edgeworth correction & 4, 5, 11\\
+\ref{pb:signedsums} & $\pm1\pm2\cdots\pm n=0$ & 5, 11\\
+\ref{pb:smirnov} & Smirnov's two-sample theorem; theta identity & 4, 5, 11\\
+\ref{pb:primeseries} & random series over the primes & 4, 6, 11\\
+\ref{pb:factorialseries} & $\sum\varepsilon_n/n!$, a law of dimension $0$ & 7\\
+\ref{pb:smooth} & $\sum\varepsilon_n/n^2$ has a smooth density & 8, 11\\
+\ref{pb:purity} & the Jessen--Wintner purity theorem & 7, 11\\
+\ref{pb:golden} & Erdős's theorem on the golden Bernoulli convolution & 8, 11\\
+\ref{pb:kaczeros} & Kac's formula for the real roots of a random polynomial & 4, 7\\
+\ref{pb:minkowski} & Minkowski's question mark is singular & 2, 7, 11\\
+\ref{pb:cantororbit} & the orbit of a Cantor point under $\times3$ & 7, 11\\
+\ref{pb:v11-ch14-pairwise-four} & three pairwise independent signs & 4, 11\\
+\ref{pb:v11-ch14-digit-sum} & the exact digit-difference law & 4, 11\\
+\ref{pb:v11-ch14-series-tail} & truncating a random harmonic series & 4, 11\\
+\ref{pb:v11-ch14-bridge-four} & four-step bridge and strip count & 4, 11\\
+\ref{c14:pb:cosine-swap} & the exact error of one Lindeberg swap test & 4, 11\\
+\ref{c14:pb:golden-count} & how few values the golden sums take & 11\\
+\ref{c14:pb:cauchy-root} & the root of a random linear polynomial & 4, 11\\
+\end{tabular}}
+\end{center}
 
 \begin{think}
-Choose signs at random in $\pm1\pm2\pm3\cdots\pm n$. The sum is $0$ only if $\frac{n(n+1)}2$ is even. When it is, roughly how many of the $2^n$ choices
-give $0$: about $\frac{2^n}n$, about $\frac{2^n}{n^{3/2}}$, or about $\frac{2^n}{n^2}$? Guess before Problem~\ref{pb:signedsums}.
+Choose signs at random in $\pm1\pm2\pm3\cdots\pm n$. The sum can be $0$ only if $\frac{n(n+1)}2$ is even. When it is, roughly how many of the $2^n$ choices
+give $0$: about $\frac{2^n}n$, about $\frac{2^n}{n^{3/2}}$, or about $\frac{2^n}{n^2}$? For $n=12$ the answer is $124$. Guess first. The workshop at the end of the problems finds the answer the way one finds it in practice, and Problem~\ref{pb:signedsums} proves it.
 \end{think}
 
-Throughout, $Z$ is a standard Gaussian variable, $\phi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ and $\Phi$ its density and distribution function, and
-$\varepsilon_1,\varepsilon_2,\dots$ are independent fair signs ($\pm1$ with probability $\frac12$ each). For two laws, $d_K$ is the Kolmogorov distance
-(the largest gap between distribution functions), $d_W$ the Wasserstein distance and $\|\cdot\|$ the total variation distance, as in Chapter~6.
+A few conventions hold throughout. $Z$ is a standard Gaussian variable. $\phi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ is its density and $\Phi$ its distribution function. The $\varepsilon_1,\varepsilon_2,\dots$ are independent fair signs, $\pm1$ with probability $\frac12$ each. For two laws, $d_K$ is the Kolmogorov distance (the largest gap between distribution functions), $d_W$ the Wasserstein distance, and $\|\cdot\|$ the total variation distance, as in Chapter~6.
 
 \section{Independence in disguise}
 
-Lindeberg's theorem wants independent pieces. Very often the pieces are not independent as given, but become independent, or nearly so, after a change of
-point of view: a uniform number in $[0,1]$ is a sequence of independent digits, a random permutation is a sequence of independent uniform numbers, a
-real-rooted polynomial is a product of independent coins.
+Lindeberg's swap needs independent pieces. The pieces in front of us are often not independent as given. They become independent, or nearly so, after a change of point of view. A uniform number in $[0,1]$ is a sequence of independent binary digits. A random permutation is the ranking of independent uniform numbers. A polynomial with real roots is a product of independent coins. The first problem shows what goes wrong when the independence is only partial.
+
+\begin{examplex}[seven signs from three coins]\label{c14:ex:seven-signs}
+Flip three fair signs $\varepsilon_1,\varepsilon_2,\varepsilon_3$. From them form the seven products
+\[
+\varepsilon_1,\ \varepsilon_2,\ \varepsilon_3,\ \varepsilon_1\varepsilon_2,\ \varepsilon_1\varepsilon_3,\ \varepsilon_2\varepsilon_3,\ \varepsilon_1\varepsilon_2\varepsilon_3.
+\]
+Each is a fair sign. Any two of them are independent: for instance $\varepsilon_1\varepsilon_2$ and $\varepsilon_1\varepsilon_3$ take each of the four pairs of values $(\pm1,\pm1)$ on exactly two of the eight equally likely outcomes. So the sum $T$ of the seven has mean $0$ and variance $7$, the same as for seven independent signs.
+
+Now compute $T$ itself. Expanding the product gives
+\[
+1+T=(1+\varepsilon_1)(1+\varepsilon_2)(1+\varepsilon_3).
+\]
+The right side is $8$ if all three signs are $+1$, and $0$ otherwise. So $T=7$ with probability $\frac18$ and $T=-1$ with probability $\frac78$. Check the variance: $\frac18\cdot49+\frac78\cdot1=7$. Seven independent signs would spread over $-7,-5,\dots,7$ in a binomial hump. Figure~\ref{c14:fig:seven-signs} puts the two laws side by side. Same mean, same variance, nothing else in common.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c14-seven-signs}
+\caption{Seven pairwise independent fair signs built from three coins (dark bars) and seven independent fair signs (light bars). Both sums have mean $0$ and variance $7$. Only the independent one looks like a bell.}
+\label{c14:fig:seven-signs}
+\end{figure}
 
 \begin{exercise}[$\star$]\label{pb:pairwisebits}
 \emph{Pairwise is not enough.} For a finite non-empty set $S$ of positive integers let $\chi_S=\prod_{i\in S}\varepsilon_i$.
@@ -55,6 +127,12 @@ $\frac1{\sqrt n}\sum_{k<n}f(2^kx)\to0$ in probability.
 \end{enumerate}
 \end{exercise}
 
+\begin{think}
+A peak of a permutation is a position higher than both neighbours. Two peaks cannot sit side by side. So the peak indicators of a random permutation are not independent. Does that make the number of peaks more variable than a sum of $n-2$ independent indicators with the same mean $\frac13$, or less? Guess before reading on.
+\end{think}
+
+Independent indicators of mean $\frac13$ would give variance $\frac29$ per position. Peaks give only about $\frac2{45}$ per position, five times less, by Problem~\ref{pb:peaks}(a). Peaks repel each other, so they spread out evenly, and an even spread fluctuates less. The bell curve survives anyway, because a peak at one place says nothing about a peak three places away.
+
 \begin{exercise}[$\star\star$]\label{pb:peaks}
 \emph{Peaks.} A \emph{peak} of a permutation $\pi$ of $\{1,\dots,n\}$ is a position $1<i<n$ with $\pi(i-1)<\pi(i)>\pi(i+1)$. Let $P_n$ be the number of peaks of a
 uniformly random permutation.
@@ -65,6 +143,18 @@ $S_n=X_1+\dots+X_n$, and suppose $\operatorname{Var}S_n\ge\delta n$ for some $\d
 \item Deduce that $\bigl(P_n-\frac{n-2}3\bigr)\big/\sqrt{\frac{2n}{45}}\Rightarrow N(0,1)$.
 \end{enumerate}
 \end{exercise}
+
+\begin{examplex}[the five tilings of a strip of length four]\label{c14:ex:tilings}
+A strip of length $4$ can be tiled with squares and dominoes in five ways, drawn in Figure~\ref{c14:fig:tilings}: four squares, one domino in three positions with two squares, or two dominoes. Chosen uniformly, the number of dominoes is $0,1,1,1,2$, with mean $1$.
+
+Now build tilings at random instead. Lay independent tiles end to end from $0$, each a domino with probability $q=\varphi^{-2}=0.382$ and a square with probability $1-q=\varphi^{-1}=0.618$, where $\varphi=\frac{1+\sqrt5}2$. A tiling of length $4$ with $s$ squares and $d$ dominoes appears with probability $\varphi^{-s}\varphi^{-2d}=\varphi^{-4}$, because $s+2d=4$. All five tilings have the same chance. So, given that some tile ends exactly at $4$, the tiling is uniform. That event has probability $5\varphi^{-4}=0.7295$, and it is not rare. The uniform tiling is a sequence of independent tiles in disguise, and Problem~\ref{pb:tilings} uses that to find its central limit theorem.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c14-tilings}
+\caption{The five tilings of a strip of length $4$ by squares and dominoes. Under independent tiles with domino probability $\varphi^{-2}$, each has probability $\varphi^{-4}$, so the uniform tiling is what independent tiles give when they stop exactly at $4$.}
+\label{c14:fig:tilings}
+\end{figure}
 
 \begin{exercise}[$\star\star$]\label{pb:tilings}
 \emph{Random tilings.} A strip of length $n$ is tiled with squares of length $1$ and dominoes of length $2$; there are $F_{n+1}$ tilings, where $F$ is the
@@ -92,9 +182,25 @@ $\mathbb EK_n=\mathbb EM-1$ and $\operatorname{Var}K_n=\operatorname{Var}M-1$.
 
 \section{How fast?}
 
-A limit theorem says that an error tends to $0$; a rate says how large it is now. The rates of this volume come in three flavours: Berry--Esseen for
-Kolmogorov's distance, Stein's method for Wasserstein's distance and for dependent pieces, Chen--Stein for Poisson limits. Each problem below needs one
-of them, and sometimes an exact formula does better than all three.
+A limit theorem says that an error tends to $0$. A rate says how large the error is now, for this $n$. This volume has three kinds of rate. Berry--Esseen bounds Kolmogorov's distance. Stein's method bounds Wasserstein's distance and handles dependent pieces. Chen--Stein does the same for Poisson limits. Each problem below needs one of them. Sometimes an exact formula does better than all three, and the first problem is such a case.
+
+\begin{examplex}[four cards and their fixed points]\label{c14:ex:fixed-four}
+Shuffle four cards and count the cards left in their place. Of the $24$ orders, $9$ fix no card, $8$ fix one card, $6$ fix two, none fixes exactly three, and $1$ fixes all four. Set this law beside Poisson$(1)$, whose masses at $0,1,2,3,4$ are $0.368$, $0.368$, $0.184$, $0.061$, $0.015$:
+\[
+\begin{array}{c|ccccc}
+k&0&1&2&3&4\\\hline
+P(F_4=k)&0.375&0.333&0.250&0&0.042\\
+e^{-1}/k!&0.368&0.368&0.184&0.061&0.015
+\end{array}
+\]
+The total variation distance is the sum of the positive differences. They sit at $k=0,2,4$ and are about $0.007$, $0.066$ and $0.026$, so the distance is $0.0995$. Four cards are already within $10\%$ of the limit. Problem~\ref{pb:fixedtv} proves the bound $\frac{2^n}{(n+1)!}$, which is $0.133$ here. Figure~\ref{c14:fig:fixed-tv} follows both numbers up to $n=12$, where the distance is below $10^{-6}$. The general Chen--Stein bound, by contrast, stays at $1.26$, more than the largest possible distance.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c14-fixed-tv}
+\caption{Fixed points of a random permutation of $n$ cards: the exact total variation distance to Poisson$(1)$ (dots), the bound $\frac{2^n}{(n+1)!}$ of Problem~\ref{pb:fixedtv} (dashed), and the Chen--Stein bound with full neighbourhoods (flat line), on a logarithmic scale. The exact distance falls faster than any geometric sequence.}
+\label{c14:fig:fixed-tv}
+\end{figure}
 
 \begin{exercise}[$\star$]\label{pb:fixedtv}
 \emph{Fixed points, superexponentially.} Let $F_n$ be the number of fixed points of a uniformly random permutation of $\{1,\dots,n\}$.
@@ -113,6 +219,15 @@ $\sigma_x^2=\sum_{p\le x}\frac1p(1-\frac1p)$. This is the model of the number of
 \item Show that in fact $d_K(W_x,Z)\ge\frac c{\sqrt{\log\log x}}$ for some $c>0$ and all large $x$. (For $x=10^6$ one finds numerically $d_K(W_x,Z)=0.15$, while the bound of (a) is useless there.)
 \end{enumerate}
 \end{exercise}
+
+\begin{examplex}[one swap at a time, with four signs]\label{c14:ex:four-swaps}
+Take $W=\frac12(\varepsilon_1+\varepsilon_2+\varepsilon_3+\varepsilon_4)$, which has mean $0$ and variance $1$. Test it against the smooth function $\cos$. Since $\mathbb E\cos\frac{t\varepsilon}2=\cos\frac t2$ and the signs are independent,
+\[
+\mathbb E\cos W=\operatorname{Re}\prod_{i=1}^4\mathbb Ee^{i\varepsilon_i/2}=\cos^4\tfrac12=0.5931,
+\qquad\text{while}\qquad\mathbb E\cos Z=e^{-1/2}=0.6065.
+\]
+The gap is $0.0134$. Lindeberg's swap explains its size. Replace $\varepsilon_4/2$ by $Z_4/2$ with $Z_4$ standard Gaussian. The two pieces have the same mean $0$, the same variance $\frac14$, and the same third moment $0$. A Taylor expansion of $\cos$ to fourth order then sees only the fourth moments, $\frac1{16}$ for the sign piece and $\frac3{16}$ for the Gaussian one. So each swap costs at most $\frac1{24}\bigl(\frac1{16}+\frac3{16}\bigr)=\frac1{96}$, and four swaps cost at most $\frac1{24}=0.042$. The true gap is three times smaller, but the order is right. Problem~\ref{pb:twelve} turns this into a general bound of order $\frac1n$, and Problem~\ref{c14:pb:cosine-swap} computes the exact error.
+\end{examplex}
 
 \begin{exercise}[$\star\star$]\label{pb:twelve}
 \emph{Twelve uniforms.} A cheap way to produce roughly Gaussian numbers is $W=U_1+\dots+U_{12}-6$, with $U_i$ independent and uniform on $[0,1]$.
@@ -166,7 +281,11 @@ about $\frac1\pi\log n$ times on average, but the actual number is as random as 
 
 \section{Counting with the local limit theorem}
 
-The local limit theorem (Theorem~4.12) turns a probability into a count: for a span-one lattice sum of $n$ independent identically distributed variables, a target within $o(\sqrt n)$ of its mean has probability asymptotic to $\frac{1}{\sigma\sqrt{2\pi n}}$. Other lattice spans multiply this factor by the span, and other targets in the central-limit range retain a Gaussian exponential factor. Its proof is a Fourier integral, and that integral is often an exact formula in disguise.
+The local limit theorem (Theorem~4.12) turns a probability into a count. Take a sum of $n$ independent copies of an integer variable with variance $\sigma^2$ and span $1$. A target within $o(\sqrt n)$ of the mean has probability about $\frac1{\sigma\sqrt{2\pi n}}$. If the span is $d$, the values crowd onto one class modulo $d$, and the probability is $d$ times larger. Farther from the mean, inside the central range, the Gaussian factor $e^{-x^2/2}$ comes back. The proof is a Fourier integral. That integral is often an exact formula in disguise, and the problems of this section read it both ways.
+
+\begin{examplex}[dice modulo seven]\label{c14:ex:dice-seven}
+Roll two dice. The total is divisible by $7$ only when it equals $7$, and six of the $36$ pairs give $7$. So $P(7\mid S_2)=\frac16$, a little more than $\frac17$. With three dice the totals $7$ and $14$ each come from $15$ of the $216$ triples, so $P(7\mid S_3)=\frac{30}{216}=\frac5{36}$, a little less than $\frac17$. The errors are $\frac16-\frac17=\frac1{42}$ and $\frac5{36}-\frac17=-\frac1{252}$. Each new die divides the error by $-6$. Problem~\ref{pb:dice} proves the formula $P(7\mid S_n)=\frac17+\frac67\bigl(-\frac16\bigr)^n$, and you can check that it gives $\frac16$ and $\frac5{36}$ here. The reason is one line of Fourier analysis: the six faces of a die are the six non-zero residues modulo $7$.
+\end{examplex}
 
 \begin{exercise}[$\star$]\label{pb:dice}
 \emph{Dice modulo seven.} Let $S_n$ be the total of $n$ fair dice.
@@ -236,9 +355,23 @@ test accept the sequence $(\{k\sqrt2\})$ as random?
 
 \section{Infinitely many pieces}
 
-Now the sum never stops. Kolmogorov's three series say whether it converges; once it does, its law can be smooth, or a dust, or something in between,
-and the characteristic function, a product of infinitely many cosines, tells which. Two questions run through the section: is the law continuous, and is it
-absolutely continuous?
+Now the sum never stops. Kolmogorov's three series say whether it converges. Once it converges, its law can be smooth, or a dust, or something in between. The characteristic function, a product of infinitely many cosines, tells which. Two questions run through the section. Is the law continuous, with no atoms? Is it absolutely continuous, with a density?
+
+\begin{examplex}[three signs and the golden ratio]\label{c14:ex:golden-signs}
+Look at the first few terms of $\sum_k\varepsilon_k\lambda^k$ for three values of $\lambda$. With $\lambda=\frac12$ and two signs, the four sums are $-\frac34,-\frac14,\frac14,\frac34$, evenly spaced. With $\lambda=\frac13$ they are $-\frac49,-\frac29,\frac29,\frac49$, and a gap of width $\frac49$ opens around $0$. That gap never closes: it is the first hole of a Cantor set.
+
+Now take $\lambda=\frac1\varphi$ with $\varphi=\frac{1+\sqrt5}2$, and three signs. The golden ratio satisfies $\varphi^2=\varphi+1$; divide by $\varphi^3$ to get $\frac1\varphi=\frac1{\varphi^2}+\frac1{\varphi^3}$. So the sign choices $(+,-,-)$ and $(-,+,+)$ both give
+\[
+\frac1\varphi-\frac1{\varphi^2}-\frac1{\varphi^3}=0.
+\]
+Two different sign sequences land on the same point. With $\frac12$ that never happens, and with $\frac13$ it never happens either. Figure~\ref{c14:fig:partial-sums} shows all $64$ sums for six signs. For $\frac13$ there are $64$ distinct values with gaps between them, and for $\frac12$ there are $64$ evenly spaced values. For $\frac1\varphi$ there are only $33$, and the heavy dots show the coincidences. Problem~\ref{c14:pb:golden-count} shows that the coincidences pile up so fast that $n$ signs give only about $1.9\,\varphi^n$ values instead of $2^n$. Problem~\ref{pb:golden} shows what they cost: no density.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c14-partial-sums}
+\caption{The $2^6$ sums $\sum_{k\le6}\varepsilon_k\lambda^k$, rescaled to a common width. For $\lambda=\frac13$ they leave gaps, the start of a Cantor set. For $\lambda=\frac12$ they are evenly spaced. For $\lambda=\frac1\varphi$ many sign sequences give the same sum (larger dots), and only $33$ values remain.}
+\label{c14:fig:partial-sums}
+\end{figure}
 
 \begin{exercise}[$\star$]\label{pb:primeseries}
 \emph{Random signs on the primes.} Let $(\varepsilon_p)$ be independent fair signs indexed by the primes, and $a\in\R$.
@@ -259,6 +392,12 @@ absolutely continuous?
 \item Deduce that $C$ has Hausdorff dimension $0$, and that the law of $X$ is continuous and singular.
 \end{enumerate}
 \end{exercise}
+
+\begin{think}
+The sum $\sum_n\varepsilon_n2^{-n}$ is uniform on $[-1,1]$: its density is a box, with two jumps. The pieces of $\sum_n\varepsilon_nn^{-2}$ shrink much more slowly. Do you expect its density to be rougher than a box, or smoother? Guess, then read the problem.
+\end{think}
+
+Smoother, and by a lot. Pieces that shrink slowly overlap a great deal, and every overlap blurs the law a little more. Problem~\ref{pb:smooth} shows that the density has derivatives of every order. Geometric decay is too fast to blur anything.
 
 \begin{exercise}[$\star\star$]\label{pb:smooth}
 \emph{A smooth sum.} Let $X=\sum_{n\ge1}\frac{\varepsilon_n}{n^2}$ and $\varphi(t)=\mathbb Ee^{itX}$.
@@ -281,6 +420,12 @@ Let $\mu$ be the law of $X$.
 \end{enumerate}
 \end{exercise}
 
+\begin{think}
+For $\lambda=\frac12$ the law of $\sum\varepsilon_n\lambda^n$ is uniform, and for $\lambda<\frac12$ it lives on a Cantor set. Take $\lambda=\frac1\varphi=0.618$. The pieces now overlap, as for every $\lambda>\frac12$. Should the law have a density?
+\end{think}
+
+Almost every $\lambda$ between $\frac12$ and $1$ gives a density, but $\frac1\varphi$ does not. The coincidences of the worked example above are the reason: the law piles up on too few points. The top half of Figure~\ref{fig:golden} shows the rough histogram that results, and Problem~\ref{pb:golden} proves the singularity with one Fourier coefficient.
+
 \begin{exercise}[$\star\star\star$]\label{pb:golden}
 \emph{The golden ratio refuses a density.} Let $\varphi=\frac{1+\sqrt5}2$ be the golden ratio and $\mu$ the law of $Y=\sum_{n\ge1}\varepsilon_n\varphi^{-n}$, with
 characteristic function $\hat\mu(t)=\mathbb Ee^{itY}$.
@@ -292,6 +437,10 @@ characteristic function $\hat\mu(t)=\mathbb Ee^{itY}$.
 $\sum_n\varepsilon_n\theta^{-n}$ is singular too.
 \end{enumerate}
 \end{exercise}
+
+\begin{examplex}[a random line]\label{c14:ex:random-line}
+Before counting the real roots of a random polynomial of degree $100$, count them for degree $1$. Take $f(t)=a_0+a_1t$ with $a_0,a_1$ independent standard Gaussian. There is always exactly one root, $t=-a_0/a_1$, so $N_1=1$. Where is it? The ratio of two independent standard Gaussians has the Cauchy density $\frac1{\pi(1+t^2)}$ (Problem~\ref{c14:pb:cauchy-root}). So the root lies in $[-1,1]$ with probability $\frac1\pi\bigl(\arctan1-\arctan(-1)\bigr)=\frac12$, and outside with probability $\frac12$. Problem~\ref{pb:kaczeros} finds a density $\rho_n$ of real roots for every degree $n$. For $n=1$ its formula reduces to $\frac1{\pi(1+t^2)}$, as it must. For $n=100$ the total is only about $3.56$ roots.
+\end{examplex}
 
 \begin{exercise}[Journey]\label{pb:kaczeros}
 \emph{How many real roots?} Let $a_0,\dots,a_n$ be independent standard Gaussian variables, $f(t)=\sum_{j=0}^na_jt^j$, and $N_n$ the number of real roots of $f$.
@@ -341,20 +490,106 @@ continuous $g$ on $[0,1]$ with $g(0)=g(1)$, $\frac1N\sum_{n<N}g(\{3^nx\})\to\int
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{pb:v11-ch14-pairwise-four}
-Let $A,B$ be independent fair signs. For $T=A+B+AB$ compute its mean, variance and exact distribution. Compare with three independent fair signs.
+\emph{Three signs from two coins.} Let $A,B$ be independent fair signs and $T=A+B+AB$. Show that $A$, $B$, $AB$ are pairwise independent fair signs. Compute the mean, the variance and the exact law of $T$, and compare with the sum of three independent fair signs.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{pb:v11-ch14-digit-sum}
-Let $D_1,D_2$ be independent uniform decimal digits. Compute the law of $D_1-D_2$. Verify its variance and use it to count the two-digit strings whose digit sums agree.
+\emph{The difference of two digits.} Let $D_1,D_2$ be independent uniform decimal digits. Find the law of $D_1-D_2$ and its variance. Use it to count the strings of two digits whose two halves have the same digit sum, the case $m=1$ of Problem~\ref{pb:lucky}, and then the strings of four digits, the case $m=2$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{pb:v11-ch14-series-tail}
-For independent fair signs let $S=\sum_{k\ge1}\varepsilon_k/k$ and $S_m=\sum_{k\le m}\varepsilon_k/k$. Show that $\mathbb E(S-S_m)^2\le1/m$, and give a probability bound for truncation error exceeding $\eta>0$.
+\emph{Cutting a random series short.} Let $S=\sum_{k\ge1}\varepsilon_k/k$ and $S_m=\sum_{k\le m}\varepsilon_k/k$. Show that $\mathbb E(S-S_m)^2\le\frac1m$, and bound the probability that the truncation error $|S-S_m|$ exceeds $\eta>0$. How large must $m$ be for $P(|S-S_m|>0.01)\le0.01$?
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{pb:v11-ch14-bridge-four}
-For a uniform simple symmetric bridge of four steps, compute the distribution of $\max_{0\le j\le4}|S_j|$. Verify the strip formula for $h=2$.
+\emph{A four-step bridge.} Choose uniformly one of the six paths of four steps $\pm1$ from $0$ to $0$. Find the law of $\max_{0\le j\le4}|S_j|$. Check the strip formula of Problem~\ref{pb:smirnov}(a) for $n=2$ and $h=2$.
 \end{exercise}
+
+\begin{exercise}[$\star$]\label{c14:pb:cosine-swap}
+\emph{The exact error of a cosine test.} Let $W_n=\frac{\varepsilon_1+\dots+\varepsilon_n}{\sqrt n}$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $\mathbb E\cos W_n=\cos^n\frac1{\sqrt n}$.
+\item Show that $e^{-1/2}-\mathbb E\cos W_n=\frac{e^{-1/2}}{12n}+O(n^{-2})$.
+\item Compare with the bound $\frac1{6n}$ that Problem~\ref{pb:twelve}(a) gives for these signs. By what factor is the bound too large for large $n$?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c14:pb:golden-count}
+\emph{How few values the golden sums take.} Let $\varphi=\frac{1+\sqrt5}2$, $\psi=-\frac1\varphi$, and let $D_n$ be the number of distinct values of $\sum_{k=1}^n\varepsilon_k\varphi^{-k}$ as the signs vary.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $\varphi^n\sum_{k=1}^n\varepsilon_k\varphi^{-k}=a+b\varphi$ with integers $a,b$, and that then $|a+b\psi|<\varphi^2$ and $|a+b\varphi|<\varphi^{n+1}$.
+\item Deduce that $D_n\le C\varphi^n$ for a constant $C$, so that $D_n/2^n\to0$.
+\item Deduce that, for every $n$, some value of $\sum_{k\le n}\varepsilon_k\varphi^{-k}$ has probability at least $\frac1{C\varphi^n}$, much more than the $2^{-n}$ of a single sign sequence.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c14:pb:cauchy-root}
+\emph{The root of a random line.} Let $a_0,a_1$ be independent standard Gaussian variables and $R=-a_0/a_1$, the root of $a_0+a_1t$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $R$ has the Cauchy density $\frac1{\pi(1+t^2)}$.
+\item Check that Kac's density $\rho_1$ of Problem~\ref{pb:kaczeros}(d) is the same function.
+\item Show that $R$, $-R$, $1/R$ and $-1/R$ have the same law. Which statement of Problem~\ref{pb:kaczeros}(e) is this, for $n=1$?
+\end{enumerate}
+\end{exercise}
+
+\section{Workshop: how often do the signs cancel?}\label{c14:sec:workshop}
+
+The opening asked how many choices of signs make $\pm1\pm2\pm\dots\pm n$ equal to $0$. Here is how one finds the answer, starting with the cases a pencil can do.
+
+Start small. For $n=3$ there are two solutions, $1+2-3$ and $-1-2+3$. For $n=4$ there are two again, $1-2-3+4$ and its negative. For $n=1,2,5,6$ there are none, because the sum always has the parity of $1+2+\dots+n=\frac{n(n+1)}2$, which is odd for those $n$. A computer, or patience, gives the next values:
+\[
+Z(7)=8,\quad Z(8)=14,\quad Z(11)=70,\quad Z(12)=124.
+\]
+The numbers grow, but much more slowly than $2^n$.
+
+\emph{First attempt.} The sum $S=\sum_k\varepsilon_kk$ is a sum of independent pieces with mean $0$ and variance $k^2$. Its variance is
+\[
+s_n^2=1^2+2^2+\dots+n^2=\frac{n(n+1)(2n+1)}6.
+\]
+For $n=12$ this is $650$. The bell curve says that a single value near the centre has probability about $\frac1{s_n\sqrt{2\pi}}$. So we predict
+\[
+Z(12)\approx\frac{2^{12}}{\sqrt{2\pi\cdot650}}=64.1.
+\]
+The truth is $124$. The guess is off by almost exactly a factor $2$. Perhaps $n=12$ is too small? At $n=24$ the same guess gives $95\,616$, and the truth is $187\,692$. The ratio is $1.96$. The error is not fading.
+
+\emph{The change of view.} Go back to the parity remark. The sum $S$ is always even when $n\equiv0,3\pmod4$. It never takes an odd value. The bell curve spreads its mass over all the integers near $0$, odd and even alike. The real sum puts all that mass on the even ones. So each even value gets about twice the Gaussian height. The local limit theorem with span $2$ says exactly this. The doubled guess is
+\[
+Z(12)\approx128.2,\qquad Z(24)\approx191\,233,
+\]
+within $3.4\%$ and $1.9\%$ of the truth. Figure~\ref{c14:fig:signed-ratio} plots the ratio of $Z(n)$ to the one-peak guess for $n$ up to $80$. It settles at $2$, not $1$.
+
+\begin{figure}[ht]
+\centering\fig{c14-signed-ratio}
+\caption{The number $Z(n)$ of sign choices with $\pm1\pm2\pm\dots\pm n=0$, divided by the one-peak Gaussian guess $\frac{2^n}{s_n\sqrt{2\pi}}$, for $n\equiv0,3\pmod4$. The ratio tends to $2$: the sum lives on the even integers only, so each even value carries twice the Gaussian height.}
+\label{c14:fig:signed-ratio}
+\end{figure}
+
+\emph{The clean argument.} Write the count as a Fourier integral:
+\[
+Z(n)=\frac{2^n}{2\pi}\int_{-\pi}^{\pi}\prod_{k=1}^n\cos(kt)\dd t.
+\]
+The integrand is $1$ at $t=0$. It is also $\pm1$ at $t=\pm\pi$, because $\cos(k\pi)=(-1)^k$ and the product of these signs is $(-1)^{n(n+1)/2}=1$. So the integrand has two peaks of the same shape, at $0$ and at $\pm\pi$, and each contributes $\frac{\sqrt{2\pi}}{s_n}$. Two peaks, twice the answer. Since $s_n^2\sim\frac{n^3}3$,
+\[
+Z(n)\sim\sqrt{\frac6\pi}\,\frac{2^n}{n^{3/2}}.
+\]
+That answers the opening question: the middle guess, $\frac{2^n}{n^{3/2}}$. Problem~\ref{pb:signedsums} writes out the estimates away from the peaks. The lesson is general. A Gaussian approximation sees means and variances. It does not see which lattice the sum lives on, and the lattice can change the answer by a constant factor that never goes away.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} For $n=10$ the total $1+2+\dots+10=55$ is odd, so the sum can never be $0$. How many of the $1024$ sign choices give $\pm1\pm2\pm\dots\pm10=1$? Predict first, then count.
+
+\textbf{Hint 1.} Which values can the sum take now? \textbf{Hint 2.} Use the variance $s_{10}^2=385$ and remember the factor $e^{-x^2/2}$ for a target $x$ standard deviations from the mean.
+
+\textbf{Solution.} The sum is always odd, so it lives on the odd integers, a lattice of span $2$. The doubled Gaussian guess is
+\[
+2\cdot\frac{2^{10}}{\sqrt{2\pi\cdot385}}\,e^{-1/(2\cdot385)}=41.6.
+\]
+To count exactly, note that a sum of $1$ means the plus signs pick a subset of $\{1,\dots,10\}$ with sum $\frac{55+1}2=28$. Multiplying out $\prod_{k=1}^{10}(1+x^k)$ and reading the coefficient of $x^{28}$ gives $40$ such subsets. So $40$ sign choices give $1$, and the prediction $41.6$ is within $4\%$.
+
+\section*{What this chapter prepares}
+
+The problems used the swap in many disguises. Hidden independence gave bell curves for peaks of permutations, dominoes in tilings, and the blocks of a random partition, whose generating polynomial has real roots. Rates came from Stein's method, but the fixed points of a permutation showed that an exact formula can beat every general bound by a factor that grows superexponentially. The local limit theorem counted lucky tickets and cancelling signs, provided one watches the lattice. For infinite sums, the law was pure: atoms, or a singular dust, or a density. The golden ratio gave a law with overlapping pieces and still no density. Kac's formula found about $\frac2\pi\log n$ real roots in a random polynomial of degree $n$.
+
+Several problems were secretly about continuous paths. Smirnov's strip count is the chance that a Brownian bridge stays in a strip, and the planar walk of Problem~\ref{pb:erdostaylor} returns home about $\frac1\pi\log n$ times. Shrink the steps of such a walk and you get a Brownian path in the plane. The next question is about the geometry of that path. Over a time $h$ it moves about $\sqrt h$, so it has no speed at any moment: how rough is it, exactly? Volume~12, \emph{Random Motion}, answers that, and then asks where the path goes and what it hits. A planar Brownian path started at $0$ comes back within any distance of $0$, but with probability $1$ it never returns to the point $0$ itself.
 
 \section*{Hints}
 
@@ -477,6 +712,18 @@ Use orthogonality of the signs and compare the tail of $\sum k^{-2}$ with an int
 There are six possible orders of two up steps and two down steps.
 \end{hint}
 
+\begin{hint}{c14:pb:cosine-swap}
+For (b), expand $\log\cos u=-\frac{u^2}2-\frac{u^4}{12}+O(u^6)$ at $u=\frac1{\sqrt n}$ and multiply by $n$.
+\end{hint}
+
+\begin{hint}{c14:pb:golden-count}
+The conjugate $\psi$ satisfies $\psi^2=\psi+1$ too, so the same integers $a,b$ give $\sum_k\varepsilon_k\psi^{n-k}=a+b\psi$. Count the pairs $(a,b)$: $b$ is fixed by the difference of the two numbers, and then $a$ lies in a short interval.
+\end{hint}
+
+\begin{hint}{c14:pb:cauchy-root}
+Write $(a_1,a_0)=(r\cos\Theta,r\sin\Theta)$. The angle $\Theta$ of a standard Gaussian vector in the plane is uniform.
+\end{hint}
+
 \section*{Solutions}
 
 \begin{solution}{pb:pairwisebits}
@@ -563,7 +810,7 @@ correlations of neighbours, then cut the line into long blocks separated by shor
 \writeup (a) Realise the permutation by independent uniform $U_1,\dots,U_n$ (the ranks of the $U_i$ form a uniform permutation), and let $X_i=\mathbf 1\{U_{i-1}<U_i>U_{i+1}\}$
 for $1<i<n$. Each $X_i$ has mean $\frac13$ (the middle one of three is the largest with probability $\frac13$), so $\mathbb EP_n=\frac{n-2}3$. Adjacent peaks are
 impossible, so $\operatorname{Cov}(X_i,X_{i+1})=-\frac19$; peaks at $i$ and $i+2$ mean $U_{i-1}<U_i>U_{i+1}<U_{i+2}>U_{i+3}$, which holds for $16$ of the $5!$ orders. (The largest of the five values sits in position $2$ or $4$. If it is in position $2$, the first value is any of
-the other four, and of the last three the middle one must be the largest: $4\cdot2=8$ orders; position $4$ gives $8$ more by symmetry.) so $\operatorname{Cov}(X_i,X_{i+2})=\frac{16}{120}-\frac19=\frac1{45}$; and $X_i,X_j$ are independent for $|i-j|\ge3$. Hence, for $n\ge4$,
+the other four, and of the last three the middle one must be the largest: $4\cdot2=8$ orders; position $4$ gives $8$ more by symmetry.) So $\operatorname{Cov}(X_i,X_{i+2})=\frac{16}{120}-\frac19=\frac1{45}$; and $X_i,X_j$ are independent for $|i-j|\ge3$. Hence, for $n\ge4$,
 \[
 \operatorname{Var}P_n=(n-2)\frac29-2(n-3)\frac19+2(n-4)\frac1{45}=\frac{10+2n-8}{45}=\frac{2(n+1)}{45}.
 \]
@@ -748,7 +995,7 @@ $\|\mathcal L(W)-\text{Poisson}(\lambda)\|\le\frac{b_1+b_2}\lambda\le\frac{9(N-1
 distance is $O(N^{-1/3})$.
 
 (c) $P(W=0)=e^{-\lambda}+O(N^{-1/3})$ and $\lambda=c^3\frac{N(N-1)}{2N^2}\to\frac{c^3}2$. And $|A|$ is binomial with mean $Np=cN^{1/3}\to\infty$ and variance at most the mean,
-so $|A|/(cN^{1/3})\to1$ in probability by Chebyshev's inequality. For $c=1$, the limiting probability is $e^{-1/2}\approx0.607$. The error bound above is an asymptotic estimate for prime $N$, not an exact finite-size prediction.
+so $|A|/(cN^{1/3})\to1$ in probability by Chebyshev's inequality. For $c=1$ the limiting probability is $e^{-1/2}\approx0.607$.
 
 \tools{Theorem~6.8 (Chen--Stein).}
 \leads The threshold $N^{-2/3}$ is where a random set starts to contain progressions; Roth's theorem says that a set of density $\delta>0$ always contains one, and the
@@ -985,7 +1232,7 @@ $K(x)=\sum_m\hat f(m)=\frac{\sqrt{2\pi}}x\sum_{k\ge1}e^{-(2k-1)^2\pi^2/(8x^2)}$.
 right, the first term is $0.9459$ and the second $0.0046$. For $x=0.3$ the left series starts with $1-2e^{-0.18}=-0.67$ and converges slowly, while one term on the right gives
 $K(0.3)=9.3\times10^{-6}$: the left series is for large $x$, the right one for small $x$.
 
-(e) Numerically, one finds $\sqrt N\sup_t|F_N(t)-t|=0.0265$ for $N=10^4$. The usual test rejects for \emph{large} values ($1.36$ at level $5\%$), so it does not reject. The limiting Kolmogorov distribution has $K(0.0265)$ extremely close to zero, illustrating how a lower-tail test could detect excessive regularity. This is a limiting-distribution calculation, not a justified finite-sample probability at $N=10^4$. An exact finite-sample lower-tail calculation would be required for such a probability. A discrepancy test calibrated only for the upper tail is not a test of all forms of randomness.
+(e) Direct computation gives $\sqrt N\sup_t|F_N(t)-t|=0.0265$ for $N=10^4$. The usual test rejects only \emph{large} values ($1.36$ at level $5\%$), so it accepts the sequence. Yet the value is absurdly small for random points: the limit law puts almost no mass below $0.0265$, by the right-hand series of (d). The points $\{k\sqrt2\}$ are too evenly spread to be random. A test that looks only at the upper tail checks one kind of randomness, not all of them.
 
 \tools{Volume~4, Theorem~8.1 (reflection principle); Volume~5, Theorem~8.9 (Poisson summation); Chapter~3 (Kolmogorov's statistic).}
 \leads Smirnov proved (c) in 1939, Kolmogorov the one-sample version in 1933; Gnedenko and Korolyuk (1951) found the reflection proof above. The identity of (d) is a
@@ -1124,15 +1371,13 @@ and the histogram is visibly rough; for $\lambda=0.7$ (bottom) Solomyak's theore
 \label{fig:golden}
 \end{figure}
 
-The lower histogram is only an illustration: a theorem holding for almost every $\lambda$ does not by itself settle the particular value $\lambda=0.7$. Nor can a histogram prove absolute continuity.
-
 (d) Let $\theta_2,\dots,\theta_d$ be the other conjugates of $\theta$, $|\theta_i|<1$, and $\operatorname{tr}(\theta^m)=\theta^m+\sum_i\theta_i^m\in\Z$ (a symmetric function of the
 roots of a monic integer polynomial). Then $|\cos(\pi\theta^m)|=|\cos(\pi\sum_i\theta_i^m)|$, and $\bigl|\sum_i\theta_i^m\bigr|\le(d-1)r^m$ with $r=\max|\theta_i|<1$, so
 $\sum_m\bigl(1-|\cos(\pi\theta^m)|\bigr)<\infty$. No factor vanishes: $\theta^m\in\frac12+\Z$ is impossible for an algebraic integer, and $\theta^{-j}\in\frac12+\Z$ would make $\theta^j$
 rational, hence an integer $N$; then each conjugate $\theta_i$ satisfies $\theta_i^j=N$ too and $|\theta_i|=N^{1/j}=\theta>1$, a contradiction as $d\ge2$. So
 $|\hat\mu(\pi\theta^k)|=\prod_{m=0}^{k-1}|\cos(\pi\theta^m)|\cdot\prod_{j\ge1}|\cos(\pi\theta^{-j})|$ tends to a non-zero limit, and the law is singular as in (c).
 
-\tools{Volume~8, Proposition~10.1(b) (Riemann--Lebesgue); Problem~\ref{pb:purity}; the rational root test and minimal polynomials (a rational algebraic integer is an integer; every conjugate of $\theta$ satisfies each rational polynomial equation that $\theta$ satisfies). Volume~13, Chapter~3 develops algebraic integers in general, but nothing beyond these two facts is used.}
+\tools{Volume~8, Proposition~10.1(b) (Riemann--Lebesgue); Problem~\ref{pb:purity}; the rational root test and minimal polynomials (a rational algebraic integer is an integer; every conjugate of $\theta$ satisfies each rational polynomial equation that $\theta$ satisfies).}
 \leads Erdős found this in 1939. Salem (1944) proved the converse for the Fourier side: $\hat\mu_\lambda(t)\not\to0$ only when $\frac1\lambda$ is a Pisot number. Whether
 $\mu_\lambda$ has a density for every other $\lambda\in\left]\frac12,1\right[$ is still open: Solomyak (1995) proved it for almost every $\lambda$, Shmerkin (2014) showed that
 the exceptional set has Hausdorff dimension $0$, and Varjú (2019) proved it for many algebraic $\lambda$ close to $1$.
@@ -1177,7 +1422,7 @@ $\mathbb EN_n\le\frac2\pi\log(2n)+\frac{16}\pi$.
 \emph{Lower bound.} Let $\delta=\frac{\log n}n$ and $0\le t\le1-\delta$, $s=1-t$. Then $t^{2n}\le e^{-2ns}$ and $(1-t^2)^2\le4s^2$, and $s^2e^{-2ns}$ decreases for $s\ge\frac1n$, so
 $(n+1)^2t^{2n}(1-t^2)^2\le4(n+1)^2\delta^2n^{-2}\le\frac{16\log^2n}{n^2}=\eta_n$, while $(1-t^{2n+2})^2\ge\frac12$. So the second term in Kac's density is at most $2\eta_n$ times the first,
 $\rho_n(t)\ge\frac{\sqrt{1-2\eta_n}}{\pi(1-t^2)}$, and $\int_0^{1-\delta}\rho_n\ge\frac{\sqrt{1-2\eta_n}}{2\pi}\log\frac1\delta$. Hence $\mathbb EN_n\ge\frac2\pi\sqrt{1-2\eta_n}(\log n-\log\log n)$, and
-$\mathbb EN_n\sim\frac2\pi\log n$.
+$\mathbb EN_n\sim\frac2\pi\log n$. Figure~\ref{fig:kac} shows where the roots sit.
 
 \begin{figure}[ht]
 \centering\fig{ch01-kac}
@@ -1262,23 +1507,12 @@ looks like Lebesgue measure to $\times2$.
 \end{solution}
 
 \begin{solution}{pb:v11-ch14-pairwise-four}
-\idea List the four equally likely pairs $(A,B)$.
-\writeup The value is $3$ when $A=B=1$, and $-1$ otherwise. Thus $\mathbb ET=0$ and $\mathbb ET^2=9/4+3/4=3$. Three independent signs instead take $-3,-1,1,3$ with probabilities $1/8,3/8,3/8,1/8$. The variance agrees but the laws do not.
-\end{solution}
+\idea List the four equally likely pairs $(A,B)$. This is the worked example on seven signs, with two coins instead of three.
 
-\begin{solution}{pb:v11-ch14-digit-sum}
-\idea For difference $j$, count the pairs $(a,b)$ with $a-b=j$.
-\writeup For $-9\le j\le9$, the probability is $(10-|j|)/100$. The mean is zero by symmetry and the variance is twice the digit variance $(10^2-1)/12=33/4$, hence $33/2$. Exactly ten pairs have difference zero. This is the $m=1$ case of the lucky-ticket problem.
-\end{solution}
+\writeup Each of $A$, $B$, $AB$ is $+1$ for two of the four pairs $(A,B)$, so each is a fair sign. For any two of them, the four pairs $(A,B)$ give the four pairs of values once each: for $A$ and $AB$, the pairs $(1,1),(1,-1),(-1,1),(-1,-1)$ of $(A,B)$ give $(1,1),(1,-1),(-1,-1),(-1,1)$. So they are pairwise independent. The sum satisfies $1+T=(1+A)(1+B)$, so $T=3$ when $A=B=1$ and $T=-1$ otherwise. Thus $P(T=3)=\frac14$, $P(T=-1)=\frac34$, $\mathbb ET=\frac34-\frac34=0$ and $\mathbb ET^2=\frac94+\frac34=3$. Three independent signs take $-3,-1,1,3$ with probabilities $\frac18,\frac38,\frac38,\frac18$, also with mean $0$ and variance $3$. Figure~\ref{fig:v11-ch14-pairwise-signs} compares the two laws. The variance agrees, and nothing else does.
 
-\begin{solution}{pb:v11-ch14-series-tail}
-\idea Use orthogonality of the signs and compare the tail of $\sum k^{-2}$ with an integral.
-\writeup The centered independent partial sums converge in $L^2$ because their variances have a finite sum. Their limit agrees almost surely with the convergent series. Orthogonality gives $\mathbb E(S-S_m)^2=\sum_{k>m}k^{-2}\le\int_m^\infty t^{-2}\dd t=1/m$. Chebyshev's inequality then gives $P(|S-S_m|>\eta)\le1/(m\eta^2)$.
-\end{solution}
-
-\begin{solution}{pb:v11-ch14-bridge-four}
-\idea There are six possible orders of two up steps and two down steps.
-\writeup The paths UUDD and DDUU have maximum absolute height two. The other four have maximum absolute height one. Thus the probabilities are $1/3$ and $2/3$. At $n=2,h=2$, the strip count is $\binom42-\binom40-\binom44=4$, in agreement with the enumeration.
+\tools{Volume~4, Chapter~2 (covariance).}
+\leads Problem~\ref{pb:pairwisebits} does the same with $k$ coins and $2^k-1$ signs.
 \end{solution}
 
 \begin{figure}[ht]
@@ -1287,48 +1521,107 @@ looks like Lebesgue measure to $\times2$.
 \label{fig:v11-ch14-pairwise-signs}
 \end{figure}
 
+\begin{solution}{pb:v11-ch14-digit-sum}
+\idea For a difference $j$, count the pairs $(a,b)$ with $a-b=j$. Two strings have halves with equal sums exactly when the differences of their paired digits add up to $0$.
+
+\writeup For $-9\le j\le9$ there are $10-|j|$ pairs of digits with $a-b=j$, so $P(D_1-D_2=j)=\frac{10-|j|}{100}$, the triangle of Figure~\ref{fig:v11-ch14-digit-difference}. The mean is $0$ by symmetry. A digit has variance $\frac{10^2-1}{12}=\frac{33}4$, and the two digits are independent, so the variance is $\frac{33}2$.
+
+A string $d_1d_2$ is lucky when $d_1=d_2$: ten strings, the probability $\frac{10}{100}$ of difference $0$. A string $d_1d_2d_3d_4$ is lucky when $d_1+d_2=d_3+d_4$, that is, $(d_1-d_3)+(d_2-d_4)=0$. The two differences are independent with the triangular law, so the probability is
+\[
+\sum_{j=-9}^9\Bigl(\frac{10-|j|}{100}\Bigr)^2=\frac{100+2(1+4+\dots+81)}{10^4}=\frac{100+2\cdot285}{10^4}=\frac{670}{10^4},
+\]
+and there are $670$ lucky strings of four digits. The approximation of Problem~\ref{pb:lucky}(c) gives $\frac{10^4}{\sqrt{66\pi}}\bigl(1-\frac{101}{2640}\bigr)=668.0$.
+
+\tools{Volume~4, Chapter~2 (variance of a sum).}
+\leads The same convolution, done $m$ times, is the exact count $L_m$ of Problem~\ref{pb:lucky}.
+\end{solution}
+
 \begin{figure}[ht]
 \centering\fig{ch14-digit-difference}
 \caption{The difference of two independent uniform decimal digits has triangular probability mass: a difference $j$ occurs for $10-|j|$ of the one hundred ordered pairs.}
 \label{fig:v11-ch14-digit-difference}
 \end{figure}
 
-\section*{Map of the chapter}
+\begin{solution}{pb:v11-ch14-series-tail}
+\idea The tail $S-S_m$ is a sum of independent centred pieces, so its variance is the sum of their variances. Compare that sum with an integral, then use Chebyshev.
 
-\begin{center}
-\small
-\adjustbox{max width=\linewidth}{\begin{tabular}{lll}
-Problem & Topic & Volumes used (11 is this one)\\\hline
-\ref{pb:pairwisebits} & pairwise independent signs: Chebyshev yes, Gauss no & 4\\
-\ref{pb:sawtooth} & Kac's lacunary sums $\sum B(2^kx)$ & 5, 11\\
-\ref{pb:peaks} & peaks of permutations, $m$-dependent central limit theorem & 4\\
-\ref{pb:tilings} & dominoes in a random tiling, renewal--reward & 4, 11\\
-\ref{pb:harper} & Harper's theorem on the blocks of a random partition & 1, 4, 5\\
-\ref{pb:fixedtv} & fixed points: exact distance to Poisson & 4, 11\\
-\ref{pb:kubslow} & Stein's bound for the Kubilius model, and a lower bound & 6, 11\\
-\ref{pb:twelve} & a fourth-order Lindeberg swap; twelve uniforms & 4\\
-\ref{pb:threeap} & three-term progressions in a random set (Chen--Stein) & 11\\
-\ref{pb:spearman} & Spearman's $\rho$ by exchangeable pairs & 4, 11\\
-\ref{pb:erdostaylor} & the Erdős--Taylor theorem on planar returns & 4, 5, 7\\
-\ref{pb:dice} & dice modulo $q$; a local limit theorem with span $3$ & 3, 11\\
-\ref{pb:squaresmodp} & sums of squares modulo $p$ mix in two steps & 2, 3, 11\\
-\ref{pb:lucky} & lucky tickets and the Edgeworth correction & 4, 5, 11\\
-\ref{pb:signedsums} & $\pm1\pm2\cdots\pm n=0$ & 5, 11\\
-\ref{pb:smirnov} & Smirnov's two-sample theorem; theta identity & 4, 5, 11\\
-\ref{pb:primeseries} & random series over the primes & 4, 6, 11\\
-\ref{pb:factorialseries} & $\sum\varepsilon_n/n!$, a law of dimension $0$ & 7\\
-\ref{pb:smooth} & $\sum\varepsilon_n/n^2$ has a smooth density & 8, 11\\
-\ref{pb:purity} & the Jessen--Wintner purity theorem & 7, 11\\
-\ref{pb:golden} & Erdős's theorem on the golden Bernoulli convolution & 8, 11\\
-\ref{pb:kaczeros} & Kac's formula for the real roots of a random polynomial & 4, 7\\
-\ref{pb:minkowski} & Minkowski's question mark is singular & 2, 7, 11\\
-\ref{pb:cantororbit} & the orbit of a Cantor point under $\times3$ & 7, 11\\
-\ref{pb:v11-ch14-pairwise-four} & three pairwise independent signs & 4, 11\\
-\ref{pb:v11-ch14-digit-sum} & the exact digit-difference law & 4, 11\\
-\ref{pb:v11-ch14-series-tail} & truncating a random harmonic series & 4, 11\\
-\ref{pb:v11-ch14-bridge-four} & four-step bridge and strip count & 4, 11\\
-\end{tabular}}
-\end{center}
+\writeup The variances $\frac1{k^2}$ have a finite sum, so the series converges almost surely (Theorem~2.5). For $M>m$, orthogonality of the signs gives $\mathbb E(S_M-S_m)^2=\sum_{m<k\le M}\frac1{k^2}$. Let $M\to\infty$; Fatou's lemma gives
+\[
+\mathbb E(S-S_m)^2\le\sum_{k>m}\frac1{k^2}\le\int_m^\infty\frac{\dd t}{t^2}=\frac1m,
+\]
+because $\frac1{k^2}\le\int_{k-1}^k\frac{\dd t}{t^2}$. Chebyshev's inequality then gives $P(|S-S_m|>\eta)\le\frac1{m\eta^2}$. For $\eta=0.01$ and a failure probability $0.01$ we need $\frac{10^4}m\le0.01$, that is $m\ge10^6$.
+
+\tools{Theorem~2.5 (three series); Fatou's lemma; Chebyshev's inequality.}
+\leads Chebyshev is generous here. The tail is a sum of independent bounded pieces. McDiarmid's inequality (Theorem~\ref{thm:mcdiarmid}), applied to $S_M-S_m$ with $c_k=\frac2k$ and then $M\to\infty$, gives the Gaussian tail $P(|S-S_m|>\eta)\le2e^{-m\eta^2/2}$. That needs only $m\ge1.1\times10^5$ for the same accuracy.
+\end{solution}
+
+\begin{solution}{pb:v11-ch14-bridge-four}
+\idea There are six orders of two up steps and two down steps. List them.
+
+\writeup The paths UUDD and DDUU reach height $2$ in absolute value. The other four, UDUD, UDDU, DUUD and DUDU, never leave $\{-1,0,1\}$. So $\max_j|S_j|$ is $2$ with probability $\frac13$ and $1$ with probability $\frac23$. The strip formula with $n=2$ and $h=2$ counts the paths that never reach $\pm2$:
+\[
+\sum_{k\in\Z}(-1)^k\binom4{2+2k}=\binom42-\binom40-\binom44=6-1-1=4,
+\]
+in agreement with the list.
+
+\tools{Problem~\ref{pb:smirnov}(a).}
+\leads For large $n$ the same count gives Kolmogorov's limit law $K(x)$.
+\end{solution}
+
+\begin{solution}{c14:pb:cosine-swap}
+\idea Independence turns $\mathbb E\cos W_n$ into a power of one cosine. Its logarithm has a Taylor series, and the second term of that series is the whole error.
+
+\writeup (a) $\mathbb Ee^{itW_n}=\prod_k\mathbb Ee^{it\varepsilon_k/\sqrt n}=\cos^n\frac t{\sqrt n}$, which is real. Take $t=1$ and the real part: $\mathbb E\cos W_n=\cos^n\frac1{\sqrt n}$.
+
+(b) For $|u|<\frac\pi2$, $\log\cos u=-\frac{u^2}2-\frac{u^4}{12}+O(u^6)$. With $u=n^{-1/2}$ and multiplying by $n$,
+\[
+\log\mathbb E\cos W_n=-\frac12-\frac1{12n}+O(n^{-2}).
+\]
+So $\mathbb E\cos W_n=e^{-1/2}\bigl(1-\frac1{12n}+O(n^{-2})\bigr)$, and $e^{-1/2}-\mathbb E\cos W_n=\frac{e^{-1/2}}{12n}+O(n^{-2})$. For $n=4$ the exact gap is $0.0134$, against $\frac{e^{-1/2}}{48}=0.0126$.
+
+(c) A sign has $\mathbb E\varepsilon^4=1$, so Problem~\ref{pb:twelve}(a), with $\|\cos^{(4)}\|_\infty=1$, gives $\frac{1+3}{24n}=\frac1{6n}$. The ratio of the bound to the true error tends to $\frac{1/6}{e^{-1/2}/12}=2\sqrt e=3.30$. The bound has the right order $\frac1n$ and loses only a constant factor.
+
+\tools{Volume~4, Chapter~6 (characteristic functions); Problem~\ref{pb:twelve}.}
+\leads The term $-\frac{u^4}{12}$ is the fourth cumulant of a sign, $-2$, divided by $4!$. In general the error for smooth tests starts with the fourth cumulant over $n$, which is the next term of the Edgeworth expansion.
+\end{solution}
+
+\begin{solution}{c14:pb:golden-count}
+\idea A golden sum is a point of the lattice $\Z+\Z\varphi$. The conjugate number $a+b\psi$ stays bounded, because $|\psi|<1$. A lattice point with one coordinate bounded and the other of size $\varphi^n$ can be chosen in only about $\varphi^n$ ways.
+
+\writeup (a) Let $F_m$ be the Fibonacci numbers. Both $\varphi$ and $\psi$ are roots of $x^2=x+1$, so induction gives $\varphi^m=F_m\varphi+F_{m-1}$ and $\psi^m=F_m\psi+F_{m-1}$ for $m\ge1$, with $F_0=0$. Hence
+\[
+\varphi^n\sum_{k=1}^n\varepsilon_k\varphi^{-k}=\sum_{k=1}^n\varepsilon_k\varphi^{n-k}=a+b\varphi,\qquad\sum_{k=1}^n\varepsilon_k\psi^{n-k}=a+b\psi,
+\]
+with the same integers $a,b$. Since $|\psi|=\frac1\varphi$ and $1-\frac1\varphi=\frac1{\varphi^2}$, the second sum has modulus less than $\sum_{j\ge0}\varphi^{-j}=\varphi^2$. The first has modulus at most $\sum_{j<n}\varphi^j=\frac{\varphi^n-1}{\varphi-1}<\varphi^{n+1}$, because $\frac1{\varphi-1}=\varphi$.
+
+(b) Distinct values of the sum give distinct numbers $a+b\varphi$, hence distinct pairs $(a,b)$. Subtracting, $b\sqrt5=b(\varphi-\psi)=(a+b\varphi)-(a+b\psi)$, so $|b|<\frac{\varphi^{n+1}+\varphi^2}{\sqrt5}$: at most $\frac{2(\varphi^{n+1}+\varphi^2)}{\sqrt5}+1$ values of $b$. For each $b$, the integer $a$ lies in an open interval of length $2\varphi^2<6$, so it takes at most $6$ values. For $n\ge1$, $\varphi^2\le\varphi^{n+1}$ and $1\le\varphi^n$, so
+\[
+D_n\le6\Bigl(\frac{4\varphi^{n+1}}{\sqrt5}+\varphi^n\Bigr)=6\Bigl(\frac{4\varphi}{\sqrt5}+1\Bigr)\varphi^n<24\,\varphi^n.
+\]
+As $\varphi<2$, $D_n/2^n\to0$. Direct enumeration gives $D_{20}=28\,656$, about $1.89\,\varphi^{20}$, out of $2^{20}=1\,048\,576$ sign sequences.
+
+(c) The $D_n$ values carry total probability $1$, so the largest carries at least $\frac1{D_n}>\frac1{24\varphi^n}$.
+
+\tools{Fibonacci numbers and the golden ratio; the worked example on three golden signs.}
+\leads Part (c) alone does not rule out a density for the infinite sum: the tail after $n$ terms spreads each atom over an interval of length about $\varphi^{-n}$, and a bounded density could carry that much mass there. The singularity needs the Fourier argument of Problem~\ref{pb:golden}. The rate at which coincidences pile up is measured by an entropy, and entropy estimates of this kind lie behind the recent results quoted after that problem.
+\end{solution}
+
+\begin{solution}{c14:pb:cauchy-root}
+\idea A standard Gaussian vector in the plane points in a uniform direction, and the root is the tangent of that angle.
+
+\writeup (a) By the Box--Muller theorem (Volume~4, Theorem~5.10), $(a_1,a_0)$ has the law of $(\rho\cos\Theta,\rho\sin\Theta)$ with $\Theta$ uniform on $[0,2\pi[$ and $\rho>0$. The vector $(a_1,-a_0)$ has the same law, so $R$ has the law of $a_0/a_1=\tan\Theta$. Since $\tan$ has period $\pi$, $\tan\Theta$ has the law of $\tan U$ with $U$ uniform on $\left]-\frac\pi2,\frac\pi2\right[$. So $P(R\le t)=\frac1\pi\bigl(\arctan t+\frac\pi2\bigr)$, and differentiating gives the density $\frac1{\pi(1+t^2)}$.
+
+(b) For $n=1$,
+\[
+\frac1{(1-t^2)^2}-\frac{4t^2}{(1-t^4)^2}=\frac{(1+t^2)^2-4t^2}{(1-t^4)^2}=\frac{(1-t^2)^2}{(1-t^2)^2(1+t^2)^2}=\frac1{(1+t^2)^2},
+\]
+so $\rho_1(t)=\frac1{\pi(1+t^2)}$ for $t\ne\pm1$, and by continuity at $\pm1$.
+
+(c) $-R=a_0/a_1$ has the law of $R$ because $-a_0$ has the law of $a_0$. And $1/R=-a_1/a_0$ has the law of $R$ because $(a_0,a_1)$ and $(a_1,a_0)$ have the same law; then $-1/R$ follows. So $R$ falls in each of $]-\infty,-1[$, $]-1,0[$, $]0,1[$, $]1,\infty[$ with probability $\frac14$. This is Problem~\ref{pb:kaczeros}(e) for $n=1$: reversing the coefficients sends $R$ to $1/R$, and $t\mapsto-t$ sends it to $-R$.
+
+\tools{Volume~4, Theorem~5.10 (Box--Muller).}
+\leads For $n=2$ the same Kac integral gives $\mathbb EN_2=1.297$, which a simulation of $2P(a_1^2>4a_0a_2)$ confirms.
+\end{solution}
 
 \section*{Sources and further reading}
 
