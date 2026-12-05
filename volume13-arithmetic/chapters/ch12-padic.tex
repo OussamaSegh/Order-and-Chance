@@ -5,11 +5,18 @@ In the $2$-adic world, $1+2+4+8+\cdots=-1$, and $-7$ has a square root.\\
 What does ``close'' have to mean for both statements to be true, and what can such a world tell us about equations over $\Q$?
 \end{center}
 
-In 1897 Kurt Hensel had an idea that looked like a joke: a polynomial can be expanded in powers of $x-a$ around a point, so why not expand an integer in
-powers of a prime $p$, and allow the expansion to go on forever? The result, the $p$-adic numbers, turned out to be no joke at all: they are now as basic
-to number theory as the real numbers, and the rule ``think about each prime separately, then glue'' runs through all of modern arithmetic.
+Add up powers of $2$ and watch the totals: $1$, $3$, $7$, $15$, $31$. Each total is one less than a power of $2$. So each total minus $-1$ is $2$, $4$, $8$, $16$, $32$. Those differences are not getting smaller as ordinary numbers. They are getting more divisible by $2$. Call a number \emph{small} when a high power of $2$ divides it. Then the totals close in on $-1$, and in that sense $1+2+4+8+\cdots=-1$.
 
-Fix a prime $p$. Volume~2 taught us to solve equations modulo $p$, then modulo $p^2,p^3,\dots$ by Hensel's lemma (Volume~2, Theorem~3.8). The $p$-adic numbers are what you get when you never stop: a $5$-adic integer is a coherent list of residues modulo $5,25,125,\dots$, just as a real number is a coherent list of decimal approximations. Volume~7 built them as a metric space, the completion of $\Q$ for $|\cdot|_p$. In this chapter we recall that construction briefly, then do arithmetic with them: Hensel's lemma, the squares, Ostrowski's theorem that there are no other ways to measure size on $\Q$, and the first local obstructions.
+The square root of $-7$ comes from the same game. Look for integers $x$ that make $x^2+7$ divisible by many $2$s:
+\[
+1^2+7=8=2^3,\qquad 5^2+7=32=2^5,\qquad 11^2+7=128=2^7,\qquad 181^2+7=32768=2^{15}.
+\]
+Each $x$ is a better approximate square root of $-7$ than the last, in the new sense of small. But do they approximate one number? The difference $11-5=6$ is divisible by $2$ only once, so $5$ and $11$ do not even agree modulo $4$. Something has to sort out which approximations belong together. That something is Newton's method, and it works here because of the new sense of small.
+
+This chapter makes that sense precise and puts it to work. An absolute value measures divisibility by a prime $p$. The \emph{$p$-adic integers} $\Z_p$ are the number system in which the sums above have limits. Newton's method, in the form called Hensel's lemma, produces roots such as $\sqrt{-7}$ and decides which numbers are squares. Ostrowski's theorem says that the real absolute value and the $p$-adic ones are the only rulers on $\Q$. The last section uses them: an equation with real solutions can still have no rational solution, because it has none in $\Q_3$.
+
+Kurt Hensel introduced these numbers in a short note of 1897, copying an idea from function theory: expand a number ``around a prime'' in powers of $p$, as one expands a function around a point in powers of $x-a$. Volume~2 solved equations modulo $p$, then modulo $p^2,p^3,\dots$ by Hensel's lemma (Volume~2, Theorem~3.8). The $p$-adic numbers are what you get when you never stop. A $5$-adic integer is a coherent list of residues modulo $5,25,125,\dots$, just as a real number is a coherent list of decimal approximations. Volume~7 built them as a metric space, the completion of $\Q$ for $|\cdot|_p$. Here we recall that construction briefly and spend the chapter on arithmetic.
+% PORTRAIT: Kurt Hensel — introduced the p-adic numbers in 1897; Hensel's lemma carries his name.
 
 \begin{reminder}[How to read an infinite digit string]
 We list $p$-adic digits starting at $p^0$, then $p^1$, then $p^2$.
@@ -21,18 +28,39 @@ fail to converge in another; every claim of convergence needs its metric.
 
 \section{The \texorpdfstring{$p$}{p}-adic absolute value}
 
-% t1-pass2 motive 11a826ac
-Divisibility by $p$ can be read as closeness: two integers are close when their difference is divisible by a high power of $p$. The resulting absolute value is ultrametric, so geometry changes, and the product formula says that the real absolute value and all the $p$-adic ones are not independent. Chapter~9 will build the local fields on this absolute value, and Chapter~12 will build Tate's thesis on it.
+Two integers are $p$-adically close when their difference is divisible by a high power of $p$. Turning that sentence into an absolute value changes geometry: every triangle becomes isosceles. It also ties the real size of a rational number to its $p$-adic sizes, through the product formula. Chapter~9 builds local fields on this absolute value, and Chapter~12 builds Tate's thesis on it.
 
-For $x\in\Q^*$, write $x=p^v\frac ab$ with $p\nmid ab$; the integer $v=v_p(x)$ is the \emph{$p$-adic valuation} of $x$ (for integers, Volume~2, Chapter~1). It is well defined, since $v_p(x)=v_p(\text{numerator})-v_p(\text{denominator})$ for any fraction representing $x$. The \emph{$p$-adic absolute value} is
+\begin{examplex}[three rulers for $75/14$]
+Factor $75/14=3\cdot5^2/(2\cdot7)$. Measure it three ways.
+\begin{itemize}
+\item Ordinary size: $75/14\approx5.36$.
+\item With $5$ in mind: two factors of $5$ sit in the numerator. Call its $5$-adic size $5^{-2}=1/25$. It is small, because it is very divisible by $5$.
+\item With $7$ in mind: one factor of $7$ sits in the denominator. Its $7$-adic size is $7^{1}=7$. It is large, because dividing by $7$ goes the wrong way.
+\end{itemize}
+The three numbers answer three different questions about the same fraction. Distances work the same way. In $\Z$, $26-1=25=5^2$ and $126-1=125=5^3$. So $126$ is $5$-adically closer to $1$ than $26$ is, while their ordinary distances say the opposite. Neither ruler is malfunctioning.
+\end{examplex}
+
+Here is the general definition. For $x\in\Q^*$, write $x=p^v\frac ab$ with $p\nmid ab$. The integer $v=v_p(x)$ is the \emph{$p$-adic valuation} of $x$ (for integers, Volume~2, Chapter~1). It is well defined, since $v_p(x)=v_p(\text{numerator})-v_p(\text{denominator})$ for any fraction representing $x$. The \emph{$p$-adic absolute value} is
 \[
 |x|_p=p^{-v_p(x)}\quad(x\ne0),\qquad|0|_p=0.
 \]
-So $x$ is $p$-adically small when it is divisible by a high power of $p$.
+So $x$ is $p$-adically small when it is divisible by a high power of $p$. For $75/14$ the valuations are $v_5=2$ and $v_7=-1$, which gives the sizes $1/25$ and $7$ found above.
 
 \begin{think}
 Which of $1$, $25$, $\frac15$, $5^{100}$, $10^{100}$ is closest to $0$ for $|\cdot|_5$? Which two of the numbers $1$, $26$, $126$ are closest to each other?
 \end{think}
+
+The sizes are $1$, $5^{-2}$, $5$, $5^{-100}$ and $5^{-100}$. So $5^{100}$ and $10^{100}$ tie for closest to $0$: the factor $2^{100}$ is invisible to the prime $5$. And $\frac15$ is farther from $0$ than $1$ is. For the second question, $|126-1|_5=5^{-3}$ while the other two differences, $25$ and $100$, both have size $5^{-2}$. So $1$ and $126$ are the closest pair.
+
+\begin{examplex}[distances from powers of $3$]
+One has $|9|_3=3^{-2}=1/9$, $|6|_3=|2\cdot 3|_3=1/3$ and $|7|_3=1$. So $9$ is closer to $0$ than $6$ is, which is the opposite of the ordinary order. Now add: $9+6=15=3\cdot5$, so $|9+6|_3=1/3$. That is the larger of $|9|_3=1/9$ and $|6|_3=1/3$. The sum of two numbers of different sizes has the size of the larger one. The smaller term cannot disturb the leading power of $3$.
+\end{examplex}
+
+\begin{examplex}[the product formula for $12$]
+Factor $12=2^2\cdot 3$. Then $|12|_\infty=12$, $|12|_2=1/4$, $|12|_3=1/3$, and every other $|12|_p$ is $1$. The product is $12\cdot\frac14\cdot\frac13=1$. Each prime factor counted by the ordinary size is cancelled by the $p$-adic size at that prime. Figure~\ref{c8:fig:places} draws the same bookkeeping.
+\end{examplex}
+
+The two examples are the two halves of the next proposition.
 
 \begin{proposition}\label{prop:ultra}
 For $x,y\in\Q$:
@@ -43,10 +71,55 @@ For $x,y\in\Q$:
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) $v_p(xy)=v_p(x)+v_p(y)$, by uniqueness of factorisation of numerators and denominators. (b) We may assume $x,y,x+y\ne0$ and $v_p(x)\le v_p(y)$. Write $x=p^{v}\frac ab$ and $y=p^{v}\frac cd$ with $v=v_p(x)$, $p\nmid abd$ (and possibly $p\mid c$). Then $x+y=p^v\frac{ad+bc}{bd}$ with $p\nmid bd$, so $v_p(x+y)\ge v$, which is the inequality. If $v_p(y)>v$, then $p\mid c$, so $p\nmid ad+bc$ and $v_p(x+y)=v$. (c) Write $x=\pm\prod_pp^{v_p(x)}$; then $|x|_\infty=\prod_pp^{v_p(x)}$ and $\prod_p|x|_p=\prod_pp^{-v_p(x)}$.
+(a) $v_p(xy)=v_p(x)+v_p(y)$, by uniqueness of factorisation of numerators and denominators.
+
+(b) We may assume $x,y,x+y\ne0$ and $v_p(x)\le v_p(y)$. Write $x=p^{v}\frac ab$ and $y=p^{v}\frac cd$ with $v=v_p(x)$, $p\nmid abd$ (and possibly $p\mid c$). Then $x+y=p^v\frac{ad+bc}{bd}$ with $p\nmid bd$, so $v_p(x+y)\ge v$, which is the inequality. If $v_p(y)>v$, then $p\mid c$, so $p\nmid ad+bc$ and $v_p(x+y)=v$.
+
+(c) Write $x=\pm\prod_pp^{v_p(x)}$; then $|x|_\infty=\prod_pp^{v_p(x)}$ and $\prod_p|x|_p=\prod_pp^{-v_p(x)}$.
 \end{proof}
 
-The ultrametric inequality makes $p$-adic geometry strange and pleasant. Define the distance $d(x,y)=|x-y|_p$ and the ball $B(a,r)=\{x:|x-a|_p\le r\}$.
+Two small calculations show what the ultrametric inequality allows and what it forbids.
+\begin{itemize}
+\item $|5+25|_5=|30|_5=1/5$, the larger of $|5|_5,|25|_5$.
+Terms of different sizes cannot cancel the leading digit.
+\item $|5+20|_5=|25|_5=1/25$, strictly smaller than $1/5$.
+Terms of equal size can cancel, just as they can over $\R$.
+\end{itemize}
+The product formula balances all the rulers at once. For $75/14$, the factors different from $1$ are
+\[
+\frac{75}{14}\cdot2\cdot\frac13\cdot\frac1{25}\cdot7=1,
+\]
+coming from the usual absolute value and the primes $2,3,5,7$, in that order.
+
+\begin{figure}[ht]
+\centering
+\fig{c08-places}
+\caption{Each prime gives $\Q$ its own ruler, and the real absolute value is one more. For $12=2^2\cdot3$ only three rulers see anything: the ordinary size $12$, the $2$-adic size $\frac14$ and the $3$-adic size $\frac13$. Their product is $1$. Ostrowski's theorem, later in this chapter, says that this row is the complete list.}
+\label{c8:fig:places}
+\end{figure}
+
+The ultrametric inequality makes $p$-adic geometry strange and pleasant. Define the distance $d(x,y)=|x-y|_p$ and the ball $B(a,r)=\{x:|x-a|_p\le r\}$. Start with three points.
+
+\begin{examplex}[an isosceles triangle]
+Take the points $1$, $26$, $126$ with the $5$-adic distance. The three sides are
+\[
+|26-1|_5=|25|_5=\tfrac1{25},\qquad |126-26|_5=|100|_5=\tfrac1{25},\qquad |126-1|_5=|125|_5=\tfrac1{125}.
+\]
+Two sides are equal and the third is shorter. On the real line, the same three points have distances $25$, $100$ and $125$, all different. Figure~\ref{c8:fig:isosceles} sets the two pictures side by side.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c08-isosceles}
+\caption{The same three integers, measured twice. With the $5$-adic distance the two longest sides are equal, $\frac1{25}$ each. With the ordinary distance all three sides differ.}
+\label{c8:fig:isosceles}
+\end{figure}
+
+\begin{think}
+Pick any three integers you like and compute their $3$-adic distances. Can you find a triangle whose three sides are all different?
+\end{think}
+
+You cannot. The first part of the next proposition says why: the two longest sides are always equal.
 
 \begin{proposition}\label{prop:balls}
 \begin{enumerate}[label=(\alph*)]
@@ -56,10 +129,21 @@ The ultrametric inequality makes $p$-adic geometry strange and pleasant. Define 
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) $x-z=(x-y)+(y-z)$; by Proposition~\ref{prop:ultra}(b), if $|x-y|_p\ne|y-z|_p$ then $|x-z|_p$ equals the larger of the two. (b) If $|x-a|_p\le r$ then $|x-b|_p\le\max(|x-a|_p,|a-b|_p)\le r$; the converse is symmetric. (c) If $B(a,r)$ and $B(b,s)$ with $r\le s$ share a point $c$, then by (b) they are $B(c,r)\subseteq B(c,s)$.
+(a) $x-z=(x-y)+(y-z)$; by Proposition~\ref{prop:ultra}(b), if $|x-y|_p\ne|y-z|_p$ then $|x-z|_p$ equals the larger of the two.
+
+(b) If $|x-a|_p\le r$ then $|x-b|_p\le\max(|x-a|_p,|a-b|_p)\le r$; the converse is symmetric.
+
+(c) If $B(a,r)$ and $B(b,s)$ with $r\le s$ share a point $c$, then by (b) they are $B(c,r)\subseteq B(c,s)$.
 \end{proof}
 
-In $\Z$, the ball $B(a,p^{-k})$ is the residue class of $a$ modulo $p^k$. So the balls form a tree: each class modulo $p^k$ splits into $p$ classes modulo $p^{k+1}$ (Figure~\ref{fig:tree}).
+In $\Z$, the ball $B(a,p^{-k})$ is the residue class of $a$ modulo $p^k$. Take $p=3$. The ball $B(1,\frac13)$ is the class $1+3\Z$. It contains $4$, and $B(4,\frac13)$ is the same class, so $4$ is as good a centre as $1$. Each class modulo $3^k$ splits into three classes modulo $3^{k+1}$, and two classes are either nested or disjoint. Figure~\ref{c8:fig:discs} draws this as discs inside discs, and Figure~\ref{fig:tree} draws the same thing for $p=2$ as a tree.
+
+\begin{figure}[ht]
+\centering
+\fig{c08-discs}
+\caption{Balls in $\Z_3$. The big disc splits into three discs, the classes modulo $3$; each of those splits into three, the classes modulo $9$. Two discs never overlap partly: they are nested or disjoint. Any point of a disc can serve as its centre.}
+\label{c8:fig:discs}
+\end{figure}
 
 \begin{figure}[ht]
 \centering
@@ -68,6 +152,8 @@ In $\Z$, the ball $B(a,p^{-k})$ is the residue class of $a$ modulo $p^k$. So the
 \label{fig:tree}
 \end{figure}
 
+Most integers are not small at all. Figure~\ref{fig:ruler} plots $|n|_2$ for $n$ up to $64$: half the integers have size $1$, a quarter have size $\frac12$, and only the multiples of high powers of $2$ come close to $0$.
+
 \begin{figure}[ht]
 \centering
 \fig{ch12-ruler}
@@ -75,47 +161,25 @@ In $\Z$, the ball $B(a,p^{-k})$ is the residue class of $a$ modulo $p^k$. So the
 \label{fig:ruler}
 \end{figure}
 
-\subsection*{A different ruler, with numerical readings}
-For $x=75/14$ we have $v_5(x)=2$, so $|x|_5=1/25$, while
-$v_7(x)=-1$, so $|x|_7=7$. Ordinary size, $5$-adic size and $7$-adic size
-answer different questions about the same number.
-Also
-\[
-|26-1|_5=5^{-2},\qquad |126-1|_5=5^{-3},
-\]
-so $126$ is closer to $1$ than $26$ is. Their ordinary distance tells the
-opposite story. Neither ruler is malfunctioning.
-
-Two basic calculations help prevent mistakes:
-\begin{itemize}
-\item $|5+25|_5=|30|_5=1/5$, the larger of $|5|_5,|25|_5$.
-Terms of different sizes cannot cancel the leading digit.
-\item $|5+20|_5=|25|_5=1/25$, strictly smaller than $1/5$.
-Terms of equal size can cancel, just as they can over $\R$.
-\end{itemize}
-The product formula balances all the rulers. For $75/14$, the non-unit
-factors are
-\[
-\frac{75}{14}\cdot2\cdot\frac13\cdot\frac1{25}\cdot7=1,
-\]
-coming respectively from the usual absolute value and the primes $2,3,5,7$.
-
-% t1-pass2 examples 11a826ac
-\begin{examplex}[distances from powers of $3$]
-One has $|9|_3=3^{-2}=1/9$, $|6|_3=|2\cdot 3|_3=1/3$ and $|7|_3=1$. So $9$ is closer to $0$ than $6$ is, which is the opposite of the archimedean order. Also $15=3\cdot5$, so $|9+6|_3=|15|_3=1/3$, the larger of $|9|_3=1/9$ and $|6|_3=1/3$: the sum of two numbers of different sizes has the size of the larger one.
-\end{examplex}
-
-\begin{examplex}[the product formula for $12$]
-Factor $12=2^2\cdot 3$. Then $|12|_\infty=12$, $|12|_2=1/4$, $|12|_3=1/3$, and every other $|12|_p$ is $1$. The product is $12\cdot\frac14\cdot\frac13=1$. Cancelling a prime in the numerator against the $p$-adic factor is the whole identity.
-\end{examplex}
-
 \section{The \texorpdfstring{$p$}{p}-adic integers}
 
 Volume~7 built $\Q_p$ as the completion of $(\Q,|\cdot|_p)$ and proved what we need about it as a space (Volume~7,
-Theorem~2.10 and Corollary~2.11). Here we recall the picture in the form this volume uses, a $p$-adic integer as an infinite
-coherent string of residues, and go on to arithmetic. Figure~\ref{fig:t1-minusone} shows the string for $-1$, every digit equal
-to $p-1$. Compactness of $\Z_p$ is the fact Chapter~9 will use whenever an infinite family of local conditions must have a
-simultaneous solution.
+Theorem~2.10 and Corollary~2.11). Here we use the picture that suits arithmetic: a $p$-adic integer is an infinite, coherent list of residues. Start with one such list.
+
+\begin{examplex}[a coherent list of residues for $\frac13$ in $\Z_5$]
+Solve $3x\equiv1$ modulo $5$, $25$ and $125$:
+\[
+3\cdot2=6\equiv1\pmod5,\qquad 3\cdot17=51\equiv1\pmod{25},\qquad 3\cdot42=126\equiv1\pmod{125}.
+\]
+The answers $2$, $17$, $42$ fit together. Reduce $42$ modulo $25$ and you get $17$. Reduce $17$ modulo $5$ and you get $2$. Each answer refines the one before, and in base $5$ they read $2$, $32_5$, $132_5$: each step adds one digit on the left. The list goes on forever, and the whole list is $\frac13$ in $\Z_5$. Saying $|\frac13-42|_5\le5^{-3}$ is the honest summary. It does not mean that $42$ is close to $\frac13$ in the ordinary sense. Figure~\ref{fig:v13-extra-08-a} shows the same refinement for $\frac12$ in $\Z_3$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{v13c08a}
+\caption{The inverse of $2$ in $\Z_3$, one precision at a time. The residue $5$ modulo $9$ reduces to $2$ modulo $3$, and $14$ modulo $27$ reduces to $5$ modulo $9$.}
+\label{fig:v13-extra-08-a}
+\end{figure}
 
 \begin{definition}
 A \emph{$p$-adic integer} is a sequence $x=(x_n)_{n\ge1}$ with $x_n\in\Z/p^n\Z$ and $x_{n+1}\equiv x_n\pmod{p^n}$ for all $n$.
@@ -124,9 +188,11 @@ embeds $\Z$ in $\Z_p$, since only $0$ is divisible by every $p^n$. By Volume~7, 
 ball $\{x\in\Q_p:|x|_p\le1\}$ of the completion, and we use the two descriptions interchangeably.
 \end{definition}
 
-For each $x\in\Z_p$, let $m_n\in\{0,\dots,p^n-1\}$ represent $x_n$. Compatibility says $m_{n+1}=m_n+a_np^n$ with a \emph{digit}
-$a_n\in\{0,\dots,p-1\}$, so $x$ is the same thing as an infinite sequence of digits $a_0,a_1,a_2,\dots$, with
-$m_n=a_0+a_1p+\dots+a_{n-1}p^{n-1}$. The \emph{valuation} $v(x)$ of $x\ne0$ is the index of its first non-zero digit, that is,
+Residues become digits. For each $x\in\Z_p$, let $m_n\in\{0,\dots,p^n-1\}$ represent $x_n$. Compatibility says $m_{n+1}=m_n+a_np^n$ with a \emph{digit}
+$a_n\in\{0,\dots,p-1\}$. So $x$ is the same thing as an infinite sequence of digits $a_0,a_1,a_2,\dots$, with
+$m_n=a_0+a_1p+\dots+a_{n-1}p^{n-1}$. For $\frac13$ in $\Z_5$ the digits start $2,3,1$.
+
+The \emph{valuation} $v(x)$ of $x\ne0$ is the index of its first non-zero digit, that is,
 the largest $v$ with $x_v=0$ (and $v=0$ if $x_1\ne0$). Then $|x|_p=p^{-v(x)}$: indeed $x_n=0$ means that $x$ is within
 $p^{-n}$ of $0$.
 
@@ -151,10 +217,21 @@ $u=p^{-v}x\in\Q_p$ has $|u|_p=1$, so $u\in\Z_p$ with first digit non-zero: a uni
 gives $v=w$ by comparing absolute values, and then $u=u'$.
 \end{proof}
 
-A series $\sum c_n$ of $p$-adic integers converges if and only if $c_n\to0$. Indeed, the condition is necessary as for real
-series, and it is sufficient because, by the ultrametric inequality, $\left|\sum_{l<n\le m}c_n\right|_p\le\max_{l<n\le m}|c_n|_p$, so
-the partial sums are Cauchy. Thus no series whose terms tend to zero can diverge here. The ordinary harmonic series
-$\sum_{n\ge1}1/n$ still diverges: $|1/n|_p\ge1$ for every positive integer $n$, so its terms do not tend to $0$.
+\begin{examplex}[a unit and a non-unit]
+In $\Z_5$, the integer $7$ has first digit $2$, so it is a unit. You can watch its inverse appear: $7\cdot3=21\equiv1\pmod5$, and $7\cdot18=126\equiv1$ modulo $25$ and modulo $125$. So $\frac17\equiv18\pmod{125}$, with digits $3,3,0$. The integer $10$ has first digit $0$. It is $5\cdot2$, so $v(10)=1$ and its unit part is $2$. It has no inverse in $\Z_5$: $10y\equiv1\pmod5$ is impossible. Its inverse $\frac1{10}=5^{-1}\cdot\frac12$ lives in $\Q_5$, one step outside $\Z_5$.
+\end{examplex}
+
+A series $\sum c_n$ of $p$-adic integers converges if and only if $c_n\to0$. The condition is necessary, as for real
+series. It is sufficient because, by the ultrametric inequality, $\left|\sum_{l<n\le m}c_n\right|_p\le\max_{l<n\le m}|c_n|_p$, so
+the partial sums are Cauchy. No series whose terms tend to zero can diverge here. The ordinary harmonic series
+$\sum_{n\ge1}1/n$ still diverges: $|1/n|_p\ge1$ for every positive integer $n$, so its terms do not tend to $0$. Figure~\ref{fig:v13-extra-08-b} shows the simplest case of the rule: the powers $3^n$ race off to infinity in $\R$ and shrink to $0$ in $\Q_3$.
+
+\begin{figure}[ht]
+\centering
+\fig{c08-twosizes}
+\caption{The size of $3^n$ under two rulers, on a logarithmic scale. The ordinary size climbs by $1$ at each step and the $3$-adic size falls by $1$. So $\sum3^n$ diverges in $\R$ and converges in $\Q_3$.}
+\label{fig:v13-extra-08-b}
+\end{figure}
 
 \begin{example}
 In $\Z_p$, $(1-p)(1+p+\dots+p^{n-1})=1-p^n\to1$, so $\displaystyle\frac1{1-p}=\sum_{i\ge0}p^i$. Multiplying by $p-1$:
@@ -162,55 +239,8 @@ $-1=\sum_{i\ge0}(p-1)p^i$, the number whose digits are all $p-1$. For $p=2$: $1+
 two's complement arithmetic, $-1$ is stored as $\dots11111111$.
 \end{example}
 
-The field $\Q_p$ is the fraction field of $\Z_p$. Every nonzero $x\in\Q_p$ has $|x|_p=p^{-k}$ for some $k\in\Z$ (Volume~7,
-Theorem~2.10), so $p^{-k}x$ has absolute value $1$ and is a unit of $\Z_p$: every nonzero $x$ is uniquely $p^ku$ with
-$u\in\Z_p^\times$, and we write $v_p(x)=k$. The digit expansions extend to $\Q_p$ with finitely many negative powers: multiply by
-a power of $p$ to enter $\Z_p$, expand, then shift back.
-
-\subsection*{Arithmetic with a declared precision}
-Writing $x=\cdots+a_2p^2+a_1p+a_0$ is a compact way of storing compatible
-remainders. At precision $p^N$, we simply calculate in $\Z/p^N\Z$.
-For instance, in $\Z_5$,
-\[
-\frac13\equiv42=2+3\cdot5+1\cdot25\pmod{125},
-\]
-because $3\cdot42=126\equiv1\pmod{125}$. This says
-$|1/3-42|_5\le5^{-3}$, not that $42$ approximates $1/3$ in the usual sense.
-
-Addition and multiplication by integral elements preserve an error
-$O(p^N)$, meaning an element of $p^N\Z_p$. Division by a unit preserves it too.
-Division by $p$ loses one known digit:
-\[
-x\equiv y\pmod{p^N}\quad\Longrightarrow\quad
-x/p\equiv y/p\pmod{p^{N-1}}.
-\]
-This is the bookkeeping behind Newton computations when the derivative is
-not a unit. Integer congruences are exact; finite precision does not mean
-floating-point rounding.
-
-\subsection*{Why compactness is useful}
-Proposition~\ref{prop:Zp}(e), the convergent-subsequence property, has a consequence that we will use more than once.
-Suppose $f\in\Z_p[X]$ has a root modulo $p^n$ for every $n$, with no promise
-that the roots you picked are compatible. Choose a representative $b_n\in\Z$
-of each root. A convergent subsequence $b_{n_j}\to b\in\Z_p$ exists. Since
-$|f(b_{n_j})|_p\le p^{-n_j}\to0$ and polynomials are continuous, $f(b)=0$.
-Thus roots at every finite level yield a genuine $p$-adic root. A root at
-one level alone makes no such promise.
-
-\begin{proposition}\label{prop:periodic}
-A $p$-adic number is rational if and only if its digit sequence is eventually periodic.
-\end{proposition}
-\begin{proof}
-If the digits are eventually periodic with period $\ell$, then, after subtracting a rational number (finitely many terms) and dividing by a power of $p$, we are left with $x=c\,(1+p^\ell+p^{2\ell}+\cdots)=\frac c{1-p^\ell}$ with $c\in\Z$: rational. Conversely, let $x=\frac ab$ be rational; multiplying by a power of $p$ (which shifts the digits), we may assume $p\nmid b$, $b\ge1$. The first digit $a_0$ is the residue of $ab^{-1}$ modulo $p$, and $\frac{x-a_0}p=\frac{a'}b$ with $a'=\frac{a-a_0b}p\in\Z$: the same denominator. Iterating produces the digits from a sequence of numerators $a,a',a'',\dots$ with
-\[
-|a'|\le\frac{|a|+(p-1)b}p.
-\]
-If $|a|>b$, this gives $|a'|<\frac{|a|+(p-1)|a|}p=|a|$; if $|a|\le b$, it gives $|a'|\le b$. So the numerators decrease until they enter $[-b,b]$ and then stay there. A finite set of states, each determining the next one, must eventually cycle, so the digits are eventually periodic.
-\end{proof}
-
-% t1-pass2 examples 63faee29
 \begin{examplex}[the $5$-adic expansion of $-1$]
-The geometric series $\sum_{k\ge 0}4\cdot 5^k$ has partial sums $4$, $24$, $124$, $624$. Each is $-1$ modulo the next power of $5$: $4\equiv -1\pmod 5$, $24\equiv -1\pmod{25}$, $124\equiv -1\pmod{125}$. So the digit string $\ldots 444_5$ is $-1$ in $\Z_5$. The same string with digit $p-1$ is $-1$ in every $\Z_p$.
+The series $\sum_{k\ge 0}4\cdot 5^k$ has partial sums $4$, $24$, $124$, $624$. Add $1$ to each and you get $5$, $25$, $125$, $625$. So each partial sum is $-1$ modulo the next power of $5$: $4\equiv -1\pmod 5$, $24\equiv -1\pmod{25}$, $124\equiv -1\pmod{125}$. The digit string $\ldots 444_5$ is $-1$ in $\Z_5$ (Figure~\ref{fig:t1-minusone}). The same string with digit $p-1$ is $-1$ in every $\Z_p$.
 \end{examplex}
 
 \begin{figure}[ht]
@@ -220,51 +250,141 @@ The geometric series $\sum_{k\ge 0}4\cdot 5^k$ has partial sums $4$, $24$, $124$
 \label{fig:t1-minusone}
 \end{figure}
 
-\begin{examplex}[a unit and a non-unit]
-The $5$-adic integer with first digit $2$ is a unit, because $2$ is invertible modulo $5$ and Hensel's lemma, or simply the explicit inverse of each partial sum, lifts the inverse. The integer with first digit $0$ is divisible by $5$ and is not a unit. In $\Z_p$ one sees units at the first digit.
-\end{examplex}
+The field $\Q_p$ is the fraction field of $\Z_p$. Every nonzero $x\in\Q_p$ has $|x|_p=p^{-k}$ for some $k\in\Z$ (Volume~7,
+Theorem~2.10), so $p^{-k}x$ has absolute value $1$ and is a unit of $\Z_p$. Every nonzero $x$ is uniquely $p^ku$ with
+$u\in\Z_p^\times$, and we write $v_p(x)=k$. Digit expansions extend to $\Q_p$ with finitely many negative powers: multiply by
+a power of $p$ to enter $\Z_p$, expand, then shift back. For example $\frac1{10}=5^{-1}\cdot\frac12$, and $\frac12=3+2\cdot5+2\cdot25+\cdots$ in $\Z_5$, so $\frac1{10}=3\cdot5^{-1}+2+2\cdot5+\cdots$.
+
+\subsection*{Arithmetic with a declared precision}
+A digit string is a compact way of storing compatible remainders. At precision $p^N$, we simply calculate in $\Z/p^N\Z$, as the computation of $\frac13\equiv42\pmod{125}$ did. Integer congruences are exact. Finite precision here does not mean floating-point rounding.
+
+Addition and multiplication of $p$-adic integers keep an error
+$O(p^N)$, meaning an element of $p^N\Z_p$. Division by a unit keeps it too.
+Division by $p$ loses one known digit:
+\[
+x\equiv y\pmod{p^N}\quad\Longrightarrow\quad
+x/p\equiv y/p\pmod{p^{N-1}}.
+\]
+For instance $10\equiv135\pmod{125}$, but $2$ and $27$ agree only modulo $25$. This is the bookkeeping behind Newton's method when the derivative is
+not a unit, and we will need it for $\sqrt{-7}$.
+
+\subsection*{Why compactness is useful}
+Proposition~\ref{prop:Zp}(e), the convergent-subsequence property, turns roots at every level into a genuine root.
+Suppose $f\in\Z_p[X]$ has a root modulo $p^n$ for every $n$, with no promise
+that the roots you picked are compatible. Choose a representative $b_n\in\Z$
+of each root. A convergent subsequence $b_{n_j}\to b\in\Z_p$ exists. Since
+$|f(b_{n_j})|_p\le p^{-n_j}\to0$ and polynomials are continuous, $f(b)=0$.
+A root at one level alone makes no such promise.
+
+Rational numbers have a recognisable digit pattern. The digits of $\frac13$ in $\Z_2$ are $1,1,0,1,0,1,0,\dots$, and those of $\frac14$ in $\Z_5$ are $4,3,3,3,\dots$ (Exercise~\ref{ex:padicdigits}). Both repeat from some point on.
+
+\begin{proposition}\label{prop:periodic}
+A $p$-adic number is rational if and only if its digit sequence is eventually periodic.
+\end{proposition}
+\begin{proof}
+If the digits are eventually periodic with period $\ell$, then, after subtracting a rational number (finitely many terms) and dividing by a power of $p$, we are left with $x=c\,(1+p^\ell+p^{2\ell}+\cdots)=\frac c{1-p^\ell}$ with $c\in\Z$: rational.
+
+Conversely, let $x=\frac ab$ be rational; multiplying by a power of $p$ (which shifts the digits), we may assume $p\nmid b$, $b\ge1$. The first digit $a_0$ is the residue of $ab^{-1}$ modulo $p$, and $\frac{x-a_0}p=\frac{a'}b$ with $a'=\frac{a-a_0b}p\in\Z$: the same denominator. Iterating produces the digits from a sequence of numerators $a,a',a'',\dots$ with
+\[
+|a'|\le\frac{|a|+(p-1)b}p.
+\]
+If $|a|>b$, this gives $|a'|<\frac{|a|+(p-1)|a|}p=|a|$; if $|a|\le b$, it gives $|a'|\le b$. So the numerators decrease until they enter $[-b,b]$ and then stay there. A finite set of states, each determining the next one, must eventually cycle, so the digits are eventually periodic.
+\end{proof}
+
+The proof says nothing about how long the period is. The workshop at the end of the chapter finds it.
 
 \section{Hensel's lemma, Newton's way}
 
-% t1-pass2 motive ac26f553
-Newton's method is an algorithm for lifting a simple root modulo $p$ to a root in $\Z_p$. The derivative must be a unit, or at least large compared with the value, or precision is lost. This is the tool that constructs $\sqrt{-1}$ in $\Z_5$ and decides the squares in $\Q_p$. Chapter~9 will apply the same Newton step in every complete local field.
+Newton's method lifts a root modulo $p$ to a root in $\Z_p$, gaining digits at every step. The derivative must be a unit, or at least large compared with the value; otherwise precision is lost. This is the tool that constructs $\sqrt{-1}$ in $\Z_5$ and $\sqrt{-7}$ in $\Z_2$, and it decides which numbers are squares in $\Q_p$. Chapter~9 uses the same Newton step in every complete local field.
 
-Volume~2, Theorem~3.8, lifted a root modulo $p$ with $f'(a)\not\equiv0\pmod p$ to every $p^k$. In $\Z_p$ the lifts converge to an actual root, and Newton's method does it with quadratic speed, even in some cases where $f'(a)\equiv0\pmod p$.
+Volume~2, Theorem~3.8, lifted a root modulo $p$ with $f'(a)\not\equiv0\pmod p$ to every $p^k$. In $\Z_p$ the lifts converge to an actual root. Newton's method does it with quadratic speed, and it still works in some cases where $f'(a)\equiv0\pmod p$.
 
 \begin{think}
 $x^2+7$ has $x=1$ as a root modulo $8$, but $f'(1)=2$ is not a unit in $\Z_2$, so Volume~2's Hensel's lemma (Theorem~3.8) does not apply. Does $-7$ have a square root in $\Z_2$? Try to find one modulo $16$, $32$, $64$.
 \end{think}
 
+\begin{examplex}[square roots of $-7$ modulo powers of $2$]
+List every $x$ with $x^2+7\equiv0\pmod{2^k}$, for $k=3,\dots,8$:
+\[
+\begin{array}{c|l}
+k & \text{roots modulo }2^k\\\hline
+3 & 1,\ 3,\ 5,\ 7\\
+4 & 3,\ 5,\ 11,\ 13\\
+5 & 5,\ 11,\ 21,\ 27\\
+6 & 11,\ 21,\ 43,\ 53\\
+7 & 11,\ 53,\ 75,\ 117\\
+8 & 53,\ 75,\ 181,\ 203
+\end{array}
+\]
+There are always four roots, so the answer to the question is yes at every level you try. But the lists do not nest neatly. Modulo $8$, the root $1$ has no lift at all to a root modulo $16$: both $1$ and $9$ fail, since $1+7=8$ and $81+7=88$ are not divisible by $16$. Modulo $16$ the root $3$ dies the same way. If $\alpha$ is a true $2$-adic square root of $-7$, its residues form two threads through the table, one for $\alpha$ and one for $-\alpha$ (Figure~\ref{c8:fig:sqrt7}). The other two roots at each level are $\pm\alpha+2^{k-1}$: they square to the same thing modulo $2^k$, because $(\alpha+2^{k-1})^2=\alpha^2+2^k\alpha+2^{2k-2}$, and they die at the next level.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c08-sqrt7}
+\caption{The four roots of $x^2+7$ modulo $2^k$ for $k=3,\dots,8$. Only two of them, at each level, are residues of actual $2$-adic roots. The solid thread is $\alpha\equiv181\pmod{256}$, the dashed thread is $-\alpha\equiv75$. The other roots are dead ends: they do not lift one level further.}
+\label{c8:fig:sqrt7}
+\end{figure}
+
+So counting roots modulo $2^k$ is not enough. We need a test that certifies a genuine root and says how many digits of it we know. Here it is.
+
 \begin{theorem}[Hensel's lemma, Newton's form]\label{thm:henselnewton}
 Let $f\in\Z_p[X]$ and $a\in\Z_p$ with $|f(a)|_p<|f'(a)|_p^2$. Then there is a unique $\alpha\in\Z_p$ with $f(\alpha)=0$ and $|\alpha-a|_p<|f'(a)|_p$. Moreover $|\alpha-a|_p\le\left|\frac{f(a)}{f'(a)}\right|_p$.
 \end{theorem}
 \begin{proof}
-Write $|\cdot|$ for $|\cdot|_p$. Taylor's formula for polynomials gives $f(x+h)=f(x)+f'(x)h+h^2g(x,h)$ and $f'(x+h)=f'(x)+h\,k(x,h)$, with $g,k$ polynomials with coefficients in $\Z_p$ (the coefficients of $\frac{f^{(j)}}{j!}$ are binomial multiples of those of $f$). So for $x,h\in\Z_p$: $|g(x,h)|,|k(x,h)|\le1$.
+Write $|\cdot|$ for $|\cdot|_p$.
 
-Let $\delta=|f'(a)|>0$ and $t=\frac{|f(a)|}{\delta^2}<1$. Newton's method sets $a_0=a$ and $a_{j+1}=a_j+h_j$ with $h_j=-\frac{f(a_j)}{f'(a_j)}$. We show by induction that $a_j\in\Z_p$, $|f'(a_j)|=\delta$ and $|f(a_j)|\le\delta^2t^{2^j}$. For $j=0$ this is the hypothesis. Given it for $j$: $|h_j|\le\delta t^{2^j}<\delta\le1$, so $a_{j+1}\in\Z_p$; $f'(a_{j+1})=f'(a_j)+h_jk$ with $|h_jk|<\delta=|f'(a_j)|$, so $|f'(a_{j+1})|=\delta$ (Proposition~\ref{prop:ultra}(b)); and $f(a_{j+1})=f(a_j)+f'(a_j)h_j+h_j^2g=h_j^2g$, so $|f(a_{j+1})|\le|h_j|^2\le\delta^2t^{2^{j+1}}$.
+\emph{Setup.} Taylor's formula for polynomials gives $f(x+h)=f(x)+f'(x)h+h^2g(x,h)$ and $f'(x+h)=f'(x)+h\,k(x,h)$, with $g,k$ polynomials with coefficients in $\Z_p$ (the coefficients of $\frac{f^{(j)}}{j!}$ are binomial multiples of those of $f$). So for $x,h\in\Z_p$: $|g(x,h)|,|k(x,h)|\le1$.
 
-Hence $|a_{j+1}-a_j|=|h_j|\le\delta t^{2^j}\to0$, so $(a_j)$ is Cauchy and converges to some $\alpha\in\Z_p$ (Proposition~\ref{prop:Zp}(d)), and $f(\alpha)=\lim f(a_j)=0$ since polynomials are continuous. Also $|\alpha-a|\le\max_j|h_j|\le\delta t=\left|\frac{f(a)}{f'(a)}\right|<\delta$.
+\emph{The iteration.} Let $\delta=|f'(a)|>0$ and $t=\frac{|f(a)|}{\delta^2}<1$. Newton's method sets $a_0=a$ and $a_{j+1}=a_j+h_j$ with $h_j=-\frac{f(a_j)}{f'(a_j)}$. We show by induction that $a_j\in\Z_p$, $|f'(a_j)|=\delta$ and $|f(a_j)|\le\delta^2t^{2^j}$. For $j=0$ this is the hypothesis. Given it for $j$: $|h_j|\le\delta t^{2^j}<\delta\le1$, so $a_{j+1}\in\Z_p$; $f'(a_{j+1})=f'(a_j)+h_jk$ with $|h_jk|<\delta=|f'(a_j)|$, so $|f'(a_{j+1})|=\delta$ (Proposition~\ref{prop:ultra}(b)); and $f(a_{j+1})=f(a_j)+f'(a_j)h_j+h_j^2g=h_j^2g$, so $|f(a_{j+1})|\le|h_j|^2\le\delta^2t^{2^{j+1}}$.
 
-Uniqueness: let $f(\beta)=0$ with $|\beta-a|<\delta$, and $h=\beta-\alpha$, so $|h|<\delta$. As above $|f'(\alpha)|=\delta$. Then $0=f(\beta)=f(\alpha)+f'(\alpha)h+h^2g(\alpha,h)=h\big(f'(\alpha)+hg(\alpha,h)\big)$, and the bracket is non-zero because $|hg|<\delta=|f'(\alpha)|$. So $h=0$.
+\emph{The limit.} Hence $|a_{j+1}-a_j|=|h_j|\le\delta t^{2^j}\to0$, so $(a_j)$ is Cauchy and converges to some $\alpha\in\Z_p$ (Proposition~\ref{prop:Zp}(d)), and $f(\alpha)=\lim f(a_j)=0$ since polynomials are continuous. Also $|\alpha-a|\le\max_j|h_j|\le\delta t=\left|\frac{f(a)}{f'(a)}\right|<\delta$.
+
+\emph{Uniqueness.} Let $f(\beta)=0$ with $|\beta-a|<\delta$, and $h=\beta-\alpha$, so $|h|<\delta$. As above $|f'(\alpha)|=\delta$. Then $0=f(\beta)=f(\alpha)+f'(\alpha)h+h^2g(\alpha,h)=h\big(f'(\alpha)+hg(\alpha,h)\big)$, and the bracket is non-zero because $|hg|<\delta=|f'(\alpha)|$. So $h=0$.
 \end{proof}
 
-% t1-pass2 why
 \paragraph{Why this works.}
-The correction $-f(a)/f'(a)$ is smaller than the previous error precisely when $|f(a)|<|f'(a)|^2$. Ultrametric geometry keeps the derivative from changing at the new point, so the same inequality persists and the errors form a geometric sequence with ratio $t<1$. Completeness of $\Z_p$ supplies the limit, and a second root in the same ball would force the derivative to vanish.
+The correction $-f(a)/f'(a)$ is smaller than the previous error precisely when $|f(a)|<|f'(a)|^2$. Ultrametric geometry keeps the size of the derivative fixed at the new point, so the same inequality persists, and the bound on $|f(a_j)|$ squares at every step. Completeness of $\Z_p$ supplies the limit, and a second root in the same ball would force the derivative to vanish.
 
-The proof shows that the number of correct digits roughly doubles at each step, exactly as for Newton's method over $\R$.
+For $f=X^2+7$ and $a=1$: $|f(1)|_2=|8|_2=\frac18$ and $|f'(1)|_2^2=|2|_2^2=\frac14$. The hypothesis holds, even though $f'(1)$ is not a unit. So $-7$ has a square root $\alpha\in\Z_2$ with $|\alpha-1|_2\le\frac18/\frac12=\frac14$, that is, $\alpha\equiv1\pmod4$.
+
+\begin{think}
+Run Newton's method from $a_0=1$. The theorem says the bound on $|f(a_j)|$ squares at each step. Guess how many correct binary digits of $\alpha$ the iterates $a_1,a_2,a_3,a_4$ have before you read on.
+\end{think}
+
+\begin{examplex}[Newton's method for $\sqrt{-7}$ in $\Z_2$]
+The Newton step for $X^2+7$ is $a\mapsto a-\frac{a^2+7}{2a}=\frac{a^2-7}{2a}$. From $a_0=1$, exact arithmetic gives
+\[
+a_1=-3,\qquad a_2=-\tfrac13,\qquad a_3=\tfrac{31}3,\qquad a_4=\tfrac{449}{93},
+\]
+and
+\[
+a_j^2+7=8,\quad16,\quad\tfrac{64}9,\quad\tfrac{1024}9,\quad\tfrac{2^{18}}{93^2}.
+\]
+The denominators are odd, so they are units in $\Z_2$, and the $2$-adic sizes of $f(a_j)$ are $2^{-3},2^{-4},2^{-6},2^{-10},2^{-18}$. In the proof, $\alpha-a_j=h$ satisfies $f(a_j)=-h\bigl(f'(\alpha)-hg(\alpha,-h)\bigr)$, and the bracket has size exactly $|f'(\alpha)|_2=\frac12$. So $|\alpha-a_j|_2=2\,|f(a_j)|_2$, and the number of correct binary digits is
+\[
+2,\quad3,\quad5,\quad9,\quad17.
+\]
+After the first step each count is one more than a power of $2$: the number of new digits doubles each time (Figure~\ref{c8:fig:newton}). Reduced modulo $256$, $a_4$ is $181$, the number in the chapter's opening, and $181$ lies on the solid thread of Figure~\ref{c8:fig:sqrt7}.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c08-newton}
+\caption{Correct binary digits of $\sqrt{-7}$ in the Newton iterates $a_j$ started at $1$. The counts $2,3,5,9,17$ are $2^j+1$: the precision gained doubles at every step, as over $\R$.}
+\label{c8:fig:newton}
+\end{figure}
 
 \subsection*{A square root appears one digit at a time}
-Take $f(X)=X^2+1$ in $\Z_5[X]$, starting at $a=2$. Here $f(2)=5$ and
-$f'(2)=4$ is a unit. Instead of rational Newton iterates, we can lift one
-base-$5$ digit at a time. If $b$ is a root modulo $5^k$, write
+Newton's step works with fractions. You can also lift one digit at a time, as in Volume~2. Take $f(X)=X^2+1$ in $\Z_5[X]$, starting at $a=2$. Here $f(2)=5$ and
+$f'(2)=4$ is a unit. If $b$ is a root modulo $5^k$, write
 $b'=b+t5^k$ with $t\in\{0,1,2,3,4\}$. The condition at the next level is
 \[
 \frac{b^2+1}{5^k}+2bt\equiv0\pmod5.
 \]
 Because $2b$ is a unit, this determines exactly one digit $t$. Starting with
 $b=2$, the successive representatives are $2,7,57,182$ modulo
-$5,25,125,625$. The corresponding digits are $2,1,2,1$.
+$5,25,125,625$. The corresponding digits are $2,1,2,1$ (Figure~\ref{fig:hensel-lifting}).
 
 \begin{figure}[ht]
 \centering\fig{ch12-lifting}
@@ -274,21 +394,42 @@ $2,7,57,182$. Dashed branches show the four rejected choices at each step.}
 \label{fig:hensel-lifting}
 \end{figure}
 
-For $p=2$ a caution is needed: $X^2+7$ has four roots modulo $256$, namely
+\begin{examplex}[lifting a square root of $-1$ modulo $5$]
+Here is the first step written out. Modulo $5$, $2^2=4\equiv -1$, and the derivative of $X^2+1$ at $2$ is $4\not\equiv 0$. Modulo $25$ we look for $2+5t$ with $(2+5t)^2\equiv -1\pmod{25}$. Expanding, $4+20t+25t^2\equiv4+20t$, so we need $20t\equiv -5\pmod{25}$. Dividing by $5$ gives $4t\equiv -1\pmod 5$, so $t\equiv 1$ and the lift is $7$. Indeed $7^2=49\equiv -1\pmod{25}$.
+\end{examplex}
+
+For $p=2$ the table above carries a warning. $X^2+7$ has four roots modulo $256$, namely
 $53,75,181,203$, but only two roots in the field $\Q_2$. They have residues
-$75,181$ modulo $256$. The other finite roots are not the residues of actual
-$2$-adic roots: they already fail to lift to roots modulo $512$.
+$75,181$ modulo $256$. The other two already fail to lift to roots modulo $512$.
 A polynomial over a field has at most its degree many roots; a polynomial
 over a ring with zero divisors, such as $\Z/256\Z$, can have more.
 
 \begin{think}
-Why does checking $a^2+7\equiv0\pmod{256}$ not certify eight correct digits
-of an actual square root? The derivative $2a$ is divisible by $2$, so solving
-for the correction loses precision. Here Hensel's bound only certifies
-$|\alpha-a|_2\le|f(a)/f'(a)|_2\le2^{-7}$ unless you know an extra digit
-of $f(a)$. This is a practical reason to read the error bound as well as the
-existence statement.
+Suppose you check that $a^2+7\equiv0\pmod{256}$ for some odd $a$. Why does that not certify eight correct digits
+of an actual square root of $-7$?
 \end{think}
+
+The derivative $2a$ is divisible by $2$, so solving for the correction loses one digit of precision. Theorem~\ref{thm:henselnewton} certifies only
+$|\alpha-a|_2\le|f(a)/f'(a)|_2\le2^{-8}/2^{-1}=2^{-7}$: seven correct digits, not eight. The residue $53$ shows the bound is sharp. It is a root modulo $256$, and it agrees with $\alpha\equiv181$ only modulo $128$. Read the error bound as well as the existence statement.
+
+Which numbers are squares in $\Q_p$? Before the general answer, two cases worked by hand.
+
+\begin{think}
+Square the odd numbers $1,3,5,7$ and reduce modulo $8$. Which odd residues modulo $8$ are squares?
+\end{think}
+
+\begin{examplex}[is $2$ a square in $\Q_7$? is $17$ a square in $\Q_2$?]
+First, $3^2=9\equiv2\pmod7$, and the derivative of $X^2-2$ at $3$ is $6$, a unit modulo $7$. Theorem~\ref{thm:henselnewton} gives a square root of $2$ in $\Z_7$. You can see the next digit: $10^2=100=2\cdot49+2$, so $10$ is a square root of $2$ modulo $49$.
+
+For $p=2$ the squares of $1,3,5,7$ are $1,9,25,49$, and all four are $\equiv1\pmod8$ (Figure~\ref{c8:fig:squaremap}). So an odd number that is $3$, $5$ or $7$ modulo $8$ is never a square in $\Z_2$; for example $3$ and $-1$ are not. Now $17\equiv1\pmod8$. For $f=X^2-17$ and $a=1$, $|f(1)|_2=|16|_2=\frac1{16}<\frac14=|f'(1)|_2^2$, so $17$ is a square in $\Z_2$. Indeed $7^2=49=32+17$, so $7$ is a square root of $17$ modulo $32$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c08-squaremap}
+\caption{Squaring on the units. Modulo $8$, every odd number squares to $1$, so only one class in four is a square. Modulo $5$, squaring is two-to-one onto $\{1,4\}$, so half of the units are squares. These are the two cases of Corollary~\ref{cor:squares}.}
+\label{c8:fig:squaremap}
+\end{figure}
 
 \begin{corollary}[squares in $\Q_p$]\label{cor:squares}
 A non-zero $x=p^vu\in\Q_p$ ($u$ a unit) is a square if and only if $v$ is even and
@@ -299,12 +440,17 @@ A non-zero $x=p^vu\in\Q_p$ ($u$ a unit) is a square if and only if $v$ is even a
 In particular $\sqrt{-7}\in\Z_2$, and $\sqrt{-1}\in\Z_p$ if and only if $p\equiv1\pmod4$.
 \end{corollary}
 \begin{proof}
-If $x=y^2$ with $y=p^wu'$, then $v=2w$ and $u=u'^2$, so $u\bmod p$ is a square, and for $p=2$, $u'$ is odd and odd squares are $\equiv1\pmod8$ ($(2k+1)^2=4k(k+1)+1$ with $k(k+1)$ even). Conversely, it suffices to show $u$ is a square. For $p$ odd, choose $b\in\Z$ with $b^2\equiv u\pmod p$ and $f=X^2-u$: $|f(b)|\le p^{-1}<1=|2b|^2=|f'(b)|^2$. For $p=2$ and $u\equiv1\pmod 8$, take $b=1$: $|f(1)|=|1-u|\le2^{-3}<2^{-2}=|f'(1)|^2$. In both cases Theorem~\ref{thm:henselnewton} gives a root. The last claims: $-7\equiv1\pmod8$, and $-1$ is a square modulo $p$ if and only if $p\equiv1\pmod4$ (Volume~2, Chapter~6); for $p=2$, $-1\not\equiv1\pmod8$.
+If $x=y^2$ with $y=p^wu'$, then $v=2w$ and $u=u'^2$, so $u\bmod p$ is a square, and for $p=2$, $u'$ is odd and odd squares are $\equiv1\pmod8$ ($(2k+1)^2=4k(k+1)+1$ with $k(k+1)$ even).
+
+Conversely, it suffices to show $u$ is a square. For $p$ odd, choose $b\in\Z$ with $b^2\equiv u\pmod p$ and $f=X^2-u$: $|f(b)|\le p^{-1}<1=|2b|^2=|f'(b)|^2$. For $p=2$ and $u\equiv1\pmod 8$, take $b=1$: $|f(1)|=|1-u|\le2^{-3}<2^{-2}=|f'(1)|^2$. In both cases Theorem~\ref{thm:henselnewton} gives a root.
+
+The last claims: $-7\equiv1\pmod8$, and $-1$ is a square modulo $p$ if and only if $p\equiv1\pmod4$ (Volume~2, Chapter~6); for $p=2$, $-1\not\equiv1\pmod8$.
 \end{proof}
 
-% t1-pass2 why
 \paragraph{Why this works.}
-A square has even valuation, and the unit part must be a square in $\Z_p$. For odd $p$ that is the Legendre symbol, lifted by Hensel because the derivative $2b$ is a unit. For $p=2$ the first modulus at which odd squares are distinguished is $8$, and $u\equiv 1\pmod 8$ is exactly the condition that makes $|f(1)|<|f'(1)|^2$ for $f=X^2-u$.
+A square has even valuation, and its unit part must be a square in $\Z_p$. For odd $p$ that is a question about the Legendre symbol, and Hensel lifts the answer because the derivative $2b$ is a unit. For $p=2$ the derivative is never a unit, and one needs $|f(1)|<|f'(1)|^2=\frac14$, that is, three digits of agreement: $u\equiv 1\pmod 8$.
+
+So $\Q_p$ has few square classes. For odd $p$, a number is determined up to a square factor by two bits: the parity of $v$, and whether $u$ is a square modulo $p$. For $p=2$ there are three bits. Exercise~\ref{ex:sqclasses} counts the classes, $4$ and $8$, and the next chapter turns that count into a count of quadratic extensions.
 
 \begin{corollary}[roots of unity]\label{cor:teich}
 $\Z_p$ contains exactly $p-1$ roots of the polynomial $X^{p-1}-1$, one congruent to each $a\in\{1,\dots,p-1\}$ modulo $p$.
@@ -313,27 +459,33 @@ $\Z_p$ contains exactly $p-1$ roots of the polynomial $X^{p-1}-1$, one congruent
 For $f=X^{p-1}-1$ and $a\in\{1,\dots,p-1\}$: $f(a)\equiv0\pmod p$ by Fermat, and $f'(a)=(p-1)a^{p-2}$ is a unit, so Theorem~\ref{thm:henselnewton} gives a root $\omega(a)\equiv a\pmod p$, the unique one in $B(a,p^{-1})$. Roots in different classes are different, and a polynomial of degree $p-1$ over the integral domain $\Z_p$ has at most $p-1$ roots (the argument of Volume~1, Proposition~6.2, works in any integral domain).
 \end{proof}
 
-So $\Q_5$ contains $i$ and $\Q_7$ contains $e^{2i\pi/3}$, in the algebraic sense: roots of $X^2+1$ and $X^2+X+1$. The numbers $\omega(a)$ are the \emph{Teichm\"uller representatives}; Exercise~\ref{ex:teich} computes them as limits.
+So $\Q_5$ contains $i$ and $\Q_7$ contains $e^{2i\pi/3}$, in the algebraic sense: roots of $X^2+1$ and $X^2+X+1$. The numbers $\omega(a)$ are the \emph{Teichm\"{u}ller representatives}. In $\Z_5$, $\omega(2)$ is the square root of $-1$ that starts $2,7,57$; Exercise~\ref{ex:teich} computes it as the limit of $2^{5^n}$.
 
-% t1-pass2 examples ac26f553
-\begin{examplex}[lifting a square root of $-1$ modulo $5$]
-Modulo $5$, $2^2=4\equiv -1$ and the derivative of $X^2+1$ at $2$ is $4\not\equiv 0$. Newton's step from $a=2$: $f(2)=5$, so the correction is $-5\cdot(4)^{-1}$. Modulo $25$ one looks for $2+5t$ with $(2+5t)^2\equiv -1\pmod{25}$, that is $4+20t\equiv -1\pmod{25}$, so $20t\equiv -5\pmod{25}$. Dividing by $5$ gives $4t\equiv -1\pmod 5$, so $t\equiv 1$ and the lift is $7$. Indeed $7^2=49\equiv -1\pmod{25}$.
-\end{examplex}
+The derivative condition is not decoration. Here is what happens without it.
 
 \begin{examplex}[a root that does not lift]
-The polynomial $X^2-5$ has a root modulo $5$, namely $0$, but $f'(0)=0$. Modulo $25$ the congruence $x^2\equiv 5\pmod{25}$ has no solution: squares of multiples of $5$ are $0$ modulo $25$, and other squares are not $5$. The derivative hypothesis is the difference between this failure and the success for $X^2+1$.
+The polynomial $X^2-5$ has a root modulo $5$, namely $0$, but $f'(0)=0$. Modulo $25$ the congruence $x^2\equiv 5\pmod{25}$ has no solution: squares of multiples of $5$ are $0$ modulo $25$, and squares of other integers are not divisible by $5$. The derivative hypothesis is the difference between this failure and the success for $X^2+1$. Corollary~\ref{cor:squares} says the same thing differently: $5$ has odd valuation in $\Q_5$.
 \end{examplex}
 
 \section{Ostrowski's theorem}
 
-% t1-pass2 motive 89f845ac
-One might invent other ways to measure rational numbers. Ostrowski's theorem says there are none, up to equivalence: every absolute value on $\Q$ is a power of the usual one or of some $|\cdot|_p$. The list of places in Chapter~9 is therefore a theorem, not a convention.
+One might invent other ways to measure rational numbers. Ostrowski's theorem says there are none, up to equivalence: every absolute value on $\Q$ is a power of the usual one or of some $|\cdot|_p$. So the list of places used from Chapter~9 on is a theorem, not a convention.
 
 An \emph{absolute value} on $\Q$ is a map $\|\cdot\|:\Q\to[0,+\infty)$ with $\|x\|=0\iff x=0$, $\|xy\|=\|x\|\,\|y\|$ and $\|x+y\|\le\|x\|+\|y\|$. Examples: the \emph{trivial} one ($\|x\|=1$ for $x\ne0$), $|\cdot|_\infty$, the $|\cdot|_p$, and their powers $|\cdot|_\infty^s$ ($0<s\le1$) and $|\cdot|_p^s$ ($s>0$), which define the same notion of convergence.
 
 \begin{think}
 Is there any other natural way to say that two rational numbers are close? Before reading on, try to invent one, say from the digits in base $10$, and check whether it is multiplicative.
 \end{think}
+
+\begin{examplex}[a false absolute value]
+Try a ``$10$-adic'' size: $\|x\|=10^{-k}$ for a nonzero integer $x$, where $10^k$ is the largest power of $10$ dividing $x$. Then
+$\|2\|=\|5\|=1$ but $\|2\cdot5\|=\frac1{10}$, so $\|\cdot\|$ is not multiplicative and is not an absolute value. Base $10$
+gives nothing new: by the theorem below, the only candidates come from the primes $2$ and $5$ separately.
+\end{examplex}
+
+\begin{examplex}[powers do not give new places]
+The function $|x|_5^2$ is an absolute value: squaring keeps multiplicativity, and it keeps the ultrametric inequality, which implies the triangle inequality. It has the same convergent sequences as $|\cdot|_5$. The theorem classifies absolute values up to this change of exponent; the exponent $s$ in $|x|_p^s$ is not a new prime.
+\end{examplex}
 
 \begin{theorem}[Ostrowski, 1916]\label{thm:ostrowski}
 Every non-trivial absolute value on $\Q$ is $|\cdot|_\infty^s$ for some $0<s\le1$, or $|\cdot|_p^s$ for a prime $p$ and some $s>0$.
@@ -358,33 +510,30 @@ If some $\|n\|\le1$, $(\ast)$ gives $\|m\|\le1$ for every $m$, contradicting $\|
 and $k$-th roots give $\|x+y\|\le\max(\|x\|,\|y\|)$. Since the absolute value is non-trivial, some integer $n\ge2$ has $\|n\|<1$ (otherwise all non-zero integers, hence all non-zero rationals, have absolute value $1$). The set $I=\{n\in\Z:\|n\|<1\}$ is then an ideal of $\Z$ (stable under sums by the ultrametric inequality, and under multiplication by integers since $\|m\|\le1$), different from $\Z$ ($\|1\|=1$) and from $\{0\}$. It is prime: if $\|ab\|<1$ then $\|a\|<1$ or $\|b\|<1$, as both are $\le1$. So $I=p\Z$ for a prime $p$ (Volume~2, Chapter~1). Now write $n=p^vm$ with $p\nmid m$: $\|m\|=1$, so $\|n\|=\|p\|^v=(p^{-v})^s$ with $s=-\frac{\log\|p\|}{\log p}>0$. Hence $\|x\|=|x|_p^s$.
 \end{proof}
 
-% t1-pass2 why
 \paragraph{Why this works.}
-If some integer has absolute value greater than $1$, the axioms force the absolute value to grow like a power of the usual size. If every integer has absolute value at most $1$, then some prime is strictly smaller than $1$, the ultrametric inequality follows by expanding binomial coefficients, and every rational is a unit times a power of that prime. Those are the only two shapes.
+If some integer has absolute value greater than $1$, the axioms force the absolute value to grow like a power of the usual size. If every integer has absolute value at most $1$, the ultrametric inequality follows by expanding binomial coefficients, the integers of size less than $1$ form a prime ideal $p\Z$, and every rational is a unit times a power of that prime. Those are the only two shapes. For $|\cdot|_3$ the prime ideal of Case~2 is $3\Z$: the integers of size less than $1$ are the multiples of $3$.
 
-Consequently, up to equivalence of non-trivial absolute values, the completions of $\Q$ are $\R$ and the $\Q_p$. (For the trivial absolute value, $\Q$ is already complete with the discrete metric.) The equivalence classes of non-trivial absolute values are the \emph{places} of $\Q$; their associated completions are these fields, and the product formula of Proposition~\ref{prop:ultra} ties them together.
-
-% t1-pass2 examples 89f845ac
-\begin{examplex}[a false absolute value]
-Try a ``$10$-adic'' size: $\|x\|=10^{-k}$ for a nonzero integer $x$, where $10^k$ is the largest power of $10$ dividing $x$. Then
-$\|2\|=\|5\|=1$ but $\|2\cdot5\|=\frac1{10}$, so $\|\cdot\|$ is not multiplicative and is not an absolute value. Base $10$
-gives nothing new: by the theorem, the only candidates come from the primes $2$ and $5$ separately.
-\end{examplex}
-
-\begin{examplex}[powers do not give new places]
-The function $|x|_5^2$ is an absolute value, since the exponent $2$ preserves the ultrametric inequality. It determines the same convergent sequences as $|\cdot|_5$. The theorem classifies absolute values up to this reparametrisation: the exponent $s$ in $|x|_p^s$ is not a new prime.
-\end{examplex}
+Consequently, up to equivalence of non-trivial absolute values, the completions of $\Q$ are $\R$ and the $\Q_p$. (For the trivial absolute value, $\Q$ is already complete with the discrete metric.) The equivalence classes of non-trivial absolute values are the \emph{places} of $\Q$. Their completions are these fields, and the product formula of Proposition~\ref{prop:ultra} ties them together, as in Figure~\ref{c8:fig:places}.
+% PORTRAIT: Alexander Ostrowski — classified the absolute values on Q in 1916.
 
 \section{Local and global}
 
-% t1-pass2 motive 1e195763
-An equation can have solutions over $\R$ and over every $\Q_p$ and still none over $\Q$; Selmer's cubic below is the classical example. For quadratic forms the local conditions are sufficient: that is the Hasse--Minkowski theorem, proved in Chapter~10. This section gives the elementary half, an obstruction that is visible in $\Q_3$ and therefore visible in $\Q$.
+An equation can have solutions over $\R$ and over every $\Q_p$ and still none over $\Q$; Selmer's cubic below is the classical example. For quadratic forms the local conditions are enough: that is the Hasse--Minkowski theorem, proved in Chapter~10. This section gives the easy half. An obstruction visible in $\Q_3$ is an obstruction in $\Q$.
 
 \begin{think}
 If an equation with integer coefficients has a rational solution, it has solutions in $\R$ and in every $\Q_p$. What about the converse? Look at $x^2+y^2=3z^2$ modulo $9$ before reading on.
 \end{think}
 
-A rational solution is a \emph{global} solution, a solution in $\R$ or $\Q_p$ a \emph{local} one. Local tests are often much more manageable: signs and continuity help over $\R$, while congruences and Hensel's lemma help over $\Q_p$. A successful Hensel test proves existence, but a failed test alone does not prove non-existence, especially at a singular root. The \emph{Hasse principle} asks whether local solvability everywhere implies global solvability.
+A rational solution is a \emph{global} solution; a solution in $\R$ or $\Q_p$ is a \emph{local} one. Local questions are easier. Over $\R$ you have signs and continuity. Over $\Q_p$ you have congruences and Hensel's lemma. A successful Hensel test proves existence, but a failed test alone does not prove non-existence, especially at a singular root. The \emph{Hasse principle} asks whether local solvability everywhere implies global solvability.
+
+For $x^2+y^2=3z^2$ the useful table is $x^2+y^2$ modulo $3$ (Figure~\ref{c8:fig:conic}). Squares modulo $3$ are $0$ and $1$, so the sum is $0$ only when both squares are $0$.
+
+\begin{figure}[ht]
+\centering
+\fig{c08-conic}
+\caption{$x^2+y^2$ modulo $3$. Eight of the nine cells are non-zero; the only zero is at $x\equiv y\equiv0$. So $x^2+y^2=3z^2$ forces $3\mid x$ and $3\mid y$, and then $3\mid z$.}
+\label{c8:fig:conic}
+\end{figure}
 
 \begin{proposition}\label{prop:noconic}
 The equation $x^2+y^2=3z^2$ has no solution in $\Q_3$ other than $(0,0,0)$. Hence it has no non-zero rational solution, although it has real ones.
@@ -393,9 +542,8 @@ The equation $x^2+y^2=3z^2$ has no solution in $\Q_3$ other than $(0,0,0)$. Henc
 Suppose $(x,y,z)\ne0$ in $\Q_3^3$. Multiplying by a power of $3$, we may assume $x,y,z\in\Z_3$, not all divisible by $3$. Squares modulo $3$ are $0,1$, so $x^2+y^2\equiv0\pmod 3$ forces $3\mid x$ and $3\mid y$. Then $9\mid3z^2$, so $3\mid z$: a contradiction.
 \end{proof}
 
-% t1-pass2 why
 \paragraph{Why this works.}
-Squares modulo $3$ are $0$ and $1$, so a sum of two squares is $0$ modulo $3$ only when both are $0$. The equation forces that vanishing, hence $3$ divides every variable, and the solution was not primitive. An infinite descent on the power of $3$ remains. The real place never sees this obstruction.
+The equation forces $3$ to divide every variable, so no solution can be primitive. Scaling cannot help, because the equation is homogeneous. The real place never sees this obstruction: $(1,1,\sqrt{2/3})$ is a real solution.
 
 \subsection*{What ``primitive'' contributes to a local obstruction}
 A non-zero vector in $\Q_p^3$ can be multiplied by a power of $p$ until all
@@ -407,44 +555,90 @@ non-zero $p$-adic solutions it suffices to rule out primitive integral ones.
 For $x^2+y^2=3z^2$, the contradiction is a two-stage test: modulo $3$ we get
 $3\mid x,y$; modulo $9$ we then get $3\mid z$. It does \emph{not} say that the
 only solution modulo $9$ is $(0,0,0)$: $(3,0,0)$ is a non-zero solution there.
-It says every such solution is non-primitive. Distinguishing those statements
-is the difference between a useful obstruction and a false one.
+It says every such solution is non-primitive. That is the answer to the question in the box: modulo $9$ the equation has non-zero solutions, but no primitive ones.
 
 A positive example is $x^2+y^2=5z^2$, with the rational point $(1,2,1)$.
 It automatically gives a point in every completion. The hard direction of a
-local--global theorem goes the other way: independently obtained local points
+local--global theorem goes the other way: separately found local points
 need not be the shadows of one rational point.
+
+\begin{think}
+The prime $3$ blocks $x^2+y^2=3z^2$. Is it the only place that does? Try the prime $2$, working modulo $4$.
+\end{think}
+
+\begin{examplex}[$x^2+y^2=3z^2$ over $\Q_2$]
+The prime $2$ blocks the equation too. Suppose $(x,y,z)$ is a primitive solution in $\Z_2$. Modulo $4$, $3z^2\equiv-z^2$, so $x^2+y^2+z^2\equiv0\pmod4$. Squares of $2$-adic integers are $0$ or $1$ modulo $4$, according as the number is even or odd. A sum of three of them is $0$ modulo $4$ only when all three are $0$. So $x,y,z$ are all even, and the solution was not primitive. Every other prime $p$ has a non-zero solution in $\Q_p$ (Exercise~\ref{c8:ex:conicp}), and so does $\R$. The equation fails at exactly two places, $2$ and $3$. Chapter~10 explains why such failures always come in pairs.
+\end{examplex}
 
 \begin{remark}
 For quadratic forms the converse holds: by the \emph{Hasse--Minkowski theorem} (1921), a quadratic form with rational coefficients represents $0$ non-trivially over $\Q$ if and only if it does so over $\R$ and over every $\Q_p$. It is proved in Chapter~10, and it decides every conic by finitely many congruence checks. For cubics it fails: Selmer (1951) showed that $3x^3+4y^3+5z^3=0$ has non-zero solutions in $\R$ and in every $\Q_p$, but none in $\Q$. Measuring this failure (the Tate--Shafarevich group) is one of the deepest themes of modern number theory.
 \end{remark}
 
-% t1-pass2 examples 1e195763
-\begin{examplex}[$x^2+y^2=3$ over the reals and over $\Q_3$]
-Real points exist. In $\Q_3$, a primitive solution of $X^2+Y^2=3Z^2$ would have $X$ and $Y$ not both divisible by $3$, but squares modulo $3$ are $0$ or $1$, so the left side is $0,1$ or $2$ modulo $3$ and equals $0$ only if both squares vanish. Thus $3$ divides $X$ and $Y$, then $3$ divides $Z$. There is no primitive local solution, hence no rational solution.
-\end{examplex}
+Polynomials in one variable can fail the Hasse principle too, and the example is small.
 
 \begin{examplex}[a polynomial with a root everywhere locally and none in $\Q$]
 Let $f=(X^2-2)(X^2-17)(X^2-34)$. It has no rational root, since $2$, $17$, $34$ are not squares. It has a real root. For
-an odd prime $p\ne17$, the Legendre symbols satisfy $\bigl(\frac2p\bigr)\bigl(\frac{17}p\bigr)=\bigl(\frac{34}p\bigr)$, so one of
+an odd prime $p\ne17$, the Legendre symbols satisfy $\bigl(\frac2p\bigr)\bigl(\frac{17}p\bigr)=\bigl(\frac{34}p\bigr)$. If the first two are $-1$, the third is $+1$; so one of
 $2,17,34$ is a square modulo $p$, and Corollary~\ref{cor:squares} makes it a square in $\Q_p$. In $\Q_{17}$, $2\equiv6^2\pmod{17}$
-is a square, and in $\Q_2$, $17\equiv1\pmod8$ is a square. So $f$ has a root in $\R$ and in every $\Q_p$, but not in $\Q$: the
-Hasse principle is a theorem about quadratic forms, not about every polynomial.
+is a square, and in $\Q_2$, $17\equiv1\pmod8$ is a square, as we saw above. So $f$ has a root in $\R$ and in every $\Q_p$, but not in $\Q$. The Hasse principle is a theorem about quadratic forms, not about every polynomial.
 \end{examplex}
 
-\begin{figure}[ht]
-\centering
-\fig{v13c08a}
-\caption{The inverse of $2$ becomes more precise along the nested residue rings: $5$ modulo $9$ lifts to $14$ modulo $27$.}
-\label{fig:v13-extra-08-a}
-\end{figure}
+\section{Workshop: how long is the period of a fraction?}\label{c8:sec:workshop}
+
+Proposition~\ref{prop:periodic} says the digits of a rational number repeat. It does not say after how many digits. Start with small cases in $\Z_2$, computing digits as in Exercise~\ref{ex:padicdigits}: the first digit is $x\bmod 2$, then replace $x$ by $(x-\text{digit})/2$ and repeat.
+
+\begin{examplex}[periods of $\frac1b$ in $\Z_2$]
+The first sixteen digits are
+\[
+\begin{array}{c|l|c}
+x & \text{digits of }x\text{ in }\Z_2 & \text{period}\\\hline
+\frac13 & 1,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1 & 2\\
+\frac15 & 1,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1 & 4\\
+\frac17 & 1,1,1,0,1,1,0,1,1,0,1,1,0,1,1,0 & 3\\
+\frac19 & 1,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1 & 6\\
+\frac1{11} & 1,1,0,0,0,1,0,1,1,1,0,1,0,0,0,1 & 10
+\end{array}
+\]
+\end{examplex}
+
+\emph{A first guess.} The periods for $3$, $5$ and $11$ are $b-1$. Perhaps the period of $\frac1b$ is always $b-1$, as for the decimal expansion of $\frac17$. But $\frac17$ has period $3$, not $6$, and $\frac19$ has period $6$, not $8$. A weaker guess, ``the period divides $b-1$'', also fails at $9$: $6$ does not divide $8$.
+
+\emph{A better guess.} Look at powers of $2$ modulo $b$. Modulo $3$, the first power of $2$ that is $1$ is $2^2$. Modulo $5$ it is $2^4$; modulo $7$ it is $2^3=8$; modulo $9$ it is $2^6=64$; modulo $11$ it is $2^{10}$. These exponents are exactly the periods. The \emph{order} of $p$ modulo $b$, written $\operatorname{ord}_b(p)$, is the least $\ell\ge1$ with $p^\ell\equiv1\pmod b$. The guess is that the period is $\operatorname{ord}_b(p)$.
+
+\emph{The change of view.} Instead of the digits, watch what is left after removing them. Write $x=\frac ab$ in lowest terms with $b\ge1$, $p\nmid b$. The \emph{tails} are $x_0=x$ and $x_{s+1}=\frac{x_s-d_s}p$, where $d_s$ is the digit of $x_s$. The digits from position $s$ on are the digits of $x_s$. Each tail is again a fraction with denominator exactly $b$: subtracting an integer does not change it, and $p\nmid b$ means dividing a numerator by $p$ does not either. For $\frac17$ in $\Z_2$ the tails are
+\[
+\tfrac17,\ -\tfrac37,\ -\tfrac57,\ -\tfrac67,\ -\tfrac37,\ \dots
+\]
+with digits $1,1,1,0$, and the cycle of three tails is the period (Figure~\ref{c8:fig:period}).
 
 \begin{figure}[ht]
 \centering
-\fig{v13c08b}
-\caption{The terms $3^n$ grow in ordinary size but shrink to zero in the $3$-adic norm, so the same geometric series has different behavior.}
-\label{fig:v13-extra-08-b}
+\fig{c08-period}
+\caption{The tails of $\frac17$ in $\Z_2$. One step brings the tail into the shaded interval $[-1,0]$, and there it cycles through $-\frac37,-\frac57,-\frac67$, shedding the digits $1,1,0$. The length of the cycle is the period, $3=\operatorname{ord}_7(2)$.}
+\label{c8:fig:period}
 \end{figure}
+
+\emph{The clean argument.} The digits are periodic from position $s$ on, with period $k$, exactly when $x_s=x_{s+k}$. Suppose that happens, and call this tail $y$. Removing $k$ digits $d_s,\dots,d_{s+k-1}$ gives $y=r+p^ky$ with $r=d_s+d_{s+1}p+\dots+d_{s+k-1}p^{k-1}$, an integer. So $y=\frac{r}{1-p^k}$. Since $y$ has denominator exactly $b$, $b$ divides $p^k-1$. That is, $\operatorname{ord}_b(p)$ divides $k$.
+
+Conversely, let $\ell=\operatorname{ord}_b(p)$. First, some tail lies in the real interval $[-1,0]$. Indeed, $x_{s+1}=\frac{x_s-d_s}p$ with $0\le d_s\le p-1$. If $x_s\in[-1,0]$ then $x_{s+1}\in[\frac{-1-(p-1)}p,0]=[-1,0]$, so the interval traps the tails. A positive tail shrinks at least by the factor $p$, so after finitely many steps a tail is $\le0$, and the step from a positive tail lands above $-\frac{p-1}p>-1$. A tail below $-1$ satisfies $|x_{s+1}|\le\frac{|x_s|+p-1}p<|x_s|$, and tails lie in $\frac1b\Z$, so this cannot go on forever either. Now take a tail $x_s=\frac cb$ with $-b\le c\le0$. Put $r=-c\cdot\frac{p^\ell-1}b$, an integer with $0\le r\le p^\ell-1$. Then
+\[
+x_s=\frac{r}{1-p^\ell}=r\,(1+p^\ell+p^{2\ell}+\cdots),
+\]
+and since $r<p^\ell$, this is the block of $\ell$ digits of $r$ repeated forever. So $\ell$ is a period.
+
+Together: the digits of $\frac ab$ (in lowest terms, $p\nmid b$) are eventually periodic, and the shortest period is $\operatorname{ord}_b(p)$. For $\frac17$ in $\Z_2$: $c=-3$ at the tail $-\frac37$, $\frac{2^3-1}7=1$, $r=3$, whose three binary digits are $1,1,0$.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Find the period of the $5$-adic digits of $\frac1{13}$ without computing many digits. Then compute eight digits and check.
+
+\textbf{Hint 1.} Compute powers of $5$ modulo $13$. \textbf{Hint 2.} $5^2=25$, and $25\equiv-1\pmod{13}$.
+
+\textbf{Solution.} $5^2\equiv-1$, so $5^4\equiv1\pmod{13}$, and neither $5$ nor $5^2$ is $1$ modulo $13$. The order is $4$, and so is the period. The digits are $2,0,3,4,1,0,3,4,1,\dots$: after the first digit, the block $0,3,4,1$ repeats. Check the first one: $13\cdot2=26\equiv1\pmod5$.
+
+\section*{What this chapter prepares}
+Divisibility by $p$ became a size. With that size, $\Q$ completes to $\Q_p$, whose integers are coherent strings of residues; $1+2+4+\cdots=-1$ in $\Z_2$ because geometric series in $p$ converge. Newton's method converges whenever $|f(a)|_p<|f'(a)|_p^2$, which put $\sqrt{-7}$ in $\Z_2$ and decided every square in $\Q_p$: a unit is a square when it is a square modulo $p$, or modulo $8$ when $p=2$. Ostrowski's theorem showed that these rulers and the real one are all there is. A solution over $\Q$ is a solution in each completion, so one failed local test, like the $3$-adic one for $x^2+y^2=3z^2$, rules out rational solutions.
+
+The next chapter does for a number field what this chapter did for $\Q$, and starts with the finite extensions of $\Q_p$. The square classes give the first count. $\Q_2$ has eight square classes, so exactly seven quadratic extensions, $\Q_2(\sqrt d)$ for $d=-1,\pm2,\pm5,\pm10$; and $\Q_5$ has three. Why are there only finitely many extensions of each degree, and what do the numbers $e$ and $f$ of Chapter~4 become when only one prime is in sight?
 
 \section{Exercises}
 
@@ -518,6 +712,24 @@ Show that $X^2+1$ has two simple roots modulo $5$ and hence two roots in $\Z_5$ 
 Prove that the $3$-adic series $\sum_{n=0}^{\infty}3^n$ converges, and identify its limit in $\Q_3$. Why would the same series diverge in $\R$?
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c8:ex:period}
+Using the workshop, find the period of the $3$-adic digits of $\frac17$, $\frac1{13}$ and $\frac1{91}$ without listing digits. Then compute the first seven $3$-adic digits of $\frac1{13}$ and check your answer.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c8:ex:conicp}
+Let $p\ge5$ be prime.
+\begin{enumerate}[label=(\alph*)]
+\item Show that the residues of $x^2$ and of $3-y^2$ modulo $p$, for $x,y\in\Z$, each take $\frac{p+1}2$ values. Deduce that $x^2+y^2\equiv3\pmod p$ for some integers $x,y$.
+\item Show that $x^2+y^2=3z^2$ has a non-zero solution in $\Q_p$.
+\item At which places of $\Q$ does the equation have no non-zero local solution?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c8:ex:inverse3}
+\emph{Newton's method divides too.} In $\Z_2$, let $x_0=1$ and $x_{j+1}=x_j(2-3x_j)$.
+Show that $1-3x_{j+1}=(1-3x_j)^2$, compute $x_1,x_2,x_3$, and show that $|x_j-\frac13|_2=2^{-2^j}$. Reduce $x_3$ modulo $256$ and compare its binary digits with those of $\frac13$.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:padicdigits}
@@ -570,6 +782,18 @@ Check $x=2,3$, then evaluate $2x$ modulo $5$.
 
 \begin{hint}{ex:v13-extra-08-4}
 Evaluate the partial sums and study their $3$-adic error.
+\end{hint}
+
+\begin{hint}{c8:ex:period}
+Compute $\operatorname{ord}_7(3)$, $\operatorname{ord}_{13}(3)$, and use the Chinese remainder theorem for $91=7\cdot13$.
+\end{hint}
+
+\begin{hint}{c8:ex:conicp}
+Count the non-zero squares modulo $p$, then use the pigeonhole principle on $p+1$ values in $p$ residues. For (b), put $z=1$ and apply Corollary~\ref{cor:squares} or Theorem~\ref{thm:henselnewton} to $X^2-(3-y^2)$.
+\end{hint}
+
+\begin{hint}{c8:ex:inverse3}
+Expand $1-3x(2-3x)$. Then $1-3x_j=(-2)^{2^j}$.
 \end{hint}
 
 \section{Solutions}
@@ -627,10 +851,8 @@ $v=\sum_{k=1}^N\mathbf1_{\{v\ge k\}}$, so finite linearity gives
 \mathbb E V_N=\sum_{k=1}^Np^{-k}=\frac{1-p^{-N}}{p-1}.
 \]
 For each fixed $k\ge0$, the mass eventually equals $(p-1)/p^{k+1}$.
-These limiting masses sum to $1$, a geometric distribution on valuation values.
-The sample spaces were residue rings. No equal mass on all positive integers
-has been asserted; increasing precision and enlarging an interval are
-different sampling models even when a particular limit agrees.
+These limiting masses sum to $1$: a geometric distribution on the valuations.
+The random object was a residue modulo $p^N$, not a positive integer. There is no uniform probability on all positive integers: equal masses would have to be $0$, and countably many zeros cannot add up to $1$. The limit is the valuation of a random element of $\Z_p$, drawn with the Haar measure of Exercise~\ref{ex:squareszp}.
 \end{solution}
 
 \begin{solution}{ex:t1-minusone}
@@ -669,20 +891,24 @@ $\frac14\cdot2^{-v-1}$ for even $v$, and the total is $\frac18\cdot\frac1{1-\fra
 \writeup The $N$th partial sum is $(3^{N+1}-1)/2=-1/2+3^{N+1}/2$. Its error from $-1/2$ has $3$-adic absolute value $3^{-(N+1)}\to0$, since $2$ is a $3$-adic unit. Thus the limit is $-1/2$. Over $\R$ the terms $3^n$ do not tend to zero; the series therefore diverges. Convergence depends on the absolute value.
 \end{solution}
 
-\section{What we proved, and what comes next}
+\begin{solution}{c8:ex:period}
+\idea By the workshop, the period of $\frac1b$ in $\Z_3$ is the order of $3$ modulo $b$.
+\writeup Modulo $7$ the powers of $3$ are $3,2,6,4,5,1$, so $\operatorname{ord}_7(3)=6$. Modulo $13$, $3^3=27\equiv1$ and $3\not\equiv1$, so $\operatorname{ord}_{13}(3)=3$. Modulo $91$, $3^k\equiv1$ exactly when both $6\mid k$ and $3\mid k$, so $\operatorname{ord}_{91}(3)=6$. The periods are $6$, $3$, $6$. For $\frac1{13}$: the first digit is $1$, since $13\equiv1\pmod3$. The tail is $\frac{1/13-1}3=-\frac4{13}$, which lies in $[-1,0]$. With $r=4\cdot\frac{27-1}{13}=8=2+2\cdot3+0\cdot9$, the tail is $8(1+27+27^2+\cdots)$. So the digits are $1,2,2,0,2,2,0,\dots$, with period $3$. Check: $1+2\cdot3+2\cdot9=25$ and $13\cdot25=325=1+12\cdot27$, so $25\equiv\frac1{13}\pmod{27}$.
+\end{solution}
 
-The epigraph asked what ``close'' must mean for $1+2+4+\cdots=-1$ and $\sqrt{-7}\in\Q_2$ to be true. It must mean
-``congruent modulo a high power of $p$''. With that absolute value, $\Q$ has a completion $\Q_p$ (built in Volume~7), whose
-integers are the coherent strings of residues (Proposition~\ref{prop:Zp}); geometric series in $p$ converge, so $-1$ is the
-string of digits $p-1$; and Newton's method converges whenever $|f(a)|_p<|f'(a)|_p^2$ (Theorem~\ref{thm:henselnewton}), which
-decides the squares of $\Q_p$ (Corollary~\ref{cor:squares}) and puts $\sqrt{-7}$ in $\Z_2$. Ostrowski's theorem
-(Theorem~\ref{thm:ostrowski}) says these are all the absolute values on $\Q$, together with the real one. As for equations
-over $\Q$: a solution in $\Q$ gives one in every completion, so a single failed local test, like that of
-Proposition~\ref{prop:noconic}, proves that there is no rational solution.
+\begin{solution}{c8:ex:conicp}
+\idea Two sets of size $\frac{p+1}2$ in a set of size $p$ must meet. A solution modulo $p$ with a non-zero coordinate lifts by Hensel, because the derivative $2x$ is then a unit.
+\writeup (a) The non-zero squares modulo $p$ are $\frac{p-1}2$ in number, since $x\mapsto x^2$ is two-to-one on the $p-1$ non-zero residues ($x^2=y^2$ means $y=\pm x$, and $x\ne-x$ for $p$ odd). With $0$ that makes $\frac{p+1}2$ values of $x^2$, and the map $s\mapsto3-s$ is a bijection of residues, so $3-y^2$ also takes $\frac{p+1}2$ values. Since $\frac{p+1}2+\frac{p+1}2=p+1>p$, some value is shared: $x^2\equiv3-y^2\pmod p$.
 
-The converse is the question of Chapter~10, where Hasse and Minkowski answer it for quadratic forms. First, Chapter~9 does for
-a number field $K$ what this chapter did for $\Q$: its completions at the primes of $\mathcal O_K$, their rings of integers, and
-the way $e$ and $f$ of Chapter~4 become local invariants.
+(b) Since $p\nmid3$, $x$ and $y$ are not both divisible by $p$; swapping them, we may assume $p\nmid x$. Let $f(X)=X^2-(3-y^2)\in\Z_p[X]$. Then $|f(x)|_p\le p^{-1}<1=|2x|_p^2=|f'(x)|_p^2$. Theorem~\ref{thm:henselnewton} gives $X\in\Z_p$ with $X^2+y^2=3$, so $(X,y,1)$ is a non-zero solution in $\Q_p$. For $p=5$ one can start from $x=y=2$: $4+4=8\equiv3\pmod5$.
+
+(c) Over $\R$, $(1,1,\sqrt{2/3})$ is a solution. By (b) every prime $p\ge5$ has one. Proposition~\ref{prop:noconic} rules out $3$, and the worked example on $\Q_2$ in the section on local and global solutions rules out $2$. The equation fails at exactly the two places $2$ and $3$.
+\end{solution}
+
+\begin{solution}{c8:ex:inverse3}
+\idea The error $1-3x_j$ squares at each step, which is Newton's method for $f(X)=\frac1X-3$.
+\writeup First, $1-3x(2-3x)=1-6x+9x^2=(1-3x)^2$. Since $1-3x_0=-2$, induction gives $1-3x_j=(-2)^{2^j}$. Next, $x_1=1\cdot(2-3)=-1$, $x_2=-1\cdot(2+3)=-5$ and $x_3=-5\cdot(2+15)=-85$; indeed $1-3\cdot(-85)=256=2^8$. Since $x_j-\frac13=-\frac{1-3x_j}3$ and $3$ is a unit in $\Z_2$, $|x_j-\frac13|_2=|2^{2^j}|_2=2^{-2^j}$. So $x_3$ agrees with $\frac13$ modulo $2^8$. Finally $-85\equiv171\pmod{256}$, and $171=1+2+8+32+128$: the binary digits from $2^0$ up are $1,1,0,1,0,1,0,1$, the first eight digits of $\frac13$ in Exercise~\ref{ex:padicdigits}. The number of correct digits doubles at each step: $1,2,4,8$.
+\end{solution}
 
 \section*{Sources and further reading}
 
