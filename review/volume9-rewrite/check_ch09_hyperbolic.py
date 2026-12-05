@@ -152,4 +152,5 @@ check_true("V fixes (3 +- sqrt 21)/6", all(abs(mob(V, x)-x) < 1e-12 for x in ((3
 check("V translation length 3.13", 2*math.acosh(2.5), 3.13, 5e-3)
 check("area-pi: tanh(log phi) = 1/sqrt 5 = 0.447", math.tanh(math.log(phi)), 1/math.sqrt(5), 1e-12)
 check("area-pi: radius arccosh(3/2) = 2 log phi", math.acosh(1.5), 2*math.log(phi), 1e-12)
+check("modular unit tangent volume (pi/3)*2pi = 2pi^2/3", (math.pi/3)*2*math.pi, 2*math.pi**2/3, 1e-12)
 finish()

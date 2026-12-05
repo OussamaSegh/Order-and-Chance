@@ -45,4 +45,26 @@ check("Foucault 180 deg/day at latitude 30", math.degrees(math.asin(0.5)), 30, 1
 fxy = sp.cos(2*sp.pi*x)*sp.cos(2*sp.pi*y)
 check_true("torus mode eigenvalue 8 pi^2", sp.simplify(sp.diff(fxy, x, 2) + sp.diff(fxy, y, 2) + 8*sp.pi**2*fxy) == 0)
 check_true("3 is not a sum of two squares", all(a*a + b*b != 3 for a in range(3) for b in range(3)))
+# Exercise ex:girard (Legendre's rule on Gauss's triangle 69, 85, 107 km, R = 6371 km)
+from mpmath import mp as _mp, mpf as _mpf, acos as _acos, cos as _cos, sin as _sin, sqrt as _sqrt, pi as _pi
+_mp.dps = 40
+_a, _b, _c, _R = _mpf(69), _mpf(85), _mpf(107), _mpf(6371)
+def _flat(a, b, c): return _acos((b*b + c*c - a*a)/(2*b*c))
+def _sph(a, b, c):
+    a, b, c = a/_R, b/_R, c/_R
+    return _acos((_cos(a) - _cos(b)*_cos(c))/(_sin(b)*_sin(c)))
+_sides = [(_a, _b, _c), (_b, _c, _a), (_c, _a, _b)]
+_F = [_flat(*s) for s in _sides]; _S = [_sph(*s) for s in _sides]
+_sec = lambda x: float(x*648000/_pi)
+for _v, _p in zip(_F, (40.1045, 52.5194, 87.3761)):
+    check("Legendre: flat angle (deg)", float(_v*180/_pi), _p, 5e-5)
+_s = (_a + _b + _c)/2; _A = _sqrt(_s*(_s-_a)*(_s-_b)*(_s-_c))
+check("Legendre: Heron area 2929.4 km^2", float(_A), 2929.4, 0.05)
+check("Legendre: E = 7.217e-5 rad", float(_A/_R**2), 7.217e-5, 5e-8)
+check("Legendre: E = 14.886 arcsec", _sec(_A/_R**2), 14.886, 5e-4)
+for _i in range(3):
+    check("Legendre: spherical minus flat angle 4.9623 arcsec", _sec(_S[_i] - _F[_i]), 4.9623, 1e-4)
+check("Legendre: spherical angle sum - pi = 14.887 arcsec", _sec(sum(_S) - _pi), 14.887, 5e-4)
+check_true("Legendre: sum matches E within 0.001 arcsec", abs(_sec(sum(_S) - _pi) - _sec(_A/_R**2)) < 1e-3)
+check("Legendre: E/3 = 4.962 arcsec", _sec(_A/_R**2)/3, 4.962, 5e-4)
 finish()
