@@ -1,34 +1,94 @@
 \chapter{Continued Fractions and Pell's Equation}\label{ch:continued}
 
 \begin{center}\itshape
-$\sqrt2=1+\cfrac1{2+\cfrac1{2+\cfrac1{2+\cdots}}}$. Ratios such as $8/33$ approximate the fractional year $0.24219$.\\
-Continued fractions run Euclid's algorithm on real numbers and give exact bounds for rational approximations.
+The year lasts about $365.24219$ days. How often should a calendar add a leap day?\\
+Euclid's algorithm, run on that decimal, answers with $\frac14$, then $\frac7{29}$, then $\frac8{33}$, then $\frac{31}{128}$.
 \end{center}
 
+Take a pencil and the fractional part of the year, $0.24219$ of a day. One leap day every $n$ years adds $1/n$ of a day per year on average, so we want $1/n$ close to $0.24219$. Turn the decimal upside down:
+\[
+\frac1{0.24219}=4.12899\ldots
+\]
+The integer part is $4$. A leap day every four years is the Julian rule, and it is good to about one day in $128$ years.
 
-A fraction can be dismantled by repeatedly taking an integer part and inverting what is left. For example,
+Now do the same thing to what is left over. The leftover $0.12899\ldots$ turned upside down is $7.75\ldots$, with integer part $7$. Stacking the two steps gives
+\[
+0.24219\approx\cfrac1{4+\cfrac17}=\frac7{29},
+\]
+seven leap days every $29$ years. One more step gives $\frac8{33}$, and the step after that gives $\frac{31}{128}$. Figure~\ref{c9:fig:calendar} compares these rules with the Gregorian one. Each fraction in the list is closer than anything you could build with a smaller denominator. The Gregorian $97/400$ is not in the list, and you can see what that costs.
+
+\begin{figure}[ht]
+\centering
+\fig{c09-calendar}
+\caption{How long each leap-year rule lasts before it is one day out, if the year were exactly $365.24219$ days. The charcoal bars are the fractions produced by the continued fraction of $0.24219$; each one is far better than the one before. The coral bar is the Gregorian rule $97/400$, which is not one of them: it uses a larger denominator than $\frac8{33}$ and does worse.}
+\label{c9:fig:calendar}
+\end{figure}
+
+The steps you just took are Euclid's algorithm in disguise. For a fraction they stop. For $\frac75$:
 \[
 \frac{7}{5}=1+\frac{2}{5}
 =1+\cfrac{1}{2+\cfrac12}
 =[1;2,2].
 \]
-Those successive quotients are the same data as the Euclidean algorithm for $7$ and $5$. The procedure ends because integer remainders shrink.
+The successive integer parts $1,2,2$ are the quotients of Euclid's algorithm on $7$ and $5$. The procedure ends because integer remainders shrink.
 
-With an irrational number, the procedure does not end. For $\sqrt2$ the quotients after the first are all $2$. The fractions $1$, $3/2$, $7/5$, $17/12$ and so on alternate around $\sqrt2$ and approach it. Their numerators and denominators are not arbitrary: consecutive pairs satisfy a determinant identity equal to $1$ or $-1$. That identity is why the approximations cannot hide a common factor.
+For an irrational number the procedure never ends. For $\sqrt2$ every integer part after the first is $2$. The fractions $1$, $\frac32$, $\frac75$, $\frac{17}{12}$ and so on lie alternately below and above $\sqrt2$ and close in on it. Their numerators and denominators are tied together: the cross-products of two neighbours always differ by exactly $1$. That one identity drives most of this chapter.
 
-The link to integer equations is visible before any theorem. The rational number $3/2$ is close to $\sqrt2$, and its numerator and denominator satisfy $3^2-2\cdot2^2=1$. The next particularly close fraction $17/12$ gives $17^2-2\cdot12^2=1$. These are solutions of Pell's equation. Continued fractions provide a way to discover them and a proof that the search covers the right possibilities.
+Here is where it leads. The fraction $\frac32$ is close to $\sqrt2$, and $3^2-2\cdot2^2=1$. The next very close fraction, $\frac{17}{12}$, gives $17^2-2\cdot12^2=1$ again. These are solutions of Pell's equation $x^2-dy^2=1$. For $d=61$ the smallest solution has ten digits, and no amount of trial and error finds it by hand. Continued fractions find it in a few lines, and they also prove that every solution is a power of the smallest one.
 
+% PORTRAIT: Pierre de Fermat — he sent out the equation x^2-61y^2=1 as a challenge in 1657.
+The equation has a long history. Bh\=askara~II solved $x^2-61y^2=1$ in the twelfth century. Fermat set the same kind of equation as a challenge in 1657. Lagrange proved in 1768 that a solution always exists (Lenstra's survey in the sources tells the story).
 
-\noindent\emph{What carries forward.} The Diophantine chapter used congruences, parametrisations and descent to control integer solutions. Pell's equation is different: for a nonsquare positive integer $D$, the equation $x^2-Dy^2=1$ can have infinitely many positive solutions. Continued fractions explain how a good approximation to $\sqrt D$ turns into an exact algebraic identity.
+The chapter needs four things, in this order. The convergents and their determinant identity come first. Then error bounds: how close a convergent is, and why nothing with a smaller denominator does better. Then periodicity: the expansion of $\sqrt d$ repeats. Pell's equation comes last, because its proof uses all three.
+
+\noindent\emph{What carries forward.} The Diophantine chapter used congruences, parametrisations and descent to control integer solutions. Those tools usually showed that there are few solutions, or none. Pell's equation is different. For a nonsquare positive integer $d$, the equation $x^2-dy^2=1$ has infinitely many positive solutions. Continued fractions explain how a good approximation to $\sqrt d$ turns into an exact identity between integers.
 
 \section{Finite continued fractions}
 
-Start with the rational number $43/19$. Euclidean division gives $43=2\cdot19+5$, $19=3\cdot5+4$, and $5=4+1$. Reversing the divisions produces $43/19=[2;3,1,4]$. Continued fractions are the same algorithm seen through reciprocals. Their convergents are the fractions obtained by stopping this expression early. Two adjacent convergents have a remarkable property: their cross-products differ by exactly $1$, which will drive every approximation theorem that follows.
+Start with the rational number $\frac{43}{19}$ and run Euclid's algorithm:
+\[
+43=2\cdot19+5,\qquad 19=3\cdot5+4,\qquad 5=1\cdot4+1,\qquad 4=4\cdot1.
+\]
+Each division can be read as a fraction. The first says $\frac{43}{19}=2+\frac5{19}$. The second says $\frac{19}5=3+\frac45$, so the leftover $\frac5{19}$ is $1$ over $3+\frac45$. Keep going and the four quotients stack up:
+\[
+\frac{43}{19}=2+\cfrac1{3+\cfrac1{1+\cfrac14}}=[2;3,1,4].
+\]
+A continued fraction is Euclid's algorithm written with reciprocals.
 
-For real $a_0$ and $a_1,\dots,a_n>0$, define $[a_0]=a_0$ and $[a_0;a_1,\dots,a_n]=a_0+\dfrac1{[a_1;a_2,\dots,a_n]}$. Define the \emph{convergent numerators and denominators} by
+The square brackets need a precise meaning, because later we put real numbers inside them. For a real $a_0$ and real $a_1,\dots,a_n>0$, define
+\[
+[a_0]=a_0,\qquad [a_0;a_1,\dots,a_n]=a_0+\frac1{[a_1;a_2,\dots,a_n]}.
+\]
+The numbers $a_k$ are the \emph{partial quotients}. Stopping early gives the \emph{convergents}. For $\frac{43}{19}$ they are
+\[
+[2]=2,\qquad [2;3]=2+\frac13=\frac73,\qquad [2;3,1]=2+\cfrac1{3+\cfrac11}=\frac94,\qquad [2;3,1,4]=\frac{43}{19}.
+\]
+Unwinding the nested fraction every time is slow. Look at the numerators $2,7,9,43$ instead. Each new one is built from the two before it: $9=1\cdot7+2$ and $43=4\cdot9+7$. The multiplier is the new partial quotient.
+
+\begin{examplex}[the convergents of $43/19$ from a table]
+Write the partial quotients $2,3,1,4$ in a row. Under them put two rows of numbers $p_k$ and $q_k$, started by the column $p_{-1}=1$, $q_{-1}=0$ and the column $p_0=2$, $q_0=1$. Each later entry is the partial quotient above it times the entry to its left, plus the entry two to its left:
+\[
+\begin{aligned}
+p_1&=3\cdot2+1=7, & q_1&=3\cdot1+0=3,\\
+p_2&=1\cdot7+2=9, & q_2&=1\cdot3+1=4,\\
+p_3&=4\cdot9+7=43, & q_3&=4\cdot4+3=19.
+\end{aligned}
+\]
+The fractions $\frac21,\frac73,\frac94,\frac{43}{19}$ are exactly the convergents computed by nesting above. Now cross-multiply neighbours. For the last pair, $43\cdot4-9\cdot19=172-171=1$. For the pair before, $9\cdot3-7\cdot4=27-28=-1$. Figure~\ref{c9:fig:recurrence} shows the whole table. Every cross-product in it is $1$ or $-1$, and the sign alternates.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c09-recurrence}
+\caption{The convergent table for $\frac{43}{19}=[2;3,1,4]$. The arrows show one step of the recurrence, $43=4\cdot9+7$. The crossed lines show one cross-product, $43\cdot4-9\cdot19=1$. The bottom row lists every cross-product: they alternate between $-1$ and $+1$. The grey column is the starting convention $p_{-1}=1$, $q_{-1}=0$, not a convergent.}
+\label{c9:fig:recurrence}
+\end{figure}
+
+Here is the same rule for any list of partial quotients. Define the \emph{convergent numerators and denominators} by
 \[
 \begin{gathered}p_{-1}=1,\ p_0=a_0,\ p_k=a_kp_{k-1}+p_{k-2};\qq q_{-1}=0,\ q_0=1,\ q_k=a_kq_{k-1}+q_{k-2}.\end{gathered}
 \]
+The next proposition says three things. The table really computes the convergents. Neighbours always cross-multiply to $\pm1$. The denominators grow at least as fast as the Fibonacci numbers.
 
 \begin{proposition}\label{prop:cfconv}
 \begin{enumerate}[label=(\alph*)]
@@ -108,11 +168,11 @@ numbers tend to infinity,
 so do the denominators.
 \end{proof}
 
-For a rational $\frac ab$ with $b\ge1$, Euclid's algorithm $a=a_0b+r_1$, $b=a_1r_1+r_2,\dots$ gives $\frac ab=a_0+\frac{r_1}b=a_0+\cfrac1{b/r_1}=\cdots=[a_0;a_1,\dots,a_n]$: the partial quotients of a rational number are the quotients of Euclid's algorithm.
+Part (b) is the identity you saw in the table. It is a B\'ezout identity with coefficients handed to you: $43\cdot4-9\cdot19=1$ solves $43x-19y=1$ with $x=4$, $y=9$.
+
+The opening steps work for every fraction. Take $\frac ab$ with $b\ge1$ and run Euclid's algorithm, $a=a_0b+r_1$, $b=a_1r_1+r_2$, and so on. The first division says $\frac ab=a_0+\frac{r_1}b=a_0+\cfrac1{b/r_1}$, and the next division expands $b/r_1$ in the same way. So the partial quotients of a rational number are the quotients of Euclid's algorithm, in order.
 
 \subsection*{A fraction dismantled, one floor at a time}
-Work through $43/19$ without a calculator. The integer part is $2$, leaving $5/19$. Turn that remainder upside down to get $19/5=3+4/5$, then turn the new remainder upside down to get $5/4=1+1/4$. The process stops at an integer. Reading the quotients gives $[2;3,1,4]$, and stopping one term earlier gives a convergent. The two-term recurrence in the theorem is simply a way to keep these intermediate fractions without expanding the nested expression each time.
-
 The same steps can be drawn. Cut as many $19$-by-$19$ squares as fit from a $43$-by-$19$ rectangle, then do the same to the strip that is left. Figure~\ref{fig:ch08-rectangle} shows the result: count the squares of each size and you read off $2,3,1,4$.
 
 \begin{figure}[ht]
@@ -122,11 +182,13 @@ The same steps can be drawn. Cut as many $19$-by-$19$ squares as fit from a $43$
 \label{fig:ch08-rectangle}
 \end{figure}
 
-The last partial quotient of a non-integral rational may be taken at least $2$. This convention removes the harmless ambiguity
+One small ambiguity needs a convention. Since $3+\frac11=4$,
 \[
-[2;3,1,4]=[2;3,1,3,1],
+[2;3,1,4]=[2;3,1,3,1].
 \]
-because $3+1/1=4$. With the last entry at least $2$, every inner tail is greater than $1$. The floor-and-reciprocal algorithm therefore recovers each entry uniquely. Infinite expansions have no final digit to split this way. Also, $a_0$ may be negative: the algorithm uses the \emph{floor}, so $-7/3=[-3;1,2]$, not an integer part obtained by rounding toward zero.
+Every finite expansion can be lengthened this way. We agree that the last partial quotient of a rational number that is not an integer is at least $2$. Then every inner tail is greater than $1$, and the floor-and-reciprocal steps recover each entry uniquely. Infinite expansions have no last entry, so the question does not arise for them.
+
+The first entry $a_0$ may be negative. The algorithm always takes the \emph{floor}, the largest integer not above the number. So $-\frac73=-3+\frac23$ and $-\frac73=[-3;1,2]$. Rounding toward zero would give $-2$, and a negative leftover, which the algorithm does not allow.
 
 \begin{examplex}[the fraction $415/93$]
 Euclid gives $415=4\cdot 93+43$, $93=2\cdot 43+7$, $43=6\cdot 7+1$, $7=7\cdot 1$. So $415/93=[4;2,6,7]$. The first convergent is $4/1$, the next is $9/2$, and $9\cdot 1-4\cdot 2=+1$, the determinant identity of Proposition~\ref{prop:cfconv} at the first step.
@@ -138,13 +200,43 @@ For $[1;2,2]$ the convergents are $1/1$, $3/2$ and $7/5$. Then $3\cdot 1-1\cdot 
 
 \section{The expansion of a real number}
 
-What happens when we run the same process on $\sqrt2$? We never reach an integer remainder, because a finite continued fraction would make $\sqrt2$ rational. Instead, we obtain an infinite list of partial quotients and a sequence of rational approximations. The convergents alternately lie below and above the target. We will prove convergence and give exact bounds for the error; a decimal display alone cannot tell us how good an approximation is.
+Now run the same steps on $\sqrt2=1.41421\ldots$. The integer part is $1$, and the leftover is $\sqrt2-1$. Turn it upside down and clear the root from the denominator:
+\[
+\frac1{\sqrt2-1}=\frac{\sqrt2+1}{(\sqrt2-1)(\sqrt2+1)}=\sqrt2+1=2.41421\ldots
+\]
+The integer part is $2$, and the leftover is $\sqrt2-1$ again. So the next step repeats this one, and so does every step after it. The algorithm never reaches an integer. It cannot: a finite expansion is a fraction, and $\sqrt2$ is irrational.
 
-Let $x\in\R$. Put $x_0=x$ and set $a_k=\lfloor x_k\rfloor$ at each step. If $x_k$ is an integer, stop; otherwise put $x_{k+1}=\frac1{x_k-a_k}>1$. Then $a_k\ge1$ for $k\ge1$ and $x=[a_0;a_1,\dots,a_{k-1},x_k]$ (induction, since $x_k=a_k+\frac1{x_{k+1}}$). The $x_k$ are the \emph{complete quotients}. For rational $x$ the process stops (it is Euclid's algorithm); for irrational $x$ it never stops, since every $x_k$ is irrational.
+Here is the algorithm for any real $x$. Put $x_0=x$. At step $k$ take the integer part $a_k=\lfloor x_k\rfloor$. If $x_k$ is an integer, stop. Otherwise turn the leftover upside down,
+\[
+x_{k+1}=\frac1{x_k-a_k}.
+\]
+The leftover lies strictly between $0$ and $1$, so $x_{k+1}>1$, and therefore $a_k\ge1$ for every $k\ge1$. The numbers $x_k$ are the \emph{complete quotients}. Since $x_k=a_k+\frac1{x_{k+1}}$, induction gives
+\[
+x=[a_0;a_1,\dots,a_{k-1},x_k]\qquad\text{at every step.}
+\]
+For rational $x$ the process stops, because it is Euclid's algorithm. For irrational $x$ it never stops, because every $x_k$ is irrational too.
 
 \begin{think}
 Take $\sqrt2\approx1.41421$ and its first fractions $1,\frac32,\frac75,\frac{17}{12},\frac{41}{29}$. Which are below $\sqrt2$, and which above? Multiply each error $\frac pq-\sqrt2$ by $q^2$. What do you notice, and what would you guess for the next one?
 \end{think}
+
+The signs alternate: $1$, $\frac75$ and $\frac{41}{29}$ are below, $\frac32$ and $\frac{17}{12}$ above. The scaled errors are about $-0.41$, $0.34$, $-0.36$, $0.353$, $-0.354$, and they settle near $\pm\frac1{2\sqrt2}\approx\pm0.354$. The next fraction, $\frac{99}{70}$, lies above, with scaled error about $0.354$. The scaled errors never exceed $1$. The next example finds the exact error of one convergent, and the theorem after it does the same for all of them.
+
+\begin{examplex}[the error of $7/5$, exactly]
+Stop the expansion of $\sqrt2$ after two steps, but keep the complete quotient $x_3=\sqrt2+1$ in place of the last entry:
+\[
+\sqrt2=[1;2,2,x_3]=\frac{x_3p_2+p_1}{x_3q_2+q_1}=\frac{7x_3+3}{5x_3+2}.
+\]
+(The convergents so far are $\frac11,\frac32,\frac75$, so $p_1=3$, $q_1=2$, $p_2=7$, $q_2=5$.) Subtract $\frac75$ and put everything over one denominator:
+\[
+\sqrt2-\frac75=\frac{5(7x_3+3)-7(5x_3+2)}{5(5x_3+2)}=\frac{15-14}{5(5x_3+2)}=\frac1{5(5x_3+2)}.
+\]
+The terms with $x_3$ cancel, and the numerator is the cross-product $1$. Now $x_3$ lies between $a_3=2$ and $3$, so $5x_3+2$ lies between $12$ and $17$. That squeezes the error:
+\[
+\frac1{5\cdot17}=0.01176\ldots<\sqrt2-\frac75<\frac1{5\cdot12}=0.01666\ldots
+\]
+The true value is $0.01421\ldots$. The two bounds are $\frac1{q_2(q_2+q_3)}$ and $\frac1{q_2q_3}$, with $q_3=12$. No decimal expansion of $\sqrt2$ was used.
+\end{examplex}
 
 \begin{theorem}\label{thm:cfapprox}
 Let $x$ be irrational with partial quotients $a_k$ and convergents $\frac{p_k}{q_k}$. Then for every $n\ge0$,
@@ -177,11 +269,26 @@ have a common irrational limit whose continued fraction is exactly
 $[a_0;a_1,a_2,\ldots]$. This number is unique.
 \end{lemma}
 \begin{proof}
-By Proposition~\ref{prop:cfconv}(b), $\frac{p_{n+2}}{q_{n+2}}-\frac{p_n}{q_n}=\frac{(-1)^{n+1}}{q_{n+2}q_{n+1}}+\frac{(-1)^n}{q_{n+1}q_n}=(-1)^n\frac{q_{n+2}-q_n}{q_nq_{n+1}q_{n+2}}$, positive for even $n$ and negative for odd $n$. So the even convergents increase, the odd ones decrease, and their gap tends to $0$ ($q_n\to\infty$): they are adjacent sequences with a common limit $x$, and $\frac{p_{2m}}{q_{2m}}<x<\frac{p_{2m+1}}{q_{2m+1}}$. The same argument applies to every tail: let $y=\lim_n[a_1;a_2,\dots,a_n]$ and $z=\lim_n[a_2;a_3,\dots,a_n]$. Passing to the limit in $[a_0;a_1,\dots,a_n]=a_0+\frac1{[a_1;\dots,a_n]}$ gives $x=a_0+\frac1y$, and likewise $y=a_1+\frac1z$. The strict inequalities above give $z>[a_2]\ge1$ (the limit is strictly above the even convergents, the first of which is $a_2$), so $y>a_1\ge1$ and $0<\frac1y<1$. Hence $\lfloor x\rfloor=a_0$ and the first complete quotient of $x$ is $x_1=y$; by induction the whole expansion of $x$ is $[a_0;a_1,\dots]$. It is infinite, so $x$ is irrational. Two irrationals with the same expansion are the limit of the same convergents, hence equal.
+\emph{The convergents have a limit.} By Proposition~\ref{prop:cfconv}(b),
+\[
+\frac{p_{n+2}}{q_{n+2}}-\frac{p_n}{q_n}=\frac{(-1)^{n+1}}{q_{n+2}q_{n+1}}+\frac{(-1)^n}{q_{n+1}q_n}=(-1)^n\frac{q_{n+2}-q_n}{q_nq_{n+1}q_{n+2}},
+\]
+which is positive for even $n$ and negative for odd $n$. So the even convergents increase and the odd ones decrease. The gap between neighbours is $\frac1{q_nq_{n+1}}$, which tends to $0$ because $q_n\to\infty$. The even and odd convergents therefore squeeze a single limit $x$, with
+\[
+\frac{p_{2m}}{q_{2m}}<x<\frac{p_{2m+1}}{q_{2m+1}}\qquad\text{for every }m.
+\]
+
+\emph{The limit has the right first digit.} The same argument applies to every tail. Let $y=\lim_n[a_1;a_2,\dots,a_n]$ and $z=\lim_n[a_2;a_3,\dots,a_n]$. Passing to the limit in $[a_0;a_1,\dots,a_n]=a_0+\frac1{[a_1;\dots,a_n]}$ gives $x=a_0+\frac1y$, and likewise $y=a_1+\frac1z$. The limit $z$ lies strictly above the even convergents of its own expansion, the first of which is $a_2\ge1$. So $z>1$, hence $y>a_1\ge1$, and $0<\frac1y<1$. Therefore $\lfloor x\rfloor=a_0$, and the first complete quotient of $x$ is $x_1=y$.
+
+\emph{The rest.} Repeat the argument on $y$, then on $z$, and so on: by induction the whole expansion of $x$ is $[a_0;a_1,\dots]$. It is infinite, so $x$ is irrational. Two irrationals with the same expansion are the limit of the same convergents, hence equal.
 \end{proof}
 
 \begin{examplex}[the first convergents of $\sqrt 2$]
-Since $\sqrt 2=[1;\overline{2}]$, the convergents begin $1/1$, $3/2$, $7/5$, $17/12$, $41/29$. They lie alternately below and above $\sqrt 2$: $1<7/5<41/29<\sqrt 2<17/12<3/2$. The errors times $q^2$ stay bounded, as Theorem~\ref{thm:cfapprox} predicts.
+Since $\sqrt 2=[1;\overline{2}]$, the convergents begin $1/1$, $3/2$, $7/5$, $17/12$, $41/29$. In order on the line,
+\[
+1<\frac75<\frac{41}{29}<\sqrt 2<\frac{17}{12}<\frac32.
+\]
+The even-numbered convergents climb from below and the odd-numbered ones come down from above, as in the proof of the lemma. Figure~\ref{fig:cf-line} draws them.
 \end{examplex}
 
 \begin{examplex}[a rational stops]
@@ -190,7 +297,22 @@ The number $13/5=2.6$ gives $a_0=2$, then $1/0.6=5/3$, $a_1=1$, then $1/(2/3)=3/
 
 \section{Best approximations}
 
-There is more than one way for a fraction to be best. You might minimise the distance $|x-p/q|$ among fractions with a bounded denominator, or minimise the scaled error $|qx-p|$. These questions sound alike but they do not always select the same answer. Before applying theorems about convergents, write down \emph{which} error is being compared and \emph{which} denominators are allowed. The determinant identity from the previous section will do the heavy lifting.
+Theorem~\ref{thm:cfapprox} says the convergents are close. It does not yet say they are the closest. Could some other fraction, not a convergent, do better with a smaller denominator? Start with an experiment.
+
+\begin{think}
+For each denominator $q=1,2,\dots,30$, take the integer $p$ nearest to $q\sqrt2$ and write down the miss $|q\sqrt2-p|$. Which values of $q$ set a new record, a miss smaller than every earlier one? Guess before you compute.
+\end{think}
+
+Figure~\ref{c9:fig:records} shows the thirty misses. The records fall at $q=1,2,5,12,29$, and the matching fractions are $\frac11,\frac32,\frac75,\frac{17}{12},\frac{41}{29}$. Those are exactly the convergents, and no other denominator sets a record. Lemma~\ref{lem:best} below proves that this always happens: for every irrational $x$, the records are set by the convergents.
+
+\begin{figure}[ht]
+\centering
+\fig{c09-records}
+\caption{The miss $|q\sqrt2-p|$, with $p$ the nearest integer, for $q=1$ to $30$. The rust bars are the record-setters, each smaller than every bar to its left. They sit at the convergent denominators $1,2,5,12,29$, and nowhere else.}
+\label{c9:fig:records}
+\end{figure}
+
+The record in the figure is for $|qx-p|$, the miss when $q$ copies of $x$ are compared with an integer. You might instead ask for the smallest distance $|x-p/q|$ itself. These two questions sound alike, but they do not always pick the same winner. So before you use a theorem about convergents, check \emph{which} error it compares and \emph{which} denominators it allows.
 
 \begin{think}
 Among all fractions with denominator at most $10$, which is closest to $\pi$? And with denominator at most $100$? (A short program helps for the second.) Compare your answers with the convergents $3,\frac{22}7,\frac{333}{106},\frac{355}{113}$ of $\pi$. One of your answers is not a convergent: can you see why this does not contradict the lemma below, which measures $|qx-p|$ rather than $\left|x-\frac pq\right|$?
@@ -204,6 +326,12 @@ The matrix $\begin{pmatrix}p_n&p_{n+1}\\q_n&q_{n+1}\end{pmatrix}$ has determinan
 $|qx-p|=|u(q_nx-p_n)|+|v(q_{n+1}x-p_{n+1})|\ge|q_nx-p_n|$.
 \end{proof}
 
+The lemma has a converse that we use for Pell's equation: a fraction that is close enough to $x$ must be a convergent. How close is close enough?
+
+\begin{examplex}[Legendre's test on $22/7$]
+Here $|\pi-\frac{22}7|\approx 1.26\cdot 10^{-3}$, while $\frac1{2\cdot 7^2}=\frac1{98}\approx 0.0102$. The error is about eight times smaller than $\frac1{2q^2}$. The next theorem says that this alone forces $\frac{22}7$ to be a convergent of $\pi$, without computing the expansion. It is one: $\pi=[3;7,15,1,292,\dots]$ and $[3;7]=\frac{22}7$. The test only works one way. Some convergents miss by more than $\frac1{2q^2}$ and are convergents all the same.
+\end{examplex}
+
 \begin{theorem}[Legendre]\label{thm:legendre}
 Let $x$ be irrational, $p\in\Z$, $q\ge1$. If $\left|x-\frac pq\right|<\frac1{2q^2}$, then $\frac pq$ is a convergent of $x$.
 \end{theorem}
@@ -216,11 +344,11 @@ Multiplying by $2qq_n$: $2<\frac{q_n}q+1$, so $q<q_n$, a contradiction.
 \end{proof}
 
 \subsection*{Two different meanings of “best”}
-The quantities
+Here is the difference between the two errors on a real example. The quantity
 \[
-\left|x-\frac pq\right|\quad\text{and}\quad|qx-p|=q\left|x-\frac pq\right|
+|qx-p|=q\left|x-\frac pq\right|
 \]
-ask different questions. The first measures the error in the number itself; the second measures the miss when $q$ copies of $x$ are compared with an integer. The lemma proves a record for the second quantity. Dividing by different denominators can change the winner for the first.
+is the miss of $q$ copies of $x$, and Lemma~\ref{lem:best} is a record for it. The plain distance $\left|x-\frac pq\right|$ divides that miss by $q$, and dividing by different denominators can change the winner.
 
 For $\pi$, among denominators at most $100$, $311/99$ is closer than $22/7$ in the first sense:
 \[
@@ -239,10 +367,18 @@ But $|99\pi-311|\approx0.01767$ is \emph{larger} than $|7\pi-22|\approx0.00885$,
 \end{figure}
 
 \begin{reminder}[A very good approximation is not an equality test]
-Legendre's hypothesis is a sufficient condition: error less than $1/(2q^2)$ guarantees a convergent. It is not necessary for every convergent. Nor does seeing a long decimal agreement establish irrationality or a special identity. Continued fractions turn guesses into certified bounds; a calculator supplies the guesses.
+Legendre's hypothesis is a sufficient condition: error less than $1/(2q^2)$ guarantees a convergent. It is not necessary for every convergent. A long run of matching decimals does not prove irrationality or an identity either. A calculator supplies guesses; the inequalities of this chapter turn them into proofs.
 \end{reminder}
 
-So the convergents include all approximations satisfying Legendre's bound, and every irrational $x$ has infinitely many distinct $\frac pq$ with $\left|x-\frac pq\right|<\frac1{q^2}$ (\emph{Dirichlet's theorem}). For rational $x=\frac ab$ this fails: $\left|\frac ab-\frac pq\right|\ge\frac1{bq}$ when $\frac pq\ne\frac ab$. Infinitely many distinct approximations with such errors can therefore prove irrationality; a finite numerical table cannot. Volume~1 proved the irrationality of $e$ and of $\pi$ in Chapter~8, in the exercise on $e$ and in Niven's exercise on $\pi$. The numerical comparison below illustrates approximation quality and does not replace those proofs.
+Two consequences are worth saying plainly. First, by Theorem~\ref{thm:cfapprox}, every irrational $x$ has infinitely many fractions with
+\[
+\left|x-\frac pq\right|<\frac1{q^2},
+\]
+namely its convergents. This is \emph{Dirichlet's theorem}. Second, a rational number cannot do this. If $x=\frac ab$ and $\frac pq\ne\frac ab$, then $\frac ab-\frac pq=\frac{aq-bp}{bq}$ has a nonzero integer numerator, so
+\[
+\left|\frac ab-\frac pq\right|\ge\frac1{bq},
+\]
+which beats $\frac1{q^2}$ only when $q<b$. So infinitely many very good approximations prove that a number is irrational. A finite table of them proves nothing. Volume~1 proved that $e$ and $\pi$ are irrational in Chapter~8, in the exercise on $e$ and in Niven's exercise on $\pi$; the pictures below only show how good their convergents are.
 
 Figure~\ref{fig:quality} compares the quantity $q_n^2\left|x-\frac{p_n}{q_n}\right|$, which Theorem~\ref{thm:cfapprox} bounds by $1$, for four famous numbers. A large partial quotient $a_{n+1}$ makes it small, so the convergent $\frac{p_n}{q_n}$ is exceptionally good.
 
@@ -261,33 +397,64 @@ Hurwitz (1891) improved $\frac1{q^2}$ to $\frac1{\sqrt5\,q^2}$, and $\sqrt5$ is 
 The convergent $22/7$ satisfies $|\pi-22/7|\approx 0.00126$. The fraction $19/6$ has a larger error, about $0.0251$. No fraction with denominator at most $7$ beats $22/7$ in the absolute-error sense either, but the theorem's inequality is about $|q\pi-p|$, which for $(22,7)$ is about $0.0088$ and for $(19,6)$ is about $0.15$. The convergent wins the inequality the lemma actually states.
 \end{examplex}
 
-\begin{examplex}[Legendre's test on $22/7$]
-Here $|\pi-22/7|\approx 1.26\cdot 10^{-3}$ and $1/(2\cdot 7^2)\approx 0.0102$. The error is smaller than $1/(2q^2)$, so Theorem~\ref{thm:legendre} guarantees that $22/7$ is a convergent, which it is. The test is sufficient and not necessary: some convergents are slightly worse than $1/(2q^2)$ and are convergents nonetheless.
-\end{examplex}
-
 \section{Periodic expansions}
 
-The continued fraction of $\sqrt2$ repeats: $[1;2,2,2,\ldots]$. Other quadratic irrationals also develop a repeating pattern, though the period may start only after several terms. Lagrange's theorem says this characterises quadratic irrationals. We will watch the complete quotients in the algorithm: for a quadratic irrational they can occupy only finitely many states, so some state must return. Turning that observation into a proof requires a bound on those states.
+The continued fraction of $\sqrt2$ repeats: $[1;2,2,2,\ldots]$. The reason was visible in the first step. After one inversion the leftover $\sqrt2-1$ came back, and from then on the algorithm had nothing new to do. Does this happen for other square roots? The next example runs $\sqrt{13}$ by hand.
 
 \portrait{lagrange}{Joseph-Louis Lagrange (1736--1813). He proved that every quadratic irrational has a periodic continued fraction, and that Pell's equation always has a solution. Portrait, artist unknown. Public domain, via Wikimedia Commons.}
 
-A \emph{quadratic irrational} is an irrational root of a polynomial $AX^2+BX+C$ with $A,B,C\in\Z$, $A\ne0$.
+\begin{examplex}[the expansion of $\sqrt{13}$ by rationalising]
+Since $3^2<13<4^2$, the integer part is $3$ and the leftover is $\sqrt{13}-3$. At each step, turn the leftover upside down and multiply top and bottom by the conjugate, so that the root leaves the denominator:
+\[
+\begin{aligned}
+\frac1{\sqrt{13}-3}&=\frac{\sqrt{13}+3}{4}=1+\frac{\sqrt{13}-1}{4},\\
+\frac4{\sqrt{13}-1}&=\frac{\sqrt{13}+1}{3}=1+\frac{\sqrt{13}-2}{3},\\
+\frac3{\sqrt{13}-2}&=\frac{\sqrt{13}+2}{3}=1+\frac{\sqrt{13}-1}{3},\\
+\frac3{\sqrt{13}-1}&=\frac{\sqrt{13}+1}{4}=1+\frac{\sqrt{13}-3}{4},\\
+\frac4{\sqrt{13}-3}&=\sqrt{13}+3=6+(\sqrt{13}-3).
+\end{aligned}
+\]
+To find each integer part you only need $3<\sqrt{13}<4$. For instance $\frac{\sqrt{13}+1}{3}$ lies between $\frac43$ and $\frac53$, so its integer part is $1$. The last line returns the first leftover, $\sqrt{13}-3$, so the five steps repeat forever:
+\[
+\sqrt{13}=[3;\overline{1,1,1,1,6}].
+\]
+Every complete quotient has the shape $\frac{\sqrt{13}+m}{d}$ with small integers $m$ and $d$. There are only finitely many such shapes with $m$ and $d$ that small, so a repeat had to come. That is the idea of Lagrange's half of the next theorem.
+\end{examplex}
+
+A \emph{quadratic irrational} is an irrational root of a polynomial $AX^2+BX+C$ with $A,B,C\in\Z$, $A\ne0$. For example $\sqrt{13}$ is a root of $X^2-13$, and the golden ratio $\varphi=\frac{1+\sqrt5}2$ is a root of $X^2-X-1$.
 
 \begin{theorem}[Euler, Lagrange]\label{thm:periodic}
 The continued fraction of an irrational $x$ is eventually periodic if and only if $x$ is a quadratic irrational.
 \end{theorem}
 \begin{proof}
-\emph{Periodic implies quadratic} (Euler). Suppose $a_{k+\ell}=a_k$ for all $k\ge m$. Then $x_{m+\ell}$ and $x_m$ have the same expansion, so $x_{m+\ell}=x_m=:y$ (Lemma~\ref{lem:cfexistence}), and $y=[a_m;\dots,a_{m+\ell-1},y]=\frac{yP+P'}{yQ+Q'}$ with integers $P,P',Q,Q'$ by Proposition~\ref{prop:cfconv}(a). So $Qy^2+(Q'-P)y-P'=0$ with $Q\ge1$: $y$ is a quadratic irrational. The set $\Q(y)=\{r+sy:r,s\in\Q\}$ is a field: it is stable under products (reduce $y^2$ with the equation) and $\frac1{r+sy}$ is in it (multiply by the conjugate $r+sy'$, where $y'$ is the other root, and note $(r+sy)(r+sy')\in\Q^*$). If $m=0$, then $x=y$ and we are done. If $m\ge1$, $x=\frac{yp_{m-1}+p_{m-2}}{yq_{m-1}+q_{m-2}}$, so $x\in\Q(y)$, a $\Q$-vector space of dimension $2$; so $1,x,x^2$ are linearly dependent over $\Q$, and clearing denominators $x$ is a root of a non-zero integer polynomial of degree $\le2$, of degree exactly $2$ since $x$ is irrational.
-
-\emph{Quadratic implies periodic} (Lagrange). Let $f=AX^2+BX+C$ vanish at $x$, with discriminant $D=B^2-4AC>0$, not a square ($x$ is irrational). For $n\ge2$, substitute $x=\frac{x_np_{n-1}+p_{n-2}}{x_nq_{n-1}+q_{n-2}}$ in $f(x)=0$ and multiply by $(x_nq_{n-1}+q_{n-2})^2$: $A_nx_n^2+B_nx_n+C_n=0$ with
+\emph{Periodic implies quadratic} (Euler). Suppose $a_{k+\ell}=a_k$ for all $k\ge m$. Then $x_{m+\ell}$ and $x_m$ have the same expansion, so $x_{m+\ell}=x_m$ by Lemma~\ref{lem:cfexistence}. Call this number $y$. Running through one period from $y$ returns to $y$, so Proposition~\ref{prop:cfconv}(a) gives integers $P,P',Q,Q'$ with
 \[
-\begin{gathered}A_n=q_{n-1}^2f\!\left(\tfrac{p_{n-1}}{q_{n-1}}\right),\qq C_n=q_{n-2}^2f\!\left(\tfrac{p_{n-2}}{q_{n-2}}\right)=A_{n-1},\end{gathered}
+y=[a_m;\dots,a_{m+\ell-1},y]=\frac{yP+P'}{yQ+Q'}.
 \]
-integers, and $B_n^2-4A_nC_n=D$. Indeed, write $f=A(X-x)(X-x')$, so $D=A^2(x-x')^2$, and $X=\frac{aY+b}{cY+e}$ with $ae-bc=\pm1$. Then $(cY+e)^2f\!\left(\frac{aY+b}{cY+e}\right)=A\bigl((a-cx)Y-(ex-b)\bigr)\bigl((a-cx')Y-(ex'-b)\bigr)=A'(Y-y)(Y-y')$ with $A'=A(a-cx)(a-cx')$, $y=\frac{ex-b}{a-cx}$, $y'=\frac{ex'-b}{a-cx'}$, and a direct computation gives $y-y'=\frac{(ae-bc)(x-x')}{(a-cx)(a-cx')}$, so $A'^2(y-y')^2=A^2(x-x')^2$. Now $A_n\ne0$ since $f$ has no rational root, and by Theorem~\ref{thm:cfapprox}, $p_{n-1}=xq_{n-1}+\frac{\delta}{q_{n-1}}$ with $|\delta|<1$, so
+Clearing the denominator, $Qy^2+(Q'-P)y-P'=0$ with $Q\ge1$. So $y$ is a quadratic irrational.
+
+If $m=0$, then $x=y$ and we are done. If $m\ge1$, Proposition~\ref{prop:cfconv}(a) again gives $x=\frac{yp_{m-1}+p_{m-2}}{yq_{m-1}+q_{m-2}}$. We show that such an $x$ is quadratic too. Let $\Q(y)=\{r+sy:r,s\in\Q\}$. It is closed under products: reduce $y^2$ with the equation of $y$. It is closed under reciprocals: multiply $\frac1{r+sy}$ above and below by $r+sy'$, where $y'$ is the other root, and note that $(r+sy)(r+sy')$ is a nonzero rational. So $x\in\Q(y)$, and so are $x^2$ and $1$. Three elements of a space spanned by $1$ and $y$ over $\Q$ are linearly dependent. Clearing denominators in that dependence, $x$ is a root of a nonzero integer polynomial of degree at most $2$. The degree is exactly $2$ because $x$ is irrational.
+
+\emph{Quadratic implies periodic} (Lagrange). Let $f=AX^2+BX+C$ vanish at $x$. Its discriminant $D=B^2-4AC$ is positive and not a square, since $x$ is real and irrational.
+
+\emph{Step 1: each complete quotient satisfies its own quadratic equation.} For $n\ge2$, substitute $x=\frac{x_np_{n-1}+p_{n-2}}{x_nq_{n-1}+q_{n-2}}$ in $f(x)=0$ and multiply by $(x_nq_{n-1}+q_{n-2})^2$. The result is $A_nx_n^2+B_nx_n+C_n=0$ with integers
+\[
+\begin{gathered}A_n=q_{n-1}^2f\!\left(\tfrac{p_{n-1}}{q_{n-1}}\right),\qq C_n=q_{n-2}^2f\!\left(\tfrac{p_{n-2}}{q_{n-2}}\right)=A_{n-1}.\end{gathered}
+\]
+
+\emph{Step 2: the discriminant does not change}, $B_n^2-4A_nC_n=D$. Write $f=A(X-x)(X-x')$, so $D=A^2(x-x')^2$. Substitute $X=\frac{aY+b}{cY+e}$ with integers $a,b,c,e$ and $ae-bc=\pm1$. Then
+\[
+(cY+e)^2f\!\left(\frac{aY+b}{cY+e}\right)=A\bigl((a-cx)Y-(ex-b)\bigr)\bigl((a-cx')Y-(ex'-b)\bigr)=A'(Y-y)(Y-y')
+\]
+with $A'=A(a-cx)(a-cx')$, $y=\frac{ex-b}{a-cx}$ and $y'=\frac{ex'-b}{a-cx'}$. A direct computation gives $y-y'=\frac{(ae-bc)(x-x')}{(a-cx)(a-cx')}$, so $A'^2(y-y')^2=A^2(x-x')^2$. The new discriminant equals the old one.
+
+\emph{Step 3: the coefficients are bounded.} First, $A_n\ne0$, since $f$ has no rational root. By Theorem~\ref{thm:cfapprox}, $p_{n-1}=xq_{n-1}+\frac{\delta}{q_{n-1}}$ with $|\delta|<1$. Expand $f$ around $x$ and use $f(x)=0$:
 \[
 \begin{gathered}\begin{aligned}A_n&=q_{n-1}^2f(x)+(2Ax+B)\delta+\frac{A\delta^2}{q_{n-1}^2}\eqbr=(2Ax+B)\delta+\frac{A\delta^2}{q_{n-1}^2},\end{aligned}\qq|A_n|<|2Ax+B|+|A|.\end{gathered}
 \]
-So $A_n$ and $C_n=A_{n-1}$ are bounded, and so is $B_n^2=D+4A_nC_n$. There are finitely many triples $(A_n,B_n,C_n)$, each with at most two roots, so the complete quotients $x_n$ take finitely many values: $x_m=x_{m+\ell}$ for some $m$ and $\ell\ge1$. Since each $x_{k+1}$ is computed from $x_k$ alone, $x_{k+\ell}=x_k$ for all $k\ge m$, and the partial quotients are periodic.
+So $A_n$ is bounded, and so is $C_n=A_{n-1}$. Then $B_n^2=D+4A_nC_n$ is bounded too.
+
+\emph{Step 4: a state repeats.} There are finitely many integer triples $(A_n,B_n,C_n)$ within these bounds, and each quadratic has at most two roots. So the complete quotients $x_n$ take finitely many values, and $x_m=x_{m+\ell}$ for some $m$ and some $\ell\ge1$. Each $x_{k+1}$ is computed from $x_k$ alone. Hence $x_{k+\ell}=x_k$ for all $k\ge m$, and the partial quotients are periodic.
 \end{proof}
 
 \begin{example}
@@ -302,15 +469,44 @@ One finds $\sqrt 3=[1;\overline{1,2}]$. The convergents begin $1/1$, $2/1$, $5/3
 The golden ratio is $[1;\overline{1}]$, with convergents the ratios of Fibonacci numbers. The complete quotient after the first step is again the golden ratio, so the period starts immediately and has length one. Not every quadratic is purely periodic: $\sqrt 3$ has a preperiod of length one.
 \end{examplex}
 
+The square roots have a family look. Figure~\ref{c9:fig:sqrt-periods} lists the expansions of $\sqrt d$ for every nonsquare $d$ up to $19$.
+
+\begin{think}
+Look at the periods in Figure~\ref{c9:fig:sqrt-periods}. How does the last entry of each period compare with $a_0$? Now cover the last entry and read the rest of the period backwards. What do you see?
+\end{think}
+
+\begin{figure}[ht]
+\centering
+\fig{c09-sqrt-periods}
+\caption{The continued fractions of $\sqrt d$ for nonsquare $d\le19$. After $a_0$ the boxed period repeats forever. The last entry of every period (coral) is $2a_0$, and the entries before it read the same in both directions: $1,1,1,1$ for $\sqrt{13}$, $2,1,3,1,2$ for $\sqrt{19}$.}
+\label{c9:fig:sqrt-periods}
+\end{figure}
+
+The last entry is always $2a_0$: $2$ for $\sqrt2$ and $\sqrt3$, $4$ for $\sqrt5$ to $\sqrt8$, $6$ for $\sqrt{10}$ to $\sqrt{15}$, and $8$ for $\sqrt{17}$ to $\sqrt{19}$. The rest of the period is a palindrome, like $2,1,3,1,2$ for $\sqrt{19}$. Both patterns hold for every nonsquare $d$. They follow from a theorem on purely periodic expansions that \'{E}variste Galois published in 1829, at seventeen. We will not need the palindrome. The final $2a_0$ comes back in the workshop, where it marks the place to look for Pell solutions.
+
 \section{Pell's equation}
 
-The fraction $3/2$ approximates $\sqrt2$ so closely that $3^2-2\cdot2^2=1$. The next spectacular approximation, $17/12$, satisfies the same equation. These are not accidents. The Pell equation $x^2-dy^2=1$ asks for rational approximations to $\sqrt d$ whose error has a very special integer value. Continued fractions supply the candidates. The approximation bounds will prove that solutions exist; multiplication of norm-$1$ expressions and a least-positive-solution argument will show that all are powers of one fundamental solution.
+The fraction $\frac32$ approximates $\sqrt2$ so closely that $3^2-2\cdot2^2=1$. The next very good approximation, $\frac{17}{12}$, satisfies the same equation. These are not accidents. If $x^2-dy^2=1$ with $x,y\ge1$, then
+\[
+\frac xy-\sqrt d=\frac{x^2-dy^2}{y(x+y\sqrt d)}=\frac1{y(x+y\sqrt d)},
+\]
+which is tiny when $y$ is large. So every solution is an excellent approximation to $\sqrt d$, and continued fractions are the place to look. Two things need proof. A solution must exist for every nonsquare $d$. And once the smallest one is found, every other solution must come from it.
 
 \begin{think}
 Find by hand the least solution with $x,y\ge1$ of $x^2-2y^2=1$, of $x^2-3y^2=1$ and of $x^2-7y^2=1$. Now try $x^2-61y^2=1$: why does trying $y=1,2,3,\dots$ get you nowhere? The earlier thinking prompt about $\sqrt2$ suggests where to look.
 \end{think}
 
-Let $d\ge2$ be an integer that is not a square. \emph{Pell's equation} is $x^2-dy^2=1$ in integers. Write $N(x+y\sqrt d)=x^2-dy^2=(x+y\sqrt d)(x-y\sqrt d)$; it is multiplicative, because $(x+y\sqrt d)(x'+y'\sqrt d)=(xx'+dyy')+(xy'+x'y)\sqrt d$ and the same with $-\sqrt d$. And $x+y\sqrt d$ determines $(x,y)$, as $\sqrt d$ is irrational.
+Let $d\ge2$ be an integer that is not a square. \emph{Pell's equation} is $x^2-dy^2=1$ in integers. The left side factors over the reals:
+\[
+N(x+y\sqrt d)=x^2-dy^2=(x+y\sqrt d)(x-y\sqrt d).
+\]
+We call $N(x+y\sqrt d)$ the \emph{norm}. The number $x+y\sqrt d$ determines the pair $(x,y)$, because $\sqrt d$ is irrational. So we may speak of solutions as numbers: $3+2\sqrt2$ is a solution for $d=2$.
+
+The norm is multiplicative. Multiply out
+\[
+(x+y\sqrt d)(x'+y'\sqrt d)=(xx'+dyy')+(xy'+x'y)\sqrt d,
+\]
+and the same identity holds with $-\sqrt d$ in place of $\sqrt d$. Multiplying the two identities gives $N(uv)=N(u)N(v)$. For example $N(3+2\sqrt2)=1$, so $N\bigl((3+2\sqrt2)^2\bigr)=1$ too, and indeed $(3+2\sqrt2)^2=17+12\sqrt2$ gives the solution $(17,12)$. Products of solutions are solutions.
 
 The expressions $\Z[\sqrt d]=\{a+b\sqrt d:a,b\in\Z\}$ form a ring:
 the displayed multiplication and ordinary addition keep integer coefficients.
@@ -318,24 +514,46 @@ A \emph{unit} is an element whose multiplicative inverse lies in the same ring.
 Here an element is a unit exactly when its norm is $1$ or $-1$.
 Indeed, the integer norms of two inverse elements multiply to $1$;
 conversely a norm of $\pm1$ gives the inverse as the conjugate divided by that norm.
+For instance $(3+2\sqrt2)(3-2\sqrt2)=1$, so $3+2\sqrt2$ is a unit with inverse $3-2\sqrt2$.
 
+The existence proof below starts from approximations that miss: their norm is a small integer $k$, not $1$. It then divides one near miss by another. Try it once on $d=7$ before reading the general argument.
+
+\begin{examplex}[two near misses make a solution]
+The convergents of $\sqrt7=[2;\overline{1,1,1,4}]$ begin $\frac21,\frac31,\frac52,\frac83,\frac{37}{14},\frac{45}{17}$. Pretend we have not noticed that $\frac83$ already works. Two of the others have norm $2$:
+\[
+3^2-7\cdot1^2=2,\qquad 45^2-7\cdot17^2=2025-2023=2.
+\]
+Moreover $45\equiv3$ and $17\equiv1\pmod 2$. Divide one by the other, using the conjugate to clear the denominator:
+\[
+\frac{45-17\sqrt7}{3-\sqrt7}=\frac{(45-17\sqrt7)(3+\sqrt7)}{9-7}=\frac{135+45\sqrt7-51\sqrt7-119}{2}=\frac{16-6\sqrt7}{2}=8-3\sqrt7.
+\]
+The division by $2$ came out exact. That is what the congruences modulo $2$ buy. The norm of a quotient is the quotient of the norms, $2/2=1$, and indeed $8^2-7\cdot3^2=1$. Two near misses have produced a solution, $8+3\sqrt7$.
+\end{examplex}
 
 \begin{theorem}[Lagrange, 1768]\label{thm:pell}
 Let $d\ge2$ be a nonsquare integer. The equation
 $x^2-dy^2=1$ has an integer solution with $y\ne0$. If $\varepsilon=x_1+y_1\sqrt d$ is the least solution with $x_1,y_1\ge1$ (the \emph{fundamental solution}), the solutions with $x,y\ge1$ are exactly the $x_k+y_k\sqrt d=\varepsilon^k$, $k\ge1$, and all solutions are $\pm\varepsilon^k$, $k\in\Z$.
 \end{theorem}
 \begin{proof}
-\emph{Existence.} By Theorem~\ref{thm:cfapprox} there are infinitely many pairs $(p,q)$ with $q\ge1$ and $|p-q\sqrt d|<\frac1q$; for them $p>0$ and
+\emph{Existence, step 1: near misses with a bounded norm.} By Theorem~\ref{thm:cfapprox} there are infinitely many pairs $(p,q)$ with $q\ge1$ and $|p-q\sqrt d|<\frac1q$, namely the convergents of $\sqrt d$. For them $p>q\sqrt d-\frac1q>0$, and
 \[
 \begin{aligned}|p^2-dq^2|&=|p-q\sqrt d|\,|p+q\sqrt d|\eqbr<\frac1q\left(2q\sqrt d+\frac1q\right)\le2\sqrt d+1.\end{aligned}
 \]
-So some integer $k$ with $0<|k|\le2\sqrt d+1$ ($k\ne0$ as $\sqrt d\notin\Q$) is $p^2-dq^2$ for infinitely many such pairs. Among them, by pigeonhole on residues modulo $|k|$, there are two distinct pairs $(p,q)\ne(p',q')$ with $p\equiv p'$ and $q\equiv q'\pmod{|k|}$. Let $\alpha=p-q\sqrt d$ and $\alpha'=p'-q'\sqrt d$. Then
-\[
-\begin{aligned}\frac\alpha{\alpha'}&=\frac{(p-q\sqrt d)(p'+q'\sqrt d)}{k}\eqbr=\frac{(pp'-dqq')+(pq'-p'q)\sqrt d}k,\end{aligned}
-\]
-and $pp'-dqq'\equiv p^2-dq^2=k\equiv0$, $pq'-p'q\equiv pq-pq=0\pmod{|k|}$. So $\frac\alpha{\alpha'}=X+Y\sqrt d$ with $X,Y\in\Z$, and $X^2-dY^2=\frac{N(\alpha)}{N(\alpha')}=1$. If $Y=0$ then $X=\pm1$ and $\alpha=\pm\alpha'$, i.e.\ $(p,q)=\pm(p',q')$, impossible as the pairs are distinct with $p,p'>0$.
+The integer $p^2-dq^2$ is never $0$, because $\sqrt d\notin\Q$. So it takes one of finitely many values $k$ with $0<|k|\le2\sqrt d+1$. Some value $k$ occurs for infinitely many of the pairs.
 
-\emph{Structure.} If $u=x+y\sqrt d$ has norm $1$, so do $-u$, $u^{-1}=x-y\sqrt d$ and $-u^{-1}$; one of these four is $\ge1$. If $u>1$ has norm $1$, then $u^{-1}=x-y\sqrt d\in\left]0,1\right[$, so $x=\frac{u+u^{-1}}2>0$ and $y\sqrt d=\frac{u-u^{-1}}2>0$. So the solutions $>1$ are exactly those with $x,y\ge1$; there is one (existence). Choose a solution with the least positive integer $y$; since $x=\sqrt{1+dy^2}$ and $x+y\sqrt d$ both increase with $y$, this gives the least solution $\varepsilon>1$. For a solution $u>1$, let $k\ge0$ with $\varepsilon^k\le u<\varepsilon^{k+1}$. Then $u\varepsilon^{-k}$ has norm $1$ and lies in $[1,\varepsilon[$, so it equals $1$ by minimality: $u=\varepsilon^k$.
+\emph{Step 2: two near misses that agree modulo $k$.} Sort those infinitely many pairs by their residues $(p\bmod |k|,\ q\bmod |k|)$. There are only $k^2$ boxes, so by the pigeonhole principle two distinct pairs $(p,q)\ne(p',q')$ satisfy $p\equiv p'$ and $q\equiv q'\pmod{|k|}$.
+
+\emph{Step 3: divide.} Let $\alpha=p-q\sqrt d$ and $\alpha'=p'-q'\sqrt d$. Since $(p'-q'\sqrt d)(p'+q'\sqrt d)=k$,
+\[
+\begin{aligned}\frac\alpha{\alpha'}&=\frac{(p-q\sqrt d)(p'+q'\sqrt d)}{k}\eqbr=\frac{(pp'-dqq')+(pq'-p'q)\sqrt d}k.\end{aligned}
+\]
+Modulo $|k|$ we may replace $p'$ by $p$ and $q'$ by $q$. Then $pp'-dqq'\equiv p^2-dq^2=k\equiv0$ and $pq'-p'q\equiv pq-pq=0$. So both numerators are divisible by $k$, and $\frac\alpha{\alpha'}=X+Y\sqrt d$ with $X,Y\in\Z$. Its norm is $X^2-dY^2=\frac{N(\alpha)}{N(\alpha')}=\frac kk=1$. Finally $Y\ne0$. If $Y=0$, then $X=\pm1$ and $\alpha=\pm\alpha'$, so $(p,q)=\pm(p',q')$. That is impossible, because the pairs are distinct and $p,p'>0$.
+
+\emph{Structure, step 1: the solutions above $1$ are the positive ones.} If $u=x+y\sqrt d$ has norm $1$, so do $-u$, $u^{-1}=x-y\sqrt d$ and $-u^{-1}$, and one of these four is at least $1$. If $u>1$ has norm $1$, then $u^{-1}=x-y\sqrt d$ lies in $\left]0,1\right[$. Hence $x=\frac{u+u^{-1}}2>0$ and $y\sqrt d=\frac{u-u^{-1}}2>0$. So the solutions $u>1$ are exactly those with $x,y\ge1$, and existence says there is one.
+
+\emph{Step 2: the smallest one.} Choose a solution with the least positive integer $y$. Since $x=\sqrt{1+dy^2}$ and $x+y\sqrt d$ both increase with $y$, this gives the least solution $\varepsilon>1$.
+
+\emph{Step 3: every solution is a power.} Take a solution $u>1$ and let $k\ge0$ be the integer with $\varepsilon^k\le u<\varepsilon^{k+1}$. Then $u\varepsilon^{-k}$ has norm $1$ and lies in $[1,\varepsilon[$. By the minimality of $\varepsilon$ it equals $1$, so $u=\varepsilon^k$.
 \end{proof}
 
 \paragraph{Why this works.}
@@ -431,7 +649,92 @@ and B\'ezout identity.
 
 
 \medskip
-\noindent\emph{The next question.} The Pell identity is a norm equation: $(x+y\sqrt D)(x-y\sqrt D)=1$ in a real quadratic setting. Next we change to the Gaussian integers $a+bi$ and the Eisenstein integers $a+b\omega$. Their norms are positive integers, and a suitable division algorithm recovers unique factorisation. The same word ``norm'' will do a different job in each ring.
+\section{Workshop: can whole numbers alone expand a square root?}\label{c9:sec:workshop}
+
+Rationalising by hand gave $\sqrt{13}=[3;\overline{1,1,1,1,6}]$. That was five lines of algebra. For $\sqrt{61}$ the period has eleven entries, and the Pell solution has ten digits. Is there a way to run the algorithm that a pencil, or a computer working only with whole numbers, can finish without error?
+
+\subsection*{Experiment and diagnosis}
+The obvious attempt uses decimals. Take $\sqrt{13}\approx3.60555$, correct to five decimal places, and run the floor-and-reciprocal steps on that decimal with exact arithmetic. The partial quotients come out as
+\[
+3;\ 1,1,1,1,6,\ 1,1,1,1,4,\ 1,19,\ldots
+\]
+The first period is right. The second period ends in $4$ where it should end in $6$, and after that the list is nonsense. More decimals only postpone the failure.
+
+The reason is that each step magnifies errors. If $t$ is off by a tiny amount $\eta$, then $\frac1{t-a}$ is off by about $\eta/(t-a)^2$, and $\frac1{(t-a)^2}$ is the square of the next complete quotient, which is greater than $1$. Ten steps can multiply the error by thousands or more. Decimals are the wrong representation for this job.
+
+The hand computation had no such trouble, because it never left exact numbers. And it had a pattern: every complete quotient had the shape
+\[
+x_k=\frac{\sqrt{13}+m_k}{d_k}
+\]
+with small whole numbers $m_k$ and $d_k$. So keep only the pair $(m_k,d_k)$ and throw the decimals away.
+
+\subsection*{Mission and hints}
+Fix a nonsquare $D\ge2$ and let $a_0=\lfloor\sqrt D\rfloor$. Find rules that compute $m_{k+1}$, $d_{k+1}$ and $a_{k+1}$ from $m_k$, $d_k$ and $a_k$ using only integer arithmetic. Then show that the numbers $d_k$ are the norms of the convergents, up to sign.
+
+\textbf{Hint 1.} Subtract $a_k$ from $x_k$ and rationalise the reciprocal, exactly as in the hand computation. \textbf{Hint 2.} Write $\sqrt D$ in terms of $x_k$ with Proposition~\ref{prop:cfconv}(a), substitute $x_k=(\sqrt D+m_k)/d_k$, and compare the parts with and without $\sqrt D$.
+
+\subsection*{How to find it}
+\emph{The update rule.} Start with $m_0=0$, $d_0=1$, so that $x_0=\sqrt D$. Suppose $x_k=\frac{\sqrt D+m_k}{d_k}$. Subtracting $a_k$ gives
+\[
+x_k-a_k=\frac{\sqrt D-m_{k+1}}{d_k},\qquad\text{where } m_{k+1}=a_kd_k-m_k.
+\]
+Turn it upside down and multiply above and below by $\sqrt D+m_{k+1}$:
+\[
+x_{k+1}=\frac{d_k}{\sqrt D-m_{k+1}}=\frac{d_k(\sqrt D+m_{k+1})}{D-m_{k+1}^2}=\frac{\sqrt D+m_{k+1}}{d_{k+1}},\qquad\text{where } d_{k+1}=\frac{D-m_{k+1}^2}{d_k}.
+\]
+The denominator $D-m_{k+1}^2$ is not $0$, because $D$ is not a square. So by induction every $x_k$ has this shape with rational $m_k$ and nonzero rational $d_k$. For $\sqrt{13}$, the first step is $m_1=3\cdot1-0=3$ and $d_1=(13-9)/1=4$, which is the $\frac{\sqrt{13}+3}4$ found by hand.
+
+The worry is the division in $d_{k+1}$. Why should it come out whole? Look at the table in Figure~\ref{c9:fig:sqrt13-states} before reading on. The row of norms $p_{k-1}^2-13q_{k-1}^2$ is the row of $d_k$, with alternating signs.
+
+\begin{figure}[ht]
+\centering
+\fig{c09-sqrt13-states}
+\caption{The integer states $(m_k,d_k,a_k)$ for $\sqrt{13}$. Each column is computed from the one before by $m_{k+1}=a_kd_k-m_k$, $d_{k+1}=(13-m_{k+1}^2)/d_k$ and $a_{k+1}=\lfloor(3+m_{k+1})/d_{k+1}\rfloor$. Below, the norm of the convergent before each column equals $(-1)^kd_k$. The state at $k=6$ repeats $k=1$, so the period is $5$. At $k=5$ the value $d_5=1$ (ochre) gives the norm $-1$ (rust): $18^2-13\cdot5^2=-1$.}
+\label{c9:fig:sqrt13-states}
+\end{figure}
+
+\emph{The norm identity.} Take $k\ge1$. Proposition~\ref{prop:cfconv}(a) with $t=x_k$ gives
+\[
+\sqrt D\,(x_kq_{k-1}+q_{k-2})=x_kp_{k-1}+p_{k-2}.
+\]
+Write $m$ and $d$ for $m_k$ and $d_k$, substitute $x_k=\frac{\sqrt D+m}{d}$ and multiply by $d$:
+\[
+Dq_{k-1}+\sqrt D\,(mq_{k-1}+dq_{k-2})=mp_{k-1}+dp_{k-2}+\sqrt D\,p_{k-1}.
+\]
+Everything except $\sqrt D$ is rational, and $\sqrt D$ is irrational. So the parts with $\sqrt D$ agree, and so do the parts without it:
+\[
+p_{k-1}=mq_{k-1}+dq_{k-2},\qquad Dq_{k-1}=mp_{k-1}+dp_{k-2}.
+\]
+Multiply the first equation by $p_{k-1}$, the second by $q_{k-1}$, and subtract. The terms with $m$ cancel:
+\[
+p_{k-1}^2-Dq_{k-1}^2=d\,(p_{k-1}q_{k-2}-p_{k-2}q_{k-1})=(-1)^k d_k,
+\]
+by the determinant identity of Proposition~\ref{prop:cfconv}(b). Check it on $\sqrt{13}$ at $k=2$: the convergent is $\frac41$, and $16-13=3=d_2$.
+
+\subsection*{Write-up}
+\emph{Every $d_k$ is a positive integer.} The norm identity makes $d_k=\pm(p_{k-1}^2-Dq_{k-1}^2)$ an integer. For the sign, Theorem~\ref{thm:cfapprox} says that $\sqrt D-\frac{p_{k-1}}{q_{k-1}}$ has the sign $(-1)^{k-1}$, so $p_{k-1}-q_{k-1}\sqrt D$ has the sign $(-1)^k$. The other factor $p_{k-1}+q_{k-1}\sqrt D$ is positive. So $(-1)^kd_k$ has the sign $(-1)^k$, and $d_k>0$. Then $m_{k+1}=a_kd_k-m_k$ is an integer by induction from $m_0=0$.
+
+\emph{The partial quotient from integers.} For an integer $n$ and $d_k>0$, the inequality $\frac{\sqrt D+m_k}{d_k}\ge n$ says $\sqrt D\ge nd_k-m_k$. The right side is an integer, so this holds exactly when $a_0\ge nd_k-m_k$. Hence
+\[
+a_k=\left\lfloor\frac{\sqrt D+m_k}{d_k}\right\rfloor=\left\lfloor\frac{a_0+m_k}{d_k}\right\rfloor.
+\]
+The whole algorithm now runs on integers. No error can creep in.
+
+\emph{Periodicity again.} The existence proof for Pell's equation showed $|p^2-Dq^2|<2\sqrt D+1$ for every convergent. So $0<d_k<2\sqrt D+1$. Also $m_k^2=D-d_kd_{k-1}<D$, so $|m_k|<\sqrt D$. There are finitely many integer pairs in these ranges, and each state $(m_k,d_k)$ determines the next. Some state repeats, and from then on the expansion is periodic. This is Lagrange's half of Theorem~\ref{thm:periodic} for $\sqrt D$, with an explicit bound.
+
+\emph{Where the Pell solutions are.} A convergent $\frac{p_{k-1}}{q_{k-1}}$ solves $x^2-Dy^2=1$ exactly when $d_k=1$ and $k$ is even. It solves $x^2-Dy^2=-1$ exactly when $d_k=1$ and $k$ is odd. For every $D$ in Figure~\ref{c9:fig:sqrt-periods}, a short computation shows that $d_k=1$ exactly at the ends of the periods, where the partial quotient is $2a_0$. For $\sqrt{13}$ the first $d_k=1$ is at $k=5$, which is odd, so $18+5\sqrt{13}$ has norm $-1$. Its square has norm $1$:
+\[
+(18+5\sqrt{13})^2=324+180\sqrt{13}+325=649+180\sqrt{13},\qquad 649^2-13\cdot180^2=421201-421200=1.
+\]
+The next $d_k=1$ is at $k=10$, and the convergent there is $\frac{649}{180}$. By the search argument earlier in this chapter, it is the fundamental solution.
+
+\subsection*{Try it, then take a hint}
+Run the integer algorithm on $\sqrt{19}$. You should find the period $2,1,3,1,2,8$ of Figure~\ref{c9:fig:sqrt-periods}, and the state $d_k=1$ at $k=6$. Since $6$ is even, the convergent $\frac{p_5}{q_5}$ solves Pell's equation directly. It is $\frac{170}{39}$, and $170^2-19\cdot39^2=28900-28899=1$. Exercise~\ref{c9:ex:sqrt61} asks for the same computation on $\sqrt{61}$, the equation that Bh\=askara solved and Fermat set as a challenge.
+
+\section*{What this chapter prepares}
+Euclid's algorithm, read through reciprocals, became a way to approximate any real number. The convergents $p_n/q_n$ obey one determinant identity, $p_nq_{n-1}-p_{n-1}q_n=\pm1$, and everything else followed from it. The error of a convergent is less than $1/q_n^2$, no smaller denominator does better in the sense of $|qx-p|$, and any fraction within $1/(2q^2)$ must be a convergent. Lagrange's theorem says the expansion repeats exactly for quadratic irrationals. For $\sqrt d$ the repetition hands over Pell's equation: the equation $x^2-dy^2=1$ always has a solution, and all positive solutions are the powers of the smallest one, $3+2\sqrt2$ for $d=2$ and $649+180\sqrt{13}$ for $d=13$.
+
+\noindent\emph{The next question.} Pell's equation is a statement about the norm $x^2-dy^2$, which multiplies and can be negative. Because it is indefinite, $\Z[\sqrt d]$ has infinitely many units. The next chapter takes the norms $a^2+b^2$ and $a^2-ab+b^2$ of the Gaussian integers $a+bi$ and the Eisenstein integers $a+b\omega$. These norms are never negative, so each ring has only finitely many units: $\pm1$ and $\pm i$ for the Gaussian integers. In the Gaussian integers, $5=(2+i)(2-i)$ while $3$ does not factor. The next chapter asks whether factorisation into primes is still unique there, and uses the answer to explain which primes are sums of two squares.
 
 \section{Exercises}
 
@@ -471,6 +774,22 @@ For integers $m\ge0$, find all triangular numbers $\frac{m(m+1)}2$ that are perf
 Compute the continued fraction of $\sqrt 3$ until a convergent $p/q$ satisfies $p^2-3q^2=1$. Record the previous convergent as well, and its norm $p^2-3q^2$.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c9:ex:records3}
+For each $q=1,2,\dots,15$, let $p$ be the integer nearest to $q\sqrt3$ and compute the miss $|q\sqrt3-p|$ to three decimals. Which $q$ set a new record, a miss smaller than every earlier one? Compare them with the convergents of $\sqrt3=[1;\overline{1,2}]$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c9:ex:n22}
+Let $n\ge1$ be an integer. Show that $\sqrt{n^2+2}=[n;\overline{n,2n}]$. Deduce that $(n^2+1,n)$ solves $x^2-(n^2+2)y^2=1$, and check the answer by expanding.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c9:ex:negpell3}
+Show that $x^2-3y^2=-1$ has no integer solution. Using the norm identity $p_{k-1}^2-Dq_{k-1}^2=(-1)^kd_k$ from the workshop, deduce that in the expansion of $\sqrt3$ the value $d_k=1$ can occur only for even $k$. Check this against the states of $\sqrt3$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c9:ex:sqrt61}
+Run the integer algorithm of the workshop on $\sqrt{61}$ until $d_k=1$. Show that $\sqrt{61}=[7;\overline{1,4,3,1,2,2,1,3,4,1,14}]$, find the convergent $\frac{p_{10}}{q_{10}}$ and its norm, and square the corresponding number $p_{10}+q_{10}\sqrt{61}$. Explain why the result is the fundamental solution of $x^2-61y^2=1$.
+\end{exercise}
+
 \begin{beauty}
 The continued fraction of a number is a fingerprint: finite for rationals, periodic for quadratic irrationals, and for $e=[2;1,2,1,1,4,1,1,6,\dots]$ a strikingly regular pattern. For $\pi=[3;7,15,1,292,\dots]$ nobody sees any pattern, and the large $292$ explains why $\frac{355}{113}$ is so good. Pell's equation is our first glimpse of the \emph{units} of a ring of algebraic integers, the subject of Volume~13 and of Dirichlet's unit theorem; Liouville constructed transcendental numbers in 1844, using continued fractions; the familiar decimal examples appeared later. Hermite (1873) and Lindemann (1882) subsequently proved that $e$ and $\pi$ are transcendental.
 \end{beauty}
@@ -484,7 +803,7 @@ Run Euclid's algorithm on $415$ and $93$ and record its quotients. Use them to b
 The convergence and the recovery of the digits are Lemma~\ref{lem:cfexistence}. For the golden ratio the tail equals the number itself, so it satisfies $x=1+1/x$. For $\sqrt3$, compute complete quotients until one repeats.
 \end{hint}
 \begin{hint}{ex:calendar}
-Expand the fractional part of the year, $0.24219$, and read each convergent $k/m$ as a rule of $k$ leap years in $m$ years. Compare the numerical error \emph{per year}, not only the sizes of the denominators. Keep the observed astronomical approximation separate from historical claims about a calendar's adoption.
+Expand the fractional part of the year, $0.24219$, and read each convergent $k/m$ as a rule of $k$ leap years in $m$ years. Compare the numerical error \emph{per year}, not only the sizes of the denominators. A good fraction is a fact about numbers; whether a calendar ever used it is a question of history.
 \end{hint}
 \begin{hint}{ex:n21}
 Rationalise $1/(\sqrt{n^2+1}-n)$. The integer part of the result explains the repeating partial quotient. For Pell's equation, the element $n+\sqrt{n^2+1}$ has norm $-1$. Square it, then compare the rational and radical coefficients to read off a norm-$1$ solution.
@@ -501,6 +820,22 @@ Theorem~\ref{thm:cfapprox} gives the exact error $\frac1{q_n(x_{n+1}q_n+q_{n-1})
 
 \begin{hint}{ex:t1-pell3}
 The expansion begins $[1;1,2,\ldots]$. The convergent $2/1$ is worth testing before a long period is computed.
+\end{hint}
+
+\begin{hint}{c9:ex:records3}
+Use $\sqrt3=1.7320508\ldots$; only the fractional part of $q\sqrt3$ matters. The convergents begin $\frac11,\frac21,\frac53,\frac74,\frac{19}{11},\frac{26}{15}$.
+\end{hint}
+
+\begin{hint}{c9:ex:n22}
+Since $n^2<n^2+2<(n+1)^2$, the first partial quotient is $n$. Rationalise twice: the leftover $\sqrt{n^2+2}-n$ has reciprocal $\frac{\sqrt{n^2+2}+n}2$. The convergent after $\frac n1$ is $\frac{n^2+1}n$.
+\end{hint}
+
+\begin{hint}{c9:ex:negpell3}
+Look at the equation modulo $3$. For the states, start from $m_0=0$, $d_0=1$, $a_0=1$ and apply the update rule three or four times.
+\end{hint}
+
+\begin{hint}{c9:ex:sqrt61}
+The first two states are $(m_1,d_1,a_1)=(7,12,1)$ and $(5,3,4)$. Use $a_k=\lfloor(7+m_k)/d_k\rfloor$. The first $d_k=1$ is at $k=11$, which is odd. For the last part, compare a possible smaller solution with the convergents you have already computed.
 \end{hint}
 
 \section{Solutions}
@@ -667,6 +1002,85 @@ $c/q_n^d\le|L-p_n/q_n|<2/q_n^{n+1}$, or $c<2q_n^{d-n-1}$, for every large $n$. T
 Test them in the exact expression $p^2-3q^2$, not a decimal approximation. For $1/1$ the value is $1-3=-2$. For the next convergent $2/1$ it is $4-3=1$. We have reached a Pell solution, and no earlier positive convergent has norm $1$. Thus the fundamental positive solution is $(x,y)=(2,1)$, and the preceding convergent has norm $-2$.
 \end{solution}
 
+\begin{solution}{c9:ex:records3}
+\idea Compute the misses in order and keep the running minimum. Then match each record with a fraction $p/q$ and compare with the list of convergents.
+\writeup With $\sqrt3=1.7320508\ldots$, the misses $|q\sqrt3-p|$ for $q=1,\dots,15$ are
+\[
+\begin{array}{c|ccccccccccccccc}
+q&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\\hline
+p&2&3&5&7&9&10&12&14&16&17&19&21&23&24&26\\
+\text{miss}&.268&.464&.196&.072&.340&.392&.124&.144&.412&.321&.053&.215&.483&.249&.019
+\end{array}
+\]
+The running minimum drops at $q=1,3,4,11,15$, to $0.268$, $0.196$, $0.072$, $0.053$ and $0.019$. The record fractions are $\frac21,\frac53,\frac74,\frac{19}{11},\frac{26}{15}$. These are the convergents of $\sqrt3=[1;1,2,1,2,\ldots]$. The convergent $\frac11$ is missing only because it shares the denominator $1$ with $\frac21$, and $|\sqrt3-2|<|\sqrt3-1|$. This is the special case $q_0=q_1=1$ noted in the proof of Legendre's theorem. Every other $q$ misses by more than the record before it, as Lemma~\ref{lem:best} requires.
+\end{solution}
+
+\begin{solution}{c9:ex:n22}
+\idea Run the floor-and-reciprocal steps exactly, rationalising each time. After two steps the first leftover returns, which gives the period. The second convergent is the Pell solution.
+\writeup Since $n\ge1$, we have $n^2<n^2+2<n^2+2n+1=(n+1)^2$, so $a_0=n$ and the leftover is $\sqrt{n^2+2}-n$. Its reciprocal is
+\[
+\frac1{\sqrt{n^2+2}-n}=\frac{\sqrt{n^2+2}+n}{(n^2+2)-n^2}=\frac{\sqrt{n^2+2}+n}2.
+\]
+This lies between $\frac{2n}2=n$ and $\frac{2n+1}2$, so $a_1=n$, and the leftover is $\frac{\sqrt{n^2+2}-n}2$. Its reciprocal is
+\[
+\frac2{\sqrt{n^2+2}-n}=\sqrt{n^2+2}+n,
+\]
+which lies between $2n$ and $2n+1$. So $a_2=2n$, and the leftover is $\sqrt{n^2+2}-n$, the first leftover again. The steps now repeat, and $\sqrt{n^2+2}=[n;\overline{n,2n}]$.
+
+The convergents begin $\frac n1$ and $\frac{n\cdot n+1}{n\cdot1+0}=\frac{n^2+1}n$. Expanding,
+\[
+(n^2+1)^2-(n^2+2)n^2=n^4+2n^2+1-n^4-2n^2=1.
+\]
+The first convergent has norm $n^2-(n^2+2)=-2$, so by the search in the Pell section $(n^2+1)+n\sqrt{n^2+2}$ is the fundamental solution. For $n=1$ this is $2+\sqrt3$; for $n=2$ it is $5+2\sqrt6$, and $25-6\cdot4=1$.
+\end{solution}
+
+\begin{solution}{c9:ex:negpell3}
+\idea Squares modulo $3$ are only $0$ and $1$. The norm identity turns $d_k=1$ at an odd $k$ into a solution of the impossible equation.
+\writeup Modulo $3$, the equation $x^2-3y^2=-1$ becomes $x^2\equiv-1\equiv2$. But $0^2=0$, $1^2=1$ and $2^2=4\equiv1$, so no square is $2$ modulo $3$, and there is no solution.
+
+If $d_k=1$ for an odd $k$, the norm identity gives $p_{k-1}^2-3q_{k-1}^2=(-1)^k=-1$, a solution we have just ruled out. So $d_k=1$ only for even $k$. The states confirm it. From $m_0=0$, $d_0=1$, $a_0=1$:
+\[
+\begin{aligned}
+m_1&=1\cdot1-0=1, & d_1&=\frac{3-1}{1}=2, & a_1&=\left\lfloor\frac{1+1}2\right\rfloor=1,\\
+m_2&=1\cdot2-1=1, & d_2&=\frac{3-1}{2}=1, & a_2&=\left\lfloor\frac{1+1}1\right\rfloor=2,\\
+m_3&=2\cdot1-1=1, & d_3&=\frac{3-1}{1}=2, & a_3&=1.
+\end{aligned}
+\]
+The state at $k=3$ repeats $k=1$, so the values of $d_k$ run $2,1,2,1,\ldots$, with $d_k=1$ exactly at the even $k$. At $k=2$ the convergent $\frac21$ has norm $+1$, as Exercise~\ref{ex:t1-pell3} found.
+\end{solution}
+
+\begin{solution}{c9:ex:sqrt61}
+\idea Apply $m_{k+1}=a_kd_k-m_k$, $d_{k+1}=(61-m_{k+1}^2)/d_k$, $a_{k+1}=\lfloor(7+m_{k+1})/d_{k+1}\rfloor$ until $d_k=1$. Build the convergents alongside. The first $d_k=1$ gives norm $-1$; squaring gives norm $1$. To see that nothing smaller works, use the fact that Pell solutions are convergents with $d_k=1$ and $k$ even.
+\writeup Start from $(m_0,d_0,a_0)=(0,1,7)$, since $7^2<61<8^2$. The states are
+\[
+\begin{array}{c|cccccccccccc}
+k&0&1&2&3&4&5&6&7&8&9&10&11\\\hline
+m_k&0&7&5&7&5&4&6&4&5&7&5&7\\
+d_k&1&12&3&4&9&5&5&9&4&3&12&1\\
+a_k&7&1&4&3&1&2&2&1&3&4&1&14
+\end{array}
+\]
+For example $m_2=1\cdot12-7=5$, $d_2=(61-25)/12=3$ and $a_2=\lfloor12/3\rfloor=4$. At $k=11$ the state is $(7,1,14)$. The next step gives $m_{12}=14-7=7$ and $d_{12}=(61-49)/1=12$, the state of $k=1$. So
+\[
+\sqrt{61}=[7;\overline{1,4,3,1,2,2,1,3,4,1,14}],
+\]
+with period $11$. The convergents $p_0/q_0,\dots,p_{10}/q_{10}$ are
+\[
+\frac71,\ \frac81,\ \frac{39}5,\ \frac{125}{16},\ \frac{164}{21},\ \frac{453}{58},\ \frac{1070}{137},\ \frac{1523}{195},\ \frac{5639}{722},\ \frac{24079}{3083},\ \frac{29718}{3805}.
+\]
+By the norm identity, $p_{10}^2-61q_{10}^2=(-1)^{11}d_{11}=-1$. Directly: $29718^2=883159524$ and $61\cdot3805^2=883159525$.
+
+Let $u=29718+3805\sqrt{61}$. Then $N(u^2)=(-1)^2=1$, and
+\[
+u^2=(29718^2+61\cdot3805^2)+2\cdot29718\cdot3805\sqrt{61}=1766319049+226153980\sqrt{61}.
+\]
+
+Now let $\varepsilon$ be the fundamental solution. Since $u^2>1$ has norm $1$, Theorem~\ref{thm:pell} gives $u^2=\varepsilon^j$ for some $j\ge1$. Suppose $j\ge2$. Then $\varepsilon^2\le u^2$, so $\varepsilon\le u$. By the search argument of the Pell section, $\varepsilon=p_n+q_n\sqrt{61}$ for some convergent, and by the norm identity $d_{n+1}=1$ with $n+1$ even. The numbers $p_n+q_n\sqrt{61}$ increase with $n$, so $\varepsilon\le u$ forces $n\le10$. But the table shows $d_k\ne1$ for $1\le k\le10$. This contradiction gives $j=1$, so the fundamental solution is
+\[
+(x,y)=(1766319049,\ 226153980).
+\]
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{itemize}
@@ -674,6 +1088,7 @@ Test them in the exact expression $p^2-3q^2$, not a decimal approximation. For $
 \item G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., Oxford University Press, 2008, Chapters~10--11. Continued fractions, Hurwitz's theorem and Liouville numbers.
 \item H.~W.~Lenstra Jr., Solving the Pell equation, \emph{Notices of the American Mathematical Society} 49 (2002), 182--192. History and algorithms, from Archimedes' cattle problem to modern methods. The revised MSRI reprint (2008) distinguishes Lagrange's 1768 submission from its 1773 publication.
 \item J.~M.~Borwein, A.~van der Poorten, J.~Shallit and W.~Zudilin, \emph{Neverending Fractions}, Cambridge University Press, 2014. A modern tour, including the expansion of $e$ and computational aspects.
+\item \'{E}.~Galois, D\'{e}monstration d'un th\'{e}or\`{e}me sur les fractions continues p\'{e}riodiques, \emph{Annales de math\'{e}matiques pures et appliqu\'{e}es} 19 (1828--1829), 294--301. Galois's first paper: purely periodic expansions, and the reversed period of the conjugate, which explains the palindromes in the periods of $\sqrt d$.
 \item O.~Karpenkov, \emph{Geometry of Continued Fractions}, 2nd ed., Springer, 2022. The geometric view of continued fractions through ``sails'': boundaries of convex hulls of nonzero lattice points in cones.
 \item Archimedes' cattle problem: I.~Vardi, \emph{Archimedes' cattle problem}, American Mathematical Monthly 105 (1998), 305--319, with the epigram and its history; H.~C.~Williams, R.~A.~German and C.~R.~Zarnke, Math.\ Comp.\ 19 (1965), 671--674, describe a computer calculation. For the full decimal printout, see H.~L.~Nelson, Journal of Recreational Mathematics 13 (1980/81), 162--176, also discussed in Lenstra's revised account.
 \end{itemize}
