@@ -298,7 +298,7 @@ Gauss's diary entry 146 of 9 July 1814, Taniyama's problem 12 (1955), Kronecker 
 Weber 1886, Hilbert 1896, Chevalley 1936, Iwasawa's letter 1952/1992, Roch's death at
 26, Maclaurin 1720, Cramer 1750, Bézout 1779, Mordell 1922, Weil 1928, Nagell–Lutz
 1935–37, Hasse 1933, Stepanov 1969, Bombieri 1973, Deligne 1974. Publishing rules:
-author "SEGHAIER Oussama" only, "First edition", no mention of the repository. The
+author "Elias Sorel" only, "First edition", no mention of the repository. The
 build is clean (no undefined or multiply defined label, no duplicate label, no EPUB
 warning); all fourteen notebooks run without error, and every number quoted from a
 notebook appears in its output.
@@ -549,8 +549,8 @@ Erdős–Turán 1936, Roth 1953, Szemerédi 1975, Furstenberg 1977 and the Abel 
 2011, Goncharov 1944, Moser–Wyman 1958, Hwang 1995, Selberg 1954, Delange 1959/1971,
 Golomb 1964, Shepp–Lloyd 1966, Dickman 1930, Billingsley 1972, Kingman 1975, Ewens
 1972, Arratia–Tavaré 1992, de Bruijn 1951, Knuth–Trabb Pardo 1976, and the journal
-references of all twelve "Sources" sections. Publishing rules: author "SEGHAIER
-Oussama" only, "First edition", no mention of the repository. The build is clean (no
+references of all twelve "Sources" sections. Publishing rules: author "Elias
+Sorel" only, "First edition", no mention of the repository. The build is clean (no
 undefined or multiply defined label, no EPUB warning, no overfull box above 10 pt in
 the paperback, Kindle and phone formats; the A4 format had ten, listed below); all
 twelve notebooks run without error, and every number quoted from a notebook appears
@@ -585,7 +585,7 @@ in its output.
 
 ## Review: Volume 9
 
-An independent pass over Volume 9 (Higher Structures, 11 chapters, 11 notebooks). Every proof and every solution was read line by line and re-derived, with extra care for the three chapters the coordinator flagged. Chapter 9: the dominance lemma, the submodule theorem of James, the standard basis of the Specht modules, the Robinson–Schensted correspondence and its inverse, the hook walk of Greene–Nijenhuis–Wilf and the hook length formula (f^(5,4,2,1) = 5775, f^(3,2,1) = 16, the corner probabilities 1320, 2310, 1155, 990 over 5775), and the content formula for the character of a transposition (Theorem 9.15) are correct. Chapter 10: the Fourier transform on S_n, the upper bound lemma, the eigenvalues of random transpositions, Lemmas 10.6 and 10.7 and every constant in the proof of the cutoff theorem (Theorem 10.8: 5/9, 0.5001, ln σ < −0.57, h_k ≤ 8.2, q < 0.151, 19.4, 19.5 and the bound 3e^{−4c/3}) were recomputed; d(155) ≤ 0.06 for n = 52 follows from the notebook's S = 0.01372; the lower bound 1 − 6e^{1−2c} is the one Volume 3, Proposition 8.21 proves. Chapter 11: Peter–Weyl, the alternant formula for the Schur functions, Weyl's character and dimension formulas for U(n), E|tr U^k|² = min(k, n), the Pieri step, the Rains–Gessel moment theorem (E|tr U|^{2a} = a! for a ≤ n, the Catalan numbers for n = 2), the complex Gaussian moments and the Keating–Snaith case k = 1 are correct. Every numbered pointer to Volumes 0, 1, 2, 3, 5, 6, 7, 8, 12 and S1 (about 110 of them, including the promises kept to Volume 2 Ch. 4, Volume 3 Ch. 8 and Volume 8 Ch. 8) was checked against the aux files of those volumes, and the unnumbered chapter pointers against their chapter files: all correct. The quotes and anecdotes were checked against their sources (Yoneda at the Gare du Nord, Kinoshita 1996; the Gross–Streep film story, Harvard Crimson 2003; Gordan's "theology" and his concession, Plus Magazine 2006; Young's last paper of 1952 and Turnbull's words, MacTutor; Diaconis at fourteen, Gardner, Mosteller, MacTutor; Bayer–Diaconis 1992 figures). The dates and references of all eleven "Sources" sections were checked (Kan 1958, Moggi 1991, Wadler 1995, Whitney 1938, Baer 1934/1940, Strassen 1969, Gordan 1868, Hilbert 1890/1893, Noether 1921/1927, Zariski 1947, Buchberger 1965, Krull 1938, Cohen–Seidenberg 1946, Dedekind 1871, Claborn 1966, Weil 1940, Cartan–Eilenberg 1956, Yoneda 1954, Hölder 1893, Schreier 1926, Schur 1904, Feit–Thompson 1963, Burnside 1904, Wedderburn 1908, Mackey 1951, Specht 1935, James 1978, Robinson 1938, Schensted 1961, Knuth 1970, Frame–Robinson–Thrall 1954, Greene–Nijenhuis–Wilf 1979, Vershik–Kerov and Logan–Shepp 1977, Baik–Deift–Johansson 1999, Diaconis–Shahshahani 1981, Aldous–Diaconis 1986, Peres 2004, Schur 1924, Weyl 1925–26, Peter–Weyl 1927, Rains 1998, Keating–Snaith 2000, Gell-Mann 1961/1964). Publishing rules: author "SEGHAIER Oussama" only, "First edition", no mention of the repository, no personal details. The build is clean (186 KDP pages; no undefined or multiply defined label, no overfull box above 10 pt in any of the four formats, no pandoc warning); all eleven notebooks run without error and write nothing into the repository, and every number quoted from a notebook appears in its output.
+An independent pass over Volume 9 (Higher Structures, 11 chapters, 11 notebooks). Every proof and every solution was read line by line and re-derived, with extra care for the three chapters the coordinator flagged. Chapter 9: the dominance lemma, the submodule theorem of James, the standard basis of the Specht modules, the Robinson–Schensted correspondence and its inverse, the hook walk of Greene–Nijenhuis–Wilf and the hook length formula (f^(5,4,2,1) = 5775, f^(3,2,1) = 16, the corner probabilities 1320, 2310, 1155, 990 over 5775), and the content formula for the character of a transposition (Theorem 9.15) are correct. Chapter 10: the Fourier transform on S_n, the upper bound lemma, the eigenvalues of random transpositions, Lemmas 10.6 and 10.7 and every constant in the proof of the cutoff theorem (Theorem 10.8: 5/9, 0.5001, ln σ < −0.57, h_k ≤ 8.2, q < 0.151, 19.4, 19.5 and the bound 3e^{−4c/3}) were recomputed; d(155) ≤ 0.06 for n = 52 follows from the notebook's S = 0.01372; the lower bound 1 − 6e^{1−2c} is the one Volume 3, Proposition 8.21 proves. Chapter 11: Peter–Weyl, the alternant formula for the Schur functions, Weyl's character and dimension formulas for U(n), E|tr U^k|² = min(k, n), the Pieri step, the Rains–Gessel moment theorem (E|tr U|^{2a} = a! for a ≤ n, the Catalan numbers for n = 2), the complex Gaussian moments and the Keating–Snaith case k = 1 are correct. Every numbered pointer to Volumes 0, 1, 2, 3, 5, 6, 7, 8, 12 and S1 (about 110 of them, including the promises kept to Volume 2 Ch. 4, Volume 3 Ch. 8 and Volume 8 Ch. 8) was checked against the aux files of those volumes, and the unnumbered chapter pointers against their chapter files: all correct. The quotes and anecdotes were checked against their sources (Yoneda at the Gare du Nord, Kinoshita 1996; the Gross–Streep film story, Harvard Crimson 2003; Gordan's "theology" and his concession, Plus Magazine 2006; Young's last paper of 1952 and Turnbull's words, MacTutor; Diaconis at fourteen, Gardner, Mosteller, MacTutor; Bayer–Diaconis 1992 figures). The dates and references of all eleven "Sources" sections were checked (Kan 1958, Moggi 1991, Wadler 1995, Whitney 1938, Baer 1934/1940, Strassen 1969, Gordan 1868, Hilbert 1890/1893, Noether 1921/1927, Zariski 1947, Buchberger 1965, Krull 1938, Cohen–Seidenberg 1946, Dedekind 1871, Claborn 1966, Weil 1940, Cartan–Eilenberg 1956, Yoneda 1954, Hölder 1893, Schreier 1926, Schur 1904, Feit–Thompson 1963, Burnside 1904, Wedderburn 1908, Mackey 1951, Specht 1935, James 1978, Robinson 1938, Schensted 1961, Knuth 1970, Frame–Robinson–Thrall 1954, Greene–Nijenhuis–Wilf 1979, Vershik–Kerov and Logan–Shepp 1977, Baik–Deift–Johansson 1999, Diaconis–Shahshahani 1981, Aldous–Diaconis 1986, Peres 2004, Schur 1924, Weyl 1925–26, Peter–Weyl 1927, Rains 1998, Keating–Snaith 2000, Gell-Mann 1961/1964). Publishing rules: author "Elias Sorel" only, "First edition", no mention of the repository, no personal details. The build is clean (186 KDP pages; no undefined or multiply defined label, no overfull box above 10 pt in any of the four formats, no pandoc warning); all eleven notebooks run without error and write nothing into the repository, and every number quoted from a notebook appears in its output.
 
 ### Volume 9
 
@@ -632,7 +632,7 @@ print PDF and cover wrap) succeeds with no undefined or multiply defined labels 
 no pandoc errors. First-edition numbering confirmed unchanged: the aux file of the
 pre-expansion book (commit bf77247) was rebuilt and all 114 labels keep their
 numbers; in every chapter the old numbered results and exercises form a prefix of
-the new ones. Author "SEGHAIER Oussama", "First edition", ISBN 9798165526770, no
+the new ones. Author "Elias Sorel", "First edition", ISBN 9798165526770, no
 mention of the repository and no personal details, all confirmed.
 
 ### Volume 0
@@ -692,7 +692,7 @@ subject); the chapter-level pointers to Volumes 0–7, 10, 12, 13 and C4 against
 chapter lists; no problem duplicates a volume exercise (one statement, Dvir's Kakeya
 theorem, is also Computing track C1, Exercise 11.10, now acknowledged; the
 Cauchy–Davenport and Bonferroni problems prove what the volumes' exercises only
-illustrate). Publishing rules: author "SEGHAIER Oussama" only, "First edition", no
+illustrate). Publishing rules: author "Elias Sorel" only, "First edition", no
 mention of the repository. All fourteen notebooks run; every number quoted from a
 notebook in the text or a caption appears in that notebook's output (checked by a
 script over the 14 output files). The build is clean (no undefined or multiply
@@ -766,7 +766,7 @@ Dates and quotes: Guy, Euler–Goldbach 1742, Riemann 1859, Kakutani, Sylvester 
 Paley 1933, Baumert–Golomb–Hall 1962, Lehmer 1933, Hilbert 1892, Noether 1918,
 Swan 1969, Shafarevich 1954, Thompson 1984, Keller 1939, Ax 1968, Grothendieck 1966,
 and the journal references of all twelve "Sources" sections. Publishing rules:
-author "SEGHAIER Oussama" only, "First edition", no mention of the repository. The
+author "Elias Sorel" only, "First edition", no mention of the repository. The
 build is clean (no undefined or multiply defined label, no duplicate label, no EPUB
 warning, no overfull box above 10 pt in any of the four formats; 236 print pages);
 all twelve notebooks run without error (Chapter 4 takes 17 minutes, Chapter 5

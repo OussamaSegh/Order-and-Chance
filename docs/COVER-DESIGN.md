@@ -19,7 +19,7 @@ frame ring.
 - The illustration is centred between the rules. Volume 1 is the Collatz tree on the first 8,000 integers. Volumes 2–15 are the constructions in `tools/covergen/arts.py`.
 - **VOLUME N** in Fira Sans Light.
 - The volume title in Cormorant Garamond Regular, 42 pt, mixed case.
-- The italic volume subtitle, then **SEGHAIER Oussama** in Fira Sans Light.
+- The italic volume subtitle, then **Elias Sorel** in Fira Sans Light.
 
 Colours: title `#FDF8F5`, subtitle `#F9F8F8`, small type `#F4F3F4`, coral `#FF8A78`.
 The faces and their OFL licences live in `tools/assets/fonts/`. Builds do not

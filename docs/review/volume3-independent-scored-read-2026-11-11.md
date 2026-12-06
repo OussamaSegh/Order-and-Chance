@@ -1,7 +1,7 @@
 # Volume 3 independent scored read
 
 **Book.** *Order and Chance*, Volume 3: *Symmetry*. Subtitle: *Groups, Rings and Fields*.
-**Author.** SEGHAIER Oussama. First edition, 2026. Paperback ISBN 9798167514683.
+**Author.** Elias Sorel. First edition, 2026. Paperback ISBN 9798167514683.
 **Source.** `main` at `8b8a5be337271478f9f7a2bc24d7b1a9b3602c2f` (equal to `origin/main` on 11 November 2026).
 **Artifacts.** GitHub release `books` (published 2026-11-11): reading PDF `Volume.3.-.Symmetry.pdf` (518 pages, PDF 1.5, page labels Cover, i–x, 1–507), print PDF `Volume.3.-.Symmetry.-.Print.pdf` (517 pages, 513×738 pt, PDF 1.3, metadata stripped), EPUB `Volume.3.-.Symmetry.epub` (24 MB compressed).
 **Reader.** A motivated reader who has Volumes 1 and 2. The series contract treats Volume 1 as high-school mathematics with proofs, and Volume 2 as depending only on Volume 1. This volume is a full algebra course on that base.

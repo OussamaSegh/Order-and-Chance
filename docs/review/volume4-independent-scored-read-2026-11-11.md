@@ -1,6 +1,6 @@
 # Volume 4 independent scored read
 
-**Book.** *Order and Chance*, Volume 4, *Chance: The Logic of Uncertainty*, SEGHAIER Oussama, first edition, 2026.
+**Book.** *Order and Chance*, Volume 4, *Chance: The Logic of Uncertainty*, Elias Sorel, first edition, 2026.
 **Source.** `main` at `2a86cafc` (11 November 2026), directory `volume4-chance`.
 **Rendered copies.** GitHub release `books` (published 2026-11-10): `Volume.4.-.Chance.-.Print.pdf` (291 pages, 513 × 738 pt), `Volume.4.-.Chance.pdf` (292 pages, 504 × 720 pt), `Volume.4.-.Chance.epub` (19 MB).
 **Reader assumed.** A motivated reader who has high-school mathematics and Volume 1, as the preface states.

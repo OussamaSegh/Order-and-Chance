@@ -268,7 +268,8 @@ previous black/gold identity, centered layouts, serif covers and top supporting
 marks. The author explicitly requested implementation across all books, paperback
 wraps, content accents, HTML readers and the GitHub Pages library.
 
-- Series: **Order and Chance**. Author: **SEGHAIER Oussama**.
+- Series: **Order and Chance**. Author: **Elias Sorel**, a pen name (2026-12-06). Never use the
+  author's real name in books, covers, metadata, listings or pages. About the Author: `common/about-the-author.tex`.
 - Use **Volume/Volumes** in English book text, titles, cross-references, metadata
   and public pages. Existing `volume…` directory/file identifiers and TeX macro names
   remain stable. The author explicitly excluded the already approved covers from

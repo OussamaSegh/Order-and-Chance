@@ -90,8 +90,15 @@ KDP rules followed by the build (checked against the KDP help pages in October 2
 - Publisher: the books are published from the authors' own KDP account with free KDP ISBNs,
   so the imprint is "Independently published". Once KDP assigns a volume's paperback ISBN, put it
   in that volume's `main.tex` with `\renewcommand{\bookisbnprint}{978-...}`.
-- Author: SEGHAIER Oussama only (the user's decision, 2026-10-26); no "Draft"; no link to the
-  repository anywhere in the books or on the covers.
+- Author: Elias Sorel only, a pen name (the user's decision, 2026-12-06; it replaces the
+  real name used before). Never print the real name in a book, cover, listing or page. The
+  About the Author page is `common/about-the-author.tex`, input after About the Cover in every
+  `main.tex`; it must not claim real-world credentials (degrees, posts, awards, publications).
+  No "Draft"; no link to the repository anywhere in the books or on the covers.
+- Volumes 1-3 were first published on KDP under the real name. KDP locks a paperback's author
+  name 72 hours after publication, so the pen name needs a new paperback edition (unpublish,
+  then publish again with the new interior, cover and author; KDP assigns a new free ISBN).
+  The Kindle eBook's author field can be edited in place.
 - At upload, KDP asks whether the content is AI-generated: answer yes (text and covers).
 
 ## Conventions for every volume

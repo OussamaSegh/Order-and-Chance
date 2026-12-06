@@ -18,7 +18,7 @@ The shared publishing conventions and system dependencies are documented in `../
 | `dist/kdp/Volume 2 - The Integers - Publishing Listing.md` | Description and seven keywords for the book details |
 | `dist/html/volume2-integers/` | Online chapter reader |
 
-Use the generated listing: author **SEGHAIER Oussama**, book title **Volume 2: The Integers**, subtitle **Primes, Patterns and Proofs**, series **Order and Chance**, volume **2**, edition number **1**. The book itself displays **First edition, 2026**. Preserve any existing series/edition association when updating an already published title.
+Use the generated listing: author **Elias Sorel**, book title **Volume 2: The Integers**, subtitle **Primes, Patterns and Proofs**, series **Order and Chance**, volume **2**, edition number **1**. The book itself displays **First edition, 2026**. Preserve any existing series/edition association when updating an already published title.
 
 The author supplied the paperback ISBN **9798167208650**. `main.tex` sets `\bookisbnprint` to this number. Running `./build.sh volume2-integers` automatically adds `ISBN (paperback): 9798167208650` to the copyright page and generates a matching vector EAN-13 barcode on the back of the paperback wrap via `tools/ean13.py`. Upload the newly generated interior and its matching full wrap together, and in KDP choose the option indicating that the cover already contains a barcode; do not add a second barcode. The ISBN-13 checksum is valid, but its KDP assignment and association with this title must still be confirmed in the author's KDP account. Never reuse a cover from an earlier page count.
 

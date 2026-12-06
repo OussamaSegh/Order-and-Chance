@@ -94,7 +94,7 @@ def lettering(number, offsets):
         r'{\addfontfeatures{LetterSpace=2}%s}}' % body,
         anchor='north', name='tSUB'))
     out.append(node('ocCoverTitle', 3 + off['AUTHOR'], 0.56,
-                     r'\fL\fontsize{10.5}{12}\selectfont %s' % trk('SEGHAIER Oussama', 22)))
+                     r'\fL\fontsize{10.5}{12}\selectfont %s' % trk('Elias Sorel', 22)))
     return out
 
 

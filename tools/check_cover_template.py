@@ -120,7 +120,7 @@ def check_copy(path, number):
     text = ' '.join(subprocess.check_output(['pdftotext', '-f', '1', '-l', '1', str(path), '-'], text=True).split())
     catalog = json.loads((ROOT / 'common/series-catalog.json').read_text())['volumes']
     for expected in (catalog[str(number)]['title'], subtitle(number),
-                     'The Hidden Architecture of Mathematics', 'SEGHAIER Oussama'):
+                     'The Hidden Architecture of Mathematics', 'Elias Sorel'):
         if expected not in text:
             raise ValueError(f'Volume {number}: cover is missing “{expected}”')
 
