@@ -18,7 +18,7 @@ SCOPE = {
         # Numbered claim labels unchanged. Not an independent sign-off.
         # 2026-11-27 round 4: both tails of an either-or product are estimated, and the secretary maximum is read off the sign of g'.
 # Not a new sign-off.
-        "sha": "ecaff8d23e409aaefa493cfc7ca963259f2849bf",
+        "sha": "26a81e7212b995aef47984783116fd335d906987",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
         "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror".split(),
     },
@@ -26,7 +26,7 @@ SCOPE = {
         # Reread 2026-11-11 for the undefined S_N and the O(log n) bridge (V4-09, V4-10).
         # 2026-11-11: pb:sicherman, pb:loaded and pb:subsetsum appended. Earlier claim labels unchanged.
         # The new statements were checked in this preparation. Not an independent sign-off.
-        "sha": "1fab46b6793e524b587f65f15047b214a4850a93",
+        "sha": "f5a25fb0aa461ccedb84f3151aa6fb4b89044890",
         "claims": "prop:pgfcoeff prop:pgfmean prop:pgfvar prop:pgfsum prop:randomsum prop:genmean thm:extinction".split(),
         "exercises": "ex:thinning ex:golden ex:lotka ex:randomsumvar ex:progeny ex:firstpassage ex:binseries ex:poissongw pb:sicherman pb:loaded pb:subsetsum c03:ex:threedice c03:ex:familysize c03:ex:geomsons c03:ex:hhh".split(),
     },
@@ -36,7 +36,7 @@ SCOPE = {
         # Reread 2026-11-11 for removal of the unused Shannon source line (V4R2-05). Labels unchanged.
         # 2026-11-11: ex:ballsbins appended. Earlier claim labels unchanged.
         # The new statement was checked in this preparation. Not an independent sign-off.
-        "sha": "0156c102abe2e4c0cdcef23d045d2e3a00035687",
+        "sha": "a87cbfef141bf1e600af4c1c5a236d6e89a86fbb",
         "claims": "lem:hoeffding thm:hoeffding thm:kolmogorov thm:bc thm:sllnbound thm:weierstrass".split(),
         "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins c04:ex:bernsteinV c04:ex:cosh c04:ex:blocks c04:ex:capset".split(),
     },

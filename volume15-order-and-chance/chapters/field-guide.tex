@@ -1,7 +1,32 @@
 \chapter*{Field Guide to Order and Chance}
 \addcontentsline{toc}{chapter}{Field Guide to Order and Chance}
 
-A problem in a chapter comes with its model attached. A problem in the wild does not. This guide is for the second kind. Each entry starts with the question you are facing, says which model or method answers it, and points to one small case you can check by hand or with a few lines of code. Read it after the book, or keep it open beside a hard exercise.
+List the primes below $100$ that end in $1$: $11$, $31$, $41$, $61$, $71$. Now write the prime that comes next after each: $13$, $37$, $43$, $67$, $73$. Not one of them ends in $1$ again. If the last digits of consecutive primes were independent, each of the four digits $1,3,7,9$ would follow a $1$ about a quarter of the time. Five tries is a tiny sample, so count further. This guide starts with that count, because it shows the whole method of the book on one problem: compute, propose a model, find where the model is wrong, repair it, and check the repair against the data. After the worked problem come short entries, each with a question, the model or theorem that answers it, and a case you can check by hand or with a few lines of code.
+
+\section*{Do consecutive primes remember their last digit?}
+\subsection*{The count}
+Below $10^4$ there are $306$ primes ending in $1$. The next prime after them ends in $1$ only $41$ times, which is $13.4\%$. Below $10^6$ the count is $3213$ out of $19\,617$, or $16.4\%$. Below $10^7$ it is $28\,312$ out of $166\,103$, or $17.0\%$. The share is creeping up, but it is far from $25\%$. Robert Lemke Oliver and Kannan Soundararajan published this observation in 2016, and Chapter~\ref{ch:oc-bias} mentions it.
+
+\subsection*{First guess: independent digits}
+The primes are equidistributed among the four classes $1,3,7,9$ modulo $10$: that is the prime number theorem for progressions. So the first model gives each prime a last digit chosen uniformly and independently. It predicts $25\%$, and the data say $16.4\%$ with nearly twenty thousand trials. A fair coin with $19\,617$ tosses has a standard deviation of about $0.3\%$ around its mean, so this is not bad luck. The model is wrong.
+
+\subsection*{Second guess: it is the small numbers}
+Perhaps the effect fades quickly, as many small-number effects do. The data say it fades, but slowly: from $13.4\%$ to $16.4\%$ to $17.0\%$ while $x$ grows by a factor of a thousand. A correction that slow looks like a power of $1/\log x$, not a power of $x$. That points to Cram\'er's coins, where $\log x$ is the scale of everything.
+
+\subsection*{The model that works: coins in order}
+Use Cram\'er's coins from Chapter~\ref{ch:oc-models}, but let them see the factors $2$ and $5$. An integer $n$ prime to $10$ is prime with probability $\frac{10}{\varphi(10)}\cdot\frac1{\log n}=\frac{2.5}{\log n}$, and an integer that shares a factor with $10$ is never prime. Now walk upwards from a prime $p$ ending in $1$. The candidates come in a fixed order: $p+2$ ends in $3$, $p+6$ in $7$, $p+8$ in $9$, and only then $p+10$ ends in $1$. The cycle repeats every $10$. The next prime is the first candidate whose coin comes up heads. A $1$ has to wait for three other digits to fail first.
+
+Put $q=2.5/\log p$. The next prime ends in $1$ exactly when the first head falls on the fourth candidate of some cycle, so the probability is
+\[
+\sum_{j\ge0}(1-q)^{4j}(1-q)^3q=\frac{q(1-q)^3}{1-(1-q)^4}.
+\]
+For $p$ near $10^6$, $q=2.5/\log10^6\approx0.181$, and the formula gives $18.1\%$. Averaged over the actual primes $p\equiv1\pmod{10}$ below $10^6$, with $q=2.5/\log p$ for each one, the model gives $17.4\%$. As $x$ grows, $q$ tends to $0$, every factor $(1-q)$ tends to $1$, and the probability tends to $\frac14$. So the model explains both the bias and its slow decay.
+
+\subsection*{A sharper check}
+The same model can know about $3$ and $7$ as well. Allow only candidates prime to $210=2\cdot3\cdot5\cdot7$, and raise the probability to $\frac{210}{\varphi(210)}\cdot\frac1{\log n}$. Now the candidates after $p$ depend on $p\bmod210$, and the average over the primes below $10^6$ is $16.2\%$, against the true $16.4\%$. With only $2$, $3$ and $5$ it is $16.5\%$. Each small prime added to the model moves it towards the data. This is the $W$-trick of Chapter~\ref{ch:oc-pseudorandom} in miniature, and the corrections it makes are the singular series of Chapter~\ref{ch:oc-short}. Lemke Oliver and Soundararajan derived the bias from the Hardy--Littlewood conjectures in this way, with a main correction of size $\frac{\log\log x}{\log x}$. Their explanation is a heuristic, not a theorem.
+
+\subsection*{What the investigation used}
+Look at what did the work. The first model had the right density and the wrong order. The order came from a fact about the integers, not about primes: the four residues prime to $10$ occur in a fixed cycle. The size of the effect came from $\log x$, the same scale as in Cram\'er's model, and the last refinement came from the local factors. None of this is proved. The equidistribution of single digits is a theorem. The bias for pairs is a conjecture with a convincing model behind it, and a computer can test that model at every height it reaches.
 
 \section*{Before any model}
 
@@ -34,7 +59,7 @@ A problem in a chapter comes with its model attached. A problem in the wild does
 \begin{description}
 \item[Does it correlate with a character?] Measure its $U^2$ norm: its fourth power is the sum of the fourth powers of the Fourier coefficients (Proposition~\ref{prop:u2corr}). If it is small, the set has the right number of three-term progressions (Theorem~\ref{thm:u2count}). Check: $\{0,1,2\}$ in $\Z/7$.
 \item[Is it the primes?] They fail $U^2$ because of small residues. Remove them with the $W$-trick, then compare with Proposition~\ref{prop:local3}. Check: the eight residues prime to $30$.
-\item[Is it a multiplicative function?] Compare with a Steinhaus or Rademacher random multiplicative function (Chapter~\ref{ch:oc-multiplicative}). In the Steinhaus model the partial sums have mean square $x$, but their fourth moment is $\frac{12}{\pi^2}x^2\log x$, not $2x^2$: the sums are not Gaussian (Theorem~\ref{thm:fourth}).
+\item[Is it a multiplicative function?] Compare with a Steinhaus or Rademacher random multiplicative function (Chapter~\ref{ch:oc-multiplicative}). In the Steinhaus model the partial sums have mean square $x$, but their fourth moment is $\frac{12}{\pi^2}x^2\log x$, not $2x^2$, too large for a Gaussian (Theorem~\ref{thm:fourth}). Exercise~\ref{ex:notgauss} turns this into a proof that the sums are not Gaussian.
 \end{description}
 
 \section*{Random groups and random matrices}

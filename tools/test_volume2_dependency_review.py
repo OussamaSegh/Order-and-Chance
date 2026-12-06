@@ -53,8 +53,13 @@ class DependencyReviewChecks(unittest.TestCase):
         # backward pointer (Eisenstein to ch:reciprocity): 589 references.
         # Loop 2 (same day) adds figure pointers for five unreferenced figures
         # and other backward citations: 597 references, 242 forward uses.
-        self.assertEqual(result['references'], 597)
-        self.assertEqual(result['reviewed_forward_uses'], 242)
+        # The 2026-12-06 series-review fixes rewrite the field guide's worked
+        # investigation, which cites ch:primes, prop:order, thm:wilson and
+        # ch:gaussian (all backward from the back matter): 601 references.
+        # Moving the Euclid squares figure after the slowest-pair example (layout fix)
+        # makes its in-text mention one more reviewed forward use: 243.
+        self.assertEqual(result['references'], 601)
+        self.assertEqual(result['reviewed_forward_uses'], 243)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):

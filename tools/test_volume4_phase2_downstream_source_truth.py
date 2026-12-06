@@ -150,7 +150,7 @@ class TestDownstreamSourceTruth(unittest.TestCase):
         self.assertNotIn("Volume~4, Proposition~1.8", stein)
         self.assertIn("Volume~4, Exercise~1.1", stein)
         self.assertNotIn("Volume~4, Theorem~4.7", large)
-        self.assertIn(r"\theta_x=\ln\frac{x(1-p)}{p(1-x)}", large)
+        self.assertIn(r"\theta_x=\log\frac{x(1-p)}{p(1-x)}", large)
         self.assertIn("matching lower bound follows", large)
 
     def test_bernoulli_rate_upper_bound_exact_finite_cases(self):

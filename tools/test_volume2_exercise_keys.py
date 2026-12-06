@@ -118,7 +118,7 @@ class TestVolume2ExerciseKeys(unittest.TestCase):
             r"C(M)=\sum_{d\le M}\mu(d)\left\lfloor\frac Md\right\rfloor^2",
             gcd_solution,
         )
-        self.assertIn(r"\sum_{g>G}(\log g)/g^2", gcd_solution)
+        self.assertIn(r"\sum_{g>G}(\ln g)/g^2", gcd_solution)
         self.assertNotIn(r"\zeta'(2)", gcd_solution)
         self.assertNotIn("later characters chapter",
                          section(chapter5, "exercise", "pb:gcdmean"))
@@ -221,8 +221,8 @@ class TestVolume2ExerciseKeys(unittest.TestCase):
             content("ch05-primitive-roots"), "solution", "pb:gcdmean"
         )
         self.assertIn(r"H_{\lfloor N/h\rfloor}", text)
-        self.assertIn(r"\frac{\log N}{\zeta(2)}+O(1)", text)
-        self.assertIn(r"\log(2M)", text)
+        self.assertIn(r"\frac{\ln N}{\zeta(2)}+O(1)", text)
+        self.assertIn(r"\ln(2M)", text)
         self.assertNotIn("A(t):=", text)
         for n in (10, 30, 60):
             phi = [

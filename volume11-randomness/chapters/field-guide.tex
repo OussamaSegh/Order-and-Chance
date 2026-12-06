@@ -1,7 +1,40 @@
 \chapter*{Field Guide to Randomness}
 \addcontentsline{toc}{chapter}{Field Guide to Randomness}
 
-A problem in a chapter comes with its tool attached. A problem in the wild does not. This guide is for the second kind. Each entry starts with the question you are facing, says which method answers it, and points to the place in the book where the method is proved. Where it helps, a small check follows that you can do by hand.
+Each cereal box holds one of $50$ coupons, all equally likely. How many boxes do you open before you have all fifty? The mean is $50(1+\frac12+\dots+\frac1{50})\approx225$, and that part is a classroom exercise. The real question is the spread. Could it take $350$ boxes? Could it take $100$? No chapter of this book asks, and the obvious tool gives the wrong answer. The first section below works the problem through, wrong turn included. After it comes a list. Each entry starts with the question you are facing, says which method answers it, and points to the place in the book where the method is proved. Where it helps, a small check follows that you can do by hand.
+
+\section*{Fifty coupons}
+
+Write $T$ for the number of boxes. After $k-1$ distinct coupons, each box is new with probability $p_k=\frac{n-k+1}n$, so the wait $G_k$ for the $k$-th new coupon is geometric with mean $1/p_k$. The waits are independent, and $T=G_1+\dots+G_n$. For $n=50$ the mean is $50H_{50}=224.96$.
+
+\emph{Find the scale.} A geometric wait with success probability $p$ has variance $(1-p)/p^2$. Adding over $k$, with $j=n-k+1$,
+\[
+\operatorname{Var}T=\sum_{j=1}^n\Bigl(\frac{n^2}{j^2}-\frac nj\Bigr)=3837.9\quad(n=50),
+\]
+so the standard deviation is about $62$. For large $n$ it is close to $n\pi/\sqrt6$, so the spread grows like $n$ itself.
+
+\emph{A first attempt: the bell curve.} $T$ is a sum of fifty independent pieces, so try the central limit theorem. It predicts that $T$ falls more than two standard deviations below the mean, at $101$ boxes or fewer, with probability $0.023$, and more than two above, at $349$ or more, with the same probability. The exact values are $0.0002$ and $0.043$. One side is a hundred times too large, the other half the truth.
+
+\emph{What went wrong.} Look at the pieces. The last coupon is found with probability $\frac1{50}$ per box, and its wait alone has variance $50^2-50=2450$, which is $64\%$ of the total. The Lindeberg--Feller theorem (Theorem~\ref{thm:feller}) assumes that no single piece carries a fixed share of the variance. Here one piece carries most of it. As $n\to\infty$ its share tends to $6/\pi^2\approx0.61$, and the theorem says nothing. The method that fits is not the one for sums.
+
+\emph{The change of view: count what is missing.} You have every coupon after $t$ boxes exactly when no coupon is missing. Let $M_t$ be the number of missing coupons. A given coupon is missing with probability $(1-\frac1n)^t$, so $\mathbb EM_t=n(1-\frac1n)^t$. Put $t=n\log n+cn$. Then $\mathbb EM_t\approx ne^{-t/n}=e^{-c}$: a few rare events, each depending on all the boxes but only weakly on each other. That is the Poisson picture of Chapter~6, and it predicts
+\[
+P(T\le n\log n+cn)=P(M_t=0)\approx\exp(-e^{-c}).
+\]
+
+\emph{The proof.} Here the missing-coupon events are not locally dependent, so Theorem~\ref{thm:chenstein} does not apply as stated. Inclusion and exclusion does the job directly. A fixed set of $k$ coupons is missing after $t$ boxes with probability $(1-\frac kn)^t$, so
+\[
+P(M_t=0)=\sum_{k=0}^n(-1)^k\binom nk\Bigl(1-\frac kn\Bigr)^t .
+\]
+Take $t=t_n=\lfloor n\log n+cn\rfloor$. The $k$-th term tends to $(-1)^ke^{-kc}/k!$, because $\binom nk\sim n^k/k!$ and $t_n\log(1-\frac kn)=-k\log n-kc+o(1)$. It is also bounded: $\binom nk\le n^k/k!$ and $1-x\le e^{-x}$ give $\binom nk(1-\frac kn)^{t_n}\le\frac{n^k}{k!}e^{-kt_n/n}\le e\cdot\frac{e^{-kc}}{k!}$, since $t_n\ge n\log n+cn-1$ and $k\le n$. These bounds add up to a finite sum, so dominated convergence for series lets the limit pass inside, and
+\[
+P(T\le n\log n+cn)\to\sum_{k\ge0}\frac{(-e^{-c})^k}{k!}=\exp(-e^{-c}).
+\]
+The limit is Gumbel's law, not the Gaussian.
+
+\emph{A check.} For $n=50$, $n\log n=195.6$. At $t=250$, $c=5-\log50=1.088$ and the limit gives $\exp(-e^{-1.088})=0.714$; the exact sum gives $0.721$. The limit's median is $c=-\log\log2$, that is $t=213.9$; the exact median is $214$. The skew of the bell-curve test is there too: the law has a long right tail and almost no left tail.
+
+\emph{What carries over.} When a sum of independent pieces refuses the bell curve, check whether one piece carries a fixed share of the variance. When the event is ``nothing is left'', count what is left, and compare that count with a Poisson law. The swap shuffle of Chapter~13 uses the same count: a card untouched after $t$ swaps is a missing coupon, and the $\frac12n\log n$ of the cutoff comes from here.
 
 \section*{Before any method}
 
