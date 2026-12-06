@@ -4,9 +4,26 @@ One modulus at a time, the Riemann hypothesis is out of reach.\\
 Can it be true on average, over all the moduli up to $\sqrt x$?
 \end{center}
 
-In 1941, in a two-page note in the \emph{Doklady} of the Soviet Academy, Yuri Linnik asked how often the least quadratic non-residue modulo a prime $p$ can be large. Vinogradov had shown in 1927 that it is at most a little more than $p^{0.3}$; the truth is believed to be $O(\log^2p)$, and nobody could, or can, prove anything like that for a single $p$. Linnik proved that it is true for \emph{almost all} $p$, in a strong sense: for each $\varepsilon>0$, only a bounded number of primes $p\le x$ have no non-residue below $x^\varepsilon$. His method sifted the integers by about half of the residue classes modulo each prime, far more than Brun's sieve removes, and he called it the \emph{large sieve}. Alfréd Rényi, who spent 1946--47 in Leningrad with Linnik, turned it into a general principle; Klaus Roth and Enrico Bombieri sharpened it in 1965 into an inequality of the kind proved in Volume~6, Theorem~8.8.
+Sort the primes up to $10\,000$ by their remainder modulo $7$. The prime $7$ is alone in the class $0$. The other $1228$ primes fall into the six classes $1,2,\dots,6$, and Figure~\ref{c4:fig:progressions} shows the counts:
+\[
+203,\quad203,\quad209,\quad202,\quad211,\quad200.
+\]
+A fair share would be $\frac{1228}6\approx204.7$. Every class is within $7$ of it. Dirichlet's theorem, in the strong form of Siegel and Walfisz, says that this evenness persists for every fixed modulus as $x$ grows.
 
-Bombieri then used it to prove the theorem that bears his name with that of Askold Vinogradov, who found it independently the same year: the primes are well distributed in the progressions modulo $q$, with an error as good as the generalised Riemann hypothesis would give, for \emph{almost all} $q$ up to $\sqrt x$. Bombieri received the Fields Medal in 1974. The proof we give is Robert Vaughan's from 1977, which cuts $\Lambda$ into pieces that are either short or bilinear; it has become the template for every later theorem of this kind, including the ones that, in Chapters~\ref{ch:gpy} and~\ref{ch:maynard}, will produce bounded gaps between primes.
+\begin{figure}[ht]
+\centering
+\fig{c04-progressions}
+\caption{The $1228$ primes up to $10^4$ other than $7$, sorted by their class modulo $7$. The dashed line is the fair share $\frac{1228}6$. No class is off by more than $7$. The vertical axis starts at $190$, so the differences look larger than they are.}
+\label{c4:fig:progressions}
+\end{figure}
+
+Now ask the same question for all moduli at once. Take $x=10^7$ and every $q\le\sqrt x$, that is $q\le3162$. For each $q$, weigh each prime $p$ by $\log p$, and record the worst class: the largest error $|\theta(x;q,a)-\frac x{\varphi(q)}|$ over the $a$ prime to $q$. The main terms $\frac x{\varphi(q)}$ add up to about $15.6x$. The worst errors add up to only $0.26x$. Some moduli are worse than others, but on average the primes are spread almost as evenly as the Riemann hypothesis for every $L$-function would predict.
+
+Nobody can prove that for one large modulus. The theorem of this chapter proves it on average. It needs three tools. The \emph{large sieve} bounds many character sums at once: one character sum can be large, but not all of them together. \emph{Vaughan's identity} cuts the primes into pieces that the large sieve can handle. And \emph{Siegel's theorem} from Chapter~\ref{ch:siegel} looks after the few small moduli that the large sieve cannot reach.
+
+The large sieve began with a different question. In 1941, in a short note in the \emph{Doklady} of the Soviet Academy, Yuri Linnik asked how often the least quadratic non-residue modulo a prime can be large. He sifted the integers by about half of the classes modulo each prime, far more than Brun's sieve removes, and called the method the large sieve. Klaus Roth and Enrico Bombieri turned it into the sharp inequality of Volume~6, Theorem~8.8, in 1965.
+% PORTRAIT: Enrico Bombieri — his 1965 theorem on primes in progressions on average is the goal of this chapter.
+In the same year Bombieri, and independently Askold Vinogradov, proved the theorem on progressions. The proof we give is Robert Vaughan's from 1977. It is the template for later results of the same kind, including the ones that give bounded gaps between primes in Chapters~\ref{ch:gpy} and~\ref{ch:maynard}.
 
 \begin{reminder}[from Volume~6 and Chapter~\ref{ch:siegel}]
 \emph{Characters} (Volume~6, Chapter~3). For $\chi$ modulo $q$ and $(a,q)=1$, $\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\chi(n)=\mathbf 1_{n\equiv a\,(q)}$, and $\sum_{n\bmod q}\chi(n)=0$ for $\chi\ne\chi_0$ (Proposition~3.1). Every $\chi$ is induced by exactly one primitive character $\chi^*$, modulo the conductor of $\chi$, which divides $q$ (Proposition~3.4). For $\chi$ primitive modulo $q$, $\sum_{a=1}^q\chi(a)e(\frac{an}q)=\overline{\chi(n)}\tau(\chi)$ for every $n$, with $|\tau(\chi)|=\sqrt q$ (Theorem~3.5); here $e(t)=e^{2\pi it}$. \emph{Pólya--Vinogradov} (Theorem~11.11): for $\chi$ primitive modulo $q>1$, $|\sum_{M<n\le M+N}\chi(n)|\le\sqrt q(1+\log q)$.
@@ -20,7 +37,28 @@ Throughout, $\psi(y,\chi)$ is the sum of $\Lambda(n)\chi(n)$ over $n\le y$, $\ps
 
 \section{The large sieve for characters}
 
-The large sieve of Volume~6 is about exponential sums at the fractions $\frac aq$. Gauss sums translate it into a statement about character sums, at almost no cost.
+The large sieve of Volume~6 is about exponential sums $S(\alpha)=\sum_na_ne(n\alpha)$ evaluated at the fractions $\frac aq$ with $q\le Q$. Its strength comes from one fact about those fractions: they are far apart.
+
+\begin{examplex}[the fractions with denominator at most $5$]\label{c4:eg:farey}
+In $[0,1]$ the reduced fractions $\frac aq$ with $q\le5$ are
+\[
+0,\ \tfrac15,\ \tfrac14,\ \tfrac13,\ \tfrac25,\ \tfrac12,\ \tfrac35,\ \tfrac23,\ \tfrac34,\ \tfrac45,\ 1.
+\]
+The closest neighbours are $\frac15$ and $\frac14$, at distance $\frac14-\frac15=\frac1{20}$, and the mirror pair $\frac34,\frac45$. Every other gap is larger. For instance $\frac13-\frac14=\frac1{12}$ and $\frac25-\frac13=\frac1{15}$. Figure~\ref{c4:fig:farey} draws them.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c04-farey}
+\caption{The fractions $\frac aq$ in $[0,1]$ with $q\le5$; a longer stroke means a smaller denominator. The smallest gap, $\frac1{20}$, is between $\frac15$ and $\frac14$ and between $\frac34$ and $\frac45$. Fractions with denominators up to $Q$ are always at least $\frac1{Q^2}$ apart.}
+\label{c4:fig:farey}
+\end{figure}
+
+\begin{think}
+The smallest gap for $q\le5$ is $\frac1{20}=\frac1{4\cdot5}$. Guess the smallest possible gap between two different fractions $\frac aq$ and $\frac{a'}{q'}$ with $q,q'\le Q$.
+\end{think}
+
+The gap is at least $\frac1{qq'}$, so at least $\frac1{Q^2}$. Indeed $\frac aq-\frac{a'}{q'}=\frac{aq'-a'q}{qq'}$, and the numerator is a non-zero integer. So the roughly $Q^2$ fractions are spread out like $Q^2$ evenly spaced points, and a sum of length $N$ cannot be large at all of them. That is the inequality $\sum_{q\le Q}\sum_{(a,q)=1}|S(\frac aq)|^2\le(\pi N+Q^2)\sum|a_n|^2$ recalled above. Gauss sums turn it into a statement about characters, at almost no cost.
 
 \begin{theorem}[the multiplicative large sieve]\label{thm:lschar}
 Let $Q\ge1$, $M\ge0$ and $N\ge1$ be integers, and $a_n$ complex numbers for $M<n\le M+N$. Then
@@ -44,7 +82,26 @@ Now add the non-negative terms of the non-primitive characters and expand the sq
 Divide by $\varphi(q)$ and sum over $q\le Q$. For $Q\ge2$, Volume~6, (8.1) concludes. For $Q=1$ the left side is $|\sum_na_n|^2\le N\sum|a_n|^2$ by Cauchy--Schwarz.
 \end{proof}
 
-The weight $\frac q{\varphi(q)}\ge1$ is a small bonus; what matters is the shape. There are roughly $Q^2$ primitive characters with conductor up to $Q$ (Exercise~\ref{ex:lssharp} shows there are at least $\gg\frac{Q^2}{\log Q}$), and the theorem says that, on average over all of them, a character sum of length $N$ is no larger than $\sqrt N\|a\|$, the size of a random sum, as soon as $Q^2\le N$. A single character can correlate perfectly with a sequence; a large family cannot all do so at once.
+The weight $\frac q{\varphi(q)}\ge1$ is a small bonus. What matters is the shape. There are roughly $Q^2$ primitive characters with conductor up to $Q$ (Exercise~\ref{ex:lssharp} shows there are $\gg\frac{Q^2}{\log Q}$). When $Q^2\le N$, the theorem says that on average over all of them a character sum of length $N$ is no larger than $\sqrt N\|a\|$, where $\|a\|^2=\sum|a_n|^2$. That is the size of a sum with random signs. Here is the theorem at work on the primes themselves.
+
+\begin{examplex}[$\psi(1000,\chi)$ for the conductors up to $40$]\label{c4:eg:lsdemo}
+Take $a_n=\Lambda(n)$ for $n\le1000$ and $Q=40$. There are $285$ primitive characters with conductor at most $40$, counting the trivial character modulo $1$. For it, the sum is $\psi(1000)=996.7$. For the other $284$, the sums $|\psi(1000,\chi)|$ have root mean square $32.3$, close to $\sqrt{1000}\approx31.6$, and the largest is $80.7$. Figure~\ref{c4:fig:lsdemo} plots them all.
+
+Now compare the two sides of Theorem~\ref{thm:lschar}. Here $\sum_{n\le1000}\Lambda(n)^2=5774.2$, so the right side is $(1000\pi+1600)\cdot5774.2\approx2.74\cdot10^7$. On the left, the trivial character gives $996.7^2\approx9.93\cdot10^5$ and the $284$ others add $3.95\cdot10^5$, a total of $1.39\cdot10^6$. The inequality holds with a factor $20$ to spare.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c04-lsdemo}
+\caption{The values $|\psi(1000,\chi)|$ for the $284$ non-trivial primitive characters with conductor $q\le40$, one dot each, against $q$. They cluster around the dashed line $\sqrt{1000}$. The trivial character, $q=1$, is off the scale at $996.7$. The large sieve says that only a few characters can be far above the line.}
+\label{c4:fig:lsdemo}
+\end{figure}
+
+\begin{think}
+Fix a primitive character $\chi_1$ modulo $37$ and take $a_n=\overline{\chi_1}(n)$ for $n\le1000$. How large is the term of $\chi_1$ itself on the left of Theorem~\ref{thm:lschar}? What does the theorem then say about all the other characters?
+\end{think}
+
+The sum for $\chi_1$ is $\sum_{n\le1000}|\chi_1(n)|^2$, the number of $n\le1000$ prime to $37$, which is $1000-27=973$. Its term is $\frac{37}{36}\cdot973^2\approx9.73\cdot10^5$. The right side is $(1000\pi+1600)\cdot973\approx4.61\cdot10^6$. So $\chi_1$ alone uses a fifth of the room, and the other $284$ characters share the rest. A single character can correlate perfectly with a sequence. A large family of characters cannot all do so at once.
 
 Two elementary sums will be used repeatedly.
 
@@ -67,9 +124,28 @@ Finally, $\tau(p^a)^2=(a+1)^2\le\binom{a+3}3=\tau_4(p^a)$, because $(a+2)(a+3)-6
 since every factorisation $m=a_1a_2a_3a_4$ with $m\le N$ has all $a_i\le N$.
 \end{proof}
 
+The constant $e$ in the lemma is generous. The product $\prod_p\bigl(1+\frac1{p(p-1)}\bigr)$ in its proof is $1.92$ already after the primes up to $19$ (Figure~\ref{fig:v14-extra-04-a}), and its full value is $1.9435\ldots$ (Exercise~\ref{ex:phisum}). Any constant will do below.
+
+\begin{figure}[ht]
+\centering
+\fig{v14c04-product}
+\caption{The partial products $\prod_{p\le y}\bigl(1+1/(p(p-1))\bigr)$ for $y$ from $2$ to $19$. The last value is $1.923$. The dashed line is $e$, the bound in the proof of Lemma~\ref{lem:phisum}.}
+\label{fig:v14-extra-04-a}
+\end{figure}
+
 \section{Vaughan's identity and bilinear forms}
 
-To bound $\psi(y,\chi)=\sum_{n\le y}\Lambda(n)\chi(n)$ on average over $\chi$, we would like to apply Theorem~\ref{thm:lschar} to the sequence $\Lambda(n)$; but that only gives the mean square of the $\psi(y,\chi)$, about $x\log x\cdot(x+Q^2)$, which is far too big to say anything about each one. The large sieve is powerful for \emph{products}: if a sum factors as $\sum_ma_m\chi(m)\cdot\sum_nb_n\chi(n)$, Cauchy--Schwarz and the large sieve applied to each factor give a saving from both. Vaughan's identity writes $\Lambda$ as a sum of pieces that are either short or have this product shape.
+We want to bound $\psi(y,\chi)=\sum_{n\le y}\Lambda(n)\chi(n)$ on average over $\chi$. The first idea is to apply Theorem~\ref{thm:lschar} to $a_n=\Lambda(n)$, $n\le x$. Since $\sum_{n\le x}\Lambda(n)^2\le\psi(x)\log x$, the right side is about $(x+Q^2)\,x\log x$. When $Q^2\approx x$ there are about $Q^2$ characters, so a typical $|\psi(x,\chi)|$ is at most about $\sqrt{x\log x}$. That looks excellent. But the theorem on progressions adds up $\frac1{\varphi(q)}|\psi(x,\chi)|$ over all the characters, and through Cauchy--Schwarz this bound only gives about $x\sqrt{\log x}$, worse than the trivial bound $x$ (Exercise~\ref{c4:ex:naive}). It also says nothing about the maximum over $y\le x$.
+
+The large sieve does better on \emph{products}. If a sum factors as $\sum_ma_m\chi(m)\cdot\sum_nb_n\chi(n)$, then Cauchy--Schwarz and the large sieve on each factor give a saving from both. So we want to write $\Lambda$ as a combination of products. The simplest such formula is $\Lambda=\mu*\log$.
+
+\begin{examplex}[$\Lambda=\mu*\log$ at $n=12$ and $n=8$]\label{c4:eg:mulog}
+The identity $\Lambda(n)=\sum_{bd=n}\mu(b)\log d$ comes from $-\frac{\zeta'}\zeta=\frac1\zeta\cdot(-\zeta')$. At $n=12$ the squarefree divisors are $b=1,2,3,6$, and
+\[
+\log12-\log6-\log4+\log2=\log\frac{12\cdot2}{6\cdot4}=0=\Lambda(12).
+\]
+At $n=8$ only $b=1,2$ count, and $\log8-\log4=\log2=\Lambda(8)$. In both, $b$ runs over \emph{all} the divisors, up to $n$ itself. For a sum over $n\le x$ that means a Möbius variable $b$ as long as $x$, whose sum we cannot control. Vaughan's identity cuts $b$ off at a level $V$ and pays for the cut with a bilinear term.
+\end{examplex}
 
 \begin{lemma}[Vaughan, 1977]\label{lem:vaughan}
 Let $U,V\ge1$. For every $n\ge1$, $\Lambda(n)=a_1(n)+a_2(n)+a_3(n)+a_4(n)$, where
@@ -89,7 +165,20 @@ For $\operatorname{Re}s>1$ let $F(s)=\sum_{m\le U}\Lambda(m)m^{-s}$ and $G(s)=\s
 as one checks by expanding the last product: it is $-\frac{\zeta'}\zeta+\zeta'G-F+\zeta FG$. All four terms are absolutely convergent Dirichlet series, and the coefficients of $F$, $-\zeta'G$ and $-\zeta FG$ are $a_1$, $a_2$, $a_3$. For the last, $-\frac{\zeta'}\zeta-F=\sum_{k>U}\Lambda(k)k^{-s}$, and the coefficient of $m^{-s}$ in $1-\zeta G$ is $\mathbf 1_{m=1}-\sum_{b\mid m,\,b\le V}\mu(b)=\sum_{b\mid m,\,b>V}\mu(b)=c(m)$, using $\sum_{b\mid m}\mu(b)=\mathbf 1_{m=1}$; so $c(m)=0$ for $m\le V$ and the product has coefficients $a_4$. By uniqueness of the coefficients of an absolutely convergent Dirichlet series (Volume~5, Proposition~10.2), the identity holds coefficient by coefficient. Finally $|c(m)|$ is at most the number of divisors of $m$.
 \end{proof}
 
-The pieces $a_1$, $a_2$ and the part of $a_3$ with $bc\le U$ are \emph{type~I}: a smooth variable $d$ runs freely, so the sum over $d$ of $\chi(d)$ or $\chi(d)\log d$ is a complete character sum, controlled by Pólya--Vinogradov. The rest of $a_3$ and all of $a_4$ are \emph{type~II}: both variables are longer than $U$, and we treat them as bilinear forms.
+Before using the identity, check it on one integer where every piece shows up.
+
+\begin{examplex}[the four pieces at $n=20$]\label{c4:eg:twenty}
+Take $U=V=3$ and $n=20$, so that $\Lambda(20)=0$. Since $20>U$, $a_1(20)=0$. The divisors $b\le3$ of $20$ are $1$ and $2$, so $a_2(20)=\log20-\log10=\log2$. In $a_3$ the triples $bcd=20$ with $b\le3$, $c\le3$ and $\Lambda(c)\ne0$ are $(1,2,10)$ and $(2,2,5)$, which give $-(\log2-\log2)=0$. In $a_4$, the factorisations $20=km$ with $k>3$ and $m>3$ are $4\cdot5$ and $5\cdot4$. Here $c(5)=\mu(5)=-1$, while $c(4)=\mu(4)=0$, so $a_4(20)=\Lambda(4)c(5)=-\log2$. The total is $0+\log2+0-\log2=0$, as it should be.
+\end{examplex}
+
+The pieces $a_1$, $a_2$ and the part of $a_3$ with $bc\le U$ are \emph{type~I}. A smooth variable $d$ runs freely, so the sum over $d$ of $\chi(d)$ or $\chi(d)\log d$ is a plain character sum, controlled by Pólya--Vinogradov. The rest of $a_3$ and all of $a_4$ are \emph{type~II}. Both variables are longer than $U$, and we treat them as bilinear forms. Figure~\ref{c4:fig:hyperbola} shows the split.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-hyperbola}
+\caption{The pairs $(m,n)$ with $mn\le x$, in logarithmic coordinates. When one variable is shorter than $U$ (shaded blue), the other runs freely and a character sum over it is controlled by Pólya--Vinogradov: type~I. When both are longer (shaded red), the sum is a bilinear form and the large sieve takes over: type~II.}
+\label{c4:fig:hyperbola}
+\end{figure}
 
 \begin{proposition}[bilinear forms]\label{prop:bilinear}
 There is an absolute constant $C_8$ such that the following holds. Let $x\ge2$, $Q\ge1$, $M,N\ge1$ with $MN\le x$, and let $a_m$, $b_n$ be complex numbers supported on the integers $m\in\left]M,2M\right]$ and $n\in[1,N]$. Then
@@ -123,6 +212,14 @@ and $C_8=15$ will do, since $\log4x\ge2$.
 
 \section{The main estimate}
 
+Now put the pieces together. For each primitive $\chi$ modulo $q\le Q$, Vaughan's identity splits $\psi(y,\chi)$ into type~I sums, bounded one character at a time by Pólya--Vinogradov, and type~II sums, bounded on average by Proposition~\ref{prop:bilinear}. The only choice left is the cut-off $U=V$.
+
+\begin{think}
+Ignore logarithms. A type~I piece costs about $U\sqrt q$ for each character, so about $UQ^{5/2}$ in all. The type~II pieces cost about $x+\frac{Qx}{\sqrt U}+QU\sqrt x+Q^2\sqrt x$. For a fixed $Q\le x^{1/3}$, which $U$ would you choose?
+\end{think}
+
+The terms $QU\sqrt x$ and $\frac{Qx}{\sqrt U}$ pull in opposite directions, and they are equal when $U^{3/2}=\sqrt x$, that is $U=x^{1/3}$. Both are then $Qx^{5/6}$, and the type~I cost $x^{1/3}Q^{5/2}$ is at most $\sqrt xQ^2$. For $Q$ beyond $x^{1/3}$ the term $Q^2\sqrt x$ dominates whatever we do, and $U=\frac x{Q^2}$ keeps the others below it. The proof makes this precise.
+
 \begin{theorem}\label{thm:mainest}
 There is an absolute constant $C_9$ such that, for $x\ge3$ and $1\le Q\le\sqrt x$,
 \[
@@ -151,11 +248,36 @@ using $\sqrt{u+v}\le\sqrt u+\sqrt v$ and $MN=x$. In $S_3''$, $U\le M<U^2$, so $Q
 \emph{The choice of $U$.} If $Q\le x^{1/3}$, then $U=x^{1/3}$: $QU\sqrt x=\frac{Qx}{\sqrt U}=Qx^{5/6}$, and $UQ^{5/2}=x^{1/3}Q^{1/2}Q^2\le x^{1/2}Q^2$. If $x^{1/3}<Q\le\sqrt x$, then $U=\frac x{Q^2}$: $\frac{Qx}{\sqrt U}=Q^2\sqrt x$, $QU\sqrt x=\frac{x^{3/2}}Q<x^{7/6}<Q^2\sqrt x$, and $UQ^{5/2}=xQ^{1/2}\le Q^2\sqrt x$ because $Q^{3/2}\ge\sqrt x$. In both cases the bracket is $\ll x+x^{5/6}Q+x^{1/2}Q^2$.
 \end{proof}
 
-Compare with what each character could give alone. A single $\psi(x,\chi)$ is trivially at most $\psi(x)\approx x$; the generalised Riemann hypothesis would give $\sqrt x\log^2x$. The theorem gives, for the roughly $Q^2$ primitive characters with conductor up to $Q$, an \emph{average} of $\frac{x}{Q^2}+\frac{x^{5/6}}Q+\sqrt x$, up to logarithms: for $x^{1/4}\le Q\le\sqrt x$ that is within logarithms of the Riemann hypothesis, without a single zero in sight.
+Compare with what each character could give alone. A single $\psi(x,\chi)$ is trivially at most $\psi(x)\approx x$. The generalised Riemann hypothesis would give $\sqrt x\log^2x$. The theorem gives an \emph{average} over the roughly $Q^2$ primitive characters with conductor up to $Q$. Up to logarithms, that average is
+\[
+\frac x{Q^2}+\frac{x^{5/6}}Q+\sqrt x.
+\]
+At $x=10^{12}$ and $Q=10^6$ the three terms are $1$, $10^4$ and $10^6$. So the average is about $\sqrt x$, a millionth of the trivial bound. For $x^{1/4}\le Q\le\sqrt x$ the average is within logarithms of the Riemann hypothesis, and no zero of any $L$-function was used.
 
 \section{The Bombieri--Vinogradov theorem}
 
-The small moduli are not covered by the large sieve, but they are covered by Siegel's theorem.
+Go back to the primes in progressions. For one modulus $q$, write
+\[
+E(x;q)=\max_{(a,q)=1}\Bigl|\theta(x;q,a)-\frac x{\varphi(q)}\Bigr|,
+\]
+the error in the worst class. Here are a few moduli at one height.
+
+\begin{examplex}[single moduli at $x=10^7$]\label{c4:eg:moduli}
+The main term $\frac x{\varphi(q)}$ and the worst error $E(x;q)$ at $x=10^7$ are:
+\begin{center}
+\begin{tabular}{rrrrr}
+$q$ & $\varphi(q)$ & $x/\varphi(q)$ & $E(x;q)$ & ratio\\\hline
+$3$ & $2$ & $5\,000\,000$ & $3665$ & $0.0007$\\
+$7$ & $6$ & $1\,666\,667$ & $2446$ & $0.0015$\\
+$100$ & $40$ & $250\,000$ & $1689$ & $0.0068$\\
+$1000$ & $400$ & $25\,000$ & $1160$ & $0.046$\\
+$3000$ & $800$ & $12\,500$ & $798$ & $0.064$
+\end{tabular}
+\end{center}
+The error shrinks slowly as $q$ grows, and the main term shrinks fast, so the relative error grows. Yet at $q=3000$ the worst of the $800$ classes is still within $7\%$ of its share. Summed over all $3162$ moduli $q\le\sqrt x$, the errors give $0.26x$, as in the opening of the chapter.
+\end{examplex}
+
+The theorem says that this sum is $O(x/(\log x)^A)$ for $q$ up to $\sqrt x$ divided by a power of $\log x$. The large moduli come from Theorem~\ref{thm:mainest}. The small moduli are not covered by the large sieve, because the term $\frac x{Q^2}$ there is useless when $Q$ is small. They are covered by Siegel's theorem.
 
 \begin{lemma}\label{lem:smallq}
 For every $D,A>0$ there is a constant $C(D,A)$ such that for $x\ge3$ and every non-principal character $\chi$ modulo $q\le(\log x)^D$, $\max_{y\le x}|\psi(y,\chi)|\le C(D,A)\frac x{(\log x)^A}$. The constant cannot be computed by the proof.
@@ -193,6 +315,22 @@ e(1+\mathcal L)\sum_{1<q_1\le Q}\frac1{\varphi(q_1)}\sum^*_{\chi\bmod q_1}\max_{
 Summed over the blocks, $\sum\frac xR\le\frac{2x}L$ and $\sum R\le2Q$, so the large moduli contribute $\ll(\frac xL+x^{5/6}\mathcal L+\sqrt xQ)\mathcal L^5\ll x\mathcal L^{-A-1}$. Multiplying by $e(1+\mathcal L)$ ends the proof.
 \end{proof}
 
+
+\begin{think}
+The proof of Lemma~\ref{lem:smallq} rests on Siegel's theorem. Where exactly does the constant $C(A)$ become impossible to compute?
+\end{think}
+
+Siegel's bound $1-\beta_1\ge c'(\varepsilon)q^{-\varepsilon}$ is proved in two cases. If no real character has a zero close to $1$, there is nothing to prove. If one does, that character is used to control all the others, and the constant depends on its modulus. The proof cannot tell which case holds, or how large that modulus is (Chapter~\ref{ch:siegel}, Exercise~\ref{ex:ineffective}). So nobody can say how large $c'(\varepsilon)$ is, and every constant built on it, including $C(A)$, inherits the problem. Without Lemma~\ref{lem:smallq} the theorem would hold with a computable constant, but only for $q$ from a power of $\log x$ upward.
+
+Figure~\ref{c4:fig:moduli} puts the theorem next to its neighbours. Figure~\ref{fig:bv} shows the sum over moduli for two values of $x$.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-moduli}
+\caption{Which moduli $q$ each statement reaches, for one large $x$, on a logarithmic scale. Siegel--Walfisz controls every single $q$ up to a power of $\log x$. Bombieri--Vinogradov controls the maximal error on average up to $\sqrt x$, less a power of $\log x$. Barban--Davenport--Halberstam controls the mean square up to $x$. Elliott and Halberstam conjectured that the average over the maximal errors holds up to $x^{1-\varepsilon}$.}
+\label{c4:fig:moduli}
+\end{figure}
+
 \begin{figure}[ht]
 \centering
 \fig{ch04-bv}
@@ -200,7 +338,14 @@ Summed over the blocks, $\sum\frac xR\le\frac{2x}L$ and $\sum R\le2Q$, so the la
 \label{fig:bv}
 \end{figure}
 
-The theorem implies that for most moduli $q\le\sqrt x(\log x)^{-B}$ the primes up to $x$ are equidistributed modulo $q$ with a relative error of a power of $\log x$ (Exercise~\ref{ex:goodmoduli}). For a single modulus, Siegel--Walfisz gives this only for $q\le(\log x)^D$. The generalised Riemann hypothesis would give it for each $q\le\sqrt x(\log x)^{-3}$ (Exercise~\ref{ex:grhbv}); so Bombieri--Vinogradov is often described as ``GRH on average''. In applications one usually needs the version for primes.
+The theorem implies that for most moduli $q\le\sqrt x(\log x)^{-B}$ the primes up to $x$ are equidistributed modulo $q$ with a relative error of a power of $\log x$ (Exercise~\ref{ex:goodmoduli}). For a single modulus, Siegel--Walfisz gives this only for $q\le(\log x)^D$. The generalised Riemann hypothesis would give it for each $q\le\sqrt x(\log x)^{-3}$ (Exercise~\ref{ex:grhbv}); so Bombieri--Vinogradov is often described as ``GRH on average''. The theorem is asymptotic, and $(\log x)^{A+6}$ is a large factor at any height a computer can reach. At $x=e^{60}$ and $A=1$ the level $Q=\sqrt x(\log x)^{-7}$ is between $3$ and $4$, while $\sqrt x>10^{13}$ (Figure~\ref{fig:v14-extra-04-b} and Exercise~\ref{ex:v14-extra-04-2}). The numbers in the example above are evidence for the truth of the statement, not for the size of its constants. In applications one usually needs the version for primes.
+
+\begin{figure}[ht]
+\centering
+\fig{v14c04-level}
+\caption{At $x=e^{60}$ and $A=1$, the level $Q=\sqrt x/(\log x)^7$ is less than $4$, while $\sqrt x=e^{30}$ is greater than $10^{13}$. The horizontal axis is logarithmic.}
+\label{fig:v14-extra-04-b}
+\end{figure}
 
 \begin{corollary}\label{cor:bvpi}
 For every $A>0$, with $Q=\sqrt x(\log x)^{-A-6}$ and $\operatorname{li}(x)=\int_2^x\frac{\dd t}{\log t}$,
@@ -223,7 +368,15 @@ Elliott and Halberstam conjectured in 1968 that Theorem~\ref{thm:bv} holds with 
 
 \section{Variance: Barban, Davenport and Halberstam}
 
-If we ask only for the mean square over all residue classes, rather than the maximum, the large sieve alone suffices, and the range of $Q$ goes all the way up to $x$.
+The maximum over the classes is a demanding measure. A gentler one is the spread of all the classes around their share, and a coin-flip model says what spread to expect.
+
+\begin{examplex}[the $400$ classes modulo $1000$ at $x=10^7$]\label{c4:eg:spread}
+Take $q=1000$ and $x=10^7$. The $400$ classes prime to $1000$ each have the share $\frac x{400}=25\,000$. The deviations $\theta(x;1000,a)-25\,000$ have root mean square $290$. The worst one is $1160$.
+
+Compare with a model in which each prime $p\le x$ picks its class at random, each class with probability $\frac1{400}$. Then $\theta$ in a class is a sum of independent terms $\log p$, each present with probability $\frac1{400}$, and its variance is $\frac1{400}(1-\frac1{400})\sum_{p\le x}(\log p)^2$. Here $\sum_{p\le x}(\log p)^2=1.511\cdot10^8$, close to $x\log x$, so the model predicts a spread of $614$. The true primes are about twice as even as coin flips.
+\end{examplex}
+
+The model's spread is $\sqrt{\frac x{\varphi(q)}\log x}$. The theorem below proves that the true spread is no larger, up to a constant factor and on average over all $q\le Q$, for every $Q$ from $x(\log x)^{-A}$ up to $x$. Only the mean square over all residue classes is asked for, not the maximum, so the large sieve alone suffices, with no Vaughan identity and no type~II sums.
 
 \begin{theorem}[Barban; Davenport and Halberstam, 1966]\label{thm:bdh}
 For every $A>0$ there is $C(A)$ such that for $x\ge3$ and $x(\log x)^{-A}\le Q\le x$,
@@ -246,14 +399,14 @@ Cut the $q_1\in\left]L,Q\right]$ into blocks $\left]R,2R\right]$ with $R=2^{-j-1
 So the block contributes $\ll(j+2)(\frac xR+R)x\mathcal L$. Summing over $j$, $\sum_j(j+2)R\ll Q$, and $\sum_j(j+2)\frac xR\ll\frac xL\mathcal L$, because $\frac xR=\frac{2^{j+1}x}Q$ grows geometrically up to $\frac{2x}L$ and there are at most $\mathcal L$ values of $j$. The total is $\ll Qx\mathcal L+\frac{x^2\mathcal L^2}L=Qx\mathcal L+x^2\mathcal L^{1-A}\ll Qx\mathcal L$.
 \end{proof}
 
-The sum has $\sum_{q\le Q}\varphi(q)$ terms. Volume~6, Theorem~2.6 gives $\sum_{q\le Q}\varphi(q)=\frac3{\pi^2}Q^2+O(Q\log Q)$, and $\frac3{\pi^2}=0.30396\ldots$, about $0.304\,Q^2$. Each term is the square of a deviation, so the theorem says that the typical deviation $|\psi(x;q,a)-\frac x{\varphi(q)}|$ is about $\sqrt{\frac xq\log x}$: the square root of the expected count, times $\sqrt{\log x}$. This is what independent random choices would give, and it holds for $q$ right up to $x$, where a class has only a handful of primes.
+The sum has $\sum_{q\le Q}\varphi(q)$ terms. Volume~6, Theorem~2.6 gives $\sum_{q\le Q}\varphi(q)=\frac3{\pi^2}Q^2+O(Q\log Q)$, about $0.304\,Q^2$. Each term is the square of a deviation. Dividing $Qx\log x$ by $0.304\,Q^2$, the theorem says that the typical deviation $|\psi(x;q,a)-\frac x{\varphi(q)}|$ is at most about $\sqrt{\frac xq\log x}$. That is the coin-flip spread of the example above, and it holds for $q$ right up to $x$, where a class has only a handful of primes.
 
 \begin{remark}[the asymptotic]\label{rem:hooley}
 Montgomery found in 1970 that the sum is in fact $Qx\log Q+O(Qx\log\frac{2x}Q)$ in this range, and Hooley in 1975 found the next term:
 \[
-\sum_{q\le Q}\sum_{(a,q)=1}\Bigl(\psi(x;q,a)-\frac x{\varphi(q)}\Bigr)^2=Qx\log Q-c\,Qx+O\bigl(Q^{5/4}x^{3/4}+x^2(\log x)^{-A}\bigr)\quad[\text{quoted}],
+\sum_{q\le Q}\sum_{(a,q)=1}\Bigl(\psi(x;q,a)-\frac x{\varphi(q)}\Bigr)^2=Qx\log Q-c\,Qx+O\bigl(Q^{5/4}x^{3/4}+x^2(\log x)^{-A}\bigr),
 \]
-with $c=\gamma+\log2\pi+1+\sum_p\frac{\log p}{p(p-1)}=4.1704\ldots$. Figure~\ref{fig:bdh} shows how sharp this is, even at $Q=\frac x{50}$.
+with $c=\gamma+\log2\pi+1+\sum_p\frac{\log p}{p(p-1)}=4.1704\ldots$. We quote it without proof. Figure~\ref{fig:bdh} shows how sharp it is, even at $Q=\frac x{50}$. The main term has $\log Q$, not $\log x$, and that explains the example of the $400$ classes. Going from $Q-1$ to $Q$ adds about $x(\log Q+1-c)$ to the sum, so a single modulus $q$ should contribute about $x(\log q+1-c)$. For $q=1000$ that predicts a spread of $\sqrt{3.74\,x/400}\approx306$, against the observed $290$.
 \end{remark}
 
 \begin{figure}[ht]
@@ -265,7 +418,24 @@ with $c=\gamma+\log2\pi+1+\sum_p\frac{\log p}{p(p-1)}=4.1704\ldots$. Figure~\ref
 
 \section{Linnik's theorem on non-residues}
 
-We end where the large sieve began. For an odd prime $p$, let $n_2(p)$ be the least positive quadratic non-residue modulo $p$; it is a prime, since a product of residues is a residue. Vinogradov's bound is $n_2(p)\ll p^{1/(2\sqrt e)}\log^2p$, Burgess improved the exponent in 1957 to $\frac1{4\sqrt e}+\varepsilon\approx0.152$, and there it has stayed. Under GRH, $n_2(p)<2\log^2p$ (Bach, 1990). Linnik's theorem says that, unconditionally, the exceptions to much stronger bounds are very rare.
+We end where the large sieve began. For an odd prime $p$, let $n_2(p)$ be the least positive quadratic non-residue modulo $p$. It is a prime, since a product of residues is a residue. Start with one prime.
+
+\begin{examplex}[the least non-residue modulo $23$]\label{c4:eg:twentythree}
+The non-zero squares modulo $23$ are
+\[
+1,\ 2,\ 3,\ 4,\ 6,\ 8,\ 9,\ 12,\ 13,\ 16,\ 18.
+\]
+Both $2=5^2-23$ and $3=7^2-2\cdot23$ are squares, so every product $2^i3^j$ is a square too. The integers up to $22$ of that form are $1,2,3,4,6,8,9,12,16,18$, and all of them are on the list. The first number that is not a square is $5$, so $n_2(23)=5$. Figure~\ref{c4:fig:squares23} shows the $3$-smooth numbers piling into the eleven square classes and leaving the other eleven empty.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c04-squares23}
+\caption{The classes modulo $23$ around a circle. The filled classes are the eleven non-zero squares. Since $2$ and $3$ are squares, every number $2^i3^j$ lands in a filled class. If small primes are residues modulo many primes $p$, the smooth numbers are squeezed into half of the classes modulo each of them. Linnik's proof shows that this cannot happen for many $p$ at once.}
+\label{c4:fig:squares23}
+\end{figure}
+
+How large can $n_2(p)$ be? Vinogradov proved in 1927 that $n_2(p)\ll p^{1/(2\sqrt e)}\log^2p$, an exponent of about $0.303$. Burgess improved the exponent in 1957 to $\frac1{4\sqrt e}+\varepsilon\approx0.152$, and there it has stayed. Under GRH, $n_2(p)<2\log^2p$ (Bach, 1990). Linnik's theorem says that, with no hypothesis, the exceptions to much stronger bounds are very rare.
 
 \begin{theorem}[Linnik, 1941]\label{thm:linnik}
 For every $\varepsilon>0$ there is $C(\varepsilon)$ such that, for every $x\ge2$, at most $C(\varepsilon)$ primes $p\le x$ have $n_2(p)>x^\varepsilon$.
@@ -288,23 +458,38 @@ The large sieve is an \emph{uncertainty principle}. A sequence that is concentra
 In Linnik's proof we took $N=x^2$ and $Q=x$, so that $\pi N$ and $Q^2$ balance. What goes wrong if one takes $N=x$? What would be needed to bound the number of $p\le x$ with $n_2(p)>(\log x)^{10}$, say?
 \end{think}
 
-\paragraph{Computing square roots.} Tonelli's algorithm of 1891, rediscovered by Shanks in 1973, extracts square roots modulo a prime $p$ in $O(\log^2p)$ multiplications, \emph{once one quadratic non-residue $z$ is known}. Nobody knows a deterministic polynomial-time way of finding $z$ without GRH; in practice one tries $z=2,3,5,\ldots$, and numerical evaluation confirms that this is fast: among the $78497$ odd primes below $10^6$, the proportion with $n_2(p)=p_k$ is within $2\%$ of $2^{-k}$ for $k\le8$ (Exercise~\ref{ex:erdosn2}), the average of $n_2(p)$ is $3.65$, and the largest value is $n_2(366791)=43$. Linnik's theorem is the guarantee that the search fails to be quick only for a bounded number of primes at each scale.
+With $N=x$, the term $Q^2$ forces $Q\le\sqrt x$, and then the sieve sees only the primes $p\le\sqrt x$ as moduli. The exceptional primes between $\sqrt x$ and $x$ escape. That is why the proof sifts a set twice as long, in the logarithmic sense, as the range of $p$. For $n_2(p)>(\log x)^{10}$ the smooth numbers become the $(\log x)^{10}$-smooth integers up to $x^2$. A standard estimate, which we only quote, says there are $x^{1.8+o(1)}$ of them. The same argument then bounds the exceptions by $x^{0.2+o(1)}$. That is still a small set, but no longer a bounded one.
 
-Figure~\ref{fig:v14-extra-04-a} follows the product $\prod_{p\le y}\bigl(1+\frac1{p(p-1)}\bigr)$ up to $y=19$. It has already passed $1.92$, while the proof of Lemma~\ref{lem:phisum} only needs the bound $e$. Figure~\ref{fig:v14-extra-04-b} puts the Bombieri--Vinogradov range at one explicit height next to $\sqrt x$.
+\paragraph{Computing square roots.} Tonelli's algorithm of 1891, rediscovered by Shanks in 1973, extracts square roots modulo a prime $p$ in $O(\log^2p)$ multiplications, \emph{once one quadratic non-residue $z$ is known}. Nobody knows a deterministic polynomial-time way to find $z$ without GRH. In practice one tries $z=2,3,5,\ldots$, and this is fast. Among the $78497$ odd primes below $10^6$, the proportion with $n_2(p)=p_k$ is within $2\%$ of $2^{-k}$ for $k\le8$ (Exercise~\ref{ex:erdosn2} explains why). The average of $n_2(p)$ is $3.65$, and the largest value is $n_2(366791)=43$. Linnik's theorem guarantees that at each scale the search is slow for only a bounded number of primes.
 
-\begin{figure}[ht]
-\centering
-\fig{v14c04-product}
-\caption{The partial products $\prod_{p\le y}\bigl(1+1/(p(p-1))\bigr)$ for $y$ from $2$ to $19$. The last value is $1.923$. The dashed line is $e$, the bound in the proof of Lemma~\ref{lem:phisum}.}
-\label{fig:v14-extra-04-a}
-\end{figure}
+\section{Workshop: what does the large sieve know about the squares?}\label{c4:sec:workshop}
 
-\begin{figure}[ht]
-\centering
-\fig{v14c04-level}
-\caption{At $x=e^{60}$ and $A=1$, the level $Q=\sqrt x/(\log x)^7$ is less than $4$, while $\sqrt x=e^{30}$ is greater than $10^{13}$. The horizontal axis is logarithmic.}
-\label{fig:v14-extra-04-b}
-\end{figure}
+Here is a test for any sieve. The squares avoid about half of the classes modulo every odd prime. Up to $N$ there are $\sqrt N$ of them. How close to $\sqrt N$ can a sieve get if it is told only which classes the squares occupy?
+
+\emph{Small cases.} Take $N=10^4$, with $100$ squares. Modulo $3$ the squares lie in the classes $\{0,1\}$. Modulo $5$ they lie in $\{0,1,4\}$, and modulo $7$ in $\{0,1,2,4\}$. In general they occupy $\frac{p+1}2$ classes modulo an odd prime $p$. The integers up to $10^4$ that lie in square classes modulo $3$, $5$ and $7$ number $2287$. The independence guess is $10^4\cdot\frac23\cdot\frac35\cdot\frac47\approx2285.7$. So far the sieve has found $2287$ candidates for $100$ squares.
+
+\emph{A first attempt.} Add more primes. With all odd $p\le z$ the guess is $N\prod_{3\le p\le z}\frac{p+1}{2p}$. Each prime roughly halves it: the guess is $1247$ at $z=11$ and $671$ at $z=13$. To reach $\sqrt N$ we must halve about $\frac12\log_2N$ times, so we need about $\frac12\log_2N$ primes. Here the method of Chapter~\ref{ch:sieves} breaks down. Its condition $(\Omega)$ asks that a prime $p$ remove about $\kappa$ classes for a fixed $\kappa$. Here $p$ removes $\frac{p-1}2$ classes, so no fixed dimension works, and Legendre's formula with $2^{\pi(z)}$ terms drowns in its remainders.
+
+\emph{The change of view.} Do not expand anything. Use the spacing of the fractions $\frac aq$. Montgomery's form of the large sieve, recalled at the start of the chapter, needs only the number $\omega(p)$ of missing classes. For the squares, $\omega(p)=\frac{p-1}2$ for odd $p$, and $\omega(2)=0$. Then $\frac{\omega(p)}{p-\omega(p)}=\frac{p-1}{p+1}$.
+
+\emph{The clean argument.} Keep only $q=1$ and the odd primes $q=p\le Q$ in the sum $L$. Each prime $p\ge3$ has $\frac{p-1}{p+1}\ge\frac12$, so $L\ge\frac12(\pi(Q)-1)$. Take $Q=\sqrt N$. Then the number of squares up to $N$ is at most
+\[
+\frac{\pi N+N}{\frac12(\pi(\sqrt N)-1)}\ll\sqrt N\log N.
+\]
+That is the right size up to one logarithm, from residue classes alone. The full sum over odd squarefree $q$ removes the logarithm (Exercise~\ref{c4:ex:squares}). Numerically, at $Q=\sqrt N$ that sum is $L=30.6$ for $N=10^4$ and $L=306.1$ for $N=10^6$, and the bounds are $1351$ and $13530$. Both are $13.5\sqrt N$. The large sieve has found the true order of magnitude of the squares, knowing nothing about them except where they are not.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Do the same for the cubes up to $N$. Which classes do they avoid modulo a prime $p\equiv1\pmod3$, and modulo a prime $p\equiv2\pmod3$? What bound does the large sieve give, and how does it compare with the true count $N^{1/3}$?
+
+\textbf{Hint 1.} The cubing map on $(\Z/p\Z)^\times$ is three-to-one when $3\mid p-1$ and a bijection otherwise. \textbf{Hint 2.} Keep only the primes $p\equiv1\pmod3$ in $L$. About half of all primes are of this form.
+
+\textbf{Solution.} If $p\equiv1\pmod3$, the non-zero cubes form a subgroup of index $3$, so the cubes occupy $\frac{p-1}3+1$ classes and $\omega(p)=\frac{2(p-1)}3$. Then $\frac{\omega(p)}{p-\omega(p)}=\frac{2(p-1)}{p+2}\ge1$ for $p\ge7$. If $p\equiv2\pmod3$, every class is a cube and $\omega(p)=0$. With $Q=\sqrt N$, the prime number theorem for the progression $1\bmod3$ gives $L\gg\frac{\sqrt N}{\log N}$, and the cubes up to $N$ number $\ll\sqrt N\log N$. At $N=10^6$ the full sum gives $18580$, while there are $100$ cubes. The bound is again of order $\sqrt N$, but now the truth is $N^{1/3}$. The large sieve cannot see it. For the cubes, $L$ is only about a constant times $Q$ (at $Q=1000$ it is $223$). Then the bound $(\pi N+Q^2)/L$ is about $\frac NQ+Q$ up to constants, and that is never much below $\sqrt N$, whatever $Q$ we choose. The cubes are thin for a reason that residue classes do not detect.
+
+\section*{What this chapter prepares}
+
+The multiplicative large sieve bounds all the character sums of conductor up to $Q$ at once: one character can correlate with a sequence, but the whole family cannot. Vaughan's identity cuts $\Lambda$ into short pieces and bilinear pieces, which is the shape the large sieve can use. Together with Siegel's theorem for the small moduli they give the Bombieri--Vinogradov theorem. The primes are equidistributed in progressions to all moduli up to about $\sqrt x$, on average, as well as the Riemann hypothesis would give for each one. The same large sieve gave the variance of Barban, Davenport and Halberstam, and Linnik's theorem on non-residues.
+
+The next question replaces the character $\chi(n)$ by an additive twist $e(n\alpha)$. Take $N=10^6$. For $\alpha=\frac13$ the sum $\sum_{n\le N}\Lambda(n)e(n\alpha)$ has modulus about $5\cdot10^5$, half of $\psi(N)$, because the primes split evenly between the two classes prime to $3$. For $\alpha=\sqrt2$ the same sum has modulus about $803$, smaller than $\sqrt N=1000$. Why is it small for every irrational $\alpha$? Chapter~\ref{ch:expsums} proves Vinogradov's bound with the same identity of Vaughan, and deduces that the numbers $p\alpha$ are equidistributed modulo $1$.
 
 \section{Exercises}
 
@@ -360,6 +545,29 @@ Take $U=3$ and $V=2$ in Lemma~\ref{lem:vaughan}. Compute $a_1(n)+a_2(n)+a_3(n)+a
 Prove $\sum_{n\ge2}\frac1{n(n-1)}=1$, and deduce $\prod_p\bigl(1+\frac1{p(p-1)}\bigr)\le e$. Then show that the partial product over the primes $p\le19$ is greater than $1.92$.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c4:ex:farey}
+(a) Show that two different fractions $\frac aq$ and $\frac{a'}{q'}$ with $1\le q,q'\le Q$ differ by at least $\frac1{qq'}\ge\frac1{Q^2}$. (b) List the ten gaps between consecutive fractions in $[0,1]$ with denominator at most $5$, and check that each gap equals $\frac1{qq'}$ for its two endpoints.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c4:ex:naive}
+Let $x\ge3$ and $1\le R\le\frac12\sqrt x$. Apply Cauchy--Schwarz and Theorem~\ref{thm:lschar} with $a_n=\Lambda(n)$, $n\le x$, to show
+\[
+\sum_{R<q\le2R}\frac1{\varphi(q)}\sum^*_{\chi\bmod q}|\psi(x,\chi)|\le\sqrt{3(\pi+1)\,x\,\psi(x)\log x}.
+\]
+Show also that the main terms of the same range add up to $\sum_{R<q\le2R}\frac x{\varphi(q)}\le2ex$. Explain why the first bound is of no use for the Bombieri--Vinogradov theorem.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c4:ex:squares}
+In the workshop, $\omega(2)=0$ and $\omega(p)=\frac{p-1}2$ for odd $p$.
+(a) Show that $\frac{p-1}{p+1}\ge\bigl(1-\frac1p\bigr)^2$, so that $\prod_{p\mid q}\frac{p-1}{p+1}\ge\bigl(\frac{\varphi(q)}q\bigr)^2$ for odd squarefree $q$.
+(b) Let $S$ be the set of odd squarefree $q\le Q$. Show that $|S|\ge\frac Q4$ for $Q\ge100$.
+(c) Use Hölder's inequality and Lemma~\ref{lem:phisum} to show $\sum_{q\in S}\bigl(\frac{\varphi(q)}q\bigr)^2\ge\frac{|S|^3}{(eQ)^2}$. Deduce that the number of squares up to $N$ given by the large sieve is $\ll\sqrt N$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c4:ex:seventyone}
+Show that for a prime $p>5$, $n_2(p)>5$ if and only if $p\equiv1$, $49$, $71$ or $119\pmod{120}$. Find the least such prime and its least non-residue. Which fraction of the classes prime to $120$ is this, and how does it fit Exercise~\ref{ex:erdosn2}(b)?
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:lssharp}
@@ -404,6 +612,22 @@ List the factorisations $bcd=n$ with $b\le2$ and $c\le3$. For $a_4$, both factor
 
 \begin{hint}{ex:v14-extra-04-4}
 Telescope $1/(n(n-1))$. Use $1+u\le e^u$, and compare the prime sum with the full sum over integers $n\ge2$.
+\end{hint}
+
+\begin{hint}{c4:ex:farey}
+(a) Put the difference over the denominator $qq'$. (b) The list is $0,\frac15,\frac14,\frac13,\frac25,\frac12$ and its mirror image.
+\end{hint}
+
+\begin{hint}{c4:ex:naive}
+Bound $\frac1{\varphi(q)}$ by $\frac1R\cdot\frac q{\varphi(q)}$, use $\sum_{q\le2R}q\le3R^2$ and $\sum_{n\le x}\Lambda(n)^2\le\psi(x)\log x$.
+\end{hint}
+
+\begin{hint}{c4:ex:squares}
+(b) Count the odd $q\le Q$, then remove those divisible by $p^2$ for an odd prime $p\le\sqrt Q$; use $\sum_{k\text{ odd},\,k\ge3}\frac1{k^2}=\frac{\pi^2}8-1$. (c) Write $1=\bigl(\frac{\varphi(q)}q\bigr)^{2/3}\bigl(\frac q{\varphi(q)}\bigr)^{2/3}$ and use the exponents $3$ and $\frac32$.
+\end{hint}
+
+\begin{hint}{c4:ex:seventyone}
+$2$ is a square modulo $p$ when $p\equiv\pm1\pmod8$, $3$ when $p\equiv\pm1\pmod{12}$, and $5$ when $p\equiv\pm1\pmod5$.
 \end{hint}
 
 \section{Solutions}
@@ -524,11 +748,48 @@ The partial product can be multiplied in order. It starts $1+\frac12=\frac32$, t
 and the factors at $7,11,13,17,19$ are $1+\frac1{42}$, $1+\frac1{110}$, $1+\frac1{156}$, $1+\frac1{272}$ and $1+\frac1{342}$. Continuing gives $1.88125$, $1.89835$, $1.91052$, $1.91755$ and finally $1.92315>1.92$. Figure~\ref{fig:v14-extra-04-a} stops at that value, under the line $e$.
 \end{solution}
 
-\section{What we proved, and what comes next}
+\begin{solution}{c4:ex:farey}
+\idea Two different fractions differ by a non-zero integer divided by the product of the denominators.
+\writeup (a) $\frac aq-\frac{a'}{q'}=\frac{aq'-a'q}{qq'}$. The numerator is an integer, and it is not $0$ because the fractions are different. So $\bigl|\frac aq-\frac{a'}{q'}\bigr|\ge\frac1{qq'}\ge\frac1{Q^2}$.
+(b) From $0$ to $\frac12$ the gaps are
+\[
+\tfrac15-0=\tfrac15,\quad\tfrac14-\tfrac15=\tfrac1{20},\quad\tfrac13-\tfrac14=\tfrac1{12},\quad\tfrac25-\tfrac13=\tfrac1{15},\quad\tfrac12-\tfrac25=\tfrac1{10},
+\]
+and the products of the denominators are $1\cdot5$, $5\cdot4$, $4\cdot3$, $3\cdot5$, $5\cdot2$. The map $t\mapsto1-t$ gives the other five gaps. In every case the numerator $aq'-a'q$ is $\pm1$, so the bound of (a) is attained by neighbours. The smallest gap is $\frac1{20}$.
+\end{solution}
 
-The epigraph asked whether the Riemann hypothesis for progressions could be true on average over the moduli up to $\sqrt x$. It is, up to logarithms: that is the Bombieri--Vinogradov theorem (Theorem~\ref{thm:bv}, and Corollary~\ref{cor:bvpi} for $\pi$). The proof has four links, and each one's range of parameters feeds the next. The multiplicative large sieve (Theorem~\ref{thm:lschar}) bounds sums over all characters of all moduli up to $Q$. Vaughan's identity (Lemma~\ref{lem:vaughan}) cuts $\Lambda$ into pieces that are either short or bilinear. The bilinear estimate (Proposition~\ref{prop:bilinear}) and the main estimate (Theorem~\ref{thm:mainest}) handle large moduli, and Siegel--Walfisz handles the small ones (Lemma~\ref{lem:smallq}), which is why the constant $C(A)$ cannot be computed. The same tools gave the variance over all residues (Theorem~\ref{thm:bdh}) and Linnik's theorem that few primes have a large least non-residue (Theorem~\ref{thm:linnik}).
+\begin{solution}{c4:ex:naive}
+\idea The large sieve controls the mean square of $|\psi(x,\chi)|$. Cauchy--Schwarz turns that into a bound for the plain sum, but the factor it costs is the square root of the number of characters, and that is exactly what the sum over $q$ cannot afford.
+\writeup For $R<q\le2R$, $\frac1{\varphi(q)}=\frac1q\cdot\frac q{\varphi(q)}<\frac1R\cdot\frac q{\varphi(q)}$. By Cauchy--Schwarz over the pairs $(q,\chi)$ with weights $\frac q{\varphi(q)}$, the sum is at most
+\[
+\frac1R\Bigl(\sum_{q\le2R}\frac q{\varphi(q)}\sum^*_\chi1\Bigr)^{1/2}\Bigl(\sum_{q\le2R}\frac q{\varphi(q)}\sum^*_\chi|\psi(x,\chi)|^2\Bigr)^{1/2}.
+\]
+There are at most $\varphi(q)$ primitive characters modulo $q$, so the first bracket is at most $\sum_{q\le2R}q\le R(2R+1)\le3R^2$. Theorem~\ref{thm:lschar} with $Q=\lfloor2R\rfloor$ bounds the second by $(\pi x+4R^2)\sum_{n\le x}\Lambda(n)^2$, and $\sum_{n\le x}\Lambda(n)^2\le\log x\sum_{n\le x}\Lambda(n)=\psi(x)\log x$. Since $4R^2\le x$, the product is at most $\frac1R\cdot\sqrt3R\cdot\sqrt{(\pi+1)x\,\psi(x)\log x}$, as claimed.
+For the main terms, Lemma~\ref{lem:phisum} gives $\sum_{R<q\le2R}\frac1{\varphi(q)}\le\frac1R\sum_{q\le2R}\frac q{\varphi(q)}\le\frac1R\cdot e\cdot2R=2e$.
+Since $\psi(x)\gg x$ (Chebyshev), the first bound is of order $x\sqrt{\log x}$. The errors in a range of moduli cannot exceed the main terms there by much, so the bound is worse than trivial. Bombieri--Vinogradov needs $x(\log x)^{-A}$. The loss comes from Cauchy--Schwarz: it pays the square root of the number of characters, about $R$, and the factor $\frac1R$ only just cancels it. Vaughan's identity avoids the loss by applying the large sieve to two factors at once.
+\end{solution}
 
-Part~I has now heard the primes through zeros and sieves. The circle method listens through exponential sums instead. The next chapter proves Vinogradov's estimate for $\sum\Lambda(n)e(n\alpha)$, using the same decomposition of $\Lambda$, and with it the equidistribution of $p\alpha$ modulo $1$.
+\begin{solution}{c4:ex:squares}
+\idea Each factor $\frac{p-1}{p+1}$ is at least $(1-\frac1p)^2$, and $\frac{\varphi(q)}q$ is not small for most $q$; Hölder turns ``not small on average'' into a lower bound for $L$.
+\writeup (a) $(p-1)p^2\ge(p-1)^2(p+1)$ because $p^2\ge(p-1)(p+1)=p^2-1$. Divide by $p^2(p+1)$. Multiplying over the primes dividing an odd squarefree $q$ gives $\prod_{p\mid q}\frac{p-1}{p+1}\ge\prod_{p\mid q}(1-\frac1p)^2=(\frac{\varphi(q)}q)^2$.
+(b) There are at least $\frac{Q-1}2$ odd $q\le Q$. An odd $q$ that is not squarefree is divisible by $p^2$ for some odd prime $p\le\sqrt Q$. For each such $p$, the odd multiples of $p^2$ up to $Q$ number at most $\frac12(\frac Q{p^2}+1)$. Summing over these $p$, at most $\frac Q2\bigl(\frac{\pi^2}8-1\bigr)+\frac{\sqrt Q}2\le0.117Q+\frac{\sqrt Q}2$ odd $q$ are removed. So $|S|\ge0.383Q-\frac12-\frac{\sqrt Q}2$, which is at least $\frac Q4$ when $0.133Q\ge\frac12+\frac{\sqrt Q}2$. That holds at $Q=100$, where $13.3\ge5.5$, and for all larger $Q$, since the left side grows faster.
+(c) By Hölder's inequality with exponents $3$ and $\frac32$,
+\[
+|S|=\sum_{q\in S}\Bigl(\frac{\varphi(q)}q\Bigr)^{2/3}\Bigl(\frac q{\varphi(q)}\Bigr)^{2/3}\le\Bigl(\sum_{q\in S}\Bigl(\frac{\varphi(q)}q\Bigr)^2\Bigr)^{1/3}\Bigl(\sum_{q\in S}\frac q{\varphi(q)}\Bigr)^{2/3},
+\]
+and $\sum_{q\in S}\frac q{\varphi(q)}\le eQ$ by Lemma~\ref{lem:phisum}. Cubing gives the inequality. In Montgomery's sum $L$ the even $q$ contribute $0$, because $\omega(2)=0$, and the odd squarefree $q$ contribute $\prod_{p\mid q}\frac{p-1}{p+1}$. By (a), (b) and the inequality just proved, $L\ge\frac{(Q/4)^3}{e^2Q^2}=\frac Q{64e^2}$ for $Q\ge100$. Take $N\ge10^4$ and $Q=\lfloor\sqrt N\rfloor\ge\frac12\sqrt N$. The number of squares up to $N$ is at most
+\[
+\frac{\pi N+Q^2}L\le\frac{(\pi+1)N\cdot64e^2}{Q}\le128e^2(\pi+1)\sqrt N\ll\sqrt N.
+\]
+The constant is poor. The numbers in the workshop show that the truth for this bound is about $13.5\sqrt N$.
+\end{solution}
+
+\begin{solution}{c4:ex:seventyone}
+\idea For $p>5$, $n_2(p)>5$ means that $2$, $3$ and $5$ are all squares, and each of these is a condition on $p$ modulo $8$, $12$ or $5$.
+\writeup By Exercise~\ref{ex:erdosn2}(a) with $p_k=5$, $n_2(p)>5$ if and only if $2$, $3$ and $5$ are quadratic residues modulo $p$. That means $p\equiv\pm1\pmod8$, $p\equiv\pm1\pmod{12}$ and $p\equiv\pm1\pmod5$. If $p\equiv1\pmod8$, then $p\equiv1\pmod4$, and the condition modulo $12$ forces $p\equiv1\pmod3$, so $p\equiv1\pmod{24}$. If $p\equiv7\pmod8$, then $p\equiv3\pmod4$, the condition modulo $12$ forces $p\equiv2\pmod3$, and $p\equiv23\pmod{24}$. Combining $p\equiv\pm1\pmod{24}$ with $p\equiv\pm1\pmod5$ by the Chinese remainder theorem gives the four classes $1$, $49$, $71$ and $119$ modulo $120$.
+The numbers $1$ and $49=7^2$ are not prime, so the least such prime is $71$. Modulo $71$, quadratic reciprocity gives $\bigl(\frac7{71}\bigr)=-\bigl(\frac{71}7\bigr)=-\bigl(\frac17\bigr)=-1$, since both $7$ and $71$ are $\equiv3\pmod4$. So $n_2(71)=7$. Indeed $2\equiv12^2$, $3\equiv28^2$ and $5\equiv17^2$ modulo $71$.
+There are $\varphi(120)=32$ classes prime to $120$, and $4$ of them qualify: a fraction $\frac18=2^{-3}$. This is the proportion $2^{-k}$ of Exercise~\ref{ex:erdosn2}(b) with $k=3$, since $5=p_3$.
+\end{solution}
 
 \section*{Sources and further reading}
 

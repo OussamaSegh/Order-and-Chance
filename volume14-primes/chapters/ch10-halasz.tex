@@ -5,22 +5,58 @@ When is its average decided as well?\\
 Almost always, says Halász, unless it is pretending to be something simple.
 \end{center}
 
-The Möbius function has mean value $0$; this is equivalent to the prime number theorem (Volume~6, Theorem~5.7). The function $\mu^2$, the indicator of the squarefree numbers, has mean value $\frac6{\pi^2}$, and Wintner's theorem (Volume~6, Theorem~2.2) computes such means as Euler products whenever $f$ is close enough to $1$ that the convolution method converges absolutely. Between these two extremes lies a whole world. What is the mean value of a multiplicative function whose values at the primes are $\pm1$, chosen by some rule nobody understands? Does it even exist?
+Write down the Möbius function from $1$ to $30$:
+\[
+1,\,-1,\,-1,\,0,\,-1,\,1,\,-1,\,0,\,0,\,1,\,-1,\,0,\,-1,\,1,\,1,\,0,\,-1,\,0,\,-1,\,0,\,1,\,1,\,-1,\,0,\,0,\,1,\,0,\,0,\,-1,\,-1.
+\]
+Add them up. The total is $-3$. Go on to $100$. Of the hundred values, $61$ are not zero, $31$ of them are $+1$ and $30$ are $-1$, and the sum is $1$. At $10^4$ the sum is $-23$. At $10^7$ it is $1037$. Ten million terms, each $0$ or $\pm1$, and the sum keeps almost nothing. Figure~\ref{c10:fig:mertens} draws the walk up to $10^4$, together with the walk of the Liouville function $\lambda(n)=(-1)^{\Omega(n)}$.
 
-Paul Erdős conjectured that every multiplicative function with values $\pm1$ has a mean value. Eduard Wirsing proved it in 1967, for all values in $[-1,1]$, and a year later Gábor Halász found a different and far more flexible argument that also handled complex values. The complex case contains a surprise. The function $n^{it}$ is multiplicative, of modulus $1$, and has no mean value at all: its averages turn forever on a circle (Exercise~\ref{ex:nit} and Figure~\ref{fig:spiral}). Halász's theorem says that this is essentially the only obstruction. A multiplicative function with $|f|\le1$ has small averages unless, at the primes, it looks like $n^{it}$ for some $t$. In the language that Andrew Granville and Kannan Soundararajan introduced forty years later, a multiplicative function has small mean value unless it \emph{pretends} to be $n^{it}$.
+\begin{figure}[ht]
+\centering
+\fig{c10-mertens}
+\caption{The partial sums of $\mu$ (charcoal) and of $\lambda$ (rust) up to $10^4$, with the curves $\pm\sqrt x$ dashed. The walk of $\mu$ stays inside $\pm\sqrt x$ on this range and ends at $-23$. The walk of $\lambda$ is never positive after $x=1$, dips to $-128$, below $-\sqrt x$, and ends at $-94$. Both are tiny next to $x$: that is the statement that $\mu$ and $\lambda$ have mean value $0$.}
+\label{c10:fig:mertens}
+\end{figure}
 
-This chapter proves Halász's theorem in full, for every multiplicative function with $|f|\le1$, with a proof that combines a sieve bound, a convolution identity and Plancherel's theorem. It then proves Delange's and Wirsing's theorems and deduces, with no zero-free region at all, that $\mu$ has mean value $0$. The last section describes what lies beyond: the Matomäki--Radziwiłł theorem on short intervals, Tao's work on Chowla's conjecture, and Sarnak's conjecture.
+Both functions are $-1$ at every prime, and both are multiplicative, so their values at the primes and prime powers decide everything. The question of this chapter is whether those values also decide the \emph{average}
+\[
+\frac1x\sum_{n\le x}f(n),
+\]
+and when they do, what the limit is.
+
+Some answers are already known. The mean value of $\mu$ is $0$, and this is equivalent to the prime number theorem (Volume~6, Theorem~5.7). The function $\mu^2$, the indicator of the squarefree numbers, has mean value $\frac6{\pi^2}=0.6079$: of the first hundred integers, $61$ are squarefree. Wintner's theorem (Volume~6, Theorem~2.2) computes such means as Euler products whenever $f$ is so close to $1$ that a convolution converges absolutely. Between these two cases lies a great deal. Suppose the values at the primes are $\pm1$, chosen by some rule nobody understands. Does the average have a limit at all?
+
+Paul Erdős conjectured that every multiplicative function with values $\pm1$ has a mean value. Eduard Wirsing proved it in 1967, for all values in $[-1,1]$. A year later Gábor Halász found a different and far more flexible argument, and it also handles complex values. The complex case has a surprise in it. The function $n^{it}$ is multiplicative, of modulus $1$, and has no mean value: its averages turn forever on a circle (Exercise~\ref{ex:nit} and Figure~\ref{fig:spiral}). Halász's theorem says that this is essentially the only obstruction. A multiplicative function with $|f|\le1$ has small averages unless, at the primes, it looks like $n^{it}$ for some $t$. In the language Andrew Granville and Kannan Soundararajan introduced in 2007, $f$ has small mean value unless it \emph{pretends} to be $n^{it}$.
+
+The chapter needs four things, and each has one job. A distance between functions on the primes says what ``looks like $n^{it}$'' means. Halász's inequality bounds $\sum_{n\le x}f(n)$ by the size of the Dirichlet series $F(s)$ just to the right of the line $\Re s=1$; its proof uses a sieve bound, a convolution identity and Plancherel's theorem. Delange's and Wirsing's theorems settle the real case. Last, $\mu$ has mean value $0$ by a proof that never mentions a zero of $\zeta$.
 
 \begin{reminder}[from Volumes~6 and~8]
 \emph{Mertens and Chebyshev} (Volume~6, Chapter~1). $\sum_{p\le x}\frac1p=\log\log x+O(1)$, $\sum_{p\le x}\frac{\log p}p=\log x+O(1)$, $\sum_{n\le x}\frac{\Lambda(n)}n=\log x+O(1)$, and $\psi(x)\le3x$ for $x\ge1$.
 \emph{Brun--Titchmarsh} (Volume~6, Theorem~8.4). $\pi(u+h)-\pi(u)\le\frac{2h}{\log h}(1+O(\frac{\log\log h}{\log h}))$ uniformly for $u\ge0$, $h\ge3$.
 \emph{Wintner} (Volume~6, Theorem~2.2). If $f=\mathbf1*h$ with $\sum_d\frac{|h(d)|}d<\infty$, then $f$ has the mean value $\sum_d\frac{h(d)}d$.
-\emph{Plancherel} (Volume~8, Theorem~10.4). For $g\in L^1\cap L^2(\R)$, $\int|g|^2=\frac1{2\pi}\int|\hat g(t)|^2\dd t$ with $\hat g(t)=\int g(v)e^{-itv}\dd v$.
+\emph{Plancherel} (Volume~8, Theorem~10.4). For $g\in L^1\cap L^2(\R)$, $\int|g|^2=\frac1{2\pi}\int|\hat{g}(t)|^2\dd t$ with $\hat{g}(t)=\int g(v)e^{-itv}\dd v$.
 \end{reminder}
 
 Throughout, $f$ is a \emph{multiplicative function with $|f|\le1$}, $S_f(x)=\sum_{n\le x}f(n)$, and $F(s)=\sum_{n\ge1}f(n)n^{-s}$ for $\Re s>1$. The \emph{mean value} of $f$, if it exists, is $\lim_{x\to\infty}\frac{S_f(x)}x$.
 
 \section{Pretending}
+
+We want to measure how far $\mu$ is from the constant function $1$, using only the primes, because the primes are all a multiplicative function knows. A prime $p$ is rare: near $x$ about one integer in $\log x$ is prime, and $p$ divides one integer in $p$. So a difference at $p$ should count with weight $\frac1p$.
+
+\begin{examplex}[how far $\mu$ is from $1$, up to $20$]\label{c10:eg:distmu}
+At every prime, $1-\mu(p)=2$. Weight each prime by $\frac1p$ and add up to $20$:
+\[
+\sum_{p\le20}\frac2p=2\Bigl(\frac12+\frac13+\frac15+\frac17+\frac1{11}+\frac1{13}+\frac1{17}+\frac1{19}\Bigr)=2.911.
+\]
+The first four terms give $2\cdot\frac{247}{210}=2.352$, and the four larger primes add only $0.559$. Mertens' theorem says that the sum grows like $2\log\log y+2B$, with $B=0.2615$ the Meissel--Mertens constant. At $y=20$ that is $2.717$; the staircase in Figure~\ref{fig:v14-extra-10-a} runs a little above it on this short range. The sum goes to infinity, but slowly: at $y=10^6$ it is $5.775$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c10-staircase}
+\caption{The staircase $\sum_{p\le y}\frac2p$ for $2\le y\le20$, which is $\mathbb D(\mu,1;y)^2$. It ends at $2.911$. The rust dashed curve is the Mertens approximation $2(\log\log y+B)$, and the gray one is the main term $2\log\log y$ alone, which is $2.19$ at $y=20$.}
+\label{fig:v14-extra-10-a}
+\end{figure}
 
 \begin{definition}\label{def:pretend}
 For functions $f,g$ on the primes with values in the closed unit disc and $x\ge2$, the \emph{pretentious distance} is
@@ -30,9 +66,32 @@ For functions $f,g$ on the primes with values in the closed unit disc and $x\ge2
 We say that $f$ \emph{pretends to be} $g$ if $\mathbb D(f,g;x)$ stays bounded as $x\to\infty$.
 \end{definition}
 
-Each term is non-negative, and it vanishes only when $f(p)=g(p)$ is of modulus $1$. If $f$ and $g$ are unimodular at the primes, $1-\Re f(p)\overline{g(p)}=\frac12|f(p)-g(p)|^2$, so $\mathbb D$ is a weighted $\ell^2$ distance and satisfies the triangle inequality (Exercise~\ref{ex:repulsion}). Thus $\mathbb D(\mu,1;x)^2=2\sum_{p\le x}\frac1p\sim2\log\log x$: the Möbius function is as far from $1$ as possible.
+Each term is non-negative. It vanishes only when $f(p)=g(p)$ and this value has modulus $1$. If $f$ and $g$ are unimodular at the primes, then $1-\Re f(p)\overline{g(p)}=\frac12|f(p)-g(p)|^2$, so $\mathbb D$ is a weighted $\ell^2$ distance and satisfies the triangle inequality (Exercise~\ref{ex:repulsion}). The example above is $\mathbb D(\mu,1;20)^2$. In general $\mathbb D(\mu,1;x)^2=2\sum_{p\le x}\frac1p\sim2\log\log x$, the largest value the definition allows. The Möbius function is as far from $1$ as a function can be.
 
-We need three facts about $\zeta$ near the line $\Re s=1$ and their translation into distances.
+\begin{think}
+Let $b(n)=1$ if $n$ is a sum of two squares and $b(n)=0$ otherwise. It is multiplicative (Exercise~\ref{ex:means}). Which is closer to the constant $1$, in the distance $\mathbb D$: the function $\mu$, or the function $b$? Is either at bounded distance?
+\end{think}
+
+The function $b$ is closer, and neither is at bounded distance. A prime is a sum of two squares exactly when $p=2$ or $p\equiv1\pmod4$, so $1-b(p)$ is $1$ for $p\equiv3\pmod 4$ and $0$ for the other primes. Hence $\mathbb D(b,1;x)^2=\sum_{p\le x,\,p\equiv3\,(4)}\frac1p$. Half the primes are $3\bmod4$, so this is $\frac12\log\log x+O(1)$, a quarter of $\mathbb D(\mu,1;x)^2$. At $x=10^7$ it is $1.438$, against $\frac12\log\log10^7=1.390$. Both distances go to infinity. We will see that both functions have mean value $0$, and that the smaller distance shows up as a much slower decay for $b$.
+
+The distance to $n^{it}$ is the one Halász's theorem uses, and it is governed by $\zeta$ near the line $\Re s=1$. A number first.
+
+\begin{examplex}[how far $n^{it}$ is from $1$]\label{c10:eg:twist}
+Take $x=10^6$, so $\log x=13.8$ and $\sum_{p\le x}\frac1p=2.887$. The distance from $1$ to $n^{it}$ is
+\[
+\mathbb D(1,n^{it};x)^2=\sum_{p\le x}\frac{1-\cos(t\log p)}p.
+\]
+For $t=\frac1{\log x}=0.0724$, every angle $t\log p$ is at most $1$, and the sum is $0.233$: the function $n^{it}$ is close to $1$ all the way to $x$. For $t=\frac{10}{\log x}$, the angles run up to $10$ and the sum is $2.570$. For $t=1$ it is $2.647$, close to the whole of $\sum_{p\le x}\frac1p$. Figure~\ref{c10:fig:distance} plots the squared distance as a function of $t$. It is $0$ at $t=0$, climbs over a window of width about $\frac1{\log x}$, and then wobbles around $\sum_{p\le x}\frac1p$, never coming back near $0$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c10-distance}
+\caption{The squared distances $\mathbb D(1,n^{it};10^6)^2$ (charcoal) and $\mathbb D(\mu,n^{it};10^6)^2$ (rust) for $-4\le t\le4$. The two add up to $2\sum_{p\le10^6}\frac1p=5.77$ for every $t$. The constant $1$ is close to $n^{it}$ only for $|t|$ of size $\frac1{\log x}$. The squared distance from $\mu$ to $n^{it}$ stays above $2.38$ in this window, and is largest at $t=0$, where $n^{it}=1$.}
+\label{c10:fig:distance}
+\end{figure}
+
+The dip has a reason. By the Euler product, $\log|\zeta(1+\frac1{\log x}+it)|$ is $\sum_{p\le x}\frac{\cos(t\log p)}p$ up to a bounded error. So the distance from $1$ to $n^{it}$ is $\log\log x$ minus $\log|\zeta|$ just right of $1+it$, and the pole of $\zeta$ at $1$ is the dip at $t=0$. We need two crude bounds for $\zeta$ near the line $\Re s=1$, and then their translation into distances.
 
 \begin{lemma}\label{lem:zetanear}
 Let $s=1+\sigma+iu$ with $0<\sigma\le1$. (a) If $|u|\le1$, then $|\zeta(s)-\frac1{s-1}|\le4$. (b) If $|u|\ge1$, then $|\zeta(s)|\le\log(|u|+3)+3$.
@@ -42,7 +101,9 @@ For an integer $N\ge1$, partial summation gives $\sum_{n>N}n^{-s}=\int_N^\infty 
 \[
 \zeta(s)=\sum_{n\le N}n^{-s}+\frac{N^{1-s}}{s-1}-s\int_N^\infty\{v\}v^{-s-1}\dd v,\qquad\Bigl|s\int_N^\infty\{v\}v^{-s-1}\dd v\Bigr|\le\frac{|s|}N.
 \]
-(a) Take $N=1$: $|\zeta(s)-\frac1{s-1}|\le1+|s|\le1+\sqrt5<4$. (b) Take $N=\lceil|u|\rceil+2$, so that $|s|\le2+|u|\le N\le|u|+3$: then $|\zeta(s)|\le1+\log N+\frac1{|u|}+1\le\log(|u|+3)+3$.
+(a) Take $N=1$. Then $|\zeta(s)-\frac1{s-1}|\le1+|s|\le1+\sqrt5<4$.
+
+(b) Take $N=\lceil|u|\rceil+2$, so that $|s|\le2+|u|\le N\le|u|+3$. Since $|N^{1-s}|\le1$ and $|s-1|\ge|u|\ge1$, we get $|\zeta(s)|\le(1+\log N)+\frac1{|u|}+1\le\log(|u|+3)+3$.
 \end{proof}
 
 \begin{lemma}\label{lem:dist}
@@ -55,21 +116,34 @@ There is an absolute constant $C$ such that for $x\ge C$, $\sigma=\frac1{\log x}
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-First, for $|z_p|\le1$,
+\emph{Cutting at $x$.} For any $z_p$ with $|z_p|\le1$,
 \[
 \Bigl|\sum_p\frac{z_p}{p^{1+\sigma}}-\sum_{p\le x}\frac{z_p}p\Bigr|\le\sum_{p\le x}\frac{1-p^{-\sigma}}p+\sum_{p>x}\frac1{p^{1+\sigma}}=O(1).
 \]
-Indeed $1-p^{-\sigma}\le\sigma\log p$, and $\sigma\sum_{p\le x}\frac{\log p}p=O(1)$ by Mertens; and the primes in $]x^{2^j},x^{2^{j+1}}]$ have $p^{-\sigma}\le e^{-2^j}$ and $\sum\frac1p=\log2+O(\frac1{\log x})$ there, so the tail is $\ll\sum_je^{-2^j}$.
+For the first sum, $1-p^{-\sigma}\le\sigma\log p$, and $\sigma\sum_{p\le x}\frac{\log p}p=O(1)$ by Mertens. For the second, the primes in $]x^{2^j},x^{2^{j+1}}]$ have $p^{-\sigma}\le e^{-2^j}$, and $\sum\frac1p$ over them is $\log2+O(\frac1{\log x})$. So the tail is $\ll\sum_je^{-2^j}$.
 
-(a) The Euler factor at $p$ is $1+u_p$ with $u_p=\sum_{k\ge1}f(p^k)p^{-ks}$, $|u_p|\le\frac1{p-1}$, and $\Re u_p=\Re f(p)p^{-s}+O(p^{-2})$. For $p\ge3$, $|u_p|\le\frac12$ and $\log|1+u_p|=\Re(u_p-\frac{u_p^2}2+\cdots)\le\Re u_p+|u_p|^2$. For $p=2$, $\log|1+u_2|\le\log2\le\Re f(2)2^{-s}+2$. Summing, $\log|F(s)|\le\sum_p\Re\frac{f(p)}{p^s}+O(1)$, and by the first display this is $\sum_{p\le x}\frac{\Re f(p)p^{-it}}p+O(1)=\sum_{p\le x}\frac1p-\mathbb D(f,n^{it};x)^2+O(1)$. Mertens finishes the proof.
-(b) Similarly $\log|\zeta(s)|=\Re\sum_p\sum_k\frac{p^{-ks}}k=\sum_p\Re p^{-s}+O(1)=\sum_{p\le x}\frac{\cos(t\log p)}p+O(1)$.
-(c) $1-\cos y\le\frac{y^2}2$, so $\mathbb D(1,n^{it};x)^2\le\frac{t^2}2\sum_{p\le x}\frac{\log^2p}p\le\frac{t^2}2\log x\sum_{p\le x}\frac{\log p}p\le t^2\log^2x$ for $x$ large.
-(d) By (b) and Lemma~\ref{lem:zetanear}: for $|t|\le1$, $|\zeta(1+\sigma+it)|\le\frac1{|t|}+4\le\frac5{|t|}$, so $\mathbb D^2\ge\log\log x-\log\frac5{|t|}-O(1)$; for $1\le|t|\le(\log x)^4$, $|\zeta|\le\log((\log x)^4+3)+3\le5\log\log x$ for $x$ large.
+(a) The Euler factor at $p$ is $1+u_p$ with $u_p=\sum_{k\ge1}f(p^k)p^{-ks}$. Here $|u_p|\le\frac1{p-1}$ and $\Re u_p=\Re f(p)p^{-s}+O(p^{-2})$. For $p\ge3$, $|u_p|\le\frac12$ and $\log|1+u_p|=\Re(u_p-\frac{u_p^2}2+\cdots)\le\Re u_p+|u_p|^2$. For $p=2$, $\log|1+u_2|\le\log2\le\Re f(2)2^{-s}+2$. Summing over $p$,
+\[
+\log|F(s)|\le\sum_p\Re\frac{f(p)}{p^s}+O(1).
+\]
+By the first display this is $\sum_{p\le x}\frac{\Re f(p)p^{-it}}p+O(1)=\sum_{p\le x}\frac1p-\mathbb D(f,n^{it};x)^2+O(1)$, and Mertens finishes the proof.
+
+(b) In the same way, $\log|\zeta(s)|=\Re\sum_p\sum_k\frac{p^{-ks}}k=\sum_p\Re p^{-s}+O(1)=\sum_{p\le x}\frac{\cos(t\log p)}p+O(1)$.
+
+(c) Since $1-\cos y\le\frac{y^2}2$,
+\[
+\mathbb D(1,n^{it};x)^2\le\frac{t^2}2\sum_{p\le x}\frac{\log^2p}p\le\frac{t^2}2\log x\sum_{p\le x}\frac{\log p}p\le t^2\log^2x
+\]
+for $x$ large.
+
+(d) Use (b) and Lemma~\ref{lem:zetanear}. For $|t|\le1$, $|\zeta(1+\sigma+it)|\le\frac1{|t|}+4\le\frac5{|t|}$, so $\mathbb D^2\ge\log\log x-\log\frac5{|t|}-O(1)$. For $1\le|t|\le(\log x)^4$, $|\zeta|\le\log((\log x)^4+3)+3\le5\log\log x$ for $x$ large.
 \end{proof}
+
+Check (c) and (d) against the example. At $t=\frac1{\log x}$, part (c) allows at most $1$, and the true value was $0.233$. At $t=1$, part (d) promises about $\log\log x=2.63$ minus a constant, and the true value was $2.647$.
 
 \section{Halász's theorem}
 
-Three ingredients go into the proof. The first is Plancherel's theorem, written for Dirichlet series.
+The proof turns a statement about partial sums into a statement about the Dirichlet series $F$ on vertical lines. Three ingredients go in. The first is Plancherel's theorem, written for Dirichlet series: the mean square of the partial sums equals the mean square of the series on a vertical line.
 
 \begin{lemma}\label{lem:plancherel}
 Let $(b_n)$ be complex numbers with $|b_n|\le\log(n+1)$, $B(y)=\sum_{n\le y}b_n$, and $G(s)=\sum b_nn^{-s}$. For $\sigma>0$,
@@ -78,9 +152,9 @@ Let $(b_n)$ be complex numbers with $|b_n|\le\log(n+1)$, $B(y)=\sum_{n\le y}b_n$
 \]
 \end{lemma}
 \begin{proof}
-For $\Re s>1$, partial summation gives $G(s)=s\int_1^\infty B(y)y^{-s-1}\dd y$. Let $g(v)=B(e^v)e^{-(1+\sigma)v}$ for $v\ge0$ and $g(v)=0$ for $v<0$. Since $|B(y)|\le y\log(y+1)$, $|g(v)|\le(v+1)e^{-\sigma v}$, so $g\in L^1\cap L^2$, and with $y=e^v$,
+For $\Re s>1$, partial summation gives $G(s)=s\int_1^\infty B(y)y^{-s-1}\dd y$. Let $g(v)=B(e^v)e^{-(1+\sigma)v}$ for $v\ge0$ and $g(v)=0$ for $v<0$. Since $|B(y)|\le y\log(y+1)$, $|g(v)|\le(v+1)e^{-\sigma v}$, so $g\in L^1\cap L^2$. With $y=e^v$,
 \[
-\hat g(t)=\int_0^\infty B(e^v)e^{-(1+\sigma+it)v}\dd v=\int_1^\infty B(y)y^{-2-\sigma-it}\dd y=\frac{G(1+\sigma+it)}{1+\sigma+it}.
+\hat{g}(t)=\int_0^\infty B(e^v)e^{-(1+\sigma+it)v}\dd v=\int_1^\infty B(y)y^{-2-\sigma-it}\dd y=\frac{G(1+\sigma+it)}{1+\sigma+it}.
 \]
 Plancherel's theorem and
 \[
@@ -89,7 +163,17 @@ Plancherel's theorem and
 give the claim.
 \end{proof}
 
-The second ingredient, an inequality going back to Halász, bounds $S_f(x)$ by an average of $|S_f|$. The idea is that $f(n)\log n$ is a convolution of $f$ with a function supported on prime powers, so that $S_f(x)\log x$ is a weighted sum of the values $S_f(\frac xa)$ over prime powers $a$; and a sieve bound turns sums over primes into integrals.
+The second ingredient bounds $S_f(x)$ by an average of $|S_f|$ over smaller arguments. It starts from an identity. Since $\log n=\sum_{p^k\|n}\log p^k$, the number $f(n)\log n$ splits into one term for each prime power exactly dividing $n$. A small case shows how.
+
+\begin{examplex}[the identity at $n=12$]\label{c10:eg:twelve}
+Put $c(p^k)=f(p^k)\log p^k$ on prime powers and $c=0$ elsewhere. The exact prime power divisors of $12$ are $4$ and $3$, so
+\[
+f(12)\log12=f(4)f(3)(\log4+\log3)=c(4)f(3)+c(3)f(4).
+\]
+The full convolution $(c*f)(12)=\sum_{p^k\mid12}c(p^k)f(\frac{12}{p^k})$ has one more term, from $p^k=2$, which divides $12$ but not exactly: $c(2)f(6)$. Such extra terms need $p^{k+1}\mid n$, so they are rare, and the proof below shows that they cost $O(x)$ in all.
+\end{examplex}
+
+Summing the identity over $n\le x$ turns $S_f(x)\log x$ into a weighted sum of the values $S_f(\frac xa)$ over prime powers $a$. A sieve bound then turns the sum over primes into an integral.
 
 \begin{lemma}\label{lem:halineq}
 There are absolute constants $B$ and $x_0$ such that for every multiplicative $f$ with $|f|\le1$ and $x\ge x_0$,
@@ -100,7 +184,7 @@ There are absolute constants $B$ and $x_0$ such that for every multiplicative $f
 \begin{proof}
 \emph{From $\log x$ to $\log n$.} $|S_f(x)\log x-\sum_{n\le x}f(n)\log n|\le\sum_{n\le x}\log\frac xn\le\int_0^x\log\frac xu\dd u=x$.
 
-\emph{A convolution.} Let $c(n)=f(p^k)\log p^k$ if $n=p^k$ is a prime power and $c(n)=0$ otherwise, so $|c|\le\Lambda$. Since $\log n=\sum_{p^k\|n}\log p^k$ and $f$ is multiplicative, $f(n)\log n=\sum_{p^k\|n}c(p^k)f(\frac n{p^k})$. The convolution $(c*f)(n)=\sum_{p^k\mid n}c(p^k)f(\frac n{p^k})$ has the extra terms with $p^{k+1}\mid n$, and these contribute in all, for $n\le x$, at most
+\emph{A convolution.} Let $c$ be as in the example above, so $|c|\le\Lambda$. Since $f$ is multiplicative, $f(n)\log n=\sum_{p^k\|n}c(p^k)f(\frac n{p^k})$. The convolution $(c*f)(n)=\sum_{p^k\mid n}c(p^k)f(\frac n{p^k})$ has the extra terms with $p^{k+1}\mid n$. At most $\frac x{p^{k+1}}$ integers $n\le x$ have one with a given $p^k$, and $|c(p^k)|\le k\log p$, so these terms contribute in all at most
 \[
 \sum_{p,k}k\log p\cdot\frac x{p^{k+1}}=x\sum_p\frac{\log p}{(p-1)^2}=O(x).
 \]
@@ -113,14 +197,26 @@ and
 |S_f(x)|\log x\le\sum_{a\le x}\Lambda(a)\Bigl|S_f\Bigl(\frac xa\Bigr)\Bigr|+O(x).
 \]
 
-\emph{From the sum to an integral.} Let $y_0=(\log x)^{20}$ and $\eta=\frac1{\log x}$. The $a\le y_0$ contribute at most $\sum_{a\le y_0}\Lambda(a)\frac xa=x(\log y_0+O(1))=O(x\log\log x)$. Cover $]y_0,x]$ by the intervals $I_r=]u_r,u_r(1+\eta)]$ with $u_r=y_0(1+\eta)^r$; there are at most $2\log^2x$ of them up to $x$. On $I_r$, $h=\eta u_r\ge u_r^{19/20}$ since $u_r\ge(\log x)^{20}$; by Brun--Titchmarsh the primes in $I_r$ contribute $\le\log(2u_r)\cdot\frac{3h}{\log h}\le5h$ to $\sum_{a\in I_r}\Lambda(a)$, and the prime powers $p^k$ with $k\ge2$ at most $\log(2u_r)\sum_{2\le k\le2\log u_r}((u_r+h)^{1/k}-u_r^{1/k}+1)\le\log(2u_r)(\frac h{\sqrt{u_r}}+2\log u_r)\le h$, for $x$ large. So $\sum_{a\in I_r}\Lambda(a)\le6h$. For $a,w\in I_r$, $|\frac xa-\frac xw|\le\frac{\eta x}{u_r}$, and $|S_f(z)-S_f(z')|\le|z-z'|+1$; averaging over $w\in I_r$,
+\emph{Small $a$.} Let $y_0=(\log x)^{20}$ and $\eta=\frac1{\log x}$. The $a\le y_0$ contribute at most $\sum_{a\le y_0}\Lambda(a)\frac xa=x(\log y_0+O(1))=O(x\log\log x)$.
+
+\emph{Short intervals.} Cover $]y_0,x]$ by the intervals $I_r=]u_r,u_r(1+\eta)]$ with $u_r=y_0(1+\eta)^r$. There are at most $2\log^2x$ of them up to $x$. On $I_r$ the length is $h=\eta u_r$, and $h\ge u_r^{19/20}$ since $u_r\ge(\log x)^{20}$. By Brun--Titchmarsh the primes in $I_r$ contribute at most $\log(2u_r)\cdot\frac{3h}{\log h}\le5h$ to $\sum_{a\in I_r}\Lambda(a)$. The prime powers $p^k$ with $k\ge2$ contribute at most
+\[
+\log(2u_r)\sum_{2\le k\le2\log u_r}\bigl((u_r+h)^{1/k}-u_r^{1/k}+1\bigr)\le\log(2u_r)\Bigl(\frac h{\sqrt{u_r}}+2\log u_r\Bigr)\le h,
+\]
+for $x$ large. So $\sum_{a\in I_r}\Lambda(a)\le6h$.
+
+\emph{From the sum to an integral.} For $a,w\in I_r$, $|\frac xa-\frac xw|\le\frac{\eta x}{u_r}$, and $|S_f(z)-S_f(z')|\le|z-z'|+1$. Averaging over $w\in I_r$,
 \[
 \Bigl|S_f\Bigl(\frac xa\Bigr)\Bigr|\le\frac1h\int_{I_r}\Bigl|S_f\Bigl(\frac xw\Bigr)\Bigr|\dd w+\frac{\eta x}{u_r}+1.
 \]
-Multiplying by $\Lambda(a)$ and summing over $a\in I_r$ gives at most $6\int_{I_r}|S_f(\frac xw)|\dd w+6\eta^2x+6h$. Summing over $r$, the last two terms give $O(x)$, and the integrals give at most $6\int_{y_0}^{2x}|S_f(\frac xw)|\dd w=6x\int_{x/(2x)}^{x/y_0}\frac{|S_f(v)|}{v^2}\dd v\le6x\int_1^x\frac{|S_f(v)|}{v^2}\dd v$, since $S_f(v)=0$ for $v<1$.
+Multiply by $\Lambda(a)$ and sum over $a\in I_r$: the result is at most $6\int_{I_r}|S_f(\frac xw)|\dd w+6\eta^2x+6h$. Sum over $r$. The last two terms give $O(x)$. The integrals give at most
+\[
+6\int_{y_0}^{2x}\Bigl|S_f\Bigl(\frac xw\Bigr)\Bigr|\dd w=6x\int_{1/2}^{x/y_0}\frac{|S_f(v)|}{v^2}\dd v\le6x\int_1^x\frac{|S_f(v)|}{v^2}\dd v,
+\]
+since $S_f(v)=0$ for $v<1$.
 \end{proof}
 
-The third ingredient is the factorization of the Dirichlet series of $c*f$ as $C(s)F(s)$, with $C(s)=\sum c(n)n^{-s}$ whose coefficients are bounded by $\Lambda$: Plancherel then bounds a mean square of partial sums of $c*f$ by the \emph{maximum} of $|F|$ times a mean square of $C$, which Chebyshev controls.
+The third ingredient is a factorization. The Dirichlet series of $c*f$ is $C(s)F(s)$, where $C(s)=\sum c(n)n^{-s}$ has coefficients bounded by $\Lambda$. Plancherel then bounds a mean square of partial sums of $c*f$ by the \emph{maximum} of $|F|$ times a mean square of $C$, and Chebyshev's bound $\psi(v)\le3v$ controls the mean square of $C$.
 
 \begin{theorem}[Halász's inequality]\label{thm:halaszineq}
 There are absolute constants $A$ and $x_0$ such that for every multiplicative $f$ with $|f|\le1$, $x\ge x_0$ and $T\ge1$, with $m(\sigma)=\max_{|t|\le T}|F(1+\sigma+it)|$ and $K=\lfloor\log_2\log x\rfloor$,
@@ -129,44 +225,65 @@ There are absolute constants $A$ and $x_0$ such that for every multiplicative $f
 \]
 \end{theorem}
 \begin{proof}
-Let $c$ be as in the proof of Lemma~\ref{lem:halineq}, $b=c*f$, and $\tilde S(v)=\sum_{n\le v}b_n$. That proof showed $|S_f(v)\log v-\tilde S(v)|\le Dv$ for all $v\ge1$, with an absolute $D$.
+Let $c$ be as in the proof of Lemma~\ref{lem:halineq}, $b=c*f$, and $\tilde{S}(v)=\sum_{n\le v}b_n$. That proof showed $|S_f(v)\log v-\tilde{S}(v)|\le Dv$ for all $v\ge1$, with an absolute $D$.
 
-\emph{Dyadic ranges.} Let $V_j=x^{2^{-j-1}}$ and $\sigma_j=\frac1{\log V_j}=\frac{2^{j+1}}{\log x}$ for $0\le j<K$. Since $2^K\le\log x<2^{K+1}$, we have $\sigma_j\le1$, the ranges $[V_j,V_j^2]$ cover $[V_{K-1},x]$, and $e\le V_{K-1}<e^2$. For $v\ge e$, $|S_f(v)|\le\frac{|\tilde S(v)|+Dv}{\log v}$, and $|S_f(v)|\le v$ always, so
+\emph{Dyadic ranges.} Let $V_j=x^{2^{-j-1}}$ and $\sigma_j=\frac1{\log V_j}=\frac{2^{j+1}}{\log x}$ for $0\le j<K$. Since $2^K\le\log x<2^{K+1}$, we have $\sigma_j\le1$, the ranges $[V_j,V_j^2]$ cover $[V_{K-1},x]$, and $e\le V_{K-1}<e^2$. For $v\ge e$, $|S_f(v)|\le\frac{|\tilde{S}(v)|+Dv}{\log v}$, and $|S_f(v)|\le v$ always, so
 \[
 \begin{aligned}\int_1^x\frac{|S_f(v)|}{v^2}\dd v&\le\int_1^{e^2}\frac{\dd v}v+\int_e^x\frac{D\dd v}{v\log v}+\sum_{j<K}P_j\\&\le2+D\log\log x+\sum_{j<K}P_j,\end{aligned}
 \]
 where
 \[
-P_j=\int_{V_j}^{V_j^2}\frac{|\tilde S(v)|}{v^2\log v}\dd v.
+P_j=\int_{V_j}^{V_j^2}\frac{|\tilde{S}(v)|}{v^2\log v}\dd v.
 \]
 
-\emph{One range.} Write $V=V_j$, $\sigma=\sigma_j\le1$. Since $\log v\ge\log V$ and $v^{2\sigma}\le V^{4\sigma}=e^4$ on $[V,V^2]$, Cauchy--Schwarz gives
+\emph{One range.} Write $V=V_j$ and $\sigma=\sigma_j\le1$. On $[V,V^2]$ we have $\log v\ge\log V$ and $v^{2\sigma}\le V^{4\sigma}=e^4$, so Cauchy--Schwarz gives
 \[
-P_j\le\frac1{\log V}\Bigl(\int_1^\infty\frac{|\tilde S(v)|^2}{v^{3+2\sigma}}\dd v\Bigr)^{1/2}\Bigl(\int_V^{V^2}v^{2\sigma-1}\dd v\Bigr)^{1/2}\le\frac{e^2}{\sqrt{\log V}}\,\mathcal J^{1/2},
+P_j\le\frac1{\log V}\Bigl(\int_1^\infty\frac{|\tilde{S}(v)|^2}{v^{3+2\sigma}}\dd v\Bigr)^{1/2}\Bigl(\int_V^{V^2}v^{2\sigma-1}\dd v\Bigr)^{1/2}\le\frac{e^2}{\sqrt{\log V}}\,\mathcal J^{1/2},
 \]
-where $\mathcal J$ is the first integral. Since $|b_n|\le(\Lambda*1)(n)=\log n$, Lemma~\ref{lem:plancherel} applies, and $\sum b_nn^{-s}=C(s)F(s)$. For $|t|\le T$, $|CF|\le m(\sigma)|C|$; and Lemma~\ref{lem:plancherel} once more, now for $C$ itself, with $|\sum_{n\le v}c(n)|\le\psi(v)\le3v$, gives
+where $\mathcal J$ is the first integral. Since $|b_n|\le(\Lambda*1)(n)=\log n$, Lemma~\ref{lem:plancherel} applies to $b$, and $\sum b_nn^{-s}=C(s)F(s)$.
+
+\emph{The window $|t|\le T$.} Here $|CF|\le m(\sigma)|C|$. Lemma~\ref{lem:plancherel} once more, now for $C$ itself, with $|\sum_{n\le v}c(n)|\le\psi(v)\le3v$, gives
 \[
 \frac1{2\pi}\int_{-\infty}^\infty\frac{|C(1+\sigma+it)|^2}{|1+\sigma+it|^2}\dd t\le\int_1^\infty\frac{9v^2}{v^{3+2\sigma}}\dd v=\frac9{2\sigma}.
 \]
-For $|t|>T$ we use $|F(1+\sigma+it)|\le\zeta(1+\sigma)\le\frac2\sigma$ and $|C(1+\sigma+it)|\le\sum\frac{\Lambda(n)}{n^{1+\sigma}}=(1+\sigma)\int_1^\infty\frac{\psi(v)}{v^{2+\sigma}}\dd v\le\frac6\sigma$. Altogether
+
+\emph{The tails $|t|>T$.} Here $|F(1+\sigma+it)|\le\zeta(1+\sigma)\le\frac2\sigma$ and $|C(1+\sigma+it)|\le\sum\frac{\Lambda(n)}{n^{1+\sigma}}=(1+\sigma)\int_1^\infty\frac{\psi(v)}{v^{2+\sigma}}\dd v\le\frac6\sigma$. Altogether
 \[
 \mathcal J\le\frac{9m(\sigma)^2}{2\sigma}+\frac1{2\pi}\cdot\frac{144}{\sigma^4}\cdot\frac2T\le\frac{5m(\sigma)^2}\sigma+\frac{46}{\sigma^4T}.
 \]
 With $\sigma=\frac1{\log V}$, $\mathcal J^{1/2}\le\sqrt5\,m(\sigma)\sqrt{\log V}+7\frac{(\log V)^2}{\sqrt T}$, so $P_j\le17m(\sigma_j)+52\frac{(\log x)^{3/2}}{\sqrt T}$.
 
-\emph{Conclusion.} Lemma~\ref{lem:halineq} and the last three displays give
+\emph{Conclusion.} Lemma~\ref{lem:halineq} and the last three bounds give
 \[
 |S_f(x)|\log x\le Bx\Bigl(2+D\log\log x+\sum_{j<K}\Bigl(17m(\sigma_j)+\frac{52(\log x)^{3/2}}{\sqrt T}\Bigr)\Bigr)+Bx\log\log x,
 \]
 which is the claim with $k=j+1$ and $K\le\log_2\log x$.
 \end{proof}
 
-To turn this into a statement about distances, we need to compare $|F|$ on different vertical lines. The Poisson kernel does it: for $\delta>0$ and $L\ge0$, $e^{-\delta L}=\int_{-\infty}^\infty\frac{\delta}{\pi(\delta^2+u^2)}e^{-iuL}\dd u$, the Fourier transform of the Cauchy density. With $L=\log n$ and absolute convergence, for $\Re s>1$,
-\begin{equation}\label{eq:poisson}
-F(s+\delta)=\int_{-\infty}^\infty\frac{\delta\,F(s+iu)}{\pi(\delta^2+u^2)}\dd u
-\end{equation}
-So moving to the right can only average $F$: the maximum of $|F|$ on a line controls it on every line to the right.
+The inequality asks for $|F|$ on several lines $\Re s=1+\frac{2^k}{\log x}$, while Lemma~\ref{lem:dist}(a) controls $|F|$ on one line, $\Re s=1+\frac1{\log x}$. We need to move to the right.
 
+\begin{think}
+Suppose $|F(1+\sigma_0+it)|\le E$ for every real $t$. Must $|F(1+\sigma+it)|\le E$ for every $\sigma>\sigma_0$? Try $f=1$, where $F=\zeta$ and the maximum on each line is at $t=0$.
+\end{think}
+
+Yes. For $f=1$ the maximum on the line $\Re s=1+\sigma$ is $\zeta(1+\sigma)$, which decreases as $\sigma$ grows. In general the reason is the Poisson kernel. For $\delta>0$ and $L\ge0$,
+\[
+e^{-\delta L}=\int_{-\infty}^\infty\frac{\delta}{\pi(\delta^2+u^2)}e^{-iuL}\dd u,
+\]
+the Fourier transform of the Cauchy density (Exercise~\ref{c10:ex:poisson}). Put $L=\log n$, multiply by $f(n)n^{-s}$ and sum. Absolute convergence for $\Re s>1$ gives
+\begin{equation}\label{eq:poisson}
+F(s+\delta)=\int_{-\infty}^\infty\frac{\delta\,F(s+iu)}{\pi(\delta^2+u^2)}\dd u.
+\end{equation}
+The kernel is positive with total mass $1$, the case $L=0$. So $F$ on the line $\Re s=1+\sigma_0+\delta$ is an average of $F$ on the line $\Re s=1+\sigma_0$, and an average is no larger than the maximum. Figure~\ref{c10:fig:poisson} shows the kernels: the smaller $\delta$, the more the average looks only at nearby heights.
+
+\begin{figure}[ht]
+\centering
+\fig{c10-poisson}
+\caption{The Poisson kernels $\frac{\delta}{\pi(\delta^2+u^2)}$ for $\delta=\frac14$, $\frac12$ and $1$. Each has total mass $1$ and peak $\frac1{\pi\delta}$. Moving a distance $\delta$ to the right replaces $F(s)$ by its average over heights $s+iu$ with this weight, so most of the weight sits within $|u|\lesssim\delta$.}
+\label{c10:fig:poisson}
+\end{figure}
+
+% PORTRAIT: Gábor Halász — his 1968 theorem, that a multiplicative function has small mean unless it pretends to be n^{it}, is the subject of the chapter.
 \begin{theorem}[Halász, 1968]\label{thm:halasz}
 For every multiplicative $f$ with $|f|\le1$ and $x\ge3$,
 \[
@@ -175,16 +292,30 @@ For every multiplicative $f$ with $|f|\le1$ and $x\ge3$,
 with an absolute implied constant.
 \end{theorem}
 \begin{proof}
-We may assume $x$ large. Let $T=(\log x)^3$ and $\sigma_0=\frac1{\log x}$. By Lemma~\ref{lem:dist}(a), $|F(1+\sigma_0+it')|\le E:=e^C e^{-\mathfrak m}\log x$ for $|t'|\le2T$. For $\sigma\ge\sigma_0$ and $|t|\le T$, apply \eqref{eq:poisson} with $s=1+\sigma_0+it$ and $\delta=\sigma-\sigma_0\le1$. Split the integral at $|u|=T$: for $|u|\le T$, $|t+u|\le2T$ and $|F|\le E$; the rest of the kernel has mass $\le\frac{2\delta}{\pi T}$ and $|F|\le\zeta(1+\sigma_0)\le\log x+1$. Hence
+We may assume $x$ large. Let $T=(\log x)^3$ and $\sigma_0=\frac1{\log x}$.
+
+\emph{One line.} By Lemma~\ref{lem:dist}(a), $|F(1+\sigma_0+it')|\le E:=e^Ce^{-\mathfrak m}\log x$ for $|t'|\le2T$.
+
+\emph{Every line to the right.} Let $\sigma\ge\sigma_0$ and $|t|\le T$. Apply \eqref{eq:poisson} with $s=1+\sigma_0+it$ and $\delta=\sigma-\sigma_0\le1$, and split the integral at $|u|=T$. For $|u|\le T$ we have $|t+u|\le2T$, so $|F|\le E$. The rest of the kernel has mass at most $\frac{2\delta}{\pi T}$, and there $|F|\le\zeta(1+\sigma_0)\le\log x+1$. Together with $|F(1+\sigma+it)|\le\zeta(1+\sigma)\le\frac2\sigma$, this gives
 \[
 m(\sigma)\le\min\Bigl(\frac2\sigma,\;E+1\Bigr).
 \]
-In Theorem~\ref{thm:halaszineq}, the error term is $\frac{(\log\log x)(\log x)^{3/2}}{(\log x)^{3/2}}=\log\log x$, and
+
+\emph{The sum over $k$.} In Theorem~\ref{thm:halaszineq} with this $T$, the last error term is $\frac{(\log\log x)(\log x)^{3/2}}{(\log x)^{3/2}}=\log\log x$, and
 \[
 \sum_{k=1}^Km\Bigl(\frac{2^k}{\log x}\Bigr)\le K+\sum_{k\ge1}\min\Bigl(\frac{2\log x}{2^k},E\Bigr).
 \]
-Let $k_0\ge0$ be the least integer with $\frac{2\log x}{2^{k_0}}\le E$. The terms $k\le k_0$ give at most $k_0E$, and the terms $k>k_0$ at most $2\cdot\frac{2\log x}{2^{k_0+1}}\le E$. Since $\frac{2\log x}E=2e^{-C}e^{\mathfrak m}$, $k_0\le1+\log_2(2e^{\mathfrak m})\le2+2\mathfrak m$. So the sum is $\ll(1+\mathfrak m)e^{-\mathfrak m}\log x+\log\log x$, and Theorem~\ref{thm:halaszineq} gives the claim.
+Let $k_0\ge0$ be the least integer with $\frac{2\log x}{2^{k_0}}\le E$. The terms $k\le k_0$ give at most $k_0E$. The terms $k>k_0$ form a geometric series with sum $\frac{2\log x}{2^{k_0}}\le E$. Since $\frac{2\log x}E=2e^{-C}e^{\mathfrak m}$, we get $k_0\le1+\log_2(2e^{\mathfrak m})\le2+2\mathfrak m$. So the sum is $\ll(1+\mathfrak m)e^{-\mathfrak m}\log x+\log\log x$, and Theorem~\ref{thm:halaszineq} gives the claim.
 \end{proof}
+
+The factor in front of $x$ is $(1+\mathfrak m)e^{-\mathfrak m}$. Figure~\ref{fig:v14-extra-10-b} draws it. At $\mathfrak m=0,1,2$ it is $1$, $\frac2e$ and $\frac3{e^2}$, and it decreases (Exercise~\ref{ex:v14-extra-10-1}). A function at distance $\mathfrak m$ from every $n^{it}$ has averages of size about $\mathfrak me^{-\mathfrak m}$.
+
+\begin{figure}[ht]
+\centering
+\fig{c10-decay}
+\caption{The factor $(1+\mathfrak m)e^{-\mathfrak m}$ of Halász's theorem (charcoal), with $e^{-\mathfrak m}$ dashed for comparison. The marked values at $\mathfrak m=0,1,2$ are $1$, $\frac2e$ and $\frac3{e^2}$. The factor decreases, so a larger pretentious distance gives a smaller bound; the extra $1+\mathfrak m$ costs only a little.}
+\label{fig:v14-extra-10-b}
+\end{figure}
 
 \begin{figure}[ht]
 \centering
@@ -193,15 +324,35 @@ Let $k_0\ge0$ be the least integer with $\frac{2\log x}{2^{k_0}}\le E$. The term
 \label{fig:spiral}
 \end{figure}
 
-The theorem is a dichotomy. If $f$ is far from every $n^{it}$ with $|t|\le2(\log x)^3$, its partial sums are small; and if $f$ is close to some $n^{it}$, Figure~\ref{fig:spiral} shows what can happen: $f(n)=n^{it}g(n)$ with $g$ pretending to be $1$ has averages close to $\frac{x^{it}}{1+it}$ times the mean value of $g$, which rotate. The error term $x\frac{\log\log x}{\log x}$ is a limitation of this method: Koukoulopoulos showed that no argument of Halász type can do better than $x\frac{\log\log x}{\log x}$ in general, which is why the prime number theorem with an error term needs the zeros of Volume~6.
+The theorem is a dichotomy. If $f$ is far from every $n^{it}$ with $|t|\le2(\log x)^3$, its partial sums are small. If $f$ is close to some $n^{it}$, Figure~\ref{fig:spiral} shows what can happen. Write $f(n)=n^{it}g(n)$ with $g$ pretending to be $1$. Then the averages of $f$ are close to $\frac{x^{it}}{1+it}$ times the mean value of $g$, and they rotate.
 
 \begin{think}
-Why must the minimum in Theorem~\ref{thm:halasz} run over $t$ up to a power of $\log x$, and not just over $t=0$? Take $f(n)=n^{it}$ with $t=\log x$: then $\mathbb D(f,1;x)^2=\mathbb D(1,n^{it};x)^2$ is large by Lemma~\ref{lem:dist}(d), yet $|\frac1x\sum_{n\le x}n^{it}|\approx\frac1{|1+it|}\approx\frac1{\log x}$. So far, so good. Now take $t=\frac{10}{\log x}$: what are $\mathbb D(n^{it},1;x)$ and the average? Which values of $t$ can hide from the minimum over $|t|\le1$, and which cannot?
+Why must the minimum in Theorem~\ref{thm:halasz} run over $t$ up to a power of $\log x$, and not just over $t=0$? Test it on $f(n)=n^{it}$ with $x=10^6$, for three values: $t=\frac{10}{\log x}$, $t=1$, and $t=(\log x)^5$. In each case, is $f$ close to $1$, and is its average small?
 \end{think}
+
+Use $\frac1x\sum_{n\le x}n^{it}\approx\frac{x^{it}}{1+it}$ from Exercise~\ref{ex:nit}, and the numbers in the example on page~\pageref{c10:eg:twist}.
+\begin{itemize}
+\item For $t=\frac{10}{\log x}$, the distance to $1$ is $\mathbb D^2=2.57$, a bounded amount, and the average has modulus $\frac1{|1+0.724i|}=0.81$. The minimum over $t=0$ alone already sees this function. It cannot hide.
+\item For $t=1$, the distance to $1$ is $2.65$ at $x=10^6$ and grows like $\log\log x$, yet the average keeps modulus $\frac1{|1+i|}=0.707$ for ever. A minimum over $t=0$ alone would call this function far from everything, and the bound would be false. This is why $t$ must range over a whole interval.
+\item For $t=(\log x)^5$, the average has modulus about $(\log x)^{-5}$, far below the error term $\frac{\log\log x}{\log x}$. Such $t$ are harmless, which is why the range may stop at $2(\log x)^3$.
+\end{itemize}
+The error term $x\frac{\log\log x}{\log x}$ is a limit of the method. Koukoulopoulos showed that no argument of Halász type can do better than $x\frac{\log\log x}{\log x}$ in general. That is why the prime number theorem with an error term still needs the zeros of Volume~6.
 
 \section{Delange, Wirsing and the Möbius function}
 
-When $f$ is close to $1$, the mean value exists and is an Euler product. The following theorem covers the absolutely convergent case of Delange's theorem of 1961.
+When $f$ is close to $1$, the mean value exists and is an Euler product. Here is the shape of the answer on two functions that look different and have the same mean.
+
+\begin{examplex}[two functions with mean $\frac6{\pi^2}$]\label{c10:eg:phi}
+The function $\mu^2$ is $1$ at every prime and $0$ at higher prime powers. Its mean should be the product over $p$ of the chance $1-\frac1{p^2}$ that $p^2\nmid n$. Up to $p=7$ this product is $\frac34\cdot\frac89\cdot\frac{24}{25}\cdot\frac{48}{49}=0.627$. Over all primes it is $\frac1{\zeta(2)}=\frac6{\pi^2}=0.608$, and $61$ of the first $100$ integers are squarefree.
+
+The function $\frac{\varphi(n)}n=\prod_{p\mid n}(1-\frac1p)$ is also multiplicative, with $\frac{\varphi(p^k)}{p^k}=1-\frac1p$ for every $k\ge1$. The local factor in the theorem below is
+\[
+\Bigl(1-\frac1p\Bigr)\Bigl(1+\Bigl(1-\frac1p\Bigr)\Bigl(\frac1p+\frac1{p^2}+\cdots\Bigr)\Bigr)=\Bigl(1-\frac1p\Bigr)\Bigl(1+\frac1p\Bigr)=1-\frac1{p^2},
+\]
+the same as for $\mu^2$. So $\frac{\varphi(n)}n$ also has mean $\frac6{\pi^2}$. A check: $\frac1{100}\sum_{n\le100}\frac{\varphi(n)}n=0.6083$.
+\end{examplex}
+
+The following theorem is the absolutely convergent case of Delange's theorem of 1961. In both examples $\sum_p\frac{|1-f(p)|}p$ converges: it is $0$ for $\mu^2$ and $\sum_p\frac1{p^2}$ for $\frac{\varphi(n)}n$.
 
 \begin{theorem}[Delange]\label{thm:delange}
 Let $f$ be multiplicative with $|f|\le1$ and $\sum_p\frac{|1-f(p)|}p<\infty$. Then $f$ has the mean value
@@ -211,18 +362,52 @@ Let $f$ be multiplicative with $|f|\le1$ and $\sum_p\frac{|1-f(p)|}p<\infty$. Th
 the product being convergent.
 \end{theorem}
 \begin{proof}
-Fix $y\ge2$ and let $f_y$ be the multiplicative function with $f_y(p^k)=f(p^k)$ for $p\le y$ and $f_y(p^k)=1$ for $p>y$. Then $f_y=\mathbf1*h$ with $h=\mu*f_y$ multiplicative, $h(p^k)=f_y(p^k)-f_y(p^{k-1})$, so $h(p^k)=0$ for $p>y$ and $|h(p^k)|\le2$. Hence $\sum_d\frac{|h(d)|}d\le\prod_{p\le y}(1+\frac2{p-1})<\infty$, and Wintner's theorem gives the mean value
+\emph{A truncated function.} Fix $y\ge2$ and let $f_y$ be the multiplicative function with $f_y(p^k)=f(p^k)$ for $p\le y$ and $f_y(p^k)=1$ for $p>y$. Then $f_y=\mathbf1*h$ with $h=\mu*f_y$ multiplicative and $h(p^k)=f_y(p^k)-f_y(p^{k-1})$. So $h(p^k)=0$ for $p>y$, and $|h(p^k)|\le2$. Hence $\sum_d\frac{|h(d)|}d\le\prod_{p\le y}(1+\frac2{p-1})<\infty$, and Wintner's theorem gives the mean value
 \[
 m(f_y)=\prod_{p\le y}\Bigl(1+\sum_{k\ge1}\frac{f(p^k)-f(p^{k-1})}{p^k}\Bigr)=\prod_{p\le y}\Bigl(1-\frac1p\Bigr)\sum_{k\ge0}\frac{f(p^k)}{p^k}=:P_y.
 \]
-Write $n=ab$ with $a$ composed of primes $\le y$ and $b$ of primes $>y$. Then $f(n)-f_y(n)=f(a)(f(b)-1)$, and for complex numbers $z_i$ in the unit disc, $|1-\prod z_i|\le\sum|1-z_i|$. So $|f(n)-f_y(n)|\le\sum_{p^k\|n,\,p>y}|1-f(p^k)|$ and
+
+\emph{The difference.} Write $n=ab$ with $a$ composed of primes $\le y$ and $b$ of primes $>y$. Then $f(n)-f_y(n)=f(a)(f(b)-1)$. For complex numbers $z_i$ in the unit disc, $|1-\prod z_i|\le\sum|1-z_i|$. So $|f(n)-f_y(n)|\le\sum_{p^k\|n,\,p>y}|1-f(p^k)|$, and
 \[
 \frac1x\sum_{n\le x}|f(n)-f_y(n)|\le\sum_{p>y}\frac{|1-f(p)|}p+\sum_{p>y,\,k\ge2}\frac2{p^k}=:\varepsilon(y).
 \]
-Thus $\limsup_x|\frac{S_f(x)}x-P_y|\le\varepsilon(y)$, and $\varepsilon(y)\to0$ as $y\to\infty$. Finally, the factors of $P_y$ are $1-\frac{1-f(p)}p+O(\frac1{p^2})$, so $P_y$ converges as $y\to\infty$ to the infinite product $P$, and $\frac{S_f(x)}x\to P$.
+
+\emph{The limit.} Thus $\limsup_x|\frac{S_f(x)}x-P_y|\le\varepsilon(y)$, and $\varepsilon(y)\to0$ as $y\to\infty$. The factors of $P_y$ are $1-\frac{1-f(p)}p+O(\frac1{p^2})$, so $P_y$ converges as $y\to\infty$ to the infinite product $P$, and $\frac{S_f(x)}x\to P$.
 \end{proof}
 
-For real functions, the alternative to Delange is Halász, through an inequality that lets $f$ pretend to be $n^{it}$ only for $t$ close to $0$.
+When $\sum_p\frac{1-f(p)}p$ diverges, Delange says nothing. The function $b$ of the sums of two squares is the first test.
+
+\begin{examplex}[the sums of two squares]\label{c10:eg:twosquares}
+Here $b(p)=0$ for $p\equiv3\pmod4$ and $b(p)=1$ otherwise, so $\sum_{p\le x}\frac{1-b(p)}p=\mathbb D(b,1;x)^2=\frac12\log\log x+O(1)$ diverges. The density does go down. Of the first $100$ integers, $43$ are sums of two squares; up to $10^7$ the proportion is $0.1985$. Figure~\ref{c10:fig:twosquares} shows it falling like $K(\log x)^{-1/2}$, with Landau's constant $K=0.7642$.
+
+Compare with Halász. The minimum $\mathfrak m$ is at most the value at $t=0$, which is $\frac12\log\log x+O(1)$. Since $(1+\mathfrak m)e^{-\mathfrak m}$ decreases, Theorem~\ref{thm:halasz} can give nothing better than about $\frac{\log\log x}{\sqrt{\log x}}$ for $b$. The truth, $\frac K{\sqrt{\log x}}$, is only the factor $\log\log x$ smaller. The exponent $\frac12$ in the decay is exactly the distance $\frac12\log\log x$, through $e^{-\frac12\log\log x}=(\log x)^{-1/2}$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c10-twosquares}
+\caption{The proportion $\frac1x\sum_{n\le x}b(n)$ of sums of two squares up to $x$ (charcoal), for $10^2\le x\le10^7$ on a logarithmic axis, against Landau's $\frac K{\sqrt{\log x}}$ (rust, dashed). The proportion tends to $0$, as Wirsing's theorem says, but it is still $0.1985$ at $10^7$. The decay $(\log x)^{-1/2}$ is $e^{-\mathbb D(b,1;x)^2}$ up to a constant.}
+\label{c10:fig:twosquares}
+\end{figure}
+
+For real functions the alternative to Delange is Halász. To use it we must show that a real $f$ far from $1$ is also far from every $n^{it}$. That needs one more idea.
+
+\begin{think}
+The Möbius function is $-1$ at every prime. Could it pretend to be $n^{it}$ for some $t\ne0$, that is, could $p^{it}$ be close to $-1$ for most primes $p$, in the weighted sense? What would that say about $p^{2it}$?
+\end{think}
+
+It cannot. If $p^{it}$ were close to $-1$ for most primes, then $p^{2it}$ would be close to $1$ for most primes, and the constant $1$ would pretend to be $n^{2it}$. Lemma~\ref{lem:dist}(d) forbids that once $|2t|\ge\frac1{\log x}$ by a large factor. The inequality behind this is
+\[
+1+\cos\theta\ge\tfrac14(1-\cos2\theta),
+\]
+drawn in Figure~\ref{c10:fig:cosine}. The left side is the term of $\mathbb D(\mu,n^{it};x)^2$ at a prime with $\theta=t\log p$. The right side is a quarter of the term of $\mathbb D(1,n^{2it};x)^2$. The two vanish together, at $\theta=\pi$, and nowhere else does the right side catch up. The next lemma is the same comparison for any real value $a=f(p)$ in place of $-1$.
+
+\begin{figure}[ht]
+\centering
+\fig{c10-cosine}
+\caption{The two sides of $1+\cos\theta\ge\frac14(1-\cos2\theta)$ on $[0,2\pi]$. The charcoal curve is the contribution of a prime to $\mathbb D(\mu,n^{it};x)^2$, and the rust curve a quarter of its contribution to $\mathbb D(1,n^{2it};x)^2$. The rust curve stays below and touches only at $\theta=\pi$. So $\mu$ can be close to $n^{it}$ only where $1$ is close to $n^{2it}$.}
+\label{c10:fig:cosine}
+\end{figure}
 
 \begin{lemma}\label{lem:realpretend}
 If $f(p)\in[-1,1]$ for every $p$, then for all $t$ and $x\ge2$,
@@ -231,14 +416,22 @@ If $f(p)\in[-1,1]$ for every $p$, then for all $t$ and $x\ge2$,
 \]
 \end{lemma}
 \begin{proof}
-Compare term by term, with $a=f(p)$ and $\theta=t\log p$. First, $1-a\cos\theta=(1-a)+a(1-\cos\theta)\ge(1-a)-(1-\cos\theta)$, since $a\ge-1$. Second, $1-a\cos\theta\ge1-|\cos\theta|\ge\frac12(1-|\cos\theta|)(1+|\cos\theta|)=\frac12\sin^2\theta=\frac14(1-\cos2\theta)$.
+Compare term by term, with $a=f(p)$ and $\theta=t\log p$, so that the term of $\mathbb D(f,n^{it};x)^2$ is $\frac{1-a\cos\theta}p$. First, $1-a\cos\theta=(1-a)+a(1-\cos\theta)\ge(1-a)-(1-\cos\theta)$, since $a\ge-1$. Second, $1-a\cos\theta\ge1-|\cos\theta|\ge\frac12(1-|\cos\theta|)(1+|\cos\theta|)=\frac12\sin^2\theta=\frac14(1-\cos2\theta)$.
 \end{proof}
 
 \begin{theorem}[Wirsing, 1967]\label{thm:wirsing}
 Every multiplicative $f$ with values in $[-1,1]$ has a mean value. It is the product of Theorem~\ref{thm:delange} if $\sum_p\frac{1-f(p)}p<\infty$, and $0$ otherwise.
 \end{theorem}
 \begin{proof}
-If the series converges, it converges absolutely, as $1-f(p)\ge0$, and Theorem~\ref{thm:delange} applies. Otherwise $\Delta(x)=\mathbb D(f,1;x)^2\to\infty$; note $\Delta(x)\le2\log\log x+O(1)$. Let $K=\sqrt{\Delta(x)/2}$, so $K\to\infty$ and $K\le\frac{\log x}8$ for $x$ large. We show $\mathfrak m\to\infty$ in Theorem~\ref{thm:halasz}. For $|t|\le\frac K{\log x}$, Lemma~\ref{lem:realpretend} and Lemma~\ref{lem:dist}(c) give $\mathbb D(f,n^{it};x)^2\ge\Delta(x)-K^2=\frac{\Delta(x)}2$. For $\frac K{\log x}\le|t|\le\frac12$, Lemma~\ref{lem:dist}(d) with $2t$ gives $\mathbb D(1,n^{2it};x)^2\ge\log(2K)-C$. For $\frac12\le|t|\le2(\log x)^3$, it gives $\mathbb D(1,n^{2it};x)^2\ge\log\log x-\log\log\log x-C$. All three lower bounds tend to infinity, so by Lemma~\ref{lem:realpretend} $\mathfrak m\to\infty$, and Theorem~\ref{thm:halasz} gives $S_f(x)=o(x)$.
+\emph{The convergent case.} If the series converges, it converges absolutely, as $1-f(p)\ge0$, and Theorem~\ref{thm:delange} applies.
+
+\emph{The divergent case.} Otherwise $\Delta(x)=\mathbb D(f,1;x)^2\to\infty$, and $\Delta(x)\le2\log\log x+O(1)$. Let $K=\sqrt{\Delta(x)/2}$, so $K\to\infty$ and $K\le\frac{\log x}8$ for $x$ large. We show that $\mathfrak m\to\infty$ in Theorem~\ref{thm:halasz}, in three ranges of $t$.
+\begin{itemize}
+\item For $|t|\le\frac K{\log x}$, Lemma~\ref{lem:realpretend} and Lemma~\ref{lem:dist}(c) give $\mathbb D(f,n^{it};x)^2\ge\Delta(x)-K^2=\frac{\Delta(x)}2$.
+\item For $\frac K{\log x}\le|t|\le\frac12$, Lemma~\ref{lem:dist}(d) with $2t$ gives $\mathbb D(1,n^{2it};x)^2\ge\log(2K)-C$.
+\item For $\frac12\le|t|\le2(\log x)^3$, it gives $\mathbb D(1,n^{2it};x)^2\ge\log\log x-\log\log\log x-C$.
+\end{itemize}
+All three lower bounds tend to infinity. By Lemma~\ref{lem:realpretend}, $\mathfrak m\to\infty$, and Theorem~\ref{thm:halasz} gives $S_f(x)=o(x)$.
 \end{proof}
 
 \begin{figure}[ht]
@@ -248,21 +441,44 @@ If the series converges, it converges absolutely, as $1-f(p)\ge0$, and Theorem~\
 \label{fig:means}
 \end{figure}
 
+Figure~\ref{fig:means} puts the four functions of this chapter side by side. For $\mu$ itself the argument gives a rate, with the pole of $\zeta$ doing the work near $t=0$.
+
 \begin{corollary}\label{cor:mobius}
 $\sum_{n\le x}\mu(n)\ll x\frac{(\log\log x)^{5/4}}{(\log x)^{1/4}}$, and the same holds for the Liouville function $\lambda$.
 \end{corollary}
 \begin{proof}
-Both have the value $-1$ at every prime, so $\mathbb D(\mu,n^{it};x)^2=\sum_{p\le x}\frac{1+\cos(t\log p)}p$ and the same for $\lambda$. Let $x$ be large, $\sigma=\frac1{\log x}$.
-For $|t|\le\frac1{16}$: by Lemma~\ref{lem:dist}(b), $\mathbb D^2=2\sum_{p\le x}\frac1p-\mathbb D(1,n^{it};x)^2=\log\log x+\log|\zeta(1+\sigma+it)|+O(1)$, and by Lemma~\ref{lem:zetanear}(a), $|\zeta(1+\sigma+it)|\ge\frac1{|\sigma+it|}-4\ge4$ since $|\sigma+it|\le\frac18$. So $\mathbb D^2\ge\log\log x-O(1)$.
-For $\frac1{16}\le|t|\le2(\log x)^3$: by Lemma~\ref{lem:realpretend}, $\mathbb D^2\ge\frac14\mathbb D(1,n^{2it};x)^2=\frac14(\log\log x-\log|\zeta(1+\sigma+2it)|)-O(1)$. If $|2t|\le1$, $|\zeta(1+\sigma+2it)|\le\frac1{|2t|}+4\le12$; otherwise it is at most $\log(4(\log x)^3+3)+3\le5\log\log x$. So $\mathbb D^2\ge\frac14\log\log x-\frac14\log\log\log x-O(1)$.
-Hence $\mathfrak m\ge\frac14\log\log x-\frac14\log\log\log x-O(1)$. Since $(1+\mathfrak m)e^{-\mathfrak m}$ decreases for $\mathfrak m\ge0$, Theorem~\ref{thm:halasz} gives the bound.
+Both functions are $-1$ at every prime, so $\mathbb D(\mu,n^{it};x)^2=\sum_{p\le x}\frac{1+\cos(t\log p)}p$, and the same for $\lambda$. Let $x$ be large and $\sigma=\frac1{\log x}$.
+
+\emph{Near $t=0$.} Let $|t|\le\frac1{16}$. By Lemma~\ref{lem:dist}(b),
+\[
+\mathbb D^2=2\sum_{p\le x}\frac1p-\mathbb D(1,n^{it};x)^2=\log\log x+\log|\zeta(1+\sigma+it)|+O(1).
+\]
+By Lemma~\ref{lem:zetanear}(a), $|\zeta(1+\sigma+it)|\ge\frac1{|\sigma+it|}-4\ge4$, since $|\sigma+it|\le\frac18$. So $\mathbb D^2\ge\log\log x-O(1)$.
+
+\emph{Away from $0$.} Let $\frac1{16}\le|t|\le2(\log x)^3$. By Lemma~\ref{lem:realpretend},
+\[
+\mathbb D^2\ge\tfrac14\mathbb D(1,n^{2it};x)^2=\tfrac14\bigl(\log\log x-\log|\zeta(1+\sigma+2it)|\bigr)-O(1).
+\]
+If $|2t|\le1$, then $|\zeta(1+\sigma+2it)|\le\frac1{|2t|}+4\le12$. Otherwise it is at most $\log(4(\log x)^3+3)+3\le5\log\log x$. So $\mathbb D^2\ge\frac14\log\log x-\frac14\log\log\log x-O(1)$.
+
+\emph{Conclusion.} Hence $\mathfrak m\ge\frac14\log\log x-\frac14\log\log\log x-O(1)$. Since $(1+\mathfrak m)e^{-\mathfrak m}$ decreases for $\mathfrak m\ge0$, Theorem~\ref{thm:halasz} gives the bound.
 \end{proof}
 
-The exponent $\frac14$ is far from the truth: the zero-free region of Volume~6, through the same contour integral that gives the prime number theorem with an error term, gives $\sum_{n\le x}\mu(n)\ll xe^{-c\sqrt{\log x}}$. What Corollary~\ref{cor:mobius} shows is that the qualitative statement, $\mu$ has mean $0$, needs nothing about $\zeta$ beyond the two crude bounds of Lemma~\ref{lem:zetanear}. Notice where the argument works hardest: near $t=0$, where it uses that $\zeta$ has a \emph{pole} at $1$; and at all other $t$, where it uses only an upper bound for $|\zeta|$, through the elementary inequality of Lemma~\ref{lem:realpretend}. This is the same $3+4\cos\theta+\cos2\theta\ge0$ mechanism that proves $\zeta(1+it)\ne0$ in Volume~6, in disguise.
+\begin{examplex}[what the corollary says at $10^7$]\label{c10:eg:howbig}
+At $x=10^7$, $\log x=16.12$ and $\log\log x=2.78$, so
+\[
+\frac{(\log\log x)^{5/4}}{(\log x)^{1/4}}=\frac{3.59}{2.00}=1.79.
+\]
+The bound is worse than the trivial $|\sum_{n\le x}\mu(n)|\le x$, before we even count the implied constant. The true sum is $1037$. The ratio drops below $1$ only when $(\log\log x)^5<\log x$, which needs $\log x>3.3\cdot10^5$. The corollary is a qualitative statement: it proves that $\mu$ has mean $0$, and the rate is a by-product.
+\end{examplex}
+
+The exponent $\frac14$ is far from the truth. The zero-free region of Volume~6, through the contour integral that gives the prime number theorem with an error term, gives $\sum_{n\le x}\mu(n)\ll xe^{-c\sqrt{\log x}}$. What Corollary~\ref{cor:mobius} shows is that the qualitative statement, $\mu$ has mean $0$, needs nothing about $\zeta$ beyond the two crude bounds of Lemma~\ref{lem:zetanear}.
+
+Look at where the argument works hardest. Near $t=0$ it uses that $\zeta$ has a \emph{pole} at $1$. At every other $t$ it uses only an upper bound for $|\zeta|$, through the cosine inequality of Figure~\ref{c10:fig:cosine}. This is the mechanism $3+4\cos\theta+\cos2\theta\ge0$ that proves $\zeta(1+it)\ne0$ in Volume~6, in disguise.
 
 \section{Beyond Halász}
 
-Halász's theorem is about long averages $\frac1x\sum_{n\le x}$. For short intervals $]x,x+h]$ it says nothing, and for $h$ much smaller than $x$ the problem looked hopeless: even under the Riemann hypothesis one controls $\sum_{x<n\le x+h}\mu(n)$ only for $h$ larger than $\sqrt x$. In 2015 Kaisa Matomäki and Maksym Radziwiłł proved that for \emph{almost all} $x$ the short averages match the long ones, with $h$ as small as one likes, provided only $h\to\infty$.
+Halász's theorem is about long averages $\frac1x\sum_{n\le x}$. For short intervals $]x,x+h]$ it says nothing, and for $h$ much smaller than $x$ the problem looked hopeless: even under the Riemann hypothesis one controls $\sum_{x<n\le x+h}\mu(n)$ only for $h$ a little larger than $\sqrt x$. In 2015 Kaisa Matomäki and Maksym Radziwiłł proved that for \emph{almost all} $x$ the short averages match the long ones, with $h$ as small as one likes, provided only $h\to\infty$.
 
 \begin{theorem}[Matomäki and Radziwiłł, 2016; quoted]\label{thm:mr}
 Let $f$ be multiplicative with values in $[-1,1]$, and $h=h(X)\to\infty$. Then
@@ -272,29 +488,65 @@ Let $f$ be multiplicative with values in $[-1,1]$, and $h=h(X)\to\infty$. Then
 for all $x\in[X,2X]$ outside a set of measure $o(X)$.
 \end{theorem}
 
-In particular $\lambda$ changes sign in almost every interval $]x,x+h]$ with $h\to\infty$. The proof combines a factorization of typical integers into a small prime and the rest, a mean value theorem for Dirichlet polynomials like Lemma~\ref{lem:mvt}, and Halász-type bounds for Dirichlet polynomials over primes. Within a year, Tao used it to prove a logarithmically averaged form of Chowla's conjecture for two-point correlations, $\sum_{n\le x}\frac{\lambda(n)\lambda(n+1)}n=o(\log x)$, and from that solved the Erdős discrepancy problem: for every sequence of signs $\varepsilon_n=\pm1$, the sums $\sum_{j\le n}\varepsilon_{jd}$ are unbounded over $n$ and $d$.
+In particular $\lambda$ changes sign in almost every interval $]x,x+h]$ with $h\to\infty$. The proof combines three things: a factorization of typical integers into a small prime and the rest, a mean value theorem for Dirichlet polynomials like Lemma~\ref{lem:mvt} of Chapter~\ref{ch:zeros}, and Halász-type bounds for Dirichlet polynomials over primes.
 
-Sarnak's conjecture, formulated in 2010, asks for much more: $\sum_{n\le x}\mu(n)a(n)=o(x)$ for every sequence $a(n)$ produced by a deterministic dynamical system, that is, one of zero topological entropy. It is known for many systems, including all sequences produced by finite automata. A numerical calculation tests it on the Thue--Morse and Rudin--Shapiro sequences.
+Within a year Tao used it to prove a logarithmically averaged form of Chowla's conjecture for two-point correlations,
+\[
+\sum_{n\le x}\frac{\lambda(n)\lambda(n+1)}n=o(\log x).
+\]
+From that he solved the Erdős discrepancy problem: for every sequence of signs $\varepsilon_n=\pm1$, the sums $\sum_{j\le n}\varepsilon_{jd}$ are unbounded over $n$ and $d$. The workshop below looks at the simplest special case.
+
+Sarnak's conjecture, formulated in 2010, asks for much more: $\sum_{n\le x}\mu(n)a(n)=o(x)$ for every sequence $a(n)$ produced by a deterministic dynamical system, that is, one of zero topological entropy. It is known for many systems, including all sequences produced by finite automata.
 
 \begin{beauty}
 The values of $f$ at the primes are a sequence of points in the unit disc, as arbitrary as one likes. Halász's theorem says that there are only two kinds of such sequences. Either they wander, and then the partial sums of $f$ cancel; or they follow, at the scale $\frac1p$, the regular rotation $p^{it}$ of a single character of the multiplicative group of the positive reals. There is no third behaviour, and the proof reduces this dichotomy to one maximum of a Dirichlet series, controlled by Plancherel's identity.
 \end{beauty}
 
-Figure~\ref{fig:v14-extra-10-a} adds $2/p$ through the primes up to $19$. Figure~\ref{fig:v14-extra-10-b} is the factor $(1+m)e^{-m}$ that multiplies $x$ in Theorem~\ref{thm:halasz} once the pretentious distance is $m$.
+\section{Workshop: how slowly can a sum of signs grow?}\label{c10:sec:workshop}
+
+Take a completely multiplicative function $f$ with values $\pm1$. Halász and Wirsing say that $S_f(x)=o(x)$ unless $f$ pretends to be $1$. How small can $S_f(x)$ stay? Could it stay bounded?
+
+\emph{Small cases.} The Liouville function is the obvious candidate, with $f(p)=-1$ for every $p$. Its sum is $-2$ at $100$, but it reaches $-48$ by $2000$. The squares get in the way: $f(n^2)=f(n)^2=1$ for every $n$, so at least $\lfloor\sqrt x\rfloor$ of the terms up to $x$ are forced to be $+1$.
+
+\emph{A first attempt.} Choose $f(p)$ greedily. At each prime, take $f(p)=-1$ if $S_f(p-1)\ge0$, and $f(p)=+1$ otherwise; the composite values are then forced. The first choices are $f(2)=f(3)=f(5)=f(7)=f(11)=-1$ and $f(13)=+1$. The sum starts very well: $|S_f(n)|\le3$ for all $n\le100$. But by $1000$ the greedy sum has reached $18$ in absolute value, and by $2000$ it has reached $38$ (Figure~\ref{c10:fig:walks}). Each choice fixes $f$ at all the multiples of $p$ ahead, and the greedy rule cannot see them coming.
 
 \begin{figure}[ht]
 \centering
-\fig{v14c10-distance}
-\caption{The partial sums $\sum_{p\le y}2/p$ for $y$ from $2$ to $19$. The sum ends at about $2.91$. The dashed line is $2\log\log 20$, about $2.19$. At this height the sum is still larger than its asymptotic main term.}
-\label{fig:v14-extra-10-a}
+\fig{c10-walks}
+\caption{Partial sums up to $2000$ of three completely multiplicative functions with values $\pm1$: the Liouville function $\lambda$ (gray), the greedy choice (rust), and $\lambda_3$, which copies the character modulo $3$ (charcoal). The first two drift to sizes $48$ and $38$. The sum of $\lambda_3$ never leaves $[0,7]$; it is the number of digits $1$ in base $3$.}
+\label{c10:fig:walks}
 \end{figure}
 
-\begin{figure}[ht]
-\centering
-\fig{v14c10-decay}
-\caption{The factor $(1+m)e^{-m}$ at $m=0,1,2$. The values are $1$, $2/e$ and $3/e^2$. It decreases, so a larger pretentious distance makes the bound in Theorem~\ref{thm:halasz} smaller.}
-\label{fig:v14-extra-10-b}
-\end{figure}
+\emph{A change of view.} Stop choosing prime by prime, and copy a function whose sums are known to be bounded: the character $\chi_3$ modulo $3$, with $\chi_3(n)=1,-1,0$ for $n\equiv1,2,0\pmod3$. Its sums are $1,0,0,1,0,0,\dots$, bounded by $1$. But it is $0$ at multiples of $3$, and we need values $\pm1$. So set $f(3)=1$ and $f(p)=\chi_3(p)$ for $p\ne3$, and extend completely multiplicatively. Call this function $\lambda_3$. Then $\lambda_3(n)=\chi_3(m)$ where $n=3^km$ with $3\nmid m$. The values for $n=1,\dots,12$ are
+\[
+1,\,-1,\,1,\,1,\,-1,\,-1,\,1,\,-1,\,1,\,1,\,-1,\,1,
+\]
+with partial sums $1,0,1,2,1,0,1,0,1,2,1,2$. They look bounded. They are not quite.
+
+\emph{The clean argument.} Sort the $n\le x$ by the power of $3$ they contain. The $n=3^km$ with $3\nmid m$ have $m\le x/3^k$ and $\lambda_3(n)=\chi_3(m)$. Since $\chi_3(m)=0$ when $3\mid m$, we may drop that condition, and
+\[
+S_{\lambda_3}(x)=\sum_{k\ge0}\ \sum_{m\le x/3^k}\chi_3(m)=\sum_{k\ge0}s\Bigl(\Bigl\lfloor\frac x{3^k}\Bigr\rfloor\Bigr),
+\]
+where $s(N)=\sum_{m\le N}\chi_3(m)$ is $1$ if $N\equiv1\pmod3$ and $0$ otherwise. The last digit of $\lfloor x/3^k\rfloor$ in base $3$ is the $k$-th digit of $\lfloor x\rfloor$. So
+\[
+S_{\lambda_3}(x)=\text{the number of digits equal to }1\text{ in the base-}3\text{ expansion of }\lfloor x\rfloor.
+\]
+For $12=(110)_3$ that gives $2$, as computed. The sum is never negative, it is at most $\log_3x+1$, and it reaches $k$ first at $(11\ldots1)_3=\frac{3^k-1}2$: at $40$ it is $4$, at $121$ it is $5$, at $1093$ it is $7$. So it is unbounded, but it grows only like $\log x$.
+
+Could some cleverer choice stay bounded? No. For completely multiplicative $f$, $\sum_{j\le n}f(jd)=f(d)S_f(n)$, so a bounded $S_f$ would be a sequence of signs with bounded sums along every progression $d,2d,3d,\dots$. Tao's solution of the Erdős discrepancy problem in 2015 rules that out. Functions like $\lambda_3$ were studied by Borwein, Choi and Coons in 2010. Halász's theorem sees $\lambda_3$ clearly: it is far from $1$, since $\mathbb D(\lambda_3,1;x)^2=\sum_{p\le x,\,p\equiv2\,(3)}\frac2p\to\infty$, so its mean value is $0$, as the digit count shows directly.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Let $\chi_5$ be the quadratic character modulo $5$, with values $1,-1,-1,1,0$ at $n\equiv1,2,3,4,0\pmod5$. Define $\lambda_5$ completely multiplicatively by $\lambda_5(5)=1$ and $\lambda_5(p)=\chi_5(p)$ for $p\ne5$. Find a digit formula for $S_{\lambda_5}(n)$, and find the $n\le200$ where $|S_{\lambda_5}(n)|$ is largest.
+
+\textbf{Hint 1.} Repeat the sorting by powers of $5$. You need $s(N)=\sum_{m\le N}\chi_5(m)$ for $N\equiv0,1,2,3,4\pmod5$. \textbf{Hint 2.} Those values are $0,1,0,-1,0$.
+
+\textbf{Solution.} As before, $S_{\lambda_5}(n)=\sum_{k\ge0}s(\lfloor n/5^k\rfloor)$, and $s(N)$ depends only on the last base-$5$ digit of $N$: it is $1$ for digit $1$, $-1$ for digit $3$, and $0$ otherwise. So $S_{\lambda_5}(n)$ is the number of digits $1$ minus the number of digits $3$ in base $5$. Below $200=(1300)_5$ there are at most four digits, so $|S_{\lambda_5}(n)|\le4$, with equality only for $(1111)_5=156$ and $(3333)_5=468>200$. The answer is $n=156$, where the sum is $4$.
+
+\section*{What this chapter prepares}
+
+The epigraph asked when the average of a multiplicative function is decided by its values at the primes. Halász's theorem answers: the average is small unless $f$ pretends to be $n^{it}$ for some small $t$, where pretending is measured by the distance $\mathbb D$ with weights $\frac1p$. The proof needed Plancherel's identity for Dirichlet series, a convolution that writes $f(n)\log n$ through prime powers, and the Poisson kernel to move between vertical lines. From the theorem came Wirsing's theorem that every real multiplicative function with $|f|\le1$ has a mean value, and a proof that $\mu$ has mean $0$ with no zero-free region at all. The sums of two squares showed the bound working almost to the truth, and $\lambda_3$ showed a sum of signs that grows only like the number of base-$3$ digits.
+
+Halász's theorem is about functions that are \emph{not} structured, and it says that their sums are small. The next chapter turns to sets and asks the reverse. Add $\{0,1,2,3,4,5\}$ to itself and you get only $11$ sums; add $\{1,2,4,8,16,32\}$ to itself and you get $21$, one for each pair. The next question is what a set must look like when $|A+A|$ is at most a constant times $|A|$. Chapter~\ref{ch:additive} answers it with the inequalities of Ruzsa and Plünnecke and with Freiman's theorem.
 
 \section{Exercises}
 
@@ -322,19 +574,35 @@ Let $q\ge1$ and $(a,q)=1$. Show that $\sum_{n\le x,\,n\equiv a\,(q)}\mu(n)=o(x)$
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v14-extra-10-1}
-Show that $m\mapsto(1+m)e^{-m}$ is decreasing for $m\ge0$, and that its values at $m=0,1,2$ are $1$, $2/e$ and $3/e^2$.
+Show that $\mathfrak m\mapsto(1+\mathfrak m)e^{-\mathfrak m}$ is decreasing for $\mathfrak m\ge0$, and that its values at $\mathfrak m=0,1,2$ are $1$, $\frac2e$ and $\frac3{e^2}$.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v14-extra-10-2}
-Show that $\sum_{p\le20}2/p$ lies between $2.9$ and $3$. Using $2.995<\log20<2.996$, $1.096<\log2.995$ and $\log2.996<1.098$, show that $2\log\log20$ lies between $2.1$ and $2.2$.
+Show that $\sum_{p\le20}\frac2p$ lies between $2.9$ and $3$. Using $2.995<\log20<2.996$, $1.096<\log2.995$ and $\log2.996<1.098$, show that $2\log\log20$ lies between $2.1$ and $2.2$.
 \end{exercise}
 
-\begin{exercise}[$\star\star$]\label{ex:v14-extra-10-3}
-If $|f(p)|=|g(p)|=1$, prove $1-\operatorname{Re}\bigl(f(p)\overline{g(p)}\bigr)=\frac12|f(p)-g(p)|^2$. Deduce $\mathbb D(\mu,1;x)^2=\sum_{p\le x}2/p$.
+\begin{exercise}[$\star$]\label{ex:v14-extra-10-3}
+If $|f(p)|=|g(p)|=1$, prove $1-\Re\bigl(f(p)\overline{g(p)}\bigr)=\frac12|f(p)-g(p)|^2$. Deduce $\mathbb D(\mu,1;x)^2=\sum_{p\le x}\frac2p$.
 \end{exercise}
 
-\begin{exercise}[$\star\star\star$]\label{ex:v14-extra-10-4}
-Prove $1-\cos y\le y^2/2$ for every real $y$. Then, following the proof of Lemma~\ref{lem:dist}(c), deduce $\mathbb D(1,n^{it};x)^2\le t^2\log^2 x$ for all large $x$, using $\sum_{p\le x}(\log p)/p\le2\log x$ in that range.
+\begin{exercise}[$\star$]\label{ex:v14-extra-10-4}
+Prove $1-\cos y\le\frac{y^2}2$ for every real $y$. Then, following the proof of Lemma~\ref{lem:dist}(c), deduce $\mathbb D(1,n^{it};x)^2\le t^2\log^2 x$ for all large $x$, using $\sum_{p\le x}\frac{\log p}p\le2\log x$ in that range.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c10:ex:omega}
+Let $f(n)=2^{-\omega(n)}$, where $\omega(n)$ is the number of distinct prime factors of $n$. Show that $f$ is multiplicative with values in $(0,1]$, compute $\mathbb D(f,1;x)^2$, and show that $f$ has mean value $0$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c10:ex:base3}
+Let $\lambda_3$ be the function of the workshop, so that $S_{\lambda_3}(n)$ is the number of digits $1$ in the base-$3$ expansion of $n$.
+(a) Show that $0\le S_{\lambda_3}(n)\le\log_3n+1$ for $n\ge1$.
+(b) Show that the least $n$ with $S_{\lambda_3}(n)=k$ is $\frac{3^k-1}2$, and deduce that $\max_{n\le x}S_{\lambda_3}(n)=\lfloor\log_3(2x+1)\rfloor$ for $x\ge1$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c10:ex:poisson}
+(a) Let $\delta>0$. Show that $\int_{-\infty}^\infty e^{-\delta|v|}e^{-iuv}\dd v=\frac{2\delta}{\delta^2+u^2}$.
+(b) Deduce, by Fourier inversion, that $e^{-\delta|L|}=\int_{-\infty}^\infty\frac{\delta}{\pi(\delta^2+u^2)}e^{-iuL}\dd u$ for every real $L$.
+(c) Deduce \eqref{eq:poisson} for $\Re s>1$, and show that $|F(s+\delta)|\le\sup_{u\in\R}|F(s+iu)|$.
 \end{exercise}
 
 \section{Hints}
@@ -344,7 +612,7 @@ Partial summation against $\lfloor u\rfloor=u-\{u\}$.
 \end{hint}
 
 \begin{hint}{ex:means}
-Compute the Euler factors; for (b) use Dirichlet's theorem for the progression $3\bmod4$ in the form $\sum_{p\equiv3\,(4)}\frac1p=\infty$.
+Compute the Euler factors. For (b) use Dirichlet's theorem for the progression $3\bmod4$ in the form $\sum_{p\equiv3\,(4)}\frac1p=\infty$.
 \end{hint}
 
 \begin{hint}{ex:logmean}
@@ -352,7 +620,7 @@ Partial summation turns the logarithmic sum into an integral of the ordinary ave
 \end{hint}
 
 \begin{hint}{ex:repulsion}
-For unimodular values, $1-\Re z\bar w=\frac12|z-w|^2$. Then use Lemma~\ref{lem:dist}(d).
+For unimodular values, $1-\Re z\bar{w}=\frac12|z-w|^2$. Then use Lemma~\ref{lem:dist}(d).
 \end{hint}
 
 \begin{hint}{ex:mobiusap}
@@ -360,19 +628,31 @@ Expand the condition $n\equiv a\pmod q$ in characters, and apply Theorem~\ref{th
 \end{hint}
 
 \begin{hint}{ex:v14-extra-10-1}
-The derivative is $-me^{-m}$.
+The derivative is $-\mathfrak me^{-\mathfrak m}$.
 \end{hint}
 
 \begin{hint}{ex:v14-extra-10-2}
-The primes are $2,3,5,7,11,13,17,19$. The sum of the first four reciprocals is $247/210$. For the logarithm, $\log\log20=\log(\log20)$ lies between $\log2.995$ and $\log2.996$.
+The primes are $2,3,5,7,11,13,17,19$. The sum of the first four reciprocals is $\frac{247}{210}$. For the logarithm, $\log\log20=\log(\log20)$ lies between $\log2.995$ and $\log2.996$.
 \end{hint}
 
 \begin{hint}{ex:v14-extra-10-3}
-Expand $|f-g|^2$ and use $|f|=|g|=1$. For $\mu$, one has $\mu(p)=-1$.
+Expand $|f-g|^2$ and use $|f|=|g|=1$. For $\mu$, $\mu(p)=-1$.
 \end{hint}
 
 \begin{hint}{ex:v14-extra-10-4}
-Integrate $|\sin t|\le|t|$. Then $1-\cos(t\log p)\le\frac12 t^2\log^2 p$, and $\log p\le\log x$ on the range $p\le x$.
+Integrate $|\sin u|\le|u|$. Then $1-\cos(t\log p)\le\frac12t^2\log^2p$, and $\log p\le\log x$ for $p\le x$.
+\end{hint}
+
+\begin{hint}{c10:ex:omega}
+$f(p)=\frac12$ for every prime. Use Theorem~\ref{thm:wirsing}.
+\end{hint}
+
+\begin{hint}{c10:ex:base3}
+A number with $d$ digits in base $3$ satisfies $3^{d-1}\le n<3^d$. A number with $k$ digits equal to $1$ has at least $k$ digits.
+\end{hint}
+
+\begin{hint}{c10:ex:poisson}
+For (a), split the integral at $v=0$; each half is the integral of an exponential. For (c), put $L=\log n$ in (b), multiply by $f(n)n^{-s}$, and sum; the case $L=0$ says the kernel has mass $1$.
 \end{hint}
 
 \section{Solutions}
@@ -387,30 +667,35 @@ and $x^{1+it}-it\frac{x^{1+it}-1}{1+it}=\frac{x^{1+it}}{1+it}+O(1)$. So $\frac1x
 \end{solution}
 
 \begin{solution}{ex:means}
-\idea Delange's product is a product of local densities; one vanishing factor, or a divergent series of defects, kills the mean.
-\writeup (a) $\mu^2$ is multiplicative with $\mu^2(p)=1$, $\mu^2(p^k)=0$ for $k\ge2$. The hypothesis of Theorem~\ref{thm:delange} holds trivially, and the mean is $\prod_p(1-\frac1p)(1+\frac1p)=\prod_p(1-\frac1{p^2})=\frac1{\zeta(2)}=\frac6{\pi^2}$. The function $g(n)=(-1)^{n+1}$ is $1$ on odd $n$ and $-1$ on even $n$; if $(m,n)=1$, at most one of them is even, so $g(mn)=g(m)g(n)$. Here $1-g(p)=0$ for $p$ odd, so Theorem~\ref{thm:delange} applies, and the factor at $2$ is $(1-\frac12)(1-\frac12-\frac14-\cdots)=0$: the mean value is $0$, as it should be.
-(b) If $(m,n)=1$, a prime $p\equiv3\pmod4$ divides $mn$ to an even power if and only if it divides $m$ or $n$ to an even power, so $b(mn)=b(m)b(n)$. Now $b(p)=0$ for $p\equiv3\pmod4$, so $\sum_p\frac{1-b(p)}p\ge\sum_{p\equiv3\,(4)}\frac1p=\infty$, and Theorem~\ref{thm:wirsing} gives the mean value $0$. Landau's theorem, $\sum_{n\le x}b(n)\sim K\frac x{\sqrt{\log x}}$ with $K=0.7642\ldots$, shows how slow the decay is (Figure~\ref{fig:means}); Volume~15 proves such results with the Selberg--Delange method.
+\idea Delange's product is a product of local densities. One vanishing factor, or a divergent series of defects, kills the mean.
+\writeup (a) $\mu^2$ is multiplicative with $\mu^2(p)=1$ and $\mu^2(p^k)=0$ for $k\ge2$. The hypothesis of Theorem~\ref{thm:delange} holds trivially, and the mean is $\prod_p(1-\frac1p)(1+\frac1p)=\prod_p(1-\frac1{p^2})=\frac1{\zeta(2)}=\frac6{\pi^2}$.
+
+The function $g(n)=(-1)^{n+1}$ is $1$ on odd $n$ and $-1$ on even $n$. If $(m,n)=1$, at most one of $m,n$ is even, so $g(mn)=g(m)g(n)$. Here $1-g(p)=0$ for $p$ odd, so Theorem~\ref{thm:delange} applies. The factor at $2$ is $(1-\frac12)(1-\frac12-\frac14-\cdots)=0$, so the mean value is $0$, as it should be.
+
+(b) If $(m,n)=1$, a prime $p\equiv3\pmod4$ divides $mn$ to an even power if and only if it divides each of $m$ and $n$ to an even power, since it divides at most one of them. So $b(mn)=b(m)b(n)$. Now $b(p)=0$ for $p\equiv3\pmod4$, so $\sum_p\frac{1-b(p)}p\ge\sum_{p\equiv3\,(4)}\frac1p=\infty$, and Theorem~\ref{thm:wirsing} gives the mean value $0$. Landau's theorem, $\sum_{n\le x}b(n)\sim K\frac x{\sqrt{\log x}}$ with $K=0.7642\ldots$, shows how slow the decay is (Figure~\ref{c10:fig:twosquares}); Volume~15 proves such results with the Selberg--Delange method.
 \end{solution}
 
 \begin{solution}{ex:logmean}
 \idea A logarithmic average is an average of ordinary averages, so it inherits their limits and can smooth away their oscillations.
 \writeup (a) Let $A(u)=\sum_{n\le u}a(n)=cu+\varepsilon(u)u$ with $\varepsilon(u)\to0$. Partial summation gives $\sum_{n\le x}\frac{a(n)}n=\frac{A(x)}x+\int_1^x\frac{A(u)}{u^2}\dd u=O(1)+c\log x+\int_1^x\frac{\varepsilon(u)}u\dd u$, and the last integral is $o(\log x)$.
+
 (b) By Exercise~\ref{ex:nit}, $A(u)=\frac{u^{1+it}}{1+it}+O((1+|t|)\log u)$, so $\int_1^x\frac{A(u)}{u^2}\dd u=\frac1{1+it}\int_1^xu^{it-1}\dd u+O(1)=\frac{x^{it}-1}{it(1+it)}+O(1)=O(1)$. So $\sum_{n\le x}\frac{n^{it}}n=O(1)$, and the logarithmic mean is $0$.
 \end{solution}
 
 \begin{solution}{ex:repulsion}
-\idea For unimodular values the distance is an $\ell^2$ norm; two characters $n^{it_1}$, $n^{it_2}$ are far apart unless $t_1$ and $t_2$ are within $\frac1{\log x}$ of each other.
-\writeup (a) If $|f(p)|=|g(p)|=1$, then $1-\Re f(p)\overline{g(p)}=\frac12|f(p)-g(p)|^2$, so $\mathbb D(f,g;x)=\|f-g\|$ in the space of sequences on the primes $p\le x$ with the norm $\|u\|^2=\sum_{p\le x}\frac{|u_p|^2}{2p}$. The triangle inequality for this norm (Minkowski) is the claim.
-(b) By (a), $\mathbb D(n^{it_1},n^{it_2};x)\le2A$, and $\mathbb D(n^{it_1},n^{it_2};x)=\mathbb D(1,n^{iu};x)$ with $u=t_2-t_1$. If $|u|\ge\frac1{\log x}$, Lemma~\ref{lem:dist}(d) gives $\log(|u|\log x)-C\le4A^2$, that is $|u|\le\frac{e^{4A^2+C}}{\log x}$; and if $|u|<\frac1{\log x}$ there is nothing to prove.
+\idea For unimodular values the distance is an $\ell^2$ norm. Two functions $n^{it_1}$, $n^{it_2}$ are far apart unless $t_1$ and $t_2$ are within about $\frac1{\log x}$ of each other.
+\writeup (a) If $|f(p)|=|g(p)|=1$, then $1-\Re f(p)\overline{g(p)}=\frac12|f(p)-g(p)|^2$ (Exercise~\ref{ex:v14-extra-10-3}). So $\mathbb D(f,g;x)=\|f-g\|$ in the space of sequences on the primes $p\le x$ with the norm $\|u\|^2=\sum_{p\le x}\frac{|u_p|^2}{2p}$. The triangle inequality for this norm (Minkowski) is the claim.
+
+(b) By (a), $\mathbb D(n^{it_1},n^{it_2};x)\le2A$, and $\mathbb D(n^{it_1},n^{it_2};x)=\mathbb D(1,n^{iu};x)$ with $u=t_2-t_1$. If $|u|\ge\frac1{\log x}$, Lemma~\ref{lem:dist}(d) gives $\log(|u|\log x)-C\le4A^2$, that is, $|u|\le\frac{e^{4A^2+C}}{\log x}$. If $|u|<\frac1{\log x}$ there is nothing to prove.
 \end{solution}
 
 \begin{solution}{ex:mobiusap}
-\idea Each $\mu\chi$ is far from every $n^{it}$: for $\chi^2$ non-principal by the $\cos2\theta$ trick, and for real $\chi$ near $t=0$ because $L(1,\chi)\ne0$, just as $\zeta$'s pole did the work for $\mu$.
+\idea Each $\mu\chi$ is far from every $n^{it}$: for $\chi^2$ non-principal by the $\cos2\theta$ trick, and for real $\chi$ near $t=0$ because $L(1,\chi)\ne0$, just as the pole of $\zeta$ did the work for $\mu$.
 \writeup Since $(a,q)=1$, $\mathbf1_{n\equiv a\,(q)}=\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\chi(n)$ for all $n$, so it suffices to show $\sum_{n\le x}\mu(n)\chi(n)=o(x)$ for each character $\chi$ modulo $q$. The function $f=\mu\chi$ is multiplicative with $|f|\le1$, $f(p)=-\chi(p)$ for $p\nmid q$ and $f(p)=0$ for $p\mid q$. Let $\sigma=\frac1{\log x}$; constants may depend on $q$.
 
 \emph{A bound for $L$.} If $\psi$ is a non-principal character modulo $q$, then $|\sum_{n\le N}\psi(n)|\le q$, and partial summation gives, as in Lemma~\ref{lem:zetanear}, $|L(1+\sigma+iu,\psi)|\le\sum_{n\le N}\frac1n+\frac{q|s|}N\ll_q\log(|u|+2)$ with $N=\lceil|u|\rceil+2$.
 
-\emph{The distance.} For $p\nmid q$, $z_p=\chi(p)p^{-it}$ has modulus $1$ and $1-\Re f(p)p^{-it}=1+\Re z_p\ge\frac14(1-\Re z_p^2)$ (the second inequality of Lemma~\ref{lem:realpretend} with $a=-1$ after a rotation). So, as in Lemma~\ref{lem:dist}(b),
+\emph{The distance.} For $p\nmid q$, $z_p=\chi(p)p^{-it}$ has modulus $1$, and $1-\Re f(p)p^{-it}=1+\Re z_p\ge\frac14(1-\Re z_p^2)$ (the second inequality of Lemma~\ref{lem:realpretend} with $a=-1$ after a rotation). So, as in Lemma~\ref{lem:dist}(b),
 \[
 \mathbb D(f,n^{it};x)^2\ge\frac14\sum_{p\le x,\,p\nmid q}\frac{1-\Re\chi^2(p)p^{-2it}}p=\frac14\bigl(\log\log x-\log|L(1+\sigma+2it,\chi^2)|\bigr)-O(1).
 \]
@@ -423,47 +708,68 @@ So $\mathfrak m\to\infty$ for every $\chi$, and Theorem~\ref{thm:halasz} gives $
 
 \begin{solution}{ex:v14-extra-10-1}
 \idea The factor in front of $x$ in Theorem~\ref{thm:halasz} gets smaller as the distance grows.
-\writeup The derivative of $(1+m)e^{-m}$ is $e^{-m}-(1+m)e^{-m}=-me^{-m}\le0$ for $m\ge0$. The function decreases. Its values are $1$, $2/e$ and $3/e^2$. Figure~\ref{fig:v14-extra-10-b} marks the three points.
+\writeup The derivative of $(1+\mathfrak m)e^{-\mathfrak m}$ is $e^{-\mathfrak m}-(1+\mathfrak m)e^{-\mathfrak m}=-\mathfrak me^{-\mathfrak m}\le0$ for $\mathfrak m\ge0$, so the function decreases. Its values at $0,1,2$ are $1$, $\frac2e$ and $\frac3{e^2}$. Figure~\ref{fig:v14-extra-10-b} marks the three points.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-10-2}
-\idea This is $\mathbb D(\mu,1;20)^2$, from the identity in the next exercise, set next to the main term $2\log\log20$.
-\writeup The primes $p\le20$ are $2,3,5,7,11,13,17,19$. The first four reciprocals sum to $247/210$, and $1.176<247/210<1.177$. The comparisons $1/11>0.090$, $1/13>0.076$, $1/17>0.058$ and $1/19>0.052$ give a sum greater than $0.276$, and $1/11<0.091$, $1/13<0.077$, $1/17<0.059$ and $1/19<0.053$ give a sum less than $0.280$. Thus
+\idea This is $\mathbb D(\mu,1;20)^2$, set next to the main term $2\log\log20$.
+\writeup The primes $p\le20$ are $2,3,5,7,11,13,17,19$. The first four reciprocals sum to $\frac{247}{210}$, and $1.176<\frac{247}{210}<1.177$. The comparisons $\frac1{11}>0.090$, $\frac1{13}>0.076$, $\frac1{17}>0.058$ and $\frac1{19}>0.052$ give a sum greater than $0.276$, and $\frac1{11}<0.091$, $\frac1{13}<0.077$, $\frac1{17}<0.059$ and $\frac1{19}<0.053$ give a sum less than $0.280$. Thus
 \[
 0.276<\frac1{11}+\frac1{13}+\frac1{17}+\frac1{19}<0.280,
 \]
-so their total with $247/210$ lies between $1.452$ and $1.457$. Doubling puts $\sum 2/p$ between $2.904$ and $2.914$, hence between $2.9$ and $3$. The last point of Figure~\ref{fig:v14-extra-10-a} is this sum.
+so their total with $\frac{247}{210}$ lies between $1.452$ and $1.457$. Doubling puts $\sum\frac2p$ between $2.904$ and $2.914$, hence between $2.9$ and $3$. It is the last step of the staircase in Figure~\ref{fig:v14-extra-10-a}.
 
-Since $2.995<\log20<2.996$, one has $\log2.995<\log\log20<\log2.996$. The given bounds put $2\log\log20$ between $2\cdot1.096=2.192$ and $2\cdot1.098=2.196$, hence between $2.1$ and $2.2$. At $x=20$ the sum of $2/p$ is still larger than $2\log\log x$.
+Since $2.995<\log20<2.996$, we have $\log2.995<\log\log20<\log2.996$. The given bounds put $2\log\log20$ between $2\cdot1.096=2.192$ and $2\cdot1.098=2.196$, hence between $2.1$ and $2.2$. At $x=20$ the sum of $\frac2p$ is still well above $2\log\log x$; most of the gap is the constant $2B=0.52$ of Mertens' theorem.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-10-3}
 \idea On the unit circle, the pretentious term is half the squared Euclidean distance.
 \writeup If $|f(p)|=|g(p)|=1$, then
 \[
-|f(p)-g(p)|^2=2-2\operatorname{Re}\bigl(f(p)\overline{g(p)}\bigr),
+|f(p)-g(p)|^2=|f(p)|^2+|g(p)|^2-2\Re\bigl(f(p)\overline{g(p)}\bigr)=2-2\Re\bigl(f(p)\overline{g(p)}\bigr),
 \]
-so $1-\operatorname{Re}(f(p)\overline{g(p)})=\frac12|f(p)-g(p)|^2$. Definition~\ref{def:pretend} therefore reads
+so $1-\Re(f(p)\overline{g(p)})=\frac12|f(p)-g(p)|^2$. Definition~\ref{def:pretend} therefore reads
 \[
 \mathbb D(f,g;x)^2=\frac12\sum_{p\le x}\frac{|f(p)-g(p)|^2}p
 \]
-whenever both functions are unimodular at the primes. For $f=\mu$ and $g=1$, one has $\mu(p)=-1$, so each term $1-\operatorname{Re}\mu(p)$ equals $2$ and $\mathbb D(\mu,1;x)^2=\sum_{p\le x}2/p$. The text records the asymptotic $2\log\log x$.
+whenever both functions are unimodular at the primes. For $f=\mu$ and $g=1$, $\mu(p)=-1$, so each term $1-\Re\mu(p)$ equals $2$ and $\mathbb D(\mu,1;x)^2=\sum_{p\le x}\frac2p$.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-10-4}
-\idea The inequality $1-\cos y\le y^2/2$ is an integral of $|\sin t|\le|t|$, and it turns the distance to $n^{it}$ into a square of $t\log p$.
-\writeup For $y\ge0$, $1-\cos y=\int_0^y\sin t\,\dd t\le\int_0^y t\,\dd t=y^2/2$. The cosine is even, so the same bound holds for $y<0$. In the proof of Lemma~\ref{lem:dist}(c),
+\idea The inequality $1-\cos y\le\frac{y^2}2$ is an integral of $|\sin u|\le|u|$, and it turns the distance to $n^{it}$ into a square of $t\log p$.
+\writeup For $y\ge0$, $1-\cos y=\int_0^y\sin u\dd u\le\int_0^yu\dd u=\frac{y^2}2$. The cosine is even, so the same bound holds for $y<0$. Hence
 \[
 \mathbb D(1,n^{it};x)^2=\sum_{p\le x}\frac{1-\cos(t\log p)}p\le\frac{t^2}2\sum_{p\le x}\frac{\log^2 p}p.
 \]
-On $p\le x$ one has $\log p\le\log x$, so the sum is at most $\log x\sum_{p\le x}(\log p)/p$. The proof uses Mertens' bound $\sum_{p\le x}(\log p)/p=\log x+O(1)$, which is at most $2\log x$ for large $x$. Therefore the distance squared is at most $t^2\log^2 x$.
+On $p\le x$ we have $\log p\le\log x$, so the sum is at most $\log x\sum_{p\le x}\frac{\log p}p\le2\log^2x$ for large $x$, by Mertens. Therefore $\mathbb D(1,n^{it};x)^2\le t^2\log^2 x$.
 \end{solution}
 
-\section{What we proved, and what comes next}
+\begin{solution}{c10:ex:omega}
+\idea A constant value $\frac12$ at every prime puts $f$ at distance $\frac12\sum\frac1p$ from $1$, which diverges.
+\writeup If $(m,n)=1$, the prime factors of $mn$ are those of $m$ together with those of $n$, with none shared, so $\omega(mn)=\omega(m)+\omega(n)$ and $f(mn)=f(m)f(n)$. The values $2^{-\omega(n)}$ lie in $(0,1]$. Since $f(p)=\frac12$,
+\[
+\mathbb D(f,1;x)^2=\sum_{p\le x}\frac{1-\frac12}p=\frac12\sum_{p\le x}\frac1p=\frac12\log\log x+O(1).
+\]
+This tends to infinity, so $\sum_p\frac{1-f(p)}p$ diverges, and Theorem~\ref{thm:wirsing} gives mean value $0$. As for the sums of two squares, the decay is slow, like a constant times $(\log x)^{-1/2}$.
+\end{solution}
 
-The epigraph asked when the average of a multiplicative function is decided by its values at the primes. Halász's theorem (Theorem~\ref{thm:halasz}) answers: the average is small unless $f$ pretends to be $n^{it}$ for some small $t$, in the sense of the distance $\mathbb D$ of Lemma~\ref{lem:dist}. The proof combined a sieve bound, a convolution identity and Plancherel's theorem (Lemma~\ref{lem:plancherel}) into Halász's inequality (Theorem~\ref{thm:halaszineq}). From it came Delange's theorem for functions close to $1$ (Theorem~\ref{thm:delange}), Wirsing's theorem that every real multiplicative function with $|f|\le1$ has a mean value (Theorem~\ref{thm:wirsing}), and the prime number theorem in the form $\sum_{n\le x}\mu(n)=o(x)$ with no zero-free region at all (Corollary~\ref{cor:mobius}). The Matomäki--Radziwiłł theorem on short intervals is quoted.
+\begin{solution}{c10:ex:base3}
+\idea Counting digits equal to $1$ is bounded by counting digits.
+\writeup (a) A count of digits is never negative. If $n$ has $d$ digits in base $3$, then $3^{d-1}\le n$, so $d\le\log_3n+1$, and the count of digits $1$ is at most $d$.
 
-Halász's theorem says that a function with no structure has small averages. The next chapter studies sets instead of functions, and asks the inverse question: when a set behaves in a structured way under addition, what structure must it have?
+(b) Suppose $S_{\lambda_3}(n)=k$. Then $n$ has at least $k$ digits. If it has exactly $k$, all of them are $1$, and $n=1+3+\cdots+3^{k-1}=\frac{3^k-1}2$. If it has more, then $n\ge3^k>\frac{3^k-1}2$. So the least such $n$ is $\frac{3^k-1}2$. Hence $\max_{n\le x}S_{\lambda_3}(n)$ is the largest $k$ with $\frac{3^k-1}2\le x$, that is, with $3^k\le2x+1$, which is $\lfloor\log_3(2x+1)\rfloor$. For $x=2000$ this gives $7$, reached at $1093$.
+\end{solution}
+
+\begin{solution}{c10:ex:poisson}
+\idea The Cauchy density is the Fourier transform of a two-sided exponential, and a positive kernel of mass $1$ only averages.
+\writeup (a) Split at $0$:
+\[
+\int_0^\infty e^{-(\delta+iu)v}\dd v+\int_0^\infty e^{-(\delta-iu)v}\dd v=\frac1{\delta+iu}+\frac1{\delta-iu}=\frac{2\delta}{\delta^2+u^2}.
+\]
+(b) The function $g(v)=e^{-\delta|v|}$ is continuous and integrable, and by (a) its transform $\frac{2\delta}{\delta^2+u^2}$ is integrable too. Fourier inversion gives $g(L)=\frac1{2\pi}\int\frac{2\delta}{\delta^2+u^2}e^{iuL}\dd u$. The kernel is even, so $e^{iuL}$ may be replaced by $e^{-iuL}$, which is the claim.
+
+(c) For $n\ge1$ put $L=\log n\ge0$ in (b): $n^{-\delta}=\int\frac{\delta}{\pi(\delta^2+u^2)}n^{-iu}\dd u$. Multiply by $f(n)n^{-s}$ and sum over $n$. For $\Re s>1$ the double sum and integral converge absolutely, since $\sum|f(n)|n^{-\Re s}<\infty$ and the kernel is integrable, so they may be swapped, and this gives \eqref{eq:poisson}. The case $L=0$ of (b) says that the positive kernel has total mass $1$. Hence $|F(s+\delta)|\le\int\frac{\delta}{\pi(\delta^2+u^2)}|F(s+iu)|\dd u\le\sup_u|F(s+iu)|$.
+\end{solution}
 
 \section*{Sources and further reading}
 
@@ -472,4 +778,5 @@ Halász's theorem says that a function with no structure has small averages. The
 \item \emph{The proof.} Our route, through Lemma~\ref{lem:halineq} and Plancherel, follows H.~L.~Montgomery, ``A note on the mean values of multiplicative functions'', Institut Mittag-Leffler, Report~17 (1978), and G.~Tenenbaum, \emph{Introduction to Analytic and Probabilistic Number Theory}, 3rd ed., AMS, 2015, Chapter~III.4, with simplified bookkeeping that costs the error term $x\frac{\log\log x}{\log x}$. A different and more flexible proof is in A.~Granville, A.~J.~Harper and K.~Soundararajan, ``A new proof of Halász's theorem, and its consequences'', \emph{Compositio Math.}\ 155 (2019), 126--163. The remark on the limits of the method is from D.~Koukoulopoulos, ``Pretentious multiplicative functions and the prime number theorem for arithmetic progressions'', \emph{Compositio Math.}\ 149 (2013), 1129--1149.
 \item \emph{Pretending.} A.~Granville and K.~Soundararajan, ``Large character sums: pretentious characters and the Pólya--Vinogradov theorem'', \emph{J.\ Amer.\ Math.\ Soc.}\ 20 (2007), 357--384, where the language was introduced.
 \item \emph{Beyond.} K.~Matomäki and M.~Radziwiłł, ``Multiplicative functions in short intervals'', \emph{Ann.\ of Math.}\ 183 (2016), 1015--1056. T.~Tao, ``The logarithmically averaged Chowla and Elliott conjectures for two-point correlations'', \emph{Forum Math.\ Pi} 4 (2016), e8, and ``The Erdős discrepancy problem'', \emph{Discrete Analysis} 2016:1. P.~Sarnak, \emph{Three lectures on the Möbius function, randomness and dynamics}, IAS lecture notes, 2010. C.~Müllner, ``Automatic sequences fulfill the Sarnak conjecture'', \emph{Duke Math.\ J.}\ 166 (2017), 3219--3290.
+\item \emph{The workshop.} P.~Borwein, S.~K.~K.~Choi and M.~Coons, ``Completely multiplicative functions taking values in $\{-1,1\}$'', \emph{Trans.\ Amer.\ Math.\ Soc.}\ 362 (2010), 6279--6291.
 \end{itemize}
