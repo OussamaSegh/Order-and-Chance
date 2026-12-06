@@ -218,3 +218,30 @@ what you did; portraits requested; test assertions you think should move. Before
 replying, run from the repo root and include the output of
 `python3 review/volume2-v1-style/check_unit.py volume2-integers/chapters/<file>`
 and the last lines of the pytest run above.
+
+## Loop 2: fresh hostile review (after PR 465)
+
+You did not write these chapters. Read each assigned chapter top to bottom as a
+hostile examiner and a first-time reader of Volume 2, then fix what you find in
+place. Priorities, in order:
+
+1. **Mathematics.** Recompute every number, table and figure coordinate in the
+   new material (workshops, examplex, think answers, new exercises, captions)
+   with Python in `/tmp`. Check every proof step, every hint against its
+   solution, every "Try it" answer. Fix errors; report each one.
+2. **Figures.** Compile each `cNN-*` figure (xelatex command in the brief),
+   look at the PNG, check it matches the text and caption, fix overlaps.
+3. **Flow.** The new material was inserted by different writers into older
+   text: remove repetition between the opening, the workshop and the bridge;
+   make each bridge name the next chapter's actual first question; make sure a
+   worked example comes before the claim it illustrates; no forward use of a
+   result as a premise.
+4. **Voice.** Volume 1 voice (short declarative sentences, a number before a
+   claim). Delete leftovers written for a reviewer, filler, and any sentence
+   that only announces structure.
+
+All hard rules above still apply (frozen numbered statements, labels, order of
+exercises, test pins, no git, touch only your chapter files and their figures).
+Do not add new exercises in this loop; small new examplex or figures only where
+a real gap exists. Report: errors found and fixed (location, what), other
+changes in one line each, check_unit output, pytest tail.
