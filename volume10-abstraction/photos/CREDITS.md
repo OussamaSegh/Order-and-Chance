@@ -47,6 +47,14 @@ Seven more portraits were fetched from Wikimedia Commons on 5 December 2026. No 
 | `schur.jpg` | Issai Schur (1875–1941). Oberwolfach Photo Collection, photo 12209. [File:Schur.jpg](https://commons.wikimedia.org/wiki/File:Schur.jpg). | CC BY-SA 2.0 DE | 239×400 | `fce8f34fb9724ee3b4c62d439e628378322c565d1776ec13597e3ecd7bdd3214` |
 | `weyl.jpg` | Hermann Weyl (1885–1955). ETH-Bibliothek Zürich, Bildarchiv, Portr_00890. [File:Hermann Weyl ETH-Bib Portr 00890.jpg](https://commons.wikimedia.org/wiki/File:Hermann_Weyl_ETH-Bib_Portr_00890.jpg). | CC BY-SA 3.0 | 462×479 | `cfdff0894d77c4cb2e9ab2b565a7375774853b7fef819c714e050125c95ea44f` |
 
+Three more were fetched on 6 December 2026, again with no pixels edited.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `noether.jpg` | Emmy Noether (1882–1935), around 1900. Photographer unknown. [File:Emmy Noether (3x4 cropped).jpg](https://commons.wikimedia.org/wiki/File:Emmy_Noether_(3x4_cropped).jpg). | Public domain (PD-anon-70-EU) | 1114×1491 | `db0222dd2b2cafb0b35f6e1cc4c1a849664419a956695e9d79f82a34ba579833` |
+| `burnside.jpg` | William Burnside (1852–1927). Photographer and date unknown. [File:Burnside 2.jpeg](https://commons.wikimedia.org/wiki/File:Burnside_2.jpeg). | Copyrighted free use | 277×326 | `a7e2a3d8c985a56e046d67556ac2397d6c5b67db37a478ae2ec4fd34866b795f` |
+| `schmidt.jpg` | Erhard Schmidt (1876–1959). Photograph by Konrad Jacobs, Oberwolfach. [File:Erhard Schmidt.jpg](https://commons.wikimedia.org/wiki/File:Erhard_Schmidt.jpg). | CC BY-SA 2.0 DE | 284×400 | `baba5b5ce8b6271709dd95d2dc06471bb31adfdf416c48a27ec440d60c54d0d9` |
+
 The share-alike terms apply to these photographs, not to the text of the book.
 
 Portraits still wanted are marked `% PORTRAIT:` in the chapter files. Wikimedia Commons rate-limits the build container, so they are fetched a few at a time.
