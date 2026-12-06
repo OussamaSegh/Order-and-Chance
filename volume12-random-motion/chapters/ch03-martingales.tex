@@ -1,85 +1,217 @@
 \chapter{Continuous Martingales}
 
 \begin{center}\itshape
-A fair game watched continuously is a continuous martingale. Brownian motion is one, and its squared\\
-increments add up to elapsed time. Does every continuous fair game carry such a clock,\\
+Double the stake after every loss, and the first win pays back every loss and one coin more.\\
+Why does this not beat a fair game? And does every continuous fair game carry a clock,\\
 read off a single path, that ticks exactly as fast as the game is wild?
 \end{center}
 
-In the eighteenth century a \emph{martingale} was a betting system, the most famous one: bet one coin on red; if you lose, double the stake; stop at the first win. Whatever happens, the first
-win pays back every loss and one coin more, so the gambler wins one coin with probability one. The catch, of course, is that the losses on the way can be as large as you like, and no
-casino and no purse are infinite. Where the word itself comes from is not settled. The historian Roger Mansuy collected the candidates in 2009: the strap of a horse's harness that stops it
-from throwing its head, a style of trousers fastened at the back, and the inhabitants of Martigues in Provence, who were reputed, unfairly no doubt, to be naive enough to play such a system.
+Take a fair coin and a purse of $1023$ coins.
+Bet $1$ coin on heads.
+If you lose, bet $2$.
+If you lose again, bet $4$, then $8$, and so on, and stop at the first win.
+The first win always pays back all the losses and one coin more.
+After four losses you are down $1+2+4+8=15$ coins, the fifth stake is $16$, and a win brings you to $-15+16=+1$.
+Figure~\ref{c3:fig:doubling} draws the first five ways the game can end.
 
-The word entered mathematics in 1939, in the doctoral thesis of Jean Ville, \emph{\'Etude critique de la notion de collectif}. Ville was attacking Richard von Mises's definition of a random
-sequence, and his weapon was a precise notion of a fair game: a sequence of capitals in which, given the past, the expected next capital is the present one. He called it a martingale and
-proved the inequality that bears his name, which we met in Volume~11: a non-negative martingale starting at $1$ exceeds $c$ with probability at most $1/c$. Joseph Doob read Ville and
-turned the idea into a theory in the 1940s: convergence, optional stopping, the maximal inequalities of Volume~4. His book \emph{Stochastic Processes} (1953) made Ville's word the standard one.
+\begin{think}
+The purse pays for $1+2+4+\dots+512=1023$ coins of stakes, so you can afford ten bets.
+What is the chance that the system wins its coin? And what is your expected gain?
+Guess both before reading on.
+\end{think}
 
-This chapter moves martingales from integer times to continuous time. Much of the theory comes for free from the discrete one, by looking at dyadic times and using the continuity of the
-paths. One result is genuinely new and is the hinge of everything that follows: every continuous martingale $M$ has a \emph{quadratic variation} $\langle M\rangle$, an increasing process such
-that $M^2-\langle M\rangle$ is again a martingale, and which is the limit of the sums of squared increments, exactly as $\langle B\rangle_t=t$ for Brownian motion (Volume~4). Its existence
-for general martingales was proved by Paul-Andr\'e Meyer in 1962, as a consequence of his decomposition of submartingales, and the calculus of brackets $\langle M,N\rangle$ was developed by
-Hiroshi Kunita and Shinzo Watanabe in 1967. In Chapter~4 it will become the clock of the It\^o integral, and we shall see that a continuous martingale is nothing but a Brownian motion run with
-the clock $\langle M\rangle$.
+The system fails only if all ten tosses are tails, which has probability $2^{-10}=1/1024$.
+Then you have lost all $1023$ coins.
+Otherwise you win $1$ coin.
+So the system wins with probability $1023/1024$, and the expected gain is
+\[
+\frac{1023}{1024}\cdot1-\frac1{1024}\cdot1023=0.
+\]
+The game is fair, and no system makes it unfair.
+The doubling system turns many small wins into one rare, ruinous loss, and the two cancel exactly.
+With an infinite purse the rare loss never comes, and the system wins for sure.
+This chapter shows where that ``for sure'' breaks down when the game runs in continuous time.
 
-On the way we meet the \emph{exponential martingales} $e^{\lambda B_t-\lambda^2t/2}$, which give the laws of hitting times with almost no computation, and the \emph{local martingales},
-processes which are martingales until they are stopped and which, surprisingly, need not be martingales at all.
+\begin{figure}[ht]
+\centering
+\fig{c03-doubling}
+\caption{The doubling system. Each path is one way the game can end: the first win comes at round $1$, $2$, $3$, $4$ or $5$. Every path ends at $+1$ (dashed line). The dip before the win doubles each time; the rust path is down $15$ coins before its win.}
+\label{c3:fig:doubling}
+\end{figure}
+
+In the eighteenth century this system was called a \emph{martingale}.
+Where the word comes from is not settled.
+The historian Roger Mansuy collected the candidates in 2009: the strap of a horse's harness that stops it from throwing its head, a style of trousers fastened at the back, and the people of Martigues in Provence, who were reputed, unfairly no doubt, to be naive enough to play such a system.
+
+The word entered mathematics in 1939, in the doctoral thesis of Jean Ville, \emph{\'Etude critique de la notion de collectif}.
+% PORTRAIT: Jean Ville — he named the martingale and proved the inequality that bears his name.
+Ville was attacking Richard von Mises's definition of a random sequence.
+His weapon was a precise notion of a fair game: a sequence of capitals in which, given the past, the expected next capital is the present one.
+He called it a martingale, and proved the inequality that bears his name, which we met in Volume~11: a non-negative martingale starting at $1$ ever exceeds $c$ with probability at most $1/c$.
+Joseph Doob read Ville and turned the idea into a theory in the 1940s: convergence, optional stopping, the maximal inequalities of Volume~4.
+His book \emph{Stochastic Processes} (1953) made Ville's word the standard one.
+
+\portrait{doob}{Joseph L.~Doob (1910--2004), 1969. Photograph by Konrad Jacobs. Mathematisches Forschungsinstitut Oberwolfach, photo 919. CC BY-SA 2.0 de. His convergence and stopping theorems are the tools of this chapter.}
+
+This chapter moves martingales from whole-number times to continuous time.
+Most of the theory comes from the discrete one almost for free.
+Look at the game at the times $k2^{-n}$, apply the discrete theorem, and let $n$ grow; continuity of the paths does the rest.
+
+One result is new, and every later chapter leans on it.
+For Brownian motion, the squared increments over a partition of $[0,t]$ add up to about $t$.
+Every continuous martingale $M$ has such a sum too.
+Its limit is an increasing process $\langle M\rangle$, the \emph{quadratic variation}, and for a bounded martingale $M^2-\langle M\rangle$ is again a martingale.
+It is a clock that runs fast when the game is wild and stops when the game stops.
+Paul-Andr\'e Meyer proved its existence for general martingales in 1962, as a consequence of his decomposition of submartingales.
+% PORTRAIT: Paul-André Meyer — his 1962 decomposition gives the quadratic variation of every martingale.
+Hiroshi Kunita and Shinzo Watanabe developed the calculus of the joint brackets $\langle M,N\rangle$ in 1967.
+In Chapter~4 this clock measures the size of the It\^o integral, and a continuous martingale turns out to be a Brownian motion run on the clock $\langle M\rangle$.
+
+To get there we need four things.
+Stopping times say when a player may stop.
+Local martingales are the games that are fair until they are stopped, and the doubling system is the warning that they need not be fair forever.
+The quadratic variation is the clock.
+The exponential martingales $e^{\lambda B_t-\lambda^2t/2}$ then give the laws of hitting times with almost no computation.
 
 \begin{reminder}[from Volumes 4 and 11]
-\emph{Discrete martingales.} Doob's maximal inequality (Volume~4, Theorem~11.9): if $X$ is a non-negative submartingale and $X^*_n=\max_{k\le n}X_k$, then $\lambda P(X^*_n\ge\lambda)\le\mathbb E X_n$, and
-$\mathbb E(X^*_n)^2\le4\,\mathbb EX_n^2$. Volume~4, Theorem~11.12 proves $L^2$ martingale convergence for finite half-open interval partitions only. For general filtrations, Volume~11, Theorem~9.2 proves almost-sure convergence for uniformly integrable martingales; a uniform $L^2$ bound implies uniform integrability, and orthogonal increments then give $L^2$ convergence and $M_n=\mathbb E[M_\infty\mid\mathcal F_n]$.
-Increments of a square integrable martingale are orthogonal. Optional stopping for uniformly integrable martingales (Volume~11, Theorem~9.5): $M_T=\mathbb E[M_\infty\mid\mathcal F_T]$ for every
-stopping time $T$. Conditional expectations of one integrable variable form a uniformly integrable family (Volume~11, Lemma~9.1), and uniformly integrable sequences that converge almost
-surely converge in $L^1$. \emph{Brownian motion.} $\langle B\rangle_t=t$: the sums of squared increments along the dyadic partitions of $[0,t]$, with any final shorter interval, tend to $t$ (Volume~4, Theorem~12.7); $B_t/t\to0$ as $t\to\infty$, by
-time inversion (Volume~4, Proposition~12.5).
+\begin{itemize}
+\item \emph{Doob's maximal inequality} (Volume~4, Theorem~11.9). If $X$ is a non-negative submartingale and $X^*_n=\max_{k\le n}X_k$, then $\lambda P(X^*_n\ge\lambda)\le\mathbb E X_n$ and $\mathbb E(X^*_n)^2\le4\,\mathbb EX_n^2$.
+\item \emph{Convergence.} Volume~4, Theorem~11.12 proves $L^2$ martingale convergence only on refining partitions of the unit interval whose atoms are finite half-open interval unions.
+For general filtrations, Volume~11, Theorem~9.2 proves almost-sure convergence for uniformly integrable martingales.
+A uniform $L^2$ bound implies uniform integrability.
+\item \emph{Optional stopping} (Volume~11, Theorem~9.5). For a uniformly integrable martingale, $M_T=\mathbb E[M_\infty\mid\mathcal F_T]$ for every stopping time $T$.
+\item \emph{Uniform integrability.} The conditional expectations of one integrable variable form a uniformly integrable family (Volume~11, Lemma~9.1). A uniformly integrable sequence that converges almost surely converges in $L^1$.
+\item \emph{Orthogonality.} Increments of a square-integrable martingale over disjoint intervals are orthogonal.
+\item \emph{Brownian motion.} $\langle B\rangle_t=t$: the sums of squared increments along the dyadic partitions of $[0,t]$, with any final shorter interval, tend to $t$ (Volume~4, Theorem~12.7). Also $B_t/t\to0$ as $t\to\infty$, by time inversion (Volume~4, Proposition~12.5).
+\end{itemize}
 \end{reminder}
 
 \section{Filtrations and stopping times}
 
-A \emph{filtration} is an increasing family $(\mathcal F_t)_{t\ge0}$ of sub-$\sigma$-algebras of $\mathcal F$. A process $X$ is \emph{adapted} if each $X_t$ is $\mathcal F_t$-measurable. We set
-$\mathcal F_{t+}=\bigcap_{s>t}\mathcal F_s$ and $\mathcal F_\infty=\sigma\bigl(\bigcup_t\mathcal F_t\bigr)$.
+A gambler may decide to stop on the evidence of the past, never on the evidence of the future.
+Information that grows with time is the first thing to make precise.
+Three coin tosses show everything that is needed.
+
+\begin{examplex}[what three tosses reveal]
+Toss a fair coin three times.
+There are $8$ outcomes, from HHH to TTT.
+After the first toss you know one letter.
+The events you can decide are the ones that depend only on that letter: $\varnothing$, ``first toss H'', ``first toss T'', and the whole space.
+Call this family $\mathcal F_1$; it has $4$ events.
+After two tosses the outcomes fall into $4$ blocks (HH, HT, TH, TT), and $\mathcal F_2$ is the family of the $2^4=16$ unions of blocks.
+After three tosses, $\mathcal F_3$ holds all $2^8=256$ events.
+So $\mathcal F_1\subseteq\mathcal F_2\subseteq\mathcal F_3$: information only grows.
+
+Now compare two random times.
+The time of the \emph{first} head is decided as it happens.
+On HTH it is $1$, and you know that after one toss.
+The event ``first head at time $2$'' is ``TH'' followed by anything, a union of blocks of $\mathcal F_2$.
+The time of the \emph{last} head is different.
+On HHT it is $2$, but after two tosses you cannot know that the third toss will not be a head.
+The event ``last head at time $2$'' is the single outcome HHT, which is not a union of blocks of $\mathcal F_2$.
+The first head is a time you can stop at; the last head is not.
+\end{examplex}
+
+In continuous time the families of events are indexed by $t\ge0$.
+A \emph{filtration} is an increasing family $(\mathcal F_t)_{t\ge0}$ of sub-$\sigma$-algebras of $\mathcal F$: $\mathcal F_t$ is what is known at time $t$.
+A process $X$ is \emph{adapted} if each $X_t$ is $\mathcal F_t$-measurable.
+We write $\mathcal F_{t+}=\bigcap_{s>t}\mathcal F_s$ for what is known an instant after $t$, and $\mathcal F_\infty=\sigma\bigl(\bigcup_t\mathcal F_t\bigr)$ for everything ever known.
 
 \begin{definition}\label{def:usual}
 A filtration satisfies the \emph{usual conditions} if it is \emph{right-continuous}, $\mathcal F_{t+}=\mathcal F_t$ for all $t$, and \emph{complete}: $\mathcal F_0$ contains every subset of a
 null set of $\mathcal F$. A continuous adapted process $B$ is an \emph{$(\mathcal F_t)$-Brownian motion} if $B_0=0$ and, for all $s<t$, $B_t-B_s$ is $N(0,t-s)$ and independent of $\mathcal F_s$.
 \end{definition}
 
-Completeness is a convenience: a limit that exists almost surely can be declared adapted without worrying about the exceptional set. Right-continuity is more interesting: it says that
-nothing is learned by peeking an instant into the future. For Brownian motion this costs nothing, by the argument of Blumenthal's zero--one law.
+Completeness is a convenience.
+A limit that exists almost surely can be declared adapted without worrying about the exceptional set.
+Right-continuity is more interesting.
+It says that nothing is learned by peeking an instant into the future.
+For Brownian motion this costs nothing, by the argument behind Blumenthal's zero--one law in Chapter~2.
 
 \begin{proposition}\label{prop:brownfilt}
-Let $B$ be a Brownian motion, $\mathcal F^0_t=\sigma(B_s:s\le t)$, $\mathcal N$ the null sets of $\mathcal F$ and $\mathcal F_t=\sigma(\mathcal F^0_t\cup\mathcal N)$. Then $(\mathcal F_t)$ satisfies the usual conditions and
+Let $B$ be a Brownian motion on a complete probability space, $\mathcal F^0_t=\sigma(B_s:s\le t)$, $\mathcal N$ the null sets of $\mathcal F$ and $\mathcal F_t=\sigma(\mathcal F^0_t\cup\mathcal N)$. Then $(\mathcal F_t)$ satisfies the usual conditions and
 $B$ is an $(\mathcal F_t)$-Brownian motion. We call it the \emph{Brownian filtration}.
 \end{proposition}
 
+The idea of the proof: what you learn in the instant after $s$ is the start of a fresh Brownian motion, and that start becomes independent of everything else in the limit.
+
 \begin{proof}
-Adding null sets does not change independence, so $B$ is an $(\mathcal F_t)$-Brownian motion. For right-continuity, fix $s\ge0$ and let $\xi$ be bounded and $\mathcal F^0_\infty$-measurable. We claim
-that $\mathbb E[\xi\mid\mathcal F^0_{s+}]=\mathbb E[\xi\mid\mathcal F^0_s]$ almost surely. The events $A$ for which the claim holds with $\xi=\mathbf 1_A$ form a $\lambda$-system, so by the $\pi$-$\lambda$ theorem (Volume~11, Lemma~1.1) it suffices to treat the events
-$\{(B_{r_i})_i\in U,(B_{t_i}-B_s)_i\in V\}$ with $U,V$ open; their indicators are increasing limits of products of bounded continuous functions, and conditional monotone convergence reduces us to
+\emph{Brownian motion.} Adding null sets does not change independence, so $B$ is an $(\mathcal F_t)$-Brownian motion.
+Completeness holds because $\mathcal N\subseteq\mathcal F_0$, and the space is complete, so every subset of a null set is itself a null set.
+
+\emph{Step 1: a product.} Fix $s\ge0$.
+Take times $r_1,\dots,r_j\le s<t_1<\dots<t_k$ and bounded, continuous, non-negative functions $h,f$, and put
 \[
-\xi=h(B_{r_1},\dots,B_{r_j})\,f(B_{t_1}-B_s,\dots,B_{t_k}-B_s),\qquad r_i\le s<t_1<\dots<t_k,
+\xi=h(B_{r_1},\dots,B_{r_j})\,f(B_{t_1}-B_s,\dots,B_{t_k}-B_s).
 \]
-with $h,f$ bounded, continuous and non-negative; bounded $\xi$ then follow by linearity and uniform approximation. For $0<\varepsilon<t_1-s$, independence of the increments after $s+\varepsilon$ gives
-$\mathbb E[\xi\mid\mathcal F^0_{s+\varepsilon}]=h(B_{r_1},\dots,B_{r_j})\,\varphi_\varepsilon(B_{s+\varepsilon}-B_s)$, where $\varphi_\varepsilon(x)=\mathbb E f\bigl(x+B_{t_1}-B_{s+\varepsilon},\dots,x+B_{t_k}-B_{s+\varepsilon}\bigr)$.
-Conditioning on the smaller $\sigma$-algebra $\mathcal F^0_{s+}$,
+We show that $\mathbb E[\xi\mid\mathcal F^0_{s+}]=\mathbb E[\xi\mid\mathcal F^0_s]$ almost surely.
+Let $0<\varepsilon<t_1-s$.
+Write $B_{t_i}-B_s=(B_{s+\varepsilon}-B_s)+(B_{t_i}-B_{s+\varepsilon})$; the second part is independent of $\mathcal F^0_{s+\varepsilon}$.
+So
+\[
+\mathbb E[\xi\mid\mathcal F^0_{s+\varepsilon}]=h(B_{r_1},\dots,B_{r_j})\,\varphi_\varepsilon(B_{s+\varepsilon}-B_s),\qquad
+\varphi_\varepsilon(x)=\mathbb E f\bigl(x+B_{t_1}-B_{s+\varepsilon},\dots,x+B_{t_k}-B_{s+\varepsilon}\bigr).
+\]
+Condition both sides on the smaller $\sigma$-algebra $\mathcal F^0_{s+}\subseteq\mathcal F^0_{s+\varepsilon}$:
 \[
 \mathbb E[\xi\mid\mathcal F^0_{s+}]=h(B_{r_1},\dots,B_{r_j})\,\mathbb E\bigl[\varphi_\varepsilon(B_{s+\varepsilon}-B_s)\mid\mathcal F^0_{s+}\bigr].
 \]
-As $\varepsilon\to0$, $\varphi_\varepsilon(B_{s+\varepsilon}-B_s)=\mathbb E'f\bigl(x+B'_{t_i}-B'_{s+\varepsilon}\bigr)|_{x=B_{s+\varepsilon}-B_s}$ (with $B'$ an independent copy) tends to $c=\mathbb Ef(B_{t_1}-B_s,\dots,B_{t_k}-B_s)$
-by continuity of the paths and bounded convergence. Conditional bounded convergence gives $\mathbb E[\xi\mid\mathcal F^0_{s+}]=c\,h(B_{r_1},\dots,B_{r_j})=\mathbb E[\xi\mid\mathcal F^0_s]$.
+Let $\varepsilon\to0$.
+As $\varepsilon\to0$ and $x\to0$, the arguments $x+B_{t_i}-B_{s+\varepsilon}$ tend to $B_{t_i}-B_s$, by continuity of the paths.
+Since $f$ is bounded and continuous, bounded convergence gives $\varphi_\varepsilon(x)\to c=\mathbb Ef(B_{t_1}-B_s,\dots,B_{t_k}-B_s)$, jointly in $(\varepsilon,x)$.
+The point $x_\varepsilon=B_{s+\varepsilon}-B_s$ tends to $0$, so $\varphi_\varepsilon(x_\varepsilon)\to c$.
+Conditional bounded convergence then gives
+$\mathbb E[\xi\mid\mathcal F^0_{s+}]=c\,h(B_{r_1},\dots,B_{r_j})$.
+The increments after $s$ are independent of $\mathcal F^0_s$, so this is also $\mathbb E[\xi\mid\mathcal F^0_s]$.
 
-Now let $A\in\mathcal F^0_{s+}$. Then $\mathbf 1_A=\mathbb E[\mathbf 1_A\mid\mathcal F^0_{s+}]=\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]$ almost surely, so $A$ differs from the $\mathcal F^0_s$-set $\{\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]=1\}$ by a null set:
-$\mathcal F^0_{s+}\subseteq\mathcal F_s$. Finally let $A\in\bigcap_{n}\mathcal F_{s+1/n}$. For each $n$ there is $A_n\in\mathcal F^0_{s+1/n}$ with $P(A\,\triangle\,A_n)=0$. The set $A'=\limsup_nA_n$ lies in
-$\mathcal F^0_{s+1/m}$ for every $m$ (drop the first terms), hence in $\mathcal F^0_{s+}\subseteq\mathcal F_s$, and $A\,\triangle\,A'\subseteq\bigcup_n(A\,\triangle\,A_n)$ is null. So $A\in\mathcal F_s$.
+\emph{Step 2: every bounded variable.}
+The events $A\in\mathcal F^0_\infty$ for which the claim holds with $\xi=\mathbf 1_A$ form a $\lambda$-system.
+It contains the events $\{(B_{r_i})_i\in U,\ (B_{t_i}-B_s)_i\in V\}$ with $U,V$ open, because their indicators are increasing limits of products as in Step~1, and conditional monotone convergence applies.
+These events form a $\pi$-system that generates $\mathcal F^0_\infty$.
+By the $\pi$-$\lambda$ theorem (Volume~11, Lemma~1.1) the claim holds for every indicator, then for simple variables by linearity, and then for every bounded $\mathcal F^0_\infty$-measurable $\xi$ by uniform approximation.
+
+\emph{Step 3: right-continuity.}
+Let $A\in\mathcal F^0_{s+}$.
+Then $\mathbf 1_A=\mathbb E[\mathbf 1_A\mid\mathcal F^0_{s+}]=\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]$ almost surely.
+So $A$ differs by a null set from the $\mathcal F^0_s$-set $\{\mathbb E[\mathbf 1_A\mid\mathcal F^0_s]=1\}$, and $\mathcal F^0_{s+}\subseteq\mathcal F_s$.
+Finally let $A\in\bigcap_{n}\mathcal F_{s+1/n}$.
+For each $n$ there is $A_n\in\mathcal F^0_{s+1/n}$ with $P(A\,\triangle\,A_n)=0$.
+The set $A'=\limsup_nA_n$ lies in $\mathcal F^0_{s+1/m}$ for every $m$ (drop the first terms), hence in $\mathcal F^0_{s+}\subseteq\mathcal F_s$.
+And $A\,\triangle\,A'\subseteq\bigcup_n(A\,\triangle\,A_n)$ is null.
+So $A\in\mathcal F_s$.
 \end{proof}
 
 \emph{From now on, filtrations satisfy the usual conditions}, and Brownian motions are $(\mathcal F_t)$-Brownian motions; the Brownian filtration is the default.
+
+The three tosses separated two kinds of random time.
+Figure~\ref{c3:fig:stopping} shows the same split for a Brownian path.
+
+\begin{think}
+Let $\tau$ be the first time a Brownian path reaches $0.5$, and $g$ its last zero before time $1$.
+At time $t$, can you always say whether $\tau\le t$? Whether $g\le t$?
+\end{think}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-stopping}
+\caption{One Brownian path on $[0,1]$. The first passage $\tau$ at level $0.5$ is known the moment it happens. The last zero $g$ before time $1$ is not: to know that the path will not come back to $0$, you must watch it until time $1$ (grey bar).}
+\label{c3:fig:stopping}
+\end{figure}
+
+For $\tau$ the answer is yes: $\tau\le t$ exactly when the path has reached $0.5$ by time $t$, and that is read off the path up to $t$.
+For $g$ it is no.
+At time $t=0.9$ in the figure the path is above $0$, but whether it returns to $0$ before time $1$ is the future.
+Exercise~\ref{ex:lastzero} proves that $g$ is not a stopping time.
 
 \begin{definition}\label{def:stoptime}
 A \emph{stopping time} is a random variable $\tau$ with values in $[0,\infty]$ such that $\{\tau\le t\}\in\mathcal F_t$ for every $t$. Its \emph{past} is
 $\mathcal F_\tau=\{A\in\mathcal F_\infty:A\cap\{\tau\le t\}\in\mathcal F_t\text{ for all }t\}$. The \emph{stopped process} is $X^\tau_t=X_{\tau\wedge t}$.
 \end{definition}
+
+The past $\mathcal F_\tau$ holds the events you can decide at the moment you stop.
+For the first head in three tosses, the event ``the first toss was H'' is in $\mathcal F_\tau$, while ``the third toss was H'' is not.
+Four facts about stopping times are used again and again in the rest of the volume.
+Part~(d) is the bridge to discrete time: every stopping time is the decreasing limit of stopping times that take only dyadic values.
 
 \begin{lemma}\label{lem:stopping}
 Let $\sigma,\tau$ be stopping times and $X$ a continuous adapted process with values in $\R^d$.
@@ -93,29 +225,94 @@ $\mathcal F_\tau$-measurable, and $X^\tau$ is continuous and adapted.
 \end{lemma}
 
 \begin{proof}
-(a) $\{\sigma\wedge\tau\le t\}=\{\sigma\le t\}\cup\{\tau\le t\}$ and $\{\sigma\vee\tau\le t\}=\{\sigma\le t\}\cap\{\tau\le t\}$. If $\sigma\le\tau$ and $A\in\mathcal F_\sigma$, then
-$A\cap\{\tau\le t\}=\bigl(A\cap\{\sigma\le t\}\bigr)\cap\{\tau\le t\}\in\mathcal F_t$.
+(a) $\{\sigma\wedge\tau\le t\}=\{\sigma\le t\}\cup\{\tau\le t\}$ and $\{\sigma\vee\tau\le t\}=\{\sigma\le t\}\cap\{\tau\le t\}$.
+If $\sigma\le\tau$ and $A\in\mathcal F_\sigma$, then $A\cap\{\tau\le t\}=\bigl(A\cap\{\sigma\le t\}\bigr)\cap\{\tau\le t\}\in\mathcal F_t$.
 
-(b) Fix $t$ and let $X^{(n)}_s=X_{kt2^{-n}}$ for $s\in\,](k-1)t2^{-n},kt2^{-n}]$, $X^{(n)}_0=X_0$. Each $X^{(n)}$ is a finite sum of indicators of intervals times $\mathcal F_t$-measurable variables, so it is
-$\mathcal B[0,t]\otimes\mathcal F_t$-measurable, and $X^{(n)}_s\to X_s$ by continuity. For the second claim, $\tau\wedge t$ is $\mathcal F_t$-measurable, so $\omega\mapsto(\tau(\omega)\wedge t,\omega)$ is measurable
-from $\mathcal F_t$ to $\mathcal B[0,t]\otimes\mathcal F_t$, and its composition with $X$ shows that $X_{\tau\wedge t}$ is $\mathcal F_t$-measurable. Hence $X^\tau$ is adapted, and for a Borel set $\Gamma$,
+(b) Fix $t$.
+Let $X^{(n)}_s=X_{kt2^{-n}}$ for $s\in\,](k-1)t2^{-n},kt2^{-n}]$, and $X^{(n)}_0=X_0$.
+Each $X^{(n)}$ is a finite sum of indicators of intervals times $\mathcal F_t$-measurable variables, so it is $\mathcal B[0,t]\otimes\mathcal F_t$-measurable.
+By continuity $X^{(n)}_s\to X_s$, and a pointwise limit of measurable maps is measurable.
+For the second claim, $\tau\wedge t$ is $\mathcal F_t$-measurable.
+So $\omega\mapsto(\tau(\omega)\wedge t,\omega)$ is measurable from $\mathcal F_t$ to $\mathcal B[0,t]\otimes\mathcal F_t$, and composing it with $X$ shows that $X_{\tau\wedge t}$ is $\mathcal F_t$-measurable.
+Hence $X^\tau$ is adapted, and for a Borel set $\Gamma$,
 $\{X_\tau\in\Gamma\}\cap\{\tau\le t\}=\{X_{\tau\wedge t}\in\Gamma\}\cap\{\tau\le t\}\in\mathcal F_t$.
 
-(c) The function $s\mapsto d(X_s,F)$ is continuous and the set $\{s:X_s\in F\}$ is closed, so $\tau_F\le t$ if and only if $\inf_{s\le t}d(X_s,F)=0$, if and only if the infimum over the countable set
-$(\Q\cap[0,t])\cup\{t\}$ is $0$: an event of $\mathcal F_t$. For $G$ open, $\{\inf\{s:X_s\in G\}<t\}=\bigcup_{s\in\Q,s<t}\{X_s\in G\}\in\mathcal F_t$ by continuity, and then
-$\{\,\cdot\le t\}=\bigcap_n\{\,\cdot<t+1/n\}\in\mathcal F_{t+}=\mathcal F_t$.
+(c) The function $s\mapsto d(X_s,F)$ is continuous and the set $\{s:X_s\in F\}$ is closed.
+So $\tau_F\le t$ if and only if $\inf_{s\le t}d(X_s,F)=0$, if and only if the infimum over the countable set $(\Q\cap[0,t])\cup\{t\}$ is $0$: an event of $\mathcal F_t$.
+For $G$ open, write $\tau_G=\inf\{s:X_s\in G\}$.
+By continuity, $\{\tau_G<t\}=\bigcup_{s\in\Q,s<t}\{X_s\in G\}\in\mathcal F_t$.
+Then $\{\tau_G\le t\}=\bigcap_n\{\tau_G<t+1/n\}\in\mathcal F_{t+}=\mathcal F_t$.
 
-(d) $\tau_n=k2^{-n}$ exactly when $(k-1)2^{-n}\le\tau<k2^{-n}$, so $\{\tau_n\le t\}=\{\tau<2^{-n}\lfloor2^nt\rfloor\}$, and $\{\tau<u\}=\bigcup_m\{\tau\le u-1/m\}\in\mathcal F_u$. Clearly
-$\tau<\tau_n\le\tau+2^{-n}$, and $\tau_{n+1}\le\tau_n$.
+(d) $\tau_n=k2^{-n}$ exactly when $(k-1)2^{-n}\le\tau<k2^{-n}$.
+So $\{\tau_n\le t\}=\{\tau<2^{-n}\lfloor2^nt\rfloor\}$, and $\{\tau<u\}=\bigcup_m\{\tau\le u-1/m\}\in\mathcal F_u$.
+Clearly $\tau<\tau_n\le\tau+2^{-n}$, and $\tau_{n+1}\le\tau_n$.
 \end{proof}
 
-The hitting time of an open set needs right-continuity, and it is the reason for the usual conditions: the path may touch the boundary of $G$ at time $t$ and enter $G$ only at times
-$t+\varepsilon$, a fact decided by $\mathcal F_{t+}$ and not by $\mathcal F_t$.
+The hitting time of an open set is where right-continuity earns its place.
+A path may touch the boundary of $G$ at time $t$ and enter $G$ only at times $t+\varepsilon$.
+Whether it enters is decided by $\mathcal F_{t+}$, not by $\mathcal F_t$.
+For a closed set no peeking is needed: a continuous path that reaches $F$ is in $F$ at the hitting time.
 
-\section{Continuous martingales}
+\section{Continuous martingales}\label{c3:sec:fair}
 
-A \emph{martingale} (resp.\ submartingale) is an adapted process $M$ with $\mathbb E|M_t|<\infty$ and $\mathbb E[M_t\mid\mathcal F_s]=M_s$ (resp.\ $\ge M_s$) for $s<t$. A Brownian motion is a martingale, and so are
-$B_t^2-t$ and, for independent coordinates, $B^i_tB^j_t$ ($i\ne j$): expand around time $s$ and use the independence of the increments.
+A fair game is one in which, whatever has happened so far, your expected fortune later is your fortune now.
+Check what that means on three tosses before writing it in continuous time.
+
+\begin{examplex}[a three-step walk]
+Let $S_0=0$, and let $S_k$ be the sum of $k$ independent steps, each $+1$ or $-1$ with probability $\frac12$.
+After three steps the walk is at $3$, $1$, $-1$ or $-3$.
+There are $1$, $3$, $3$ and $1$ paths to these points out of $8$, so the probabilities are $\frac18,\frac38,\frac38,\frac18$.
+
+Suppose the first step went up, so $S_1=1$.
+The two remaining steps take the walk to $3$, $1$ or $-1$, with probabilities $\frac14,\frac12,\frac14$.
+So
+\[
+\mathbb E[S_3\mid S_1=1]=\tfrac14\cdot3+\tfrac12\cdot1+\tfrac14\cdot(-1)=1=S_1 .
+\]
+From $S_1=-1$ the same count gives $-1$.
+The expected position two steps later is the position now: $\mathbb E[S_3\mid\mathcal F_1]=S_1$.
+
+Squares behave differently.
+From $S_1=1$,
+\[
+\mathbb E[S_3^2\mid S_1=1]=\tfrac14\cdot9+\tfrac12\cdot1+\tfrac14\cdot1=3=S_1^2+2 .
+\]
+The square drifts up by one per step, and the fair game is $S_k^2-k$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-walktree}
+\caption{The first three steps of a fair $\pm1$ walk. The number of paths to each endpoint gives the law $\frac18,\frac38,\frac38,\frac18$. The rust subtree starts from $S_1=1$; its average endpoint is $1$ again, which is the martingale property.}
+\label{c3:fig:walktree}
+\end{figure}
+
+Figure~\ref{c3:fig:walktree} draws the tree.
+In continuous time the definition reads the same, with $\mathcal F_s$ in place of the first step.
+A \emph{martingale} is an adapted process $M$ with $\mathbb E|M_t|<\infty$ for every $t$ and
+\[
+\mathbb E[M_t\mid\mathcal F_s]=M_s\qquad(s<t).
+\]
+A \emph{submartingale} has $\ge M_s$ in place of $=M_s$: it tends to go up.
+
+Brownian motion is a martingale.
+Write $B_t=B_s+(B_t-B_s)$; the increment has mean $0$ and is independent of $\mathcal F_s$.
+Its square needs a correction, exactly as for the walk:
+\[
+\mathbb E[B_t^2\mid\mathcal F_s]=B_s^2+2B_s\,\mathbb E[B_t-B_s]+\mathbb E(B_t-B_s)^2=B_s^2+(t-s).
+\]
+So $B_t^2-t$ is a martingale.
+The same expansion works for two independent coordinates $B^i,B^j$ ($i\ne j$) of a Brownian motion in $\R^d$.
+Expand $B^i_tB^j_t$ around time $s$.
+Every term except $B^i_sB^j_s$ contains an increment after $s$ and has conditional mean $0$; for the product of the two increments, independence of the coordinates gives mean $0\cdot0$.
+So $B^i_tB^j_t$ is a martingale.
+
+Most of the discrete theory moves to continuous time by one device.
+Look at the path on the grid of times $kt2^{-n}$, apply the discrete theorem, and let $n$ grow.
+Doob's maximal inequality is the first example.
+For a Brownian motion on $[0,1]$ it says that $\mathbb E\sup_{s\le1}B_s^2\le4\,\mathbb EB_1^2=4$.
+The true value, computed from the law of the exit time from an interval, is about $1.83$.
+So the constant $4$ is generous for Brownian motion, but it holds for every continuous martingale, and that is how it is used.
 
 \begin{theorem}[Doob's inequalities in continuous time]\label{thm:doobcont}
 Let $X$ be a continuous non-negative submartingale and $t,\lambda>0$. Then
@@ -126,26 +323,68 @@ In particular, for a continuous martingale $M$, $\mathbb E\bigl[\sup_{s\le t}M_s
 \end{theorem}
 
 \begin{proof}
-Let $D_n=\{kt2^{-n}:0\le k\le2^n\}$. Along $D_n$, $X$ is a discrete non-negative submartingale ending at $X_t$, so Volume~4, Theorem~11.9 gives $\lambda'P(\max_{D_n}X\ge\lambda')\le\mathbb EX_t$ and
-$\mathbb E\max_{D_n}X^2\le4\,\mathbb EX_t^2$. By continuity, $\max_{D_n}X\uparrow\sup_{[0,t]}X$. Monotone convergence gives the second inequality. For the first, $\{\sup_{[0,t]}X>\lambda'\}$ is the increasing union of
-the events $\{\max_{D_n}X>\lambda'\}$, so $\lambda'P(\sup_{[0,t]}X>\lambda')\le\mathbb EX_t$, and we let $\lambda'\uparrow\lambda$. For a martingale $M$, $|M|$ is a non-negative submartingale by the conditional Jensen
-inequality.
+\emph{The grid.} Let $D_n=\{kt2^{-n}:0\le k\le2^n\}$.
+Along $D_n$, $X$ is a discrete non-negative submartingale ending at $X_t$.
+So Volume~4, Theorem~11.9 gives, for every $\lambda'>0$,
+\[
+\lambda'P\Bigl(\max_{D_n}X\ge\lambda'\Bigr)\le\mathbb EX_t,\qquad\mathbb E\max_{D_n}X^2\le4\,\mathbb EX_t^2.
+\]
+
+\emph{The limit.} The grids increase with $n$, and their union is dense in $[0,t]$.
+By continuity, $\max_{D_n}X\uparrow\sup_{[0,t]}X$, and monotone convergence gives the second inequality.
+For the first, a continuous path that exceeds $\lambda'$ somewhere exceeds it on a small interval, which contains grid points.
+So $\{\sup_{[0,t]}X>\lambda'\}$ is the increasing union of the events $\{\max_{D_n}X>\lambda'\}$, and $\lambda'P(\sup_{[0,t]}X>\lambda')\le\mathbb EX_t$.
+For $\lambda'<\lambda$ the event $\{\sup X\ge\lambda\}$ lies inside $\{\sup X>\lambda'\}$; let $\lambda'\uparrow\lambda$.
+
+\emph{Martingales.} For a martingale $M$, $|M|$ is a non-negative submartingale by the conditional Jensen inequality: $\mathbb E[|M_t|\mid\mathcal F_s]\ge|\mathbb E[M_t\mid\mathcal F_s]|=|M_s|$.
+Apply the second inequality to $|M|$.
 \end{proof}
+
+The next theorem says that a fair game stays fair when you stop it.
+It needs one hypothesis, and the next box shows why.
+
+\begin{think}
+Let $\tau_1$ be the first time $B$ reaches $1$.
+Then $B_{\tau_1}=1$, so $\mathbb EB_{\tau_1}=1$, although $B$ is a fair game that starts at $0$.
+(Corollary~\ref{cor:hitlaplace} below shows that $\tau_1<\infty$ almost surely.)
+Which part of ``a fair game stays fair when you stop'' has failed?
+\end{think}
+
+The game is fine; the stopping time is too long.
+Stopping at a \emph{bounded} time is always safe, and that is the theorem.
+The time $\tau_1$ has no bound, and the workshop at the end of the chapter shows that even its mean is infinite.
+Figure~\ref{fig:v12stopbound} shows a safe case: stop when the path first leaves $]-a,a[$.
+The stopped path stays in $[-a,a]$ forever, and a bounded martingale can be stopped at any time.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-stopbound}
+\caption{Brownian motion stopped at its first exit $\tau$ from $]-a,a[$. The stopped path (dark) stays between the dashed lines and is constant after $\tau$; the grey path is what the free motion would have done. A bounded martingale like this one can be stopped safely, and $\mathbb EB_{\tau\wedge t}=0$ for every $t$.}
+\label{fig:v12stopbound}
+\end{figure}
 
 \begin{theorem}[optional stopping]\label{thm:ostcont}
 Let $M$ be a continuous martingale and $\sigma\le\tau$ bounded stopping times. Then $M_\tau$ is integrable and $\mathbb E[M_\tau\mid\mathcal F_\sigma]=M_\sigma$.
 \end{theorem}
 
 \begin{proof}
-Let $\tau\le K$ with $K$ an integer, and let $\sigma_n,\tau_n$ be the dyadic approximations of Lemma~\ref{lem:stopping}(d), so $\sigma_n\le\tau_n\le K+1$. Along the times $2^{-n}\N$, $M$ is a discrete martingale, and
-stopped at the constant $(K+1)2^{n}$ it is uniformly integrable with final value $M_{K+1}$. Volume~11, Theorem~9.5 applied to the stopping times $2^n\sigma_n\le2^n\tau_n$ gives
+\emph{Dyadic times.} Let $\tau\le K$ with $K$ an integer.
+Let $\sigma_n,\tau_n$ be the dyadic approximations of Lemma~\ref{lem:stopping}(d), so $\sigma_n\le\tau_n\le K+1$.
+Along the times $2^{-n}\N$, $M$ is a discrete martingale.
+Stopped at the constant time $(K+1)2^{n}$ (in units of $2^{-n}$), it is uniformly integrable with final value $M_{K+1}$.
+
+\emph{The discrete theorem.} Volume~11, Theorem~9.5, applied to the stopping times $2^n\sigma_n\le2^n\tau_n$, gives
 \[
 M_{\tau_n}=\mathbb E[M_{K+1}\mid\mathcal F_{\tau_n}],\qquad M_{\sigma_n}=\mathbb E[M_{K+1}\mid\mathcal F_{\sigma_n}]=\mathbb E[M_{\tau_n}\mid\mathcal F_{\sigma_n}],
 \]
-the last by the tower property, since $\mathcal F_{\sigma_n}\subseteq\mathcal F_{\tau_n}$. (The past of $\tau_n$ in the discrete sense is the same as in Definition~\ref{def:stoptime}, because $\tau_n$ takes
-dyadic values.) By Volume~11, Lemma~9.1, the families $(M_{\tau_n})_n$ and $(M_{\sigma_n})_n$ are uniformly integrable; by continuity they converge almost surely to $M_\tau$ and $M_\sigma$, hence in $L^1$. Now let
-$A\in\mathcal F_\sigma\subseteq\mathcal F_{\sigma_n}$ (Lemma~\ref{lem:stopping}(a)). Then $\mathbb E[M_{\tau_n}\mathbf 1_A]=\mathbb E[M_{\sigma_n}\mathbf 1_A]$, and letting $n\to\infty$,
-$\mathbb E[M_\tau\mathbf 1_A]=\mathbb E[M_\sigma\mathbf 1_A]$. Since $M_\sigma$ is $\mathcal F_\sigma$-measurable (Lemma~\ref{lem:stopping}(b)), this is the claim.
+the last by the tower property, since $\mathcal F_{\sigma_n}\subseteq\mathcal F_{\tau_n}$.
+The past of $\tau_n$ in the discrete sense is the same as in Definition~\ref{def:stoptime}, because $\tau_n$ takes dyadic values.
+
+\emph{The limit.} By Volume~11, Lemma~9.1, the families $(M_{\tau_n})_n$ and $(M_{\sigma_n})_n$ are uniformly integrable.
+By continuity they converge almost surely to $M_\tau$ and $M_\sigma$, hence in $L^1$.
+Now let $A\in\mathcal F_\sigma\subseteq\mathcal F_{\sigma_n}$ (Lemma~\ref{lem:stopping}(a)).
+Then $\mathbb E[M_{\tau_n}\mathbf 1_A]=\mathbb E[M_{\sigma_n}\mathbf 1_A]$, and letting $n\to\infty$, $\mathbb E[M_\tau\mathbf 1_A]=\mathbb E[M_\sigma\mathbf 1_A]$.
+Since $M_\sigma$ is $\mathcal F_\sigma$-measurable (Lemma~\ref{lem:stopping}(b)), this is the claim.
 \end{proof}
 
 \begin{corollary}\label{cor:stopped}
@@ -153,33 +392,119 @@ If $M$ is a continuous martingale and $\tau$ a stopping time, the stopped proces
 \end{corollary}
 
 \begin{proof}
-Let $s<t$ and $A\in\mathcal F_s$. The set $A\cap\{\tau>s\}$ belongs to $\mathcal F_{\tau\wedge s}$: its intersection with $\{\tau\wedge s\le u\}$ is empty if $u<s$ and equals $A\cap\{\tau>s\}\in\mathcal F_s\subseteq\mathcal F_u$ if
-$u\ge s$. Theorem~\ref{thm:ostcont} with $\tau\wedge s\le\tau\wedge t$ gives $\mathbb E[M_{\tau\wedge t}\mathbf 1_{A\cap\{\tau>s\}}]=\mathbb E[M_{\tau\wedge s}\mathbf 1_{A\cap\{\tau>s\}}]$. On $\{\tau\le s\}$, $M_{\tau\wedge t}=M_{\tau\wedge s}$.
+Let $s<t$ and $A\in\mathcal F_s$.
+The set $A\cap\{\tau>s\}$ belongs to $\mathcal F_{\tau\wedge s}$.
+Indeed, its intersection with $\{\tau\wedge s\le u\}$ is empty if $u<s$, and equals $A\cap\{\tau>s\}\in\mathcal F_s\subseteq\mathcal F_u$ if $u\ge s$.
+Theorem~\ref{thm:ostcont} with the bounded times $\tau\wedge s\le\tau\wedge t$ gives
+$\mathbb E[M_{\tau\wedge t}\mathbf 1_{A\cap\{\tau>s\}}]=\mathbb E[M_{\tau\wedge s}\mathbf 1_{A\cap\{\tau>s\}}]$.
+On $\{\tau\le s\}$, $M_{\tau\wedge t}=M_{\tau\wedge s}$.
 Adding, $\mathbb E[M_{\tau\wedge t}\mathbf 1_A]=\mathbb E[M_{\tau\wedge s}\mathbf 1_A]$.
 \end{proof}
+
+The corollary is how unbounded stopping times are handled in practice: stop at $\tau\wedge t$, which is bounded, and then let $t\to\infty$ with a convergence theorem.
+
+\begin{examplex}[leaving an interval]\label{c3:ex:leave}
+Let $\tau$ be the first time $B$ leaves $]-1,2[$.
+Where does it leave, and how long does it take?
+
+First, $\tau<\infty$ almost surely.
+To stay inside during $[k,k+1]$, the increment $B_{k+1}-B_k$ must be less than $3$ in absolute value, and that has probability $q=P(|Z|<3)<1$, with $Z$ standard normal, independently of the past.
+So $P(\tau>n)\le q^n\to0$.
+
+By Corollary~\ref{cor:stopped}, $B^\tau$ is a martingale, and it stays in $[-1,2]$.
+So $\mathbb EB_{\tau\wedge t}=0$, and bounded convergence as $t\to\infty$ gives $\mathbb EB_\tau=0$.
+With $p=P(B_\tau=2)$, this reads $2p-(1-p)=0$, so $p=\frac13$.
+The path leaves at the nearer end twice as often.
+
+The martingale $B^2-t$, stopped at $\tau$, gives $\mathbb EB_{\tau\wedge t}^2=\mathbb E[\tau\wedge t]$.
+Let $t\to\infty$: bounded convergence on the left, monotone convergence on the right.
+So
+\[
+\mathbb E\tau=\mathbb EB_\tau^2=\tfrac13\cdot4+\tfrac23\cdot1=2 .
+\]
+Exercise~\ref{ex:exit} does the interval $]-a,b[$: the top is reached first with probability $\frac a{a+b}$, and the mean time is $ab$.
+\end{examplex}
+
+A fair game whose spread stays bounded must settle down.
+The stopped motion of the example settles at $B_\tau$.
+Brownian motion itself does not settle, and indeed $\mathbb EB_t^2=t$ is unbounded.
+The next theorem says that a bound on $\mathbb EM_t^2$ is all it takes.
 
 \begin{theorem}[convergence in $L^2$]\label{thm:L2cont}
 Let $M$ be a continuous martingale with $\sup_t\mathbb EM_t^2<\infty$. There is $M_\infty\in L^2$ with $M_t\to M_\infty$ almost surely and in $L^2$ as $t\to\infty$, and $M_t=\mathbb E[M_\infty\mid\mathcal F_t]$ for every $t$.
 \end{theorem}
 
 \begin{proof}
-At integer times, $\mathbb EM_n^2$ is nondecreasing and bounded. Martingale orthogonality gives, for $n\ge m$,
+\emph{Integer times.} At integer times, $\mathbb EM_n^2$ is nondecreasing and bounded.
+Martingale orthogonality gives, for $n\ge m$,
 \[
 \mathbb E(M_n-M_m)^2=\mathbb EM_n^2-\mathbb EM_m^2\longrightarrow0
 \quad\text{as }m\to\infty,
 \]
-uniformly over $n\ge m$. Thus $(M_n)$ is Cauchy in $L^2$ and has a limit $M_\infty\in L^2$. The uniform second-moment bound implies uniform integrability; Volume~11, Theorem~9.2 gives almost-sure convergence, with the same limit because $L^2$ convergence implies convergence in probability. For $A\in\mathcal F_n$ and integer $k\ge n$, $\mathbb E[M_k\mathbf1_A]=\mathbb E[M_n\mathbf1_A]$; passing $k\to\infty$ by $L^1$ convergence gives $M_n=\mathbb E[M_\infty\mid\mathcal F_n]$. For $t\le n$, the tower rule yields $M_t=\mathbb E[M_n\mid\mathcal F_t]=\mathbb E[M_\infty\mid\mathcal F_t]$.
-For integers $k<N$, $(M_{k+s}-M_k)_{s\ge0}$ is a continuous martingale for $(\mathcal F_{k+s})$, so by Theorem~\ref{thm:doobcont}, and because $M_N-M_k=\mathbb E[M_\infty-M_k\mid\mathcal F_N]$,
+uniformly over $n\ge m$.
+Thus $(M_n)$ is Cauchy in $L^2$ and has a limit $M_\infty\in L^2$.
+The uniform second-moment bound implies uniform integrability, and Volume~11, Theorem~9.2 gives almost-sure convergence.
+The two limits agree, because $L^2$ convergence implies convergence in probability.
+
+\emph{The closing variable.} For $A\in\mathcal F_n$ and integers $k\ge n$, $\mathbb E[M_k\mathbf1_A]=\mathbb E[M_n\mathbf1_A]$.
+Let $k\to\infty$, using $L^1$ convergence: $M_n=\mathbb E[M_\infty\mid\mathcal F_n]$.
+For $t\le n$, the tower rule gives $M_t=\mathbb E[M_n\mid\mathcal F_t]=\mathbb E[M_\infty\mid\mathcal F_t]$.
+
+\emph{All times.} For integers $k<N$, $(M_{k+s}-M_k)_{s\ge0}$ is a continuous martingale for $(\mathcal F_{k+s})$.
+By Theorem~\ref{thm:doobcont}, and because $M_N-M_k=\mathbb E[M_\infty-M_k\mid\mathcal F_N]$,
 \[
 \mathbb E\sup_{k\le t\le N}(M_t-M_k)^2\le4\,\mathbb E(M_N-M_k)^2\le4\,\mathbb E(M_\infty-M_k)^2.
 \]
-Let $N\to\infty$ and put $\Delta_k=\sup_{t\ge k}|M_t-M_k|+|M_k-M_\infty|$: then $\mathbb E\Delta_k^2\le10\,\mathbb E(M_\infty-M_k)^2\to0$. For $t\ge k$, $|M_t-M_\infty|\le\Delta_k$. So $\limsup_t|M_t-M_\infty|\le\inf_k\Delta_k$,
-which is $0$ almost surely because a subsequence of $(\Delta_k)$ tends to $0$ almost surely; and $\mathbb E(M_t-M_\infty)^2\le\mathbb E\Delta_k^2$ for $t\ge k$.
+Let $N\to\infty$ and put $\Delta_k=\sup_{t\ge k}|M_t-M_k|+|M_k-M_\infty|$.
+Then $\mathbb E\Delta_k^2\le2\cdot4\,\mathbb E(M_\infty-M_k)^2+2\,\mathbb E(M_k-M_\infty)^2=10\,\mathbb E(M_\infty-M_k)^2\to0$.
+For $t\ge k$, $|M_t-M_\infty|\le\Delta_k$.
+So $\limsup_t|M_t-M_\infty|\le\inf_k\Delta_k$, which is $0$ almost surely because a subsequence of $(\Delta_k)$ tends to $0$ almost surely.
+And $\mathbb E(M_t-M_\infty)^2\le\mathbb E\Delta_k^2$ for $t\ge k$, which gives the $L^2$ convergence.
 \end{proof}
 
 \section{Local martingales}
 
-Many natural processes are martingales only as long as they are kept on a leash. The It\^o integral of Chapter~4 is the main example, and the definition below is built to contain it.
+The It\^o integral of Chapter~4 is a fair game only while it is kept on a leash.
+A walk with a floor shows what the leash is.
+
+\begin{examplex}[a floor under the gambler]\label{c3:ex:floor}
+A player bets one coin per round on a fair coin.
+She stops when she is one coin ahead, or when she is $n$ coins behind, whichever comes first.
+Her fortune is the walk $S$ stopped at that time $T_n$.
+It stays between $-n$ and $1$, and $T_n$ is finite, so discrete optional stopping (Volume~11, Theorem~9.5) gives $\mathbb ES_{T_n}=0$.
+With $p=P(S_{T_n}=1)$,
+\[
+p\cdot1+(1-p)\cdot(-n)=0,\qquad p=\frac n{n+1}.
+\]
+For $n=4$ she wins with probability $\frac45$.
+In the remaining $\frac15$ of cases she loses $4$ coins, and $\frac45\cdot1-\frac15\cdot4=0$.
+
+Now remove the floor.
+She reaches $+1$ with probability at least $\frac n{n+1}$ for every $n$, so with probability $1$.
+The game without a floor is a sure win.
+Yet each game with a floor is exactly fair.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-surewin}
+\caption{Stop at $+1$ or at $-n$. Left: the chance of winning, $n/(n+1)$, climbs to $1$ as the floor is lowered. Right: the mean number of rounds, $n$, grows without bound. Each floored game is fair; the game with no floor wins for sure, but you wait forever on average.}
+\label{c3:fig:surewin}
+\end{figure}
+
+The left panel of Figure~\ref{c3:fig:surewin} draws the chance of winning.
+The game ``stop at $+1$'' is fair on every stretch where the losses are capped, and unfair overall.
+Exercise~\ref{ex:strict} squeezes its Brownian version into the time interval $[0,1]$ (Figure~\ref{c3:fig:strictlocal}).
+The result is a continuous process that is fair on every stretch with capped losses, and that equals $1$ at time $1$ for sure.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-strictlocal}
+\caption{One path of the process of Exercise~\ref{ex:strict}: a Brownian motion stopped at level $1$, run on the clock $t=u/(1+u)$, so that its whole future fits before time $1$. This path sinks to about $-3.1$ before it reaches $1$ near $t=0.9$. Every path ends at $1$ by time $1$, although the mean is $0$ at every $t<1$.}
+\label{c3:fig:strictlocal}
+\end{figure}
+
+The definition captures ``fair once the losses are capped'': the stopping times $\tau_n$ play the role of the floors.
 
 \begin{definition}\label{def:localmart}
 A continuous adapted process $M$ is a \emph{continuous local martingale} if there are stopping times $\tau_n\uparrow\infty$ almost surely such that, for each $n$, $M^{\tau_n}-M_0$ is a martingale.
@@ -195,25 +520,65 @@ Let $M$ be a continuous local martingale.
 \end{enumerate}
 \end{proposition}
 
+Part (b) says that the floors can always be taken to be levels, as in the example.
+Part (c) says that a local martingale whose swings are integrable is a true martingale.
+
 \begin{proof}
-(a) Take $\tau_n=\infty$. If $(\tau_n)$ reduces $M$, then $(M^\sigma)^{\tau_n}-M_0=(M^{\tau_n}-M_0)^\sigma$ is a martingale by Corollary~\ref{cor:stopped}. If $(\tau_n)$ reduces $M$ and $(\rho_n)$ reduces $N$, then $\tau_n\wedge\rho_n$
-reduces both, hence $M+N$.
+(a) For a martingale take $\tau_n=\infty$.
+If $(\tau_n)$ reduces $M$, then $(M^\sigma)^{\tau_n}-M_0=(M^{\tau_n}-M_0)^\sigma$ is a martingale by Corollary~\ref{cor:stopped}.
+If $(\tau_n)$ reduces $M$ and $(\rho_n)$ reduces $N$, then $\tau_n\wedge\rho_n$ reduces both, hence $M+N$.
 
-(b) By Lemma~\ref{lem:stopping}(c), $\sigma_n$ is a stopping time, and $\sigma_n\uparrow\infty$ by continuity. If $(\tau_k)$ reduces $M$, then $(M^{\tau_k}-M_0)^{\sigma_n}$ is a martingale bounded by $n$. As $k\to\infty$,
-it converges pointwise to $M^{\sigma_n}-M_0$, and conditional bounded convergence preserves the martingale property.
+(b) By Lemma~\ref{lem:stopping}(c), $\sigma_n$ is a stopping time, and $\sigma_n\uparrow\infty$ by continuity.
+If $(\tau_k)$ reduces $M$, then $(M^{\tau_k}-M_0)^{\sigma_n}$ is a martingale bounded by $n$.
+As $k\to\infty$ it converges pointwise to $M^{\sigma_n}-M_0$, and conditional bounded convergence preserves the martingale property.
 
-(c) Same argument with $\tau_k$ reducing $M$: $M_{\tau_k\wedge t}-M_0\to M_t-M_0$, dominated by the integrable variable $\sup_{s\le t}|M_s-M_0|$, and conditional dominated convergence applies.
+(c) Take $(\tau_k)$ reducing $M$.
+Then $M_{\tau_k\wedge t}-M_0\to M_t-M_0$, dominated by the integrable variable $\sup_{s\le t}|M_s-M_0|$, and conditional dominated convergence applies.
 \end{proof}
 
 \begin{remark}
-Integrability of each $M_t$ is \emph{not} enough for (c). Exercise~\ref{ex:strict} builds a continuous local martingale bounded above, with $M_0=0$ and $M_1=1$: a perfectly fair game in every bounded
-stretch that nevertheless wins for sure. The doubling strategy of the opening is its discrete ancestor. A non-negative continuous local martingale with integrable initial value is always a supermartingale (Exercise~\ref{ex:superm}),
-which is the honest half of fairness that survives.
+Integrability of each $M_t$ is \emph{not} enough for (c).
+The process of Exercise~\ref{ex:strict} is a continuous local martingale bounded above, with $M_0=0$ and $M_1=1$.
+The doubling system of the opening and the floorless game above are its discrete ancestors.
+What survives is half of fairness: a non-negative continuous local martingale with integrable initial value is a supermartingale (Exercise~\ref{ex:superm}).
 \end{remark}
 
 \section{The quadratic variation}
 
-The key observation is that a continuous martingale cannot be smooth. If its paths had bounded variation, the martingale would not move at all.
+The clock of the chapter's opening starts from a surprise: a continuous martingale cannot be smooth.
+
+\begin{think}
+Can a continuous martingale have paths with a derivative everywhere, other than constant paths?
+Think about what a smooth path would let you predict about the next instant.
+\end{think}
+
+The answer is no, and squared increments show why.
+
+\begin{examplex}[squared increments, smooth and rough]\label{c3:ex:squares}
+Cut $[0,1]$ into four equal pieces and add the squared increments of $f(t)=t^2$.
+The increments are $\frac1{16},\frac3{16},\frac5{16},\frac7{16}$, and
+\[
+\frac{1+9+25+49}{256}=\frac{84}{256}=\frac{21}{64}\approx0.33 .
+\]
+With $n$ pieces the sum is $\frac{4n^2-1}{3n^3}$ (Exercise~\ref{c3:ex:smoothqv}), about $\frac4{3n}$, which tends to $0$.
+Each squared increment is tiny compared with the increment itself.
+
+Now take a walk that moves $\pm2^{-n/2}$ at each time $k2^{-n}$, a scaled copy of the walk of Figure~\ref{c3:fig:walktree}.
+Each squared increment is $2^{-n}$, and there are $2^n$ of them, so the sum over $[0,1]$ is exactly $1$ on every path.
+For Brownian motion, $\mathbb E(B_{t_i}-B_{t_{i-1}})^2=t_i-t_{i-1}$, so the sum over any partition of $[0,1]$ has mean $1$, and Volume~4, Theorem~12.7 shows that it tends to $1$.
+\end{examplex}
+
+Figure~\ref{c3:fig:variation} shows the same split on one Brownian path.
+Sums of $|\Delta B|^p$ blow up for $p=1$, settle near $1$ for $p=2$, and vanish for $p=3$.
+Exercise~\ref{ex:pvariation} proves it.
+A path of finite total variation, such as a smooth one, has squared sums tending to $0$, and the next two results show that a martingale with such paths does not move.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-variation}
+\caption{Sums $\sum|\Delta B|^p$ for one Brownian path on $[0,1]$, along the dyadic partitions of levels $1$ to $16$ (log scale). For $p=1$ the sum doubles every two levels, like $2^{n/2}$; for $p=2$ it settles at $1$; for $p=3$ it falls to $0$. Only the exponent $2$ gives a finite, non-zero answer.}
+\label{c3:fig:variation}
+\end{figure}
 
 \begin{lemma}\label{lem:variation}
 Let $f:[0,T]\to\R$ be continuous with finite total variation $V(t)=\sup\sum_i|f(t_i)-f(t_{i-1})|$ (supremum over partitions of $[0,t]$). Then $V$ is continuous, and $V(t)$ is the limit of the sums along the dyadic
@@ -221,29 +586,51 @@ partitions $\{kt2^{-n}\}$ of $[0,t]$.
 \end{lemma}
 
 \begin{proof}
-Write $V(s,t)=V(t)-V(s)$ for the variation over $[s,t]$. Fix $t<T$ and $\varepsilon>0$. Choose a partition $t=s_0<s_1<\dots<s_m=T$ with $\sum_i|f(s_i)-f(s_{i-1})|>V(t,T)-\varepsilon$; adding a point does not decrease the
-sum, so we may assume $|f(s_1)-f(t)|<\varepsilon$. Then $V(t,T)-\varepsilon<\varepsilon+V(s_1,T)$, so $V(t,s_1)<2\varepsilon$, and $V$ is right-continuous at $t$. Left-continuity is the same argument on $[0,t]$.
-For the dyadic sums: refining a partition does not decrease the sum, and given a partition $\pi$ of $[0,t]$ with $m$ points and sum $>V(t)-\varepsilon$, moving each point of $\pi$ to the nearest point of
-level $n$ changes the sum by at most $2m\,\omega(t2^{-n})$, where $\omega$ is the modulus of uniform continuity of $f$. The moved partition is coarser than the dyadic one of level $n$, so the dyadic sum
-of level $n$ exceeds $V(t)-2\varepsilon$ for $n$ large.
+\emph{Continuity.} Write $V(s,t)=V(t)-V(s)$ for the variation over $[s,t]$.
+Fix $t<T$ and $\varepsilon>0$.
+Choose a partition $t=s_0<s_1<\dots<s_m=T$ with $\sum_i|f(s_i)-f(s_{i-1})|>V(t,T)-\varepsilon$.
+Adding a point does not decrease the sum, so we may assume $|f(s_1)-f(t)|<\varepsilon$.
+Then $V(t,T)-\varepsilon<\varepsilon+V(s_1,T)$, so $V(t,s_1)<2\varepsilon$, and $V$ is right-continuous at $t$.
+Left-continuity is the same argument on $[0,t]$.
+
+\emph{Dyadic sums.} Refining a partition does not decrease the sum.
+Take a partition $\pi$ of $[0,t]$ with $m$ points and sum $>V(t)-\varepsilon$.
+Move each point of $\pi$ to the nearest dyadic point of level $n$.
+This changes the sum by at most $2m\,\omega(t2^{-n})$, where $\omega$ is the modulus of uniform continuity of $f$.
+The moved partition is coarser than the dyadic one of level $n$, so the dyadic sum of level $n$ exceeds $V(t)-2\varepsilon$ for $n$ large.
 \end{proof}
 
 \begin{theorem}\label{thm:fvconstant}
 A continuous local martingale $M$ with $M_0=0$ whose paths have finite variation on every bounded interval is identically zero: almost surely, $M_t=0$ for all $t$.
 \end{theorem}
 
+The idea: a martingale's squared increments add up to $\mathbb EM_t^2$, while a path of finite variation has squared sums tending to $0$.
+
 \begin{proof}
-Let $V_t$ be the variation of $M$ on $[0,t]$. By Lemma~\ref{lem:variation}, $V$ is continuous, and adapted as a limit of $\mathcal F_t$-measurable dyadic sums. So $\tau_n=\inf\{t:V_t\ge n\}$ is a stopping time,
-$\tau_n\uparrow\infty$, and $N=M^{\tau_n}$ satisfies $|N_t|\le V_{t\wedge\tau_n}\le n$; by Proposition~\ref{prop:localmart}, $N$ is a bounded martingale. Fix $t$ and a partition $0=t_0<\dots<t_k=t$. The increments of the
-martingale $N$ are orthogonal, so
+\emph{A bounded martingale.} Let $V_t$ be the variation of $M$ on $[0,t]$.
+By Lemma~\ref{lem:variation}, $V$ is continuous, and adapted as a limit of $\mathcal F_t$-measurable dyadic sums.
+So $\tau_n=\inf\{t:V_t\ge n\}$ is a stopping time, and $\tau_n\uparrow\infty$.
+The process $N=M^{\tau_n}$ satisfies $|N_t|\le V_{t\wedge\tau_n}\le n$, so by Proposition~\ref{prop:localmart}, $N$ is a bounded martingale.
+
+\emph{Squared increments.} Fix $t$ and a partition $0=t_0<\dots<t_k=t$.
+The increments of the martingale $N$ are orthogonal, so
 \[
 \mathbb EN_t^2=\mathbb E\sum_{i=1}^k(N_{t_i}-N_{t_{i-1}})^2\le\mathbb E\Bigl[\max_i|N_{t_i}-N_{t_{i-1}}|\cdot\sum_i|N_{t_i}-N_{t_{i-1}}|\Bigr]\le n\,\mathbb E\max_i|N_{t_i}-N_{t_{i-1}}|.
 \]
-As the mesh tends to $0$, the maximum tends to $0$ by uniform continuity, and it is bounded by $2n$; so $\mathbb EN_t^2=0$. Hence $M_{t\wedge\tau_n}=0$ almost surely for all rational $t$ and all $n$, and by
-continuity $M\equiv0$.
+As the mesh tends to $0$, the maximum tends to $0$ by uniform continuity, and it is bounded by $2n$.
+So $\mathbb EN_t^2=0$.
+Hence $M_{t\wedge\tau_n}=0$ almost surely for all rational $t$ and all $n$, and by continuity $M\equiv0$.
 \end{proof}
 
-The existence of the clock rests on one estimate on squared increments, in which the martingale property is used twice.
+So a continuous martingale that moves has rough paths, and its squared increments do not vanish.
+The clock is their limit.
+Its construction rests on the identity behind the walk example,
+\[
+b^2-a^2=2a(b-a)+(b-a)^2 .
+\]
+Summed along a partition, it splits $M_t^2$ into a sum of bets $M_{t_{i-1}}(M_{t_i}-M_{t_{i-1}})$, which is a martingale, plus the squared increments.
+For the walk with $a=S_{k-1}$, $b=S_k$, the second term is exactly $1$ per step, and this is why $S_k^2-k$ is fair.
+To pass to the limit we need one estimate on squared increments, in which the martingale property is used twice.
 
 \begin{lemma}\label{lem:fourth}
 Let $M$ be a continuous martingale with $|M|\le C$, and $0=s_0<s_1<\dots<s_m$. Then
@@ -253,8 +640,14 @@ Let $M$ be a continuous martingale with $|M|\le C$, and $0=s_0<s_1<\dots<s_m$. T
 \end{lemma}
 
 \begin{proof}
-Write $D_i=M_{s_i}-M_{s_{i-1}}$, so $|D_i|\le2C$. Expanding the square, $\bigl(\sum D_i^2\bigr)^2=\sum_iD_i^4+2\sum_iD_i^2\sum_{j>i}D_j^2$. By orthogonality of the increments after $s_i$,
-$\mathbb E\bigl[\sum_{j>i}D_j^2\mid \mathcal F_{s_i}\bigr]=\mathbb E\bigl[(M_{s_m}-M_{s_i})^2\mid \mathcal F_{s_i}\bigr]\le4C^2$, and $D_i^4\le4C^2D_i^2$. Hence
+Write $D_i=M_{s_i}-M_{s_{i-1}}$, so $|D_i|\le2C$.
+Expanding the square,
+\[
+\Bigl(\sum D_i^2\Bigr)^2=\sum_iD_i^4+2\sum_iD_i^2\sum_{j>i}D_j^2 .
+\]
+By orthogonality of the increments after $s_i$,
+$\mathbb E\bigl[\sum_{j>i}D_j^2\mid \mathcal F_{s_i}\bigr]=\mathbb E\bigl[(M_{s_m}-M_{s_i})^2\mid \mathcal F_{s_i}\bigr]\le4C^2$.
+Also $D_i^4\le4C^2D_i^2$. Hence
 \[
 \mathbb E\Bigl(\sum D_i^2\Bigr)^2\le4C^2\,\mathbb E\sum D_i^2+8C^2\,\mathbb E\sum D_i^2=12C^2\,\mathbb E(M_{s_m}-M_0)^2\le48C^4.
 \]
@@ -266,46 +659,68 @@ $M^2-\langle M\rangle$ is a continuous local martingale. If $M$ is a bounded mar
 \end{theorem}
 
 \begin{proof}
-\emph{Uniqueness.} If $A$ and $A'$ both qualify, $A-A'=(M^2-A')-(M^2-A)$ is a continuous local martingale (Proposition~\ref{prop:localmart}(a)) of finite variation, zero at time $0$; it vanishes by
-Theorem~\ref{thm:fvconstant}.
+\emph{Uniqueness.} If $A$ and $A'$ both qualify, $A-A'=(M^2-A')-(M^2-A)$ is a continuous local martingale (Proposition~\ref{prop:localmart}(a)) of finite variation, zero at time $0$.
+It vanishes by Theorem~\ref{thm:fvconstant}.
 
-\emph{Existence for bounded $M$, on a finite horizon.} Let $|M|\le C$ and fix $K>0$. Let $t^n_i=iK2^{-n}$ for $0\le i\le2^n$ and, for $t\in[0,K]$,
+\emph{Existence for bounded $M$, on a finite horizon.} Let $|M|\le C$ and fix $K>0$.
+Let $t^n_i=iK2^{-n}$ for $0\le i\le2^n$ and, for $t\in[0,K]$,
 \[
 X^n_t=\sum_{i=1}^{2^n}M_{t^n_{i-1}}\bigl(M_{t^n_i\wedge t}-M_{t^n_{i-1}\wedge t}\bigr).
 \]
-Each term is a continuous martingale: it vanishes for $t\le t^n_{i-1}$, and for $s<t$ the conditional expectation given $\mathcal F_s$ is computed by first conditioning on $\mathcal F_{t^n_{i-1}}$ when $s<t^n_{i-1}$, and
-directly when $s\ge t^n_{i-1}$. The algebraic identity $b^2-a^2=2a(b-a)+(b-a)^2$, summed along the partition, gives for every $t\in[0,K]$
+Each term is a continuous martingale.
+It vanishes for $t\le t^n_{i-1}$.
+For $s<t$, compute its conditional expectation given $\mathcal F_s$ by first conditioning on $\mathcal F_{t^n_{i-1}}$ when $s<t^n_{i-1}$, and directly when $s\ge t^n_{i-1}$.
+The identity $b^2-a^2=2a(b-a)+(b-a)^2$, summed along the partition, gives for every $t\in[0,K]$
 \begin{equation}\label{eq:qvidentity}
 M_t^2-M_0^2=2X^n_t+\sum_{i=1}^{2^n}\bigl(M_{t^n_i\wedge t}-M_{t^n_{i-1}\wedge t}\bigr)^2.
 \end{equation}
-\emph{The $X^n$ form a Cauchy sequence.} Let $m<n$, and for a point $u$ of level $n$ let $\underline u$ be the largest point of level $m$ with $\underline u\le u$. Splitting each interval of level $m$ into intervals
-of level $n$,
+
+\emph{The $X^n$ form a Cauchy sequence.} Let $m<n$.
+For a point $u$ of level $n$, let $\underline u$ be the largest point of level $m$ with $\underline u\le u$.
+Splitting each interval of level $m$ into intervals of level $n$,
 \[
 X^n_K-X^m_K=\sum_{i=1}^{2^n}\bigl(M_{t^n_{i-1}}-M_{\underline{t^n_{i-1}}}\bigr)\bigl(M_{t^n_i}-M_{t^n_{i-1}}\bigr).
 \]
-The terms are of the form $H_iD_i$ with $H_i$ bounded and $\mathcal F_{t^n_{i-1}}$-measurable, and they are orthogonal (condition on $\mathcal F_{t^n_{j-1}}$ for the term with the larger index $j$). Let
-$\omega_m=\sup\{|M_u-M_v|:u,v\le K,\ |u-v|\le K2^{-m}\}$, which tends to $0$ as $m\to\infty$ by uniform continuity, and is bounded by $2C$. Cauchy--Schwarz and Lemma~\ref{lem:fourth} give
+The terms are of the form $H_iD_i$ with $H_i$ bounded and $\mathcal F_{t^n_{i-1}}$-measurable.
+They are orthogonal: condition on $\mathcal F_{t^n_{j-1}}$ for the term with the larger index $j$.
+Let $\omega_m=\sup\{|M_u-M_v|:u,v\le K,\ |u-v|\le K2^{-m}\}$.
+It tends to $0$ as $m\to\infty$ by uniform continuity, and it is bounded by $2C$.
+Cauchy--Schwarz and Lemma~\ref{lem:fourth} give
 \[
 \mathbb E(X^n_K-X^m_K)^2=\mathbb E\sum_iH_i^2D_i^2\le\mathbb E\Bigl[\omega_m^2\sum_iD_i^2\Bigr]\le\bigl(\mathbb E\omega_m^4\bigr)^{1/2}\bigl(48C^4\bigr)^{1/2}\xrightarrow[m\to\infty]{}0.
 \]
-By Doob's inequality (Theorem~\ref{thm:doobcont}) for the martingale $X^n-X^m$, $\mathbb E\sup_{t\le K}(X^n_t-X^m_t)^2\to0$. Choose $n_1<n_2<\cdots$ with $\mathbb E\sup_{t\le K}(X^{n_{k+1}}_t-X^{n_k}_t)^2\le4^{-k}$.
-Then $\mathbb E\sum_k\sup_{t\le K}|X^{n_{k+1}}_t-X^{n_k}_t|<\infty$, so almost surely $X^{n_k}$ converges uniformly on $[0,K]$ to a continuous process $Y$, which is adapted because the filtration is complete. For each
-$t$, $X^n_t\to Y_t$ in $L^2$, and $L^2$ limits of martingales are martingales, because conditional expectation is continuous in $L^2$. So $Y$ is a continuous martingale on $[0,K]$, square integrable.
+By Doob's inequality (Theorem~\ref{thm:doobcont}) for the martingale $X^n-X^m$, $\mathbb E\sup_{t\le K}(X^n_t-X^m_t)^2\to0$.
 
-\emph{The clock.} Put $A_t=M_t^2-M_0^2-2Y_t$ for $t\le K$. It is continuous, adapted, $A_0=0$, $\mathbb EA_t^2<\infty$, and $M^2-A=M_0^2+2Y$ is a martingale on $[0,K]$. It is increasing: if $s<t$ are points of some
-level $\ell$, then for $n\ge\ell$ both are points of level $n$, and by \eqref{eq:qvidentity} $M^2_u-2X^n_u$ at $u=t$ exceeds its value at $u=s$ by the sum of the squared increments between $s$ and $t$. Letting
-$n=n_k\to\infty$, $A_t\ge A_s$. So $A$ is increasing on the dyadic points of $[0,K]$, hence everywhere by continuity.
+\emph{A continuous limit.} Choose $n_1<n_2<\cdots$ with $\mathbb E\sup_{t\le K}(X^{n_{k+1}}_t-X^{n_k}_t)^2\le4^{-k}$.
+Then $\mathbb E\sum_k\sup_{t\le K}|X^{n_{k+1}}_t-X^{n_k}_t|<\infty$.
+So almost surely $X^{n_k}$ converges uniformly on $[0,K]$ to a continuous process $Y$, which is adapted because the filtration is complete.
+For each $t$, $X^n_t\to Y_t$ in $L^2$.
+An $L^2$ limit of martingales is a martingale, because conditional expectation is continuous in $L^2$.
+So $Y$ is a square-integrable continuous martingale on $[0,K]$.
 
-\emph{All times.} Let $A^K$ denote the process just built. For $K<K'$, the process $\bigl(A^{K'}_{t\wedge K}-A^K_{t\wedge K}\bigr)_{t\ge0}$ is a continuous martingale (a difference of two martingales stopped at $K$) of finite
-variation, so it vanishes by Theorem~\ref{thm:fvconstant}: the $A^K$ are consistent, and together they define $\langle M\rangle$ on $[0,\infty[$.
+\emph{The clock.} Put $A_t=M_t^2-M_0^2-2Y_t$ for $t\le K$.
+It is continuous and adapted, $A_0=0$, $\mathbb EA_t^2<\infty$, and $M^2-A=M_0^2+2Y$ is a martingale on $[0,K]$.
+It is increasing.
+Indeed, let $s<t$ be points of some level $\ell$; for $n\ge\ell$ both are points of level $n$.
+By \eqref{eq:qvidentity}, $M^2_u-2X^n_u$ at $u=t$ exceeds its value at $u=s$ by the sum of the squared increments between $s$ and $t$.
+Letting $n=n_k\to\infty$, $A_t\ge A_s$.
+So $A$ is increasing on the dyadic points of $[0,K]$, hence everywhere by continuity.
 
-\emph{Local martingales.} Let $\sigma_n=\inf\{t:|M_t|\ge n\}$. By Proposition~\ref{prop:localmart}(b), $M^{\sigma_n}$ is a bounded martingale; let $A^{(n)}=\langle M^{\sigma_n}\rangle$. Stopping at $\sigma_n$ the martingale
-$(M^{\sigma_{n+1}})^2-A^{(n+1)}$ (Corollary~\ref{cor:stopped}) shows that $(M^{\sigma_n})^2-(A^{(n+1)})^{\sigma_n}$ is a martingale, so by uniqueness $(A^{(n+1)})^{\sigma_n}=A^{(n)}$. Hence there is a continuous increasing
-process $\langle M\rangle$ with $\langle M\rangle^{\sigma_n}=A^{(n)}$ for every $n$, and $(M^2-\langle M\rangle)^{\sigma_n}=(M^{\sigma_n})^2-A^{(n)}$ is a martingale: $(\sigma_n)$ reduces $M^2-\langle M\rangle$.
+\emph{All times.} Let $A^K$ denote the process just built.
+For $K<K'$, the process $\bigl(A^{K'}_{t\wedge K}-A^K_{t\wedge K}\bigr)_{t\ge0}$ is a continuous martingale (a difference of two martingales stopped at $K$) of finite variation.
+So it vanishes by Theorem~\ref{thm:fvconstant}: the $A^K$ are consistent, and together they define $\langle M\rangle$ on $[0,\infty[$.
+
+\emph{Local martingales.} Let $\sigma_n=\inf\{t:|M_t|\ge n\}$.
+By Proposition~\ref{prop:localmart}(b), $M^{\sigma_n}$ is a bounded martingale; let $A^{(n)}=\langle M^{\sigma_n}\rangle$.
+Stopping the martingale $(M^{\sigma_{n+1}})^2-A^{(n+1)}$ at $\sigma_n$ (Corollary~\ref{cor:stopped}) shows that $(M^{\sigma_n})^2-(A^{(n+1)})^{\sigma_n}$ is a martingale.
+By uniqueness, $(A^{(n+1)})^{\sigma_n}=A^{(n)}$.
+Hence there is a continuous increasing process $\langle M\rangle$ with $\langle M\rangle^{\sigma_n}=A^{(n)}$ for every $n$.
+Then $(M^2-\langle M\rangle)^{\sigma_n}=(M^{\sigma_n})^2-A^{(n)}$ is a martingale, so $(\sigma_n)$ reduces $M^2-\langle M\rangle$.
 \end{proof}
 
-For an $(\mathcal F_t)$-Brownian motion, $B^2_t-t$ is a martingale, so uniqueness gives $\langle B\rangle_t=t$. The name ``quadratic variation'' is justified by the next result, which extends Volume~4, Theorem~12.7
-from Brownian motion to every continuous local martingale.
+For an $(\mathcal F_t)$-Brownian motion, $B^2_t-t$ is a martingale, so uniqueness gives $\langle B\rangle_t=t$.
+The name ``quadratic variation'' comes from the next result.
+It extends Volume~4, Theorem~12.7 from Brownian motion to every continuous local martingale.
 
 \begin{proposition}\label{prop:qvsums}
 Let $M$ be a continuous local martingale with $M_0=0$, $t>0$, and $\pi_n=\{0=t^n_0<\dots<t^n_{k_n}=t\}$ partitions whose mesh tends to $0$. Then
@@ -316,16 +731,29 @@ and in $L^2$ if $M$ is bounded.
 \end{proposition}
 
 \begin{proof}
-Suppose first $|M|\le C$, and write $A=\langle M\rangle$, $D_i=M_{t_i}-M_{t_{i-1}}$, $a_i=A_{t_i}-A_{t_{i-1}}$ (dropping $n$). Then $Q_n-A_t=\sum_iZ_i$ with $Z_i=D_i^2-a_i$, and
-$\mathbb E[Z_i\mid\mathcal F_{t_{i-1}}]=\mathbb E\bigl[M_{t_i}^2-M_{t_{i-1}}^2-a_i\mid \mathcal F_{t_{i-1}}\bigr]=0$ because $M^2-A$ is a martingale. So the $Z_i$ are orthogonal and
+\emph{Bounded $M$.} Suppose first $|M|\le C$.
+Write $A=\langle M\rangle$, $D_i=M_{t_i}-M_{t_{i-1}}$, $a_i=A_{t_i}-A_{t_{i-1}}$ (dropping $n$).
+Then $Q_n-A_t=\sum_iZ_i$ with $Z_i=D_i^2-a_i$.
+Because $M^2-A$ is a martingale,
+$\mathbb E[Z_i\mid\mathcal F_{t_{i-1}}]=\mathbb E\bigl[M_{t_i}^2-M_{t_{i-1}}^2-a_i\mid \mathcal F_{t_{i-1}}\bigr]=0$.
+So the $Z_i$ are orthogonal, and
 \[
 \mathbb E(Q_n-A_t)^2=\sum_i\mathbb EZ_i^2\le2\,\mathbb E\Bigl[\max_iD_i^2\cdot Q_n\Bigr]+2\,\mathbb E\Bigl[\max_ia_i\cdot A_t\Bigr].
 \]
-The first term is at most $2(\mathbb E\max_iD_i^4)^{1/2}(48C^4)^{1/2}$ by Lemma~\ref{lem:fourth}, and $\max_iD_i\to0$ boundedly. In the second, $\max_ia_i\to0$ by uniform continuity of $A$ on $[0,t]$, and $\max_ia_i\cdot A_t\le A_t^2$,
-which is integrable: dominated convergence. In general, let $\sigma_k=\inf\{s:|M_s|\ge k\}$. On $\{\sigma_k>t\}$, $Q_n$ and $\langle M\rangle_t$ coincide with the same quantities for the bounded martingale $M^{\sigma_k}$, whose
-bracket is $\langle M\rangle^{\sigma_k}$. Hence
-$P(|Q_n-\langle M\rangle_t|>\varepsilon)\le P(\sigma_k\le t)+P\bigl(|Q_n(M^{\sigma_k})-\langle M^{\sigma_k}\rangle_t|>\varepsilon\bigr)$. Choose $k$ to make the first term small, then $n$ large.
+The first term is at most $2(\mathbb E\max_iD_i^4)^{1/2}(48C^4)^{1/2}$ by Lemma~\ref{lem:fourth}, and $\max_iD_i\to0$ boundedly.
+In the second, $\max_ia_i\to0$ by uniform continuity of $A$ on $[0,t]$, and $\max_ia_i\cdot A_t\le A_t^2$, which is integrable; dominated convergence applies.
+
+\emph{The general case.} Let $\sigma_k=\inf\{s:|M_s|\ge k\}$.
+On $\{\sigma_k>t\}$, $Q_n$ and $\langle M\rangle_t$ coincide with the same quantities for the bounded martingale $M^{\sigma_k}$, whose bracket is $\langle M\rangle^{\sigma_k}$.
+Hence
+\[
+P(|Q_n-\langle M\rangle_t|>\varepsilon)\le P(\sigma_k\le t)+P\bigl(|Q_n(M^{\sigma_k})-\langle M^{\sigma_k}\rangle_t|>\varepsilon\bigr).
+\]
+Choose $k$ to make the first term small, then $n$ large.
 \end{proof}
+
+Figure~\ref{fig:qv} shows the clock of a stopped Brownian motion.
+The sums of squares follow $t$ until the game stops, and then they stop too.
 
 \begin{figure}[ht]
 \centering
@@ -336,11 +764,13 @@ $7$ (thin lines, darker for finer), against the clock $\langle M\rangle_t=t\wedg
 \end{figure}
 
 \begin{beauty}
-The clock $\langle M\rangle$ is a pathwise object: it is read off a single path, as a limit of sums of squares, with no expectation in sight. Yet it is pinned down by an expectation, the requirement that
-$M^2-\langle M\rangle$ be a martingale. Brownian motion is the martingale whose clock is the clock on the wall.
+The clock $\langle M\rangle$ is read off a single path, as a limit of sums of squares, with no expectation in sight.
+Yet it is pinned down by an expectation: $M^2-\langle M\rangle$ must be a martingale.
+Brownian motion is the martingale whose clock is the clock on the wall.
 \end{beauty}
 
-The clock controls the size of the martingale in the strongest possible sense.
+The clock also measures the size of the martingale.
+For Brownian motion, $\mathbb EB_t^2=t=\mathbb E\langle B\rangle_t$; the next corollary says the same holds whenever the right side is finite.
 
 \begin{corollary}\label{cor:L2bracket}
 Let $M$ be a continuous local martingale with $M_0=0$.
@@ -352,16 +782,24 @@ In particular, if $\mathbb E\langle M\rangle_t<\infty$, then $\mathbb EM_t^2=\ma
 \end{corollary}
 
 \begin{proof}
-(a) Let $\sigma_n=\inf\{s:|M_s|\ge n\}$. As in the proof of Theorem~\ref{thm:qvexist}, $(M^{\sigma_n})^2-\langle M\rangle^{\sigma_n}$ is a martingale, so $\mathbb EM^2_{\sigma_n\wedge t}=\mathbb E\langle M\rangle_{\sigma_n\wedge t}\le\mathbb E\langle M\rangle_\infty$,
-and Doob's inequality gives $\mathbb E\sup_{s\le t}M^2_{\sigma_n\wedge s}\le4\,\mathbb E\langle M\rangle_\infty$. Letting $n\to\infty$ (Fatou) and then $t\to\infty$, $\mathbb E\sup_sM_s^2\le4\,\mathbb E\langle M\rangle_\infty$. By
-Proposition~\ref{prop:localmart}(c), $M$ is a martingale, bounded in $L^2$; and $|M_t^2-\langle M\rangle_t|\le\sup_sM_s^2+\langle M\rangle_\infty$, so the local martingale $M^2-\langle M\rangle$ is a uniformly integrable
-martingale. Thus $\mathbb EM_t^2=\mathbb E\langle M\rangle_t$; as $t\to\infty$, $M_t\to M_\infty$ in $L^2$ (Theorem~\ref{thm:L2cont}) and $\langle M\rangle_t\uparrow\langle M\rangle_\infty$.
+(a) Let $\sigma_n=\inf\{s:|M_s|\ge n\}$.
+As in the proof of Theorem~\ref{thm:qvexist}, $(M^{\sigma_n})^2-\langle M\rangle^{\sigma_n}$ is a martingale.
+So $\mathbb EM^2_{\sigma_n\wedge t}=\mathbb E\langle M\rangle_{\sigma_n\wedge t}\le\mathbb E\langle M\rangle_\infty$, and Doob's inequality gives $\mathbb E\sup_{s\le t}M^2_{\sigma_n\wedge s}\le4\,\mathbb E\langle M\rangle_\infty$.
+Let $n\to\infty$ (Fatou) and then $t\to\infty$: $\mathbb E\sup_sM_s^2\le4\,\mathbb E\langle M\rangle_\infty$.
+By Proposition~\ref{prop:localmart}(c), $M$ is a martingale, bounded in $L^2$.
+Also $|M_t^2-\langle M\rangle_t|\le\sup_sM_s^2+\langle M\rangle_\infty$, so the local martingale $M^2-\langle M\rangle$ is a uniformly integrable martingale.
+Thus $\mathbb EM_t^2=\mathbb E\langle M\rangle_t$.
+As $t\to\infty$, $M_t\to M_\infty$ in $L^2$ (Theorem~\ref{thm:L2cont}) and $\langle M\rangle_t\uparrow\langle M\rangle_\infty$.
 
-(b) $\mathbb E\langle M\rangle_{\sigma_n\wedge t}=\mathbb EM^2_{\sigma_n\wedge t}\le\mathbb E\sup_sM_s^2\le4\sup_s\mathbb EM_s^2$ by Doob's inequality; monotone convergence gives $\mathbb E\langle M\rangle_\infty<\infty$, and (a) applies.
-For the last claim, apply (a) to $M^t$, whose bracket is $\langle M\rangle^t$ (stop the local martingale $M^2-\langle M\rangle$ at $t$ and use uniqueness).
+(b) By Doob's inequality, $\mathbb E\langle M\rangle_{\sigma_n\wedge t}=\mathbb EM^2_{\sigma_n\wedge t}\le\mathbb E\sup_sM_s^2\le4\sup_s\mathbb EM_s^2$.
+Monotone convergence gives $\mathbb E\langle M\rangle_\infty<\infty$, and (a) applies.
+
+For the last claim, apply (a) to $M^t$, whose bracket is $\langle M\rangle^t$: stop the local martingale $M^2-\langle M\rangle$ at $t$ and use uniqueness.
 \end{proof}
 
-Two martingales also have a joint clock. For continuous local martingales $M,N$ with $M_0=N_0=0$, define the \emph{bracket}
+Two martingales also have a joint clock.
+It comes from the clocks of their sum and difference, just as $xy=\frac14\bigl((x+y)^2-(x-y)^2\bigr)$.
+For continuous local martingales $M,N$ with $M_0=N_0=0$, define the \emph{bracket}
 \[
 \langle M,N\rangle=\tfrac14\bigl(\langle M+N\rangle-\langle M-N\rangle\bigr).
 \]
@@ -372,17 +810,36 @@ $\langle M,M\rangle=\langle M\rangle$, and along partitions of $[0,t]$ with mesh
 \end{proposition}
 
 \begin{proof}
-The identity $MN=\frac14\bigl((M+N)^2-(M-N)^2\bigr)$ shows that $MN-\langle M,N\rangle$ is a continuous local martingale, and $\langle M,N\rangle$ has finite variation as a difference of increasing processes. Uniqueness
-follows from Theorem~\ref{thm:fvconstant}, as in Theorem~\ref{thm:qvexist}; symmetry and bilinearity follow from uniqueness, since a bilinear combination of qualifying processes qualifies. The same identity on the
-increments, $\Delta M\Delta N=\frac14\bigl((\Delta M+\Delta N)^2-(\Delta M-\Delta N)^2\bigr)$, and Proposition~\ref{prop:qvsums} give the limit of the sums.
+The identity $MN=\frac14\bigl((M+N)^2-(M-N)^2\bigr)$ shows that $MN-\langle M,N\rangle$ is a continuous local martingale.
+And $\langle M,N\rangle$ has finite variation as a difference of increasing processes.
+Uniqueness follows from Theorem~\ref{thm:fvconstant}, as in Theorem~\ref{thm:qvexist}.
+Symmetry and bilinearity follow from uniqueness, since a bilinear combination of qualifying processes qualifies.
+The same identity on the increments, $\Delta M\Delta N=\frac14\bigl((\Delta M+\Delta N)^2-(\Delta M-\Delta N)^2\bigr)$, and Proposition~\ref{prop:qvsums} give the limit of the sums.
 \end{proof}
 
 \begin{example}\label{ex:ddimbm}
 If $B=(B^1,\dots,B^d)$ is a $d$-dimensional $(\mathcal F_t)$-Brownian motion (its coordinates are $(\mathcal F_t)$-Brownian motions and the vector of increments $B_t-B_s$ is independent of $\mathcal F_s$, with
-independent coordinates), then $\langle B^i,B^j\rangle_t=\delta_{ij}t$: for $i\ne j$, $B^iB^j$ is a martingale, as noted at the start of this section.
+independent coordinates), then $\langle B^i,B^j\rangle_t=\delta_{ij}t$: for $i\ne j$, $B^iB^j$ is a martingale, as noted in Section~\ref{c3:sec:fair}.
 \end{example}
 
+The clock need not be the clock on the wall.
+Run a Brownian motion on the time scale $t^2$: $M_t=B_{t^2}$.
+Near $t=0$ it moves slowly, and later it moves fast.
+Its clock is $\langle M\rangle_t=t^2$ (Exercise~\ref{ex:v12changeclock}), and Figure~\ref{fig:v12bracketclock} shows the sums of squared increments of one path following $t^2$, not $t$.
+Chapter~4 shows that every continuous martingale is a Brownian motion run on its own clock in this way.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-bracketclock}
+\caption{Top: one path of $M_t=B_{t^2}$ on $[0,1.5]$, quiet at first, then wild. Bottom: the running sum of its squared increments (dark) follows the clock $\langle M\rangle_t=t^2$ (rust), not ordinary time $t$ (dashed).}
+\label{fig:v12bracketclock}
+\end{figure}
+
 \section{Exponential martingales and hitting times}
+
+Exponentials turn sums of independent steps into products, and products of independent factors have easy means.
+For the walk, $\mathbb Ee^{\lambda(S_{k+1}-S_k)}=\cosh\lambda$, so $e^{\lambda S_k}/(\cosh\lambda)^k$ is a martingale (Exercise~\ref{c3:ex:walkclock}).
+For Brownian motion the correcting factor is $e^{\lambda^2t/2}$, because $\mathbb Ee^{\lambda N(0,t)}=e^{\lambda^2t/2}$.
 
 \begin{proposition}\label{prop:expmart}
 Let $B$ be an $(\mathcal F_t)$-Brownian motion and $\lambda\in\R$. Then $\mathcal E^\lambda_t=\exp\bigl(\lambda B_t-\frac{\lambda^2}2t\bigr)$ is a continuous martingale with mean $1$.
@@ -406,70 +863,177 @@ at all times, carried by paths too rare to be sampled: at $t=8$ the median is $0
 \label{fig:expmart}
 \end{figure}
 
+The median of $B_t$ is $0$, so the median of $\mathcal E^1_t$ is $e^{-t/2}$.
+At $t=8$ it is $e^{-4}\approx0.018$.
+Only $P(B_8\ge4)=P(Z\ge\sqrt2)\approx0.079$ of the paths are at or above $1$ at that time.
+The mean $1$ is carried by a few paths that are very high, and a simulation of $2000$ paths rarely sees them.
+This is the doubling system once more: most players drift to ruin, a few win big, and the books balance.
+
+The same martingale also controls how high the path ever goes.
+
+\begin{examplex}[Ville's inequality is sharp]\label{c3:ex:ville}
+Ville's inequality from the opening says that $P(\sup_t\mathcal E^1_t\ge c)\le\frac1c$ for $c>1$.
+For this martingale it is an equality.
+Let $\sigma$ be the first time $\mathcal E^1$ reaches $c$.
+The stopped martingale $(\mathcal E^1)^\sigma$ has mean $1$ (Corollary~\ref{cor:stopped}) and stays in $[0,c]$.
+On $\{\sigma<\infty\}$ it ends at $c$.
+On $\{\sigma=\infty\}$ it tends to $0$, since $B_t-t/2\to-\infty$.
+Bounded convergence as $t\to\infty$ gives
+\[
+1=c\,P(\sigma<\infty),\qquad P\Bigl(\sup_t\mathcal E^1_t\ge c\Bigr)=\frac1c .
+\]
+For $c=2$: exactly half of the paths ever double.
+Taking logarithms, $\sup_t(B_t-t/2)\ge\log c$ with probability $1/c$; with $a=\log c$, $P\bigl(\sup_t(B_t-t/2)\ge a\bigr)=e^{-a}$.
+\end{examplex}
+
+The same argument with a general $\lambda$ gives the hitting times of Brownian motion.
+
 \begin{corollary}[hitting times]\label{cor:hitlaplace}
 Let $a>0$ and $\tau_a=\inf\{t:B_t=a\}$. Then $\tau_a<\infty$ almost surely and $\mathbb Ee^{-\mu\tau_a}=e^{-a\sqrt{2\mu}}$ for every $\mu\ge0$.
 \end{corollary}
 
 \begin{proof}
-Let $\lambda=\sqrt{2\mu}>0$. The stopped martingale $(\mathcal E^\lambda)^{\tau_a}$ (Corollary~\ref{cor:stopped}) is bounded by $e^{\lambda a}$ and has mean $1$. As $t\to\infty$, on $\{\tau_a<\infty\}$ it tends to
-$e^{\lambda a-\mu\tau_a}$, and on $\{\tau_a=\infty\}$ it is at most $e^{\lambda a-\mu t}\to0$. By bounded convergence, $\mathbb E\bigl[e^{\lambda a-\mu\tau_a}\mathbf 1_{\{\tau_a<\infty\}}\bigr]=1$. Let $\mu\downarrow0$:
-$P(\tau_a<\infty)=1$.
+Let $\mu>0$ and $\lambda=\sqrt{2\mu}$.
+The stopped martingale $(\mathcal E^\lambda)^{\tau_a}$ (Corollary~\ref{cor:stopped}) is bounded by $e^{\lambda a}$ and has mean $1$.
+As $t\to\infty$, on $\{\tau_a<\infty\}$ it tends to $e^{\lambda a-\mu\tau_a}$, and on $\{\tau_a=\infty\}$ it is at most $e^{\lambda a-\mu t}\to0$.
+By bounded convergence, $\mathbb E\bigl[e^{\lambda a-\mu\tau_a}\mathbf 1_{\{\tau_a<\infty\}}\bigr]=1$.
+Let $\mu\downarrow0$: $P(\tau_a<\infty)=1$, and the formula holds for $\mu\ge0$.
 \end{proof}
 
-By Volume~4, Theorem~12.12, $\tau_a$ has density $\frac{a}{\sqrt{2\pi t^3}}e^{-a^2/2t}$; the corollary is its Laplace transform, obtained without an integral. Tilting the exponent gives the law of the
-maximum of Brownian motion with drift, an exact formula used in queueing theory and in insurance mathematics.
+For example, $\mathbb Ee^{-\tau_1/2}=e^{-1}\approx0.37$.
+By Volume~4, Theorem~12.12, $\tau_a$ has density $\frac{a}{\sqrt{2\pi t^3}}e^{-a^2/2t}$; the corollary is its Laplace transform, obtained without an integral.
+Tilting the exponent gives the law of the maximum of Brownian motion with drift, an exact formula used in queueing theory and in insurance mathematics.
+The example above was the case $\mu=\frac12$.
 
 \begin{corollary}[the maximum of a drifting walk]\label{cor:driftmax}
 Let $\mu>0$. Then $\sup_{t\ge0}(B_t-\mu t)$ is exponential with mean $\frac1{2\mu}$: $P\bigl(\sup_t(B_t-\mu t)\ge a\bigr)=e^{-2\mu a}$ for $a\ge0$.
 \end{corollary}
 
 \begin{proof}
-Let $X_t=B_t-\mu t$ and $\tau=\inf\{t:X_t=a\}$. With $\lambda=2\mu$, $\mathcal E^{\lambda}_t=\exp(2\mu B_t-2\mu^2t)=e^{2\mu X_t}$ is a martingale, and stopped at $\tau$ it is bounded by $e^{2\mu a}$. On $\{\tau=\infty\}$,
-$X_t=t(B_t/t-\mu)\to-\infty$, so $e^{2\mu X_t}\to0$. Bounded convergence gives $1=e^{2\mu a}P(\tau<\infty)$.
+Let $X_t=B_t-\mu t$ and $\tau=\inf\{t:X_t=a\}$.
+With $\lambda=2\mu$, $\mathcal E^{\lambda}_t=\exp(2\mu B_t-2\mu^2t)=e^{2\mu X_t}$ is a martingale, and stopped at $\tau$ it is bounded by $e^{2\mu a}$.
+On $\{\tau=\infty\}$, $X_t=t(B_t/t-\mu)\to-\infty$, so $e^{2\mu X_t}\to0$.
+Bounded convergence gives $1=e^{2\mu a}P(\tau<\infty)$.
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-driftmax}
+\caption{Histogram of the maxima of $20000$ simulated paths of $B_t-t/2$, against the density $e^{-a}$ (rust) that Corollary~\ref{cor:driftmax} predicts for $\mu=\frac12$. A path with drift $-\frac12$ climbs, on average, one unit above its start before it drifts away for good.}
+\label{c3:fig:driftmax}
+\end{figure}
+
+Figure~\ref{c3:fig:driftmax} checks the corollary for $\mu=\frac12$ against a simulation.
+The last result of the section is Wald's pair of identities: the two martingales $B$ and $B^2-t$, stopped at a time with finite mean.
+The example on page~\pageref{c3:ex:leave} used them for the exit from $]-1,2[$.
 
 \begin{proposition}[Wald's identities]\label{prop:wald}
 Let $\tau$ be a stopping time with $\mathbb E\tau<\infty$. Then $\mathbb EB_\tau=0$ and $\mathbb EB_\tau^2=\mathbb E\tau$.
 \end{proposition}
 
 \begin{proof}
-$B^\tau$ is a continuous martingale, and $(B^\tau)^2-(\tau\wedge t)=(B^2-t)^\tau$ is a martingale, so $\langle B^\tau\rangle_t=\tau\wedge t$ and $\mathbb E\langle B^\tau\rangle_\infty=\mathbb E\tau<\infty$. By
-Corollary~\ref{cor:L2bracket}(a), $B^\tau$ is bounded in $L^2$ and its limit, which is $B_\tau$ since $\tau<\infty$ almost surely, satisfies $\mathbb EB_\tau^2=\mathbb E\tau$; and
-$\mathbb EB_\tau=\lim_t\mathbb EB_{\tau\wedge t}=0$ by $L^2$ convergence.
+$B^\tau$ is a continuous martingale, and $(B^\tau)^2-(\tau\wedge t)=(B^2-t)^\tau$ is a martingale.
+So $\langle B^\tau\rangle_t=\tau\wedge t$ and $\mathbb E\langle B^\tau\rangle_\infty=\mathbb E\tau<\infty$.
+By Corollary~\ref{cor:L2bracket}(a), $B^\tau$ is bounded in $L^2$, and its limit, which is $B_\tau$ since $\tau<\infty$ almost surely, satisfies $\mathbb EB_\tau^2=\mathbb E\tau$.
+Finally $\mathbb EB_\tau=\lim_t\mathbb EB_{\tau\wedge t}=0$ by $L^2$ convergence.
 \end{proof}
 
 \begin{remark}
-The hypothesis cannot be dropped: $\mathbb EB_{\tau_1}=1$, so $\mathbb E\tau_1=\infty$, which the density $\frac1{\sqrt{2\pi t^3}}e^{-1/2t}$ confirms. This is the doubling strategy once more, in continuous time:
-wait until you are one coin ahead. It takes forever on average. A weaker hypothesis, $\mathbb E\sqrt\tau<\infty$, still gives $\mathbb EB_\tau=0$; that is a consequence of the Burkholder--Davis--Gundy inequalities (Revuz and Yor, Chapter~IV),
-which we shall not need.
+The hypothesis cannot be dropped: $\mathbb EB_{\tau_1}=1$, so $\mathbb E\tau_1=\infty$.
+The workshop below looks at that infinite wait closely.
+A weaker hypothesis, $\mathbb E\sqrt\tau<\infty$, still gives $\mathbb EB_\tau=0$; that is a consequence of the Burkholder--Davis--Gundy inequalities (Revuz and Yor, Chapter~IV), which we shall not need.
 \end{remark}
 
-\begin{figure}[ht]
-\centering
-\fig{v12bracketclock}
-\caption{A deterministic time change alters quadratic variation: the bracket is the clock, not necessarily ordinary time.}
-\label{fig:v12bracketclock}
-\end{figure}
+\section{Workshop: how long until you are one coin ahead?}\label{c3:sec:workshop}
 
-\begin{figure}[ht]
-\centering
-\fig{v12stopbound}
-\caption{Stopping Brownian motion at the first exit of $(-a,a)$ gives a bounded martingale and justifies optional stopping.}
-\label{fig:v12stopbound}
-\end{figure}
+Go back to the opening, with a humbler system.
+A player bets one coin per round on a fair coin and stops the first time she is one coin ahead.
+She will get there: the floor example showed that she reaches $+1$ with probability $1$.
+How long does she wait?
 
-\section{What we proved, and what comes next}
+\emph{Small cases.}
+She can only first reach $+1$ at an odd round.
+At round $1$ this has probability $\frac12$.
+At round $3$ the only path is down, up, up: probability $\frac18$.
+At round $5$ there are $2$ paths out of $32$, at round $7$ there are $5$ out of $128$, at round $9$ there are $14$ out of $512$.
+These counts $1,1,2,5,14$ are the Catalan numbers.
+After nine rounds the winners add up to
+\[
+\tfrac12+\tfrac18+\tfrac1{16}+\tfrac5{128}+\tfrac7{256}=\tfrac{193}{256}\approx0.75 ,
+\]
+so one player in four is still waiting.
+The terms of the mean, $\frac12\cdot1$, $\frac18\cdot3$, $\frac1{16}\cdot5$, $\frac5{128}\cdot7$, $\frac7{256}\cdot9$, are $0.5$, $0.375$, $0.31$, $0.27$, $0.25$.
+They shrink, but slowly.
+That is a warning, not a proof.
 
-The epigraph asked whether every continuous fair game carries a clock. It does. For a continuous local martingale $M$ there is one continuous
-increasing process $\langle M\rangle$ with $M^2-\langle M\rangle$ a local martingale (Theorem~\ref{thm:qvexist}), and it is read off one path as the limit of
-sums of squared increments (Proposition~\ref{prop:qvsums}). The proof needed one estimate on squared increments (Lemma~\ref{lem:fourth}) and one rigidity
-theorem: a continuous local martingale of finite variation is constant (Theorem~\ref{thm:fvconstant}). Around it we moved Doob's inequalities, optional
-stopping and $L^2$ convergence from dyadic times to all times (Theorems~\ref{thm:doobcont}, \ref{thm:ostcont}, \ref{thm:L2cont}), defined local
-martingales, and met one that is not a martingale (Exercise~\ref{ex:strict}). The exponential martingales gave the Laplace transform of hitting times
-and the maximum of a drifting Brownian motion (Corollaries~\ref{cor:hitlaplace} and~\ref{cor:driftmax}).
+\emph{A failed attempt.}
+Pass to Brownian motion and its first passage time $\tau_1$.
+The martingale $B^2-t$ is fair, so stop it at $\tau_1$ and read off $\mathbb E\tau_1=\mathbb EB_{\tau_1}^2=1$.
+That answer is wrong.
+It stops a martingale at an unbounded time, which is the mistake of the think box before Theorem~\ref{thm:ostcont}.
+The failure is informative.
+If $\mathbb E\tau_1$ were finite, Wald's identity would give $\mathbb EB_{\tau_1}=0$, but $B_{\tau_1}=1$.
+So $\mathbb E\tau_1=\infty$.
+That is a proof, but it does not show where the infinity comes from.
 
-The clock is ready; the calculus is not. A Brownian path has infinite variation on every interval (Exercise~\ref{ex:pvariation}), so $\int H\dd B$ cannot be
-a Stieltjes integral path by path. The next chapter builds it anyway, in $L^2$, with $\langle M\rangle$ as the measure of size, and proves It\^o's formula.
+\emph{The change of view.}
+Put the floor back.
+Let $T_n$ be the first time $B$ leaves $]-n,1[$.
+Exercise~\ref{ex:exit}, with $a=n$ and $b=1$, gives $\mathbb ET_n=n\cdot1=n$, and the top is reached first with probability $\frac n{n+1}$.
+Since $\tau_1\ge T_n$,
+\[
+\mathbb E\tau_1\ge n\qquad\text{for every }n .
+\]
+The right panel of Figure~\ref{c3:fig:surewin} draws this.
+Lowering the floor from $-n$ to $-(n+1)$ adds only $\frac1{(n+1)(n+2)}$ to the chance of winning, but a whole unit to the mean wait.
+The infinity comes from the rare players who fall far behind before they win.
+
+\emph{How fat is the tail?}
+The reflection principle (Volume~4, Theorem~12.12) gives $P(\tau_1>t)=P(|B_t|<1)$.
+For $t=100$ this is $P(|Z|<0.1)\approx0.080$; for $t=10000$ it is about $0.0080$.
+Waiting a hundred times longer only divides the fraction still waiting by ten.
+For large $t$, $P(\tau_1>t)\approx\sqrt{2/(\pi t)}$, and $\int^\infty t^{-1/2}\,dt$ diverges.
+The walk agrees: after $100$ rounds, $\binom{100}{50}2^{-100}\approx0.080$ of the players have never been ahead.
+
+\emph{The clean argument.}
+The Laplace transform of Corollary~\ref{cor:hitlaplace} says it in one line.
+For $x\ge0$, $(1-e^{-\mu x})/\mu=\int_0^xe^{-\mu s}\,ds$ increases to $x$ as $\mu\downarrow0$.
+So by monotone convergence
+\[
+\mathbb E\tau_1=\lim_{\mu\downarrow0}\frac{1-\mathbb Ee^{-\mu\tau_1}}{\mu}=\lim_{\mu\downarrow0}\frac{1-e^{-\sqrt{2\mu}}}{\mu}=\infty,
+\]
+because the numerator behaves like $\sqrt{2\mu}$.
+At $\mu=10^{-4}$ the ratio is already about $140$.
+The sure win is real, and so is the infinite mean wait.
+The doubling system of the opening trades the long wait for a large debt; the one-coin player keeps the stakes small and pays in time.
+
+\subsection*{Try it, then take a hint}
+
+\textbf{Mission.} Let $L=-\min_{t\le\tau_1}B_t$ be the player's worst moment before she wins. Show that $P(L\ge n)=\frac1{n+1}$ for every integer $n\ge1$, and deduce that $\mathbb EL=\infty$.
+
+\textbf{Hint 1.} $L\ge n$ says that $B$ reaches $-n$ before it reaches $1$.
+\textbf{Hint 2.} For a non-negative variable, $\mathbb EL\ge\sum_{n\ge1}P(L\ge n)$.
+
+\textbf{Solution.} The event $\{L\ge n\}$ is the event that $B$ leaves $]-n,1[$ at the bottom.
+By Exercise~\ref{ex:exit} with $a=n$, $b=1$, its probability is $1-\frac n{n+1}=\frac1{n+1}$.
+Then $\mathbb EL\ge\mathbb E\lfloor L\rfloor=\sum_{n\ge1}P(L\ge n)=\frac12+\frac13+\frac14+\cdots=\infty$, the harmonic series.
+So the player who waits for one coin also has, on average, an unbounded worst moment, as the doubling player does.
+The same computation finishes Exercise~\ref{ex:strict}.
+
+\section*{What this chapter prepares}
+
+The discrete theorems of Volumes~4 and~11 now hold in continuous time.
+Doob's inequality, optional stopping at bounded times and $L^2$ convergence all came from the same move: look at the path on a dyadic grid and let the grid fill in.
+Local martingales are the games that are fair once the losses are capped; the floorless walk and Exercise~\ref{ex:strict} show that they need not be fair overall.
+And every continuous local martingale carries a clock $\langle M\rangle$, read off one path as the limit of its squared increments, with $M^2-\langle M\rangle$ again a local martingale.
+For Brownian motion the clock is $t$, and the exponential martingales turned that into exact laws, such as $\mathbb Ee^{-\mu\tau_a}=e^{-a\sqrt{2\mu}}$.
+
+The next question is what the other term in the identity \eqref{eq:qvidentity} means.
+It splits $M_t^2$ into the squared increments, which tend to the clock, and twice a sum of bets $M_{t_{i-1}}(M_{t_i}-M_{t_{i-1}})$, which the proof showed to converge.
+That limit deserves to be called $\int_0^tM\dd M$.
+For Brownian motion on $[0,1]$ the identity forces $\int_0^1B\dd B=\frac12B_1^2-\frac12$, not the $\frac12B_1^2$ of ordinary calculus.
+A Brownian path has infinite variation on every interval (Exercise~\ref{ex:pvariation}), so no path-by-path Stieltjes integral can do this job.
+Chapter~4 builds the integral $\int H\dd M$ for adapted integrands, with the clock as the measure of its size, and proves It\^o's formula.
 
 \section{Exercises}
 
@@ -521,15 +1085,27 @@ Set $M_t=B_t^2-t$. Show that $\mathbb EM_t=0$ and $\mathbb EM_t^2=2t^2$ for all 
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v12expsquare}
-For $\lambda\in\mathbb R$ put $Z_t=\exp(\lambda B_t-\lambda^2t/2)$. Verify its conditional-expectation martingale property and calculate $\mathbb EZ_t^2$.
+For $\lambda\in\R$ put $Z_t=\exp(\lambda B_t-\lambda^2t/2)$. Check directly that $\mathbb E[Z_t\mid\mathcal F_s]=Z_s$ for $s<t$, and compute $\mathbb EZ_t^2$. What happens to $\mathbb EZ_t^2$ as $t\to\infty$, although $Z_t\to0$?
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:v12exitmean}
-Let $\tau=\inf\{t\ge0:|B_t|=a\}$, $a>0$. Show that $\mathbb E\tau=a^2$ using the martingale $B_t^2-t$.
+Let $a>0$ and $\tau=\inf\{t\ge0:|B_t|=a\}$. Use only the martingale $B_t^2-t$ and bounded stopping times to show that $\mathbb E\tau=a^2$.
 \end{exercise}
 
 \begin{exercise}[$\star\star\star$]\label{ex:v12changeclock}
-Let $M_t=B_{t^2}$ with filtration $\mathcal G_t=\mathcal F_{t^2}$. Show directly that $M$ is a continuous martingale and that $M_t^2-t^2$ is a martingale. Identify $\langle M\rangle_t$.
+Let $M_t=B_{t^2}$ with the filtration $\mathcal G_t=\mathcal F_{t^2}$. Show directly that $M$ is a continuous martingale and that $M_t^2-t^2$ is a martingale. Identify $\langle M\rangle_t$, and compare with Figure~\ref{fig:v12bracketclock}.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c3:ex:walkclock}
+Let $S$ be the simple $\pm1$ walk of Figure~\ref{c3:fig:walktree}. (a) Show that $S_k^2-k$ is a martingale. (b) Check (a) on the tree: compute $\mathbb E[S_3^2\mid S_1=-1]$. (c) Show that $e^{\lambda S_k}/(\cosh\lambda)^k$ is a martingale for every $\lambda\in\R$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c3:ex:smoothqv}
+(a) Let $f:[0,1]\to\R$ have a continuous derivative. Show that the sums of squared increments of $f$ along partitions of $[0,1]$ tend to $0$ as the mesh tends to $0$. (b) For $f(t)=t^2$ and $n$ equal pieces, show that the sum is $\frac{4n^2-1}{3n^3}$, and check the value $\frac{21}{64}$ for $n=4$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c3:ex:driftwait}
+Let $\nu>0$, $X_t=B_t+\nu t$, $a>0$ and $\tau=\inf\{t:X_t=a\}$: a player with an edge waits to be $a$ coins ahead. (a) For $\mu>0$, find $\lambda>0$ such that $\exp(\lambda X_t-\mu t)$ is a martingale. (b) Show that $\mathbb Ee^{-\mu\tau}=\exp\bigl(-a(\sqrt{\nu^2+2\mu}-\nu)\bigr)$. (c) Deduce that $\tau<\infty$ almost surely and $\mathbb E\tau=a/\nu$. What happens as $\nu\downarrow0$? Compare with the workshop.
 \end{exercise}
 
 \section{Hints}
@@ -583,13 +1159,25 @@ Stop at $\tau\wedge T$, bound the stopped position by $a$, and pass to the limit
 Condition at times $s^2$ and use the variance of the Brownian increment.
 \end{hint}
 
+\begin{hint}{c3:ex:walkclock}
+(a) $S_{k+1}^2=S_k^2+2S_k\xi_{k+1}+1$, where $\xi_{k+1}$ is the next step. (c) $\mathbb Ee^{\lambda\xi}=\cosh\lambda$.
+\end{hint}
+
+\begin{hint}{c3:ex:smoothqv}
+(a) The mean value theorem bounds each increment by $\max|f'|$ times the length of its piece. (b) $\sum_{k=1}^n(2k-1)^2=\frac{n(2n-1)(2n+1)}3$.
+\end{hint}
+
+\begin{hint}{c3:ex:driftwait}
+(a) Write $\lambda X_t-\mu t=\lambda B_t-\frac{\lambda^2}2t+\bigl(\frac{\lambda^2}2+\lambda\nu-\mu\bigr)t$. (c) $\frac{1-e^{-\mu x}}\mu=\int_0^xe^{-\mu s}\,ds$ increases to $x$ as $\mu\downarrow0$.
+\end{hint}
+
 \section{Solutions}
 
 \begin{solution}{ex:lastzero}
 \idea A stopping time must be decidable from the past. The last zero before $1$ can only be recognized at time $1$, so asking whether it has already happened at time $\frac12$ is a question about the future,
 and the Markov property makes the answer genuinely random given the past.
 \writeup (a) $\{\tau+s\le t\}$ is empty if $t<s$, and equals $\{\tau\le t-s\}\in\mathcal F_{t-s}\subseteq\mathcal F_t$ otherwise.
-(b) For $s<1$, $\{g<s\}=\{\min_{u\in[s,1]}|B_u|>0\}\in\mathcal F_1$, so $g$ is $\mathcal F_1$-measurable. Suppose $\{g\le\frac12\}\in\mathcal F_{1/2}$. Up to the null event $\{B_1=0\}$, this event is
+(b) For $s<1$, $\{g<s\}=\{\min_{u\in[s,1]}|B_u|>0\}\in\mathcal F_1$, so $g$ is $\mathcal F_1$-measurable. Suppose $\{g\le\frac12\}\in\mathcal F_{1/2}$. This event is
 $E=\{B\text{ has no zero in }]\frac12,1]\}$. Given $\mathcal F_{1/2}$, the path after $\frac12$ is $B_{1/2}+W$ with $W$ a Brownian motion independent of $\mathcal F_{1/2}$, and as in the solution of Exercise~\ref{ex:nozero},
 $P(E\mid\mathcal F_{1/2})=\varphi(B_{1/2})$ with $\varphi(x)=P(|W_{1/2}|<|x|)$. If $E$ were in $\mathcal F_{1/2}$ we would have $\varphi(B_{1/2})=\mathbf 1_E\in\{0,1\}$ almost surely; but $B_{1/2}\ne0$ almost surely and
 $0<\varphi(x)<1$ for $x\ne0$. So $g$ is not a stopping time.
@@ -652,27 +1240,82 @@ all cases $M^{\sigma_n}_t=W_{\rho_n\wedge u(t)}$, with $u(t)=\infty$ for $t\ge1$
 $W_{\rho_n\wedge u}=\mathbb E[W_{\rho_n}\mid\mathcal F_u]$; hence for $s<t$, $\mathbb E[M^{\sigma_n}_t\mid\mathcal G_s]=W_{\rho_n\wedge u(s)}=M^{\sigma_n}_s$. Finally, $\min_{u\le\tau}W_u$ is finite, so $\sigma_n=\infty$ as soon as
 $n>-\min_{u\le\tau}W_u$: $\sigma_n\uparrow\infty$.
 (c) $\mathbb EM_t=\mathbb EW_{\tau\wedge u(t)}=0$ for $t<1$ (optional stopping at a bounded time), but $\mathbb EM_t=1$ for $t\ge1$. The mean jumps because the family $(M_t)_{t<1}$ is not uniformly integrable
-(if it were, the almost sure convergence $M_t\to1$ as $t\uparrow1$ would carry the means to $1$). The large losses are visible: $\mathbb E\sup_{t<1}|M_t|\ge\mathbb E\bigl(-\min_{u\le\tau}W_u\bigr)$, and $P(-\min_{u\le\tau}W_u\ge n)=\frac1{n+1}$ (Exercise~\ref{ex:exit} with $a=n$, $b=1$), whose sum over $n$ diverges.
+(if it were, the almost sure convergence $M_t\to1$ as $t\uparrow1$ would carry the means to $1$). The large losses are visible: $\mathbb E\sup_{t<1}|M_t|\ge\mathbb E\bigl(-\min_{u\le\tau}W_u\bigr)=\infty$, by the mission at the end of the workshop (Section~\ref{c3:sec:workshop}).
 \end{solution}
 
 \begin{solution}{ex:v12squarevariance}
-\idea Use the Gaussian second and fourth moments of $B_t$.
-\writeup Since $B_t\sim N(0,t)$, $\mathbb EB_t^2=t$ and $\mathbb EB_t^4=3t^2$. Thus $\mathbb EM_t=0$ and $\mathbb E(B_t^2-t)^2=3t^2-2t\cdot t+t^2=2t^2$. This is a check on the normalization of the quadratic-variation correction: omitting the term $-t$ would not produce a centred process.
+\idea Only two moments of a Gaussian are needed: $\mathbb EZ^2=1$ and $\mathbb EZ^4=3$.
+\writeup Since $B_t\sim N(0,t)$, $\mathbb EB_t^2=t$ and $\mathbb EB_t^4=3t^2$.
+So $\mathbb EM_t=t-t=0$, and $\mathbb E(B_t^2-t)^2=\mathbb EB_t^4-2t\,\mathbb EB_t^2+t^2=3t^2-2t^2+t^2=2t^2$.
+At $t=1$: the fair game $B_1^2-1$ has variance $2$.
 \end{solution}
 
 \begin{solution}{ex:v12expsquare}
-\idea Separate $B_t$ into $B_s$ and its independent Gaussian increment.
-\writeup For $s<t$, $B_t-B_s$ is independent of $\mathcal F_s$ with law $N(0,t-s)$. Thus $\mathbb E[Z_t\mid\mathcal F_s]=Z_s\mathbb E\exp(\lambda(B_t-B_s)-\lambda^2(t-s)/2)=Z_s$. The second moment is $\mathbb EZ_t^2=e^{-\lambda^2t}\mathbb Ee^{2\lambda B_t}=e^{\lambda^2t}$. Hence the martingale is in $L^2$ on each bounded interval, but the second moment grows when $\lambda\ne0$.
+\idea Split $B_t$ into $B_s$ and the increment after $s$, which is independent of the past.
+\writeup For $s<t$, $B_t-B_s$ is independent of $\mathcal F_s$ with law $N(0,t-s)$.
+So $\mathbb E[Z_t\mid\mathcal F_s]=Z_s\,\mathbb E\exp\bigl(\lambda(B_t-B_s)-\lambda^2(t-s)/2\bigr)=Z_s$, because $\mathbb Ee^{\lambda N(0,u)}=e^{\lambda^2u/2}$.
+The second moment is $\mathbb EZ_t^2=e^{-\lambda^2t}\,\mathbb Ee^{2\lambda B_t}=e^{-\lambda^2t}e^{2\lambda^2t}=e^{\lambda^2t}$.
+For $\lambda\ne0$ it grows without bound, while $Z_t\to0$ almost surely and $\mathbb EZ_t=1$.
+The mean and the second moment are both carried by rarer and rarer, higher and higher paths, as in Figure~\ref{fig:expmart}.
 \end{solution}
 
 \begin{solution}{ex:v12exitmean}
-\idea Stop at $\tau\wedge T$, bound the stopped position by $a$, and pass to the limit.
-\writeup Optional stopping at the bounded time $\tau\wedge T$ gives $\mathbb E(\tau\wedge T)=\mathbb EB_{\tau\wedge T}^2\le a^2$. Monotone convergence shows $\mathbb E\tau\le a^2$, so $\tau<\infty$ almost surely. Continuity gives $|B_\tau|=a$; dominated convergence, with $|B_{\tau\wedge T}|\le a$, gives $\mathbb EB_{\tau\wedge T}^2\to a^2$. Therefore $\mathbb E\tau=a^2$. The bounded approximation is essential: it prevents an unjustified appeal to stopping at an unbounded time.
+\idea Never stop at $\tau$ directly. Stop at the bounded time $\tau\wedge T$, where optional stopping is safe, and let $T\to\infty$.
+\writeup Theorem~\ref{thm:ostcont} at the bounded time $\tau\wedge T$ gives $\mathbb E(\tau\wedge T)=\mathbb EB_{\tau\wedge T}^2\le a^2$.
+Monotone convergence gives $\mathbb E\tau\le a^2$, so $\tau<\infty$ almost surely.
+By continuity $|B_\tau|=a$, and bounded convergence, with $|B_{\tau\wedge T}|\le a$, gives $\mathbb EB_{\tau\wedge T}^2\to a^2$.
+Therefore $\mathbb E\tau=a^2$.
+The workshop shows what goes wrong without the bound: for $\tau_1$ the same shortcut gives the false value $1$.
 \end{solution}
 
 \begin{solution}{ex:v12changeclock}
-\idea Condition at times $s^2$ and use the variance of the Brownian increment.
-\writeup Since $t^2$ is increasing, $\mathbb E[B_{t^2}\mid\mathcal F_{s^2}]=B_{s^2}$ for $s<t$. Similarly $\mathbb E[B_{t^2}^2-t^2\mid\mathcal F_{s^2}]=B_{s^2}^2-s^2$. The paths are continuous and the deterministic function $t^2$ is continuous, increasing and starts at zero. By uniqueness of the predictable bracket, $\langle M\rangle_t=t^2$. This process is not Brownian motion in the time variable $t$, even though its paths are Brownian paths observed through a different clock.
+\idea Conditioning on $\mathcal G_s$ is conditioning on $\mathcal F_{s^2}$, so this is the Brownian computation at the times $s^2<t^2$.
+\writeup Let $0\le s<t$, so $s^2<t^2$.
+$M$ is continuous and adapted, and $\mathbb E[B_{t^2}\mid\mathcal F_{s^2}]=B_{s^2}$, so $M$ is a martingale.
+The martingale $B^2_u-u$ at the times $s^2<t^2$ gives $\mathbb E[B_{t^2}^2-t^2\mid\mathcal F_{s^2}]=B_{s^2}^2-s^2$, so $M^2_t-t^2$ is a martingale.
+The function $t^2$ is continuous, increasing and zero at $0$, so by the uniqueness in Theorem~\ref{thm:qvexist}, $\langle M\rangle_t=t^2$.
+$M$ is not a Brownian motion in the time variable $t$: $\mathbb EM_t^2=t^2\ne t$.
+It is a Brownian path read on a different clock, as Figure~\ref{fig:v12bracketclock} shows.
+\end{solution}
+
+\begin{solution}{c3:ex:walkclock}
+\idea A fair game plus a predictable drift: the square of the walk gains exactly $1$ per step on average, and subtracting $k$ removes it.
+\writeup (a) Let $\xi_{k+1}=S_{k+1}-S_k$, independent of $\mathcal F_k$, with mean $0$ and $\xi_{k+1}^2=1$.
+Then $S_{k+1}^2=S_k^2+2S_k\xi_{k+1}+1$, so $\mathbb E[S_{k+1}^2\mid\mathcal F_k]=S_k^2+1$, and $\mathbb E[S_{k+1}^2-(k+1)\mid\mathcal F_k]=S_k^2-k$.
+$|S_k|\le k$, so everything is integrable.
+(b) From $S_1=-1$ the walk ends at $-3$, $-1$, $1$ with probabilities $\frac14,\frac12,\frac14$.
+So $\mathbb E[S_3^2\mid S_1=-1]=\frac94+\frac12+\frac14=3=S_1^2+2$, as (a) predicts.
+(c) $\mathbb E[e^{\lambda\xi_{k+1}}]=\frac12(e^\lambda+e^{-\lambda})=\cosh\lambda$, so
+$\mathbb E\bigl[e^{\lambda S_{k+1}}/(\cosh\lambda)^{k+1}\mid\mathcal F_k\bigr]=e^{\lambda S_k}\cosh\lambda/(\cosh\lambda)^{k+1}=e^{\lambda S_k}/(\cosh\lambda)^k$.
+This is the walk's version of Proposition~\ref{prop:expmart}.
+\end{solution}
+
+\begin{solution}{c3:ex:smoothqv}
+\idea A smooth increment is about $f'$ times the length, so its square is about the length squared, and the lengths squared add up to almost nothing.
+\writeup (a) Let $K=\max|f'|$ and $0=t_0<\dots<t_k=1$ have mesh $\delta$.
+By the mean value theorem $|f(t_i)-f(t_{i-1})|\le K(t_i-t_{i-1})$.
+So $\sum_i(f(t_i)-f(t_{i-1}))^2\le K^2\sum_i(t_i-t_{i-1})^2\le K^2\delta\sum_i(t_i-t_{i-1})=K^2\delta\to0$.
+(b) The increments are $\frac{k^2-(k-1)^2}{n^2}=\frac{2k-1}{n^2}$ for $1\le k\le n$.
+By induction, $\sum_{k=1}^n(2k-1)^2=\frac{n(2n-1)(2n+1)}3=\frac{4n^3-n}3$; the step from $n$ to $n+1$ adds $(2n+1)^2$, and $\frac{4(n+1)^3-(n+1)}3-\frac{4n^3-n}3=4n^2+4n+1$.
+Dividing by $n^4$, the sum is $\frac{4n^2-1}{3n^3}$.
+For $n=4$ this is $\frac{63}{192}=\frac{21}{64}$, as in the example on page~\pageref{c3:ex:squares}.
+\end{solution}
+
+\begin{solution}{c3:ex:driftwait}
+\idea Choose the exponent so that the drift is cancelled exactly; then optional stopping gives the Laplace transform, and its slope at $0$ is the mean.
+\writeup (a) By the identity in the hint, $\exp(\lambda X_t-\mu t)=\mathcal E^\lambda_t$ exactly when $\frac{\lambda^2}2+\lambda\nu-\mu=0$.
+The positive root is $\lambda=\sqrt{\nu^2+2\mu}-\nu$.
+(b) Before $\tau$, $X\le a$, so the stopped martingale is at most $e^{\lambda a}$, and it has mean $1$ (Corollary~\ref{cor:stopped}).
+On $\{\tau<\infty\}$ it tends to $e^{\lambda a-\mu\tau}$; on $\{\tau=\infty\}$ it is at most $e^{\lambda a-\mu t}\to0$.
+Bounded convergence gives $\mathbb E\bigl[e^{-\mu\tau}\mathbf 1_{\{\tau<\infty\}}\bigr]=e^{-\lambda a}$.
+(c) As $\mu\downarrow0$, $\lambda\to0$, so $P(\tau<\infty)=1$ and the formula of (b) holds without the indicator.
+By the hint and monotone convergence,
+\[
+\mathbb E\tau=\lim_{\mu\downarrow0}\frac{1-e^{-a\lambda(\mu)}}\mu=a\lambda'(0)=\frac a{\sqrt{\nu^2}}=\frac a\nu ,
+\]
+since $\lambda(0)=0$ and $\lambda'(\mu)=1/\sqrt{\nu^2+2\mu}$.
+For example, with an edge $\nu=0.1$ the wait for one coin has mean $10$.
+As $\nu\downarrow0$ the mean $a/\nu$ blows up, and at $\nu=0$ the formula of (b) becomes Corollary~\ref{cor:hitlaplace}, with the infinite mean of the workshop.
 \end{solution}
 
 \section*{Sources and further reading}

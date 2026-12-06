@@ -116,4 +116,122 @@ for H in [10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000]:
     print(f"   H={H}: V/H={V(H)/H:.3f}, prediction {pred(H, X)/H:.3f}, rel dev {devs[H]*100:.2f}%")
 check_true("within 1% up to H=3000", max(d for H, d in devs.items() if H <= 3000) <= 0.01)
 check("deviation at H=1e4 (1.6%)", devs[10000] * 100, 1.6, 0.1)
+# ---------- the worked examples, workshop, figures and new exercises ----------
+import itertools
+NN = 2*10**6 + 20
+sv = np.ones(NN+1, dtype=bool); sv[:2] = False
+for p in range(2, int(NN**0.5)+1):
+    if sv[p]: sv[p*p::p] = False
+isp = sv
+# opening: ten windows of length 14 after 10^6
+ten = [int(isp[10**6+14*i+1:10**6+14*i+15].sum()) for i in range(10)]
+check_true(f"ten windows {ten}", ten == [1,0,3,0,0,1,0,1,2,1])
+for j, pr in enumerate([3.7, 3.7, 1.8, 0.6]):
+    check(f"10 * Poisson(1) at {j}", 10*math.exp(-1)/math.factorial(j), pr, 0.05)
+# twins
+pi6 = int(isp[:10**6].sum()); check("pi(1e6)", pi6, 78498, 0)
+tw = int(np.sum(isp[:10**6-2] & isp[2:10**6])); check("twin pairs below 1e6", tw, 8169, 0)
+Itw = quad(lambda t: 1/math.log(t)**2, 2, 1e6, limit=200)[0]; check("int dt/log^2", Itw, 6247, 0.5)
+check("8169/6247", 8169/6247, 1.31, 5e-3)
+P = primes_upto(10**6)
+def Sz(hs, z):
+    k = len(hs); v = 1.0
+    for p in P[P <= z]:
+        nu = len({h % p for h in hs}); v *= (1-nu/p)/(1-1/p)**k
+    return v
+for z, pr in [(10,1.3672),(100,1.3228),(1000,1.3205),(10**4,1.3203),(10**6,1.3203)]:
+    check(f"S_z(0,2) z={z}", Sz([0,2], z), pr, 5e-5)
+check("S_3(0,2)", Sz([0,2],3), 1.5, 1e-12)
+for z, pr in [(10,3.1901),(100,2.8741),(1000,2.8593),(10**4,2.8583),(10**6,2.8582)]:
+    check(f"S_z(0,2,6) z={z}", Sz([0,2,6], z), pr, 5e-5)
+S026 = Sz([0,2,6], 10**6)
+tr = int(np.sum(isp[:10**6] & isp[2:10**6+2] & isp[6:10**6+6])); check("triples p,p+2,p+6 below 1e6", tr, 1393, 0)
+tr2 = int(np.sum(isp[:10**6] & isp[4:10**6+4] & isp[6:10**6+6])); check("triples p,p+4,p+6 below 1e6", tr2, 1444, 0)
+I3 = quad(lambda t: 1/math.log(t)**3, 2, 1e6, limit=200)[0]; check("conjectured triple count", S026*I3, 1446, 0.5)
+# singular series of a pair, and the H=10, H=14 sums
+def Spair(h):
+    if h % 2: return 0.0
+    v = 2*C2; m = h
+    for p in range(3, h+1):
+        if all(p % q for q in range(2, int(p**0.5)+1)) and h % p == 0: v *= (p-1)/(p-2)
+    return v
+s10 = sum((10-h)*Spair(h) for h in range(1, 11)); check("weighted sum H=10", s10, 31.69, 5e-3)
+check("2C2*24", 2*C2*24, 31.69, 5e-3)
+check("50-5log10-7.08 prediction", 50-5*math.log(10)+0.5*(1-g-L2PI)*10, 31.41, 5e-3)
+s14 = sum(Spair(h2-h1) for h1 in range(1,15) for h2 in range(h1+1,15)); check("pair sum in [1,14]", s14, 70.4, 0.05)
+check("prediction 98-7log14-0.7075*14", 98-7*math.log(14)+0.5*(1-g-L2PI)*14, 69.6, 0.05)
+check("70.4/91", s14/91, 0.77, 5e-3)
+# k-set sums of S over subsets of [1,14]: exact factors for p<=13, tail for p>13
+Pt = primes_upto(10**7).astype(float)
+def tail(k):
+    q = Pt[Pt > 13]
+    return math.exp(np.sum(np.log1p(-k/q) - k*np.log1p(-1/q)))
+def Sset(hs):
+    k = len(hs); v = 1.0
+    for p in [2,3,5,7,11,13]:
+        nu = len({h % p for h in hs}); v *= (1-nu/p)/(1-1/p)**k
+    return v*tails[k]
+tails = {k: tail(k) for k in range(1, 7)}
+sums = {k: sum(Sset(c) for c in itertools.combinations(range(1,15), k)) for k in range(1, 6)}
+check("sum S over pairs (k-set route)", sums[2], 70.4, 0.05)
+check("sum S over 3-sets", sums[3], 154.3, 0.05)
+check("sum S over 4-sets", sums[4], 141.1, 0.05)
+check("average S over triples", sums[3]/math.comb(14,3), 0.42, 5e-3)
+# a million windows ]n,n+14], 10^6 < n <= 2*10^6
+c = np.cumsum(isp.astype(np.int64))
+n = np.arange(10**6+1, 2*10**6+1)
+cnt = c[n+14] - c[n]
+check("mean count", cnt.mean(), 0.986, 5e-4)
+for j, pr in enumerate([0.314, 0.433, 0.209, 0.041, 0.003]):
+    check(f"proportion {j}", np.mean(cnt == j), pr, 5e-4)
+lam = cnt.mean()
+for j, pr in enumerate([0.373, 0.368, 0.181, 0.060, 0.015]):
+    check(f"Poisson {j}", math.exp(-lam)*lam**j/math.factorial(j), pr, 5e-4)
+check("variance of window count", cnt.var(), 0.717, 5e-4)
+Smeas = {k: float(np.mean([math.comb(int(x), k) for x in cnt])) for k in range(1, 5)}
+for k, pr, tol in [(1,0.986,5e-4),(2,0.351,5e-4),(3,0.0548,5e-5),(4,0.0038,5e-5)]:
+    check(f"measured S_{k}", Smeas[k], pr, tol)
+# coins
+ml = np.mean(np.log(np.arange(10**6+1, 2*10**6+15)))
+check("mean log n", ml, 14.20, 5e-3)
+check("(1-1/14.2)^14", (1-1/14.20)**14, 0.360, 5e-4)
+check("(1-2/14.2)^7", (1-2/14.20)**7, 0.346, 5e-4)
+# predicted moments: E 1/(log m)^k over m in ]10^6, 2*10^6+14]
+pm = {k: sums[k]*float(np.mean(1/np.log(n.astype(float)+7)**k)) for k in range(1,6)}
+pm[1] = 14*float(np.mean(1/np.log(n.astype(float)+7)))
+print("   predicted moments", pm)
+for k, pr, tol in [(1,0.986,2e-3),(2,0.349,5e-4),(3,0.0539,5e-5),(4,0.0035,5e-5),(5,0.00007,5e-6)]:
+    check(f"predicted S_{k}", pm[k], pr, tol)
+for k, pr, tol in [(2,0.486,5e-4),(3,0.160,5e-4),(4,0.039,5e-4)]:
+    check(f"Poisson moment {k}", lam**k/math.factorial(k), pr, tol)
+# Bonferroni partial sums with the printed moments
+Sp = [1, 0.986, 0.349, 0.0539, 0.0035, 0.00007]
+ps = np.cumsum([(-1)**j*Sp[j] for j in range(6)])
+for v, pr, tol in zip(ps, [1, 0.014, 0.363, 0.309, 0.313, 0.313], [0,5e-4,5e-4,5e-4,5e-4,5e-4]):
+    check("Bonferroni m=0 partial sum", v, pr, tol)
+check("e^-0.986", math.exp(-0.986), 0.373, 5e-4)
+ps1 = np.cumsum([(-1)**(j-1)*j*Sp[j] for j in range(1,6)])
+for v, pr, tol in zip(ps1, [0.986, 0.288, 0.450, 0.436, 0.436], [5e-4,5e-4,5e-4,5e-4,5e-4]):
+    check("Bonferroni m=1 partial sum", v, pr, tol)
+check("lambda e^-lambda", 0.986*math.exp(-0.986), 0.368, 5e-4)
+# exercise: C2 partial product over 3<=p<=29
+pp = math.prod(1-1/(p-1)**2 for p in [3,5,7,11,13,17,19,23,29])
+check("C2 partial product to 29", pp, 0.6651, 5e-5)
+check("tail after 29", C2/pp, 0.9925, 5e-5)
+# exercise poissonmoments (c)
+check("2*0.3515+0.9861-0.9861^2", 2*0.3515+0.9861-0.9861**2, 0.717, 5e-4)
+check("measured S_1 to 4 digits", Smeas[1], 0.9861, 5e-5)
+check("measured S_2 to 4 digits", Smeas[2], 0.3515, 5e-5)
+check("0.717/0.986", 0.717/0.986, 0.727, 5e-4)
+check("0.79/1.013", 0.79/1.013, 0.78, 5e-3)
+# figure of the arches
+beta = lambda t: (t-math.floor(t))*(1-t+math.floor(t))
+for y, pr, pri in [(12, 1.16, 1.95), (1000, 161.5, 162.1)]:
+    check(f"arch sum y={y}", sum(beta(y/m) for m in range(1, y+1)), pr, 5e-3 if y==12 else 0.05)
+    check(f"I*y, y={y}", (2-L2PI)*y, pri, 5e-3 if y==12 else 0.05)
+check_true("six of 12/m are integers", sum(1 for m in range(1,13) if 12 % m == 0) == 6)
+# bridge: integers up to 100 with no prime factor below 10
+check("coins 2,3,5,7 on 100", 100*0.5*2/3*4/5*6/7, 22.9, 0.05)
+check("rough count up to 100", sum(1 for m in range(1,101) if all(m % p for p in [2,3,5,7])), 22, 0)
+check("b5 grid average", (5*5/4+20*15/16)/25, 1, 1e-15)
 finish()

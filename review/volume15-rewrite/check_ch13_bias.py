@@ -35,6 +35,58 @@ check_true("|J0(x)| <= sqrt(2/(pi x))", bool(np.all(np.abs(special.j0(xs)) <= np
 check("first zeta zero 14.13", float(mpmath.zetazero(1).imag), 14.13, 5e-3)
 z3 = float(mpmath.findroot(lambda s: mpmath.dirichlet(s, [0, 1, -1]), mpmath.mpc(.5, 8.04)).imag)
 check("first zero of L(s,chi_-3) 8.04", z3, 8.04, 5e-3)
+# --- worked examples, workshop and new exercises (v1-style rewrite) ---
+from common import primes_upto
+Pr = primes_upto(2 * 10 ** 6); Po = Pr[Pr > 2]
+cnt = lambda x, a, q=4: int(np.sum((Pr <= x) & (Pr % q == a)))
+check("pi(100;4,1)=11", cnt(100, 1), 11, 0); check("pi(100;4,3)=13", cnt(100, 3), 13, 0)
+sc = np.cumsum(np.where(Po % 4 == 3, 1, -1))
+check_true("score zero at 5, 17, 41 only (x<=100)", [int(p) for p, v in zip(Po, sc) if p <= 100 and v == 0] == [5, 17, 41])
+check_true("score max 4 at 83 (x<=100)", int(sc[Po <= 100].max()) == 4 and int(Po[Po <= 100][np.argmax(sc[Po <= 100])]) == 83)
+check_true("score >= 0 below 26861, -1 at 26861, 0 at 26863", int(sc[Po < 26861].min()) == 0 and int(sc[Po == 26861][0]) == -1 and int(sc[Po == 26863][0]) == 0)
+check("counts at 26861: 1473 vs 1472", cnt(26861, 1) * 10000 + cnt(26861, 3), 14731472, 0)
+for x, c3, c1, n, rr in [(10**3, 87, 80, 4.58, 1.53), (10**4, 619, 609, 10.86, 0.92), (10**5, 4808, 4783, 27.47, 0.91), (10**6, 39322, 39175, 72.38, 2.03)]:
+    check(f"pi({x};4,3)", cnt(x, 3), c3, 0); check(f"pi({x};4,1)", cnt(x, 1), c1, 0)
+    check(f"sqrt x/log x at {x}", math.sqrt(x) / math.log(x), n, 0.005); check(f"normalised gap at {x}", (c3 - c1) * math.log(x) / math.sqrt(x), rr, 0.005)
+th = lambda x, a=None: sum(math.log(p) for p in Pr[Pr <= x] if a is None or p % 4 == a)
+chi = lambda n: 0 if n % 2 == 0 else (1 if n % 4 == 1 else -1)
+def psichi(x):
+    s = 0.0
+    for p in Pr[Pr <= x]:
+        q = int(p)
+        while q <= x: s += chi(q) * math.log(p); q *= int(p)
+    return s
+check("theta gap at 1000 = 35.318", th(1000, 3) - th(1000, 1), 35.318, 5e-4)
+check("theta(31.6) = 26.024", th(31.6), 26.024, 5e-4); check("psi(1000,chi) = -8.713", psichi(1000), -8.713, 5e-4)
+check("remainder 0.580 = 2log5-log7-log2", th(1000, 3) - th(1000, 1) - th(31.6) + psichi(1000), 2 * math.log(5) - math.log(7) - math.log(2), 1e-9)
+check("2log5-log7-log2 = 0.580", 2 * math.log(5) - math.log(7) - math.log(2), 0.580, 5e-4)
+u = math.log(26861.5); rho = 0.5 + 1j * z
+check("u = 10.198", u, 10.198, 5e-4); check("E at 26861.5 = -0.062", u / math.sqrt(26861.5) * (-1), -0.062, 5e-4)
+for N, pr in [(1, 0.677), (6, 0.401), (20, 0.182), (203, -0.160)]:
+    check(f"E_T with {N} zeros at 26861.5", 1 + 2 * np.sum((np.exp(1j * z[:N] * u) / rho[:N]).real), pr, 5e-4)
+check("first zero variance share 0.0548", 2 / r[0] ** 2, 0.0548, 5e-5); check("  = 35% of V", 2 / r[0] ** 2 / V, 0.35, 5e-3)
+check("first six 0.1034", np.sum(2 / r[:6] ** 2), 0.1034, 5e-5); check("  = 66% of V", np.sum(2 / r[:6] ** 2) / V, 0.66, 5e-3)
+check("203 zeros 0.1489", np.sum(2 / r ** 2), 0.1489, 5e-5); check("  = 96% of V", np.sum(2 / r ** 2) / V, 0.96, 5e-3)
+def J(x, a):
+    s = 0
+    for p in Pr[(Pr <= x) & (Pr > 2)]:
+        k, q = 1, int(p)
+        while q <= x:
+            if q % 4 == a: s += 1 / k
+            k += 1; q *= int(p)
+    return s
+check("J(1000;4,1) = 86", J(1000, 1), 86, 1e-9); check("J(1000;4,3) = 87.87", J(1000, 3), 87.87, 5e-3)
+check("J gap at 10^6 = 61.3", J(10**6, 3) - J(10**6, 1), 61.3, 0.05)
+check("odd prime squares below 10^6 = 167", cnt(1000, 1) + cnt(1000, 3), 167, 0)
+check("147 = 61.3 + 83.5 + 2.2", 147 - (J(10**6, 3) - J(10**6, 1)) - 83.5, 2.2, 0.05)
+check("guess 167/72.4 = 2.3", 167 / (1000 / math.log(10**6)), 2.3, 0.05)
+check("J(100;4,1) = 12.75", J(100, 1), 12.75, 1e-9); check("J(100;4,3) = 13.33", J(100, 3), 13.33, 5e-3)
+check("J gap at 100 = 0.58", J(100, 3) - J(100, 1), 0.58, 5e-3)
+check_true("mod 8 counts below 100: 5,7,6,6", [cnt(100, a, 8) for a in (1, 3, 5, 7)] == [5, 7, 6, 6])
+check_true("mod 3 below 50: 8 primes 3n+2, 6 primes 3n+1", (cnt(50, 2, 3), cnt(50, 1, 3)) == (8, 6))
+check("1/(2V) = 3.213", 1 / (2 * 0.1556), 3.213, 5e-4); check("e^{-1/(2V)} = 0.040", math.exp(-1 / (2 * 0.1556)), 0.040, 5e-4)
+check_true("I(t) <= e^{t^2/4}", all(float(special.i0(t)) <= math.exp(t * t / 4) for t in np.linspace(0, 20, 201)))
+
 if len(sys.argv) > 1:
     t = open(sys.argv[1]).read(); m = re.search(r"c1 (\d+) c3 (\d+) first lead (\d+) lead share of log scale ([\d.e-]+)", t)
     check("primes 4n+1 below 1e9", int(m.group(1)), 25423491, 0); check("primes 4n+3 below 1e9", int(m.group(2)), 25424042, 0)

@@ -42,4 +42,51 @@ check("max singular series", max(S), 2.3, 0.01)
 check("sup over odd N (tail includes p=2)", tail, 2.30, 0.01)
 # Borozdin's bound 3^(3^15): number of digits
 check("digits of 3^(3^15) / 10^6", 3**15 * math.log10(3) / 1e6, 6.85, 0.01)
+
+# ---- numbers printed in the rewritten chapter text ----
+import cmath
+from math import gcd
+pr = set(int(p) for p in P)
+def r3(N):
+    return sum(1 for a in range(2, N) if a in pr for b in range(2, N - a) if b in pr and (N - a - b) in pr)
+def r2(n):
+    return sum(1 for a in range(2, n) if a in pr and (n - a) in pr)
+for N, v in [(21, 19), (999, 4497), (1001, 6468), (1003, 6453), (1005, 4239), (23, 21), (25, 21)]:
+    check(f"r_3({N})", r3(N), v, 0)
+check("r_2(780)", r2(780), 88, 0); check("r_2(800)", r2(800), 42, 0)
+check("88/42", 88 / 42, 2.10, 0.005); check("24/11", 24 / 11, 2.18, 0.005)
+phi = lambda q: sum(1 for r in range(1, q + 1) if gcd(r, q) == 1)
+vals = [(phi(q) / q**0.75, q) for q in range(1, 5000)]
+check("min phi(q)/q^(3/4)", min(vals)[0], 0.5217, 0.00005); check_true("argmin is q=6", min(vals)[1] == 6)
+check("2^(1/4)/2", 2**0.25 / 2, 0.595, 0.0005); check("3^(1/4)*2/3", 3**0.25 * 2 / 3, 0.877, 0.0005)
+def mob(q):
+    m, k = q, 0
+    for p in range(2, q + 1):
+        if m % p == 0:
+            m //= p; k += 1
+            if m % p == 0: return 0
+    return (-1)**k
+def cq(q, N): return round(sum(cmath.exp(2j * math.pi * r * N / q) for r in range(1, q + 1) if gcd(r, q) == 1).real)
+check_true("c_6(N), N=0..5", [cq(6, N) for N in range(6)] == [2, 1, -1, -2, -1, 1])
+ps = [sum(mob(q) * cq(q, 21) / phi(q)**3 for q in range(1, Q + 1)) for Q in (1, 2, 3, 5, 6, 7)]
+for got, v in zip(ps, [1, 2, 1.75, 1.77, 1.52, 1.49]): check("partial sums of S(21)", got, v, 0.006)
+check("S(21) to q=7", ps[-1], 1.4878, 0.00005)
+check("S(21) to q<=42", sum(mob(q) * cq(q, 21) / phi(q)**3 for q in range(1, 43)), 1.4851, 0.00005)
+check("S(21)", sing(21), 1.4845, 0.00005)
+check("S(1001)", sing(1001), 2.1857, 0.00005)
+check("half S(1001) 1001^2 /1e6", 0.5 * sing(1001) * 1001**2 / 1e6, 1.0950, 0.00005)
+check("S(1005)", sing(1005), 1.4156, 0.00005)
+check("ratio at N=1005", ratio(1005), 0.995, 0.0006)
+for N, v in [(1, 2.301), (9, 1.534), (15, 1.416), (105, 1.370)]:
+    check(f"S({N})", sing(N), v, 0.0006)
+def Salpha(a, N=1000): return sum(lam[n] * cmath.exp(2j * math.pi * n * a) for n in range(1, N + 1))
+check("psi(1000)", Salpha(0).real, 996.68, 0.005)
+check("S(1/2)", Salpha(0.5).real, -984.20, 0.005)
+for a, v in [(1/3, -488.45 - 6.20j), (1/4, 4.85 - 8.71j), (1/5, -258.26 + 28.69j)]:
+    check(f"S({a:.3f})", abs(Salpha(a) - v), 0, 0.006)
+check("r_3(1001)/main term in log^3", r3(1001) / (sing(1001) * 1001**2 / (2 * math.log(1001)**3)), 1.95, 0.006)
+check("workshop: 64 N L^-9 at N=1e6", 64 * 1e6 * math.log(1e6)**-9, 0.0035, 0.0002)
+bb = np.linspace(-6, 6, 2001) / 1000
+side = [abs(Salpha(1/3 + x)) for x in bb if abs(x * 1000) > 1]
+check("max |S(1/3+b)| for |N b|>1 (below 115)", max(side), 114.5, 0.5)
 finish()

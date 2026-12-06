@@ -5,11 +5,27 @@ It can count almost-primes and bound the primes from above.\\
 Why can it not, on its own, tell a prime from a product of two primes?
 \end{center}
 
-In 1915 a young Norwegian, Viggo Brun, published a short paper on twin primes and Goldbach's problem, and over the next five years turned Eratosthenes' sieve into a working tool. Legendre's inclusion--exclusion (Volume~6, Proposition~8.1) has $2^{\pi(z)}$ terms and collapses under its own error terms. Brun's idea was to \emph{truncate} it, keeping only the divisors with few prime factors, and to control the truncation by Bonferroni's inequalities. With it he proved in 1919 that the sum of the reciprocals of the twin primes converges (Volume~6, Corollary~8.6), and in 1920 that every large even number is a sum of two integers with at most nine prime factors each.
+Write the integers from $1$ to $100$ in a square. Strike out every multiple of $2$, of $3$, of $5$ and of $7$. Figure~\ref{c3:fig:handsieve} shows what is left: the number $1$ and the $21$ primes from $11$ to $97$, so $22$ numbers in all.
 
-Selberg's $\Lambda^2$ sieve of 1947 (Volume~6, Theorem~8.2) replaced Brun's combinatorics by a quadratic form, and gave the Brun--Titchmarsh inequality with the constant $2$. Selberg also saw what no sieve can do. In his lectures on sieves he gave a pair of sequences, the integers with an even and with an odd number of prime factors, which look exactly alike to a sieve but of which one contains all the primes and the other none. So the sieve, by itself, cannot produce primes.
+Now guess the answer without striking anything. Half the integers are odd. Of those, two thirds escape $3$, four fifths escape $5$ and six sevenths escape $7$. If these four events were independent, the survivors would number
+\[
+100\cdot\frac12\cdot\frac23\cdot\frac45\cdot\frac67=\frac{160}7\approx22.86.
+\]
+The guess is off by less than one. A sieve is a way to turn this guess into a theorem, and to say exactly when it is right.
 
-This chapter proves the \emph{fundamental lemma} of sieve theory, Brun's method in its sharp modern form: when the sifting primes are small compared with the level, the sieve is an asymptotic formula, from above and from below. It proves Selberg's parity example, and with it that the constant $2$ in Brun--Titchmarsh is the best a sieve can give. And it uses the sieve where it shines, as one of three tools in Hooley's proof that the generalised Riemann hypothesis implies Artin's conjecture on primitive roots.
+\begin{figure}[ht]
+\centering
+\fig{c03-handsieve}
+\caption{Eratosthenes' sieve on $1,\dots,100$ with the primes $2,3,5,7$. The dark cells survive: $1$ and the $21$ primes above $7$. The independence guess $100\cdot\frac12\cdot\frac23\cdot\frac45\cdot\frac67\approx22.86$ is close to the true $22$.}
+\label{c3:fig:handsieve}
+\end{figure}
+
+The guess has two weak points. The first is the error. Legendre's exact formula (Volume~6, Proposition~8.1) has one term for each divisor of $2\cdot3\cdot5\cdot7$, so $16$ terms, each off by less than $1$. With all primes up to $z$ there are $2^{\pi(z)}$ terms, and the errors swamp the answer long before $z$ reaches $\sqrt x$. The second weak point is deeper. The survivors at $z=\sqrt x$ are exactly the primes, and the guess predicts the wrong number of them by a fixed factor, however carefully the errors are handled.
+
+\portrait{brun}{Viggo Brun (1885--1978). Photograph by Peder O.~Aune, 25 May 1927. NTNU University Library. CC BY-SA 4.0.}
+In 1915 a young Norwegian, Viggo Brun, attacked the first weak point. His idea was to \emph{truncate} Legendre's sum, keeping only the divisors with few prime factors. In 1919 he proved with it that the sum of the reciprocals of the twin primes converges (Volume~6, Corollary~8.6). Selberg's $\Lambda^2$ sieve of 1947 (Volume~6, Theorem~8.2) replaced Brun's combinatorics by a quadratic form. Selberg also found the second weak point: two lists of integers that look exactly alike to a sieve, of which one contains every prime and the other none.
+
+So the chapter has three parts. First the \emph{fundamental lemma}: when the sifting primes are small compared with the length of the list, the independence guess is right, from above and from below. Then Selberg's \emph{parity} example, which shows what no sieve can do on its own. Last, the sieve at work: with the generalised Riemann hypothesis as input, it proves Hooley's theorem that $2$ is a primitive root modulo infinitely many primes.
 
 \begin{reminder}[from Volumes 6 and 13]
 \emph{The sieve setting} (Volume~6, Chapter~8). $\mathcal A$ is a finite list of positive integers, $\mathcal P$ a set of primes, $z\ge2$, $P(z)=\prod_{p\in\mathcal P,\,p\le z}p$, and $S(\mathcal A,\mathcal P,z)$ the number of $a\in\mathcal A$ coprime to $P(z)$. For $d\mid P(z)$, $\mathcal A_d$ is the sublist of multiples of $d$, and
@@ -21,16 +37,51 @@ $|\mathcal A_d|=g(d)X+r_d$ with $g$ multiplicative. Selberg's sieve (Theorem~8.2
 
 \subsection*{Brun's pure sieve}
 
-Write $\omega(d)$ for the number of prime factors of $d$. Legendre's identity $\mathbf 1_{n=1}=\sum_{d\mid n}\mu(d)$ has as many terms as $n$ has divisors. Brun cut the sum at divisors with at most $r$ prime factors, and observed that the cut sums are alternately too large and too small.
+Write $\omega(d)$ for the number of prime factors of $d$. Legendre's identity $\mathbf 1_{n=1}=\sum_{d\mid n}\mu(d)$ has as many terms as $n$ has divisors. Brun cut the sum at divisors with at most $r$ prime factors. Start with one integer and watch what the cut does.
+
+\begin{examplex}[cutting Legendre's sum at $n=30$]\label{c3:eg:thirty}
+The divisors of $30=2\cdot3\cdot5$ are $1$; then $2,3,5$; then $6,10,15$; then $30$. Their Möbius values are $+1$, then $-1$ three times, then $+1$ three times, then $-1$. Add them in that order, one layer at a time:
+\[
+1,\qquad 1-3=-2,\qquad -2+3=1,\qquad 1-1=0.
+\]
+The full sum is $0=\mathbf 1_{30=1}$, as it must be. The partial sums $1,-2,1$ are too large, too small, too large. The errors $E_0=1$, $E_1=-2$, $E_2=1$ are $\binom20$, $-\binom21$, $\binom22$. And each is at most the size of the next layer: $1\le3$, $2\le3$, $1\le1$.
+\end{examplex}
+
+\begin{think}
+Is the pattern ``too large, too small, too large'' an accident of $30$? Try $n=210$, with four prime factors. Before you compute, guess the signs of the four partial errors.
+\end{think}
+
+For $210$ the layers have sizes $1,4,6,4,1$, and the partial sums are $1,-3,3,-1,0$. The signs alternate again, and the errors are $\binom30,\binom31,\binom32,\binom33$ up to sign. The next lemma says this always happens.
 
 \begin{lemma}[Bonferroni]\label{lem:bonf}
 Let $n$ be squarefree, $r\ge0$, and $E_r(n)=\sum_{d\mid n,\ \omega(d)\le r}\mu(d)-\mathbf 1_{n=1}$. Then $(-1)^rE_r(n)\ge0$ and $|E_r(n)|\le\#\{d\mid n:\omega(d)=r+1\}$.
 \end{lemma}
 \begin{proof}
-For $n=1$, $E_r(n)=0$. Otherwise let $m=\omega(n)\ge1$. Then $E_r(n)=\sum_{j=0}^r(-1)^j\binom mj=(-1)^r\binom{m-1}r$, by induction on $r$ using $\binom mj=\binom{m-1}j+\binom{m-1}{j-1}$. This has the sign $(-1)^r$. If $m\le r$ it vanishes, and if $m\ge r+1$, $\binom{m-1}r=\frac{r+1}m\binom m{r+1}\le\binom m{r+1}$, the number of divisors of $n$ with $r+1$ prime factors.
+For $n=1$, $E_r(n)=0$. Otherwise let $m=\omega(n)\ge1$. Then $E_r(n)=\sum_{j=0}^r(-1)^j\binom mj=(-1)^r\binom{m-1}r$, by induction on $r$ using $\binom mj=\binom{m-1}j+\binom{m-1}{j-1}$. This has the sign $(-1)^r$. If $m\le r$ it vanishes. If $m\ge r+1$, then $\binom{m-1}r=\frac{r+1}m\binom m{r+1}\le\binom m{r+1}$, the number of divisors of $n$ with $r+1$ prime factors.
 \end{proof}
 
-The same inequality, averaged with multiplicative weights, controls the main terms.
+Sum the lemma over a whole list and it becomes a sieve. Take $n\le100$ and the primes $2,3,5,7$.
+
+\begin{examplex}[Brun's truncation for $n\le100$ and $n\le1000$]\label{c3:eg:trunc}
+Let $T_r(x)=\sum_{d\mid210,\ \omega(d)\le r}\mu(d)\lfloor x/d\rfloor$. For $x=100$,
+\[
+T_0=100,\quad T_1=100-(50+33+20+14)=-17,\quad T_2=-17+(16+10+7+6+4+2)=28,
+\]
+and $T_3=28-(3+2+1+0)=22$, $T_4=22-0=22$. The true count is $22$. So $T_1=-17$ is a useless lower bound, $T_2=28$ a fair upper bound, and $T_3$ is already exact. For $x=1000$ the same steps give $1000,\,-175,\,303,\,224,\,228$, and the true count is $228$. Figure~\ref{c3:fig:trunc} draws the zigzag.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-truncations}
+\caption{Legendre's sum for the $n\le1000$ free of $2,3,5,7$, cut after the divisors with $r$ prime factors. Even cuts overshoot and odd cuts undershoot, as Lemma~\ref{lem:bonf} says. The lower bound at $r=1$ is negative. By $r=3$ the bound is within $4$ of the truth.}
+\label{c3:fig:trunc}
+\end{figure}
+
+The same inequality, averaged with multiplicative weights, controls the main terms. Here is the average for $g(d)=\frac1d$ and the primes $2,3,5,7$. The product is $V'=\frac{48}{210}=0.2286$. The truncated sums $\sum_{\omega(d)\le r}\mu(d)/d$ are
+\[
+1,\qquad-\tfrac{37}{210}=-0.176,\qquad\tfrac{32}{105}=0.305,\qquad\tfrac{47}{210}=0.224,\qquad\tfrac{48}{210},
+\]
+and the next lemma bounds each error by the sum of $1/d$ over the next layer: $1.176$, $0.481$, $0.081$, $0.005$.
 
 \begin{lemma}\label{lem:bonfavg}
 Let $P'$ be squarefree, $g$ multiplicative with $0\le g(p)\le1$ for $p\mid P'$, $V'=\prod_{p\mid P'}(1-g(p))$ and $G'=\sum_{p\mid P'}g(p)$. For $r\ge0$,
@@ -46,7 +97,16 @@ For $n\mid P'$ let $w(n)=\prod_{p\mid n}g(p)\prod_{p\mid P'/n}(1-g(p))\ge0$: the
 as $V'=w(1)$. By Lemma~\ref{lem:bonf} its absolute value is at most $\sum_nw(n)\#\{d\mid n:\omega(d)=r+1\}=\sum_{d\mid P',\,\omega(d)=r+1}g(d)$. Finally, expanding $G'^m$ produces each $g(d)$ with $d\mid P'$, $\omega(d)=m$, exactly $m!$ times, and other non-negative terms.
 \end{proof}
 
-If we sift by all primes up to $z$ at once, $G'=\sum_{p\le z}g(p)$ is about $\kappa\log\log z$ when $g(p)\approx\frac\kappa p$, so the error $\frac{G'^{r+1}}{(r+1)!}$ is smaller than the main term $V'\approx(\log z)^{-\kappa}$ only when $r$ is a large multiple of $\log\log z$. The divisors then go up to $z^r=z^{C\log\log z}$. This is Brun's \emph{pure sieve}: it works, but only for $z$ as small as $x^{1/(C\log\log x)}$. The cure, also Brun's, is to cut the primes into ranges and truncate each range separately, with more terms where the primes are small.
+Now sift by all primes up to $z$ at once. When $g(p)\approx\frac\kappa p$, the sum $G'=\sum_{p\le z}g(p)$ is about $\kappa\log\log z$. The error $\frac{G'^{r+1}}{(r+1)!}$ beats the main term $V'\approx(\log z)^{-\kappa}$ only when $r$ is a large multiple of $\log\log z$. Then the divisors kept go up to $z^r=z^{C\log\log z}$, and each brings a remainder. This is Brun's \emph{pure sieve}. It works, but only for $z$ as small as $x^{1/(C\log\log x)}$.
+
+The cure, also Brun's, is to cut the primes into ranges and truncate each range separately. A large prime is rarely a factor, so the top range needs few terms. The small primes need many. Figure~\ref{c3:fig:ranges} shows the plan, and the next lemma is the bookkeeping that glues the ranges together.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-ranges}
+\caption{Brun's ranges. The primes up to $z$ are cut at $z^{1/2},z^{1/4},z^{1/8},\dots$ into blocks $P_0,P_1,P_2,\dots$. A divisor may take at most $r_j$ prime factors from block $P_j$, and $r_j$ grows by $2$ at each step down. The kept divisors stay below $z^{\sum_jr_j2^{-j}}$, a fixed power of $z$.}
+\label{c3:fig:ranges}
+\end{figure}
 
 \begin{lemma}\label{lem:prodineq}
 Let $a_j,u_j,\ell_j$ ($1\le j\le J$) be real numbers with $0\le a_j\le u_j$ and $\ell_j\le a_j$. Then
@@ -60,7 +120,24 @@ Telescoping, $\prod_ju_j-\prod_ja_j=\sum_i(u_i-a_i)\prod_{j<i}a_j\prod_{j>i}u_j$
 
 \subsection*{The lemma}
 
-Let $V(z)=\prod_{p\mid P(z)}(1-g(p))$, the proportion that would survive if the events $p\mid a$ were independent with probabilities $g(p)$. We assume, for constants $\kappa>0$ and $K\ge2$,
+Let $V(z)=\prod_{p\mid P(z)}(1-g(p))$, the proportion that would survive if the events $p\mid a$ were independent with probabilities $g(p)$. Before the general statement, test the guess $xV(z)$ on the integers up to a million.
+
+\begin{examplex}[rough numbers up to $10^6$]\label{c3:eg:rough}
+Let $\Phi(x,z)$ count the $n\le x$ with no prime factor up to $z$, and $u=\frac{\log x}{\log z}$. For $x=10^6$:
+\begin{center}
+\begin{tabular}{rrrrr}
+$z$ & $u$ & $\Phi(x,z)$ & $x\prod_{p\le z}(1-\frac1p)$ & ratio\\\hline
+$7$ & $7.10$ & $228571$ & $228571.4$ & $1.0000$\\
+$31$ & $4.02$ & $152840$ & $152852.2$ & $0.9999$\\
+$101$ & $2.99$ & $119564$ & $119126.0$ & $1.0037$\\
+$211$ & $2.58$ & $102159$ & $103402.2$ & $0.9880$\\
+$997$ & $2.00$ & $78331$ & $80965.3$ & $0.9675$
+\end{tabular}
+\end{center}
+At $z=997$ the survivors are $1$ and the primes in $]997,10^6]$, and $1+\pi(10^6)-\pi(997)=78331$. For $u$ above $4$ the guess is right to four digits. Near $u=2$ it starts to fail.
+\end{examplex}
+
+The theorem below explains the first half of the table: the relative error decays exponentially in $u$. The failure near $u=2$ is the subject of the parity section. We assume, for constants $\kappa>0$ and $K\ge2$,
 \[
 0\le g(p)\le\min\Bigl(\frac\kappa p,\,1-\frac1K\Bigr)\qquad(p\mid P(z)).\tag{$\Omega$}
 \]
@@ -201,7 +278,35 @@ Volume~6, Exercise~8.4 gives the constant $2+o(1)$ with Selberg's sieve; any con
 
 \subsection*{Möbius and Liouville}
 
-Selberg's example needs the Liouville function $\lambda(n)=(-1)^{\Omega(n)}$ to cancel with a saving of more than a power of $\log x$. The prime number theorem of Volume~6 gives $\sum_{n\le x}\mu(n)=o(x)$ (Volume~6, Exercise~5.3), and the classical zero-free region gives more. Since Volume~6 only proved this for $\psi$, we prove a version for $\frac1\zeta$, with a crude but sufficient exponent.
+Selberg's example splits the integers by the parity of their number of prime factors. The tool is the Liouville function $\lambda(n)=(-1)^{\Omega(n)}$, which is $-1$ at every prime and completely multiplicative. Its cousin is the Möbius function, which agrees with $\lambda$ on squarefree $n$ and vanishes elsewhere.
+
+\begin{examplex}[$\mu$ and $\lambda$ up to $100$]\label{c3:eg:mu100}
+Among $n\le100$, $49$ have $\lambda(n)=+1$ and $51$ have $\lambda(n)=-1$, so $L(100)=\sum_{n\le100}\lambda(n)=-2$. For the Möbius function, $M(100)=\sum_{n\le100}\mu(n)=1$. Further out,
+\[
+M(10^4)=-23,\quad M(10^6)=212,\qquad L(10^4)=-94,\quad L(10^6)=-530.
+\]
+These are tiny next to $y$: at $y=10^6$, $|M(y)|/y\approx2\cdot10^{-4}$. Figure~\ref{fig:v14-extra-03-a} colours the first $24$ values of $\lambda$, and Figure~\ref{c3:fig:mertens} draws both sums up to $10^4$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-mertens}
+\caption{The partial sums $M(y)$ of $\mu$ (dark) and $L(y)$ of $\lambda$ (red) for $y\le10^4$, with the curves $\pm\sqrt y$ dashed. Both wander at the scale $\sqrt y$. For $2\le y\le10^4$ the sum $L(y)$ never rises above $0$.}
+\label{c3:fig:mertens}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-lambda}
+\caption{The sign of $\lambda(n)$ for $1\le n\le24$. Red cells have $\lambda=-1$ and dark cells $\lambda=+1$. Every prime is red. Among the survivors of a sieve at $z=\sqrt x$, only $1$ is dark.}
+\label{fig:v14-extra-03-a}
+\end{figure}
+
+\begin{think}
+Figure~\ref{c3:fig:mertens} suggests $L(y)\le0$ for all $y\ge2$. Would you bet on it?
+\end{think}
+
+Pólya asked this in 1919. Haselgrove proved in 1958 that the answer is no, and the first $y\ge2$ with $L(y)>0$ is $906\,150\,257$, found by Tanaka in 1980. What matters here is weaker and true: $M(y)$ and $L(y)$ are $o(y)$ with a saving of more than any power of $\log y$. The prime number theorem of Volume~6 gives $\sum_{n\le x}\mu(n)=o(x)$ (Volume~6, Exercise~5.3), and the classical zero-free region gives more. Volume~6 proved the strong form only for $\psi$, so we prove a version for $\frac1\zeta$ here, with a crude but sufficient exponent.
 
 \begin{lemma}\label{lem:zetaline}
 There is an absolute constant $A_5$ such that:
@@ -270,6 +375,29 @@ The exponent $\frac1{10}$ is far from the truth (the classical region gives $\fr
 
 \subsection*{Selberg's example}
 
+Split the integers up to $100$ into two lists by the sign of $\lambda$, and look at each list the way a sieve does: through the counts of multiples of each $d$.
+
+\begin{examplex}[the two lists at $x=100$]\label{c3:eg:twolists}
+Let $\mathcal A^+$ be the $49$ integers $n\le100$ with $\lambda(n)=+1$ and $\mathcal A^-$ the $51$ with $\lambda(n)=-1$. Their multiples of $2,3,5,7$ number
+\[
+28,\ 19,\ 12,\ 8\quad\text{in }\mathcal A^+,\qquad 22,\ 14,\ 8,\ 6\quad\text{in }\mathcal A^-,
+\]
+against $\frac{100}{2d}=25,\ 16.7,\ 10,\ 7.1$. For $d=2$ the identity $\lambda(2m)=-\lambda(m)$ explains the split: $|\mathcal A^+_2|=25-\frac12L(50)=25+3$. Now sift both lists by $2,3,5,7$. In $\mathcal A^-$ the survivors are the $21$ primes from $11$ to $97$. In $\mathcal A^+$ the only survivor is $1$.
+\end{examplex}
+
+\begin{think}
+At $x=100$ the counts of multiples differ by a few units between the two lists. Suppose that at $x=10^{10}$ they agreed to within $10^{-6}$ of the main term for every $d<x^{0.99}$. Which list would then hold the primes?
+\end{think}
+
+The same lists hold them, whatever the size of $x$: a survivor at $z=\sqrt x$ is $1$ or a prime, and $\lambda(1)=+1$, $\lambda(p)=-1$. The counts of multiples cannot tell the lists apart, yet the survivors are as different as possible. Figure~\ref{c3:fig:paritycols} sets the two columns side by side, and the theorem makes this exact for every $x$.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-paritycols}
+\caption{The parity problem as two columns, at $x=100$. Both lists have about $\frac x2$ elements and about $\frac x{2d}$ multiples of each $d$ (grey). A sieve sees only these counts. Yet after sifting by the primes up to $10$, one column keeps $1$ alone and the other keeps all $21$ primes.}
+\label{c3:fig:paritycols}
+\end{figure}
+
 \begin{theorem}[Selberg's parity example]\label{thm:parity}
 For $x\ge3$ let $\mathcal A^+$ and $\mathcal A^-$ be the lists of $n\le x$ with $\lambda(n)=1$ and $\lambda(n)=-1$. Then for every $d\ge1$,
 \[
@@ -305,17 +433,17 @@ Then $f(x)\le o\bigl(\frac1{\log x}\bigr)$ and $F(x)\ge\frac{2+o(1)}{\log x}$.
 Apply the lower bound to $\mathcal A^+$ and the upper bound to $\mathcal A^-$, with $X=\frac x2$. By Theorem~\ref{thm:parity}, $R(\mathcal A^\pm)=o(\frac x{\log^2x})$; so $\frac x2f(x)\le1+o(\frac x{\log x})$ and $\frac x2F(x)\ge\pi(x)-\pi(\sqrt x)-o(\frac x{\log x})$, and the prime number theorem finishes.
 \end{proof}
 
-The obstruction concerns the uniform bounds in Corollary~\ref{cor:parity}. Their input is the density $X$, the divisibility densities $1/d$ and the allowed remainder up to $x^{1-\varepsilon}$. Those data permit a list with no surviving prime, as $\mathcal A^+$ shows. They also permit about $2X/\log x$ surviving primes, as $\mathcal A^-$ shows. A lower bound with a positive main term of order $X/\log x$ and an upper bound with a leading constant below $2$ would each fail on one of the two lists. An argument using more information about a particular list can go further.
+In words: the corollary is about bounds that hold uniformly for every list with the same data. That input is the density $X$, the divisibility densities $1/d$ and the allowed remainder up to $x^{1-\varepsilon}$. Those data permit a list with no surviving prime, as $\mathcal A^+$ shows. They also permit about $2X/\log x$ surviving primes, as $\mathcal A^-$ shows. A lower bound with a positive main term of order $X/\log x$ and an upper bound with a leading constant below $2$ would each fail on one of the two lists. An argument using more information about a particular list can go further.
 
 \begin{think}
 To try the same argument for twins, which pair of lists would replace $\mathcal A^\pm$? What cancellation would make their divisibility remainders small?
 \end{think}
 
-For twins one would use the $n$ with $\lambda(n(n+2))=\pm1$. The remainders involve $\lambda(n)\lambda(n+2)$ summed along progressions. The proposed argument needs two-point Chowla cancellation with enough uniformity over those progressions to control the weighted remainder. Tao's logarithmically averaged result gives a different average. The twin-prime example here is a proposed analogue of the proved two-list example.
+For twins the natural lists are the $n\le x$ with $\lambda(n(n+2))=+1$ and with $\lambda(n(n+2))=-1$. A twin pair $(p,p+2)$ has $\lambda(p(p+2))=+1$, so all twins go into one list. The remainders now involve sums of $\lambda(n)\lambda(n+2)$ along progressions. Chowla conjectured that such sums are $o(x)$. Tao proved in 2016 a logarithmically averaged form, $\sum_{n\le x}\frac{\lambda(n)\lambda(n+2)}n=o(\log x)$, which is not the uniform version the argument needs. So for twins the parity barrier is a well-supported heuristic, not a theorem.
 
 \subsection*{Living with parity}
 
-Three ways around the obstruction have been found. The first accepts it: a sieve can find integers with \emph{at most two} prime factors, since $\mathcal A^+$ contains many products of two primes. Chen Jingrun did this with great skill.
+Three ways around the obstruction have been found. The first accepts it. A sieve can find integers with \emph{at most two} prime factors, since $\mathcal A^+$ contains many products of two primes. Chen Jingrun did this with great skill.
 
 \begin{theorem}[Chen, 1966 and 1973; quoted]\label{thm:chen}
 Every sufficiently large even number is the sum of a prime and an integer with at most two prime factors. There are infinitely many primes $p$ such that $p+2$ has at most two prime factors.
@@ -328,16 +456,40 @@ The second way adds information that is not of the form $|\mathcal A_d|$: biline
 The third way changes the question. Bounded gaps (Chapters~\ref{ch:gpy} and~\ref{ch:maynard}) needs not one prime but \emph{two} primes among a few linear forms, and Maynard's sieve detects that some form is prime with positive probability without ever isolating a single one. Parity forbids finding primes, not finding them in tuples on average.
 
 \begin{remark}[the twin constant]
-Hardy and Littlewood conjectured $\pi_2(x)\sim2C_2\frac x{\log^2x}$, with $C_2=0.6601618\ldots$ Selberg's sieve applied to $\{n(n+2)\}$ gives $\pi_2(x)\le(16C_2+o(1))\frac x{\log^2x}$, eight times the conjecture (Exercise~\ref{ex:twins16}). Sifting instead $\{p+2:p\le x\}$, a sieve of dimension $1$ whose remainders are controlled by Bombieri--Vinogradov, Bombieri and Davenport obtained $8C_2$ in 1966. With much more machinery Wu reached $3.3996$ times the conjecture in 2004. By Corollary~\ref{cor:parity} and the think box above, no sieve can reach $1$ times it without new input on $\lambda$.
+Hardy and Littlewood conjectured $\pi_2(x)\sim2C_2\frac x{\log^2x}$, with $C_2=0.6601618\ldots$ Selberg's sieve applied to $\{n(n+2)\}$ gives $\pi_2(x)\le(16C_2+o(1))\frac x{\log^2x}$, eight times the conjecture (Exercise~\ref{ex:twins16}). Sifting instead $\{p+2:p\le x\}$, a sieve of dimension $1$ whose remainders are controlled by Bombieri--Vinogradov, Bombieri and Davenport obtained $8C_2$ in 1966. With much more machinery Wu reached $3.3996$ times the conjecture in 2004. The parity heuristic for twins, from the think box above, suggests that a sieve alone cannot get below twice the conjecture.
 \end{remark}
 
 \section{Artin's conjecture under GRH}
 
-The decimal expansion of $\frac17=0.\overline{142857}$ has period $6=7-1$, the largest possible, because $10$ generates $(\Z/7\Z)^\times$: it is a \emph{primitive root} modulo $7$. Gauss tabulated such periods in the \emph{Disquisitiones}. In 1927, in a conversation with Helmut Hasse, Emil Artin conjectured that every integer $a$ other than $-1$ and the squares is a primitive root modulo infinitely many primes, and gave a heuristic density. For $a=2$ it is Artin's constant
+The decimal expansion of $\frac17=0.\overline{142857}$ has period $6=7-1$, the largest possible. The reason is that $10$ generates $(\Z/7\Z)^\times$: it is a \emph{primitive root} modulo $7$. Gauss tabulated such periods in the \emph{Disquisitiones}. In 1927, in a conversation with Helmut Hasse, Emil Artin conjectured that every integer $a$ other than $-1$ and the squares is a primitive root modulo infinitely many primes. He also gave a density.
+
+\begin{examplex}[$2$ modulo the primes below $100$]\label{c3:eg:primroot}
+Modulo $11$, the powers of $2$ are $2,4,8,5,10,9,7,3,6,1$: all ten nonzero classes, so $2$ is a primitive root. Modulo $7$ they are $2,4,1$, and $2$ has order $3$. Among the $24$ odd primes below $100$, $2$ is a primitive root modulo exactly $12$:
+\[
+3,\ 5,\ 11,\ 13,\ 19,\ 29,\ 37,\ 53,\ 59,\ 61,\ 67,\ 83.
+\]
+What goes wrong at $7$ is visible in the exponents. Since $7-1=2\cdot3$, the order of $2$ is a proper divisor of $6$ exactly when $2^{6/2}$ or $2^{6/3}$ is $1$. Here $2^3=8\equiv1$, so the prime $q=2$ is to blame.
+\end{examplex}
+
+Artin's density is a sieve guess. The number $2$ fails to be a primitive root modulo $p$ exactly when, for some prime $q$, both $p\equiv1\pmod q$ and $2$ is a $q$-th power modulo $p$. Treat these as independent events of probabilities $\frac1{q-1}$ and $\frac1q$, and treat different $q$ as independent. The surviving proportion is Artin's constant
 \[
 A=\prod_q\Bigl(1-\frac1{q(q-1)}\Bigr)=0.3739558\ldots,
 \]
-the product over all primes $q$. The heuristic is a sieve: $2$ fails to be a primitive root modulo $p$ exactly when, for some prime $q$, $p\equiv1\pmod q$ \emph{and} $2$ is a $q$-th power modulo $p$, two events of probabilities $\frac1{q-1}$ and $\frac1q$. In the late 1950s Derrick and Emma Lehmer's computations showed that for some $a$, such as $a=5$, the observed density disagreed with Artin's, and the correction (the events for different $q$ are not independent when $\Q(\sqrt a)$ sits inside a cyclotomic field) is part of the story told in Moree's survey. In 1967 Christopher Hooley proved the conjecture, with the corrected densities, assuming the Riemann hypothesis for the Dedekind zeta functions of certain number fields.
+the product over all primes $q$. The factor for $q=2$ alone is $\frac12$: half of all primes have $2$ as a quadratic residue. The factors for $q\le3,5,7$ give $0.4167$, $0.3958$, $0.3864$, already near $A$.
+Figure~\ref{fig:v14-extra-03-b} pins $A$ between two such partial products.
+
+\begin{figure}[ht]
+\centering
+\fig{v14c03-artin}
+\caption{Artin's constant $A=0.3739558\ldots$ on the scale from $0.370$ to $0.376$. It lies between the partial product $P$ over the $25$ primes $q\le100$ and $0.99P$ (Exercise~\ref{ex:v14-extra-03-4}).}
+\label{fig:v14-extra-03-b}
+\end{figure}
+
+\begin{think}
+The guess treats the events for $q=2$ and $q=5$ as independent. For $a=5$ instead of $a=2$, is that safe? Recall that whether $5$ is a square modulo $p$ depends only on $p\bmod5$.
+\end{think}
+
+It is not safe. For $a=5$, the event ``$5$ is a square modulo $p$'' is the event $p\equiv\pm1\pmod5$, and that is tied to the event $p\equiv1\pmod5$ for $q=5$. In the late 1950s Derrick and Emma Lehmer's computations showed that for such $a$ the observed density disagreed with Artin's. The corrected density for $a=5$ is $\frac{20}{19}A$ (Exercise~\ref{c3:ex:five} finds the factor), and Figure~\ref{fig:artin} shows the data agreeing with it. In 1967 Christopher Hooley proved the conjecture, with the corrected densities, assuming the Riemann hypothesis for the Dedekind zeta functions of certain number fields.
 
 \begin{figure}[ht]
 \centering
@@ -369,6 +521,14 @@ Let $F=\Q(\zeta_k)$, of degree $\varphi(k)$ with abelian Galois group (Volume~13
 So $g=k$, $k\mid d$, and $d=k$.
 \end{proof}
 
+The fields $K_k$ turn ``$q$ is to blame'' into a splitting condition. Look at the two smallest cases first.
+
+\begin{examplex}[$K_2$ and $K_3$]\label{c3:eg:kummer}
+For $k=2$, $\zeta_2=-1$ and $K_2=\Q(\sqrt2)$. An odd prime $p$ splits in $\Q(\sqrt2)$ exactly when $2$ is a square modulo $p$, that is when $2^{(p-1)/2}\equiv1\pmod p$. Below $50$ this happens for $p=7,17,23,31,41,47$, the primes $\equiv\pm1\pmod8$. For instance $3^2=9\equiv2\pmod7$.
+
+For $k=3$, $K_3=\Q(\zeta_3,\sqrt[3]2)$ has degree $6$. A prime $p\ge5$ should split in it exactly when $p\equiv1\pmod3$ and $2^{(p-1)/3}\equiv1\pmod p$. Of the primes $p\equiv1\pmod3$ below $100$, namely $7,13,19,31,37,43,61,67,73,79,97$, only $31$ and $43$ pass: $2^{10}=1024=33\cdot31+1$, and $2^{14}\equiv1\pmod{43}$. At $p=31$ both $q=2$ and $q=3$ are bad, since $2^{15}\equiv1$ and $2^{10}\equiv1$; indeed $2^5=32\equiv1$.
+\end{examplex}
+
 \begin{lemma}\label{lem:kummersplit}
 Let $k$ be squarefree and $p$ a prime not dividing $2k$. Then $p$ is unramified in $K_k$, and $p$ splits completely in $K_k$ if and only if $p\equiv1\pmod k$ and $2^{(p-1)/k}\equiv1\pmod p$.
 \end{lemma}
@@ -391,6 +551,21 @@ with an absolute implied constant.
 \end{theorem}
 
 It is the prime number theorem for $K_k$ with the error term of the Riemann hypothesis, proved from the explicit formula for $\zeta_{K_k}$ as Volume~6 proved it for $\zeta$; the degree $k\varphi(k)$ comes from Lemma~\ref{lem:kummerdeg} and the logarithm of the discriminant of $K_k$ is $O(k\varphi(k)\log 2k)$. Hooley proved the estimate he needed directly in 1967.
+
+The proof is Artin's guess made honest. The guess sifts the primes by every $q$. Hooley's proof sorts the $q$ into four ranges by size, and each range needs its own tool.
+
+\begin{think}
+At $x=10^{12}$, a prime $q$ is bad for some $p\le x$ only if $q<x$. Which $q$ do you expect to be hard to control: the small ones, near $\log x\approx28$, the ones near $\sqrt x=10^6$, or the ones near $x$?
+\end{think}
+
+The small $q$ are easy: there are few of them, and Chebotarev's theorem handles each. The very large $q$ are easy too: if $q>\sqrt x\log x$ is bad for $p$, then $2^m\equiv1\pmod p$ for a small $m=\frac{p-1}q$, and few primes divide the numbers $2^m-1$. The hard range is the middle one, around $\sqrt x$. There GRH carries the $q$ up to $\frac{\sqrt x}{\log^2x}$, and the sieve, through Brun--Titchmarsh, covers the short stretch from there to $\sqrt x\log x$. Figure~\ref{c3:fig:hooley} shows the plan.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-hooley}
+\caption{The four ranges of $q$ in Hooley's proof. The small $q\le\xi_1$ give the main term $A\operatorname{li}(x)$, through Chebotarev's theorem under GRH. GRH also bounds the count $M_1$ of the next range. Brun--Titchmarsh bounds $M_2$, and $M_3$ is an elementary count. Only $M_2$ costs the factor $\log\log x$ in the error.}
+\label{c3:fig:hooley}
+\end{figure}
 
 \begin{theorem}[Hooley, 1967; conditional on the generalised Riemann hypothesis]\label{thm:hooley}
 Assume the Riemann hypothesis for $\zeta_{K_k}$ for every squarefree $k$. Then the number $N(x)$ of primes $p\le x$ modulo which $2$ is a primitive root satisfies
@@ -441,27 +616,39 @@ By Mertens, the last sum is $\log\frac{\log\xi_3}{\log\xi_2}+O(\frac1{\log x})$,
 Adding up, $N(x)=A\operatorname{li}(x)+O(\frac{x\log\log x}{\log^2x})$.
 \end{proof}
 
-The proof is a sieve in which each range of $q$ needs its own tool: GRH for the $q$ up to $\frac{\sqrt x}{\log^2x}$, Brun--Titchmarsh for a short range near $\sqrt x$, and a triviality beyond. The gap the hypothesis fills is the range $\log x\ll q\ll\sqrt x$: without GRH, Chebotarev's theorem is effective only for fields of tiny degree.
+Without GRH, Chebotarev's theorem is effective only for fields of tiny degree, and the range $\log x\ll q\ll\sqrt x$ is out of reach.
 
 \begin{remark}[without GRH]
-For a general $a$, not $-1$ and not a square, Hooley's proof gives the density $A$ times a rational correction factor, which is $1$ unless the squarefree part of $a$ is $\equiv1\pmod4$ (for $a=5$ it is $\frac{20}{19}$; Exercise~\ref{ex:squares} explains the excluded $a$). Unconditionally, Gupta and Murty showed in 1984 that some explicit infinite set of $a$ satisfies the conjecture, and Heath-Brown deduced in 1986 that at most two primes $a$ fail it. So one of $2$, $3$, $5$ is a primitive root modulo infinitely many primes, but nobody knows which. Their method is a sieve (Chen's switching principle again), applied to the $p$ with $\frac{p-1}2$ having few prime factors. For $a=2$, as for every single given $a$, the conjecture remains open.
+For a general $a$, not $-1$ and not a square, Hooley's proof gives the density $A$ times a rational correction factor (Exercise~\ref{ex:squares} explains the excluded $a$). When $a$ is not a perfect power, the factor is $1$ unless the squarefree part of $a$ is $\equiv1\pmod4$; for $a=5$ it is $\frac{20}{19}$. Unconditionally, Gupta and Murty showed in 1984 that at least one integer in an explicit finite set is a primitive root modulo infinitely many primes. Heath-Brown deduced in 1986 that at most two primes $a$ fail the conjecture. So one of $2$, $3$, $5$ is a primitive root modulo infinitely many primes, but nobody knows which. Their method is a sieve (Chen's switching principle again), applied to the $p$ with $\frac{p-1}2$ having few prime factors. For $a=2$, as for every single given $a$, the conjecture remains open.
 \end{remark}
 
-Figure~\ref{fig:v14-extra-03-a} colours $n\le24$ by the sign of $\lambda(n)$. The primes sit in the coral cells, and the blue cells are invisible to a sieve that only sees the densities $|\mathcal A_d|$. Figure~\ref{fig:v14-extra-03-b} places Artin's constant between the partial product over primes $q\le100$ and $99$ percent of that product.
+\section{Workshop: twins, or nearly twins?}\label{c3:sec:workshop}
 
-\begin{figure}[ht]
-\centering
-\fig{v14c03-parity}
-\caption{The sign of $\lambda(n)$ for $1\le n\le24$. Coral means $\lambda=-1$ and blue means $\lambda=+1$. Every prime is coral, and $1$ is blue, which is the count in Theorem~\ref{thm:parity}.}
-\label{fig:v14-extra-03-a}
-\end{figure}
+Here is the question Brun asked. Are there infinitely many $n$ with $n$ and $n+2$ both prime? Nobody knows. So ask what a sieve can say, and find out by trying it on the numbers up to $1000$.
 
-\begin{figure}[ht]
-\centering
-\fig{v14c03-artin}
-\caption{On the scale from $0.370$ to $0.376$, Artin's constant $0.3739558\ldots$ lies between $0.99P$ and the partial product $P$ over the $25$ primes $q\le100$.}
-\label{fig:v14-extra-03-b}
-\end{figure}
+\emph{Small cases.} There are $35$ twin pairs $(p,p+2)$ with $p\le1000$. They start $(3,5)$, $(5,7)$, $(11,13)$, $(17,19)$, $(29,31)$, $(41,43)$. To catch them with a sieve, strike every $n\le1000$ for which $n(n+2)$ has a prime factor up to $z$. Modulo an odd prime $p$ this removes two classes, $n\equiv0$ and $n\equiv-2$. Modulo $2$ it removes one. So the independence guess for the survivors is $1000\,V(z)$ with
+\[
+V(z)=\frac12\prod_{3\le p\le z}\Bigl(1-\frac2p\Bigr).
+\]
+
+\emph{A first attempt.} Take $z=31$, just above $\sqrt{1002}$. Then a survivor $n>31$ has $n$ and $n+2$ prime, and there are $30$ survivors: the $35$ pairs minus the five with $p\le29$. The guess gives $1000\,V(31)=31.05$. That looks fine. But it is luck, not proof. Legendre's formula at $z=31$ has $2^{11}=2048$ terms, and the remainder for the divisor $d$ can be as large as $\rho(d)$, the number of classes removed modulo $d$. Their total is $\prod_{p\le31}(1+\rho(p))=2\cdot3^{10}=118098$, a hundred times the length of the list. No honest bound comes out.
+
+\emph{The change of view.} Sift less. At $z=5$ the formula has $8$ terms, the remainders total at most $2\cdot3\cdot3=18$, and the survivors number $99$ against the guess $1000\cdot\frac12\cdot\frac13\cdot\frac35=100$. The price is that a survivor need not be a twin prime. But every prime factor of $n$ and of $n+2$ exceeds $5$, and $7^4=2401>1002$, so each of $n$ and $n+2$ has at most three prime factors. Of the $99$ survivors, $33$ are twin primes, $52$ have one member prime and the other a product of two primes, and $14$ are worse.
+
+\emph{The clean argument.} Now let $x$ grow and take $z=x^{1/(2s_1)}$ with $s_1$ fixed. The fundamental lemma keeps the remainders below $x^{1/2}(\log x)^4$ and the main term within a factor $1\pm\frac12$ of $xV(z)\asymp\frac x{\log^2x}$. Every survivor has $\Omega(n),\Omega(n+2)\le2s_1+1$. This is Corollary~\ref{cor:brunalmost}. The sieve cannot reach the twin primes themselves, and the parity section explains why: it cannot tell a prime from a product of two primes. Chen's theorem gets as close as that barrier allows.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Sift the $n\le1000$ for which $n(n+4)$ has no prime factor up to $5$. How many survivors does the independence guess predict? How many prime factors can each of $n$ and $n+4$ have?
+
+\textbf{Hint 1.} Count the classes removed modulo $2$, $3$ and $5$. \textbf{Hint 2.} The largest prime power you need is $7^3=343$.
+
+\textbf{Solution.} Modulo $2$, $n(n+4)\equiv n^2$, so one class goes. Modulo $3$ and $5$ two classes go, since $0\not\equiv-4$. The guess is $1000\cdot\frac12\cdot\frac13\cdot\frac35=100$, and the true count is $100$. Since $n+4\le1004<7^4$, each of $n$ and $n+4$ has at most three prime factors. The pair $n,n+4$ looks exactly like $n,n+2$ to the sieve.
+
+\section*{What this chapter prepares}
+
+The fundamental lemma makes the independence guess a theorem when the sifting primes are small: the count of survivors is $XV(z)$ with a relative error that decays exponentially in $\frac{\log D}{\log z}$. It gave rough numbers, Brun's almost-prime twins and Brun--Titchmarsh in progressions. Selberg's parity example marks the wall. The integers with $\lambda(n)=+1$ and those with $\lambda(n)=-1$ have the same sieve data, yet only the second list holds primes, so no sieve on its own counts primes. Below the wall, the sieve with GRH as input proved Hooley's theorem on primitive roots.
+
+Each of these sieves needed the remainders $r_d$ to be small on average over $d<D$. When the list is made of primes, the remainders are the errors of the primes in progressions, $\theta(x;q,a)-\frac x{\varphi(q)}$, for every modulus $q$ up to the level. Siegel--Walfisz controls them only for $q\le(\log x)^A$. The next question is whether they are small on average over all $q$ up to $\sqrt x$. At $x=10^7$ there are $3162$ such moduli. The main terms $\frac x{\varphi(q)}$ add up to about $15.6x$, while the worst errors, one for each modulus, add up to about $0.26x$. Chapter~\ref{ch:largesieve} proves that this is no accident: it is the Bombieri--Vinogradov theorem.
 
 \section{Exercises}
 
@@ -509,6 +696,21 @@ Prove the two evaluations $S(\mathcal A^+,\mathcal P,\sqrt x)=1$ and $S(\mathcal
 Let $P=\prod_{q\le100}\bigl(1-\frac1{q(q-1)}\bigr)$, the product over primes, and let $A$ be Artin's constant. Show that $0.99P<A<P$. The product of these $25$ factors satisfies $0.3746<P<0.3747$. Deduce that the chapter's decimal $0.3739558$ lies between $0.99P$ and $P$.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c3:ex:sexy}
+Sift the $n\le1000$ for which $n(n+6)$ has no prime factor up to $5$. Show that the independence guess is $200$ survivors, twice the guess of $100$ for $n(n+2)$ in the workshop. Which prime is responsible for the factor $2$? There are $74$ primes $p\le1000$ with $p+6$ prime, against $35$ with $p+2$ prime. Below $10^6$ the counts are $16386$ and $8169$. Explain why the independence guess predicts a ratio near $2$ for every large bound, whatever primes up to $z$ are used.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c3:ex:liouville}
+Prove that $\lambda(n)=\sum_{m^2\mid n}\mu(n/m^2)$ for every $n\ge1$, and deduce $L(y)=\sum_{m\le\sqrt y}M(y/m^2)$. Using $M(100)=1$, $M(25)=-2$, $M(11)=-2$, $M(6)=-1$, $M(4)=-1$, $M(2)=0$ and $M(1)=1$, check that this gives $L(100)=-2$, as in the example of $\mu$ and $\lambda$ up to $100$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c3:ex:five}
+\begin{enumerate}[label=(\alph*)]
+\item Let $p\ne2,5$ be prime. Show that $5$ is a square modulo $p$ if and only if $p\equiv\pm1\pmod5$.
+\item In Artin's guess for $a=5$, the primes $q=2$ and $q=5$ contribute the factor $(1-\frac12)(1-\frac1{20})=\frac{19}{40}$. Now assume only that $p$ is equally likely to lie in each of the four classes $1,2,3,4$ modulo $5$, and that, when $p\equiv1\pmod5$, the number $5$ is a fifth power modulo $p$ with probability $\frac15$. Show that the probability that neither $q=2$ nor $q=5$ is bad for $p$ is $\frac12$. Deduce the corrected density $\frac{20}{19}A$, with the factors for the other $q$ unchanged.
+\end{enumerate}
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:sg}
@@ -549,6 +751,18 @@ An integer $n\le x$ with no prime factor $\le\sqrt x$ is $1$ or prime. Use that 
 
 \begin{hint}{ex:v14-extra-03-4}
 For $0<u<1$, $\prod(1-u_q)\ge1-\sum u_q$. Bound $\sum_{q>100}\frac1{q(q-1)}$ by the telescoping series $\sum_{k\ge100}\bigl(\frac1k-\frac1{k+1}\bigr)$.
+\end{hint}
+
+\begin{hint}{c3:ex:sexy}
+Modulo $3$, the classes $0$ and $-6$ coincide. Compare the factor for $3$ in the two products.
+\end{hint}
+
+\begin{hint}{c3:ex:liouville}
+Both sides are multiplicative. On $p^a$ only one $m$ leaves $p^a/m^2$ squarefree.
+\end{hint}
+
+\begin{hint}{c3:ex:five}
+(a) Quadratic reciprocity, with $5\equiv1\pmod4$. (b) If $q=5$ is bad for $p$, then $p\equiv1\pmod5$, and part (a) makes $q=2$ bad too.
 \end{hint}
 
 \section{Solutions}
@@ -656,11 +870,41 @@ The tail is therefore greater than $1-\frac1{100}=0.99$, and $A>0.99P$. Every fa
 The product of the $25$ factors $q\le100$ equals $0.374640\ldots$, so $0.3746<P<0.3747$. Then $P>0.3746>0.3739558$, and the printed decimal is less than $P$. Also $0.99P<0.99\cdot0.3747=0.370953<0.3739558$, so the printed decimal is greater than $0.99P$. Figure~\ref{fig:v14-extra-03-b} is this enclosure.
 \end{solution}
 
-\section{What we proved, and what comes next}
+\begin{solution}{c3:ex:sexy}
+\idea The sieve sees only how many classes each prime removes, and for $n(n+6)$ the prime $3$ removes one class instead of two.
+\writeup Modulo $2$, $n(n+6)\equiv n^2$, so one class goes. Modulo $3$, $n+6\equiv n$, so again only the class $0$ goes. Modulo $5$, the classes $0$ and $-6\equiv4$ are different, so two go. The guess is
+\[
+1000\cdot\frac12\cdot\frac23\cdot\frac35=200,
+\]
+and the true count is $200$: the pattern repeats modulo $30$ with $6$ survivors in each period, so $n\le990$ gives $33\cdot6=198$, and $991$ and $997$ add two more. For $n(n+2)$ the factor for $3$ is $\frac13$ instead of $\frac23$. So the prime $3$ alone doubles the guess.
 
-The epigraph asked why a sieve cannot tell a prime from a product of two primes. Selberg's example answers it (Theorem~\ref{thm:parity}). The integers with an even number of prime factors and those with an odd number have the same sieve data, up to errors the sieve does not see, because the Liouville function cancels with a saving larger than any power of $\log x$ (Proposition~\ref{prop:liouville}). One list contains the primes and the other contains none, so no sieve bound that only uses the data can be good for both (Corollary~\ref{cor:parity}). Below that wall the sieve is strong: the fundamental lemma (Theorem~\ref{thm:fl}) counts integers free of small prime factors with an exponentially small relative error, which gives rough numbers (Corollary~\ref{cor:rough}), almost-primes (Corollary~\ref{cor:brunalmost}) and Brun--Titchmarsh in progressions (Corollary~\ref{cor:btap}). Hooley's theorem (Theorem~\ref{thm:hooley}) used the same sieve, with the generalised Riemann hypothesis as input, to prove Artin's conjecture for the base $2$. Chen's theorem is quoted.
+For any $z\ge3$ the two products agree in every factor except the one for $3$: at $2$ both remove one class, and at a prime $p\ge5$ both remove two, because $-2$ and $-6$ are nonzero modulo $p$. So the ratio of the two guesses is $\frac{2/3}{1/3}=2$ for every $z$ and every bound. The counts $74$ and $35$ below $1000$, and $16386$ and $8169$ below $10^6$, fit this. That the ratio of the prime counts really tends to $2$ is part of the Hardy--Littlewood conjecture, and it is open.
+\end{solution}
 
-Every sieve here needs to know how the integers it sifts are distributed in progressions to large moduli. For the primes, one modulus at a time, that knowledge stops at Siegel--Walfisz. The next chapter proves that on average over the moduli it reaches $\sqrt x$, which is what the sieve needs.
+\begin{solution}{c3:ex:liouville}
+\idea Write $n$ as a square times a squarefree number. The square changes nothing in $\lambda$, and $\mu$ of the squarefree part is $\lambda$ of it.
+\writeup Both sides are multiplicative in $n$, since $\lambda$ and $\mu$ are and the sum is a Dirichlet convolution of $\mu$ with the indicator of the squares. So it is enough to check $n=p^a$. The terms are $\mu(p^{a-2j})$ for $0\le j\le a/2$. Only $a-2j\in\{0,1\}$ gives a nonzero value. If $a$ is even, the one term is $\mu(1)=1$. If $a$ is odd, it is $\mu(p)=-1$. In both cases the sum is $(-1)^a=\lambda(p^a)$.
+
+Summing over $n\le y$ and writing $n=m^2k$,
+\[
+L(y)=\sum_{m^2k\le y}\mu(k)=\sum_{m\le\sqrt y}M\Bigl(\frac y{m^2}\Bigr).
+\]
+For $y=100$ the arguments $100/m^2$, $m=1,\dots,10$, are $100$, $25$, $11.1$, $6.25$, $4$, $2.8$, $2.04$, $1.56$, $1.23$, $1$. Since $M$ only changes at integers, the terms are
+\[
+1-2-2-1-1+0+0+1+1+1=-2=L(100).
+\]
+\end{solution}
+
+\begin{solution}{c3:ex:five}
+\idea For $a=5$ the two events ``$q=5$ is bad'' and ``$q=2$ is bad'' are nested, so their probabilities do not multiply.
+\writeup (a) Since $5\equiv1\pmod4$, quadratic reciprocity gives $\bigl(\frac5p\bigr)=\bigl(\frac p5\bigr)$. The nonzero squares modulo $5$ are $1$ and $4$. So $5$ is a square modulo $p$ exactly when $p\equiv\pm1\pmod5$.
+
+(b) The prime $q=2$ is bad for an odd $p$ exactly when $5^{(p-1)/2}\equiv1$, that is when $5$ is a square modulo $p$. By (a) this has probability $\frac24=\frac12$. The prime $q=5$ is bad exactly when $p\equiv1\pmod5$ and $5^{(p-1)/5}\equiv1$, which means that $5$ is a fifth power modulo $p$ (the fifth powers form the subgroup of index $5$ in the cyclic group $(\Z/p\Z)^\times$). Its probability is $\frac14\cdot\frac15=\frac1{20}$. But if $q=5$ is bad, then $p\equiv1\pmod5$, and by (a) $q=2$ is bad too. So the event ``neither is bad'' is just ``$q=2$ is not bad'', of probability $\frac12$. Artin's guess used $\frac{19}{40}$ in its place. Replacing that factor multiplies the density by
+\[
+\frac{1/2}{19/40}=\frac{20}{19},
+\]
+which gives $\frac{20}{19}A=0.39364\ldots$, the upper line of Figure~\ref{fig:artin}.
+\end{solution}
 
 \section*{Sources and further reading}
 

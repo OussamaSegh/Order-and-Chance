@@ -119,4 +119,88 @@ check("6/pi^2", 6 / math.pi**2, 0.6079, 5e-5)
 check("min squarefree in a window", wins.min(), 54, 0); check("max", wins.max(), 65, 0)
 check("sd of the window count", wins.std(), 1.5, 0.05)
 check("binomial sd", math.sqrt(100 * 6/math.pi**2 * (1 - 6/math.pi**2)), 4.9, 0.05)
+# ---- numbers added in the Volume 1 style rewrite ----
+from sympy import factorint, divisors as sdivisors
+from collections import Counter
+from scipy.stats import binom
+Wn = range(10**6, 10**6 + 100)
+isf = lambda n: all(e < 2 for e in factorint(n).values())
+check("squarefree in [1e6,1e6+99]", sum(isf(n) for n in Wn), 61, 0)
+check("multiples of 4 there", sum(n % 4 == 0 for n in Wn), 25, 0)
+check("odd-square removals there", sum(n % 4 != 0 and not isf(n) for n in Wn), 14, 0)
+check_true("1000017=9*111113 and 1000025=25*40001", 9*111113 == 1000017 and 25*40001 == 1000025)
+pp = 6 / math.pi**2
+check("binomial P(outside 54..65)", 1 - (binom.cdf(65, 100, pp) - binom.cdf(53, 100, pp)), 0.25, 0.02)
+check("mean in a window", 100 * pp, 60.8, 0.05)
+check("variance of window count", wins.var(), 2.2, 0.05)
+check("binomial variance", 100 * pp * (1 - pp), 23.8, 0.05)
+om = [len(factorint(n)) for n in range(10**6, 10**6 + 20)]
+check_true("omega list", om == [2,2,3,1,3,4,3,2,5,2,4,2,3,3,3,2,2,3,2,2])
+check("sum of omega", sum(om), 53, 0); check("average omega", sum(om) / 20, 2.65, 1e-9)
+check("loglog 1e6", math.log(math.log(1e6)), 2.63, 5e-3)
+def psi5(x):
+    c = 0; a = 1
+    while a <= x:
+        b = a
+        while b <= x:
+            cc = b
+            while cc <= x: c += 1; cc *= 5
+            b *= 3
+        a *= 2
+    return c
+for x, v in [(40, 21), (100, 34), (1000, 86), (10**4, 175), (10**6, 507), (10**9, 1530)]:
+    check("Psi(%d,5)" % x, psi5(x), v, 0)
+g = [1 / (1 - q ** -0.5) for q in (2, 3, 5)]
+check("geometric 2", g[0], 3.414, 5e-4); check("geometric 3", g[1], 2.366, 5e-4); check("geometric 5", g[2], 1.809, 5e-4)
+check("product", np.prod(g), 14.61, 5e-3); check("Rankin at 1/2", 10 * np.prod(g), 146, 0.5)
+Rk = lambda s_: 100 ** s_ * np.prod([1 / (1 - q ** -s_) for q in (2, 3, 5)])
+check("Rankin at 1", Rk(1), 375, 1e-6)
+res = minimize_scalar(Rk, bounds=(0.05, 1), method="bounded")
+check("best sigma", res.x, 0.49, 5e-3); check("best Rankin value", res.fun, 146, 0.5)
+check_true("1649 example", 41*41-1649 == 32 and 43*43-1649 == 200 and 41*43 % 1649 == 114 and math.gcd(34, 1649) == 17)
+nn = 1000002
+check_true("divisor positions of 1000002", sorted(round(math.log(d_) / math.log(nn), 2) for d_ in sdivisors(nn)) == [0, .05, .08, .13, .87, .92, .95, 1])
+check("share of 166667", math.log(166667) / math.log(nn), 0.87, 5e-3)
+check("tau(30030)", len(sdivisors(30030)), 64, 0)
+X5 = 10**5; tau5 = np.zeros(X5 + 1)
+for d_ in range(1, X5 + 1): tau5[d_::d_] += 1
+check("P(d=1) at 1e5", (1 / tau5[1:]).mean(), 0.166, 5e-4)
+check("2/pi", 2 / math.pi, 0.64, 5e-3)
+check("D(6)", D(6), 18, 0); check("D(12)", D(12), 59, 0)
+for Nt, cells, shaded in [(6, 21, 6), (12, 78, 35)]:
+    ct = Counter(a * b for a in range(1, Nt + 1) for b in range(a, Nt + 1))
+    check("triangle cells N=%d" % Nt, sum(ct.values()), cells, 0)
+    check("shaded cells N=%d" % Nt, sum(v for v in ct.values() if v > 1), shaded, 0)
+M = 10**6; Om = np.zeros(M + 1, dtype=np.int64)
+for p in primes_upto(M):
+    pk = p
+    while pk <= M: Om[pk::pk] += 1; pk *= p
+for Nt, v1, v2 in [(10, 3.00, 2.39), (1000, 5.75, 3.63)]:
+    a_ = np.arange(1, Nt + 1)
+    check("avg Omega(ab), N=%d" % Nt, (Om[a_][:, None] + Om[a_][None, :]).mean(), v1, 5e-3)
+    check("avg Omega(m), m<=%d" % (Nt * Nt), Om[1:Nt * Nt + 1].mean(), v2, 5e-3)
+L2, L3, L5 = math.log(2), math.log(3), math.log(5)
+vol = lambda L: L**3 / (6 * L2 * L3 * L5)
+check("u for (100,5)", math.log(100) / math.log(5), 2.86, 5e-3)
+rho286 = 1 - math.log(2.8613531) + quad(lambda t: math.log(t - 1) / t, 2, 2.8613531)[0]
+check("100 rho(2.86)", 100 * rho286, 6.5, 0.05)
+check("vol T(log 100)", vol(math.log(100)), 13.3, 0.05)
+check("vol T(log 100 + log 30)", vol(math.log(100) + math.log(30)), 69.8, 0.05)
+for x, v in [(100, 34.1), (1e3, 86.7), (1e4, 176.6), (1e6, 508.0), (1e9, 1533.3)]:
+    check("half-shift volume at %g" % x, vol(math.log(x) + 0.5 * math.log(30)), v, 0.05)
+A2 = lambda L: L**2 / (2 * L2 * L3)
+check("lattice: points 2^a3^b<=100", sum(1 for a in range(8) for b in range(5) if 2**a * 3**b <= 100), 20, 0)
+check("triangle area", A2(math.log(100)), 13.9, 0.05)
+check("shifted by log 6", A2(math.log(100) + math.log(6)), 26.9, 0.05)
+check("shifted by half log 6", A2(math.log(100) + 0.5 * math.log(6)), 19.9, 0.05)
+check("100/log 1e6", 100 / math.log(1e6), 7.2, 0.05)
+# exercises
+check_true("2041 values", [x*x - 2041 for x in range(46, 55)] == [75, 168, 263, 360, 459, 560, 663, 768, 875])
+check_true("2041 factors", 46*53 % 2041 == 397 and math.gcd(157, 2041) == 157 and 51*54 % 2041 == 713 and math.gcd(13, 2041) == 13)
+check("multiples of 9 in window", sum(n % 9 == 0 for n in Wn), 11, 0)
+check("multiples of 36 in window", sum(n % 36 == 0 for n in Wn), 3, 0)
+check("sum floor(30/p)", sum(30 // p for p in primes_upto(30)), 43, 0)
+check("average omega to 30", 43 / 30, 1.43, 5e-3); check("loglog 30", math.log(math.log(30)), 1.22, 5e-3)
+check("squarefree up to 100", sum(isf(n) for n in range(1, 101)), 61, 0)
+check("600/pi^2", 600 / math.pi**2, 60.79, 5e-3); check("bound at 100", 10 + 100 / 9, 21.11, 5e-3)
 finish()

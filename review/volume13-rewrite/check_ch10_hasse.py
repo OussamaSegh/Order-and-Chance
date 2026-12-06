@@ -61,4 +61,68 @@ check_true("x^2+2y^2+3z^2 represents n <= 2000 iff not 4^a(16b+10)", all((n in r
 check_true("7 not a sum of 3 rational squares, 14 is", excluded(7) and not excluded(14) and excluded(28))
 # Selmer at 3
 check_true("4^{-1} = 7 mod 27, -5/4 = 19, 7^3 = 19 mod 27, 147 = 3*49", (4 * 7) % 27 == 1 and (-5 * 7) % 27 == 19 and 343 % 27 == 19 and 147 == 3 * 49)
+
+# ---- numbers added in the Volume 1-style rewrite ----
+from fractions import Fraction as Fr
+import math
+s3small = {x*x + y*y + z*z for x in range(6) for y in range(6) for z in range(6)}
+check_true("opening: up to 30 exactly 7,15,23,28 are not sums of three squares", [n for n in range(1, 31) if n not in s3small] == [7, 15, 23, 28])
+check_true("figure threesq: exceptions up to 64", [n for n in range(1, 65) if excluded(n)] == [7, 15, 23, 28, 31, 39, 47, 55, 60, 63])
+check_true("mod 8: squares are 0,1,4 and three of them miss only 7",
+           sorted({x*x % 8 for x in range(8)}) == [0, 1, 4] and sorted({(a+b+c) % 8 for a in (0,1,4) for b in (0,1,4) for c in (0,1,4)}) == list(range(7)))
+check_true("x^2+4xy+y^2 = (x+2y)^2-3y^2, det -3",
+           all(x*x+4*x*y+y*y == (x+2*y)**2-3*y*y for x in range(-5, 6) for y in range(-5, 6)) and 1*1-2*2 == -3)
+check_true("(-1,-1) is -1 at infinity and 2, +1 at 3", [hilbert(-1, -1, v) for v in (0, 2, 3)] == [-1, -1, 1])
+check_true("-2 = 1 mod 3 (Hensel start for sqrt(-2) in Z_3)", (-2) % 3 == 1)
+# figure c10-hilbert3: classes 1,2,3,6 of Q_3
+tab = [[hilbert(a, b, 3) for b in (1, 2, 3, 6)] for a in (1, 2, 3, 6)]
+check_true("figure hilbert3 table", tab == [[1,1,1,1],[1,1,-1,-1],[1,-1,-1,1],[1,-1,1,-1]])
+# figure c10-places
+rows = {(-1,-1):[-1,-1,1,1,1,1,1], (-1,3):[1,-1,-1,1,1,1,1], (6,21):[1,-1,1,1,-1,1,1], (13,7):[1,1,1,1,-1,1,-1]}
+check_true("figure places rows (v = inf,2,3,5,7,11,13) and nothing beyond",
+           all([hilbert(a, b, v) for v in (0,2,3,5,7,11,13)] == r and all(hilbert(a, b, v) == 1 for v in sympy.primerange(17, 500)) for (a, b), r in rows.items()))
+check_true("epigraph: (6,21)_3 = (-1)(2/3)(7/3) = 1, (6/7) = -1, 21 = 5 mod 8", hilbert(6, 21, 3) == 1 and leg(6, 7) == -1 and 21 % 8 == 5)
+# figure c10-represent: classes of Q_2 represented by sums of 1..4 squares
+cls = [1, 2, 5, 10, -1, -2, -5, -10]
+def eps2(a, b): return hilbert(a, b, 2)
+rep2 = [c for c in cls if eps2(c, -1) == 1]
+rep3 = [c for c in cls if c != -1]  # n=3, d=1, eps=1 != (-1,-1)_2: misses only a=-d=-1
+check_true("figure represent: <1,1> over Q_2 represents 1,2,5,10", rep2 == [1, 2, 5, 10] and hilbert(-1, -1, 2) == -1)
+check_true("x^2+y^2 = -1 has no solution mod 8 with odd-ish scaling (2-adic check)",
+           not any((x*x + y*y + 1) % 16 == 0 for x in range(16) for y in range(16)))
+# approximation example
+check_true("approx example: 4327 prime, x = 6183/4327, x-1 = 2^6*29/4327, 6183 = 27*229",
+           sympy.isprime(4327) and 81 % 16 == 1 and 81 % 27 == 0 and 81*4327 - 432*797 == 6183
+           and 6183 - 4327 == 2**6 * 29 and 6183 == 27 * 229 and abs(6183/4327 - math.sqrt(2)) < 0.015 and 432/4327 < 0.1)
+# descents
+check_true("descent 41: 17^2-2 = 41*7, 3^2-2 = 7, (17+r2)(3-r2) = 49-14r2, 7^2-2*2^2 = 41",
+           17**2 - 2 == 41*7 and 3**2 - 2 == 7 and 17*3 - 2 == 49 and -17 + 3 == -14 and 49 - 8 == 41 and 8 + 41 == 49)
+check_true("descent 73: 32^2-2 = 73*14, 4^2-2 = 14, (32+r2)(4-r2) = 126-28r2, 9^2-2*2^2 = 73",
+           32**2 - 2 == 73*14 and 4**2 - 2 == 14 and 32*4 - 2 == 126 and -32 + 4 == -28 and 81 - 8 == 73)
+check_true("think: -1 is not a square mod 3; (-1,3)_3 = -1", all((t*t + 1) % 3 for t in range(3)) and hilbert(-1, 3, 3) == -1)
+check_true("Meyer example 4+1+1+1-7 = 0", 4 + 1 + 1 + 1 - 7 == 0)
+# Legendre on the epigraph and on 3x^2+5y^2-7z^2
+sq = lambda m: {x*x % m for x in range(m)}
+check_true("Legendre epigraph: 6 not square mod 7, -14 = 1 mod 3", 6 not in sq(7) and (-14) % 3 == 1)
+check_true("3x^2+5y^2=7z^2: 35=2 not square mod 3, 21=1 square mod 5, -15=6 not square mod 7",
+           35 % 3 == 2 and 2 not in sq(3) and 21 % 5 == 1 and (-15) % 7 == 6 and 6 not in sq(7))
+check_true("3x^2+5y^2=7z^2 fails exactly at 3 and 7", [v for v in places if hilbert(21, 35, v) == -1] == [3, 7])
+# Aubry step
+P = (Fr(1, 5), Fr(7, 5))
+check_true("Aubry: (1/5,7/5) on x^2+y^2=2, distance^2 to (0,1) is 1/5, line y=1+2x hits (-1,-1)",
+           P[0]**2 + P[1]**2 == 2 and P[0]**2 + (P[1]-1)**2 == Fr(1, 5) and 1 + 2*(-1) == -1 and 5*1 + 4*(-1) - 1 == 0)
+y, t, m, z = (1, 7), 5, 2, (0, 1)
+a = z[0]**2 + z[1]**2 - m; b = 2*(m*t - (y[0]*z[0] + y[1]*z[1]))
+check_true("Aubry numbers a=-1, b=6, t'=1, y'=(-1,-1)", (a, b, a*t + b, (a*y[0] + b*z[0], a*y[1] + b*z[1])) == (-1, 6, 1, (-1, -1)))
+# workshop: two squares and x^2+2y^2
+s2 = {x*x + y*y for x in range(60) for y in range(60)}
+check_true("workshop: non-sums of two squares up to 30", [n for n in range(1, 31) if n not in s2] == [3,6,7,11,12,14,15,19,21,22,23,24,27,28,30])
+def crit(n, bad):
+    return all(not (p % 8 in bad and e % 2) for p, e in sympy.factorint(n).items())
+check_true("two squares iff primes 3 mod 4 to even power (n<=3000)", all((n in s2) == crit(n, (3, 7)) for n in range(1, 3001)))
+s12 = {x*x + 2*y*y for x in range(80) for y in range(60)}
+check_true("x^2+2y^2 iff primes 5,7 mod 8 to even power (n<=3000)", all((n in s12) == crit(n, (5, 7)) for n in range(1, 3001)))
+check_true("x^2+2y^2: excluded up to 20 are 5,7,10,13,14,15,20", [n for n in range(1, 21) if n not in s12] == [5, 7, 10, 13, 14, 15, 20])
+check_true("exercise twosq: 45=36+9, 63 no, 98=49+49, 2023=7*17^2 no",
+           45 == 36 + 9 and 63 not in s2 and 98 == 49 + 49 and 2023 == 7 * 17**2 and 2023 not in s2)
 finish()

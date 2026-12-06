@@ -35,4 +35,73 @@ for m in [2, 3, 5, 6, 7, 10, 11, 17, 19, 26, 28]:
     check_true(f"m={m}: index^2 = {idx2}, expected {'9' if m % 9 in (1, 8) else '1'}", idx2 == (9 if m % 9 in (1, 8) else 1))
 ZK, dK = round_two(Poly(X**3 - X**2 - 2*X - 8, X, domain=QQ)); check_true("Dedekind field d_K = -503", dK == -503)
 ZK, dK = round_two(Poly(X**4 - 10*X**2 + 1, X, domain=QQ)); check_true("Q(sqrt2,sqrt3) d_K = 2304", dK == 2304)
+
+# ---- numbers added in the Volume 1-style rewrite ----
+import math, itertools
+t10 = 10 ** (1 / 3); b10 = (1 + t10 + t10 * t10) / 3
+check("cbrt10 = 2.15443", t10, 2.15443, 5e-6)
+check("beta = 2.59867", b10, 2.59867, 5e-6)
+check("beta^3 = 17.549", b10 ** 3, 17.549, 5e-4)
+check("beta^2 + 3 beta + 3 = 17.549", b10 ** 2 + 3 * b10 + 3, 17.549, 5e-4)
+check("beta^2 = 6.753", b10 ** 2, 6.753, 5e-4)
+check("3 beta = 7.796", 3 * b10, 7.796, 5e-4)
+t2 = 2 ** (1 / 3)
+check("(1+cbrt2+cbrt4)/3 = 1.2824", (1 + t2 + t2 * t2) / 3, 1.2824, 5e-5)
+check_true("min poly (1+cbrt2+cbrt4)/3 has non-integer coefficients", minimal_polynomial((1 + cbrt(2) + cbrt(2)**2) / 3, X) == 27*X**3 - 27*X**2 - 9*X - 1)
+Msq2 = Matrix([[0, 2, 0, 0], [1, 0, 0, 0], [0, 0, 0, 2], [0, 0, 1, 0]])
+check_true("char poly of mult by sqrt2 on Q(sqrt2,sqrt3) = (X^2-2)^2", expand(Msq2.charpoly(X).as_expr() - (X**2 - 2)**2) == 0)
+Mt = Matrix([[0, 0, 2], [1, 0, 0], [0, 1, 0]])
+check_true("mult by cbrt2: char poly X^3-2, M^3 = 2I", expand(Mt.charpoly(X).as_expr() - (X**3 - 2)) == 0 and Mt**3 == 2 * Matrix.eye(3))
+Mphi = Matrix([[0, 1], [1, 1]])
+check_true("mult by phi: char poly X^2-X-1", expand(Mphi.charpoly(X).as_expr() - (X**2 - X - 1)) == 0)
+M1t = Matrix([[1, 0, 2], [1, 1, 0], [0, 1, 1]])
+check_true("N(1+cbrt2) = 3 = det, trace 3, -f(-1) = 3", M1t.det() == 3 and M1t.trace() == 3 and nf(1, 1, 0) == 3 and -((-1)**3 - 2) == 3)
+check("epsilon = 1+cbrt2+cbrt4 = 3.85", 1 + t2 + t2 * t2, 3.85, 5e-3)
+check_true("disc(1,sqrt2)=8, disc(1,phi)=5, disc(1,sqrt5)=20", Matrix([[2, 0], [0, 4]]).det() == 8 and Matrix([[2, 1], [1, 3]]).det() == 5 and (2 * sqrt(5))**2 == 20)
+# units figure: log embedding of Q(cbrt2)
+import cmath
+w = cmath.exp(2j * math.pi / 3)
+eps1 = 1 + t2 + t2 * t2; eps2 = abs(1 + t2 * w + (t2 * w) ** 2)
+check("log eps = 1.347", math.log(eps1), 1.347, 1e-3)
+check("log|sigma2 eps| = -0.674", math.log(eps2), -0.674, 1e-3)
+check("1+theta: x+2y = log 3", math.log(1 + t2) + 2 * math.log(abs(1 + t2 * w)), math.log(3), 1e-9)
+check("log(1+theta) = 0.815, log|1+theta w| = 0.142", math.log(1 + t2) + math.log(abs(1 + t2 * w)), 0.815 + 0.142, 2e-3)
+# cubic field discriminants with |d| <= 200 (polynomials with small coefficients find them all), via PARI
+import cypari2
+pari = cypari2.Pari()
+S = set()
+for a_ in (-1, 0, 1):
+    for b_ in range(-20, 21):
+        for c_ in range(-30, 31):
+            if c_ == 0: continue
+            f = pari('x^3+(%d)*x^2+(%d)*x+(%d)' % (a_, b_, c_))
+            if not pari.polisirreducible(f) or abs(int(pari.poldisc(f))) > 400000: continue
+            dd = int(pari.nfdisc(f))
+            if abs(dd) <= 200: S.add(dd)
+cub = [-23, -31, -44, -59, -76, -83, -87, -104, -107, -108, -116, -135, -139, -140, -152, -172, -175, -199, -200, 49, 81, 148, 169]
+check_true(f"cubic discriminants |d|<=200 ({len(cub)} of them)", sorted(S) == sorted(cub))
+check_true("all are 0 or 1 mod 4", all(x % 4 in (0, 1) for x in cub))
+fig_q0 = [-40, -24, -20, -8, -4, 8, 12, 24, 28, 40]; fig_q1 = [-39, -35, -31, -23, -19, -15, -11, -7, -3, 5, 13, 17, 21, 29, 33, 37]
+qd = [D for D in range(-40, 41) if D not in (0, 1) and int(pari.isfundamental(D))]
+check_true("quadratic discriminants |d|<=40 in the figure", sorted(fig_q0 + fig_q1) == qd)
+fig_c0 = [-200, -172, -152, -140, -116, -108, -104, -76, -44, 148]; fig_c1 = [-199, -175, -139, -135, -107, -87, -83, -59, -31, -23, 49, 81, 169]
+check_true("cubic discriminants in the figure, split by residue", sorted(fig_c0 + fig_c1) == sorted(cub) and all(x % 4 == 0 for x in fig_c0) and all(x % 4 == 1 for x in fig_c1))
+# workshop: Q(cbrt12), and the mission Q(cbrt20)
+N12 = lambda a, b, c: a**3 + 12*b**3 + 144*c**3 - 36*a*b*c
+tab = {(1,0,0): 1, (0,1,0): 12, (0,0,1): 144, (1,1,0): 13, (1,0,1): 145, (0,1,1): 156, (1,1,1): 121}
+check_true("workshop norm table", all(N12(*k) == v for k, v in tab.items()) and [k for k, v in tab.items() if v % 8 == 0] == [(0, 0, 1)])
+check_true("disc X^3-12 = -3888 = -2^4 3^5", d(X**3 - 12) == -3888 and factorint(3888) == {2: 4, 3: 5})
+check_true("disc X^3-18 = -8748 = -2^2 3^7", d(X**3 - 18) == -8748 and factorint(8748) == {2: 2, 3: 7})
+check_true("no translate of cbrt12 is 2-Eisenstein", all(not (((-3*c_) % 2 == 0) and ((3*c_*c_) % 2 == 0) and ((c_**3 + 12) % 2 == 0) and ((c_**3 + 12) % 4 != 0)) for c_ in range(-50, 51)))
+check_true("Q(cbrt12): d_K = -972, basis 1, t, t^2/2", int(pari.nfdisc('x^3-12')) == -972 and str(pari.nfbasis('x^3-12')) == '[1, x, 1/2*x^2]')
+check_true("-3888/4 = -972 = -2^2 3^5, intersection disc -972*36 = -34992", -3888 // 4 == -972 and factorint(972) == {2: 2, 3: 5} and -972 * 36 == -34992)
+check_true("Q(cbrt20): d_K = -2700, basis 1, t, t^2/2; 20^3-20 = 7980 = 3*2660, 9 does not divide", int(pari.nfdisc('x^3-20')) == -2700 and str(pari.nfbasis('x^3-20')) == '[1, x, 1/2*x^2]' and 7980 % 3 == 0 and 7980 % 9 != 0 and d(X**3 - 20) == -10800)
+check_true("(X+20)^3-20 = X^3+60X^2+1200X+7980", expand((X + 20)**3 - 20) == X**3 + 60*X**2 + 1200*X + 7980)
+# new exercises
+check_true("N((1+t+t^2)/3) = 1/27 in Q(cbrt2), = 3 in Q(cbrt10)", nf(Rational(1, 3), Rational(1, 3), Rational(1, 3)) == Rational(1, 27) and (lambda a, b, c: a**3 + 10*b**3 + 100*c**3 - 30*a*b*c)(Rational(1, 3), Rational(1, 3), Rational(1, 3)) == 3)
+check_true("disc(X^3+aX+b) = b^2 mod 4", all((-4*a_**3 - 27*b_**2) % 4 == (b_*b_) % 4 for a_ in range(-20, 21) for b_ in range(-20, 21)))
+check_true("disc X^3-4X-2 = 148", d(X**3 - 4*X - 2) == 148)
+check_true("cubes mod 7 are 0,1,1,6,1,6,6", [pow(k, 3, 7) for k in range(7)] == [0, 1, 1, 6, 1, 6, 6])
+check_true("no a+b t+c t^2 (|a|,|b|,|c|<=12) has norm +-7; N(1+t^2) = 5", all(abs(nf(a_, b_, c_)) != 7 for a_ in range(-12, 13) for b_ in range(-12, 13) for c_ in range(-12, 13)) and nf(1, 0, 1) == 5)
+check_true("X^3-2 has root 3 mod 5", (27 - 2) % 5 == 0)
 finish()

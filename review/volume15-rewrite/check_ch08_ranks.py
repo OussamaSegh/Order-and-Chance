@@ -115,4 +115,68 @@ check_true("(-4,6) -> (-1,-1)", (sqclass(-4), sqclass(-4 - 5)) == (-1, -1))
 check_true("torsion images (1,1),(-1,-5),(5,2),(-5,-10)", [(-1, -5), (5, sqclass(5 * 10)), (-5, -10)] == [(sqclass(-25), sqclass(-5)), (5, 2), (sqclass(-5), sqclass(-10))])
 G = {(1, 1), (-1, -5), (5, 2), (-5, -10)}
 check_true("(-1,-1) not in the torsion image", (-1, -1) not in G)
+# ---- numbers added in the Volume 1 style rewrite ----
+from math import isqrt, gcd
+def on_curve(n, x, y): return F(y) ** 2 == F(x) ** 3 - n * n * F(x)
+def tri(n, x, y):
+    x, y = F(x), F(y); return (abs((x * x - n * n) / y), abs(2 * n * x / y), abs((x * x + n * n) / y))
+for n, pt, t in [(6, (12, 36), (3, 4, 5)), (6, (-3, 9), (3, 4, 5)), (6, (-2, 8), (4, 3, 5)), (6, (18, 72), (4, 3, 5)),
+                 (7, (25, 120), (F(24, 5), F(35, 12), F(337, 60))), (5, (-4, 6), (F(3, 2), F(20, 3), F(41, 6))),
+                 (15, (-9, 36), (4, F(15, 2), F(17, 2))), (34, (-16, 120), (F(15, 2), F(136, 15), F(353, 30)))]:
+    check_true(f"{pt} on E_{n}", on_curve(n, *pt))
+    check_true(f"{pt} on E_{n} gives triangle {t}", tri(n, *pt) == tuple(F(v) for v in t))
+for a, b, c_, n in [(3, 4, 5, 6), (F(3, 2), F(20, 3), F(41, 6), 5), (F(24, 5), F(35, 12), F(337, 60), 7)]:
+    a, b, c_ = F(a), F(b), F(c_)
+    check_true(f"triangle area {n}", a * a + b * b == c_ * c_ and a * b / 2 == n)
+check_true("(25/4, 35/8) on E_6 from 3,4,5", on_curve(6, F(25, 4), F(35, 8)) and F(5 * (16 - 9), 8) == F(35, 8))
+check_true("113569/3600 = (337/60)^2", F(24, 5) ** 2 + F(35, 12) ** 2 == F(113569, 3600) == F(337, 60) ** 2)
+check_true("15625/64 - 14400/64 = 1225/64", F(25, 4) ** 3 - 36 * F(25, 4) == F(1225, 64))
+check_true("x=8,9,10 on E_7 give 120, 288, 510", [x ** 3 - 49 * x for x in (8, 9, 10)] == [120, 288, 510])
+# x -> -n^2/x is adding (0,0)
+check_true("third point of chord through (0,0),(12,36) is (-3,-9)", F(36, 12) ** 2 - 12 == -3)
+# whole-number points of E_6 with y>0
+pts6 = [(x, isqrt(x ** 3 - 36 * x)) for x in range(-6, 1000) if x ** 3 - 36 * x > 0 and isqrt(x ** 3 - 36 * x) ** 2 == x ** 3 - 36 * x]
+check_true("E_6 whole points with y>0 up to 1000: (-3,9),(-2,8),(12,36),(18,72) and (294,5040)", pts6[:4] == [(-3, 9), (-2, 8), (12, 36), (18, 72)])
+# primitive triangles: table and first appearance of 7
+def sqf(m):
+    d = 2
+    while d * d <= m:
+        while m % (d * d) == 0: m //= d * d
+        d += 1
+    return m
+prim = sorted((m * m + k * k, sorted((m * m - k * k, 2 * m * k))) for m in range(2, 40) for k in range(1, m) if (m - k) % 2 and gcd(m, k) == 1)
+first8 = prim[:8]
+check_true("first eight primitive triangles", [c for c, _ in first8] == [5, 13, 17, 25, 29, 37, 41, 53])
+check_true("squarefree parts 6,30,15,21,210,210,5,70", [sqf(a * b // 2) for _, (a, b) in first8] == [6, 30, 15, 21, 210, 210, 5, 70])
+first7 = next((c, ab) for c, ab in prim if sqf(ab[0] * ab[1] // 2) == 7)
+check_true("first primitive triangle with area 7*square: 175, 288, 337, (m,k)=(16,9)", first7 == (337, [175, 288]) and (256 - 81, 2 * 16 * 9) == (175, 288))
+# Tunnell counts
+def tun(n, c):
+    R = isqrt(n) + 1
+    return sum(1 for x in range(-R, R + 1) for y in range(-R, R + 1) for z in range(-R, R + 1) if 2 * x * x + y * y + c * z * z == n)
+check_true("Tunnell A,B: n=1 (2,2), n=3 (4,4), n=5 (0,0), n=7 (0,0)", [(tun(n, 8), tun(n, 32)) for n in (1, 3, 5, 7)] == [(2, 2), (4, 4), (0, 0), (0, 0)])
+# 4x4 and 5x5 alternating matrices over F_2
+law4, law5 = kernel_law(4, 2), kernel_law(5, 2)
+check_true("4x4 over F_2: 28 invertible, 35 kernel 2, 1 kernel 4", law4 == {0: F(28, 64), 2: F(35, 64), 4: F(1, 64)})
+check_true("5x5 over F_2: 868, 155, 1 of 1024", law5 == {1: F(868, 1024), 3: F(155, 1024), 5: F(1, 1024)})
+check_true("155 = 31*30/(3*2)", 31 * 30 // 6 == 155)
+check_true("Pfaffian count: 28 of 64", sum(1 for v in itertools.product((0, 1), repeat=6) if (v[0] * v[5] + v[1] * v[4] + v[2] * v[3]) % 2) == 28)
+check_true("1/2(1-(1/2)^3) = 7/16", F(1, 2) * (1 - F(1, 2) ** 3) == F(7, 16))
+check("general 4x4 over F_2 invertible", math.prod(1 - 2 ** -j for j in range(1, 5)), 0.308, 5e-4)
+check_true("chain paths to K_4=0: 1/4 + 3/16 = 7/16, K_4=4: 1/64", F(1, 4) + F(3, 16) == F(7, 16) and F(1, 2) * F(1, 4) * F(1, 8) == F(1, 64))
+check_true("E 2^K_5 = 3008/1024 = 3 - 1/16", F(868 * 2 + 155 * 8 + 32, 1024) == F(3008, 1024) == 3 - F(1, 16))
+for p in (2, 3, 5, 7):
+    N1 = sum(1 for v in itertools.product(range(p), repeat=2) if (v[0] * v[1]) % p == 0)
+    N3 = p ** 5 + p ** 3 - p ** 2 if p > 3 else sum(1 for v in itertools.product(range(p), repeat=6) if (v[0] * v[1] + v[2] * v[3] + v[4] * v[5]) % p == 0)
+    check_true(f"zeros of x1x2+x3x4+x5x6 over F_{p}: p^5+p^3-p^2", N1 == 2 * p - 1 and N3 == p ** 5 + p ** 3 - p ** 2)
+    check_true(f"P(K_4=0) = (1-1/p)(1-1/p^3), p={p}", f_exact(4, 0, p) == (1 - F(1, p)) * (1 - F(1, p ** 3)) == F(p ** 6 - N3, p ** 6))
+# pi_3
+P3 = math.prod(1 + 3 ** -j for j in range(N))
+check("prod (1+3^-j) = 3.1299", P3, 3.1299, 5e-5)
+for k, pr in zip(range(5), [0.3195, 0.4793, 0.1797, 0.0207, 0.0008]):
+    check(f"pi_3({k})", pi(3, k), pr, 5e-5)
+check("P(dim Sel_3 >= 3) = 0.0215", 1 - sum(pi(3, k) for k in range(3)), 0.0215, 5e-5)
+check("2^r >= 2r averaged: 3/2", 3 / 2, 1 + 1 / (2 * 1), 1e-12)
+check_true("2^r >= 2r at integers 0..30", all(2 ** r >= 2 * r for r in range(31)))
+
 finish()
