@@ -5,13 +5,34 @@ What are the last two digits of $3^{3^{3^3}}$, a number with more than $3\times1
 Arithmetic modulo $n$ answers in four lines.
 \end{center}
 
-On a twelve-hour clock, $14$ and $2$ name the same position. Their difference, $12$, is a whole number of turns. Congruences make that idea exact: $a\equiv b\pmod m$ means $m$ divides $a-b$. The sign $\equiv$ is not approximate equality. It records equality of remainders.
+%
+
+Take a pencil and write out the first powers of $7$:
+\[
+7,\quad 49,\quad 343,\quad 2401,\quad 16807.
+\]
+Now cover everything except the last digit. You see $7,9,3,1,7$. The fifth power ends in $7$, like the first, and from there the pattern must repeat. The reason is simple. The last digit of a product depends only on the last digits of the factors. To get the last digit of $7^{k+1}$, multiply the last digit of $7^k$ by $7$ and keep the last digit of the answer: after $3$ comes $21$, so $1$. Once a last digit comes back, every later one comes back with it.
+
+\begin{think}
+Guess the last digit of $7^{100}$ before you compute anything. Then guess the last digit of $2^{100}$. Can a power of $2$ ever end in $1$?
+\end{think}
+
+The last digits of the powers of $7$ run in a cycle of length $4$: $7,9,3,1$. The exponent $100$ is a multiple of $4$, so $7^{100}$ ends in $1$, just as $7^4$ does. The powers of $2$ also run in a cycle of length $4$, but it is $2,4,8,6$. Since $100$ is a multiple of $4$, the power $2^{100}$ ends in $6$, as $2^4=16$ does. And a power of $2$ can never end in $1$, because it is even. Figure~\ref{c3:fig:last-digits} shows five of these cycles. Some of them pass through $1$ and some never do. That difference, between numbers that can return to $1$ and numbers that cannot, runs through the whole chapter.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-last-digits}
+\caption{The last digit of $a^k$ for $a=2,3,4,7,9$ and $k=1,\dots,8$. The shaded cells are the first full cycle, and the period is on the right. The rows of $3$, $7$ and $9$ pass through $1$. The rows of $2$ and $4$ never do, because every power of an even number is even.}
+\label{c3:fig:last-digits}
+\end{figure}
+
+On a twelve-hour clock, $14$ and $2$ name the same position. Their difference, $12$, is a whole number of turns. Congruences make that idea exact: $a\equiv b\pmod m$ means $m$ divides $a-b$. The last-digit game is the case $m=10$. The sign $\equiv$ is not approximate equality. It records equality of remainders. Gauss introduced it in his \emph{Disquisitiones Arithmeticae} of 1801. He chose a sign so close to $=$ because the two relations behave so much alike.
 
 Addition and multiplication respect this relation. Division needs care. Modulo $6$ we have $3\cdot1\equiv3\cdot3$, but $1\not\equiv3$. The factor $3$ cannot be cancelled because it has no inverse modulo $6$. Modulo $7$ it can: $3\cdot5\equiv1$, so multiplying by $5$ undoes multiplying by $3$.
 
-Now imagine two clocks ticking at once, one modulo $3$, one modulo $5$. A reading on each clock fixes one reading modulo $15$. The Chinese remainder theorem is this reconstruction, and B\'ezout's identity supplies the formula.
+Now imagine two clocks ticking at once, one modulo $3$, one modulo $5$. A reading on each clock fixes one reading modulo $15$. The Chinese remainder theorem is this reconstruction, and B\'ezout's identity supplies the formula. The name comes from the \emph{Sunzi Suanjing}, a Chinese arithmetic manual written between the third and fifth centuries. It asks for a number that leaves remainders $2$, $3$ and $2$ on division by $3$, $5$ and $7$. We solve it in the second section.
 
-\noindent\emph{What carries forward.} The primes chapter showed that every integer greater than $1$ has a prime factor, but a factorisation rarely tells you much about a huge power. The last two digits of $3^{3^{3^3}}$ depend only on the remainder modulo $100$, so working modulo $m$ keeps exactly the part of a huge number that matters. The inverses come from B\'ezout's identity in Chapter~\ref{ch:divisibility}. The first two sections are the main path to arithmetic functions and primitive roots. The last section, on lifting roots from modulo $p$ to modulo $p^2,p^3,\ldots$, can wait for a second reading.
+\noindent\emph{What carries forward.} The primes chapter counted primes; here a prime, or any integer $n$, becomes a modulus. From Chapter~\ref{ch:divisibility} you need B\'ezout's identity, which supplies every inverse modulo $n$, and Euclid's lemma. The first section gives the rules for computing with remainders and a test for when division is allowed. The second glues remainders for different moduli together. The third lifts a root of a polynomial from modulo $p$ to modulo $p^2,p^3,\ldots$ and can wait for a second reading. The first two sections are the main path to arithmetic functions and primitive roots.
 
 \section{The ring \texorpdfstring{$\Z/n\Z$}{Z/nZ}}
 
@@ -36,7 +57,27 @@ Modulo $5$, the integers $-3$, $2$, $7$ and $12$ belong to the same residue clas
 \label{fig:ch03-residue-columns}
 \end{figure}
 
-A \emph{commutative ring with identity} is a set with addition and multiplication obeying the familiar associative, commutative and distributive laws, with identity elements satisfying $x+0=x$ and $x\cdot1=x$, and with an additive inverse $-x$ satisfying $x+(-x)=0$ for every $x$. We do \emph{not} demand multiplicative inverses. An element $x$ is a \emph{unit} if some $u$ satisfies $xu=1$. A \emph{field} is a commutative ring with $0\ne1$ in which every non-zero element is a unit. These definitions distinguish the two algebraic worlds we need, without assuming an earlier algebra course. We also write $\varphi(n)$, Euler's \emph{totient}, for the number of integers $a$ with $1\le a\le n$ and $\gcd(a,n)=1$; in particular $\varphi(1)=1$.\label{sym:phi}
+Before the general statement, here is the habit at work on real numbers. It is one of the oldest checks in arithmetic.
+
+\begin{examplex}[casting out nines]
+Is $437\cdot286=124982$? Instead of redoing the multiplication, reduce everything modulo $9$. A number is congruent modulo $9$ to the sum of its digits, because $10\equiv1\pmod9$ (Exercise~\ref{ex:digits} proves this). So
+\[
+437\equiv4+3+7=14\equiv5,\qquad 286\equiv2+8+6=16\equiv7\pmod9.
+\]
+The product of the remainders is $5\cdot7=35\equiv8$. The claimed answer has digit sum $1+2+4+9+8+2=26\equiv8$. The two agree, so the check passes.
+
+The check relies on one fact. We replaced $437$ by $5$ and $286$ by $7$ before multiplying, and we trusted the product to keep the same remainder. If $437\cdot286$ had remainder $8$ but $5\cdot7$ had some other remainder, the check would mean nothing. Proposition~\ref{prop:ringZn} below is exactly the guarantee.
+
+A passing check is not a proof. The false answer $124928$ has the same digits in a different order, so the same digit sum, and it passes too. Exercise~\ref{c3:ex:nines} asks which mistakes the check can catch.
+\end{examplex}
+
+The general statement needs a few words for the kind of arithmetic we are building. Each one gets a small case.
+
+A \emph{commutative ring with identity} is a set with addition and multiplication obeying the familiar associative, commutative and distributive laws, with identity elements satisfying $x+0=x$ and $x\cdot1=x$, and with an additive inverse $-x$ satisfying $x+(-x)=0$ for every $x$. The integers are the first example. We do \emph{not} demand multiplicative inverses: in $\Z$ there is no integer $u$ with $2u=1$.
+
+An element $x$ is a \emph{unit} if some $u$ satisfies $xu=1$. The units of $\Z$ are just $1$ and $-1$. A \emph{field} is a commutative ring with $0\ne1$ in which every non-zero element is a unit. The rational numbers form a field: the inverse of $2/3$ is $3/2$.
+
+Finally we need a count. We write $\varphi(n)$, Euler's \emph{totient}, for the number of integers $a$ with $1\le a\le n$ and $\gcd(a,n)=1$; in particular $\varphi(1)=1$.\label{sym:phi} For $n=12$ the integers counted are $1,5,7,11$, so $\varphi(12)=4$. For a prime $p$ every integer from $1$ to $p-1$ counts, so $\varphi(p)=p-1$.
 
 \begin{proposition}\label{prop:ringZn}
 If $a\equiv a'$ and $b\equiv b'\pmod n$, then $a+b\equiv a'+b'$ and $ab\equiv a'b'\pmod n$. Hence $\bar a+\bar b=\overline{a+b}$ and $\bar a\bar b=\overline{ab}$ are well defined and make $\Z/n\Z$ a commutative ring with $n$ elements.
@@ -69,11 +110,24 @@ representative in $\{0,\ldots,n-1\}$, so there
 are exactly $n$ classes.
 \end{proof}
 
+Which classes have inverses? Look at one multiplier on two clocks. Figure~\ref{c3:fig:times-three} draws the map $x\mapsto3x$ modulo $7$ and modulo $6$. Modulo $7$ the arrows land on seven different classes, so the map can be run backwards, and some $x$ lands on $1$: it is $x=5$. Modulo $6$ the arrows pile up on $0$ and $3$. Three inputs share each output, so nothing can undo the map, and nothing lands on $1$. The difference is the common factor: $\gcd(3,7)=1$, while $\gcd(3,6)=3$.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-times-three}
+\caption{Multiplication by $3$ as a map. Modulo $7$ (left) every class is hit exactly once, so the map has an inverse, multiplication by $5$. Modulo $6$ (right) only $0$ and $3$ are hit, each three times. A map that merges two inputs cannot be undone, so $3$ has no inverse modulo $6$.}
+\label{c3:fig:times-three}
+\end{figure}
+
 \begin{proposition}\label{prop:units}
 $\bar a$ is invertible in $\Z/n\Z$ if and only if $\gcd(a,n)=1$. Hence $\Z/n\Z$ is a field if and only if $n$ is prime, and the group of units $(\Z/n\Z)^\times$ has $\varphi(n)$ elements.
 \end{proposition}
 \begin{proof}
-$\bar a\bar u=\bar1$ means $au+nv=1$ for some $v$, which is B\'ezout's characterisation of $\gcd(a,n)=1$. The inverse is computed by the extended Euclidean algorithm. So the units are the classes of the integers in $\{1,\dots,n\}$ prime to $n$, which is the definition of $\varphi(n)$. Finally, for $n\ge2$, $\Z/n\Z$ is a field exactly when every nonzero residue has an inverse, that is, when $\gcd(a,n)=1$ for all $1\le a<n$. If $n$ is prime, that is the definition of a prime. If $n>1$ is not prime, the definition supplies a positive divisor $d$ other than $1$ and $n$. Write $n=dc$ with $c$ an integer. Since $n>0$ and $d>0$, the cofactor $c$ is positive. It is at least $2$, because $d\ne n$, so $d\le n/2$ and $1<d<n$. Then $\gcd(d,n)\ge d>1$, and the class of $d$ is a nonzero non-unit. Thus the ring is a field exactly when $n$ is prime. For $n=1$, the sole class satisfies $\bar0=\bar1$, so the ring is not a field under the definition $0\ne1$, though its sole element is a unit and $\varphi(1)=1$.
+\emph{Units.} The equation $\bar a\bar u=\bar1$ says that $n$ divides $au-1$, that is, $au+nv=1$ for some integer $v$. By B\'ezout's identity such $u,v$ exist exactly when $\gcd(a,n)=1$. The extended Euclidean algorithm computes them. So the units are the classes of the integers in $\{1,\dots,n\}$ prime to $n$. By definition there are $\varphi(n)$ of them.
+
+\emph{Fields.} Take $n\ge2$. Then $\Z/n\Z$ is a field exactly when every nonzero residue has an inverse, that is, when $\gcd(a,n)=1$ for all $1\le a<n$. If $n$ is prime, this holds by the definition of a prime. If $n>1$ is not prime, the definition supplies a positive divisor $d$ other than $1$ and $n$. Write $n=dc$ with $c$ an integer. Since $n>0$ and $d>0$, the cofactor $c$ is positive. It is at least $2$, because $d\ne n$, so $d\le n/2$ and $1<d<n$. Then $\gcd(d,n)\ge d>1$, and the class of $d$ is a nonzero non-unit. Thus the ring is a field exactly when $n$ is prime.
+
+\emph{The case $n=1$.} The sole class satisfies $\bar0=\bar1$, so the ring is not a field under the definition $0\ne1$, though its sole element is a unit and $\varphi(1)=1$.
 \end{proof}
 
 \paragraph{Why this works.}
@@ -101,12 +155,32 @@ When the gcd is not $1$, the backward run cannot reach $1$. For $15$ modulo $42$
 
 The inverse test also settles cancellation. A unit can be cancelled by multiplying by its inverse. If $g=\gcd(c,n)>1$, however, then $c(n/g)\equiv c\cdot0\pmod n$ while $n/g\not\equiv0\pmod n$. So a nonunit cannot be cancelled in every congruence. At $n=1$ there is just one class, and it is a unit.
 
+The opening experiment showed powers coming back to $1$. Here is why that must happen for a unit, watched on the smallest interesting clock.
+
+\begin{examplex}[the units modulo $10$, shuffled]
+The units modulo $10$ are $1,3,7,9$, the last digits that a power of $7$ visits. Multiply each of them by $3$:
+\[
+3\cdot1=3,\qquad 3\cdot3=9,\qquad 3\cdot7=21\equiv1,\qquad 3\cdot9=27\equiv7\pmod{10}.
+\]
+The answers $3,9,1,7$ are the same four units in a new order. So the two products agree:
+\[
+(3\cdot1)(3\cdot3)(3\cdot7)(3\cdot9)\equiv1\cdot3\cdot7\cdot9\pmod{10}.
+\]
+The left side is $3^4$ times the right side. The right side is $189\equiv9$, a unit, so we may cancel it. What is left is $3^4\equiv1\pmod{10}$. Indeed $3^4=81$. Nothing in this argument used the number $3$ except that it is a unit, and nothing used $10$ except that there are four units. That is the whole proof of the next theorem.
+\end{examplex}
+
 \begin{theorem}[Euler, Fermat]\label{thm:eulerthm}
 For every integer $n\ge1$ and every integer $a$ with $\gcd(a,n)=1$, we have $a^{\varphi(n)}\equiv1\pmod n$. In particular, for $p$ prime and $p\nmid a$, $a^{p-1}\equiv1\pmod p$. At $n=1$ the first congruence holds automatically, since all integers have the same residue modulo $1$.
 \end{theorem}
 \begin{proof}
-Multiplication by $\bar a$ is a bijection of the finite group $(\Z/n\Z)^\times$ (its inverse is multiplication by $\bar a^{-1}$). So the product of all units $x$ equals the product of all $\bar ax$, which is $\bar a^{\varphi(n)}$ times the same product. Cancel that unit.
+Write $u_1,\dots,u_k$ for the units modulo $n$, with $k=\varphi(n)$. Each product $\bar a u_i$ is a unit, and multiplication by $\bar a$ can be undone by multiplication by $\bar a^{-1}$. So the list $\bar au_1,\dots,\bar au_k$ has no repeats and contains every unit: it is the same list in a new order. Multiplying each list out gives
+\[
+(\bar au_1)(\bar au_2)\cdots(\bar au_k)=u_1u_2\cdots u_k.
+\]
+The left side is $\bar a^{k}\,u_1\cdots u_k$. The product $P=u_1\cdots u_k$ is a unit, so multiply both sides by $P^{-1}$ to get $\bar a^{k}=\bar1$. For $n$ prime, $k=p-1$.
 \end{proof}
+
+Fermat stated the prime case in a letter to Fr\'{e}nicle de Bessy in 1640, without a proof. Euler proved it, and in 1763 he published the general form with $\varphi(n)$.
 
 \paragraph{Why this works.}
 Multiplying all the invertible residue classes by another invertible class merely rearranges them. So the product of all units is unchanged, even though the same operation multiplies that product by $a^{\varphi(n)}$. The product itself is invertible; cancelling it gives Euler's theorem. Before using this argument, ask why multiplication really is a permutation. The inverse of $a$ is exactly what makes the rearrangement reversible.
@@ -123,7 +197,7 @@ Figure~\ref{fig:ch03-tables-6-7} puts the two multiplication tables side by side
 \label{fig:ch03-tables-6-7}
 \end{figure}
 
-The same issue controls exponents. Euler's theorem allows us to reduce exponents modulo $\varphi(n)$ \emph{only if the base is coprime to $n$}. For instance $\varphi(8)=4$, but $2^4\equiv0\pmod8$ while $2^0\equiv1\pmod8$. Reducing the exponent from $4$ to $0$ here would turn a false equality into an impressively short calculation.
+The same issue controls exponents. Euler's theorem allows us to reduce exponents modulo $\varphi(n)$ \emph{only if the base is coprime to $n$}. For instance $\varphi(8)=4$, but $2^4\equiv0\pmod8$ while $2^0\equiv1\pmod8$. Reducing the exponent from $4$ to $0$ here would give a short calculation with a wrong answer.
 
 \textbf{Repeated squaring.} Even without Euler's theorem, modular powers are quick. Since $13=8+4+1$, to compute $7^{13}\bmod23$ square repeatedly:
 \[
@@ -132,11 +206,41 @@ The same issue controls exponents. Euler's theorem allows us to reduce exponents
 7^{13}&\equiv12\cdot9\cdot7=756\equiv20\pmod{23}.
 \end{aligned}
 \]
-At every step we reduce the result modulo $23$, so no enormous integer is needed. A positive exponent with $s$ binary digits requires at most $s-1$ squarings: compute the powers with exponents $1,2,4,\ldots,2^{s-1}$. Multiply those whose binary digits are $1$; at most $s$ factors require at most $s-1$ further multiplications. This elementary idea is one of the workhorses of public-key cryptography.
+At every step we reduce the result modulo $23$, so no enormous integer is needed. Figure~\ref{c3:fig:squaring-ladder} draws the same computation as a ladder. Each rung squares the one before, and the binary digits of $13$ say which rungs to multiply.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-squaring-ladder}
+\caption{Repeated squaring for $7^{13}$ modulo $23$. Each box is the square of the box to its left, reduced modulo $23$. Since $13=1+4+8$, the answer multiplies the three shaded boxes. Three squarings and two multiplications replace twelve multiplications.}
+\label{c3:fig:squaring-ladder}
+\end{figure}
+
+A positive exponent with $s$ binary digits requires at most $s-1$ squarings: compute the powers with exponents $1,2,4,\ldots,2^{s-1}$. Multiply those whose binary digits are $1$; at most $s$ factors require at most $s-1$ further multiplications. Public-key cryptography raises numbers with hundreds of digits to powers this way, every day.
 
 \begin{think}
 Compute $(p-1)!\bmod p$ for $p=5,7,11$. What do you notice? In $\Z/7\Z$, pair each of $1,\dots,6$ with its inverse: which numbers are left alone, and why can there be no others?
 \end{think}
+
+The three factorials are $4!=24$, $6!=720$ and $10!=3628800$. Their remainders are $24\equiv4\pmod5$, $720=102\cdot7+6\equiv6\pmod7$, and $3628800=329890\cdot11+10\equiv10\pmod{11}$. Each time the answer is $p-1$, that is, $-1$. The pairing in the think box explains it. Here it is in full for $p=11$.
+
+\begin{examplex}[why $10!\equiv-1\pmod{11}$]
+Find the inverse of each of $1,\dots,10$ modulo $11$. You can check each pair by multiplying:
+\[
+2\cdot6=12,\qquad 3\cdot4=12,\qquad 5\cdot9=45,\qquad 7\cdot8=56,
+\]
+and $12$, $45$ and $56$ are all $\equiv1\pmod{11}$. That uses up eight of the ten numbers in four pairs. The two left over are $1$ and $10$. Each is its own inverse: $1\cdot1=1$ and $10\cdot10=100=9\cdot11+1$. Now regroup the factorial:
+\[
+10!=1\cdot10\cdot(2\cdot6)(3\cdot4)(5\cdot9)(7\cdot8)\equiv1\cdot10\cdot1\cdot1\cdot1\cdot1=10\equiv-1\pmod{11}.
+\]
+Figure~\ref{c3:fig:wilson-pairs} draws the pairs as chords. The general proof has one more job: it must show that $1$ and $-1$ are the \emph{only} numbers left over, for every prime.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c03-wilson-pairs}
+\caption{The nonzero residues modulo $11$, each joined to its inverse. Four chords pair up eight residues, and each chord contributes a product $\equiv1$. Only $1$ and $10\equiv-1$ are left without a partner, so $10!\equiv1\cdot(-1)$.}
+\label{c3:fig:wilson-pairs}
+\end{figure}
 
 \begin{theorem}[Wilson]\label{thm:wilson}
 For $p$ prime, $(p-1)!\equiv-1\pmod p$.
@@ -146,14 +250,16 @@ If $p=2$, the product is $1!=1\equiv-1\pmod2$, so assume $p$ is odd. In the fiel
 \end{proof}
 
 \paragraph{Why this works.}
-Pair every nonzero class modulo an odd prime with its inverse. Most classes form pairs whose product is $1$. Only the classes solving $x=x^{-1}$ stand alone. That equation is $x^2=1$, so in a field the two fixed points are $1$ and $-1$. Their product is $-1$. The other pairs contribute nothing new, giving Wilson's theorem. Checking the exceptional prime $2$ separately keeps the reasoning honest.
+Pair every nonzero class modulo an odd prime with its inverse. Most classes form pairs whose product is $1$. Only the classes solving $x=x^{-1}$ stand alone. That equation is $x^2=1$, so in a field the two fixed points are $1$ and $-1$. Their product is $-1$. The other pairs contribute nothing new, giving Wilson's theorem. At $p=2$ the two fixed points $1$ and $-1$ are the same class, which is why that prime is checked on its own.
+
+Edward Waring published the statement in 1770 and credited it to his student John Wilson. Neither had a proof. Lagrange gave the first one in 1771. Exercise~\ref{ex:wilsonconv} shows that the congruence fails for every composite modulus, so it is a test for primality, though a slow one.
 
 \begin{examplex}[arithmetic modulo $12$]
 One has $7+8=15\equiv 3$ and $7\cdot 8=56\equiv 8$ modulo $12$. The residue $5$ is a unit: $5\cdot 5=25\equiv 1$. The residue $4$ is not, because every multiple of $4$ is even and not $1$ modulo $12$. Figure~\ref{fig:clock} is this arithmetic drawn as hours.
 \end{examplex}
 
 \begin{examplex}[the last two digits of $7^4$]
-Modulo $100$, $7^2=49$ and $7^4=49^2=2401\equiv 1$. So multiplication by $7$ returns to $1$ after four steps, while Euler's theorem only promised exponent $\varphi(100)=40$. To count those units directly, exclude multiples of $2$ and $5$: $100-50-20+10=40$. The least such return exponent is called the \emph{multiplicative order} in Chapter~\ref{ch:orders}; nothing about its general properties is needed for this computation. A direct power can be much smaller than the group order, which is why Chapter~\ref{ch:orders} defines the order as the least positive exponent.
+Modulo $100$, $7^2=49$ and $7^4=49^2=2401\equiv 1$. So multiplication by $7$ returns to $1$ after four steps, while Euler's theorem only promised exponent $\varphi(100)=40$. To count those units directly, exclude multiples of $2$ and $5$: $100-50-20+10=40$. The least such return exponent is called the \emph{multiplicative order} in Chapter~\ref{ch:orders}. It can be much smaller than $\varphi(n)$: here it is $4$, against $40$.
 \end{examplex}
 
 Powers of $3$ take longer to come back. Figure~\ref{fig:ch03-powers-of-3} follows them modulo $100$: the first return to $1$ is at $3^{20}$, half the exponent $40$ that Euler's theorem guarantees. From then on, the last two digits of $3^k$ depend only on $k$ modulo $20$. That is the handle on the tower in the epigraph, and Exercise~\ref{ex:tower} climbs it.
@@ -173,6 +279,22 @@ Suppose a number leaves remainder $2$ on division by $3$ and remainder $3$ on di
 Draw a grid with $3$ rows and $4$ columns, and write each $x=0,1,\dots,11$ in row $x\bmod3$ and column $x\bmod4$. Does every cell receive exactly one number? Now try $2$ rows and $4$ columns with $x=0,\dots,7$. What property of the pair of moduli makes the difference?
 \end{think}
 
+With $3$ rows and $4$ columns every cell gets exactly one number. With $2$ rows and $4$ columns, $x=0$ and $x=4$ land in the same cell, row $0$ and column $0$, and half the cells stay empty. The moduli $3$ and $4$ share no factor; the moduli $2$ and $4$ do. Figure~\ref{fig:crt} below draws both grids.
+
+Listing candidates works for small moduli. For larger ones we want a formula, and the formula is built from two special numbers.
+
+\begin{examplex}[two switches for the moduli $3$ and $5$]
+Look for a number that is $1$ modulo $3$ and $0$ modulo $5$. The multiples of $5$ are $0,5,10,\ldots$, and the first one with remainder $1$ on division by $3$ is $10$. Call it $e_1=10$. In the same way, look for a number that is $0$ modulo $3$ and $1$ modulo $5$. Among $0,3,6,\ldots$ the first is $e_2=6$.
+
+Each switch turns one clock to $1$ and leaves the other at $0$. So to get remainder $a$ modulo $3$ and $b$ modulo $5$, take $a$ copies of the first switch and $b$ copies of the second:
+\[
+x=a\,e_1+b\,e_2=10a+6b.
+\]
+Check the remainders. Modulo $3$, $10a+6b\equiv a\cdot1+b\cdot0=a$. Modulo $5$, $10a+6b\equiv a\cdot0+b\cdot1=b$. For the opening question, $a=2$ and $b=3$ give $x=20+18=38\equiv8\pmod{15}$, the answer the list found.
+
+Where did the switches come from? B\'ezout's identity for $3$ and $5$ is $3\cdot2+5\cdot(-1)=1$. The two terms are $6$ and $-5$, and $-5\equiv10\pmod{15}$. So $e_2=3\cdot2$ and $e_1\equiv5\cdot(-1)$: B\'ezout's identity hands us both switches at once. The theorem below says this always works when the moduli are coprime.
+\end{examplex}
+
 A \emph{ring morphism} is a map preserving addition, multiplication and
 $1$. A bijective ring morphism is an \emph{isomorphism}: it identifies two
 presentations of the same arithmetic. Its inverse also preserves operations,
@@ -183,7 +305,13 @@ The product of two rings uses coordinatewise operations.
 If $m,n\ge1$ are coprime, the map $\Z/mn\Z\to\Z/m\Z\times\Z/n\Z$, $x\mapsto(x\bmod m,\ x\bmod n)$ is a ring isomorphism. Explicitly, if $mu+nv=1$, the solution of $x\equiv a\pmod m$, $x\equiv b\pmod n$ is $x\equiv anv+bmu\pmod{mn}$.
 \end{theorem}
 \begin{proof}
-The map is a well-defined ring morphism. It is injective: if $m\mid x$ and $n\mid x$ with $m,n$ coprime then $mn\mid x$. Indeed $x=ma$, so $n\mid ma$. Euclid's lemma, Theorem~\ref{thm:gauss}, gives $n\mid a$, hence $mn\mid x$. Both sides have $mn$ elements, so it is bijective. For the formula: $nv\equiv1\pmod m$ and $nv\equiv0\pmod n$, and symmetrically for $mu$. The argument also covers $m=1$ or $n=1$: the corresponding ring has one element, and every congruence modulo $1$ is automatic.
+\emph{Well defined.} If $x\equiv x'\pmod{mn}$, then $m$ and $n$ both divide $x-x'$, so the two remainders do not depend on the representative. The map respects sums, products and $1$, because reducing modulo $m$ or modulo $n$ does (Proposition~\ref{prop:ringZn}).
+
+\emph{Injective.} Suppose $x$ and $x'$ have the same image. Then $m\mid x-x'$ and $n\mid x-x'$, and we must show $mn\mid x-x'$. Write $x-x'=ma$, so $n\mid ma$. Euclid's lemma, Theorem~\ref{thm:gauss}, gives $n\mid a$, hence $mn\mid x-x'$.
+
+\emph{Bijective.} Both sides have $mn$ elements, and an injective map between finite sets of the same size is onto.
+
+\emph{The formula.} $nv\equiv1\pmod m$ and $nv\equiv0\pmod n$, and symmetrically for $mu$. The argument also covers $m=1$ or $n=1$: the corresponding ring has one element, and every congruence modulo $1$ is automatic.
 \end{proof}
 
 Figure~\ref{fig:crt} shows the theorem as a walk: adding $1$ moves one step down and one step right, wrapping around opposite edges of the grid. When the moduli are coprime, the walk visits every cell before coming back.
@@ -205,14 +333,38 @@ x\equiv-1\pmod3&11&14
 \]
 Read the four entries by checking each against its row and column. The entry $4$ has $(4-1)(4+1)=3\cdot5=15$. Both factors represent nonzero classes modulo $15$, and their product is zero there. Chapter~1's prime-divisor argument applies to each prime in $15$ separately. Here the two primes can divide different factors.
 
-Units correspond to pairs of units, so $\varphi(mn)=\varphi(m)\varphi(n)$ for coprime $m,n$. With $\varphi(p^k)=p^k-p^{k-1}$ (the non-multiples of $p$), an induction on the number of distinct prime factors recovers $\varphi(n)=n\prod_{p\mid n}\left(1-\frac1p\right)$, the product counted in Volume~1, Chapter~2. For a single prime power the count is the one just given, and $\varphi(1)=1$ is the empty product. If the formula holds for $m$ and a prime $p$ does not divide $m$, then $\varphi(mp^k)=\varphi(m)\varphi(p^k)$ multiplies in one more factor $1-1/p$.
+The theorem also counts units. A class modulo $mn$ is a unit exactly when both of its remainders are units: an inverse modulo $mn$ gives inverses modulo $m$ and $n$, and the theorem glues two inverses back into one. So units correspond to pairs of units, and
+\[
+\varphi(mn)=\varphi(m)\varphi(n)\qquad\text{for coprime }m,n.
+\]
+For example $\varphi(12)=\varphi(4)\varphi(3)=2\cdot2=4$, matching the list $1,5,7,11$.
+
+For a prime power, the integers from $1$ to $p^k$ that share a factor with $p^k$ are the multiples of $p$, and there are $p^{k-1}$ of them. So $\varphi(p^k)=p^k-p^{k-1}=p^k\left(1-\frac1p\right)$. For instance $\varphi(25)=25-5=20$.
+
+The two facts together give
+\[
+\varphi(n)=n\prod_{p\mid n}\left(1-\frac1p\right),
+\]
+the product counted in Volume~1, Chapter~2. The proof is an induction on the number of distinct prime factors. For $n=1$ the product is empty and $\varphi(1)=1$. For a single prime power the count is the one just given. If the formula holds for $m$ and a prime $p$ does not divide $m$, then $\varphi(mp^k)=\varphi(m)\varphi(p^k)$ multiplies in one more factor $1-1/p$. Check it at $n=100$: $100\cdot\frac12\cdot\frac45=40$.
+
+A congruence with an unknown multiplied by a number is the next thing to solve. The answer depends on a gcd, as division did.
+
+\begin{think}
+How many solutions modulo $10$ does $6x\equiv4\pmod{10}$ have? How many does $6x\equiv5\pmod{10}$ have? Guess before you try all ten residues.
+\end{think}
+
+\begin{examplex}[two solutions, then none]
+Try $x=0,1,\dots,9$ in $6x\pmod{10}$. The values are $0,6,2,8,4,0,6,2,8,4$. The value $4$ appears twice, at $x=4$ and $x=9$, so $6x\equiv4$ has two solutions modulo $10$. The value $5$ never appears, and it cannot: $6x$ and $10$ are even, so $6x-10k$ is even and never equals $5$.
+
+Here is the same answer without the list. Every number of the form $6x+10y$ is a multiple of $\gcd(6,10)=2$. So the right side must be even, which rules out $5$. For the right side $4$, divide the whole congruence by $2$: $6x\equiv4\pmod{10}$ means $10\mid6x-4$, which means $5\mid3x-2$. Modulo $5$ the factor $3$ is a unit with inverse $2$, so $x\equiv2\cdot2=4\pmod5$. One class modulo $5$ splits into two classes modulo $10$, namely $4$ and $9$. The number of solutions is the gcd, $2$.
+\end{examplex}
 
 \begin{proposition}[linear congruences]\label{prop:lincong}
 For integers $a,b$ and a positive integer $n$, the congruence
 $ax\equiv b\pmod n$ has a solution if and only if $d=\gcd(a,n)$ divides $b$, and then it has exactly $d$ solutions modulo $n$.
 \end{proposition}
 \begin{proof}
-Solvability means $b\in a\Z+n\Z=d\Z$. If $d\mid b$, divide through: $\frac adx\equiv\frac bd\pmod{\frac nd}$ has a unique solution $x_0$ modulo $\frac nd$, since $\gcd(a/d,n/d)=1$. Exactly the $d$ distinct classes
+A solution means $ax-b=ny$ for some integer $y$, that is, $b=ax-ny$. By B\'ezout's identity, the integers of the form $ax+ny$ are exactly the multiples of $d$. So a solution exists exactly when $d\mid b$. If $d\mid b$, divide through: $\frac adx\equiv\frac bd\pmod{\frac nd}$ has a unique solution $x_0$ modulo $\frac nd$, since $\gcd(a/d,n/d)=1$. Exactly the $d$ distinct classes
 \[
 x\equiv x_0+j\frac nd\pmod n,\qquad j=0,1,\ldots,d-1,
 \]
@@ -231,7 +383,7 @@ Check both remainders: $17=3\cdot5+2=2\cdot7+3$. The two ingredients $-14$ and $
 Thus $x\equiv1\pmod6$, $x\equiv3\pmod8$ is compatible and gives $x\equiv19\pmod{24}$, whereas replacing the second remainder by $2$ makes it impossible: an integer cannot be both odd and even. Check compatibility before solving for $x$.
 
 \subsection*{A counting identity for divisor sums}
-The next chapter studies sums over divisors. The following finite identity sorts fractions by reduced denominator, preparing that subject and the later count of elements of each multiplicative order in Chapter~\ref{ch:orders}. It is a partition of a finite set, not an assumption about primitive roots.
+The next chapter studies sums over divisors. The following finite identity sorts fractions by reduced denominator, preparing that subject and the later count of elements of each multiplicative order in Chapter~\ref{ch:orders}. The proof only sorts a finite list. Start with $n=6$: the fractions $\frac16,\frac26,\dots,\frac66$ reduce to $\frac16,\frac13,\frac12,\frac23,\frac56,\frac11$, with denominators $6,3,2,3,6,1$.
 
 \begin{proposition}[Gauss]\label{prop:phisum}
 For every integer $n\ge1$, $\displaystyle\sum_{d\mid n}\varphi(d)=n$.
@@ -323,24 +475,41 @@ use the CRT and Euler's theorem, not the lifting theorem.
 
 \section{Lifting modulo prime powers}
 
-A solution modulo $5$ is only a first approximation to a solution modulo $25$. For instance, $2^2+1=5$ is divisible by $5$ but not by $25$. Can we change $2$ by a multiple of $5$ to make the square plus $1$ divisible by $25$? Write the new candidate as $2+5t$, expand, and solve for $t$ modulo $5$. The derivative tells us why this linear correction has one solution when the root is simple. Repeating that step is Hensel lifting.
+\portrait{hensel}{Kurt Hensel (1861--1941). He introduced the $p$-adic numbers in 1897; the lifting lemma of this section carries his name. Photograph, photographer unknown. Public domain, via Wikimedia Commons.}
+
+A solution modulo $5$ is only a first approximation to a solution modulo $25$. For instance, $2^2+1=5$ is divisible by $5$ but not by $25$. Can we change $2$ by a multiple of $5$ to make the square plus $1$ divisible by $25$? Write the new candidate as $2+5t$, expand, and solve for $t$ modulo $5$. The derivative tells us why this linear correction has one solution when the root is simple. Repeating that step is Hensel lifting. Kurt Hensel built his $p$-adic numbers on it in 1897.
 
 \begin{think}
 Modulo $5$, $x=2$ solves $x^2\equiv-1$. Look for a solution modulo $25$ of the form $2+5t$. Expand the square: why does the term $25t^2$ not matter, and why is there exactly one good $t$ in $\{0,\dots,4\}$?
 \end{think}
 
+\begin{examplex}[lifting the root $2$ of $X^2+1$ from $5$ to $25$]
+Try $x=2+5t$. Then
+\[
+(2+5t)^2+1=5+20t+25t^2.
+\]
+The term $25t^2$ is a multiple of $25$, so it does not matter modulo $25$. What is left, $5+20t=5(1+4t)$, is a multiple of $25$ exactly when $1+4t\equiv0\pmod5$. The factor $4$ is a unit modulo $5$, so there is exactly one $t$ in $\{0,\dots,4\}$, namely $t=1$. The lift is $7$, and indeed $7^2+1=50$. The other root modulo $5$, namely $3$, lifts in the same way to $-7\equiv18\pmod{25}$. The $4$ in $1+4t$ is $2\cdot2$, the derivative of $X^2+1$ at the root. That is what the general statement keeps.
+\end{examplex}
+
 For $f(X)=\sum_{j=0}^d c_jX^j$ with integer coefficients $c_j$, its \emph{formal derivative} is $f'(X)=\sum_{j=1}^d jc_jX^{j-1}$. No analytic limit is needed: the binomial theorem gives
 \[
 f(a+h)=f(a)+hf'(a)+h^2g(a,h)
 \]
-for a polynomial $g$ with integer coefficients. The constant and linear terms are displayed; every remaining term contains at least $h^2$. This elementary expansion is the entire engine of the next theorem.
+for a polynomial $g$ with integer coefficients. The constant and linear terms are displayed; every remaining term contains at least $h^2$. For $f(X)=X^2+1$ the formal derivative is $2X$, and
+\[
+f(a+h)=a^2+2ah+h^2+1=f(a)+h\cdot2a+h^2,
+\]
+so here $g=1$. This expansion is all the next theorem needs.
 
 \begin{theorem}[Hensel's lemma]\label{thm:hensel}
 Let $f\in\Z[X]$, $p$ prime, $k\ge1$, and $a\in\Z$ with $f(a)\equiv0\pmod{p^k}$ and $f'(a)\not\equiv0\pmod p$. Then there is a unique $t\in\{0,\dots,p-1\}$ such that $f(a+tp^k)\equiv0\pmod{p^{k+1}}$.
 \end{theorem}
 \begin{proof}
-Taylor's formula for polynomials gives $f(a+h)=f(a)+hf'(a)+h^2g(a,h)$ with $g$ having integer coefficients. With $h=tp^k$ and $2k\ge k+1$:
-$f(a+tp^k)\equiv f(a)+tp^kf'(a)\pmod{p^{k+1}}$. Writing $f(a)=cp^k$, the condition becomes $c+tf'(a)\equiv0\pmod p$, which has exactly one solution $t$ modulo $p$ since $f'(a)$ is invertible modulo $p$.
+Use the expansion $f(a+h)=f(a)+hf'(a)+h^2g(a,h)$, where $g$ has integer coefficients, with $h=tp^k$. The last term is a multiple of $p^{2k}$, and $2k\ge k+1$ because $k\ge1$. So
+\[
+f(a+tp^k)\equiv f(a)+tp^kf'(a)\pmod{p^{k+1}}.
+\]
+By hypothesis $f(a)=cp^k$ for some integer $c$. The right side is then $p^k\bigl(c+tf'(a)\bigr)$, and it is divisible by $p^{k+1}$ exactly when $c+tf'(a)\equiv0\pmod p$. Since $f'(a)$ is a unit modulo $p$, this linear congruence has exactly one solution $t$ modulo $p$, so exactly one $t$ in $\{0,\dots,p-1\}$.
 \end{proof}
 
 \paragraph{Why this works.}
@@ -349,7 +518,7 @@ When you replace a proposed root $a$ by $a+tp^k$, expand the polynomial. Modulo 
 Iterating, a simple root modulo $p$ lifts to a unique root modulo every $p^k$. The derivative stays nonzero modulo $p$ because each new root has the same residue as its parent. This is the analogue of Newton's method for the $p$-adic integers of Volume~13.
 
 \subsection*{A root has a family tree}
-The equation $x^2+1\equiv0\pmod5$ has roots $2$ and $3$. To lift the root $2$ to a solution modulo $25$, try $x=2+5t$. Then $(2+5t)^2+1\equiv5+20t\pmod{25}$. Divide by $5$ and solve $1+4t\equiv0\pmod5$, giving $t\equiv1$ and the lifted root $7$. The correction works uniquely because the derivative $2x$ is not divisible by $5$ at the original root. A picture of branches is useful here only after this arithmetic is clear.
+The worked example lifted the roots $2$ and $3$ of $X^2+1$ from modulo $5$ to $7$ and $18$ modulo $25$. One more step gives $57$ and $68$ modulo $125$. Figure~\ref{fig:hensel-branches} draws the two branches.
 
 \begin{figure}[ht]
 \centering\fig{ch03-hensel-branches}
@@ -357,25 +526,108 @@ The equation $x^2+1\equiv0\pmod5$ has roots $2$ and $3$. To lift the root $2$ to
 \label{fig:hensel-branches}
 \end{figure}
 
-If the derivative vanishes modulo $p$, uniqueness can fail in two opposite ways. For $X^2$ the root $0$ modulo $5$ has \emph{five} lifts modulo $25$, namely $0,5,10,15,20$. For $X^2-5$, the same root modulo $5$ has \emph{no} lift modulo $25$, since $(5t)^2-5\equiv-5\not\equiv0\pmod{25}$. So the derivative hypothesis is not decoration: remove it and a root may multiply or disappear.
+If the derivative vanishes modulo $p$, uniqueness can fail in two opposite ways. For $X^2$ the root $0$ modulo $5$ has \emph{five} lifts modulo $25$, namely $0,5,10,15,20$. For $X^2-5$, the same root modulo $5$ has \emph{no} lift modulo $25$, since $(5t)^2-5\equiv-5\not\equiv0\pmod{25}$. In both cases the derivative $2X$ is $0$ at the root. So the derivative hypothesis is not decoration: remove it and a root may multiply or disappear.
 
 \subsection*{A compact strategy for congruence problems}
 First decide whether the task concerns an additive equation, a product, or an exponent. For an equation $ax\equiv b$, compute $\gcd(a,n)$ before dividing. For a composite modulus, split into coprime prime powers and reassemble by the Chinese remainder theorem. For exponents, check coprimality before using Euler, and use repeated squaring to perform the remaining computation. For polynomial roots modulo $p^k$, inspect the derivative before promising a unique lift. These are different tools with different hypotheses; choosing the tool is often most of the mathematics.
 
-\begin{examplex}[lifting the root of $X^2+1$ modulo $5$]
-Modulo $5$ the roots are $2$ and $3$. From $2$, the next digit satisfies $2+5t$ with $(2+5t)^2\equiv -1\pmod{25}$, so $20t\equiv -5\pmod{25}$ and $t\equiv 1\pmod 5$. The lift is $7$, and $7^2=49\equiv -1\pmod{25}$. The other branch starts at $3$ and is $-7\equiv 18\pmod{25}$.
-\end{examplex}
-
-\begin{examplex}[a singular root that dies]
-Modulo $5$, $X^2-5$ vanishes at $0$. Any root modulo $25$ would reduce to $0$ modulo $5$, so would be $5t$ for some integer $t$. Its square is $0$ modulo $25$, which cannot equal $5$. The derivative $2X$ also vanishes at $0$; the nonzero-derivative hypothesis is what makes the earlier unique-lift argument work.
-\end{examplex}
-
 \begin{beauty}
-Where this leads. The Chinese remainder theorem assembles compatible residue conditions, while the M\"obius identity gives an exact finite sieve in Chapter~\ref{ch:characters}. These are related tools, not the same identity. The CRT is also a model for gluing local information in later mathematics. Hensel's lemma will solve equations in the $p$-adic integers of Volume~13. Euler's theorem will make character values on units roots of unity in Chapter~\ref{ch:characters}, where finite sums over the units become detectors for residue classes.
+Where this leads. The Chinese remainder theorem assembles compatible residue conditions. In Chapter~\ref{ch:characters} the M\"obius identity does a different job with the same divisors: it becomes an exact finite sieve. The CRT is also a model for gluing local information in later mathematics. Hensel's lemma will solve equations in the $p$-adic integers of Volume~13. Euler's theorem will make character values on units roots of unity in Chapter~\ref{ch:characters}, where finite sums over the units become detectors for residue classes.
 \end{beauty}
 
-\medskip
-\noindent\emph{The next question.} Residue classes answer not only individual congruences but counting questions: how many classes are invertible modulo $n$? We called that number $\varphi(n)$. The next chapter studies the arithmetic functions $\varphi$, the divisor-counting functions and the M\"obius function together, turning this one count into a general calculus of divisors.
+\section{Workshop: which numbers end in their own square?}\label{c3:sec:workshop}
+
+Square $5$ and you get $25$, which ends in $5$. Square $6$ and you get $36$, which ends in $6$. Two digits work too: $25^2=625$ ends in $25$, and $76^2=5776$ ends in $76$. Is there a three-digit number whose square ends in the same three digits? How many such endings are there with $k$ digits?
+
+An ending of $k$ digits is a residue modulo $10^k$, and we allow it to start with zeros. ``The square of $x$ ends in the digits of $x$'' then says
+\[
+x^2\equiv x\pmod{10^k}.
+\]
+So the question is about one congruence and many moduli.
+
+\subsection*{Small cases}
+For $k=1$, square the ten digits. The squares $0,1,4,9,16,25,36,49,64,81$ end in
+\[
+0,\ 1,\ 4,\ 9,\ 6,\ 5,\ 6,\ 9,\ 4,\ 1.
+\]
+A digit ends its own square at $0$, $1$, $5$ and $6$, and nowhere else. Two of the answers, $0$ and $1$, are boring: $0^2=0$ and $1^2=1$ for any number of digits. The other two are the interesting ones.
+
+\begin{think}
+Guess how many solutions $x^2\equiv x$ has modulo $100$, and modulo $1000$. Will the number keep growing as $k$ grows?
+\end{think}
+
+\subsection*{A first attempt: one digit at a time}
+Every solution modulo $100$ is also a solution modulo $10$, since $10$ divides $100$. So a two-digit answer must end in $0$, $1$, $5$ or $6$. Try each ending and solve for the tens digit $t$.
+
+Ending in $5$: put $x=10t+5$. Then $x^2=100t^2+100t+25\equiv25\pmod{100}$, whatever $t$ is. We need $25\equiv10t+5$, so $10t\equiv20\pmod{100}$, and $t=2$. The only answer is $25$.
+
+Ending in $6$: put $x=10t+6$. Then $x^2=100t^2+120t+36\equiv20t+36\pmod{100}$. We need $20t+36\equiv10t+6$, that is, $10t+30\equiv0\pmod{100}$. So $t+3\equiv0\pmod{10}$, and $t=7$. The only answer is $76$.
+
+The endings $0$ and $1$ give only $00$ and $01$ in the same way. So there are four solutions modulo $100$: $0$, $1$, $25$ and $76$. One more round of the same work gives $625$ and $376$ modulo $1000$. Figure~\ref{c3:fig:automorphic} lists the answers up to six digits.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-automorphic}
+\caption{The two interesting solutions of $x^2\equiv x\pmod{10^k}$ for $k=1,\dots,6$. Each row keeps the row above it and adds one new digit on the left, in rust. A leading zero counts as a digit: $0625^2=390625$ ends in $0625$. The two solutions in each row always add up to $10^k+1$.}
+\label{c3:fig:automorphic}
+\end{figure}
+
+The method works, but it explains nothing. Each round is a fresh computation. Nothing in it promises that the next digit exists, or that it is unique, or that the count stays at four. The lifting lemma of the last section would answer such questions for a power of a prime, but $10$ is not a prime.
+
+\subsection*{The change of view}
+Stop thinking about digits. The congruence $x^2\equiv x\pmod{10^k}$ says that $10^k$ divides
+\[
+x^2-x=x(x-1).
+\]
+The two factors are consecutive integers. A common divisor of $x$ and $x-1$ divides their difference, which is $1$, so $\gcd(x,x-1)=1$.
+
+Now split $10^k=2^k\cdot5^k$ and look at one prime at a time. The power $2^k$ divides $x(x-1)$. The prime $2$ cannot divide both factors. If $2$ does not divide $x$, then $\gcd(2^k,x)=1$, and Euclid's lemma (Theorem~\ref{thm:gauss}) puts all of $2^k$ into the other factor: $2^k\mid x-1$. So either $2^k\mid x$ or $2^k\mid x-1$. In congruences,
+\[
+x\equiv0\quad\text{or}\quad x\equiv1\pmod{2^k}.
+\]
+The same argument with the prime $5$ gives $x\equiv0$ or $x\equiv1\pmod{5^k}$.
+
+That leaves four combinations, and the Chinese remainder theorem gives exactly one class modulo $10^k$ for each. Figure~\ref{c3:fig:idempotent-grid} puts the four classes for $k=3$ in a two-by-two grid.
+
+\begin{figure}[ht]
+\centering
+\fig{c03-idempotent-grid}
+\caption{The four solutions of $x^2\equiv x\pmod{1000}$, placed by their remainders modulo $8$ and modulo $125$. The rows are the two choices for the power of $2$, the columns the two choices for the power of $5$. The corners $0$ and $1$ make the same choice twice; $376$ and $625$ mix them.}
+\label{c3:fig:idempotent-grid}
+\end{figure}
+
+Here is the computation for $k=3$. We want $x\equiv0\pmod8$ and $x\equiv1\pmod{125}$. Euclid's algorithm gives $8\cdot47-3\cdot125=1$. So $8\cdot47=376$ is a multiple of $8$ and is $1$ more than a multiple of $125$. It is the switch of the worked example on the moduli $3$ and $5$. The other mixed class is $1-376=-375\equiv625$, which is $1$ modulo $8$ and $0$ modulo $125$. The four solutions modulo $1000$ are $0$, $1$, $376$ and $625$. That matches the digit-by-digit search.
+
+\subsection*{Write-up}
+\begin{propositionx}[numbers that end in their own square]
+For every $k\ge1$ the congruence $x^2\equiv x\pmod{10^k}$ has exactly four solutions modulo $10^k$. They are $0$, $1$, the class $e_k$ with $e_k\equiv0\pmod{2^k}$ and $e_k\equiv1\pmod{5^k}$, and the class $1-e_k$.
+\end{propositionx}
+\begin{proof}
+If $x^2\equiv x\pmod{10^k}$, then $2^k$ and $5^k$ divide $x(x-1)$. Since $\gcd(x,x-1)=1$, Euclid's lemma puts $2^k$ wholly into $x$ or wholly into $x-1$, and the same holds for $5^k$. So $x$ is $0$ or $1$ modulo $2^k$, and $0$ or $1$ modulo $5^k$. Conversely, if $x$ satisfies one of these four pairs of conditions, then $2^k$ and $5^k$ both divide $x(x-1)$. They are coprime, so their product $10^k$ divides it too (the injectivity step in the proof of Theorem~\ref{thm:crt}). By Theorem~\ref{thm:crt} each pair of conditions is one class modulo $10^k$, and different pairs give different classes. The pair $(0,0)$ gives $0$, the pair $(1,1)$ gives $1$, the pair $(0,1)$ gives $e_k$, and $1-e_k$ is $1$ modulo $2^k$ and $0$ modulo $5^k$.
+\end{proof}
+
+Three things in Figure~\ref{c3:fig:automorphic} now have reasons.
+
+\emph{The count never grows.} There are four solutions for every $k$, because there are two choices at each of the two primes.
+
+\emph{Old digits are kept.} Reduce $e_{k+1}$ modulo $10^k$. It is still $0$ modulo $2^k$ and $1$ modulo $5^k$, so it is $e_k$. The $k$-digit answer is the tail of the $(k+1)$-digit answer. That is why the digit-by-digit search never had to start over.
+
+\emph{The two columns add to $10^k+1$.} The two mixed solutions are $e_k$ and $1-e_k$, so they add to $1$ modulo $10^k$. As integers between $2$ and $10^k-1$, their sum lies strictly between $1$ and $2\cdot10^k$, so it is $10^k+1$. For $k=3$: $376+625=1001$.
+
+One more connection. The worked example on $2^{100}$ found a number that is $0$ modulo $4$ and $1$ modulo $25$, and it was $76=e_2$. Every power $2^{20j}$ with $j\ge1$ has those two remainders, so it ends in $76$; already $2^{20}=1048576$ does. Finally, the mixed solutions multiply to $0$: $376\cdot625=235000\equiv0\pmod{1000}$. Like $2\cdot3$ modulo $6$, they are two nonzero classes with product zero. That can only happen when the modulus is not prime.
+
+\subsection*{Try it, then take a hint}
+\begin{enumerate}[label=(\arabic*)]
+\item Find the four solutions of $x^2\equiv x\pmod{12}$. \emph{Hint:} $12=4\cdot3$; look for the class that is $0$ modulo $4$ and $1$ modulo $3$.
+\item How many solutions does $x^2\equiv x$ have modulo $30$? Modulo $n$, in general? Exercise~\ref{c3:ex:idempotents} asks for the count.
+\item Show that $5^{2^k}$ ends in the $k$ digits of $1-e_k$. Exercise~\ref{c3:ex:five-powers} does this with one induction.
+\end{enumerate}
+For (1), the answers are $0$, $1$, $4$ and $9$. Check: $16\equiv4$ and $81\equiv9\pmod{12}$. For (2), $30=2\cdot3\cdot5$ gives two choices at each of three primes, so $2^3=8$ solutions.
+
+\section*{What this chapter prepares}
+Remainders form a world of their own, $\Z/n\Z$, where you add and multiply as usual and divide by $a$ exactly when $\gcd(a,n)=1$. Three results carry the weight. Euler's theorem, $a^{\varphi(n)}\equiv1$, turns a huge exponent into a small one. The Chinese remainder theorem splits a modulus into coprime prime powers, solves the problem on each piece, and glues the answers back together. Hensel's lemma lifts a simple root from modulo $p$ to every power of $p$. The workshop put the second one to work. The modulus $10^k$ split into $2^k$ and $5^k$, each piece allowed two answers, and gluing gave four.
+
+\noindent\emph{The next question.} One count appeared again and again: $\varphi(n)$, the number of units modulo $n$. We showed that it is multiplicative, $\varphi(mn)=\varphi(m)\varphi(n)$ for coprime $m$ and $n$, and that its values over the divisors of $n$ add up to $n$. Many other counts behave the same way, such as the number of divisors and their sum. The next chapter studies these arithmetic functions together, and a new one, the M\"obius function, which undoes a sum over divisors. With it you can answer a concrete question. Of the $144$ pairs $(a,b)$ with $1\le a,b\le12$, exactly $91$ have $\gcd(a,b)=1$. As $12$ is replaced by larger and larger $N$, the fraction of coprime pairs approaches $6/\pi^2\approx0.608$. The next chapter explains where that number comes from.
 
 \section{Exercises}
 
@@ -595,6 +847,40 @@ If $p\mid c$, all the summands equal $1$. Otherwise $z=e(c/p)\ne1$ but $z^p=1$, 
 \end{enumerate}
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c3:ex:nines}
+\emph{What casting out nines can and cannot see.}
+\begin{enumerate}[label=(\alph*)]
+\item Someone claims that $4237\cdot8519=36095103$. Show by casting out nines that the claim is false.
+\item The true product is $36095003$. A tired clerk copies it as $36059003$, swapping two neighbouring digits. Show that casting out nines passes the wrong answer, but that the alternating digit sum of Exercise~\ref{ex:digits}, modulo $11$, catches it.
+\item Show that swapping two different neighbouring digits of a number never changes its remainder modulo $9$, and always changes its remainder modulo $11$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c3:ex:isbn}
+\emph{A check digit that uses a field.} An old-style ISBN is a string of ten digits $d_1d_2\cdots d_{10}$, where the last one may also be $10$, written X. It is valid when
+\[
+10d_1+9d_2+8d_3+\dots+2d_9+1d_{10}\equiv0\pmod{11}.
+\]
+\begin{enumerate}[label=(\alph*)]
+\item Check that $0\,306\,40615\,2$ is valid.
+\item Show that changing any one digit of a valid string gives an invalid one.
+\item Show that exchanging two different digits, in any two positions, gives an invalid string.
+\item Explain why the same weights modulo $10$ would let some single-digit errors through.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c3:ex:idempotents}
+Let $n\ge1$ have exactly $r$ distinct prime factors. Show that $x^2\equiv x\pmod n$ has exactly $2^r$ solutions modulo $n$. List the solutions for $n=30$, and check one of the non-obvious ones by squaring it.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c3:ex:five-powers}
+\emph{A formula for the numbers of the workshop.}
+\begin{enumerate}[label=(\alph*)]
+\item Show by induction on $k\ge0$ that $5^{2^k}\equiv1\pmod{2^{k+2}}$.
+\item Deduce that for every $k\ge1$ the last $k$ digits of $5^{2^k}$ are the solution of $x^2\equiv x\pmod{10^k}$ that ends in $5$. Check this for $k=3$ and $k=4$.
+\end{enumerate}
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:last2}
@@ -695,6 +981,22 @@ and complete the squares modulo $5$.
 (a) Substitute $x\mapsto-x$, and $x\mapsto bx$. (b) Sum over $a$ first. (c) Do not attack $K(a)^4$ directly: compute $\sum_{a,b}|K(a,b)|^4$ in two
 ways, once with (a) and once by summing over $a$ and $b$ first, which counts solutions of $x_1+x_2=x_3+x_4$, $\bar x_1+\bar x_2=\bar x_3+\bar x_4$.
 (d) One term of a sum of non-negative terms is at most the sum.
+\end{hint}
+
+\begin{hint}{c3:ex:nines}
+Reduce each factor by its digit sum, multiply the two remainders, and compare with the digit sum of the claimed product. For (c), write the two neighbouring digits as $a\cdot10^{i+1}+b\cdot10^i$ and subtract the swapped version.
+\end{hint}
+
+\begin{hint}{c3:ex:isbn}
+For (b), a change of one digit changes the weighted sum by $w(d'-d)$, where $w$ is the weight. Neither factor is a multiple of $11$. Why is the product not one either? For (c), find the change in the sum and factor it. For (d), look at the weight $2$ and a change of $5$ in a digit.
+\end{hint}
+
+\begin{hint}{c3:ex:idempotents}
+Follow the workshop. For each prime power $p^a$ that divides $n$ exactly, $p^a$ divides $x$ or $x-1$. Then glue the choices with the Chinese remainder theorem, one prime power at a time.
+\end{hint}
+
+\begin{hint}{c3:ex:five-powers}
+(a) Write $5^{2^k}=1+2^{k+2}m$ and square both sides. (b) A power $5^{2^k}$ is divisible by $5^k$ because $2^k\ge k$. Which of the four solutions is $0$ modulo $5^k$ and $1$ modulo $2^k$?
 \end{hint}
 
 \section{Solutions}
@@ -826,7 +1128,7 @@ P(a+Mt)=c\left(1+\frac{M}{c}tR(Mt)\right).
 \]
 The factor $H(t)=1+(M/c)tR(Mt)$ is a nonconstant polynomial with integer coefficients, since $M/c=\pm p_1\cdots p_r$ and $P$ is nonconstant. For some sufficiently large $t\ge0$, $|H(t)|>1$. In particular $P(a+Mt)\ne0$. Choose a prime $q\mid H(t)$. Then $q\mid P(a+Mt)$, so $q$ must be one of the $p_i$. But $H(t)\equiv1\pmod{p_i}$ for every $i$, a contradiction. Hence infinitely many distinct primes divide nonzero values of $P$ on nonnegative integers.
 
-\tools Volume~2 (primes and congruences); Volume~1 (nonzero polynomials have finitely many roots).
+\tools Chapters~\ref{ch:primes} and~\ref{ch:congruences} (primes and congruences); Volume~1 (nonzero polynomials have finitely many roots).
 \leads This is Schur's theorem. The distribution of primes dividing polynomial values is a later topic; whether $n^2+1$ itself is prime for infinitely many $n$ remains open.
 \end{solution}
 
@@ -852,13 +1154,13 @@ agrees with the given function $f$ everywhere and has degree at most $p-1$. If a
 
 For $f(x)=x^3$ over $\mathbb F_5$, the inverse map is also $x\mapsto x^3$: Fermat gives $x^9=x$ for every nonzero $x$, and the equality holds at $0$ too. Thus the map is a bijection. Reducing powers with $x^5=x$, we obtain representative polynomials $X^3$, $X^2$ and $X$ for $f,f^2,f^3$; their degrees are at most $3$.
 
-\tools Volume~2 (Fermat and power sums); Volume~1 (polynomial root bound).
+\tools Fermat's theorem and the power sums of this chapter; Volume~1 (polynomial root bound).
 \leads These are the elementary building blocks of permutation-polynomial theory. Hermite's criterion supplies a converse with an additional root condition.
 \end{solution}
 
 \begin{solution}{pb:aks}
 \idea Expand with the binomial theorem: the identity holds if and only if $n$ divides all the binomial coefficients $\binom nk$,
-$0<k<n$, and $a^n-a$. For a prime this is Volume~2. For a composite, one coefficient escapes, and the natural candidate is
+$0<k<n$, and $a^n-a$. For a prime both hold: Fermat's theorem gives the last one. For a composite, one coefficient escapes, and the natural candidate is
 $\binom nq$ for a prime factor $q$: its $q$-adic valuation is easy to compute.
 
 \writeup Expand the polynomial difference:
@@ -875,7 +1177,7 @@ Now suppose $n$ is composite. Choose a prime divisor $q$ and let $q^k$ be the ex
 only the first of the $q$ consecutive numerator factors is divisible by $q$, and its valuation is $k$. The denominator has valuation $v_q(q!)=1$, so
 $v_q(\binom nq)=k-1$. Since $\gcd(a,n)=1$, multiplying by $a^{n-q}$ does not add a factor of $q$. The coefficient of $X^q$ is therefore not divisible by $q^k$, hence not by $n$. The congruence fails for every composite $n$.
 
-\tools Volume~2 (valuations, binomial coefficients and Fermat's theorem).
+\tools Valuations and binomial coefficients (Chapter~\ref{ch:divisibility}); Fermat's theorem.
 \leads The direct polynomial criterion is exact but not efficient: it has too many coefficients. AKS introduced a way to test a related polynomial congruence in a much smaller quotient ring.
 \end{solution}
 
@@ -926,7 +1228,7 @@ The ratio of the two binomial coefficients is
 \]
 Therefore $\binom{2p}{p}=2\binom{2p-1}{p-1}\equiv2\pmod{p^3}$.
 
-\tools Volume~2 (modular inverses); Volume~1 (symmetric polynomials).
+\tools Modular inverses; Volume~1 (symmetric polynomials).
 \leads Wolstenholme's theorem is an early example of a binomial congruence whose modulus is much higher than the first power of a prime.
 \end{solution}
 
@@ -960,7 +1262,7 @@ Apply the induction hypothesis to the two surviving terms. Pascal's identity the
 \]
 This completes the induction.
 
-\tools Volume~1 (Vandermonde and Pascal identities); Volume~2 (binomial divisibility).
+\tools Volume~1 (Vandermonde and Pascal identities); $p\mid\binom pj$ for $0<j<p$.
 \leads The mod-$p^2$ congruence is an elementary entry point to stronger congruences of binomial coefficients in $p$-adic arithmetic.
 \end{solution}
 
@@ -1309,8 +1611,8 @@ p(5m+4)\equiv0\pmod5
 \]
 
 \tools Volume~1 (finite polynomial multiplication, roots
-of unity and geometric sums); Volume~2 (congruences,
-quadratic residues modulo $5$ by direct enumeration).
+of unity and geometric sums); congruences from this
+chapter, with the squares modulo $5$ found by direct enumeration.
 All formal-series rules and both required product
 identities were established inside this solution.
 \leads This argument turns an integer congruence into
@@ -1379,8 +1681,70 @@ The trivial triangle inequality gives $|K(a)|\le p-1$. For $p=3$, the fourth-mom
 
 Part (b) alone gives $|K(a)|\le\sqrt{p^2-p}$. This is larger than $p-1$, since $p^2-p-(p-1)^2=p-1>0$, so that second-moment bound is weaker than the triangle inequality. For $p\ge5$ the displayed fourth-moment bound improves both. At $p=3$, its rounded form $1.19p^{3/4}$ improves neither. Keeping the exact moment from (c) gives $18^{1/4}\approx2.060$: better than $\sqrt6$, but still above the trivial bound $2$.
 
-\tools Volume~2 (finite-field inverses); Volume~1 (quadratic roots and finite sums).
+\tools Inverses in $\mathbb F_p$; Volume~1 (quadratic roots and finite sums).
 \leads Kloosterman introduced these sums in 1926. Their sharper bound of size $2\sqrt p$ follows from deeper algebraic geometry; the fourth moment is an accessible glimpse of cancellation without those tools.
+\end{solution}
+
+\begin{solution}{c3:ex:nines}
+\idea Casting out nines replaces every number by its remainder modulo $9$. A correct product must pass, because remainders multiply (Proposition~\ref{prop:ringZn}). A wrong product passes only if its error is a multiple of $9$. Swapping two neighbouring digits makes an error of exactly that kind.
+\writeup (a) The digit sums give $4237\equiv4+2+3+7=16\equiv7$ and $8519\equiv8+5+1+9=23\equiv5\pmod9$. A correct product is $\equiv7\cdot5=35\equiv8$. The claim has digit sum $3+6+0+9+5+1+0+3=27\equiv0$. Since $0\not\equiv8$, the claim is false.
+
+(b) The numbers $36095003$ and $36059003$ have the same digits, so the same digit sum $26\equiv8$. Both pass the test modulo $9$. Now use alternating sums, starting from the units digit. For the true product, $3-0+0-5+9-0+6-3=10$. For the copy, $3-0+0-9+5-0+6-3=2$. The remainders modulo $11$ differ, so at most one of the two numbers is the product, and the check catches the copy.
+
+(c) Let the neighbouring digits be $a$ in place $10^{i+1}$ and $b$ in place $10^i$, with $a\ne b$. Their contribution changes from $10^{i+1}a+10^ib$ to $10^{i+1}b+10^ia$, so the number changes by
+\[
+(10^{i+1}-10^i)(a-b)=9\cdot10^i(a-b).
+\]
+This is a multiple of $9$, so the remainder modulo $9$ never changes. Modulo the prime $11$, the factors $9$ and $10^i$ are units, and $a-b$ lies between $-9$ and $9$ and is not $0$, so it is not a multiple of $11$. A product of three nonzero classes in the field $\Z/11\Z$ is nonzero. So the remainder modulo $11$ always changes.
+\end{solution}
+
+\begin{solution}{c3:ex:isbn}
+\idea Every weight from $1$ to $10$ is a unit modulo the prime $11$, and so is every nonzero difference of two digits. In a field a product of nonzero elements is nonzero. That single fact catches both kinds of error.
+\writeup (a) The weighted sum is
+\[
+10\cdot0+9\cdot3+8\cdot0+7\cdot6+6\cdot4+5\cdot0+4\cdot6+3\cdot1+2\cdot5+1\cdot2=132=12\cdot11,
+\]
+so the string is valid.
+
+(b) Suppose the digit with weight $w$ changes from $d$ to $d'\ne d$. The weighted sum changes by $w(d'-d)$. Here $1\le w\le10$ and $0<|d'-d|\le10$, so neither factor is divisible by $11$. Since $11$ is prime, Euclid's lemma says that $11$ does not divide the product. The new sum is not $\equiv0$, and the string is invalid.
+
+(c) Exchange the digits $d_i\ne d_j$ in positions $i<j$, with weights $w_i=11-i$ and $w_j=11-j$. The sum changes from $w_id_i+w_jd_j$ to $w_id_j+w_jd_i$, a change of
+\[
+(w_i-w_j)(d_j-d_i)=(j-i)(d_j-d_i).
+\]
+Both factors lie between $-10$ and $10$ and are nonzero. As in (b), $11$ does not divide the product, so the string becomes invalid.
+
+(d) Modulo $10$, the digit with weight $2$ could change by $5$, say from $0$ to $5$. The sum changes by $2\cdot5=10\equiv0\pmod{10}$, so the error is invisible. The weight $10$ is even worse: it is $\equiv0$, so the first digit would not be checked at all. The modulus $10$ fails because $\Z/10\Z$ is not a field.
+\end{solution}
+
+\begin{solution}{c3:ex:idempotents}
+\idea The congruence says $n\mid x(x-1)$, and $x$ and $x-1$ share no factor. So each prime power in $n$ goes wholly into one of the two factors. That is one choice out of two for each prime, and the Chinese remainder theorem turns each list of choices into one class.
+\writeup Write $n=p_1^{a_1}\cdots p_r^{a_r}$. If $n=1$ then $r=0$, and there is $2^0=1$ class modulo $1$, which solves the congruence. Now let $r\ge1$.
+
+First, $x^2\equiv x\pmod n$ holds exactly when it holds modulo every $p_i^{a_i}$. One direction is clear, since each $p_i^{a_i}$ divides $n$. For the other, the prime powers are pairwise coprime, and if each divides $x(x-1)$ then so does their product, as in the injectivity step of Theorem~\ref{thm:crt} applied $r-1$ times.
+
+Next, solve modulo one prime power $q=p^a$. Since $\gcd(x,x-1)=1$, the prime $p$ divides at most one of the two factors. If $p\nmid x$, then $\gcd(q,x)=1$ and Euclid's lemma gives $q\mid x-1$. Otherwise $p\mid x$, so $p\nmid x-1$ and $q\mid x$. So $x\equiv0$ or $x\equiv1\pmod q$, and both work. These two classes are different, because $q\ge2$.
+
+Finally, apply the Chinese remainder theorem $r-1$ times, as in the solution of Exercise~\ref{ex:sqrt1}(b). Each of the $2^r$ lists of choices, one of $0$ or $1$ for each prime power, gives exactly one class modulo $n$, and different lists give different classes. So there are exactly $2^r$ solutions.
+
+For $n=30=2\cdot3\cdot5$, $r=3$ and there are $8$ solutions:
+\[
+0,\ 1,\ 6,\ 10,\ 15,\ 16,\ 21,\ 25.
+\]
+For example $6$ is $0$ modulo $2$ and modulo $3$, and $1$ modulo $5$. Check: $6^2=36\equiv6\pmod{30}$. Also $16^2=256=8\cdot30+16$.
+\end{solution}
+
+\begin{solution}{c3:ex:five-powers}
+\idea Squaring a number that is $1$ more than a multiple of $2^{j}$ gives a number that is $1$ more than a multiple of $2^{j+1}$. Start from $5=1+4$ and square $k$ times. Meanwhile the powers of $5$ pile up much faster than $5^k$ needs.
+\writeup (a) For $k=0$ the claim is $5\equiv1\pmod4$, which is true. Suppose $5^{2^k}=1+2^{k+2}m$ for an integer $m$. Squaring,
+\[
+5^{2^{k+1}}=\bigl(1+2^{k+2}m\bigr)^2=1+2^{k+3}m+2^{2k+4}m^2.
+\]
+Since $2k+4\ge k+3$, both terms after the $1$ are multiples of $2^{k+3}$. So $5^{2^{k+1}}\equiv1\pmod{2^{k+3}}$, which is the claim for $k+1$.
+
+(b) Let $k\ge1$ and $y=5^{2^k}$. By (a), $y\equiv1\pmod{2^{k+2}}$, hence $y\equiv1\pmod{2^k}$. Also $2^k\ge k$ (by induction: $2^1=2\ge1$, and $2^{k+1}=2\cdot2^k\ge2k\ge k+1$), so $5^k$ divides $y$. So $y$ is $1$ modulo $2^k$ and $0$ modulo $5^k$. By the proposition in the workshop, the class of $y$ modulo $10^k$ is the solution $1-e_k$. It ends in $5$, because it is odd and divisible by $5$.
+
+For $k=3$, $5^8=390625$ ends in $625$. For $k=4$, $5^{16}=152587890625$ ends in $0625$. Both match Figure~\ref{c3:fig:automorphic}.
 \end{solution}
 
 \section*{Sources and further reading}

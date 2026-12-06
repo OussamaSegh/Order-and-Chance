@@ -1,15 +1,18 @@
 \chapter{Arithmetic Functions}\label{ch:functions}
 
 \begin{center}\itshape
-Choose two integers independently and uniformly from $1,\ldots,N$.\\
-As $N$ grows, their probability of being coprime tends to $\dfrac6{\pi^2}\approx0.608$.
+Pick two whole numbers at random from $1,\ldots,N$. How often do they share no common factor?\\
+As $N$ grows, the answer tends to $\dfrac6{\pi^2}\approx0.608$.
 \end{center}
 
-The divisors of $12$ are $1,2,3,4,6,12$. We can count them, add them, or ask which are prime to a chosen number. A single integer has several natural measurements. An \emph{arithmetic function} is a rule that assigns a number to each positive integer, and the prime factorisation often makes that rule easy to calculate.
+Take a pencil and list the divisors of $12$: they are $1,2,3,4,6,12$. There are six of them, and they add up to $28$. Four of the numbers from $1$ to $12$ share no factor with $12$, namely $1,5,7,11$. So the one number $12$ gives three answers: $6$, $28$ and $4$.
 
-Not all such functions respect products. For coprime integers $a,b$, each divisor of $ab$ is uniquely a product of a divisor of $a$ and a divisor of $b$. That is why the divisor-count function satisfies $\tau(ab)=\tau(a)\tau(b)$ when $\gcd(a,b)=1$. The hypothesis matters: $\tau(4)=3$, not $\tau(2)^2=4$.
+Each of these answers is a rule that takes a positive integer and returns a number. Such a rule is called an \emph{arithmetic function}. The three above have names: $\tau(n)$ counts the divisors of $n$, $\sigma(n)$ adds them, and $\varphi(n)$ counts the numbers up to $n$ that are coprime to $n$. Their values jump about. Yet each one is easy to compute once you know the prime factorisation, and this chapter explains why.
 
-A second operation turns a function into the sum of its values over all divisors. M\"obius inversion runs that operation backwards, the way subtraction undoes addition. With it we can count the visible trees in an orchard. Choose a pair $(a,b)$ uniformly from $\{1,\ldots,N\}^2$, count the coprime pairs, and let $N$ grow.
+The chapter needs three tools. The first is \emph{multiplicativity}: a function that splits across coprime factors can be computed one prime at a time. The second is \emph{Dirichlet convolution}, a way to multiply two arithmetic functions by summing over divisors. The third is \emph{M\"{o}bius inversion}, which undoes a sum over divisors the way subtraction undoes addition. With them we find every even perfect number, estimate how many divisors a typical number has, and answer the question in the epigraph. August Ferdinand M\"{o}bius published the inversion formula in 1832, in a paper on inverting series.
+\portrait{mobius}{August Ferdinand M\"{o}bius (1790--1868). He published the inversion formula of this chapter in 1832; his strip came much later. Engraving by Adolf Neumann, about 1850. Public domain, via Wikimedia Commons.}
+
+The epigraph is about trees in an orchard. Plant a tree at every point $(a,b)$ with $1\le a,b\le N$, and stand at the origin. You see the tree at $(a,b)$ exactly when no other tree stands in front of it on the same line of sight. That happens when $\gcd(a,b)=1$: if $d=\gcd(a,b)>1$, the tree at $(a/d,b/d)$ blocks the view. Figure~\ref{fig:orchard} draws the case $N=12$.
 
 \begin{figure}[ht]
 \centering
@@ -22,7 +25,7 @@ fraction $91/144$ is about $0.632$, not yet the limiting $6/\pi^2$.}
 \label{fig:orchard}
 \end{figure}
 
-Figure~\ref{fig:ch04-coprime-ratio} repeats the count for every square up to $N=100$. The fraction jumps about at first, then settles just above $6/\pi^2$. Exercise~\ref{ex:coprimeprob} proves that this is the limit.
+Figure~\ref{fig:ch04-coprime-ratio} repeats the count for every square up to $N=100$. The fraction jumps about at first, then settles just above $6/\pi^2$. Exercise~\ref{ex:coprimeprob} proves that this is the limit. The proof is a M\"{o}bius inversion, followed by one infinite sum.
 
 \begin{figure}[ht]
 \centering
@@ -34,23 +37,46 @@ $6/\pi^2$ is where they are heading.}
 \label{fig:ch04-coprime-ratio}
 \end{figure}
 
-\noindent\emph{What carries forward.} The congruences chapter showed that $\varphi(n)$ counts the classes that have an inverse modulo $n$. We now study that count alongside the number and the sum of divisors. Volume~1's inclusion--exclusion returns as the M\"obius function, and the same prime-power splitting that rebuilt a residue in the Chinese remainder theorem will rebuild a multiplicative function.
+\noindent\emph{What carries forward.} The congruences chapter showed that $\varphi(n)$ counts the classes that have an inverse modulo $n$. Here that count sits beside the number and the sum of divisors. Volume~1's inclusion--exclusion returns as the M\"obius function. The Chinese remainder theorem rebuilt a residue from its pieces modulo prime powers; the same splitting will rebuild a multiplicative function from its values at prime powers.
 
 \section{Multiplicative functions}
 
-Count the divisors of $12=2^2\cdot3$. We may choose one of three powers of $2$ and one of two powers of $3$, giving $3\cdot2=6$ divisors. The product works because the prime powers are coprime. A multiplicative arithmetic function is one whose values split in just this way across coprime factors.
+Count the divisors of $12=2^2\cdot3$ without listing them. A divisor uses $2^0$, $2^1$ or $2^2$, and then $3^0$ or $3^1$. That is $3$ choices, then $2$ choices, so $3\cdot2=6$ divisors. The product works because the two prime powers $4$ and $3$ share no prime. A divisor of $12$ is a divisor of $4$ times a divisor of $3$, in exactly one way.
 
-An \emph{arithmetic function} is a map $f:\N^*\to\C$. It is \emph{multiplicative} if $f(1)=1$ and $f(mn)=f(m)f(n)$ whenever $\gcd(m,n)=1$, and \emph{completely multiplicative} if this holds for all $m,n$. A multiplicative function is determined by its values on prime powers:
-if $n=\prod_{i=1}^r p_i^{a_i}$, then $f(n)=\prod_{i=1}^r f(p_i^{a_i})$,
-because those prime powers are pairwise coprime. The empty product at $n=1$
-is $1$.
+Figure~\ref{c4:fig:divisor-dots} shows every divisor of every $n$ up to $24$ as a dot above $n$. A prime gets two dots, $1$ and itself. The number $12$ gets six and $24$ gets eight. The heights of the columns jump, but the next example shows that they jump by a rule.
 
-\paragraph{The coprimality clause earns its keep.}
-For example, $\tau(2)=2$ and $\tau(3)=2$, so $\tau(6)=4$. But
-$\tau(4)=3\ne\tau(2)^2$. A multiplicative function behaves independently at
-different primes; it need not behave independently at repeated copies of the
-same prime. It is tempting to erase ``coprime'' from the definition, and the
-number $4$ is waiting patiently to catch us.
+\begin{figure}[ht]
+\centering
+\fig{c04-divisor-dots}
+\caption{A dot at height $d$ above $n$ whenever $d$ divides $n$, for $n\le24$. The column above $n$ has $\tau(n)$ dots. Primes (rust) have just $1$ and $n$; the ochre columns $12$ and $24$ are the tallest. Every column ends on the diagonal $d=n$.}
+\label{c4:fig:divisor-dots}
+\end{figure}
+
+\begin{examplex}[three measurements of $12$, $35$ and $420$]
+For $12=2^2\cdot3$ the divisors are $1,2,3,4,6,12$, so $\tau(12)=6$ and $\sigma(12)=28$. The numbers up to $12$ coprime to $12$ are $1,5,7,11$, so $\varphi(12)=4$.
+
+For $35=5\cdot7$ the divisors are $1,5,7,35$, so $\tau(35)=4$ and $\sigma(35)=48$. A number up to $35$ fails to be coprime to $35$ when it is one of the $7$ multiples of $5$ or one of the $5$ multiples of $7$; only $35$ is both. So $\varphi(35)=35-7-5+1=24$.
+
+Now take $420=12\cdot35$. A longer count gives $\tau(420)=24$, $\sigma(420)=1344$ and $\varphi(420)=96$. Compare:
+\[
+6\cdot4=24,\qquad 28\cdot48=1344,\qquad 4\cdot24=96.
+\]
+Each measurement of $420$ is the product of the measurements of $12$ and $35$. The two factors share no prime.
+\end{examplex}
+
+\begin{think}
+Does the product rule need the factors to be coprime? Test it on $4=2\cdot2$. Predict $\tau(4)$ and $\varphi(4)$ from $\tau(2)$ and $\varphi(2)$, then count directly.
+\end{think}
+
+It does need coprimality. Here $\tau(2)=2$, but $\tau(4)=3$, not $2\cdot2=4$: the divisors of $4$ are $1,2,4$, and the guess $2\cdot2$ would count the divisor $2$ twice. Likewise $\varphi(2)=1$ but $\varphi(4)=2$, not $1$. The product rule is a statement about different primes. It says nothing about repeated copies of the same prime. That is why the word ``coprime'' sits in the definition below.
+
+An \emph{arithmetic function} is a map $f:\N^*\to\C$. It is \emph{multiplicative} if $f(1)=1$ and $f(mn)=f(m)f(n)$ whenever $\gcd(m,n)=1$. It is \emph{completely multiplicative} if $f(mn)=f(m)f(n)$ for all $m,n$, coprime or not.
+
+A multiplicative function is fixed by its values on prime powers. Write $n=\prod_{i=1}^r p_i^{a_i}$ with distinct primes $p_i$. The prime powers $p_i^{a_i}$ are pairwise coprime, so peeling them off one at a time gives
+\[
+f(n)=\prod_{i=1}^r f(p_i^{a_i}).
+\]
+For $n=1$ the product is empty, and its value is $1$, which matches $f(1)=1$. For $n=360=2^3\cdot3^2\cdot5$ the rule reads $f(360)=f(8)f(9)f(5)$. So a multiplicative function is a table of values at prime powers, nothing more.
 
 \begin{reminder}[From Volume 1: inclusion--exclusion]
 Volume~1 proved inclusion--exclusion by counting each object with alternating signs. Apply it to the integers from $1$ through $6$: exclude the three multiples of $2$ and the two multiples of $3$, but add the common multiple $6$ back once. Exactly $1$ and $5$ remain, so
@@ -75,23 +101,52 @@ $\mathbf 1(n)=1$; $\operatorname{id}(n)=n$; $\varepsilon(n)=1$ if $n=1$ and $0$ 
 $\tau(n)$, the number of divisors; $\sigma(n)$, their sum; Euler's $\varphi$ (Chapter~\ref{ch:congruences});
 and the \emph{M\"obius function}\label{sym:mu} $\mu(n)=(-1)^k$ if $n$ is a product of $k$ distinct primes, $\mu(n)=0$ if $n$ is divisible by a prime square.
 \end{example}
-For $\mathbf 1$, $\operatorname{id}$, $\varepsilon$ this is clear. For $\mu$: if $\gcd(m,n)=1$, $mn$ is divisible by a prime square iff $m$ or $n$ is, and otherwise the primes of $mn$ are those of $m$ together with those of $n$. For $\varphi$: by the Chinese remainder theorem, the units of $\Z/mn\Z$ correspond to pairs of units (Chapter~\ref{ch:congruences}). For $\tau$ and $\sigma$, see below.
 
-\begin{examplex}[reading $\tau$ and $\sigma$ off the primes]
-For $n=12=2^2\cdot 3$, the positive divisors are $1,2,4,3,6,12$, so $\tau(12)=6$ and $\sigma(12)=28$.
-The formulas $\tau(2^2\cdot 3)=(2+1)(1+1)$ and $\sigma(2^2)\sigma(3)=(1+2+4)(1+3)$ give the same numbers, and they use coprimeness of $4$ and $3$.
-The same formulas at $4=2^2$ give $\tau(4)=3$, which is not $\tau(2)^2=4$.
+Here is why each one is multiplicative. Take $\gcd(m,n)=1$ throughout.
+
+For $\mathbf 1$, $\operatorname{id}$ and $\varepsilon$ you can check it at sight: $1=1\cdot1$, $mn=m\cdot n$, and $mn=1$ exactly when $m=n=1$.
+
+For $\mu$, a prime square divides $mn$ exactly when it divides $m$ or $n$, because a prime of $mn$ belongs to only one of the two factors. If neither has a square factor, the primes of $mn$ are those of $m$ together with those of $n$, and the signs multiply. For instance $\mu(15)=\mu(3)\mu(5)=(-1)(-1)=1$.
+
+For $\varphi$, the Chinese remainder theorem pairs each unit modulo $mn$ with one unit modulo $m$ and one unit modulo $n$ (Chapter~\ref{ch:congruences}). So $\varphi(mn)=\varphi(m)\varphi(n)$.
+
+For $\tau$ and $\sigma$, the proof comes in the next section, where both turn out to be divisor sums of simpler functions.
+
+\begin{examplex}[reading $\tau$ and $\sigma$ off the primes of $45$]
+Take $45=9\cdot5$. The divisors of $9$ are $1,3,9$ and those of $5$ are $1,5$. Multiply each divisor of $9$ by each divisor of $5$:
+\[
+1,\ 3,\ 9,\qquad 5,\ 15,\ 45.
+\]
+These are all six divisors of $45$, each made once. So $\tau(45)=3\cdot2=\tau(9)\tau(5)$. Adding them row by row gives $\sigma(45)=(1+3+9)(1+5)=13\cdot6=78=\sigma(9)\sigma(5)$. The two rows are the reason the product rule works, and the next section turns them into a proof.
 \end{examplex}
 
 \begin{examplex}[the M\"obius function on $12$ and on $30$]
 Since $12$ is divisible by $4$, one has $\mu(12)=0$.
 Since $30=2\cdot 3\cdot 5$ is a product of three distinct primes, $\mu(30)=-1$.
-And $\mu(1)=1$, the empty product. They illustrate repeated primes, a squarefree product and the empty product.
+And $\mu(1)=1$: the number $1$ is a product of no primes, so $k=0$ and $(-1)^0=1$.
 \end{examplex}
 
 \section{Dirichlet convolution and M\"obius inversion}
 
-Suppose $F(n)$ is the sum of a function $f(d)$ over all positive divisors $d$ of $n$. Could you recover $f$ if you knew all the values of $F$? Yes. Start at $n=1$, where $F(1)=f(1)$, and subtract contributions from proper divisors for larger $n$. Möbius inversion packages those repeated subtractions into one formula. Dirichlet convolution is the multiplication under which the constant function $1$ and the Möbius function undo one another.
+Many arithmetic functions are built as sums over divisors. The divisor count adds $1$ over the divisors, and $\sigma$ adds $d$ over them. Chapter~\ref{ch:congruences} proved a third: $\varphi(d)$ added over the divisors $d$ of $n$ gives $n$. So it is natural to ask the reverse question. If you know the divisor sums of a function, can you get the function back?
+
+\begin{examplex}[recovering a function from its divisor sums]
+Suppose all you know about a function $f$ is that its values over the divisors of each $n$ add up to $n$:
+\[
+\sum_{d\mid n}f(d)=n\qquad(n\ge1).
+\]
+Recover $f$ one value at a time, starting from $n=1$.
+At $n=1$ the only divisor is $1$, so $f(1)=1$.
+At $n=2$ we have $f(1)+f(2)=2$, so $f(2)=1$.
+At $n=3$, $f(1)+f(3)=3$, so $f(3)=2$.
+At $n=4$, $f(1)+f(2)+f(4)=4$, so $f(4)=2$.
+At $n=5$, $f(5)=5-1=4$.
+At $n=6$, $f(6)=6-f(1)-f(2)-f(3)=6-1-1-2=2$.
+
+The values $1,1,2,2,4,2$ are $\varphi(1),\dots,\varphi(6)$. Each step was forced, so the divisor sums determine $f$ completely, and here $f=\varphi$. But each step used every earlier value. At $n=12$ you would subtract five earlier values, each of which came from its own chain of subtractions.
+\end{examplex}
+
+M\"{o}bius inversion does all these subtractions at once. It writes $f(n)$ directly in terms of the divisor sums, with coefficients $+1$, $-1$ and $0$. To state it we need a way to multiply two arithmetic functions. That multiplication is Dirichlet convolution, and under it the constant function $\mathbf 1$ and the M\"{o}bius function $\mu$ undo one another.
 
 \begin{definition}
 The \emph{Dirichlet convolution} of $f$ and $g$ is $(f*g)(n)=\displaystyle\sum_{d\mid n}f(d)\,g\!\left(\frac nd\right)=\sum_{ab=n}f(a)g(b)$.
@@ -166,10 +221,14 @@ $\tau(12)=6$. In contrast, ordinary pointwise multiplication would give
 $\mathbf1(12)\mathbf1(12)=1$. There are two multiplications on our desk;
 only the star means convolution.
 
-Why is $\varepsilon$ the identity? In $(f*\varepsilon)(n)$ every summand
-vanishes except the one with $n/d=1$, leaving $f(n)$. Why is associativity
-legitimate? For a fixed $n$ there are only finitely many triples $abc=n$,
-so changing the order of summation involves no convergence question.
+Figure~\ref{c4:fig:factor-pairs} puts the six ordered pairs on the curve $ab=12$. Each lattice point on the curve is one term of the convolution. The picture is symmetric across the diagonal, which is why $f*g=g*f$: swapping the roles of $f$ and $g$ reflects the points.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-factor-pairs-12}
+\caption{The six ordered pairs $(a,b)$ with $ab=12$ lie on the hyperbola $ab=12$. Each one is a term $f(a)g(b)$ of $(f*g)(12)$. The points $(3,4)$ and $(4,3)$ are different terms. Reflecting in the diagonal swaps $f$ and $g$ and leaves the set of points unchanged.}
+\label{c4:fig:factor-pairs}
+\end{figure}
 
 \begin{think}
 Compute $\sum_{d\mid n}\mu(d)$ for $n=1,2,\dots,12$. Make a guess, then explain it for $n=p^a$, and for $n=pq$ with two distinct primes. Why should multiplicativity then finish the job?
@@ -182,11 +241,13 @@ $\mu*\mathbf 1=\varepsilon$. Consequently, for arithmetic functions $f,g$:
 \]
 \end{theorem}
 \begin{proof}
-$\mu*\mathbf 1$ is multiplicative, and at a prime power $p^a$ with $a\ge1$ it equals $\mu(1)+\mu(p)=1-1=0$; so it is $\varepsilon$. Then $g=f*\mathbf 1$ implies $g*\mu=f*(\mathbf 1*\mu)=f$, and conversely.
+Both $\mu$ and $\mathbf 1$ are multiplicative, so $\mu*\mathbf 1$ is multiplicative by Proposition~\ref{prop:conv}. A multiplicative function is fixed by its values at prime powers. At $p^a$ with $a\ge1$, the only divisors with nonzero M\"{o}bius value are $1$ and $p$, so $(\mu*\mathbf 1)(p^a)=\mu(1)+\mu(p)=1-1=0$. That is also the value of $\varepsilon$ at $p^a$, and both functions are $1$ at $n=1$. So $\mu*\mathbf 1=\varepsilon$.
+
+Now the equivalence. The left condition says $g=f*\mathbf 1$, and the right one says $f=g*\mu$. If $g=f*\mathbf 1$, then $g*\mu=f*(\mathbf 1*\mu)=f*\varepsilon=f$. If $f=g*\mu$, then $f*\mathbf 1=g*(\mu*\mathbf 1)=g$. Both steps use only associativity, commutativity and the unit $\varepsilon$.
 \end{proof}
 
 \paragraph{Why this works.}
-Look first at a prime power $p^a$. Among its divisors, only $1$ and $p$ have nonzero Möbius values, and $1+(-1)=0$. For $n=1$ the sum is $1$. Both the constant function and the Möbius function are multiplicative, so the same identity extends to every $n$. In convolution language this says $\mu*\mathbf1=\varepsilon$. That is the precise reason multiplying by $\mu$ reverses the operation of summing over divisors.
+The table asked for in the think box is $1,0,0,\dots,0$: the sum $\sum_{d\mid n}\mu(d)$ is $1$ at $n=1$ and $0$ at every $n$ from $2$ to $12$. At a prime power only $1$ and $p$ count, and $1+(-1)=0$. At $n=pq$ the four divisors give $1-1-1+1=0$. Multiplicativity carries the prime-power case to every $n$, and that is the whole proof above. Multiplying by $\mu$ reverses summing over divisors because $\mu$ and $\mathbf 1$ cancel each other in this way.
 
 \paragraph{Inversion is inclusion--exclusion in disguise.}
 If $n$ has distinct prime divisors $p_1,\dots,p_r$, only squarefree divisors
@@ -217,6 +278,23 @@ $f(d)$ cancels. Notice that the divisors $4$ and $12$ do not appear as
 coefficients $\mu(d)$: their square factors make those coefficients zero.
 This small calculation is often the quickest way to remember the direction of
 the formula.
+Figure~\ref{c4:fig:inversion-12} shows where the four terms come from. The value $g(d)$ is weighted by $\mu(12/d)$, and two of the six weights are zero.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-inversion-12}
+\caption{The divisors of $12$ arranged as $2^i3^j$. Next to each divisor $d$ is the weight $\mu(12/d)$ that $g(d)$ receives in the inversion formula. The dashed nodes $1$ and $3$ get weight $0$ because $12/1$ and $12/3$ are divisible by $4$. What is left is $f(12)=g(12)-g(6)-g(4)+g(2)$.}
+\label{c4:fig:inversion-12}
+\end{figure}
+
+\begin{examplex}[$\varphi(12)$ from its divisor sums]
+Return to the function of the earlier example, with $g(n)=\sum_{d\mid n}f(d)=n$. There we found $f=\varphi$ by six subtractions in a row. Inversion at $n=12$ takes one line:
+\[
+f(12)=g(12)-g(6)-g(4)+g(2)=12-6-4+2=4.
+\]
+And indeed $\varphi(12)=4$, the four numbers $1,5,7,11$. The same line is inclusion--exclusion on $1,\dots,12$: remove the $6$ multiples of $2$ and the $4$ multiples of $3$, then put back the $2$ multiples of $6$ that were removed twice.
+\end{examplex}
+
 
 The counting identity $\sum_{d\mid n}\varphi(d)=n$ was proved in
 Proposition~\ref{prop:phisum}. Now inversion gives a new description:
@@ -266,7 +344,7 @@ The ordered pairs $(d,12/d)$ give
 (\mu*\mathbf 1)(12)=\mu(1)+\mu(2)+\mu(3)+\mu(4)+\mu(6)+\mu(12).
 \]
 Only the squarefree terms survive: $1+(-1)+(-1)+0+1+0=0$.
-The same sum at $n=1$ is $\mu(1)=1$. This is $\mu*\mathbf 1=\varepsilon$ at two arguments, consistent with the identity proved by the general prime-power calculation and multiplicativity.
+The same sum at $n=1$ is $\mu(1)=1$. So $\mu*\mathbf 1$ agrees with $\varepsilon$ at $1$ and at $12$, as the theorem says it must.
 \end{examplex}
 
 \begin{examplex}[what inversion returns for $\tau$]
@@ -275,14 +353,17 @@ At $n=12$ the nonzero terms are
 \[
 \tau(12)-\tau(6)-\tau(4)+\tau(2)=6-4-3+2=1.
 \]
-The same sum at a prime power $p^a$ is $(a+1)-a=1$. Multiplicativity then gives the value $1$ at every $n$, which is the check that the direction of inversion has been read correctly.
+The same sum at a prime power $p^a$ is $(a+1)-a=1$. Multiplicativity then gives the value $1$ at every $n$. If you had read the formula backwards, you would expect $\varepsilon$ here, and $n=12$ shows at once that the answer is $1$.
 \end{examplex}
 
 \section{Perfect numbers}
 
-The proper positive divisors of $6$ are $1,2,3$, and their sum is $6$. The proper divisors of $28$ also add to $28$. Such numbers are called perfect. A numerical pattern suggests that even perfect numbers are tied to primes of the form $2^p-1$; Euclid found one direction, and Euler proved the converse for even perfect numbers. We will prove the exact statement. Whether any \emph{odd} perfect number exists remains an open question, and our argument does not settle it.
+The proper divisors of $6$ are $1,2,3$, and they add up to $6$. The proper divisors of $28$ are $1,2,4,7,14$, and they add up to $28$. A number that equals the sum of its proper divisors is called perfect. Around the year $100$, Nicomachus of Gerasa listed four of them: $6$, $28$, $496$ and $8128$.
 
-A positive integer $n$ is \emph{perfect} if $\sigma(n)=2n$: it is the sum of its proper divisors, like $6=1+2+3$ and $28=1+2+4+7+14$.
+Adding $n$ itself to both sides turns the definition into a statement about $\sigma$. A positive integer $n$ is \emph{perfect} if $\sigma(n)=2n$. So $\sigma(6)=1+2+3+6=12$ and $\sigma(28)=56$.
+
+Euclid's \emph{Elements} (Book~IX, Proposition~36) gives a recipe that makes perfect numbers from primes of the form $2^p-1$. Euler proved that every \emph{even} perfect number comes from the recipe. Whether any \emph{odd} perfect number exists is still unknown, and nothing below settles it.
+%
 
 Most numbers miss. Figure~\ref{fig:ch04-sigma-excess} plots the gap $\sigma(n)-2n$ for $n\le40$. Look for bars of height zero: there are only two.
 
@@ -299,6 +380,27 @@ overshoot: $\sigma(12)=28>24$.}
 \begin{think}
 Factor the first three perfect numbers $6$, $28$ and $496$. What shape do they share, and which special primes appear? Can you check $\sigma(496)=992$ from the formula for $\sigma$?
 \end{think}
+
+Here is the answer for $496$. It is $16\cdot31=2^4\cdot31$, and $31=2^5-1$ is prime. Likewise $6=2\cdot3$ with $3=2^2-1$, and $28=4\cdot7$ with $7=2^3-1$. Each is a power of $2$ times a prime that is one less than the next power of $2$.
+
+\begin{examplex}[Euclid's recipe at $p=5$]
+Take $q=2^5-1=31$, a prime, and $n=2^4\cdot31=496$. The divisors of $n$ are the ten numbers $2^i$ and $31\cdot2^i$ for $0\le i\le4$. Put them in two rows, as in Figure~\ref{c4:fig:euclid-rows}. The top row is
+\[
+1+2+4+8+16=31=q.
+\]
+The bottom row is $31$ times the top row, so it adds up to $31\cdot31$. The total is
+\[
+\sigma(496)=31+31\cdot31=31\cdot32=992=2\cdot496.
+\]
+So $496$ is perfect. The top row added up to $q$ itself; that coincidence is the whole recipe.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c04-euclid-rows}
+\caption{The ten divisors of $496=2^4\cdot31$. The top row, the powers of $2$, adds up to $31$. The bottom row is $31$ times the top row. The total is $31\cdot32$, which is twice $496$, because $1+2+4+8+16$ is exactly the prime $31$.}
+\label{c4:fig:euclid-rows}
+\end{figure}
 
 \begin{theorem}[Euclid--Euler]\label{thm:perfect}
 An even positive integer $n$ is perfect if and only if
@@ -333,20 +435,12 @@ This exponent $p$ must itself be prime: if $p=uv$ with $u,v>1$, then
 $2^u-1$ is a proper divisor of $(2^u)^v-1=2^p-1$, by the geometric-sum
 factorisation.
 \end{proof}
-The fact that $p$ must be prime is useful for the related
-Exercise~\ref{ex:even}; it is not an additional assumption in the proof.
-
-\paragraph{Why this works.}
-Factor an even perfect number as $n=2^km$ with $m$ odd. Multiplicativity expresses $\sigma(n)$ as $(2^{k+1}-1)\sigma(m)$. The equality $\sigma(n)=2n$ then constrains both the odd part and the power of $2$. Follow those divisibilities carefully: they force the odd part to be a Mersenne prime. Conversely, multiplying the divisor sums of Euclid's proposed numbers verifies perfection directly. The two directions are needed for a classification.
+The last step shows that the exponent $p$ is itself prime. That is a consequence, not an extra hypothesis, and Exercise~\ref{ex:even} uses it.
 
 \paragraph{Where the converse proof turns.}
-The equation $\sigma(m)=m+s$ leaves no room for a third positive divisor.
-If $s>1$, then $1,s,m$ would already be three distinct divisors and their sum
-would exceed $m+s$. Thus $s=1$; if $m$ were composite, a proper divisor other
-than $1$ would again make the sum too large. This tiny inequality is the
-engine of Euler's converse. Do not assume that a number of the displayed shape
-is perfect without checking the Mersenne factor: $2^{10}(2^{11}-1)$ fails,
-since $2^{11}-1=23\cdot89$ is composite. A promising shape is not a certificate.
+The first direction is the two-row picture: the powers of $2$ add up to the prime $q$. The converse runs the picture backwards. Multiplicativity splits $\sigma(n)$ into a power-of-$2$ part, $2^{k+1}-1$, and an odd part, $\sigma(m)$. The equation $\sigma(n)=2n$ then forces $q$ to divide $m$, and leaves $\sigma(m)=m+s$. That equation has no room for a third divisor. If $s>1$, then $1$, $s$ and $m$ are three different divisors of $m$, and their sum $1+s+m$ already exceeds $m+s$. So $s=1$, and $m$ has only the divisors $1$ and $m$.
+
+The shape alone does not make a number perfect. You must check that the odd factor is prime. For $p=11$, the number $2^{10}(2^{11}-1)$ is not perfect, since $2^{11}-1=2047=23\cdot89$ is composite.
 
 \begin{examplex}[the perfect number $28$]
 Take $p=3$, so $q=2^3-1=7$ is prime. Euclid's number is $n=2^{2}\cdot 7=28$.
@@ -355,8 +449,8 @@ Equivalently $\sigma(28)=\sigma(4)\sigma(7)=7\cdot 8=56=2n$.
 \end{examplex}
 
 \begin{examplex}[why $90$ is not perfect]
-Here $90=2\cdot 3^2\cdot 5$ and $\sigma(90)=(1+2)(1+3+9)(1+5)=3\cdot 13\cdot 6=234$, so $\sigma(90)/90=2.6$, not $2$.
-Here $k=1$, so the classification would require the odd part to be
+Factor $90=2\cdot 3^2\cdot 5$. Then $\sigma(90)=(1+2)(1+3+9)(1+5)=3\cdot 13\cdot 6=234$, so $\sigma(90)/90=2.6$, not $2$.
+In the proof's notation $k=1$, so the classification would require the odd part to be
 $2^{k+1}-1=3$. The actual odd part is $45$, which fails that condition.
 \end{examplex}
 
@@ -390,7 +484,8 @@ Inversion has collected all the smaller cancellations into four terms.
 Everything needed for the next chapter's multiplicative-order arguments
 has already been established: the divisor functions, the identity
 $\sum_{d\mid n}\varphi(d)=n$ from Chapter~\ref{ch:congruences},
-convolution and M\"obius inversion. You can now proceed directly to the
+convolution and M\"obius inversion. The workshop at the end of the chapter
+uses only these tools. You can now proceed directly to the
 exercises \ref{ex:360}, \ref{ex:muid}, \ref{ex:sigmaodd},
 \ref{ex:coprimesum}, \ref{ex:even}, \ref{ex:oddperfect},
 \ref{ex:primitive} and \ref{ex:t1-mu12}.
@@ -401,9 +496,22 @@ but is not a prerequisite for Chapter~\ref{ch:orders}.
 
 \section{Average orders}
 
-The divisor-count function jumps: $\tau(p)=2$ for every prime $p$, while a number with many prime factors can have hundreds of divisors. Instead of predicting each value, add them over $n\le x$. Each divisor of each $n$ corresponds to a lattice point $(a,b)$ with $ab=n$, so the sum counts points below the hyperbola $ab=x$. This changes an irregular sequence into a geometric area calculation with an error we can estimate.
+The divisor count jumps. Every prime has $\tau(p)=2$, while $720720=2^4\cdot3^2\cdot5\cdot7\cdot11\cdot13$ has $5\cdot3\cdot2^4=240$ divisors. No simple formula predicts $\tau(n)$ from the size of $n$. But an average can be smooth even when the values are not.
 
-For comparison, $720720=2^4\cdot3^2\cdot5\cdot7\cdot11\cdot13$ has $5\cdot3\cdot2^4=240$ divisors. Summing $\tau(n)$ lets us estimate such an irregular function without predicting each value.
+\begin{think}
+Add up $\tau(n)$ for $n=1,\dots,100$ and divide by $100$. Is the average closer to $2$, to $5$ or to $10$? Guess before you read on.
+\end{think}
+
+The sum is $482$, so the average is $4.82$. Most numbers up to $100$ have between $2$ and $6$ divisors; a few, such as $60$, $72$, $84$, $90$ and $96$ with $12$ each, pull the average up. Figure~\ref{c4:fig:tau-average} draws the running average for $x$ up to $300$. It grows slowly, and it hugs the curve $\ln x+2\gamma-1$, where $\gamma\approx0.5772$ is Euler's constant. The theorem of this section explains that curve.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-tau-average}
+\caption{The average of $\tau(n)$ over $n\le x$, for $x\le300$ (charcoal), against $\ln x+2\gamma-1$ (dashed rust). The single values $\tau(n)$ jump between $1$ and $20$ in this range, but their average follows the logarithm closely. At $x=100$ it is $4.82$.}
+\label{c4:fig:tau-average}
+\end{figure}
+
+The idea is to count divisors as points. Each divisor $a$ of $n$ comes with its partner $b=n/a$, and the pair $(a,b)$ is a lattice point with $ab=n$. Summing $\tau(n)$ over $n\le x$ counts all such points with $ab\le x$: the lattice points under a hyperbola. An irregular sequence has become an area, and we can estimate the error.
 
 \begin{think}
 $\sum_{n\le x}\tau(n)$ counts the pairs $(a,b)$ of positive integers with $ab\le x$: the lattice points under a hyperbola (Figure~\ref{fig:hyperbola}). Counting column by column gives $\sum_{a\le x}\left\lfloor\frac xa\right\rfloor$, which is $x\ln x+O(x)$. Why is the error only $O(x)$, and where is it lost? How could the symmetry $(a,b)\leftrightarrow(b,a)$ of the picture help you do better?
@@ -500,16 +608,103 @@ The hyperbola formula with $y=\sqrt{10}$ uses $a\le 3$: $\lfloor 10/1\rfloor+\lf
 The picture and the sum agree.
 \end{examplex}
 
-\begin{examplex}[a short average]
-Up to $10$, the average of $\tau$ is $2.7$. The approximation $\ln 10+2\gamma-1$ is about $2.46$, already close, and the theorem says the agreement improves after the $\sqrt x$ error is divided by $x$. Volume~6 returns to this same $O(\sqrt x)$ error, and it records Vorono\"\i's bound $\Delta(x)=O(x^{1/3}\log x)$ and Huxley's exponent $131/416$ without proving them. In this chapter $\log$ means the natural logarithm, the function Volume~1 writes as $\ln$. The main term is already visible.
+\begin{examplex}[the divisor sum at $x=100$]
+Up to $100$ the exact sum is $\sum_{n\le100}\tau(n)=482$. The main terms of the theorem give
+\[
+100\ln100+(2\gamma-1)\cdot100\approx460.52+15.44=475.96.
+\]
+The difference is about $6.0$, well inside the size $\sqrt{100}=10$ that the error term allows. Up to $10$ the average of $\tau$ is $2.7$, and $\ln10+2\gamma-1\approx2.46$; up to $100$ the average is $4.82$, and $\ln100+2\gamma-1\approx4.76$. The error, divided by $x$, shrinks.
 \end{examplex}
+
+In this chapter $\log$ means the natural logarithm, the function Volume~1 writes as $\ln$. Volume~6 returns to the same $O(\sqrt x)$ error. It records Vorono\"\i's bound $\Delta(x)=O(x^{1/3}\log x)$ and Huxley's exponent $131/416$ without proving them.
 
 \begin{beauty}
 Where this leads. Dirichlet convolution and the hyperbola method are the language of Volume~6 from Mertens's theorems through the Bombieri--Vinogradov theorem's averages. The identity $\mu*\mathbf 1=\varepsilon$ supplies the cancellation used in the finite sieve of Chapter~\ref{ch:characters}; Volume~14 develops further sieve estimates. The constant $6/\pi^2$ is the probability that opens the probabilistic side of the series.
 \end{beauty}
 
-\medskip
-\noindent\emph{The next question.} The formula for $\varphi(n)$ counts invertible residue classes, but it says nothing about how multiplication arranges them. In the next chapter, a primitive root is a single invertible class whose powers visit every other one. The number of units becomes the possible length of an orbit, and Euler's theorem becomes an order test.
+\section{Workshop: what do the gcds with $n$ add up to?}\label{c4:sec:workshop}
+
+Fix a positive integer $n$. Go along $k=1,2,\dots,n$ and write down $\gcd(k,n)$ each time. For $n=12$ the list is
+\[
+1,\ 2,\ 3,\ 4,\ 1,\ 6,\ 1,\ 4,\ 3,\ 2,\ 1,\ 12,
+\]
+and it adds up to $40$. Call this total $P(n)$:
+\[
+P(n)=\sum_{k=1}^{n}\gcd(k,n).
+\]
+So $P(12)=40$, and the average gcd with $12$ is $40/12\approx3.33$. Is there a formula for $P(n)$?
+
+\subsection*{Small cases}
+A short table is the first step. You can check each entry by hand:
+\[
+\begin{array}{c|cccccccccccc}
+n&1&2&3&4&5&6&7&8&9&10&11&12\\\hline
+P(n)&1&3&5&8&9&15&13&20&21&27&21&40
+\end{array}
+\]
+Primes are easy. If $p$ is prime, then $\gcd(k,p)=1$ for $k=1,\dots,p-1$ and $\gcd(p,p)=p$. So $P(p)=(p-1)+p=2p-1$. That fits $3,5,9,13,21$ at $p=2,3,5,7,11$.
+
+\subsection*{A guess that fails}
+The primes suggest $P(n)=2n-1$. It fails at once: $P(4)=8$, not $7$. The gcds with $4$ are $1,2,1,4$, and the $2$ in the middle is the extra.
+
+Look at products instead. The table gives $P(6)=15=3\cdot5=P(2)P(3)$, then $P(10)=27=3\cdot9=P(2)P(5)$ and $P(12)=40=8\cdot5=P(4)P(3)$. But $P(4)=8$ while $P(2)^2=9$. That is the signature of a multiplicative function. We could try to prove multiplicativity head-on and then work out each prime power separately. There is a shorter road.
+
+\subsection*{Change the view: sort by the value of the gcd}
+Going along $k$ in order mixes all the gcd values together. Sort the numbers $k$ by the value of $\gcd(k,n)$ instead, as in Figure~\ref{c4:fig:gcd-row}. For $n=12$, the gcd $1$ occurs $4$ times, the gcd $2$ twice, the gcd $3$ twice, the gcd $4$ twice, and the gcds $6$ and $12$ once each. The counts $4,2,2,2,1,1$ are $\varphi(12),\varphi(6),\varphi(4),\varphi(3),\varphi(2),\varphi(1)$. So
+\[
+P(12)=1\cdot4+2\cdot2+3\cdot2+4\cdot2+6\cdot1+12\cdot1=40.
+\]
+The gcd $d$ appears $\varphi(12/d)$ times. You have seen this sorting before. Proposition~\ref{prop:phisum} proved $\sum_{d\mid n}\varphi(d)=n$ by writing $k/n$ in lowest terms, and the lowest denominator of $k/n$ is $n/\gcd(k,n)$. So that proof also sorted the $k$ by their gcd with $n$. There each $k$ counted $1$; here each $k$ counts its gcd.
+
+\begin{figure}[ht]
+\centering
+\fig{c04-gcd-row}
+\caption{The bar over $k$ has height $\gcd(k,12)$. Sort the bars by colour, that is, by the value $d$ of the gcd. The value $d$ occurs $\varphi(12/d)$ times, so the total height is $\sum_{d\mid12}d\,\varphi(12/d)=40$.}
+\label{c4:fig:gcd-row}
+\end{figure}
+
+\subsection*{Write-up}
+\begin{propositionx}[the gcd sum]
+For every $n\ge1$,
+\[
+P(n)=\sum_{d\mid n}d\,\varphi\!\left(\frac nd\right)=(\operatorname{id}*\varphi)(n).
+\]
+The function $P$ is multiplicative, and for a prime power $p^a$ with $a\ge1$,
+\[
+P(p^a)=p^a+a\left(p^a-p^{a-1}\right).
+\]
+\end{propositionx}
+
+\begin{proof}
+Every $k$ with $1\le k\le n$ has a gcd $d=\gcd(k,n)$, which divides $n$. Fix a divisor $d$ of $n$ and ask which $k$ have $\gcd(k,n)=d$. Such a $k$ is a multiple of $d$, say $k=dj$ with $1\le j\le n/d$. Since $\gcd(dj,d\cdot\frac nd)=d\gcd(j,\frac nd)$, the gcd equals $d$ exactly when $\gcd(j,n/d)=1$. So there are $\varphi(n/d)$ such $k$, and each contributes $d$ to the sum. Adding over the divisors $d$ gives the first formula.
+
+The functions $\operatorname{id}$ and $\varphi$ are multiplicative, so $P=\operatorname{id}*\varphi$ is multiplicative by Proposition~\ref{prop:conv}.
+
+At $n=p^a$ the divisors are $p^j$ for $0\le j\le a$. The term $j=a$ is $p^a\varphi(1)=p^a$. For $j<a$ the term is
+\[
+p^j\left(p^{a-j}-p^{a-j-1}\right)=p^a-p^{a-1}.
+\]
+There are $a$ such terms, which gives the formula for $P(p^a)$.
+\end{proof}
+
+Now check it. At $p^a=4$ the formula gives $4+2\cdot2=8$. At $8$ it gives $8+3\cdot4=20$, and at $9$ it gives $9+2\cdot6=21$. Both match the table. For a bigger number, $P(360)=P(8)P(9)P(5)=20\cdot21\cdot9=3780$, which a computer confirms by adding $360$ gcds.
+
+Divide by $n$ to get the average gcd. At a prime power, $P(p^a)/p^a=1+a(1-1/p)$, so the average gcd with $2^a$ is $1+a/2$. It grows without bound, but slowly: the average gcd with $1024=2^{10}$ is only $6$.
+
+What made the problem easy was the change of view. Going along $k$ in order, the gcds look random. Sorted by value, each value $d$ comes with the count $\varphi(n/d)$, and a convolution appears. The next chapter uses the same sorting on the units modulo $p$, with the gcd replaced by the order of a unit.
+
+\subsection*{Try it, then take a hint}
+Which $n\le100$ has the largest average gcd $P(n)/n$?
+
+\textbf{Hint 1.} The ratio $P(n)/n$ is multiplicative. Its factor at $p^a$ is $1+a(1-1/p)$. \textbf{Hint 2.} Each new prime multiplies the ratio by at least $1+\frac12$, while a higher power of $2$ adds only $\frac12$ to its factor. Compare $60=2^2\cdot3\cdot5$, $84=2^2\cdot3\cdot7$ and $90=2\cdot3^2\cdot5$.
+
+The winner is $90$, with $\frac32\cdot\frac73\cdot\frac95=6.3$. Next come $84$, with about $6.19$, and $60$, with exactly $6$.
+
+\section*{What this chapter prepares}
+
+A multiplicative function is a table of values at prime powers, and that is why $\tau$, $\sigma$ and $\varphi$ are easy to compute from a factorisation. Dirichlet convolution multiplies arithmetic functions by adding over factor pairs. The identity $\mu*\mathbf 1=\varepsilon$ undoes any divisor sum; from $\sum_{d\mid n}\varphi(d)=n$ it gave $\varphi(n)=n\prod_{p\mid n}(1-1/p)$. The same algebra found every even perfect number, $2^{p-1}(2^p-1)$ with $2^p-1$ prime. Counting lattice points under a hyperbola showed that a number up to $x$ has about $\ln x$ divisors on average.
+
+\noindent\emph{The next question.} The formula for $\varphi(n)$ counts the units modulo $n$, but it says nothing about how they multiply. Modulo $7$ the powers of $3$ are $3,2,6,4,5,1$: one unit visits all six units. Modulo $8$ no unit does, because each of $1,3,5,7$ squares to $1$. A unit whose powers visit every unit is called a \emph{primitive root}. The next chapter asks which moduli have a primitive root, and how many there are. Modulo $7$ there are two, $3$ and $5$, and $\varphi(6)=2$. That is no accident, and the sorting from the workshop is how the next chapter counts them.
 
 \section{Exercises}
 
@@ -542,10 +737,7 @@ Let $q,n\ge1$ be integers. A word over a $q$-letter alphabet is \emph{primitive}
 \end{exercise}
 
 \begin{exercise}[$\star\star\star$]\label{ex:coprimeprob}
-\emph{Exploration.} The final numerical constant uses the Basel identity
-$\sum_{n\ge1}1/n^2=\pi^2/6$. Volume~1 proves it in the solution of the Basel exercise in its Polynomials chapter. That solution uses the comparison of sine and tangent, which rests on the unnumbered proposition about the first positive zeros of cosine, placed immediately before the comparison. Without the evaluation $\pi^2/6$, first prove
-the limit as the reciprocal of $\sum_{n\ge1}1/n^2$.
-\emph{The probability that two integers are coprime.} For a positive integer $N$, let $C(N)$ be the number of pairs $(a,b)\in\{1,\dots,N\}^2$ with $\gcd(a,b)=1$.
+\emph{The probability that two integers are coprime.} This exercise proves the limit drawn in Figure~\ref{fig:ch04-coprime-ratio}. Parts (a) and (b) show that the limit is $1/\sum_{n\ge1}n^{-2}$. Only part (c) needs the Basel identity $\sum_{n\ge1}1/n^2=\pi^2/6$, which Volume~1 proves in the Basel exercise of its Polynomials chapter. For a positive integer $N$, let $C(N)$ be the number of pairs $(a,b)\in\{1,\dots,N\}^2$ with $\gcd(a,b)=1$.
 \begin{enumerate}[label=(\alph*)]
 \item Show that $C(N)=\sum_{d\le N}\mu(d)\left\lfloor\frac Nd\right\rfloor^2$. \emph{Hint: $\mathbf 1_{\gcd(a,b)=1}=\sum_{d\mid\gcd(a,b)}\mu(d)$.}
 \item Show that $\left(\sum_{d\ge1}\frac{\mu(d)}{d^2}\right)\left(\sum_{m\ge1}\frac1{m^2}\right)=1$.
@@ -598,6 +790,22 @@ contradiction as $x$ grows.
 \end{enumerate}
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c4:ex:phi-half}
+Let $n\ge2$. Show that $\varphi(n)=n/2$ if and only if $n$ is a power of $2$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c4:ex:phi-tau}
+Show that $\sum_{d\mid n}\varphi(d)\,\tau(n/d)=\sigma(n)$ for every $n\ge1$. Check the identity at $n=12$ term by term.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c4:ex:mu-square-phi}
+Show that for every $n\ge1$,
+\[
+\sum_{d\mid n}\frac{\mu(d)^2}{\varphi(d)}=\frac n{\varphi(n)}.
+\]
+Check the identity at $n=12$.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:360}
@@ -642,6 +850,18 @@ Under the assumed upper bound, its prime factors
 contribute less than $2(1-\delta)x\log x+O(x)$.
 \end{hint}
 
+\begin{hint}{c4:ex:phi-half}
+Write $\varphi(n)/n=\prod_{p\mid n}(p-1)/p$. If $n$ is odd, compare the parity of the two sides of $2\prod(p-1)=\prod p$. If $n$ is even, what must the odd primes contribute?
+\end{hint}
+
+\begin{hint}{c4:ex:phi-tau}
+Write $\tau=\mathbf 1*\mathbf 1$ and use $\varphi*\mathbf 1=\operatorname{id}$. Convolution is associative.
+\end{hint}
+
+\begin{hint}{c4:ex:mu-square-phi}
+Both sides are multiplicative, so check a prime power $p^a$. Which divisors of $p^a$ have $\mu(d)^2\ne0$?
+\end{hint}
+
 \section{Solutions}
 
 \begin{solution}{ex:360}
@@ -667,7 +887,7 @@ The common method is independence across \emph{distinct} prime factors, which is
 \end{solution}
 
 \begin{solution}{ex:muid}
-\idea A sum over the divisors of $n$ is a good place to look for Dirichlet convolution. The sum in the question is the convolution of a multiplicative function with the constant function $1$, so it remains multiplicative. Reduce the identity to $n=p^a$. There, the Möbius function is zero on every prime power beyond the first, so only the divisors $1$ and $p$ contribute. One short calculation then settles the general case.
+\idea A sum over the divisors of $n$ is a good place to look for Dirichlet convolution. The sum in the question is the convolution of a multiplicative function with the constant function $1$, so it remains multiplicative. Reduce the identity to $n=p^a$. There, the M\"{o}bius function is zero on every prime power beyond the first, so only the divisors $1$ and $p$ contribute. One short calculation then settles the general case.
 \writeup Both functions $|\mu|$ and $\mu\tau$ are multiplicative, as are the functions obtained by summing them over divisors. The proposed right sides $2^{\omega(n)}$ and $(-1)^{\omega(n)}$ are multiplicative too. So it is enough to check a prime power $n=p^a$, $a\ge1$.
 
 Only the divisors $1$ and $p$ have nonzero M\"obius values; higher powers contribute zero. Therefore
@@ -981,6 +1201,57 @@ class $1$ modulo $4$. The present result already
 shows that a product of simple integer values
 cannot be built entirely from primes of size
 $x^{1-\delta}$, no matter how small $\delta>0$ is.
+\end{solution}
+
+\begin{solution}{c4:ex:phi-half}
+\idea The product formula turns $\varphi(n)=n/2$ into an equation between two products of primes. One side is even and the other is odd unless $2$ divides $n$. Then the factor $\frac12$ from the prime $2$ uses up the whole ratio, and no room is left for an odd prime.
+\writeup By the product formula,
+\[
+\frac{\varphi(n)}n=\prod_{p\mid n}\frac{p-1}p.
+\]
+If $n=2^a$ with $a\ge1$, the only prime is $2$ and the ratio is $\frac12$, so $\varphi(n)=n/2$.
+
+Conversely, suppose $\varphi(n)/n=\frac12$, that is,
+\[
+2\prod_{p\mid n}(p-1)=\prod_{p\mid n}p.
+\]
+The left side is even. If $n$ were odd, every prime on the right would be odd and so would the product. So $2\mid n$. The prime $2$ contributes the factor $\frac12$, and therefore
+\[
+\prod_{\substack{p\mid n\\p\ \text{odd}}}\frac{p-1}p=1.
+\]
+Each factor here is less than $1$, so a product of one or more of them is less than $1$. Hence there is no odd prime factor, and $n$ is a power of $2$. For example, $\varphi(12)=4\ne6$, because the prime $3$ brings the extra factor $\frac23$.
+\end{solution}
+
+\begin{solution}{c4:ex:phi-tau}
+\idea Each function in the identity is a convolution of simple pieces. Write $\tau$ as $\mathbf 1*\mathbf 1$, regroup, and the identity $\varphi*\mathbf 1=\operatorname{id}$ does the rest.
+\writeup The left side is $(\varphi*\tau)(n)$. Since $\tau=\mathbf 1*\mathbf 1$ and convolution is associative (Proposition~\ref{prop:conv}),
+\[
+\varphi*\tau=\varphi*(\mathbf 1*\mathbf 1)=(\varphi*\mathbf 1)*\mathbf 1.
+\]
+Proposition~\ref{prop:phisum} says $\varphi*\mathbf 1=\operatorname{id}$. So $\varphi*\tau=\operatorname{id}*\mathbf 1=\sigma$.
+
+At $n=12$ the six terms $\varphi(d)\tau(12/d)$, for $d=1,2,3,4,6,12$, are
+\[
+1\cdot6+1\cdot4+2\cdot3+2\cdot2+2\cdot2+4\cdot1=6+4+6+4+4+4=28,
+\]
+and $\sigma(12)=28$.
+\end{solution}
+
+\begin{solution}{c4:ex:mu-square-phi}
+\idea The left side is a divisor sum, so it is a convolution with $\mathbf 1$. If the summand is multiplicative, the whole sum is, and the right side is multiplicative too. Then one prime power settles everything, and at a prime power only the divisors $1$ and $p$ survive.
+\writeup Put $h(d)=\mu(d)^2/\varphi(d)$. If $\gcd(m,n)=1$, then $\mu(mn)^2=\mu(m)^2\mu(n)^2$ and $\varphi(mn)=\varphi(m)\varphi(n)$, so $h(mn)=h(m)h(n)$; also $h(1)=1$. So $h$ is multiplicative, and the left side $h*\mathbf 1$ is multiplicative by Proposition~\ref{prop:conv}. The right side $n/\varphi(n)$ is a quotient of multiplicative functions with value $1$ at $n=1$, so it is multiplicative as well. It is enough to compare the two sides at $n=p^a$ with $a\ge1$.
+
+The divisors of $p^a$ with $\mu(d)\ne0$ are $1$ and $p$. So the left side is
+\[
+1+\frac1{\varphi(p)}=1+\frac1{p-1}=\frac p{p-1}.
+\]
+The right side is
+\[
+\frac{p^a}{p^a-p^{a-1}}=\frac p{p-1}.
+\]
+They agree, and both sides equal $1$ at $n=1$, so the identity holds for every $n$.
+
+At $n=12$ the squarefree divisors are $1,2,3,6$, with $\varphi$ values $1,1,2,2$. The left side is $1+1+\frac12+\frac12=3$, and the right side is $12/\varphi(12)=12/4=3$.
 \end{solution}
 
 \section*{Sources and further reading}

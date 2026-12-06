@@ -199,8 +199,8 @@ class TestChapterFourPerfectPeriodsDensity(unittest.TestCase):
             self.assertEqual(source.count(r"\begin{hint}{" + key + "}"), 1)
             self.assertEqual(source.count(r"\begin{solution}{" + key + "}"), 1)
         for env in ("exercise", "hint", "solution"):
-            self.assertEqual(len(re.findall(r"\\begin\{" + env + r"\}", source)), 10)
-            self.assertEqual(source.count(r"\end{" + env + "}"), 10)
+            self.assertEqual(len(re.findall(r"\\begin\{" + env + r"\}", source)), 13)
+            self.assertEqual(source.count(r"\end{" + env + "}"), 13)
         body = source.split(r"\begin{solution}{ex:primitive}")[1].split(
             r"\end{solution}")[0]
         self.assertNotIn(r"\Z/n\Z", body)

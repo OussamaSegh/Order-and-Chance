@@ -111,10 +111,10 @@ class TestFirstFourNamedCongruenceResults(unittest.TestCase):
         self.assertIn(r"$\varphi(1)=1$",text)
         self.assertIn(r"For every integer $n\ge1$",text)
         self.assertIn("Starting at $0$, repeated addition of $4$",text)
-        self.assertEqual(text.count(r"\begin{exercise}"),21)
-        self.assertEqual(text.count(r"\end{exercise}"),21)
-        self.assertEqual(text.count(r"\begin{hint}{"),21)
-        self.assertEqual(text.count(r"\begin{solution}{"),21)
+        self.assertEqual(text.count(r"\begin{exercise}"),25)
+        self.assertEqual(text.count(r"\end{exercise}"),25)
+        self.assertEqual(text.count(r"\begin{hint}{"),25)
+        self.assertEqual(text.count(r"\begin{solution}{"),25)
 
 
 if __name__=="__main__":

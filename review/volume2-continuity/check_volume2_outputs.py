@@ -155,7 +155,7 @@ def run(root=ROOT):
                         check(unquote(link.fragment) in anchors[dest],
                               f"Broken EPUB anchor: {path} -> {u}")
                     epub_links += 1
-        check(all(epub_counts[k] == 144 for k in
+        check(all(epub_counts[k] == 185 for k in
                   ("exercise", "hint", "solution")),
               f"EPUB lost exercises or their hints/solutions: {epub_counts}")
 
@@ -178,7 +178,7 @@ def run(root=ROOT):
             target = (file.parent / unquote(urlsplit(u).path)).resolve()
             check(target.is_file(), f"Broken online asset: {file.name} -> {u}")
             html_links += 1
-    check(all(html_counts[k] == 144 for k in
+    check(all(html_counts[k] == 185 for k in
               ("exercise", "hint", "solution")),
           f"Online reader lost exercises or solutions: {html_counts}")
     result = {
@@ -206,7 +206,7 @@ def run(root=ROOT):
     print(f"Volume 2 cross-format QA PASS: {read_pages} reading pages, "
           f"{interior_pages} print pages, {meta['kdp_pages']} KDP-counted "
           f"pages, spine {meta['spine_in']} in; 11 chapters and "
-          "144 exercise/hint/solution triplets in EPUB and HTML")
+          "185 exercise/hint/solution triplets in EPUB and HTML")
     return result
 
 

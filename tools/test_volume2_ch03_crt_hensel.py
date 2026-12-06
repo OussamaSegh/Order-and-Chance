@@ -132,10 +132,10 @@ class TestRemainingChapterThreeNamedResults(unittest.TestCase):
             sorted(text.index(r"\label{"+k+"}") for k in keys))
         self.assertIn("corresponding ring has one element",text)
         self.assertIn("This also handles $a=0$",text)
-        self.assertEqual(text.count(r"\begin{exercise}"),21)
-        self.assertEqual(text.count(r"\end{exercise}"),21)
-        self.assertEqual(text.count(r"\begin{hint}{"),21)
-        self.assertEqual(text.count(r"\begin{solution}{"),21)
+        self.assertEqual(text.count(r"\begin{exercise}"),25)
+        self.assertEqual(text.count(r"\end{exercise}"),25)
+        self.assertEqual(text.count(r"\begin{hint}{"),25)
+        self.assertEqual(text.count(r"\begin{solution}{"),25)
 
 
 if __name__=="__main__":
