@@ -255,4 +255,21 @@ if os.path.exists(tp):
         for p, val in [(3, 0.4002), (5, 0.2295), (7, 0.1569)]:
             check(f"share p | h, d<=10^6, p={p}", sum(1 for d in ds if H[d] % p == 0) / N, val, 5e-5)
 
+# pass 2: exercise ex:v15-07-1 (p = 2) and ex:v15-07-2 (groups of order 27)
+_prod2 = 1.0
+for _i in range(1, 7):
+    _prod2 *= 1 - 2.0 ** -_i
+check("prod_{i<=6}(1-2^-i)", _prod2, 0.29335, 5e-6)
+check("lower bound 0.29335*63/64", _prod2 * 63 / 64, 0.28876, 5e-6)
+_cinf2 = 1.0
+for _i in range(1, 200):
+    _cinf2 *= 1 - 2.0 ** -_i
+check("c_infty(2)", _cinf2, 0.2888, 5e-5)
+check_true("0.2887 <= c_infty(2) <= 0.2934", 0.2887 <= _cinf2 <= 0.2934)
+check("|Aut Z/27|", 27 * 2 / 3, 18, 1e-9)
+check("|Aut Z/9 x Z/3|", 3 ** 5 * (2 / 3) ** 2, 108, 1e-9)
+check("|GL_3(F_3)|", (27 - 1) * (27 - 3) * (27 - 9), 11232, 0)
+check("3^9 (2/3)(8/9)(26/27)", 3 ** 9 * (2 / 3) * (8 / 9) * (26 / 27), 11232, 1e-6)
+check("11232/18", 11232 / 18, 624, 0)
+
 finish()

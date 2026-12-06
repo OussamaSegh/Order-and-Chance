@@ -151,4 +151,15 @@ check_true("workshop: Z_11 minimum over all colourings is 31 pairs", min(mono(R,
 check("workshop: r=4 in Z_11 gives 37", 121 * (64 + 343) / 1331, 37, 1e-9)
 check("exercise wtrick30: 24 good pairs mod 30", sum(1 for b in range(30) for d in range(30) if all(math.gcd(b + j * d, 30) == 1 for j in range(3))), 24, 0)
 check("exercise wtrick30: ratio 45/32", 24 / 900 / (8 / 30) ** 3, 45 / 32, 1e-12)
+# pass 2: ex:v15-12-4, A={0,1,2} in Z_5
+_a = np.zeros(5); _a[[0, 1, 2]] = 1
+check("ex:v15-12-4 U2^4 of {0,1,2} in Z_5 = 19/125", u2_4(_a), 19 / 125, 1e-12)
+check("ex:v15-12-4 sum |fhat|^4 = 0.152", np.sum(abs(fhat(_a)) ** 4), 0.152, 5e-4)
+check("ex:v15-12-4 |fhat(1)|^2 = 0.1047", abs(fhat(_a)[1]) ** 2, 0.1047, 5e-5)
+check("ex:v15-12-4 |fhat(2)|^2 = 0.0153", abs(fhat(_a)[2]) ** 2, 0.0153, 5e-5)
+# pass 2: N=7 example values
+_b = np.zeros(7); _b[[0, 1, 2]] = 1; _s = abs(fhat(_b)) ** 2
+check("N=7 |fhat|^2 at xi=1", _s[1], 0.1030, 5e-5); check("N=7 |fhat|^2 at xi=3", _s[3], 0.0131, 5e-5)
+check("N=7 balanced max coefficient 0.321", abs(fhat(_b - 3 / 7)[1]), 0.321, 5e-4)
+check("block 0..24 mod 101 coefficient 0.2234", abs(fhat(np.r_[np.ones(25), np.zeros(76)])[1]), 0.2234, 5e-5)
 finish()

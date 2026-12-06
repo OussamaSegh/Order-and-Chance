@@ -241,4 +241,12 @@ check("dots over dotted curve, max (u<=2)", max(rat), 0.15, 0.005)
 check("largest |excess| over omega for u>=2.1", max(abs(d) for k, d in dev.items() if k >= 2.1), 0.03, 0.005)
 check("1/log 1000", 1/L(1000), 0.14, 0.005)
 
+# bridge to Chapter 3: coins for omega(n), n<=1000
+from sympy import primerange as _pr, primenu as _nu
+_ps = list(_pr(2, 1001)); _w = np.array([_nu(n) for n in range(1, 1001)])
+check("coin mean of omega up to 1000", sum(1/p for p in _ps), 2.20, 0.005)
+check("coin variance of omega up to 1000", sum(1/p*(1-1/p) for p in _ps), 1.75, 0.005)
+check("mean of omega up to 1000", _w.mean(), 2.13, 0.005)
+check("variance of omega up to 1000", _w.var(), 0.55, 0.005)
+
 finish()
