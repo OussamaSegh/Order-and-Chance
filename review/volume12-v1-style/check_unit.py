@@ -40,10 +40,12 @@ PINS = {
         r"\mathbb E(M_n-M_m)^2=\mathbb EM_n^2-\mathbb EM_m^2", "dyadic partitions of $[0,t]$",
     ],
     "spectral.tex": ["Cayley's formula, now recovered"],
+    "ch05-analysis.tex": ["Volume~4, Proposition~8.7", "The cone condition is proved in this chapter."],
     "ch11-logcorrelated.tex": ["Volume~11, Theorem~9.2", "restricted finite-interval-partition case"],
 }
 FORBIDDEN = {"ch02-paths.tex": ["Exercise~12.3(a)", "Exercise~12.3(c)", "Exercise~12.3, where this consequence is proved"],
-             "spectral.tex": ["Cayley's formula again (Volume~4, Chapter~12)"]}
+             "spectral.tex": ["Cayley's formula again (Volume~4, Chapter~12)"],
+             "ch05-analysis.tex": ["cone condition (the finite-graph", "promise of Volume~4, Chapter~8"]}
 
 
 def old(path):
