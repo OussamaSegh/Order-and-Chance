@@ -56,8 +56,10 @@ class DependencyReviewChecks(unittest.TestCase):
         # The 2026-12-06 series-review fixes rewrite the field guide's worked
         # investigation, which cites ch:primes, prop:order, thm:wilson and
         # ch:gaussian (all backward from the back matter): 601 references.
+        # Moving the Euclid squares figure after the slowest-pair example (layout fix)
+        # makes its in-text mention one more reviewed forward use: 243.
         self.assertEqual(result['references'], 601)
-        self.assertEqual(result['reviewed_forward_uses'], 242)
+        self.assertEqual(result['reviewed_forward_uses'], 243)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):
