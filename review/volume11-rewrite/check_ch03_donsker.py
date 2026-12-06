@@ -51,7 +51,8 @@ check("coin walk: P(M_100 >= 10) = 0.3197", coin, 0.3197, 5e-5)
 check("P(|Z|>=1) = 0.3173", 2 * stats.norm.sf(1), 0.3173, 5e-5)
 rng = np.random.default_rng(1)
 hits = sum((rng.uniform(-3 ** .5, 3 ** .5, (100000, 100)).cumsum(1).max(1) >= 10).sum() for _ in range(4)) / 400000
-check("uniform-step walk: P(M_100 >= 10) about 0.293 (simulated)", hits, 0.293, 0.003)
+check("uniform-step walk: P(M_100 >= 10) about 0.294 (simulated)", hits, 0.294, 0.003)
+check("bridge: uniform step about 0.023 below P(|Z|>=1)", 2 * stats.norm.sf(1) - hits, 0.023, 0.003)
 # coin characteristic function table
 for n, v in [(1, .5403), (2, .5780), (5, .5959), (10, .6014), (100, .6060)]:
     check(f"cos(1/sqrt{n})^{n}", math.cos(1 / math.sqrt(n)) ** n, v, 5e-5)
