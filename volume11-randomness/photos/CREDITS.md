@@ -21,6 +21,7 @@ The rest were fetched from Wikimedia Commons on 6 December 2026, unedited. The c
 | `furstenberg.jpg` | Commons | Hillel Furstenberg. Yosef Adest. [File:Professor Hillel Furstenberg Cropped.jpg](https://commons.wikimedia.org/wiki/File:Professor_Hillel_Furstenberg_Cropped.jpg). CC BY-SA 4.0. JFIF density set to 72 dpi. |
 | `billingsley.jpg` | Commons | Patrick Billingsley (1925–2011). Konrad Jacobs, Oberwolfach. [File:Patrick Billingsley.jpeg](https://commons.wikimedia.org/wiki/File:Patrick_Billingsley.jpeg). CC BY-SA 2.0 de. |
 | `diaconis.jpg` | Commons | Persi Diaconis. Steve Castillo (Flickr). [File:S Holmes-P Diaconis (cropped).jpg](https://commons.wikimedia.org/wiki/File:S_Holmes-P_Diaconis_(cropped).jpg). Public domain (Flickr PDM). |
+| `lindeberg.jpg` | National Library of Finland | Jarl Waldemar Lindeberg (1876–1932), cropped from his obituary portrait in *Helsingin Sanomat* no. 350, 27 December 1932, p. 3 ([digitised page](https://digi.kansalliskirjasto.fi/sanomalehti/binding/1830420/image/3)). Photographer unknown. An ordinary photograph in Finland is protected for 50 years, so this one has been public domain since 1983 (also PD in the US: free in Finland on the 1996 URAA date). The library's own page says "all rights reserved" for its digitisation; a faithful scan of a public-domain work adds no new right in the EU (Directive 2019/790, Art. 14). Crop only: 365×475 px. |
 
 Still wanted (marked `% PORTRAIT:` in the chapters); no free image on Commons as of 6 December 2026: Savage, Feller,
-Donsker, Skorokhod, Lindeberg, Esseen, Khinchin, Stein, Chen, Ville, de Finetti, Goncharov, Dickman.
+Donsker, Skorokhod, Esseen, Khinchin, Stein, Chen, Ville, de Finetti, Goncharov, Dickman.
