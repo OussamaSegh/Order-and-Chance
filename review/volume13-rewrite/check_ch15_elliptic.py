@@ -129,4 +129,49 @@ except ImportError:
     pass
 check_true("integer right triangles have area divisible by 6", all((m*m - k*k) * (2*m*k) // 2 % 6 == 0 for m in range(2, 40) for k in range(1, m)))
 
+# ---- second review pass ----
+xs, A_, B_, x0s, y0s, ys = sympy.symbols('x a b x0 y0 y')
+fx = xs**3 + A_*xs + B_
+check_true("Nagell-Lutz identity 4a^3+27b^2 = (3x^2+4a)f'^2 - 27(x^3+ax-b)f",
+           sympy.expand((3*xs**2 + 4*A_)*sympy.diff(fx, xs)**2 - 27*(xs**3 + A_*xs - B_)*fx - (4*A_**3 + 27*B_**2)) == 0)
+phi = xs**4 - 2*A_*xs**2 - 8*B_*xs + A_**2
+check_true("doubling: f'^2 - 8x f = x^4-2ax^2-8bx+a^2 (so phi(e) = f'(e)^2)", sympy.expand(sympy.diff(fx, xs)**2 - 8*xs*fx - phi) == 0)
+check_true("disc of x^3+ax+b is -(4a^3+27b^2)", sympy.expand(sympy.discriminant(fx, xs) + 4*A_**3 + 27*B_**2) == 0)
+lhs = ((ys - y0s)/(xs - x0s))**2 - xs - x0s
+rhs = ((xs*x0s + A_)*(xs + x0s) + 2*B_ - 2*ys*y0s)/(xs - x0s)**2
+diff_ = sympy.expand(sympy.numer(sympy.together(lhs - rhs)))
+diff_ = sympy.expand(diff_.subs(ys**2, fx).subs(y0s**2, fx.subs(xs, x0s)))
+check_true("addition formula x(P+P0) = ((xx0+a)(x+x0)+2b-2yy0)/(x-x0)^2 on the curve", diff_ == 0)
+check_true("x(2P) on y^2=x^3+c is (x^4-8cx)/(4y^2)", sympy.simplify((9*xs**4/(4*fx) - 2*xs).subs(A_, 0) - (xs**4 - 8*B_*xs)/(4*fx.subs(A_, 0))) == 0)
+check_true("y^2=x^3-x+1: P+Q via chord y=1 gives P*Q=(0,1)", add((F(-1), F(1)), (F(1), F(1)), -1) == (0, -1))
+check_true("x^3+1 torsion candidates: y in {0,+-1,+-3} give (-1,0),(0,+-1),(2,+-3)", sorted(x for x in range(-5, 6) for y in (0, 1, -1, 3, -3) if y*y == x**3 + 1) == [-1, 0, 0, 2, 2])
+check_true("y^2=x^3+1 over F_11 has 12 points", 1 + sum(1 for x in range(11) for y in range(11) if (y*y - x**3 - 1) % 11 == 0) == 12)
+check_true("D for x^3-43x+166 is 2^15*13", 4*(-43)**3 + 27*166**2 == 2**15 * 13 == 425984)
+check_true("y^2=x^3-43x+166 mod 3 has 7 points", 1 + sum(1 for x in range(3) for y in range(3) if (y*y - x**3 + 43*x - 166) % 3 == 0) == 7)
+check_true("E_n has p+1 points for p=3 mod 4, p not dividing 2n (n<=12, p<60)",
+           all(1 + sum(1 for x in range(p) for y in range(p) if (y*y - x**3 + n*n*x) % p == 0) == p + 1
+               for n in range(1, 13) for p in sympy.primerange(3, 60) if p % 4 == 3 and (2*n) % p))
+check_true("E_1: 2(0-1)(0+1)(1+1) = -4, S={2}; E_13: -2^2*13^3", 2*(0-1)*(0+1)*(1+1) == -4 and 2*(0-13)*(0+13)*(13+13) == -(2**2)*13**3)
+check_true("E_1 torsion images (-1,-1),(1,2),(-1,-2)", (sqf(-1), sqf(-1), sqf(1), sqf(2), sqf(-1), sqf(-2)) == (-1, -1, 1, 2, -1, -2))
+check_true("E_2 torsion images (-1,-2),(2,2),(-2,-1)", (sqf(-4), sqf(-2), sqf(2), sqf(8), sqf(-2), sqf(-4)) == (-1, -2, 2, 2, -2, -1))
+check_true("no two squares mod 8 differ by 2; 2(odd+even^2) = 2 mod 8 is not a square",
+           all((a - b) % 8 != 2 for a in (0, 1, 4) for b in (0, 1, 4)) and all((2*(V*V + N*N)) % 8 == 2 for V in range(1, 40, 2) for N in range(0, 40, 2)) and 2 not in {k*k % 8 for k in range(8)})
+x4_, y4_ = mul(4, (F(12), F(36)), -36)
+legs = sorted(tri_from_point(x4_, y4_, 6))[:2]
+check_true("4P legs about 1.40 and 8.55", (round(float(legs[0]), 2), round(float(legs[1]), 2)) == (1.40, 8.55))
+check_true("Fibonacci: (41/12)^2 -+ 5 are squares; 3/2,20/3,41/6 area 5", F(41, 12)**2 - 5 == F(31, 12)**2 and F(41, 12)**2 + 5 == F(49, 12)**2)
+check_true("E_13 circle: line through (2,3) of slope -1/2 meets u^2+w^2=13 at (6/5,17/5)", 3 + F(-1, 2)*(F(6, 5) - 2) == F(17, 5))
+check_true("E_7 point (25,120) gives 24/5, 35/12, 337/60", sorted(tri_from_point(F(25), F(120), 7)) == sorted([F(24, 5), F(35, 12), F(337, 60)]))
+try:
+    import cypari2
+    pari = cypari2.Pari()
+    E13 = pari.ellinit([-169, 0]); G = pari('[-36/25,1938/125]')
+    def Hx(Pt): return max(abs(int(pari.numerator(Pt[0]))), int(pari.denominator(Pt[0])))
+    others = [pari.elladd(E13, pari.ellmul(E13, G, k), pari(T)) for k in (1, 2, 3) for T in ('[0]', '[0,0]', '[13,0]', '[-13,0]')]
+    check_true("(-36/25,1938/125) has the smallest naive height among nG+T, n<=3", min(Hx(Pt) for Pt in others if len(Pt) == 2) == 36)
+    check_true("E_13 has rank 1 (PARI)", int(pari.ellrank(E13)[0]) == 1)
+    check_true("canonical height of (12,36) is 0.8886 (PARI)", abs(float(pari.ellheight(pari.ellinit([-36, 0]), [12, 36])) - 0.889) < 0.001)
+except ImportError:
+    pass
+
 finish()

@@ -104,4 +104,44 @@ check_true("disc X^3-4X-2 = 148", d(X**3 - 4*X - 2) == 148)
 check_true("cubes mod 7 are 0,1,1,6,1,6,6", [pow(k, 3, 7) for k in range(7)] == [0, 1, 1, 6, 1, 6, 6])
 check_true("no a+b t+c t^2 (|a|,|b|,|c|<=12) has norm +-7; N(1+t^2) = 5", all(abs(nf(a_, b_, c_)) != 7 for a_ in range(-12, 13) for b_ in range(-12, 13) for c_ in range(-12, 13)) and nf(1, 0, 1) == 5)
 check_true("X^3-2 has root 3 mod 5", (27 - 2) % 5 == 0)
+# ---- second review: identities in proofs, examples and solutions ----
+from sympy import symbols as _sy, rem, simplify, together, factor, I as _I
+T, bb, cc, aa, ss_, tt_ = _sy("T b c a s t")
+check_true("disc(X^3+aX+b) = -4a^3-27b^2", expand(discriminant(X**3 + aa*X + bb, X) - (-4*aa**3 - 27*bb**2)) == 0)
+check_true("disc(X^n - a) = (-1)^((n-1)(n-2)/2) n^n a^(n-1), n=2..6", all(expand(discriminant(X**n - aa, X) - (-1)**((n-1)*(n-2)//2) * n**n * aa**(n-1)) == 0 for n in range(2, 7)))
+check_true("general cubic disc formula and 4+32-32-1728-288 = -2012", 4 + 32 - 32 - 1728 - 288 == -2012 and expand(discriminant(X**3 + bb*X**2 + cc*X + aa, X) - (bb**2*cc**2 - 4*cc**3 - 4*bb**3*aa - 27*aa**2 + 18*bb*cc*aa)) == 0)
+check_true("N(-2a theta - 3b) = -27b^3 - 4a^3 b", expand(8*aa**3*((-3*bb/(2*aa))**3 + aa*(-3*bb/(2*aa)) + bb) - (-27*bb**3 - 4*aa**3*bb)) == 0)
+# pure cubic proposition: beta = (1+s t+t^2)/3 satisfies beta^3 - beta^2 - 3 s t beta - 3 t^2 = 0 when theta^3 = 9t+s
+ok = True
+for s_ in (1, -1):
+    for t_ in range(-6, 7):
+        if t_ == 0: continue
+        m_ = 9*t_ + s_
+        f_ = X**3 - m_
+        beta = (1 + s_*X + X**2) / 3
+        ok &= rem(expand(beta**3 - beta**2 - 3*s_*t_*beta - 3*t_**2), f_, X) == 0
+check_true("pure cubic: beta^3 - beta^2 - 3st beta - 3t^2 = 0", ok)
+check_true("(X+m)^3 - m expansion", expand((X + aa)**3 - aa - (X**3 + 3*aa*X**2 + 3*aa**2*X + aa**3 - aa)) == 0)
+check_true("squares mod 9 of 1,2,4,5,7,8 are 1,4,7,7,4,1", [k*k % 9 for k in (1, 2, 4, 5, 7, 8)] == [1, 4, 7, 7, 4, 1])
+check_true("Q(cbrt10): theta beta = beta + 3, beta^2 = beta + 2 + theta, (1+t+t^2)^2 = 21+12t+3t^2", rem(expand(X*(1 + X + X**2)/3 - ((1 + X + X**2)/3 + 3)), X**3 - 10, X) == 0 and rem(expand(((1 + X + X**2)/3)**2 - ((1 + X + X**2)/3 + 2 + X)), X**3 - 10, X) == 0 and rem(expand((1 + X + X**2)**2 - (21 + 12*X + 3*X**2)), X**3 - 10, X) == 0)
+fD = X**3 - X**2 - 2*X - 8
+bD = (X**2 + X) / 2
+check_true("Dedekind: theta beta = 2 beta + 4, beta^2 = 3 beta + 2 theta + 6, theta^4 = 3t^2+10t+8", rem(expand(X*bD - (2*bD + 4)), fD, X) == 0 and rem(expand(bD**2 - (3*bD + 2*X + 6)), fD, X) == 0 and rem(X**4 - (3*X**2 + 10*X + 8), fD, X) == 0)
+check_true("Dedekind cubic has no root in +-1,+-2,+-4,+-8", all(fD.subs(X, r) != 0 for r in (1, -1, 2, -2, 4, -4, 8, -8)))
+r2, r3, r6 = sqrt(2), sqrt(3), sqrt(6)
+al = r2 + r3
+check_true("alpha^2 = 5+2sqrt6, alpha^3 = 11sqrt2+9sqrt3, sqrt2 = (a^3-9a)/2, sqrt3 = (11a-a^3)/2", expand(al**2 - (5 + 2*r6)) == 0 and expand(al**3 - (11*r2 + 9*r3)) == 0 and expand((al**3 - 9*al)/2 - r2) == 0 and expand((11*al - al**3)/2 - r3) == 0)
+check_true("((sqrt2+sqrt6)/2)^2 = 2+sqrt3", expand(((r2 + r6)/2)**2 - (2 + r3)) == 0)
+check_true("biquadratic: det diag(4,8,12,24) = 9216, /4 = 2304", 4*8*12*24 == 9216 and 9216 // 4 == 2304)
+check_true("translate of 2cos(2pi/9): (X-1)^3 - 3(X-1) + 1 = X^3 - 3X^2 + 3", expand((X - 1)**3 - 3*(X - 1) + 1) == X**3 - 3*X**2 + 3)
+th9 = 2*math.cos(2*math.pi/9)
+check_true("roots theta, theta^2-2, 2-theta-theta^2 of X^3-3X+1", all(abs(r**3 - 3*r + 1) < 1e-12 for r in (th9, th9**2 - 2, 2 - th9 - th9**2)))
+check_true("(1+theta)(1+theta w)(1+theta w^2) = 3 for theta = cbrt2", abs((1 + 2**(1/3)) * abs(1 + 2**(1/3) * cmath.exp(2j*math.pi/3))**2 - 3) < 1e-12)
+check_true("Kronecker counterexample (3+4i)/5 has modulus 1", abs(abs((3 + 4j)/5) - 1) < 1e-15)
+check_true("cbrt12 workshop: theta eta = 6, eta^2 = 3 theta, eta^3 = 18", rem(expand(X*X**2/2 - 6), X**3 - 12, X) == 0 and rem(expand((X**2/2)**2 - 3*X), X**3 - 12, X) == 0 and rem(expand((X**2/2)**3 - 18), X**3 - 12, X) == 0)
+check_true("cbrt20 mission: theta eta = 10, eta^2 = 5 theta, eta^3 = 50, disc(1,t,eta) = -2700", rem(expand(X*X**2/2 - 10), X**3 - 20, X) == 0 and rem(expand((X**2/2)**2 - 5*X), X**3 - 20, X) == 0 and rem(expand((X**2/2)**3 - 50), X**3 - 20, X) == 0 and -10800 // 4 == -2700)
+check_true("Dedekind's field: 2 splits completely, d_K = -503", int(pari.nfdisc("x^3-x^2-2*x-8")) == -503 and len(pari.idealprimedec(pari.nfinit("x^3-x^2-2*x-8"), 2)) == 3)
+check_true("golden figure: phi*(a+b phi) = b + (a+b) phi on the corners", all((b_, a_ + b_) == v for (a_, b_), v in [((1, 0), (0, 1)), ((0, 1), (1, 1)), ((1, 1), (1, 2))]))
+check_true("Euler: 4 = 2*2 = (1+sqrt-3)(1-sqrt-3)", expand((1 + sqrt(-3))*(1 - sqrt(-3))) == 4)
+
 finish()

@@ -110,4 +110,49 @@ check_true("2cos(2pi/9) has minimal polynomial X^3-3X+1", minimal_polynomial(2*_
 # Minkowski bound for Q(cbrt2): (4/pi) 3!/27 sqrt(108)
 import math
 check("Minkowski bound Q(cbrt2)", (4/math.pi)*6/27*math.sqrt(108), 2.94, 0.005)
+# ---- Second review pass: remaining printed numbers ----
+import cypari2
+pari = cypari2.Pari()
+check_true("d_K(Q(cbrt2)) = -108, d_K(Q(cbrt10)) = -300", int(pari("nfdisc(x^3-2)")) == -108 and int(pari("nfdisc(x^3-10)")) == -300)
+check_true("ramified primes of Q(cbrt10) are 2,3,5", [int(q) for q in pari("factor(-nfdisc(x^3-10))[,1]")] == [2, 3, 5])
+check_true("index [O:Z[cbrt10]] = 3", int(pari("poldisc(x^3-10)")) == 9 * -300)
+check_true("X^3-2 = X^3 mod 2, (X+1)^3 mod 3", Poly(X**3-2, X, modulus=2) == Poly(X**3, X, modulus=2) and Poly(X**3-2, X, modulus=3) == Poly((X+1)**3, X, modulus=3))
+check_true("N(cbrt2+1) = 3", int(pari("norm(Mod(x+1, x^3-2))")) == 3)
+check_true("X^2+3X+4 disc -7 = 3 mod 5, non-square", (-7) % 5 == 3 and all((y*y-3) % 5 for y in range(5)))
+check_true("3 = (3,beta)^2 (3,beta-1) in Q(cbrt10): efg", sorted([int(pr.pr_get_e()) for pr in pari("idealprimedec(nfinit(x^3-10),3)")]) == [1, 2])
+check_true("(beta^2)(beta-1) = 3(beta+1)", simplify(expand(b**2*(b-1) - 3*(b+1))) == 0)
+check_true("13 = 6 mod 7, 29 = 1 mod 7, 11 = 4 mod 7", (13 % 7, 29 % 7, 11 % 7) == (6, 1, 4))
+check_true("Z[zeta7]: 29 splits in 6, 13 in 3 (f=2), 2 and 11 in 2 (f=3), 3 inert, 7 = P^6",
+           [(len(pari(f"idealprimedec(nfinit(polcyclo(7)),{q})")), int(pari(f"idealprimedec(nfinit(polcyclo(7)),{q})")[0].pr_get_f()), int(pari(f"idealprimedec(nfinit(polcyclo(7)),{q})")[0].pr_get_e())) for q in (29, 13, 2, 11, 3, 7)]
+           == [(6, 1, 1), (3, 2, 1), (2, 3, 1), (2, 3, 1), (1, 6, 1), (1, 1, 6)])
+check_true("Q(zeta8): X^4+1 reducible mod every p < 2000", all(sum(e for _, e in Poly(X**4+1, X, modulus=q).factor_list()[1]) >= 2 for q in primerange(2, 2000)))
+check_true("Q(zeta8) group (Z/8)^* not cyclic", all(n_order(a, 8) <= 2 for a in (1, 3, 5, 7)))
+check_true("Z[i] mod 5: 2^2+1 = 5; (2-i)(2+i) = 5", 2**2 + 1 == 5 and (2 - 1j) * (2 + 1j) == 5)
+check_true("(a+bi)^3 = a - bi mod 3 on F_9", all((((a + b*1j)**3).real - a) % 3 == 0 and (((a + b*1j)**3).imag + b) % 3 == 0 for a in range(3) for b in range(3)))
+# Exercise sqrtm10
+check_true("norms 4,49,14 and (2,sqrt-10)^2=(2)", 4 + 10 == 14 and int(pari("bnfinit(x^2+10).no")) == 2)
+check_true("X^2+10 = (X-2)(X+2) mod 7", Poly(X**2 + 10, X, modulus=7) == Poly((X-2)*(X+2), X, modulus=7))
+# Exercise dedekindfield
+th = symbols("th")
+mp = th**3 - th**2 - 2*th - 8
+def red(e): return Poly(expand(e), th).rem(Poly(mp, th)).as_expr()
+be = (th**2 + th) / 2
+check_true("theta^2 = 2beta - theta", expand(red(th**2) - red(2*be - th)) == 0)
+check_true("beta^2 = 6 + 2theta + 3beta", expand(red(be**2) - red(6 + 2*th + 3*be)) == 0)
+check_true("theta beta = 4 + 2beta", expand(red(th*be) - red(4 + 2*be)) == 0)
+check_true("Dedekind's field: 2 splits into three primes of degree 1", [int(pr.pr_get_f()) for pr in pari("idealprimedec(nfinit(x^3-x^2-2*x-8),2)")] == [1, 1, 1])
+# Exercise s5 and stickelberger
+check_true("disc(X^5+aX+b) = 4^4 a^5 + 5^5 b^4 at a=b=-1", discriminant(X**5 - X - 1, X) == 4**4 * (-1) + 5**5)
+check_true("-108 = 2 mod 5, 4 mod 7, 16 mod 31", ((-108) % 5, (-108) % 7, (-108) % 31) == (2, 4, 16))
+# Exercise qrsplit on a few cases
+check_true("(q*/p) = (p/q) for odd p != q < 60", all(legendre_symbol(((-1)**((q-1)//2) * q) % p, p) == legendre_symbol(p % q, q) for p in primerange(3, 60) for q in primerange(3, 60) if p != q))
+# Exercise twentyone
+check_true("X^2+5 = (X-1)(X+1) mod 3, X^2+5 = (X-3)(X+3) mod 7", nroots(X**2 + 5, 3) == [1, 2] and nroots(X**2 + 5, 7) == [3, 4])
+check_true("a^2+5b^2 never 3 or 7", all(a*a + 5*b*b not in (3, 7) for a in range(-3, 4) for b in range(-2, 3)))
+# Exercise cycliccubic: values at 0..4 and roots
+check_true("X^3-3X+1 at 0..4 = 1,-1,3,19,53", [x**3 - 3*x + 1 for x in range(5)] == [1, -1, 3, 19, 53])
+# Opening: double root impossible for p != 3, X^3-2 = (X-2)^3 mod 3
+check_true("X^3-2 squarefree mod p for p != 2,3 (p<500)", all(Poly(X**3 - 2, X, modulus=q).gcd(Poly(3*X**2, X, modulus=q)).degree() == 0 for q in primerange(5, 500)))
+check_true("X^3-2 = (X-2)^3 mod 3", Poly(X**3 - 2, X, modulus=3) == Poly((X - 2)**3, X, modulus=3))
+check_true("Q(zeta8): 2 = P^4 with P of norm 2", [(int(pr.pr_get_e()), int(pr.pr_get_f())) for pr in pari("idealprimedec(nfinit(polcyclo(8)),2)")] == [(4, 1)])
 finish()

@@ -147,4 +147,34 @@ check_true("bridge: 31 = 2^2 + 27, 4^3 = 2 mod 31; 37 not x^2+27y^2 and 2 not a 
            and 2 not in {pow(a,3,37) for a in range(1,37)} and 37 % 3 == 1)
 check("theta(1) ~ 1.0864", float(mp.jtheta(3, 0, mp.exp(-mp.pi))), 1.0864, 1e-4)
 
+# ---- second review pass ----
+check("ex v13-extra-12-4: theta(2) = 1.003735", float(mp.jtheta(3, 0, mp.exp(-2*mp.pi))), 1.003735, 1e-6)
+check("ex v13-extra-12-4: theta(1/2) = 1.419495", float(mp.jtheta(3, 0, mp.exp(-mp.pi/2))), 1.419495, 1e-6)
+check("ex v13-extra-12-4: theta(1/2)/sqrt2 = 1.003735", float(mp.jtheta(3, 0, mp.exp(-mp.pi/2))/mp.sqrt(2)), 1.003735, 1e-6)
+check("ex v13-extra-12-4: 2e^{-pi/2} = 0.415759, 2e^{-2pi} = 0.003735, 2e^{-8pi} < 1e-10",
+      2*math.exp(-math.pi/2) + 2*math.exp(-2*math.pi), 0.415759 + 0.003735, 1e-6)
+check_true("2e^{-8 pi} < 1e-10", 2*math.exp(-8*math.pi) < 1e-10)
+# root-number figure: every plotted point is a root number, and every root number is plotted
+import re, pathlib
+fig = pathlib.Path(__file__).resolve().parents[2] / "volume13-arithmetic/figures/c12-rootnumbers.tex"
+txt = fig.read_text().split("legend")[0] if "legend" in fig.read_text() else fig.read_text()
+pts = []
+for line in txt.splitlines():
+    if line.startswith("\\fill") and "1.5" not in line.split("(")[1][:4]:
+        m = re.search(r"\(([-0-9.]+),([-0-9.]+)\)", line)
+        x, y = float(m.group(1)), float(m.group(2))
+        if "rectangle" in line: x, y = x + 0.028, y + 0.028
+        pts.append((round(x, 3), round(y, 3)))
+want = []
+for p in (5, 7, 11, 13):
+    g = sympy.primitive_root(p)
+    for k in range(1, p - 1):
+        if 2*k == p - 1: continue
+        wk = cmath.exp(2j*math.pi*k/(p - 1)); ch = {pow(g, e, p): wk**e for e in range(p - 1)}
+        a = 0 if abs(ch[p - 1] - 1) < 1e-9 else 1
+        e_ = sum(ch[c]*cmath.exp(2j*math.pi*c/p) for c in range(1, p))/(1j**a*math.sqrt(p))
+        want.append((round(e_.real, 3), round(e_.imag, 3)))
+check_true("root-number figure: 24 complex root numbers mod 5, 7, 11, 13 plotted where they belong",
+           len(pts) == 24 and all(any(abs(x - u) + abs(y - v) < 2e-3 for (u, v) in want) for (x, y) in pts)
+           and all(any(abs(x - u) + abs(y - v) < 2e-3 for (x, y) in pts) for (u, v) in want))
 finish()

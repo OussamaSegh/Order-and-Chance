@@ -120,4 +120,24 @@ x = sympy.symbols('x'); cnt = Counter()
 for p in sympy.primerange(3, 3000):
     cnt[tuple(sorted(sympy.degree(g, x) for g, e in sympy.factor_list(x**4 + 1, modulus=p)[1]))] += 1
 check_true("X^4+1 mod odd p < 3000: 101 split, 328 two quadratics", cnt == Counter({(1, 1, 1, 1): 101, (2, 2): 328}))
+# ---- second review pass: figure and caption numbers ----
+def zm5_counts(X):
+    B = int(X**.5) + 3
+    cp = sum(1 for a in range(-B, B+1) for b in range(-B, B+1) if 0 < a*a + 5*b*b <= X) // 2
+    cq = sum(1 for a in range(-B, B+1) for b in range(-B, B+1) if 0 < 2*a*a + 2*a*b + 3*b*b <= X) // 2
+    return cp, cq
+check_true("Z[sqrt-5] figure: 208 principal, 211 non-principal ideals of norm <= 300", zm5_counts(300) == (208, 211))
+check("kappa Z[sqrt-5] = pi/sqrt20 = 0.70248, kappa*300 = 210.7", math.pi / math.sqrt(20) * 300, 210.7, 0.05)
+c20 = zm5_counts(20000)
+check("Z[sqrt-5]: principal count / x at x = 20000", c20[0] / 20000, 0.7023, 5e-5)
+check("Z[sqrt-5]: other class count / x at x = 20000", c20[1] / 20000, 0.7024, 5e-5)
+pcf = list(sympy.primerange(5, 200000))
+def nr3(p): return 1 if p % 3 == 2 else (3 if pow(2, (p - 1) // 3, p) == 1 else 0)
+cf = Counter(nr3(p) for p in pcf)
+check_true("X^3-2 figure: 17982 primes 3 < p < 2e5", len(pcf) == 17982)
+check("X^3-2: proportion with three roots 0.1661", cf[3] / len(pcf), 0.1661, 5e-5)
+check("X^3-2: proportion with one root 0.5002", cf[1] / len(pcf), 0.5002, 5e-5)
+check("X^3-2: proportion with no root 0.3337", cf[0] / len(pcf), 0.3337, 5e-5)
+check_true("7709321041217 = 37 * 683 * 305065927", 37 * 683 * 305065927 == 7709321041217 and sympy.isprime(305065927) and sympy.isprime(683))
+check("regular primes 46 of 60 = 77 per cent", 46 / 60, 0.77, 0.005)
 finish()

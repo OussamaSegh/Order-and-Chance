@@ -105,4 +105,28 @@ for p in sympy.primerange(7, 20000):
     ok &= 4*p == L*L + 27*M*M and ((M % 2 == 0) == cube(p)) and (M % 2 == 0 or repf(p, 4, 2, 7))
     if p > 2000: break
 check_true("4p = L^2+27M^2, M even iff 2 cube, else 4x^2+2xy+7y^2 (p < 2000)", ok)
+# ---- second review pass ----
+check_true("149 prime, 12^2 = -5 mod 149, 149 = 1 mod 4, 149 = 12^2 + 5", sympy.isprime(149) and 144 % 149 == (-5) % 149 and 149 % 4 == 1 and 149 == 144 + 5)
+def theta(a, b, cc, n):
+    t = [0] * (n + 1)
+    for x in range(-60, 61):
+        for y in range(-60, 61):
+            v = a*x*x + b*x*y + cc*y*y
+            if v <= n: t[v] += 1
+    return t
+TA, TB = theta(1, 0, 27, 1000), theta(4, 2, 7, 1000)
+check_true("eta(6z)eta(18z) = (theta_{x^2+27y^2} - theta_{4x^2+2xy+7y^2})/2 up to q^1000", all(2 * c[k - 1] == TA[k] - TB[k] for k in range(1, 1001)))
+check_true("p=31: four terms (+-2,+-1) in the first sum, none in the second", TA[31] == 4 and TB[31] == 0)
+P5 = list(sympy.primerange(5, 110))
+check_true("opening figure: 27 primes; three roots at 31, 43, 109 only; ten others = 1 mod 3 with none",
+           len(P5) == 27 and [p for p in P5 if nroots(p) == 3] == [31, 43, 109] and sum(1 for p in P5 if p % 3 == 1 and nroots(p) == 0) == 10)
+check_true("layers for p=5: 2^n mod 5 = 2,4,3,1,2", [pow(2, n, 5) for n in range(1, 6)] == [2, 4, 3, 1, 2])
+check_true("cubes mod 7: 1,1,6,1,6,6", [pow(t, 3, 7) for t in range(1, 7)] == [1, 1, 6, 1, 6, 6])
+w = cmath.exp(2j * cmath.pi / 3); pi3 = 1 - w
+check_true("(1-w)^2 = -3w and (1-w)w = 1+2w = sqrt(-3)", abs(pi3**2 + 3*w) < 1e-12 and abs(pi3*w - (1 + 2*w)) < 1e-12 and abs((1 + 2*w) - 1j * 3**.5) < 1e-12)
+check_true("a^2-ab+b^2 = 1 mod 3 in exactly six classes", sorted((a_, b_) for a_ in range(3) for b_ in range(3) if (a_*a_ - a_*b_ + b_*b_) % 3 == 1) == [(0, 1), (0, 2), (1, 0), (1, 1), (2, 0), (2, 2)])
+check_true("X^3-X-1: 989 = 23*43, roots mod 59 are 4, 13, 42, and 59 is the least p != 23 with three roots; 59 = 5^2+5*2+6*2^2",
+           989 == 23 * 43 and [x for x in range(59) if (x**3 - x - 1) % 59 == 0] == [4, 13, 42]
+           and [p for p in sympy.primerange(2, 60) if p != 23 and sum(1 for x in range(p) if (x**3 - x - 1) % p == 0) == 3] == [59] and 59 == 25 + 10 + 24)
+check_true("primes = 1 mod 3 below 1200: 94, about a third are x^2+27y^2", (lambda L: len(L) == 94 and abs(sum(rep(p, 27) for p in L) / 94 - 1/3) < 0.05)([p for p in sympy.primerange(5, 1200) if p % 3 == 1]))
 finish()
