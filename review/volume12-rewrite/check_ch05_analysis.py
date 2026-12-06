@@ -128,4 +128,12 @@ check("second moment ratio 5.51", ratio, 5.51, 0.005)
 check("plain relative variance 31600", (1 - p_) / p_, 31600, 50)
 check("draws needed, reweighted", (ratio - 1) / 1e-4, 45000, 200)
 check("draws needed, plain", (1 - p_) / p_ / 1e-4, 3.2e8, 0.05e8)
+# girsanovL2: p/2 th^2 = (p th)^2/2 - p(p-1)/2 th^2, and p = 2 gives C^2 T
+for pp in (1.5, 2.0, 3.0):
+    th = 0.7
+    check(f"girsanovL2 exponent split p={pp}", pp / 2 * th**2, (pp * th)**2 / 2 - pp * (pp - 1) / 2 * th**2, 1e-14)
+check("girsanovL2 p=2 exponent", 2 * 1 / 2, 1, 0)
+# girsanovL2 bound for constant theta = C (equality case): E exp(pCB_T - pC^2T/2)
+C, T, pp = 0.8, 1.5, 3.0
+check("girsanovL2 equality for constant theta", math.exp(-pp * C**2 * T / 2) * math.exp(pp**2 * C**2 * T / 2), math.exp(pp * (pp - 1) * C**2 * T / 2), 1e-12)
 finish()

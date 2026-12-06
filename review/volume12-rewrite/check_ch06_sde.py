@@ -144,4 +144,11 @@ check("Poisson E N_t^2 slope at 0", float(sp.diff(2*_t + 4*_t**2, _t).subs(_t, 0
 # nonunique exercise: x^{2/3} is 1/2-Hoelder for |x-y| <= 1 (sampled)
 _r = np.random.default_rng(5); _x = _r.uniform(-1, 1, 20000); _y = _x + _r.uniform(-1, 1, 20000)
 check_true("|x^{2/3}-y^{2/3}| <= |x-y|^{1/2} for |x-y|<=1", bool(np.all(np.abs(np.cbrt(_x)**2 - np.cbrt(_y)**2) <= np.abs(_x - _y)**0.5 + 1e-12)))
+# OU covariance: Cov(X_s,X_t) = e^{-a(t-s)} Var X_s, by quadrature of sigma^2 int_0^s e^{-a(s-r)} e^{-a(t-r)} dr
+import math as _m
+for (a_, sg, s_, t_) in ((0.7, 1.3, 0.8, 2.1), (2.0, 0.5, 1.5, 1.5)):
+    n_ = 40000; h_ = s_ / n_
+    q = sg**2 * sum(_m.exp(-a_ * (s_ - (k + .5) * h_)) * _m.exp(-a_ * (t_ - (k + .5) * h_)) for k in range(n_)) * h_
+    check(f"OU covariance a={a_}, s={s_}, t={t_}", q, sg**2 / (2 * a_) * (_m.exp(-a_ * (t_ - s_)) - _m.exp(-a_ * (t_ + s_))), 1e-8)
+check("OU covariance limit", 1.3**2 / 1.4 * _m.exp(-0.7 * 1.3), 1.3**2 / (2 * 0.7) * _m.exp(-0.7 * 1.3), 1e-15)
 finish()
