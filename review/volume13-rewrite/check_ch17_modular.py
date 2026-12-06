@@ -121,4 +121,16 @@ check("next term d=19 ~ 3e-5", round(21493760/885480**2*1e5, 1), 2.7, 0)
 check("next term d=163 ~ 3e-28", round(21493760/(640320**3+744)**2*1e28, 0), 3, 0)
 check_true("j(tau_23) real root of polclass(-23) is not an integer", pari("polisirreducible(polclass(-23))") == 1)
 check_true("Chudnovsky terms for 10^5 digits ~ 7000", 7000 <= D // 14 + 2 <= 7200)
+# second review pass
+check_true("prime gap after 436273009 is 282 (281 composites)", int(pari.nextprime(436273010)) == 436273291 and pari.isprime(436273009))
+g8 = [int(x) for x in pari("Vec(eta(x+O(x^6))^8*eta(x^2+O(x^6))^8)")]
+check_true("eta^8 eta(2tau)^8 = q-8q^2+12q^3+64q^4", g8[:4] == [1, -8, 12, 64])
+check_true("E_4 = 1+240q+2160q^2, E_6 = 1-504q-16632q^2", [240 * int(pari.sigma(n, 3)) for n in (1, 2)] == [240, 2160] and [-504 * int(pari.sigma(n, 5)) for n in (1, 2)] == [-504, -16632])
+inv = [int(x) for x in pari("Vec(1/(1-24*x+252*x^2+O(x^3)))")]
+check_true("1/(1-24q+252q^2) = 1+24q+324q^2", inv == [1, 24, 324])
+check_true("dim S_k = 1 exactly for k = 12,16,18,20,22,26 (k<=40)", [k for k in range(4, 41, 2) if int(pari(f"mfdim([1,{k}],1)")) == 1] == [12, 16, 18, 20, 22, 26])
+x67 = mpmath.e**(mpmath.pi*mpmath.sqrt(67))
+check_true("e^(pi sqrt 67) = 147197952743.99999866...", mpmath.nstr(x67, 20).startswith("147197952743.999998"))
+check("next term d=67 ~ 1e-15", round(21493760 / 147197952744**2 * 1e15, 0), 1, 0)
+check("E_8 lattice roots", 240 * int(pari.sigma(1, 3)), 240, 0)
 finish()

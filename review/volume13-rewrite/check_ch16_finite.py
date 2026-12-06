@@ -144,4 +144,14 @@ check_true("a_2,a_3,a_5 of y^2+y=x^3-x^2 are -2,-1,1", [int(pari.ellap(E11, p)) 
 eta = pari("Vec(q*prod(n=1,12,(1-q^n)^2*(1-q^(11*n))^2)+O(q^7))")
 check_true("q prod (1-q^n)^2(1-q^11n)^2 = q-2q^2-q^3+...+q^5", [int(eta[i]) for i in range(5)] == [1, -2, -1, 2, 1])
 
+# second review pass: extra exercises, root pictures, Sato-Tate moment
+Ex = pari.ellinit([-1, 0])
+check("y^2=x^3-x over F_5", 5 + 1 - int(pari.ellap(Ex, 5)), 8, 0)
+check("y^2=x^3-x over F_7", 7 + 1 - int(pari.ellap(Ex, 7)), 8, 0)
+check("y^2=x^3-x over F_25", int(pari.ellcard(pari.ellinit([-1, 0], pari.ffgen(25)))), 32, 0)
+check("|1+2sqrt2 i| (genuine pair for q=9)", abs(complex(1, 2 * math.sqrt(2))), 3, 1e-12)
+check("(7-sqrt13)/2 inside the circle", round((7 - math.sqrt(13)) / 2, 2), 1.70, 0)
+import mpmath
+check("Sato-Tate mean of 4cos^2*(2/pi)sin^2", float(mpmath.quad(lambda t: 4 * mpmath.cos(t)**2 * 2 / mpmath.pi * mpmath.sin(t)**2, [0, mpmath.pi])), 1, 1e-12)
+
 finish()

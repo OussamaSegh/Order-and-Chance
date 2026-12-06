@@ -91,7 +91,8 @@ check_true("x^3-x+y^3-y = (x+y)(x^2-xy+y^2-1)", sympy.expand((x + y) * (x**2 - x
 # tangent at (12,36) on y^2 = x^3 - 36x
 X0, Y0 = sympy.Integer(12), sympy.Integer(36)
 lam = (3 * X0**2 - 36) / (2 * Y0); x3 = lam**2 - 2 * X0; y3 = -(Y0 + lam * (x3 - X0))
-eq("tangent at (12,36) meets again at (25/4, -35/8)", (x3, y3), (sympy.Rational(25, 4), sympy.Rational(-35, 8)))
+eq("tangent at (12,36) meets again at (25/4, 35/8)", (x3, -y3), (sympy.Rational(25, 4), sympy.Rational(35, 8)))
+check_true("(25/4,35/8) is on the tangent line y=36+11/2(x-12)", Y0 + lam * (x3 - X0) == sympy.Rational(35, 8) and lam == sympy.Rational(11, 2))
 check_true("(25/4,-35/8) gives sides 7/10, 120/7", abs((x3**2 - 36) / y3) == sympy.Rational(7, 10) and abs(12 * x3 / y3) == sympy.Rational(120, 7))
 # F_16 Hermitian picture: 4 points per column, column x=0 is F_4
 def _m16(a, b):
@@ -125,4 +126,33 @@ _w = min(sum(1 for (px, py) in _p4 if (_m4(a, px) ^ _m4(b, py) ^ c) != 0)
          for a in range(4) for b in range(4) for c in range(4) if (a, b, c) != (0, 0, 0))
 eq("C_1 over F_4 has minimum distance 5", _w, 5)
 eq("line y=w meets the F4 curve in 3 points", sum(1 for p_ in _p4 if p_[1] == 2), 3)
+
+# ---- second review pass ----
+t = sympy.symbols('t')
+check_true("nodal cubic: (t^2-1, t(t^2-1)) lies on y^2=x^2(x+1)", sympy.expand((t*(t**2-1))**2 - (t**2-1)**2*(t**2-1+1)) == 0)
+check_true("cuspidal cubic: (t^2,t^3) lies on y^2=x^3", sympy.expand((t**3)**2 - (t**2)**3) == 0)
+check_true("y^2=x^3-x: F_x=1-3x^2 is 1 or -2 at x in {0,1,-1}", [1 - 3*v**2 for v in (0, 1, -1)] == [1, -2, -2])
+check_true("Y^2Z-X^3+XZ^2: F_Z = 1 at (0:1:0)", sympy.diff(Y**2*Z - X**3 + X*Z**2, Z).subs({X: 0, Y: 1, Z: 0}) == 1)
+s_ = sympy.symbols('s_')
+check_true("conic XZ=Y^2: (s^2:st:t^2), (u^2:u:1) and (1:t:t^2) lie on it", all(sympy.expand((X*Z - Y**2).subs({X: a_, Y: b_, Z: c_}, simultaneous=True)) == 0
+           for a_, b_, c_ in ((s_**2, s_*t, t**2), (t**2, t, 1), (1, t, t**2))))
+check_true("Euler identity on X^2 Y Z^3", sympy.expand(X*sympy.diff(X**2*Y*Z**3, X) + Y*sympy.diff(X**2*Y*Z**3, Y) + Z*sympy.diff(X**2*Y*Z**3, Z) - 6*X**2*Y*Z**3) == 0)
+eq("x=0 meets y^2=x^3-x at P0 with I=2", _std_count([y**2 - x**3 + x, x], 12), 2)
+eq("cusp, chart Y=1: z=x^3 and x=0 meet with I=1", _std_count([y - x**3, x], 12), 1)
+eq("conic x=y^2 and y=0: I=1", _std_count([x - y**2, y], 12), 1)
+eq("conic x=y^2 and x=0: I=2", _std_count([x - y**2, x], 12), 2)
+check_true("Weierstrass basis: m functions x^i y^j (j<=1, 2i+3j<=m) for m=1..30",
+           all(sum(1 for i in range(m + 1) for j in (0, 1) if 2*i + 3*j <= m) == m for m in range(1, 31)))
+u_, v_ = sympy.symbols('u v')
+xx_ = (1 - t**2)/(1 + t**2); yy_ = 2*t/(1 + t**2)
+check_true("circle parametrisation by the slope through (-1,0)", sympy.simplify(xx_**2 + yy_**2 - 1) == 0 and sympy.simplify(yy_ - t*(xx_ + 1)) == 0)
+check_true("(v^2-u^2)^2+(2uv)^2=(v^2+u^2)^2", sympy.expand((v_**2-u_**2)**2 + (2*u_*v_)**2 - (v_**2+u_**2)**2) == 0)
+check_true("cusp y=mx: m^2x^2-x^3 = x^2(m^2-x)", sympy.expand(sympy.Symbol('m')**2*x**2 - x**3 - x**2*(sympy.Symbol('m')**2 - x)) == 0)
+check_true("dim V_d = dn+1-g identity", sympy.expand(((sympy.Symbol('d')+2)*(sympy.Symbol('d')+1) - (sympy.Symbol('d')-sympy.Symbol('n')+2)*(sympy.Symbol('d')-sympy.Symbol('n')+1))/2
+           - (sympy.Symbol('d')*sympy.Symbol('n') + 1 - (sympy.Symbol('n')-1)*(sympy.Symbol('n')-2)/2)) == 0)
+check_true("Bezout count is mn for d>=m+n (m,n<=6, d<=20)", all(sympy.binomial(d+2,2)-sympy.binomial(d-m+2,2)-sympy.binomial(d-n+2,2)+sympy.binomial(d-m-n+2,2) == m*n
+           for m in range(1,7) for n in range(1,7) for d in range(m+n, 21)))
+check_true("F_16 RS length 16, Hermitian 64: four times longer", 64 == 4*16)
+check_true("Hermitian q=4: 65 = 16+1+2*6*4", 4**3 + 1 == 16 + 1 + 2*6*4)
+check_true("F_4 codes: C_1 [8,3,>=5], C_2 [8,6,>=2], kappa+delta>=8 vs Singleton 9", (3*1+1-1, 8-3, 3*2+1-1, 8-6) == (3, 5, 6, 2) and 3+5 == 8 == 6+2)
 finish()
