@@ -56,4 +56,69 @@ D = 10 ** 5
 _, Q, T = bs(0, D // 14 + 2)
 mpmath.mp.dps = D + 20
 check_true("Chudnovsky series gives 10^5 digits of pi", abs(426880 * mpmath.sqrt(10005) * Q / T - mpmath.pi) < mpmath.mpf(10) ** (-D))
+
+# ---- numbers added in the Volume 1-style rewrite ----
+pari.default("seriesprecision", 40)
+fq = [int(x) for x in pari("Vec(x*eta(x+O(x^12))^2*eta(x^11+O(x^12))^2)")]
+check_true("opening: product = q-2q^2-q^3+2q^4+q^5+2q^6-2q^7+0q^8", fq[:8] == [1, -2, -1, 2, 1, 2, -2, 0])
+def npts(p): return 1 + sum(1 for x in range(p) for y in range(p) if (y*y + y - x**3 + x**2) % p == 0)
+check_true("N_2=N_3=N_5=5, N_7=10 by hand count", [npts(2), npts(3), npts(5), npts(7)] == [5, 5, 5, 10])
+check_true("F_5 tables: y^2+y and x^3-x^2", [(y*y+y) % 5 for y in range(5)] == [0, 2, 1, 2, 0] and [(x**3-x*x) % 5 for x in range(5)] == [0, 0, 4, 3, 3])
+check_true("F_7 tables", [(y*y+y) % 7 for y in range(7)] == [0, 2, 6, 5, 6, 2, 0] and [(x**3-x*x) % 7 for x in range(7)] == [0, 0, 4, 4, 6, 2, 5])
+import sympy as sp
+qq = sp.symbols('q')
+check_true("(1-q-q^2+q^5)^2 to q^6", sp.Poly(sp.expand((1-qq-qq**2+qq**5)**2), qq).all_coeffs()[::-1][:7] == [1, -2, -1, 2, 1, 2, -2])
+B2 = 200
+fb = pari(f"Vec(x*eta(x+O(x^{B2}))^2*eta(x^11+O(x^{B2}))^2)")
+check_true("figure c17-agree: a_p=c_p and |a_p|<=2sqrt p for p<200", all(int(fb[int(p)-1]) == int(pari.ellap(E, p)) and int(pari.ellap(E, p))**2 <= 4*int(p) for p in pari.primes(pari.primepi(B2)) if int(p) != 11))
+# reduction example
+t = complex(0.4, 0.3); u = -1/t + 2
+check_true("T^2 S (0.4+0.3i) = 0.4+1.2i in F", abs(u - complex(0.4, 1.2)) < 1e-12 and abs(u.real) <= 0.5 and abs(u) >= 1)
+# forced zeros
+import cmath
+check_true("(rho+1)^k = 1 iff 3|k (k even)", all((abs(cmath.exp(1j*cmath.pi*k/3) - 1) < 1e-12) == (k % 3 == 0) for k in range(2, 40, 2)))
+# cancellation table
+E43 = [int(x) for x in pari("Vec((1+240*sum(n=1,6,sigma(n,3)*x^n)+O(x^5))^3)")]
+E62 = [int(x) for x in pari("Vec((1-504*sum(n=1,6,sigma(n,5)*x^n)+O(x^5))^2)")]
+check_true("E4^3 table", E43 == [1, 720, 179280, 16954560, 396974160])
+check_true("E6^2 table", E62 == [1, -1008, 220752, 16519104, 399517776])
+check_true("difference/1728 = Delta", [(a-b) for a, b in zip(E43, E62)] == [0, 1728, -41472, 435456, -2543616] and [(a-b)//1728 for a, b in zip(E43, E62)] == [0, 1, -24, 252, -1472])
+# Ramanujan tau, T_2 and T_3 examples
+tau = [0] + [int(x) for x in pari("Vec(x*eta(x+O(x^12))^24)")]
+check_true("tau(1..6)", tau[1:7] == [1, -24, 252, -1472, 4830, -6048])
+check_true("T_2 Delta coefficients -24, 576, -6048", [tau[2], tau[4] + 2**11*tau[1], tau[6]] == [-24, 576, -6048])
+check("tau(9) = 252^2-3^11", tau[9], 252**2 - 3**11, 0)
+check("tau(9)", tau[9], -113643, 0)
+taup = pari("Vec(x*eta(x+O(x^500))^24)")
+check_true("figure c17-tau: |tau(p)| < 2p^{11/2} for p<500", all(abs(int(taup[int(p)-1])) < 2*int(p)**5.5 for p in pari.primes(pari.primepi(499))))
+# sublattice counts
+check_true("sigma_1(2)=3, sigma_1(4)=7, sigma_1(p^2)=p^2+p+1", int(pari.sigma(2)) == 3 and int(pari.sigma(4)) == 7 and all(int(pari.sigma(p*p)) == p*p+p+1 for p in (2, 3, 5, 7)))
+check_true("chain count (p+1)^2 = (p^2+p) + (p+1)", all((p+1)**2 == (p*p+p) + (p+1) for p in (2, 3, 5, 7)))
+check_true("S_24 has dimension 2", int(pari("mfdim([1,24],1)")) == 2)
+# Delta on the imaginary axis
+mpmath.mp.dps = 30
+def Dl(y):
+    q = mpmath.exp(-2*mpmath.pi*y); pr = mpmath.mpf(1)
+    for n in range(1, 300): pr *= (1 - q**n)
+    return q*pr**24
+check("Delta(2i)", round(float(Dl(2))*1e6, 5), 3.48705, 0)
+check("Delta(i/2)", round(float(Dl(mpmath.mpf(1)/2)), 7), 0.0142830, 0)
+check("g(2)=g(1/2)", round(float(2**6*Dl(2)), 9), 0.000223171, 0)
+check("Delta(i)", round(float(Dl(1)), 8), 0.00178537, 0)
+# workshop
+mpmath.mp.dps = 50
+vals = {19: "885479.777", 23: "3493969.643", 43: "884736743.99977", 67: "147197952743.9999986", 163: "262537412640768743.99999999999925"}
+for d, txt in vals.items():
+    x = mpmath.e**(mpmath.pi*mpmath.sqrt(d))
+    check_true(f"e^(pi sqrt {d}) starts {txt}", mpmath.nstr(x, 45, strip_zeros=False).startswith(txt))
+for d, c in [(19, 96), (43, 960), (67, 5280), (163, 640320)]:
+    check_true(f"j(tau_{d}) = -{c}^3, class number 1", int(pari(f"polcoef(polclass(-{d}),0)")) == c**3 and int(pari.qfbclassno(-d)) == 1)
+check("h(-23)", int(pari.qfbclassno(-23)), 3, 0)
+check("gap d=19", round(196884/885480, 4), 0.2223, 0)
+check("gap d=163", round(196884/(640320**3+744)*1e13, 1), 7.5, 0)
+check("gap d=67", round(196884/147197952744*1e6, 2), 1.34, 0)
+check("next term d=19 ~ 3e-5", round(21493760/885480**2*1e5, 1), 2.7, 0)
+check("next term d=163 ~ 3e-28", round(21493760/(640320**3+744)**2*1e28, 0), 3, 0)
+check_true("j(tau_23) real root of polclass(-23) is not an integer", pari("polisirreducible(polclass(-23))") == 1)
+check_true("Chudnovsky terms for 10^5 digits ~ 7000", 7000 <= D // 14 + 2 <= 7200)
 finish()

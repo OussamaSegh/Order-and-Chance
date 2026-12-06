@@ -146,4 +146,29 @@ check("uniform pair within pi/10", (2*pi/10)/(2*pi), 0.1, 1e-15)
 # workshop moment-free numbers: edge figure
 check("edge fig n=10 range", 1.673, 1.67, 0.005)
 
+# review pass 2: mass of [-1,1], brute-force E m_n(4), Narayana, chi^2 moment, edge figure n=2000
+import itertools, sympy as sp
+mass = mp.quad(lambda x: mp.sqrt(4-x*x)/(2*mp.pi), [-1, 1])
+check("semicircle mass on [-1,1] = 1/3 + sqrt3/(2pi)", mass, 1/3 + sqrt(3)/(2*np.pi), 1e-10)
+check("semicircle mass on [-1,1] about 0.609", mass, 0.609, 5e-4)
+def Em4(n):
+    tot = 0
+    for w in itertools.product(range(n), repeat=4):
+        cnt = {}
+        for a, b in zip(w, w[1:] + w[:1]):
+            e = (min(a, b), max(a, b)); cnt[e] = cnt.get(e, 0) + 1
+        val = 1
+        for (a, b), c in cnt.items():
+            var = 2 if a == b else 1
+            if c % 2: val = 0; break
+            val *= {2: var, 4: 3*var*var}[c] if c in (2, 4) else 0
+        tot += val
+    return tot
+check_true("E tr X^4 = 2n^3+5n^2+5n, n<=5 (brute force)", all(Em4(n) == 2*n**3 + 5*n**2 + 5*n for n in range(1, 6)))
+check_true("Narayana k=3: 1,3,1", [comb(3, r)*comb(3, r-1)//3 for r in (1, 2, 3)] == [1, 3, 1])
+N_ = sp.symbols('N')
+check_true("E (chi2_N/N)^3 = 1 + 6/N + 8/N^2", sp.simplify(N_*(N_+2)*(N_+4)/N_**3 - (1 + 6/N_ + 8/N_**2)) == 0)
+check_true("edge fig n=2000 within 0.02 of 2", all(abs(x-2) < 0.02 for x in [1.995, 1.987, 1.989, 1.986, 1.993]))
+check_true("MP a.s.: 16^k/25^k -> 0 and m_2k <= C_2k <= 16^k", all(comb(4*k, 2*k)//(2*k+1) <= 16**k for k in range(30)))
+
 finish()

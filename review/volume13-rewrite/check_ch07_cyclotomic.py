@@ -70,4 +70,55 @@ a, b, c = 8866128975287528, -8778405442862239, -2736111468807040
 check_true("Booker's 33 (16-digit cubes)", a**3 + b**3 + c**3 == 33 and len(str(a)) == 16 and len(str(-b)) == 16 and len(str(-c)) == 16)
 a, b, c = -80538738812075974, 80435758145817515, 12602123297335631
 check_true("Booker-Sutherland 42", a**3 + b**3 + c**3 == 42)
+
+# ---- numbers added in the Volume 1-style rewrite ----
+import cmath
+z7 = cmath.exp(2j * math.pi / 7); z5 = cmath.exp(2j * math.pi / 5)
+check_true("phi(20)=phi(15)=8 > 4: Q(zeta_5) has 10 roots of unity", sympy.totient(20) == 8 and sympy.totient(15) == 8)
+check("(1+z+z^2)(1+z^2+z^3+z^5+z^6)=1 in Q(zeta_7)", abs((1 + z7 + z7**2) * (1 + z7**2 + z7**3 + z7**5 + z7**6)), 1.0, 1e-12)
+X = sympy.symbols('X')
+check_true("Phi_5(X+1) = X^4+5X^3+10X^2+10X+5, disc Phi_5 = 125",
+           sympy.expand(sympy.cyclotomic_poly(5, X + 1)) == X**4 + 5*X**3 + 10*X**2 + 10*X + 5
+           and sympy.discriminant(sympy.cyclotomic_poly(5, X), X) == 125)
+check_true("Phi_7(X+1) coefficients binom(7,k); disc Q(zeta_7) = -16807 = -7^5",
+           sympy.Poly(sympy.cyclotomic_poly(7, X + 1), X).all_coeffs() == [1, 7, 21, 35, 35, 21, 7]
+           and int(pari("nfdisc(polcyclo(7))")) == -16807 == -7**5)
+check_true("disc Q(zeta_9) = -3^9 from the prime-power formula", int(pari("nfdisc(polcyclo(9))")) == -3**9)
+g5 = z5 - z5**2 - z5**3 + z5**4
+check("Gauss sum p=5 equals sqrt 5", g5.real, math.sqrt(5), 1e-12)
+check("1+2z5+2z5^4 = sqrt5", (1 + 2*z5 + 2*z5**4).real, math.sqrt(5), 1e-12)
+g7 = sum(sympy.legendre_symbol(a, 7) * z7**a for a in range(1, 7))
+check("Gauss sum p=7 ends at i sqrt7", abs(g7 - 1j * math.sqrt(7)), 0.0, 1e-12)
+check_true("QR p=7: -7 square mod 11, (11/7)=1; -7 nonsquare mod 5, (5/7)=-1",
+           sympy.legendre_symbol(-7 % 11, 11) == 1 and sympy.legendre_symbol(11, 7) == 1
+           and sympy.legendre_symbol(-7 % 5, 5) == -1 and sympy.legendre_symbol(5, 7) == -1)
+check("1+zeta_5 = zeta^3 * (-phi)", abs((1 + z5) - z5**3 * (-(1 + math.sqrt(5)) / 2)), 0.0, 1e-12)
+check("1+zeta_7 = zeta^4 (zeta^3+zeta^4), and zeta^3+zeta^4 = -2cos(pi/7)",
+      abs((1 + z7) - z7**4 * (z7**3 + z7**4)) + abs((z7**3 + z7**4).real + 2 * math.cos(math.pi / 7)), 0.0, 1e-12)
+check("chords 2sin(pi a/7)", 2 * math.sin(math.pi / 7), 0.868, 0.0005)
+check("xi_2 = 1.802, xi_3 = 2.247", math.sin(2*math.pi/7) / math.sin(math.pi/7) + math.sin(3*math.pi/7) / math.sin(math.pi/7), 1.802 + 2.247, 0.001)
+exp100 = sum(1 - (1 - 1/p)**((p - 3) / 2) for p in sympy.primerange(3, 100))
+exp2000 = sum(1 - (1 - 1/p)**((p - 3) / 2) for p in sympy.primerange(3, 2000))
+check("Siegel: expected irregular primes below 100 about 8", exp100, 8.2, 0.1)
+check("Siegel: expected irregular primes below 2000 about 117", exp2000, 117.2, 0.1)
+check_true("24 odd primes below 100, 21 regular", len(list(sympy.primerange(3, 100))) == 24)
+check_true("(1+z)^5 = 2 mod 5 in Z[zeta_5]: binomials 5,10,10,5", all(sympy.binomial(5, k) % 5 == 0 for k in range(1, 5)))
+check_true("Mason example: t^2+(2t+1)=(t+1)^2, W=-2t(t+1)",
+           sympy.expand(t**2 + 2*t + 1 - (t + 1)**2) == 0 and sympy.expand(t**2 * 2 - 2*t*(2*t + 1) + 2*t*(t + 1)) == 0)
+check_true("cube table mod 9", [x**3 % 9 for x in range(9)] == [0, 1, 8, 0, 1, 8, 0, 1, 8])
+for n_, want in [(1, 90), (2, 27)]:
+    cnt7 = sum(1 for x in range(7) for y in range(7) for w in range(7) if (x**3 + y**3 + w**3 - n_) % 7 == 0)
+    check_true(f"x^3+y^3+z^3={n_} mod 7 has {want} solutions", cnt7 == want)
+check_true("7(90/49-1)=41/7 and 7(27/49-1)=-22/7", Fraction(7) * (Fraction(90, 49) - 1) == Fraction(41, 7) and Fraction(7) * (Fraction(27, 49) - 1) == Fraction(-22, 7))
+def useful(m, q):
+    P = {pow(a, m, q) for a in range(1, q)}
+    return not any((a + b) % q in P for a in P for b in P)
+check_true("useful primes for cubes below 2000: 2, 7, 13", [q for q in sympy.primerange(2, 2000) if useful(3, q)] == [2, 7, 13])
+check_true("useful primes for fifth powers below 2000: 11, 41, 71, 101", [q for q in sympy.primerange(3, 2000) if useful(5, q)] == [11, 41, 71, 101])
+check_true("cubic classes mod 13", sorted({pow(a, 3, 13) for a in range(1, 13)}) == [1, 5, 8, 12]
+           and sorted(2 * c % 13 for c in [1, 5, 8, 12]) == [2, 3, 10, 11] and sorted(4 * c % 13 for c in [1, 5, 8, 12]) == [4, 6, 7, 9])
+check_true("1+4^3 = 2^3 mod 19; 1+5^5 = 3^5 mod 31; 5^5 = 31*100+25; 3^5 = 31*7+26",
+           (1 + 64 - 8) % 19 == 0 and (1 + 5**5 - 3**5) % 31 == 0 and 5**5 == 31*100 + 25 and 3**5 == 31*7 + 26)
+# R(3,3,3) <= 17: the pigeonhole steps of the workshop
+check_true("pigeonhole: 16 edges, 3 colours -> 6; 5 edges, 2 colours -> 3", -(-16 // 3) == 6 and -(-5 // 2) == 3)
 finish()

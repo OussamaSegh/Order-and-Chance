@@ -53,6 +53,7 @@ from scipy.stats import multivariate_normal as mvn
 # opening: returns of a 10000-toss walk, and of a million tosses
 ret = lambda n: sum(math.exp(math.lgamma(2*j+1)-2*math.lgamma(j+1)-2*j*math.log(2)) for j in range(1, n+1))
 check("expected returns in 10000 tosses ~ 78.8", ret(5000), 78.8, 0.05)
+check("expected returns in 4 tosses = 7/8", ret(2), 7/8, 1e-12)
 check("expected returns in a million tosses ~ 800 (797)", ret(500000), 800, 5)
 check("h=1e-6: sqrt(2h log 1/h) ~ 0.0053", math.sqrt(2e-6*math.log(1e6)), 0.0053, 5e-5)
 check("h=1e-6: sqrt(2h loglog 1/h) ~ 0.0023", math.sqrt(2e-6*math.log(math.log(1e6))), 0.0023, 5e-5)
@@ -70,7 +71,8 @@ for tt, v in [(1, 0.317), (100, 0.920), (10**4, 0.992)]:
 # example: worst of 1024 increments
 x = math.sqrt(2*math.log(1024))
 check("sqrt(2 log 1024) = 3.72", x, 3.72, 5e-3)
-check("union bound at 1.1x ~ 0.043", 1024*2*stats.norm.sf(1.1*x), 0.043, 5e-4)
+check("union bound at 1.1x ~ 0.04", 1024*2*stats.norm.sf(1.1*x), 0.04, 5e-3)
+check("union bound at x=4.10 ~ 0.04", 1024*2*stats.norm.sf(4.10), 0.04, 5e-3)
 check("exp(-1024 P(|Z|>0.8x)) ~ e^-2.96 ~ 0.052", math.exp(-1024*2*stats.norm.sf(0.8*x)), 0.052, 5e-4)
 check("1024 P(|Z|>0.8x) ~ 2.96", 1024*2*stats.norm.sf(0.8*x), 2.96, 5e-3)
 check("3.72 * 2^-5 = psi(2^-10) ~ 0.116", math.sqrt(2*2**-10*math.log(2**10)), 0.116, 5e-4)
@@ -112,4 +114,11 @@ Zs = rng.normal(size=(2, 400000)); s_ = 0.3
 check("P(sqrt s |Z| >= sqrt(1-s)|Z'|) = (2/pi) arcsin sqrt s", np.mean(math.sqrt(s_)*abs(Zs[0]) >= math.sqrt(1-s_)*abs(Zs[1])), 2/math.pi*math.asin(math.sqrt(s_)), 0.003)
 # bridge: quadratic variation over 1024 pieces
 check("sd of sum of squares over 1024 pieces ~ 0.044", math.sqrt(1024*2*(1/1024)**2), 0.044, 5e-4)
+# pass 3: exercise on time spent near zero
+from scipy import integrate
+check("sqrt(8/pi) ~ 1.60", math.sqrt(8/math.pi), 1.60, 5e-3)
+for eps in [1e-2, 1e-3]:
+    EL = integrate.quad(lambda t: 2*stats.norm.cdf(eps/math.sqrt(t))-1, 0, 1, limit=200)[0]
+    check_true(f"E L_eps <= sqrt(8/pi) eps (quadrature tol 1e-6), eps={eps}", EL <= math.sqrt(8/math.pi)*eps*(1+1e-6))
+    check(f"E L_eps/eps near sqrt(8/pi), eps={eps}", EL/eps, math.sqrt(8/math.pi), 0.02)
 finish()

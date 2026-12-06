@@ -193,4 +193,25 @@ if "--sim" in sys.argv:
     ms = [maxlog(haar_angles(1000), 1000) for _ in range(20)]
     print("  n=1000 single-sample maxima:", np.round(sorted(ms), 2))
     check_true("5.62 is a typical single maximum at n=1000", min(ms) < 5.62 < max(ms))
+
+# ---- review pass 2 ----
+import re as _re, os as _os
+_j = np.arange(1, 400001); _w = np.minimum(_j, 50)/_j**2
+_xs = np.exp(np.linspace(np.log(1e-5), np.log(pi), 2000))
+_d = max(abs(0.5*np.sum(_w*np.cos(_j*x)) - 0.5*log(min(50, 1/x))) for x in _xs)
+check_true("logcov caption: never differ by more than 0.8", _d < 0.8)
+_f = open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../volume12-random-motion/figures/c11-field.tex')).read()
+_line = [l for l in _f.splitlines() if l.startswith(r'\draw[gray!70')][0]
+_pts = np.array([(float(a), float(b)) for a, b in _re.findall(r'\(([-\d.]+),([-\d.]+)\)', _line)])
+_X = _pts[:, 1]/0.45; _m = _pts[:, 0] < 5.34-1e-9; _V = sum(1/j for j in range(1, 129))/2
+check("chaos caption: total mass gamma=0.5", np.mean(np.exp(0.5*_X[_m]-0.125*_V)), 0.95, 0.01)
+check("chaos caption: total mass gamma=1.3", np.mean(np.exp(1.3*_X[_m]-0.845*_V)), 0.59, 0.01)
+check("cos 1 = 0.54", np.cos(1), 0.54, 0.0005)
+
+# ---- review pass 3 ----
+_H = sum(1/j for j in range(1, 1001))
+check("harmonic solution: log 1001 = 6.909", log(1001), 6.909, 0.0005)
+check("harmonic solution: H_1000 = 7.485", _H, 7.485, 0.0005)
+check("harmonic solution: 1+log 1000 = 7.908", 1+log(1000), 7.908, 0.0005)
+check_true("v12chaosnorm: E Y^p = exp(p(p-1)g^2 v/2), p=2 gives e^{g^2 v}", abs(2*(2-1)/2 - 1) < 1e-15)
 finish()

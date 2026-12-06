@@ -115,4 +115,16 @@ from scipy.integrate import quad as _quad
 for _t, _l in [(1.0, 0.5), (2.0, 1.0), (0.5, 1.5)]:
     _v = _quad(lambda x: math.exp(2 * _l * x - _l ** 2 * _t) * norm.pdf(x, scale=math.sqrt(_t)), -40, 40)[0]
     check(f"E Z_t^2 = e^(lambda^2 t), t={_t}, lambda={_l}", _v, math.exp(_l ** 2 * _t), 1e-8)
+# figure c03-strictlocal: W from default_rng(19), step 1e-3, stopped at 1; caption "sinks to about -3.1", "reaches 1 near t=0.9"
+_z = np.random.default_rng(19).standard_normal(200000) * math.sqrt(1e-3)
+_W = np.concatenate([[0.0], np.cumsum(_z)]); _i = int(np.argmax(_W >= 1))
+check("strictlocal: lowest point before reaching 1", _W[:_i + 1].min(), -3.11, 0.01)
+check("strictlocal: u at which W reaches 1 (label 8.8)", _i * 1e-3, 8.8, 0.05)
+check("strictlocal: t = u/(1+u) near 0.9", _i * 1e-3 / (1 + _i * 1e-3), 0.9, 0.01)
+
+# Exercise v12exitmean (pass 3): square-root boundary, E tau = c^2/(1-c^2)
+_c = sp.Rational(1, 2); _m = sp.symbols("m")
+check_true("sqrt boundary: m = c^2(1+m) solves to c^2/(1-c^2)", sp.solve(sp.Eq(_m, _c**2 * (1 + _m)), _m) == [_c**2 / (1 - _c**2)])
+check("sqrt boundary: c=1/2 gives 1/3", float(_c**2 / (1 - _c**2)), 1 / 3, 1e-12)
+
 finish()

@@ -62,7 +62,8 @@ check("exp(-9/2)", math.exp(-4.5), 0.0111, 5e-5)
 rng = np.random.default_rng(2024)
 dB = rng.normal(scale=math.sqrt(1 / 1000), size=(20000, 1000)); Bp = np.cumsum(dB, axis=1)
 Bl = np.hstack([np.zeros((20000, 1)), Bp[:, :-1]]); J = (Bl * dB).sum(axis=1)
-check("histogram sample mean", J.mean(), 0.001, 0.0015)
+check("histogram sample mean (two decimals)", J.mean(), 0.00, 0.005)
+check("histogram: share of sums below -1/2 is about one in fourteen", (J < -0.5).mean(), 1 / 14, 0.006)
 check("histogram sample variance", J.var(), 0.50, 0.005)
 check("Var (Z^2-1)/2", 0.25 * 2, 0.5, 0)
 # fourth moments of int B dB at time 1
@@ -137,7 +138,12 @@ for st in itertools.product([1, -1], repeat=10):
 check("E|S_10| by listing", tot / 1024, 10 * math.comb(10, 5) / 1024, 1e-12)
 check("E ell_10 by listing", tl / 1024, 2.461, 0.0005)
 check("sqrt(20/pi)", math.sqrt(20 / math.pi), 2.523, 0.0005)
-check("gbm median at t=1", math.exp(-0.5), 0.61, 0.005)
+# gbm: E<X>_t = int_0^t e^s ds = e^t - 1 = Var X_t, at t = 1 and t = 3
+for tt in (1.0, 3.0):
+    sq = sum(math.exp(tt * (k + 0.5) / 20000) for k in range(20000)) * tt / 20000
+    check(f"gbm E<X>_{tt} by midpoint rule", sq, math.exp(tt) - 1, 1e-6)
+    check(f"gbm Var X_{tt}", math.exp(-tt) * math.exp(2 * tt) - 1, math.exp(tt) - 1, 1e-12)
+check("gbm tail bound: 2(s/4) - s = -s/2", 2 * 0.25 - 1, -0.5, 0)
 pt = Fr(1, 3); EB3 = 8 * pt + (-1) * (1 - pt)
 check("conditional exit: E B_tau^3", float(EB3), 2, 0)
 u = (Fr(2) + EB3 / 3) / 3; v = 2 - u

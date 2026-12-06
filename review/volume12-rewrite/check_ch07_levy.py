@@ -97,11 +97,23 @@ al = mp.mpf('0.3')
 I2 = lam*mp.quad(lambda y: mp.e**(-lam*y)*y**(-al), [0, 1, mp.inf])  # after integrating by parts (boundary terms vanish)
 check("stable subordinator constant", I2, mp.gamma(1-al)*lam**al, 1e-6)
 check("alpha=1/2 density constant", sp.sqrt(2)/(2*sp.sqrt(sp.pi)), 1/mp.sqrt(2*mp.pi), 1e-12)
-# exit-time exercise: E tau = ab, P(B_tau=b) = a/(a+b)
-A_, B_ = sp.symbols('a b', positive=True)
-pp = A_/(A_+B_)
-check_true("exit E tau = ab", sp.simplify(B_**2*pp + A_**2*(1-pp) - A_*B_) == 0)
-check_true("exit mean zero", sp.simplify(pp*B_ - (1-pp)*A_) == 0)
+# exit-time exercise with drift: mu E tau = E X_tau, a = b = 1 gives tanh(mu)/mu
+mu_ = sp.symbols('mu', positive=True)
+pd = (sp.exp(2*mu_) - 1)/(sp.exp(2*mu_) - sp.exp(-2*mu_))   # Exercise driftruin with a = b = 1
+check_true("drift exit p = 1/(1+e^{-2mu})", sp.simplify(pd - 1/(1 + sp.exp(-2*mu_))) == 0)
+check_true("drift exit E X_tau = tanh mu", sp.simplify((2*pd - 1 - sp.tanh(mu_)).rewrite(sp.exp)) == 0)
+check("drift exit E tau at mu=1", mp.tanh(1), 0.76, 0.005)
+check("drift exit E tau at mu=1 (solution)", mp.tanh(1), 0.762, 0.0005)
+check_true("drift exit limit mu->0 is 1", sp.limit(sp.tanh(mu_)/mu_, mu_, 0) == 1)
+# Monte Carlo of E tau for mu = 1 on ]-1,1[ (Euler, small step)
+import numpy as _np
+_rng = _np.random.default_rng(7); _n = 20000; _h = 1e-3
+_x = _np.zeros(_n); _t = _np.zeros(_n); _alive = _np.ones(_n, bool)
+while _alive.any():
+    k = _alive.sum()
+    _x[_alive] += _h + _np.sqrt(_h)*_rng.standard_normal(k); _t[_alive] += _h
+    _alive &= _np.abs(_x) < 1
+check("drift exit E tau by simulation", _t.mean(), float(mp.tanh(1)), 0.03)
 # negative binomial exercise
 ss = mp.mpf('0.37'); tt = mp.mpf('1.3')
 check("E s^Y_t", mp.quad(lambda g: mp.e**(-(1-ss)*g)*g**(tt-1)*mp.e**(-g)/mp.gamma(tt), [0, mp.inf]), (2-ss)**(-tt), 1e-10)
@@ -112,4 +124,10 @@ check("Frullani rate log 2", mp.quad(lambda g: (1-mp.e**(-g))*mp.e**(-g)/g, [0, 
 check("log 2 printed", mp.log(2), 0.693, 5e-4)
 # compensation figure: (2/3)(eps^{-3/2}-1) jumps above 1e-4
 check("number of jumps above 1e-4", mp.mpf(2)/3*(mp.mpf(10)**6-1), 670000, 5000)
+# review pass 2: exercise ex:v12levyintegrals, 1-e^{-x} >= x/2 on ]0,1]
+check_true("1-e^{-x} >= x/2 on ]0,1]", all(1-mp.e**(-x) >= x/2 for x in [mp.mpf(k)/1000 for k in range(1, 1001)]))
+# think box: compensating drift for x^{-2} dx on ]eps,1] is log(1/eps)
+check("int_eps^1 x * x^-2 dx, eps=1e-3", mp.quad(lambda x: 1/x, [mp.mpf('1e-3'), 1]), mp.log(1000), 1e-10)
+# lamp: P(X_1=0) for the Poisson-clock walk
+check("P(X_1=0) Poisson walk", mp.e**-2*mp.nsum(lambda k: 1/mp.factorial(k)**2, [0, mp.inf]), 0.3085, 5e-5)
 finish()

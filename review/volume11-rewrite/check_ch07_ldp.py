@@ -170,7 +170,7 @@ def cw_law(b, n=100):
     Z = sum(w); return [x / Z for x in w]
 pl = cw_law(1.5)
 mode = max(range(101), key=lambda k: pl[k]) 
-check("mode |m| beta=1.5", abs((2 * mode - 100) / 100), 0.87, 0.011)
+check("mode |m| beta=1.5", abs((2 * mode - 100) / 100), 0.88, 0.0005)
 check("P(|m|<0.1) beta=1.5", float(sum(pl[k] for k in range(101) if abs(2 * k - 100) < 10)), 3e-6, 0.1e-6)
 pl8 = cw_law(0.8)
 check_true("beta=0.8 mode at 0", max(range(101), key=lambda k: pl8[k]) == 50)

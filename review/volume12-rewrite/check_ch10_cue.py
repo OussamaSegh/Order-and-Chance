@@ -171,4 +171,13 @@ check_true("half circle n=3 coins", np.allclose(p3, [0.5-sqrt(2)/pi, 0.5, 0.5+sq
 check("half circle n=3: P(N=0)", np.prod(1-p3), 1/8-1/pi**2, 1e-12); check("1/8-1/pi^2", 1/8-1/pi**2, 0.024, 0.0005)
 check("half circle n=3: variance", (p3*(1-p3)).sum(), 0.75-4/pi**2, 1e-12); check("3/4-4/pi^2", 0.75-4/pi**2, 0.345, 0.0005)
 check("0.5+sqrt2/pi", 0.5+sqrt(2)/pi, 0.950, 0.0005)
+
+# ---- review pass 2 ----
+rng3 = np.random.default_rng(11); N3 = 10**6; lz3 = np.zeros(N3)
+for k in range(1, 201):
+    r2 = rng3.beta(1, k-1, N3) if k > 1 else np.ones(N3)
+    lz3 += np.log(np.abs(1-np.sqrt(r2)*np.exp(1j*rng3.uniform(0, 2*pi, N3))))
+x3 = np.sort(np.exp(2*lz3))[::-1]
+check("lorenz caption: n=200 top 1% share 75%", (np.cumsum(x3)/x3.sum())[N3//100-1], 0.75, 0.02)
+check("bridge: sqrt(1/2 log 1000) about 1.9", sqrt(0.5*log(1000)), 1.86, 0.005)
 finish()

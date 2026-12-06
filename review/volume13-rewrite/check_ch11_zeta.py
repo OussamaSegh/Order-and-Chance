@@ -44,4 +44,80 @@ for pol in ["x^3-2", "polcyclo(5)", "x^2+23"]:
     res = 2**r1 * (2 * math.pi)**r2_ * h * R / (w * math.sqrt(d))
     lres = float(pari(f"(b)->lfun(lfuncreate(b), 1+1e-12)*1e-12")(bnf))
     check(f"class number formula residue for {pol}", res, lres, 1e-6)
+
+# ---- numbers added in the Volume 1-style rewrite ----
+Sp = [sum(leg(n, 23) / n for n in range(1, N + 1)) for N in (1, 2, 3, 4, 5, 100, 1000)]
+check_true("opening partial sums 1, 1.5, 1.8333, 2.0833, 1.8833, 1.9748, 1.9652",
+           [round(x, 4) for x in Sp] == [1.0, 1.5, 1.8333, 2.0833, 1.8833, 1.9748, 1.9652])
+check_true("squares mod 23", sorted({x*x % 23 for x in range(1, 23)}) == [1, 2, 3, 4, 6, 8, 9, 12, 13, 16, 18])
+check_true("reduced forms of disc -23: x2+xy+6y2, 2x2+-xy+3y2", int(pari("qfbclassno(-23)")) == 3 and 1 - 24 == -23)
+check_true("ideals of Z[i] of norm 1..10: 1,1,0,1,2,0,0,1,1,2",
+           [sum(chi4(d) for d in sympy.divisors(n)) for n in range(1, 11)] == [1, 1, 0, 1, 2, 0, 0, 1, 1, 2])
+def disc_counts(r, R=10):
+    inside = sum(1 for a in range(-R, R) for b in range(-R, R) if all((a+i)**2 + (b+j)**2 <= r*r for i in (0, 1) for j in (0, 1)))
+    cut = sum(1 for a in range(-R, R) for b in range(-R, R)
+              if max(a, min(0, a+1))**2 + max(b, min(0, b+1))**2 < r*r) - inside
+    pts = sum(1 for a in range(-R, R+1) for b in range(-R, R+1) if a*a + b*b <= r*r)
+    return inside, cut, pts
+check_true("disc r=3.6: 24 tiles inside, 28 cut, 37 points", disc_counts(3.6) == (24, 28, 37))
+check_true("disc r=7.2: 161 points, 60 cut tiles", disc_counts(7.2)[1:] == (60, 161))
+check("area pi 3.6^2 = 40.7", math.pi * 3.6**2, 40.7, 0.02)
+s2 = math.sqrt(2); eps = 1 + s2
+cone = [(a, b) for a in range(-12, 13) for b in range(-9, 10) if (a, b) != (0, 0)
+        and abs((a+b*s2)*(a-b*s2)) <= 10 + 1e-9 and abs(a-b*s2) > 1e-9
+        and abs(a-b*s2) <= abs(a+b*s2) + 1e-9 and abs(a+b*s2)/abs(a-b*s2) < eps**2 - 1e-9]
+check_true("cone of Z[sqrt2]: 14 points, norms 1,2,4,7,7,8,9",
+           len(cone) == 14 and sorted({abs(a*a-2*b*b) for a, b in cone if a+b*s2 > 0}) == [1, 2, 4, 7, 8, 9])
+chi8 = lambda d: 0 if d % 2 == 0 else (1 if d % 8 in (1, 7) else -1)
+check_true("Z[sqrt2] has 7 ideals of norm <= 10", sum(sum(chi8(d) for d in sympy.divisors(n)) for n in range(1, 11)) == 7)
+check("kappa Q(sqrt2) = 0.6232", 4 * math.log(eps) / (2 * math.sqrt(8)), 0.6232, 1e-4)
+check("area of the cone 4 log(1+sqrt2) = 3.525", 4 * math.log(eps), 3.525, 1e-3)
+check("residue Q(sqrt-47) 5 pi/sqrt47 = 2.29", 5 * math.pi / math.sqrt(47), 2.29, 0.005)
+L5 = float(pari("lfun(lfuncreate(5),1)"))
+check("L(1,(./5)) = 2 log golden / sqrt5 = 0.43041", L5, 2 * math.log((1 + math.sqrt(5)) / 2) / math.sqrt(5), 1e-12)
+check("L(1,(./5)) = 0.43041", L5, 0.43041, 1e-5)
+check_true("11 splits in Q(sqrt5): 4^2-4-1 = 11", 4*4 - 4 - 1 == 11)
+def hminus(p):
+    import cmath
+    g = sympy.primitive_root(p); ind = {pow(g, k, p): k for k in range(p - 1)}; prod = 1
+    for j in range(p - 1):
+        z = cmath.exp(2j * math.pi * j / (p - 1))
+        if abs(z**ind[p - 1] + 1) < 1e-9:
+            prod *= abs(sum(z**ind[a] * a for a in range(1, p)) / p / 2)
+    return 2 * p * prod
+check_true("h^- table: 1 (5..19), 3, 8, 9, 37, 121", all(round(hminus(p)) == h for p, h in
+           [(5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 3), (29, 8), (31, 9), (37, 37), (41, 121)]))
+check_true("B_{1,chi} for p=5, chi(2)=i: (-3-i)/5", sum((1j)**k * pow(2, k, 5) for k in range(4)) == -3 - 1j)
+import cmath
+w6 = cmath.exp(1j * math.pi / 3); ind7 = {pow(3, k, 7): k for k in range(6)}
+S7 = sum(w6**ind7[a] * a for a in range(1, 7))
+check("p=7: sum chi(a) a = -2-4 omega, |.|^2 = 28", abs(S7 - (-2 - 4*w6)) + abs(abs(S7)**2 - 28), 0, 1e-9)
+irr = [p for p in sympy.primerange(5, 301) if any(sympy.bernoulli(k).p % p == 0 for k in range(2, p - 2, 2))]
+check_true("irregular primes below 300 (14 of 60)", irr == [37, 59, 67, 101, 103, 131, 149, 157, 233, 257, 263, 271, 283, 293]
+           and len(list(sympy.primerange(5, 301))) == 60)
+check("heuristic e^{-1/2} = 0.607", math.exp(-0.5), 0.607, 1e-3)
+def nideals(x, p):
+    return sum(sum(leg(d, p) for d in sympy.divisors(n)) for n in range(1, x + 1))
+for x, c, r in [(100, 225, 4.910), (1000, 2289, 4.995), (3000, 6869, 4.9966)]:
+    n = nideals(x, 47)
+    check_true(f"Q(sqrt-47): {c} ideals of norm <= {x}", n == c)
+    check(f"Q(sqrt-47): ratio at {x}", n / (math.pi / math.sqrt(47) * x), r, 6e-4)
+check("kappa Q(sqrt-47) = 0.4582", math.pi / math.sqrt(47), 0.4582, 1e-4)
+check_true("h(Q(sqrt-47)) = 5, h(Q(sqrt-31)) = 3", int(pari("qfbclassno(-47)")) == 5 and int(pari("qfbclassno(-31)")) == 3)
+check_true("N(4+omega) = 32 in Q(sqrt-47); 16 only from (+-4,0)", 16 + 4 + 12 == 32 and
+           [(x, y) for x in range(-20, 21) for y in range(-5, 6) if x*x + x*y + 12*y*y == 16] == [(-4, 0), (4, 0)])
+check_true("no norms 2, 8 in Q(sqrt-47); 2 splits", not [(x, y) for x in range(-20, 21) for y in range(-5, 6) if x*x + x*y + 12*y*y in (2, 8)]
+           and (-47) % 8 == 1)
+sq31 = sorted({x*x % 31 for x in range(1, 31)})
+check_true("squares mod 31 sum to 186; sum a(a/31) = -93", sq31 == [1, 2, 4, 5, 7, 8, 9, 10, 14, 16, 18, 19, 20, 25, 28]
+           and sum(sq31) == 186 and sum(a * leg(a, 31) for a in range(1, 31)) == -93)
+check_true("Q(sqrt-31): no norm 2, 4 off (+-2,0); 3 inert; Minkowski 3.5",
+           not [(x, y) for x in range(-20, 21) for y in range(-5, 6) if x*x + x*y + 8*y*y in (2, 4) and y != 0]
+           and leg(-31, 3) == -1 and abs(2 / math.pi * math.sqrt(31) - 3.54) < 0.01)
+check("L(0, (./23)) = 3", float(pari("lfun(lfuncreate(-23),0)")), 3.0, 1e-10)
+from collections import Counter
+x = sympy.symbols('x'); cnt = Counter()
+for p in sympy.primerange(3, 3000):
+    cnt[tuple(sorted(sympy.degree(g, x) for g, e in sympy.factor_list(x**4 + 1, modulus=p)[1]))] += 1
+check_true("X^4+1 mod odd p < 3000: 101 split, 328 two quadratics", cnt == Counter({(1, 1, 1, 1): 101, (2, 2): 328}))
 finish()
