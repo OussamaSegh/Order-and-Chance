@@ -93,7 +93,8 @@ KDP rules followed by the build (checked against the KDP help pages in October 2
 - Author: Elias Sorel only, a pen name (the user's decision, 2026-12-06; it replaces the
   real name used before). Never print the real name in a book, cover, listing or page. The
   About the Author page is `common/about-the-author.tex`, input after About the Cover in every
-  `main.tex`; it must not claim real-world credentials (degrees, posts, awards, publications).
+  `main.tex`; it gives Elias Sorel a persona biography but must not claim verifiable credentials
+  (named degrees, universities, employers, awards, publications).
   No "Draft"; no link to the repository anywhere in the books or on the covers.
 - Volumes 1-3 were first published on KDP under the real name. KDP locks a paperback's author
   name 72 hours after publication, so the pen name needs a new paperback edition (unpublish,
