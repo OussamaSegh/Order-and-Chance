@@ -10,4 +10,17 @@ All three files are copies of portraits already used in Volume 6; the hashes mat
 | `vinogradov.jpg` | Ivan Vinogradov (1891–1983). Photograph, 1945 or earlier, photographer unknown. [File:Виноградов Иван Матвеевич.jpg](https://commons.wikimedia.org/wiki/File:Виноградов_Иван_Матвеевич.jpg). | Public domain | 185×276 | `5676be9c40b8ccea04f2c09db1aa2750fd736156a42d578d4fae8d3f55aaa1c1` |
 | `hardy.jpg` | G. H. Hardy (1877–1947), about 1927. Photograph, photographer unknown. [File:Ghhardy@72.jpg](https://commons.wikimedia.org/wiki/File:Ghhardy@72.jpg). | Public domain | 312×368 | `d00ae17a57315fc072f34ebc3534ad31d9ffafa3feb5c87b49edf339347e3a7c` |
 
-Still wanted (marked `% PORTRAIT:` in the chapters): Ingham (Ch 1), Siegel (Ch 2), Bombieri (Ch 4), Kloosterman (Ch 5), Hua (Ch 6), Goldston, Pintz and Yıldırım (Ch 8), Maynard (Ch 9), Halász (Ch 10), Ruzsa (Ch 11), Roth (Ch 12), Gowers (Ch 13).
+
+## Added 6 December 2026
+
+Fetched from Wikimedia Commons. The fetch added a 5,771-byte metadata segment to each JPEG; it was removed, so `siegel.jpg`, `bombieri.jpg` and `maynard.jpg` are byte-identical to the Commons originals (SHA-1 checked). `goldston.jpg` and `gowers.jpg` were resampled to 1200 px tall to keep the files small; no other change. Siegel and Maynard print at pixel-height/300 (0.97 in and 0.80 in), set in `main.tex`.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `siegel.jpg` | Carl Ludwig Siegel (1896–1981). Photograph by Konrad Jacobs, Göttingen, 1975, Oberwolfach Photo Collection. [File:Carl_Ludwig_Siegel.jpeg](https://commons.wikimedia.org/wiki/File:Carl_Ludwig_Siegel.jpeg). | [CC BY-SA 2.0 de](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 400×292 | `0b1aea936d1db9930bcfa85eea3f02e71bcd51010efefa7da32f2d03408b6352` |
+| `bombieri.jpg` | Enrico Bombieri (born 1940). Photograph by C. J. Mozzochi, IAS Princeton, 9 February 2006. [File:Enrico_Bombieri.jpg](https://commons.wikimedia.org/wiki/File:Enrico_Bombieri.jpg). | [Attribution](https://commons.wikimedia.org/wiki/Template:Attribution): "copyright C. J. Mozzochi, Princeton N.J" | 996×1162 | `e2256f504afa286504010ea22d41aea8a6fe24d849a45a08a793e443e7ef07a2` |
+| `goldston.jpg` | Daniel Goldston (born 1954). Photograph by George Bergman, Berkeley, about 1984. [File:Dan_Goldston,_1984_(re-scanned,_as-is;_headshot).jpg](https://commons.wikimedia.org/wiki/File:Dan_Goldston,_1984_(re-scanned,_as-is;_headshot).jpg). | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 959×1200 | `50801734de63d4fa2bc68f1adeb4192f54ea47021889b9e8eabcad782ebd69e1` |
+| `maynard.jpg` | James Maynard (born 1987). Photograph by Petra Lein, Oberwolfach, 2013. [File:James_Maynard_MFO_2013.jpg](https://commons.wikimedia.org/wiki/File:James_Maynard_MFO_2013.jpg). | [CC BY-SA 2.0 de](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 265×241 | `8566d3a496238e1862fffb9a4e584db98780faedef5f9a7797cfc84385357718` |
+| `gowers.jpg` | Timothy Gowers (born 1963). Photograph by Commons user AllenS, Joint Mathematics Meetings, Washington DC, 7 January 2009. [File:Timothy_Gowers_Washington_2009.jpg](https://commons.wikimedia.org/wiki/File:Timothy_Gowers_Washington_2009.jpg). | Public domain (released by the author) | 1600×1200 | `1caeeed9a9b6d4dc95d6ea90bcd2a74b036a846344bea2015767d528a373af96` |
+
+No free photograph on Commons (December 2026): Ingham, Kloosterman, Pintz, Yıldırım, Halász, Ruzsa, Roth. Hua Luogeng's only Commons photograph (1956, by Niu Weiyu) is public domain in China but flagged as possibly under copyright in the United States, so it is not used. These stay marked `% PORTRAIT:` in the chapters.
