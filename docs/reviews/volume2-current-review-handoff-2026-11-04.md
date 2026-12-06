@@ -53,7 +53,7 @@ not establish mathematical or visual correctness.
 | Item | Current value |
 | --- | --- |
 | Title / subtitle | The Integers / Primes, Patterns and Proofs |
-| Series / author / edition | Order and Chance, Volume 2 / SEGHAIER Oussama / First edition, 2026 |
+| Series / author / edition | Order and Chance, Volume 2 / Elias Sorel / First edition, 2026 |
 | Paperback ISBN | 9798167208650 |
 | Reading PDF | `dist/Volume 2 - The Integers.pdf`, 334 pages including front cover |
 | Print PDF | `dist/kdp/Volume 2 - The Integers - Print.pdf`, 333 interior pages |

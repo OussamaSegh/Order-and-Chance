@@ -832,7 +832,7 @@ and validation records are preserved in [DESIGN-HISTORY.md](DESIGN-HISTORY.md).
 
 ## Visual identity
 
-- Series **Order and Chance**, author **SEGHAIER Oussama**.
+- Series **Order and Chance**, author **Elias Sorel**.
 - Series subtitle **The Hidden Architecture of Mathematics**. The series is Order and Chance: The Hidden Architecture of Mathematics.
 - Matte charcoal **#191919**, warm coral **#F28B79**, ivory **#F5F1E9**.
 - A fine double rectangular coral border, without decorative corners.

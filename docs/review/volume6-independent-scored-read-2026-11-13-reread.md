@@ -2,7 +2,7 @@
 
 **Referee.** Fresh read of `main` at `f10e4c99` (13 November 2026). The `books` release is the same commit. This report was written before any Volume 6 review file, handoff, or earlier pull-request discussion was opened. The comparison with those documents is a later section and is not part of the scores below.
 
-**Book.** *Order and Chance*, Volume 6, *Crossroads: Arithmetic Meets Analysis*. SEGHAIER Oussama. First edition, 2026. Source `volume6-crossroads/`. Reading PDF `Volume.6.-.Crossroads.pdf` (300 pages, 7 × 10 in, cover included). Print PDF `Volume.6.-.Crossroads.-.Print.pdf` (299 pages, 7.125 × 10.25 in). EPUB `Volume.6.-.Crossroads.epub` (23 MB).
+**Book.** *Order and Chance*, Volume 6, *Crossroads: Arithmetic Meets Analysis*. Elias Sorel. First edition, 2026. Source `volume6-crossroads/`. Reading PDF `Volume.6.-.Crossroads.pdf` (300 pages, 7 × 10 in, cover included). Print PDF `Volume.6.-.Crossroads.-.Print.pdf` (299 pages, 7.125 × 10.25 in). EPUB `Volume.6.-.Crossroads.epub` (23 MB).
 
 **Reader assumed.** A reader who has worked through Volumes 1–5, so complex analysis, characters, and the elementary prime estimates are already in hand. The prose is still judged against the series voice: a friend teaching, one step at a time.
 

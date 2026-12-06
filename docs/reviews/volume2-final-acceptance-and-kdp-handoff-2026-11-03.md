@@ -20,7 +20,7 @@ GitHub Actions artifact: [books-volume2-integers (artifact 13234583338)](https:/
 | --- | --- |
 | Series, volume | Order and Chance, Volume 2 |
 | Title and subtitle | The Integers — Primes, Patterns and Proofs |
-| Edition / author | First edition, 2026 / SEGHAIER Oussama |
+| Edition / author | First edition, 2026 / Elias Sorel |
 | Paperback ISBN | **9798167208650** (EAN-13 check digit 0) |
 | Trim / paper / colour | 7 × 10 inches; no-bleed interior; white paper, premium colour ink |
 | Reading PDF | `dist/Volume 2 - The Integers.pdf`, **314 pages** (front cover included) |

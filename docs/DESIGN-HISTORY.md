@@ -122,7 +122,7 @@ on the same day to the attached cover now stored at
 every illustration to be meaningful to its book's contents. The volume-by-volume
 mapping is in [COVER-MOTIFS.md](COVER-MOTIFS.md).
 
-Series name: **Order and Chance**. Author spelling: **SEGHAIER Oussama**.
+Series name: **Order and Chance**. Author spelling: **Elias Sorel**.
 The earlier prohibition on navy/gold is superseded by the latest author request.
 
 ## Archived rust cover system
@@ -372,7 +372,7 @@ are superseded by this decision.
 
 ## Visual identity
 
-- Series **Order and Chance**, author **SEGHAIER Oussama**.
+- Series **Order and Chance**, author **Elias Sorel**.
 - Slogan **Discover the patterns. Understand the proofs.**
 - Approved visual references: [Volume 0](reference/approved-balanced-volume-0.png)
   and [Volume 1](reference/approved-balanced-volume-1.png).

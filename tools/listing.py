@@ -48,6 +48,16 @@ def latex_to_text(tex: str) -> str:
     return "\n\n".join(p for p in paragraphs if p)
 
 
+AUTHOR = "Elias Sorel"
+
+
+def author_bio() -> str:
+    """Plain text of common/about-the-author.tex, for the Amazon Author Central biography."""
+    tex = (Path(__file__).resolve().parent.parent / "common" / "about-the-author.tex").read_text(encoding="utf-8")
+    body = tex.split("\\noindent", 1)[-1].replace("\\(", "").replace("\\)", "")
+    return latex_to_text(body)
+
+
 def sections(md: str) -> dict:
     parts = re.split(r"(?m)^#\s+(.+?)\s*$", md)
     return {parts[i].strip().lower(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
@@ -99,7 +109,7 @@ def main(volume_dir: str, out: str) -> None:
              *([f"| Paperback ISBN | {isbn} |"] if isbn else []),
              f"| Paperback trim | {LAYOUT['trim_width_in']} x {LAYOUT['trim_height_in']} in |",
              "| Paperback interior | Premium color ink, white paper, Bleed (PDF only) |",
-             "| Author | SEGHAIER Oussama |",
+             f"| Author | {AUTHOR} |",
              "| Publishing rights | I own the copyright and I hold the necessary publishing rights |",
              "| Primary audience | Adults; no sexually explicit content |",
              "| AI-generated content | Yes: text and images (covers), AI-generated, then reviewed |",
@@ -107,6 +117,7 @@ def main(volume_dir: str, out: str) -> None:
              f"## Description ({len(description)} of 4000 characters)", "", description or "(to be written)", "",
              "## Keywords (one per KDP box, at most 50 characters each)", ""]
     lines += [f"{i}. {k}" for i, k in enumerate(keywords, 1)] or ["(to be written in <volume>/kdp.md)"]
+    lines += ["", "## About the author (Amazon Author Central biography)", "", author_bio()]
     Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

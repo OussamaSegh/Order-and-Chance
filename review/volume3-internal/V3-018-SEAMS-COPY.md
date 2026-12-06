@@ -54,7 +54,7 @@ no invented human reader session. Whole-chapter voice/history still open.
 | Stable ID | Role and reconstruction A | Substantive B, tools, boundaries/correction |
 | --- | --- | --- |
 | main.prose.001182bbca13b3f1.1 | production-structure: Book/openany/shared-preamble and local q-binomial macro. | Read actual expanded route and preserve shared typography; the macro expands a two-row bracket, not an assumed theorem. |
-| main.prose.422cde87c8b4a786.1 | metadata: Volume3 Symmetry/Groups,Rings and Fields,SEGHAIER Oussama,First edition2026. | Compare actual main/catalog/shared frontmatter and actually opened eBook front: title/subtitle/author agree. No V3 ISBN override; default to-be-assigned remains, no ownership inferred. |
+| main.prose.d4442ad753eb1dc1.1 | metadata: Volume3 Symmetry/Groups,Rings and Fields,Elias Sorel,First edition2026. | Compare actual main/catalog/shared frontmatter and actually opened eBook front: title/subtitle/author agree. No V3 ISBN override; default to-be-assigned remains, no ownership inferred. |
 | main.prose.0769ed8ea2e1438a.1 | production-structure: Frontmatter cover/title/preface/TOC input sequence. | Read actual commands in order and shared title-page implementation. Artifact pixel/page review remains separately scoped. |
 | main.prose.dc6fa4cc1dd82d35.1 | production-structure: Mainmatter numbering starts after TOC. | No mathematical premise; compare actual main route and immutable page metadata, without approving all rendered pages. |
 | main.prose.391455ba387ac85d.1 | production-structure: All12 main chapters in actual printed order and three part headings. | Compare every actual input and catalog part order. Extensions in the rings/polynomial part prepare the field/Galois part; no included source omitted. |

@@ -1,6 +1,6 @@
 # Volume 1 independent scored read
 
-**Book:** *Order and Chance*, Volume 1, *First Principles: Proof, Problem Solving and Mathematical Thinking*, SEGHAIER Oussama, first edition, 2026.
+**Book:** *Order and Chance*, Volume 1, *First Principles: Proof, Problem Solving and Mathematical Thinking*, Elias Sorel, first edition, 2026.
 **Commit reviewed:** `8b8a5be337271478f9f7a2bc24d7b1a9b3602c2f` (current `main` at the time of reading).
 **Artifacts:** GitHub release `books` (published 2026-11-11), reading PDF `Volume.1.-.First.Principles.pdf` (452 pages, 504 × 720 pt) and print PDF `Volume.1.-.First.Principles.-.Print.pdf` (451 pages, 513 × 738 pt, PDF 1.3), plus the EPUB (32.3 MB).
 **Reader used for calibration:** a motivated high-school reader, judged against the standard of Courant–Robbins, Spivak, Niven–Zuckerman, Artin, and Tao’s *Analysis I*. A 10 is reserved for work with no gap a careful reader of those books would mark.

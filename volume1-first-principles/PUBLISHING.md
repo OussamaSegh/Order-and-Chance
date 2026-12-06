@@ -24,7 +24,7 @@ and series association when revising an already published title.
 | `dist/kdp/Volume 1 - First Principles - Publishing Listing.md` | Generated details: description and seven keywords |
 | `dist/html/volume1-first-principles/` | Chapter-by-chapter web reader |
 
-Author: **SEGHAIER Oussama**. Use the title/subtitle and series fields in the generated
+Author: **Elias Sorel**. Use the title/subtitle and series fields in the generated
 listing; do not invent a new title association for the existing ISBN. Photographs
 have per-image print height caps to retain at least 300 effective pixels per inch.
 Inspect actual output resolution, font embedding, colour diagrams, page margins,

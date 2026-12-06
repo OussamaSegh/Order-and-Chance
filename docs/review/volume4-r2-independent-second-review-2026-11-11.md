@@ -1,6 +1,6 @@
 # Volume 4 round 2 — independent second review
 
-**Reviewer.** This pass is the independent second review, cloud agent `bc-114da047-b320-5bb0-b0d1-2f6495477a25` (grok-4.7). It is not the author of the fix commits. Those commits are by Cursor Agent, co-authored with Seghaier Oussama, from the writer run linked on the fix PRs (`bc-1c9c5f35-0259-5afa-9b94-1f2d37fedf0c`). No writer branch was edited. Nothing here was merged, and no comment was posted on a writer pull request.
+**Reviewer.** This pass is the independent second review, cloud agent `bc-114da047-b320-5bb0-b0d1-2f6495477a25` (grok-4.7). It is not the author of the fix commits. Those commits are by Cursor Agent, co-authored with Elias Sorel, from the writer run linked on the fix PRs (`bc-1c9c5f35-0259-5afa-9b94-1f2d37fedf0c`). No writer branch was edited. Nothing here was merged, and no comment was posted on a writer pull request.
 
 **Source of the issue list.** Draft pull request [#175](https://github.com/OussamaSegh/Order-and-Chance/pull/175), live head `17ccaf44b70101ffe0f23d94384d25c7f0d70e8d`, file `docs/review/volume4-independent-scored-read-2-2026-11-11.md`. That head matches the expected `17ccaf44`. Its base is still `8b8a5be337271478f9f7a2bc24d7b1a9b3602c2f`, not current `main`. The issue log in that file is V4R2-01 through V4R2-20. This review reads that log and then checks the manuscripts. A green build is not treated as a proof.
 
