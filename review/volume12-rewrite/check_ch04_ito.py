@@ -138,7 +138,12 @@ for st in itertools.product([1, -1], repeat=10):
 check("E|S_10| by listing", tot / 1024, 10 * math.comb(10, 5) / 1024, 1e-12)
 check("E ell_10 by listing", tl / 1024, 2.461, 0.0005)
 check("sqrt(20/pi)", math.sqrt(20 / math.pi), 2.523, 0.0005)
-check("gbm median at t=1", math.exp(-0.5), 0.61, 0.005)
+# gbm: E<X>_t = int_0^t e^s ds = e^t - 1 = Var X_t, at t = 1 and t = 3
+for tt in (1.0, 3.0):
+    sq = sum(math.exp(tt * (k + 0.5) / 20000) for k in range(20000)) * tt / 20000
+    check(f"gbm E<X>_{tt} by midpoint rule", sq, math.exp(tt) - 1, 1e-6)
+    check(f"gbm Var X_{tt}", math.exp(-tt) * math.exp(2 * tt) - 1, math.exp(tt) - 1, 1e-12)
+check("gbm tail bound: 2(s/4) - s = -s/2", 2 * 0.25 - 1, -0.5, 0)
 pt = Fr(1, 3); EB3 = 8 * pt + (-1) * (1 - pt)
 check("conditional exit: E B_tau^3", float(EB3), 2, 0)
 u = (Fr(2) + EB3 / 3) / 3; v = 2 - u
