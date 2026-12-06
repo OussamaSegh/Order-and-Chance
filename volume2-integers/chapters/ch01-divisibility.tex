@@ -1,21 +1,38 @@
 \chapter{Divisibility and the Euclidean Algorithm}\label{ch:divisibility}
 
 \begin{center}\itshape
-Euclid described his gcd algorithm in the \emph{Elements}, around 300 BC.\\
-In 1844, Lam\'e bounded its number of divisions by following the Fibonacci numbers backwards.
+Which two numbers below $100$ make Euclid's algorithm work hardest?\\
+The answer is $89$ and $55$. In 1844 Lam\'{e} saw why: they are Fibonacci numbers.
 \end{center}
 
+% PORTRAIT: Gabriel Lam\'{e} — his 1844 bound on the number of divisions in Euclid's algorithm is proved in this chapter.
 
-A calculation with two integers will open the door. Divide $252$ by $198$:
+A hallway floor measures $252$ by $198$ centimetres. You want to cover it with equal square tiles. The tiles should be as large as possible, and you do not want to cut a single one.
+
+\begin{think}
+Guess the side of the tile before you compute anything. Does a side of $9$ centimetres work? Does $36$?
+\end{think}
+
+A tile of side $s$ fits exactly along the long wall when $s$ divides $252$. It fits along the short wall when $s$ divides $198$. So the question asks for the largest common divisor of $252$ and $198$. The side $9$ works, because $252=28\cdot9$ and $198=22\cdot9$. The side $36$ fails: it divides $252=7\cdot36$, but $198/36=5.5$.
+
+Trying candidates one by one is slow. Euclid had a better way. Divide $252$ by $198$, then divide $198$ by the remainder, and keep going:
 \[
 252=198+54,\qquad 198=3\cdot54+36,\qquad
 54=36+18,\qquad36=2\cdot18.
 \]
-The last nonzero remainder is $18$. It divides both starting numbers, and every common divisor of $252$ and $198$ divides it. That is why the greatest common divisor is $18$.
+The last nonzero remainder is $18$. It divides both starting numbers, and every common divisor of $252$ and $198$ divides it. That is why the greatest common divisor is $18$. A tile of side $18$ covers the floor with $14\cdot11=154$ tiles, since $252=14\cdot18$ and $198=11\cdot18$. The side $9$ also works, but it needs four times as many tiles.
 
-The calculation raises two questions that matter more than the answer. Why does replacing a pair by the smaller number and its remainder keep every common divisor? And why must the remainders eventually stop? The first question is answered by subtraction. The second is answered by the fact that a strictly decreasing list of nonnegative integers cannot continue forever. Neither answer relies on guessing the gcd.
+The calculation raises two questions that matter more than the answer. Why does replacing a pair by the smaller number and its remainder keep every common divisor? And why must the remainders stop? Subtraction answers the first. The second has a short answer too: a strictly decreasing list of nonnegative integers cannot go on forever. Neither answer needs a guess at the gcd.
 
-A gcd is also a linear combination. Reading the divisions backwards gives $18=54-36=4\cdot54-198=4\cdot252-5\cdot198$. Those coefficients are not decoration: they will become modular inverses in Chapter~\ref{ch:congruences}. Euclid's algorithm is both a decision procedure and a machine for constructing witnesses.
+A gcd is also a linear combination. Read the divisions backwards:
+\[
+18=54-36=54-(198-3\cdot54)=4\cdot54-198=4(252-198)-198=4\cdot252-5\cdot198.
+\]
+Those coefficients are not decoration. In Chapter~\ref{ch:congruences} they become modular inverses. So Euclid's algorithm does two jobs. It finds the gcd, and it writes the gcd as a combination of the two numbers you started with.
+
+Euclid gave the procedure in Book~VII of the \emph{Elements}, around 300 BC. In 1844 Gabriel Lam\'{e} proved that the number of divisions is at most five times the number of decimal digits of the smaller number. You will prove his bound in this chapter.
+
+The chapter needs three tools. Division with remainder, for every integer, negative ones included. The set of all combinations $ax+by$, whose smallest positive member is the gcd. And Euclid's lemma: a prime that divides a product divides one of the factors. That lemma is what makes factorisation into primes unique.
 
 \begin{think}
 In the calculation above, why is the last nonzero remainder a \emph{greatest} common divisor, rather than merely a divisor shared by the two numbers? Answer using divisibility, not numerical size.
@@ -24,7 +41,28 @@ In the calculation above, why is the last nonzero remainder a \emph{greatest} co
 
 \section{Division and integer combinations}
 
-What can division do that subtraction cannot? If $a=bq+r$, the remainder $r$ is smaller than $b$ and keeps exactly the information we need about common divisors. We will prove that the remainder exists and is unique, including when $a$ is negative. Then we will collect all integer combinations $ax+by$ into one set. Its least positive element is the gcd, and writing it as a combination gives B\'ezout's identity. We can understand the whole argument using addition, subtraction and division of integers.
+What can division do that subtraction cannot? Subtraction takes $b$ away from $a$ once. Division takes it away as many times as it fits, all at once, and reports what is left. That leftover, the remainder, is smaller than $b$, and it keeps exactly the information about common divisors that we need.
+
+\begin{examplex}[$23$ counters in rows of $5$]
+Lay out $23$ counters in rows of $5$, as in Figure~\ref{c1:fig:division-rows}. Four rows fill up and use $20$ counters. Three are left over. A fifth full row would need $25$ counters, and you only have $23$. So
+\[
+23=5\cdot4+3,\qquad 0\le3<5.
+\]
+The quotient $4$ counts the full rows. The remainder $3$ counts the leftovers, and it is less than $5$, because five leftovers would make another row.
+
+Could you write $23=5q+r$ another way, with $0\le r<5$? Try $q=3$: then $r=8$, too big. Try $q=5$: then $r=-2$, negative. Only $q=4$ works.
+
+Now take $-23$. Here you cannot lay out counters, but the same rule picks the answer. The multiples of $5$ near $-23$ are $-25$ and $-20$. The one at or below $-23$ is $-25$, and the step up to $-23$ is $2$. So $-23=5\cdot(-5)+2$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c01-division-rows}
+\caption{Division of $23$ by $5$. Four full rows use $20$ counters; the $3$ in rust are the remainder. The remainder is less than $5$, because a full set of five leftovers would have made a fifth row.}
+\label{c1:fig:division-rows}
+\end{figure}
+
+The theorem below says this always works, and in exactly one way. Then we collect all integer combinations $ax+by$ into one set. Its least positive member is the gcd, and writing that member as a combination gives B\'{e}zout's identity. Nothing beyond addition, subtraction and division of integers is needed.
 
 \begin{reminder}[What is allowed in a remainder?]
 Here $\N=\{0,1,2,\ldots\}$ and $\N^*=\{1,2,\ldots\}$. We write $a\mid b$ if $b=ak$ for some integer $k$;\label{sym:divides} thus every integer divides $0$, but $0$ divides only $0$. A prime is a positive integer greater than $1$ whose positive divisors are $1$ and itself. An integer is a \emph{unit} if it has an integer multiplicative inverse. The only units are $1$ and $-1$: if $ab=1$ with integers $a,b$, then $|a||b|=1$ forces $|a|=|b|=1$, and each of $\pm1$ is its own inverse. The number $1$ is a unit, not a prime: allowing it as a prime would give $6=2\cdot3=1\cdot2\cdot3=1^2\cdot2\cdot3$, and uniqueness would never get out of the starting gate.
@@ -75,22 +113,44 @@ Every subgroup of $(\Z,+)$ is of the form $d\Z$ for a unique $d\in\N$.
 The subgroup $\{0\}$ is $0\Z$, and no $d\ge1$ generates it. Otherwise let $H\ne\{0\}$ be a subgroup. It contains a non-zero integer $h$, hence also $-h$, so it contains a positive integer. Let $d$ be its least positive element. The paragraph before the proposition shows that $H$ is closed under addition and under taking negatives, so $d\in H$ and $-d\in H$. The multiple $0\cdot d=0$ lies in $H$. If $nd\in H$ for some integer $n\ge0$, then $(n+1)d=nd+d\in H$. By induction, $nd\in H$ for every $n\ge0$, and $-nd\in H$ as well. Thus $d\Z\subset H$. For $a\in H$, divide: $a=dq+r$ with $r=a-dq\in H$ and $0\le r<d$, so $r=0$. Uniqueness: $d$ is the least positive element of $d\Z$.
 \end{proof}
 
+Before the definition, look at one set of combinations in full.
+
+\begin{examplex}[the combinations of $6$ and $15$]
+Which integers can you write as $6x+15y$ with $x,y\in\Z$? A few are easy: $6$, $15$, $21=6+15$, $9=15-6$. Now push for something small. Take two sixes away from one fifteen:
+\[
+15-2\cdot6=3.
+\]
+So $3$ is a combination. Then every multiple of $3$ is one too: $3k=6(-2k)+15k$. In the other direction, $3$ divides $6$ and $15$, so $3$ divides every $6x+15y$. No combination can be $1$, $2$, $4$ or any other non-multiple of $3$. Thus
+\[
+6\Z+15\Z=3\Z,
+\]
+and $3$ is the smallest positive combination. It is also the largest integer dividing both $6$ and $15$. The definition below turns that coincidence into the meaning of the word gcd.
+\end{examplex}
+
 \begin{definition}
 For $a,b\in\Z$ not both zero, $a\Z+b\Z$ is a subgroup of $\Z$, hence equal to $d\Z$ for a unique $d\ge1$: this $d$ is the \emph{greatest common divisor} $\gcd(a,b)$.\label{sym:gcd}
 \end{definition}
 
-We use the convention $\gcd(0,0)=0$, corresponding to
-$0\Z+0\Z=0\Z$; no positive greatest divisor exists in that case.
-For $a\ne0$, $\gcd(a,0)=|a|$. The least common multiple is non-negative,
-with $\operatorname{lcm}(a,0)=0$. Products of valuation formulas below
-are stated only for non-zero inputs, so they never require an undefined
-valuation of zero.
+The notation $a\Z+b\Z$ is literal: it is the set of all $ax+by$ with $x,y\in\Z$. It contains $0$. The difference between $ax+by$ and $ax'+by'$ is $a(x-x')+b(y-y')$, another member of the set. So it is a subgroup, and Proposition~\ref{prop:subgroups} applies.
 
-The notation $a\Z+b\Z$ is literal: it is the set of all $ax+by$ with $x,y\in\Z$. It contains $0$, and the difference between $ax+by$ and $ax'+by'$ is $a(x-x')+b(y-y')$, another member of the set. So it is a subgroup. Multiplying any such combination by an integer also stays inside: $k(ax+by)=a(kx)+b(ky)$. When we meet rings later, this extra property will have a name: an \emph{ideal}. We need no general theory of ideals to prove B\'ezout's identity.
+The set has one more property. Multiply a combination by any integer and you stay inside: $k(ax+by)=a(kx)+b(ky)$. When we meet rings later, this extra property will have a name: an \emph{ideal}. We need no general theory of ideals to prove B\'{e}zout's identity.
 
-The name is justified: $d$ divides $a$ and $b$ (they lie in $d\Z$), and any common divisor of $a$ and $b$ divides every element of $a\Z+b\Z$, in particular $d$. Two immediate but fundamental consequences:
+The name ``greatest common divisor'' is earned in two steps. First, $d$ divides $a$ and $b$, because $a=a\cdot1+b\cdot0$ and $b$ lie in $d\Z$. Second, any common divisor of $a$ and $b$ divides every $ax+by$, and in particular divides $d$. So $d$ is a common divisor, and every other common divisor divides it.
 
-\begin{theorem}[B\'ezout]\label{thm:bezout}
+Two edge cases need a convention. If $a\ne0$, then $\gcd(a,0)=|a|$, since $a\Z+0\Z=|a|\Z$. If both numbers are $0$, every integer divides both, so there is no greatest one; we set $\gcd(0,0)=0$, which matches $0\Z+0\Z=0\Z$. The least common multiple is never negative, and $\operatorname{lcm}(a,0)=0$. The valuation formulas later in this section are stated for nonzero inputs only.
+
+Two integers are \emph{coprime} when their gcd is $1$. For instance $8$ and $15$ are coprime, while $6$ and $15$ are not. Figure~\ref{c1:fig:gcd-table} colours every pair up to $16$ by its gcd. Coprime pairs are the most common colour. A pair with gcd $k$ is $k$ times a coprime pair on the same line through the corner: $(12,8)=4\cdot(3,2)$. The reason is that $ka\Z+kb\Z=k(a\Z+b\Z)$, so $\gcd(ka,kb)=k\gcd(a,b)$ for $k\ge1$.
+
+\begin{figure}[ht]
+\centering
+\fig{c01-gcd-table}
+\caption{The cell in column $a$ and row $b$ is coloured by $\gcd(a,b)$, for $1\le a,b\le16$. The dark coprime cells are the majority: $159$ of $256$. The row $b=12$ has many light cells, because $12$ shares factors with many numbers; the rows $b=11$ and $b=13$, both prime, are dark except at multiples of the prime.}
+\label{c1:fig:gcd-table}
+\end{figure}
+
+Two consequences of the definition follow at once.
+
+\begin{theorem}[B\'{e}zout]\label{thm:bezout}
 For integers $a,b$ not both zero, there are $u,v\in\Z$ with $au+bv=\gcd(a,b)$. In particular $a$ and $b$ are coprime if and only if $au+bv=1$ for some integers $u,v$.
 \end{theorem}
 \begin{proof}
@@ -98,7 +158,26 @@ $\gcd(a,b)\in d\Z=a\Z+b\Z$. If $au+bv=1$, then $1\in a\Z+b\Z=d\Z$, so $d=1$; the
 \end{proof}
 
 \paragraph{Why this works.}
-The set $a\Z+b\Z$ is not merely a way to package a theorem. It consists of the integers you can actually make from $a$ and $b$. Its positive generator $d$ is therefore one of those combinations: $d=au+bv$. When $d=1$, you can make $1$, and conversely making $1$ forces the positive generator to be $1$. That is why coprimality and the B\'ezout equation are the same condition seen from two directions.
+The set $a\Z+b\Z$ is not merely a way to package a theorem. It consists of the integers you can actually make from $a$ and $b$. Its positive generator $d$ is therefore one of those combinations: $d=au+bv$. When $d=1$, you can make $1$, and conversely making $1$ forces the positive generator to be $1$. That is why coprimality and the B\'{e}zout equation are the same condition seen from two directions.
+
+Claude-Gaspard Bachet de M\'{e}ziriac published this result for integers in 1624. The name comes from \'{E}tienne B\'{e}zout, who proved the matching statement for polynomials in 1779.
+% PORTRAIT: \'{E}tienne B\'{e}zout — the identity au+bv=gcd(a,b) carries his name.
+
+Here is what a B\'{e}zout identity can do. It lets you cancel a factor, but only the right kind of factor.
+
+\begin{examplex}[cancelling $3$ from $7\mid3c$]
+Suppose $7$ divides $3c$. Must $7$ divide $c$? The numbers $7$ and $3$ are coprime, and a B\'{e}zout identity says so out loud:
+\[
+7\cdot1+3\cdot(-2)=1.
+\]
+Multiply it by $c$:
+\[
+c=7c-2\cdot(3c).
+\]
+Both terms on the right are multiples of $7$: the first plainly, the second because $7\mid3c$. So $7\mid c$. For a check, $3\cdot14=42=7\cdot6$, and indeed $7\mid14$.
+
+Now try the same with $6\mid2c$. Take $c=3$: then $2c=6$, which $6$ divides, but $6$ does not divide $3$. The cancellation fails because $\gcd(6,2)=2$, and no combination $6u+2v$ equals $1$.
+\end{examplex}
 
 \begin{theorem}[Euclid's lemma]\label{thm:gauss}
 If $a\mid bc$ and $\gcd(a,b)=1$, then $a\mid c$. In particular, if a prime $p$ divides $bc$, it divides $b$ or $c$.
@@ -108,7 +187,21 @@ Write $au+bv=1$. Then $c=acu+bcv$, and $a$ divides both terms. For the second st
 \end{proof}
 
 \paragraph{Why this works.}
-Where did coprimality enter the proof? It gave the equation $au+bv=1$. Multiply that identity by $c$ to get $acu+bcv=c$. If $a$ divides $bc$, both terms on the left are multiples of $a$, so $a$ divides $c$. The argument would fail without a B\'ezout identity equal to $1$. For a prime $p$, the alternative is exact: either it divides $b$ or it is coprime to $b$.
+Where did coprimality enter the proof? It gave the equation $au+bv=1$. Multiply that identity by $c$ to get $acu+bcv=c$. If $a$ divides $bc$, both terms on the left are multiples of $a$, so $a$ divides $c$. The argument would fail without a B\'{e}zout identity equal to $1$. For a prime $p$, the alternative is exact: either it divides $b$ or it is coprime to $b$.
+
+Unique factorisation is next. It feels too obvious to need a proof, so first look at a world where it fails.
+
+\begin{examplex}[a number system with two factorisations]
+Pretend that only the even numbers exist: $2,4,6,8,\ldots$. Call an even number \emph{indivisible} if it is not a product of two even numbers. So $4=2\cdot2$ and $8=2\cdot4$ are not indivisible, but $2$, $6$, $10$, $14$, $18$, $\ldots$ are: none of them is divisible by $4$, while a product of two even numbers always is.
+
+Now factor $60$:
+\[
+60=2\cdot30=6\cdot10.
+\]
+All four factors $2$, $30$, $6$, $10$ are indivisible, and the two factorisations are genuinely different. Euclid's lemma fails here too. The indivisible number $6$ divides the product $2\cdot30$ inside the even world, since $60=6\cdot10$, yet $6$ divides neither $2$ nor $30$ by an even number.
+
+What went wrong? The even numbers have no $1$, so there is no B\'{e}zout identity to multiply by. In the integers, Euclid's lemma comes from B\'{e}zout, and unique factorisation comes from Euclid's lemma. That is the order of the next proof.
+\end{examplex}
 
 \begin{theorem}[fundamental theorem of arithmetic]\label{thm:fta}
 Every integer $n\ge2$ is a product of primes, uniquely up to the order of the factors.
@@ -146,11 +239,28 @@ $p_1$ proves the claim for $n$.
 \paragraph{Why this works.}
 For existence, take a composite $n=ab$ with both factors smaller than $n$ and factor them by strong induction. For uniqueness, match the first prime on one factor list with an equal prime on the other list using Euclid's lemma; cancel and repeat. Ask what would happen if $1$ counted as a prime. You could insert as many copies of $1$ as you wished, so uniqueness would never have a clear meaning. That small convention protects the whole theorem.
 
-For a prime $p$ and $n\ne0$, the \emph{$p$-adic valuation} $v_p(n)$ is the exponent of $p$ in $|n|$.\label{sym:valuation} Uniqueness of factorisation gives $v_p(ab)=v_p(a)+v_p(b)$, and
+Once factorisations are unique, you can read a gcd straight off them. Start with $12=2^2\cdot3$ and $18=2\cdot3^2$. A divisor of $12$ has the form $2^i3^j$ with $i\le2$ and $j\le1$. A divisor of $18$ has $i\le1$ and $j\le2$. A common divisor needs both, so $i\le1$ and $j\le1$, and the largest one is $2\cdot3=6$. The gcd takes the \emph{smaller} exponent of each prime. A common multiple needs $i\ge2$ and $j\ge2$, so the least one is $2^2\cdot3^2=36$: the lcm takes the \emph{larger} exponent. Figure~\ref{c1:fig:exponent-grid} draws this as a grid.
+
+\begin{figure}[ht]
+\centering
+\fig{c01-exponent-grid}
+\caption{The divisors of $72=2^3\cdot3^2$, placed by their exponents of $2$ and $3$. For $12$ and $18$ (rust rings), the gcd $6$ sits at the smaller exponent in each direction and the lcm $36$ at the larger. The shaded block holds the four common divisors $1,2,3,6$: exactly the divisors of the gcd.}
+\label{c1:fig:exponent-grid}
+\end{figure}
+
+In general, for a prime $p$ and $n\ne0$, the \emph{$p$-adic valuation} $v_p(n)$ is the exponent of $p$ in $|n|$.\label{sym:valuation} For example $v_2(12)=2$, $v_3(12)=1$ and $v_5(12)=0$. Uniqueness of factorisation gives $v_p(ab)=v_p(a)+v_p(b)$, and, for $a,b\ne0$,
 \[
-\begin{gathered}\gcd(a,b)=\prod_pp^{\min(v_p(a),v_p(b))},\qq\operatorname{lcm}(a,b)=\prod_pp^{\max(v_p(a),v_p(b))},\label{sym:lcm}\\\gcd(a,b)\operatorname{lcm}(a,b)=|ab|\end{gathered}
+\begin{gathered}\gcd(a,b)=\prod_pp^{\min(v_p(a),v_p(b))},\qq\operatorname{lcm}(a,b)=\prod_pp^{\max(v_p(a),v_p(b))},\label{sym:lcm}\\\gcd(a,b)\operatorname{lcm}(a,b)=|ab|.\end{gathered}
 \]
-for $a,b\ne0$. Indeed, for positive $d,n$, uniqueness of factorisation gives $d\mid n$ iff $v_p(d)\le v_p(n)$ for every $p$ (if $n=dk$ then $v_p(n)=v_p(d)+v_p(k)$; conversely $k=\prod p^{v_p(n)-v_p(d)}$ works). Divisibility is unchanged by signs. So the positive common divisors of $a,b$ are the $d$ with $v_p(d)\le\min(v_p(a),v_p(b))$, and the greatest one, which every common divisor divides, is the stated product; likewise for common multiples. The last formula follows from $\min+\max=v_p(a)+v_p(b)$.
+The products run over all primes, but only finitely many factors differ from $1$.
+
+Here is why. For positive $d$ and $n$, uniqueness of factorisation gives
+\[
+d\mid n\quad\Longleftrightarrow\quad v_p(d)\le v_p(n)\text{ for every prime }p.
+\]
+If $n=dk$, then $v_p(n)=v_p(d)+v_p(k)\ge v_p(d)$. Conversely, if every exponent of $d$ is at most that of $n$, then $k=\prod_p p^{v_p(n)-v_p(d)}$ is an integer and $n=dk$.
+
+Signs do not change divisibility, so take $a,b$ positive. The positive common divisors of $a$ and $b$ are the $d$ with $v_p(d)\le\min(v_p(a),v_p(b))$ for every $p$. The product in the display is one of them, and every other one divides it; so it is the gcd. Common multiples work the same way with $\max$. The last formula follows from $\min(x,y)+\max(x,y)=x+y$: in the example, $6\cdot36=216=12\cdot18$.
 
 \begin{examplex}[gcd and lcm from two factorisations]
 Take $a=360$ and $b=84$. Factor both:
@@ -170,7 +280,15 @@ v_p(a/b)=v_p(a)-v_p(b).
 \]
 This does not depend on the fraction chosen: if $a/b=c/d$, then $ad=bc$, so additivity on integer products gives $v_p(a)+v_p(d)=v_p(b)+v_p(c)$. A rational number is an integer exactly when every prime valuation is nonnegative. In a reduced fraction, any prime in the denominator would otherwise give a negative valuation. For example, $v_2(12/25)=2$ and $v_5(12/25)=-2$.
 
-Factorials need the same count. The prime $p$ hides inside $n!$ once for every multiple of $p$, once more for every multiple of $p^2$, and so on.
+Factorials need the same count.
+
+\begin{think}
+How many times does $2$ divide $10!=3628800$? The even numbers up to $10$ are $2,4,6,8,10$, five of them. Is the answer $5$?
+\end{think}
+
+It is not. The number $4=2^2$ brings two factors of $2$, and $8=2^3$ brings three. Add them up number by number: $2,4,6,8,10$ contribute $1+2+1+3+1=8$. Indeed $10!=2^8\cdot14175$, and $14175$ is odd. Counting the even numbers catches each factor of $2$ once. Counting the multiples of $4$ catches the second factors, and the multiples of $8$ catch the third: $5+2+1=8$.
+
+So the prime $p$ hides inside $n!$ once for every multiple of $p$, once more for every multiple of $p^2$, and so on.
 
 \begin{propositionx}[Legendre's formula]\label{prop:legendre}
 For a prime $p$ and an integer $n\ge1$,
@@ -193,8 +311,15 @@ and the sum stops there because $81>30$.
 
 Now count the factors directly. The multiples of $3$ up to $30$ are $3,6,9,\ldots,30$, ten numbers. Seven of them, $3,6,12,15,21,24,30$, contain $3$ exactly once. The numbers $9$ and $18$ contain it twice, and $27=3^3$ contains it three times. The total is $7+2\cdot2+3=14$.
 
-The formula counts the same factors in a different order. Its first term gives every multiple of $3$ one count. The second gives $9$, $18$ and $27$ a second count. The third gives $27$ its third.
+The formula counts the same factors in a different order. Its first term gives every multiple of $3$ one count. The second gives $9$, $18$ and $27$ a second count. The third gives $27$ its third. Figure~\ref{c1:fig:legendre-stacks} stacks the factors above each number. Counting the stacks column by column gives $7+2\cdot2+3$; counting them row by row gives $10+3+1$.
 \end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c01-legendre-stacks}
+\caption{Above each multiple $m$ of $3$ up to $30$ stand $v_3(m)$ dots, one per factor of $3$. Row $k$ has one dot for each multiple of $3^k$, so it holds $\lfloor30/3^k\rfloor$ dots. Columns or rows, the total is $14=v_3(30!)$.}
+\label{c1:fig:legendre-stacks}
+\end{figure}
 
 The positive divisors of a fixed $n$ are partially ordered by divisibility. For any two of them the greatest lower bound is their gcd and the least upper bound is their lcm, both of which again divide $n$. Figure~\ref{fig:divisor-lattice} draws the case $n=12$. The picture is the reason the formulas above are not two separate inventions: gcd and lcm are the meet and the join of one and the same order.
 
@@ -206,7 +331,7 @@ The positive divisors of a fixed $n$ are partially ordered by divisibility. For 
 \end{figure}
 
 \subsection*{From a definition to a method}
-The set $a\Z+b\Z$ contains every integer you can make as $ax+by$. It is worth stopping to see what that means before using the word \emph{ideal}. With $a=4$ and $b=6$, every combination is even. On the other hand, $6-4=2$ is a combination, so every even integer is a combination. Thus $4\Z+6\Z=2\Z$. The smallest positive member of the set is the gcd, and finding it is already a B\'ezout identity.
+The set $a\Z+b\Z$ contains every integer you can make as $ax+by$. It is worth stopping to see what that means before using the word \emph{ideal}. With $a=4$ and $b=6$, every combination is even. On the other hand, $6-4=2$ is a combination, so every even integer is a combination. Thus $4\Z+6\Z=2\Z$. The smallest positive member of the set is the gcd, and finding it is already a B\'{e}zout identity.
 
 Figure~\ref{fig:ch01-combination-lattice} writes $4x+6y$ at each integer point $(x,y)$ near the origin. Every entry is even. The circled entries are $2$, and a step by $(-1,1)$ adds $2$ to any entry. So $2k$ sits at $(-k,k)$ for every integer $k$.
 
@@ -215,6 +340,15 @@ Figure~\ref{fig:ch01-combination-lattice} writes $4x+6y$ at each integer point $
 \fig{ch01-combination-lattice}
 \caption{The value $4x+6y$ at each integer point with $-3\le x\le3$ and $-2\le y\le2$. Every value is even, and $2$ appears at $(-1,1)$ and $(2,-1)$, circled in rust. Since $2$ is a combination, so is every even number: $4\Z+6\Z=2\Z$. The dashed charcoal circles mark $0$, which comes back after every step of $(3,-2)$.}
 \label{fig:ch01-combination-lattice}
+\end{figure}
+
+A sum of two sets of multiples is not their union. Figure~\ref{c1:fig:sum-and-meet} puts $4\Z$, $6\Z$, their sum and their intersection on four number lines. The sum $4\Z+6\Z$ contains $2=6-4$, which lies in neither $4\Z$ nor $6\Z$. It is the multiples of the gcd. The intersection keeps only the numbers on both of the first two lines, $0$ and $\pm12$ in the picture: the multiples of the lcm. Exercise~\ref{ex:t1-divisibility-lattice} proves both facts for every pair.
+
+\begin{figure}[ht]
+\centering
+\fig{c01-sum-and-meet}
+\caption{Four subgroups of $\Z$, drawn from $-12$ to $12$. Adding a multiple of $4$ to a multiple of $6$ reaches every even number, so $4\Z+6\Z=2\Z=\gcd(4,6)\Z$. The numbers on both of the top two lines are the multiples of $12=\operatorname{lcm}(4,6)$.}
+\label{c1:fig:sum-and-meet}
 \end{figure}
 
 The word ``greatest'' in greatest common divisor is less useful than its divisibility property:
@@ -247,22 +381,28 @@ Figure~\ref{fig:ch01-division-line} puts two divisions by $5$ on one line. The q
 
 \section{The Euclidean algorithm}
 
-The gcd of $252$ and $198$ was already visible in the staircase above. Now give the procedure its general proof. Every division replaces $(a,b)$ by $(b,r)$ with the same common divisors, and $0\le r<b$. The first fact preserves the answer. The second forces the calculation to stop. Reading the steps backwards produces the coefficients in a B\'ezout identity. We will also count the steps and see why Fibonacci numbers make Euclid work hardest.
+The opening of the chapter found $\gcd(252,198)=18$ in four divisions. The same steps work for every pair. Each division replaces $(a,b)$ by $(b,r)$ with the same common divisors, and $0\le r<b$. The first fact keeps the answer. The second forces the calculation to stop. Reading the steps backwards gives the coefficients of a B\'{e}zout identity. At the end of the section we count the steps and see why Fibonacci numbers make Euclid work hardest.
 
-First take $a\ge b\ge1$. Negative inputs are replaced by their absolute values; a zero input is immediate, since $\gcd(a,0)=|a|$ for $a\ne0$. Since $\gcd(a,b)=\gcd(b,a-bq)$ (the two pairs generate the same subgroup), we may replace $(a,b)$ by $(b,r)$ where $r$ is the remainder of $a$ divided by $b$. Starting with $r_0=a$, $r_1=b$ and dividing repeatedly,
+Take $a\ge b\ge1$. Negative inputs can be replaced by their absolute values, since signs do not change divisors. A zero input needs no work, since $\gcd(a,0)=|a|$ for $a\ne0$.
+
+Why is $\gcd(a,b)=\gcd(b,a-bq)$? Every combination of $b$ and $a-bq$ is a combination of $a$ and $b$, and $a=(a-bq)+qb$ shows the reverse. So the two pairs generate the same subgroup, and hence have the same gcd. In particular we may replace $(a,b)$ by $(b,r)$, where $r$ is the remainder of $a$ divided by $b$. Start with $r_0=a$, $r_1=b$ and divide repeatedly:
 \[
-r_{k-1}=q_kr_k+r_{k+1},\qquad0\le r_{k+1}<r_k,
+r_{k-1}=q_kr_k+r_{k+1},\qquad0\le r_{k+1}<r_k.
 \]
-the remainders decrease strictly, so some $r_{n+1}$ is $0$, and $\gcd(a,b)=r_n$, the last non-zero remainder.
+The remainders decrease strictly, so some $r_{n+1}$ is $0$. Then $\gcd(a,b)=\gcd(r_n,0)=r_n$, the last nonzero remainder.
 
-\textbf{Extended version.} Keep track of coefficients with $r_k=au_k+bv_k$: start with $(u_0,v_0)=(1,0)$, $(u_1,v_1)=(0,1)$, and set $u_{k+1}=u_{k-1}-q_ku_k$, $v_{k+1}=v_{k-1}-q_kv_k$. By induction $r_k=au_k+bv_k$ for all $k$ (true for $k=0,1$, and $r_{k+1}=r_{k-1}-q_kr_k$ is matched by the coefficients), so at the end $au_n+bv_n=\gcd(a,b)$.
+\textbf{Extended version.} Each remainder is a combination of $a$ and $b$, and we can carry its coefficients along. Write $r_k=au_k+bv_k$. The first two rows are free: $r_0=a$ has $(u_0,v_0)=(1,0)$, and $r_1=b$ has $(u_1,v_1)=(0,1)$. After that, the division $r_{k+1}=r_{k-1}-q_kr_k$ tells you what to do with the coefficients:
+\[
+u_{k+1}=u_{k-1}-q_ku_k,\qquad v_{k+1}=v_{k-1}-q_kv_k.
+\]
+If rows $k-1$ and $k$ satisfy $r=au+bv$, so does row $k+1$, because the same combination is taken on both sides. By induction every row satisfies it, and the row of the last nonzero remainder gives $au_n+bv_n=\gcd(a,b)$.
 
 \begin{example}
 For $(a,b)=(240,46)$: $240=5\cdot46+10$, $46=4\cdot10+6$, $10=1\cdot6+4$, $6=1\cdot4+2$, $4=2\cdot2$. So $\gcd=2$, and running the coefficients gives $240\cdot(-9)+46\cdot47=2$.
 \end{example}
 
 \subsection*{A complete back-substitution, without a leap}
-The remainders above already contain the B\'ezout coefficients; we only have to read them backwards:
+The remainders above already contain the B\'{e}zout coefficients; we only have to read them backwards:
 \[
 \begin{aligned}
 2&=6-4=6-(10-6)=2\cdot6-10\\
@@ -271,7 +411,7 @@ The remainders above already contain the B\'ezout coefficients; we only have to 
  &=-9\cdot240+47\cdot46.
 \end{aligned}
 \]
-Each substitution uses an equality from one division, so there is no guesswork. A final substitution into $240u+46v=2$ is a cheap and decisive error check. A sign error should not survive merely because the coefficients look impressively large.
+Each substitution uses an equality from one division, so there is no guesswork. Substituting back is a cheap check that catches sign errors: $240\cdot(-9)+46\cdot47=-2160+2162=2$.
 
 \begin{examplex}[the extended table for $252$ and $198$]
 The opening of the chapter read $18=4\cdot252-5\cdot198$ off the divisions backwards. The extended version finds the same coefficients going forwards, one row per division. Figure~\ref{fig:ch01-extended-table} lays the rows out as a table.
@@ -300,12 +440,20 @@ Each row needs only the two rows above it, so you never hold the whole chain of 
 \[
 (x,y)=\left(x_0+\frac bd t,\ y_0-\frac ad t\right),\qquad t\in\Z.
 \]
-To see completeness, subtract the particular solution and divide by $d$: $(a/d)(x-x_0)=-(b/d)(y-y_0)$. Since $a/d$ and $b/d$ are coprime, Euclid's lemma forces $b/d\mid x-x_0$; substitution then forces the displayed $y$. Conversely each displayed pair works. Existence itself is equivalent to $d\mid c$: necessity follows by divisibility, sufficiency by scaling B\'ezout's identity.
+Each displayed pair works: the two changes, $a\cdot\frac bd t$ and $-b\cdot\frac ad t$, cancel.
+
+Why are there no others? Take any solution $(x,y)$ and subtract the known one. Then $a(x-x_0)+b(y-y_0)=0$. Divide by $d$:
+\[
+\frac ad(x-x_0)=-\frac bd(y-y_0).
+\]
+The numbers $a/d$ and $b/d$ are coprime: divide a B\'{e}zout identity $au+bv=d$ by $d$ to get $(a/d)u+(b/d)v=1$. So $b/d$ divides $(a/d)(x-x_0)$ and, by Euclid's lemma, divides $x-x_0$. Write $x-x_0=(b/d)t$; substituting gives $y-y_0=-(a/d)t$.
+
+When is there a solution at all? Exactly when $d\mid c$. If $d\nmid c$, the left side $ax+by$ is always a multiple of $d$ and cannot equal $c$. If $d\mid c$, multiply a B\'{e}zout identity $au+bv=d$ by $c/d$.
 
 \begin{examplex}[one equation with solutions, one without]
 Solve $6x+10y=8$, and then $6x+10y=7$.
 
-First find $d=\gcd(6,10)$ together with a B\'ezout identity. Divide: $10=1\cdot6+4$, then $6=1\cdot4+2$, then $4=2\cdot2$. So $d=2$. Read backwards: $2=6-4=6-(10-6)=2\cdot6-1\cdot10$.
+First find $d=\gcd(6,10)$ together with a B\'{e}zout identity. Divide: $10=1\cdot6+4$, then $6=1\cdot4+2$, then $4=2\cdot2$. So $d=2$. Read backwards: $2=6-4=6-(10-6)=2\cdot6-1\cdot10$.
 
 Since $2\mid8$, multiply that identity by $8/2=4$:
 \[
@@ -337,9 +485,25 @@ Find a pair $a>b$ with $b<100$ that makes Euclid's algorithm perform as many div
 \label{fig:euclid}
 \end{figure}
 
+Figure~\ref{fig:euclid} is the hallway floor of the opening, seen again. Cutting the largest square from a rectangle is one division: the number of equal squares cut is the quotient, and the strip left over has the remainder as its width. The last square to fit has side equal to the gcd. The rectangle on the left wastes no effort on big quotients, and that makes it slow.
+
+\begin{examplex}[the slowest pair below $100$]
+Among all pairs $a>b$ with $a<100$, which needs the most divisions? A search over all of them gives one winner, $(89,55)$, with nine divisions:
+\[
+\begin{aligned}
+89&=1\cdot55+34, & 55&=1\cdot34+21, & 34&=1\cdot21+13,\\
+21&=1\cdot13+8, & 13&=1\cdot8+5, & 8&=1\cdot5+3,\\
+5&=1\cdot3+2, & 3&=1\cdot2+1, & 2&=2\cdot1+0.
+\end{aligned}
+\]
+Every quotient is $1$ except the last. Each remainder is the difference of the two numbers before it, so the remainders run backwards through the Fibonacci numbers $34,21,13,8,5,3,2,1$.
+
+Why do quotients of $1$ make the algorithm slow? A quotient $q_k$ makes $r_{k-1}=q_kr_k+r_{k+1}$ at least $r_k+r_{k+1}$, and larger quotients make it bigger. To last $n$ steps with numbers as small as possible, you want every quotient as small as allowed. Work upwards from the bottom: the last two remainders are at least $1$ and $2$, and each number above is at least the sum of the two below it. That is the Fibonacci recurrence. The theorem below turns this into a proof.
+\end{examplex}
+
 Recall $F_0=0$, $F_1=1$ and $F_{k+2}=F_{k+1}+F_k$, the Fibonacci recurrence from Volume~1.
 
-\begin{theorem}[Lam\'e]\label{thm:lame}
+\begin{theorem}[Lam\'{e}]\label{thm:lame}
 If the algorithm applied to $a>b\ge1$ performs $n$ divisions, then $b\ge F_{n+1}$ and $a\ge F_{n+2}$.
 \end{theorem}
 \begin{proof}
@@ -358,28 +522,28 @@ F_{n+1}=F_n+F_{n-1}\ge\varphi^{n-2}+\varphi^{n-3}=\varphi^{n-3}(\varphi+1)=\varp
 \]
 Both new bounds are the claim at index $n+1$. Thus it holds for every $n\ge1$.
 
-Lam\'e's theorem gives $b\ge F_{n+1}\ge\varphi^{n-1}$. For $b\ge2$ the natural logarithm from Volume~1 is defined and increasing, so
+Lam\'{e}'s theorem gives $b\ge F_{n+1}\ge\varphi^{n-1}$. For $b\ge2$ the natural logarithm from Volume~1 is defined and increasing, so
 \[
 n-1\le\frac{\ln b}{\ln\varphi}.
 \]
 The division count is therefore $O(\log b)$: for all sufficiently large $b$ it is bounded by a constant times $\log b$. Exercise~\ref{ex:lame5} turns the same comparison into an explicit decimal-digit bound.
 
-\subsection*{How fast is “fast”?}
-Why does Euclid's algorithm need so few divisions even for large inputs? Each new remainder is smaller than the previous divisor, but that alone gives only a crude estimate. The worst case occurs when the remainders shrink as slowly as possible, with quotients equal to $1$. Work backwards from the final remainders and you meet consecutive Fibonacci numbers. Lam\'e's argument turns that pattern into a bound on the number of division steps. It does not count every operation a modern computer uses to perform each division.
+\subsection*{How fast is ``fast''?}
+Why does Euclid's algorithm need so few divisions even for large inputs? Each new remainder is smaller than the previous divisor, but that alone gives only a crude estimate. The worst case occurs when the remainders shrink as slowly as possible, with quotients equal to $1$. Work backwards from the final remainders and you meet consecutive Fibonacci numbers. Lam\'{e}'s argument turns that pattern into a bound on the number of division steps. It does not count every operation a modern computer uses to perform each division.
 
 For consecutive Fibonacci inputs the quotients are $1$ until the last quotient $2$; this gives equality in the lower bounds for $a$ and $b$ (with the usual $F_1=F_2=1$). Large quotients make remainders collapse quickly; a long chain of quotients $1$ keeps them alive. The algorithm's least cooperative customer is the golden ratio.
 
-Figure~\ref{fig:ch01-lame-steps} tests this on every $b$ up to $100$. For each $b$ it plots the most divisions any $a>b$ can force. A new record appears only at a Fibonacci number, and the curve from Lam\'e's bound stays above every point.
+Figure~\ref{fig:ch01-lame-steps} tests this on every $b$ up to $100$. For each $b$ it plots the most divisions any $a>b$ can force. A new record appears only at a Fibonacci number, and the curve from Lam\'{e}'s bound stays above every point.
 
 \begin{figure}[ht]
 \centering
 \fig{ch01-lame-steps}
-\caption{For each $b\le100$, the largest number of divisions Euclid's algorithm needs over all $a>b$. The rust points are the first $b$ that need $n$ divisions: $b=1,2,3,5,8,\ldots,89$, the Fibonacci numbers, each paired with the next Fibonacci number as $a$; the labels give $(a,b)$. The dashed curve is the bound $n\le1+\ln b/\ln\varphi$ from Lam\'e's theorem.}
+\caption{For each $b\le100$, the largest number of divisions Euclid's algorithm needs over all $a>b$. The rust points are the first $b$ that need $n$ divisions: $b=1,2,3,5,8,\ldots,89$, the Fibonacci numbers, each paired with the next Fibonacci number as $a$; the labels give $(a,b)$. The dashed curve is the bound $n\le1+\ln b/\ln\varphi$ from Lam\'{e}'s theorem.}
 \label{fig:ch01-lame-steps}
 \end{figure}
 
 \begin{reminder}[A three-question exit check]
-Why does replacing $(a,b)$ by $(b,a-qb)$ preserve \emph{all} integer combinations, rather than merely their gcd? Why does strict decrease of non-negative remainders guarantee termination? And why is the last non-zero remainder a B\'ezout combination of the original inputs? The invariant, termination, and output certificate are three different parts of the proof; together they explain the whole algorithm.
+Why does replacing $(a,b)$ by $(b,a-qb)$ keep \emph{all} integer combinations, not merely their gcd? Why must a strictly decreasing list of nonnegative remainders stop? And why is the last nonzero remainder a combination of the two numbers you started with? The first answer says the gcd never changes. The second says the algorithm ends. The third says the answer comes with a B\'{e}zout identity attached.
 \end{reminder}
 
 \begin{examplex}[a complete run for $899$ and $372$]
@@ -397,7 +561,7 @@ From $899\cdot5+372\cdot(-12)=31$, the solutions of $899x+372y=31$ are $x=5+12t$
 \end{examplex}
 
 \begin{beauty}
-Where this leads. Bézout's identity is the private-key step in the toy RSA exercise of Chapter~\ref{ch:congruences}, and it is the reason every Euclidean ring is a principal ideal domain in Volume~3. The same division produces continued fractions in Chapter~\ref{ch:continued} and the Euclidean algorithm in $\Z[i]$ in Chapter~\ref{ch:gaussian}. The equality $a\Z+b\Z=\gcd(a,b)\Z$ says that all these combinations are multiples of one integer. In a later volume we will call such a set an ideal and study rings where no single element generates every ideal. Volume~13 explains what replaces this simple picture.
+Where this leads. B\'{e}zout's identity is the private-key step in the toy RSA exercise of Chapter~\ref{ch:congruences}, and it is the reason every Euclidean ring is a principal ideal domain in Volume~3. The same division produces continued fractions in Chapter~\ref{ch:continued} and the Euclidean algorithm in $\Z[i]$ in Chapter~\ref{ch:gaussian}. The equality $a\Z+b\Z=\gcd(a,b)\Z$ says that all these combinations are multiples of one integer. In a later volume we will call such a set an ideal and study rings where no single element generates every ideal. Volume~13 explains what replaces this simple picture.
 \end{beauty}
 
 \subsection*{Proof workshop: preserve a divisor, shrink a remainder}
@@ -433,8 +597,71 @@ common divisors. The second entry shrinks until it reaches zero.}
 Figure~\ref{fig:euclid-remainder-staircase} keeps the changing pair visible. Read the arrows from top to bottom: each step shortens the second entry without changing the gcd. The bottom row, with remainder $0$, is where the algorithm stops.
 
 
-\medskip
-\noindent\emph{The next question.} A greatest common divisor tells us which factors two numbers share; the prime factorisation theorem tells us how every positive integer is built from those factors. The next chapter, on primes, uses this divisibility language to prove both that primes never run out and that some quantitative questions need a different argument.
+\section{Workshop: how many squares does a diagonal cross?}\label{c1:sec:workshop}
+
+Draw a $6\times4$ rectangle on squared paper and rule its diagonal. How many of the small squares does the diagonal pass through? Count only squares whose inside the line enters; a square that the line only touches at a corner does not count.
+
+\subsection*{Small cases}
+Figure~\ref{c1:fig:diagonal-grid} shows the answer for $6\times4$: eight squares. A $5\times3$ rectangle gives seven. Here are a few more, counted the same way.
+\[
+\begin{array}{c|cccccccc}
+\text{rectangle}&2\times1&3\times1&3\times2&4\times2&4\times4&5\times3&6\times3&6\times4\\\hline
+\text{squares}&2&3&4&4&4&7&6&8
+\end{array}
+\]
+
+\begin{figure}[ht]
+\centering
+\fig{c01-diagonal-grid}
+\caption{The diagonal of a $6\times4$ rectangle passes through $8$ squares, and that of a $5\times3$ rectangle through $7$. The $6\times4$ diagonal goes through a grid corner at $(3,2)$, circled, where it crosses two grid lines at once. The $5\times3$ diagonal meets no grid corner between its ends.}
+\label{c1:fig:diagonal-grid}
+\end{figure}
+
+\subsection*{A first guess, and where it breaks}
+Walk along the diagonal from the bottom-left corner. You start inside one square. Each time you cross a vertical grid line, you enter a new square. The same happens at each horizontal grid line. An $a\times b$ rectangle has $a-1$ vertical lines inside it and $b-1$ horizontal ones. So the guess is
+\[
+1+(a-1)+(b-1)=a+b-1.
+\]
+For $5\times3$ this gives $7$. Correct. For $6\times4$ it gives $9$, one too many. For $4\times4$ it gives $7$, but the true count is $4$.
+
+Look at the picture for the failure. At the point $(3,2)$ the $6\times4$ diagonal crosses a vertical line and a horizontal line at the same moment. The guess counted two new squares there, but you only step into one: you leave a square through its corner and enter the square diagonally opposite. The $4\times4$ diagonal does this three times, at $(1,1)$, $(2,2)$ and $(3,3)$, so the guess is three too high.
+
+\subsection*{The change of view}
+So the real question is a different one: how many grid corners lie on the diagonal, strictly between its ends? A grid corner is a point with integer coordinates. The diagonal is the line $y=bx/a$. For an integer $x$ with $0<x<a$, the point $(x,bx/a)$ is a grid corner exactly when $a$ divides $bx$.
+
+Now the cancellation warning of the first section does the work. With $g=\gcd(a,b)$, it says that $a\mid bx$ exactly when $(a/g)\mid x$. The multiples of $a/g$ strictly between $0$ and $a=g\cdot(a/g)$ are
+\[
+\frac ag,\ 2\cdot\frac ag,\ \ldots,\ (g-1)\cdot\frac ag,
+\]
+and there are $g-1$ of them. For $6\times4$, $g=2$ and the one corner is at $x=3$. For $4\times4$, $g=4$ and the three corners are at $x=1,2,3$.
+
+\subsection*{Write-up}
+Let $a,b\ge1$ and $g=\gcd(a,b)$. Call a \emph{crossing} a point strictly between the two ends of the diagonal that lies on at least one grid line. There are finitely many. They cut the diagonal into open pieces, one more piece than there are crossings. Each piece lies inside a single square, because it meets no grid line. Different pieces lie in different squares: both coordinates only increase along the diagonal, and at each crossing at least one of them passes an integer, so the square you are in moves up or to the right and never returns. Every square the diagonal enters contains one of these pieces. Hence
+\[
+\#\text{squares}=1+\#\text{crossings}.
+\]
+A crossing has an integer $x$-coordinate in $\{1,\ldots,a-1\}$, or an integer $y$-coordinate in $\{1,\ldots,b-1\}$, or both. There are $a-1$ crossings of the first kind and $b-1$ of the second. Those of both kinds are the grid corners, and we just counted $g-1$ of them. Inclusion--exclusion from Volume~1 gives $(a-1)+(b-1)-(g-1)$ crossings, so
+\[
+\#\text{squares}=a+b-\gcd(a,b).
+\]
+Check it against the table: $6+4-2=8$, $5+3-1=7$, $4+4-4=4$, $6+3-3=6$.
+
+The same count answers a second question. The segment from $(0,0)$ to $(a,b)$ contains $\gcd(a,b)+1$ points with integer coordinates, its two ends included. So the point $(a,b)$ is the first integer point on its ray exactly when $a$ and $b$ are coprime. That is the visibility rule behind Figure~\ref{fig:visible} at the end of the exercises.
+
+\subsection*{Try it, then take a hint}
+\begin{enumerate}[label=(\arabic*)]
+\item For which rectangles does the first guess $a+b-1$ give the right answer?
+\item An $n\times n$ square is cut by its diagonal. How many squares does the diagonal pass through, and why is that obvious without the formula?
+\item A $1001\times 221$ rectangle: find the number of squares crossed without drawing anything.
+\end{enumerate}
+\emph{Hints.} (1) The guess is right exactly when there is no grid corner to over-count. (2) $\gcd(n,n)=n$. (3) Run Euclid's algorithm on $1001$ and $221$.
+
+\emph{Answers.} (1) Exactly when $\gcd(a,b)=1$. (2) $n+n-n=n$: the diagonal runs through the $n$ squares on the main diagonal, corner to corner. (3) The divisions $1001=4\cdot221+117$, $221=117+104$, $117=104+13$ and $104=8\cdot13$ give $\gcd(1001,221)=13$, so the count is $1001+221-13=1209$.
+
+\section*{What this chapter prepares}
+Division with remainder gave Euclid's algorithm, and the algorithm gave two things at once. It finds the gcd of two integers, and it writes that gcd as a combination $au+bv$. From that B\'{e}zout identity came Euclid's lemma: a prime dividing a product divides a factor. From Euclid's lemma came unique factorisation, so that $360=2^3\cdot3^2\cdot5$ in exactly one way, and gcds, lcms and Legendre's formula can all be read off prime exponents. Lam\'{e}'s theorem showed that the algorithm is fast: never more than five divisions per decimal digit of the smaller number.
+
+\noindent\emph{The next question.} Every integer greater than $1$ has a prime factorisation, so the primes are the building blocks of multiplication. How many building blocks are there? Multiply $2\cdot3\cdot5\cdot7\cdot11\cdot13$ and add $1$. The result, $30031=59\cdot509$, is not prime, but neither $59$ nor $509$ was on the list. The next chapter turns that observation into Euclid's proof that the primes never run out. Then it asks how they are spread along the number line, and proves that for every $n>1$ there is a prime between $n$ and $2n$.
 
 \section{Exercises}
 
@@ -459,7 +686,7 @@ Show that $\gcd\left(2^a-1,2^b-1\right)=2^{\gcd(a,b)}-1$ for $a,b\ge1$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:lame5}
-Deduce from Lam\'e's theorem that the number of divisions is at most $5$ times the number of decimal digits of $b$.
+Deduce from Lam\'{e}'s theorem that the number of divisions is at most $5$ times the number of decimal digits of $b$.
 \emph{Use $F_{k+1}\ge\varphi^{k-1}$ and $\varphi^5>10$.}
 \end{exercise}
 
@@ -479,7 +706,7 @@ Show that for every integer $n\ge2$, $n$ does not divide $2^n-1$. \emph{First sh
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:t1-divisibility-lattice}
-Let $a,b>0$, $d=\gcd(a,b)$ and $\ell=\operatorname{lcm}(a,b)$. Prove directly, using B\'ezout and Euclid's lemma, that
+Let $a,b>0$, $d=\gcd(a,b)$ and $\ell=\operatorname{lcm}(a,b)$. Prove directly, using B\'{e}zout and Euclid's lemma, that
 \[
 a\Z+b\Z=d\Z,\qquad a\Z\cap b\Z=\ell\Z.
 \]
@@ -502,7 +729,7 @@ Compute $\gcd(1071,462)$ by the Euclidean algorithm and find integers $u,v$ with
 \end{exercise}
 
 \begin{beauty}
-The equality $a\Z+b\Z=\gcd(a,b)\Z$ puts two tasks in one picture: determine the common divisor and construct it as a combination. The same proof will use degree for polynomials and norm for Gaussian integers in place of the size of an integer remainder. Chapter~\ref{ch:gaussian} carries out that change. B\'ezout's coefficients also compute the inverse in the toy RSA problem of Chapter~\ref{ch:congruences}. For three or more coin values, Exercise~\ref{ex:frob}'s single-parameter description no longer applies; finding the last gap needs a different argument.
+The equality $a\Z+b\Z=\gcd(a,b)\Z$ puts two tasks in one picture: determine the common divisor and construct it as a combination. The same proof will use degree for polynomials and norm for Gaussian integers in place of the size of an integer remainder. Chapter~\ref{ch:gaussian} carries out that change. B\'{e}zout's coefficients also compute the inverse in the toy RSA problem of Chapter~\ref{ch:congruences}. For three or more coin values, Exercise~\ref{ex:frob}'s single-parameter description no longer applies; finding the last gap needs a different argument.
 \end{beauty}
 
 \begin{exercise}[$\star\star$]\label{pb:valuation}
@@ -545,12 +772,28 @@ passes between the trees: in Pólya's orchard (Problem~\ref{pb:orchard}) it esca
 \label{fig:visible}
 \end{figure}
 
-Why does the picture distinguish coprime coordinates? If $g=\gcd(|a|,|b|)>1$, the point $(a/g,b/g)$ lies on the same ray, nearer the origin, and hides $(a,b)$. Conversely, if $g=1$ and $(ta,tb)$ were another integer point on the ray with $0<t<1$, B\'ezout would give integers $u,v$ with $ua+vb=1$. Then $t=u(ta)+v(tb)$ would be an integer, which is impossible. So a nonzero lattice point is visible from the origin precisely when its coordinates are coprime. The counts in the caption come from the finite test $a^2+b^2\le121$.
+Why does the picture distinguish coprime coordinates? If $g=\gcd(|a|,|b|)>1$, the point $(a/g,b/g)$ lies on the same ray, nearer the origin, and hides $(a,b)$. Conversely, if $g=1$ and $(ta,tb)$ were another integer point on the ray with $0<t<1$, B\'{e}zout would give integers $u,v$ with $ua+vb=1$. Then $t=u(ta)+v(tb)$ would be an integer, which is impossible. So a nonzero lattice point is visible from the origin precisely when its coordinates are coprime. The counts in the caption come from the finite test $a^2+b^2\le121$.
+
+\begin{exercise}[$\star$]\label{c1:ex:diagonal}
+A rectangle of $360\times84$ squares has its diagonal drawn. How many squares does the diagonal pass through? How many points with integer coordinates lie on the diagonal, its two ends included?
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c1:ex:base12}
+In base $10$, the number $100!$ ends in $24$ zeros. How many zeros does it end in when written in base $12$?
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c1:ex:fibonacci-run}
+Let $n\ge1$. Show that Euclid's algorithm on the pair $(F_{n+2},F_{n+1})$ performs exactly $n$ divisions, that every quotient but the last is $1$, and that $\gcd(F_{n+2},F_{n+1})=1$. Explain why this shows that Lam\'{e}'s theorem cannot be improved.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c1:ex:halving}
+In the notation of the section on the Euclidean algorithm, with remainders $r_0=a>r_1=b>\cdots>r_n\ge1$ and $r_{n+1}=0$, show that $r_{k+1}<r_{k-1}/2$ for $1\le k\le n$. In words: every two divisions at least halve the remainder. Deduce, without Fibonacci numbers, that the number of divisions satisfies $n<2\log_2b+2$.
+\end{exercise}
 
 \section{Hints}
 
 \begin{hint}{ex:bez}
-Begin with the ordinary gcd of $91$ and $35$. Euclid's algorithm can do more than calculate that number: read the divisions backwards to obtain a B\'ezout identity. Scale it to make the right side $7$, then subtract one solution from another to discover the complete family.
+Begin with the ordinary gcd of $91$ and $35$. Euclid's algorithm can do more than calculate that number: read the divisions backwards to obtain a B\'{e}zout identity. Scale it to make the right side $7$, then subtract one solution from another to discover the complete family.
 \end{hint}
 \begin{hint}{ex:gcdn}
 The two entries look quadratic, but a gcd divides their difference too. Use that difference to remove the quadratic term, then combine once more to leave a constant. Once you have a short list of possible gcds, test which possibilities really occur.
@@ -599,6 +842,22 @@ The remainders are $147$ and then $21$. Substitute backwards from the last nonze
 \begin{hint}{pb:orchard}
 (a) Halve the rectangle and look at its translates by $\Z^2$. (b) A rectangle of length $2R$ and width $2r$ around the line
 of sight; a lattice point $z$ with $|z|^2<R^2+1$ has $|z|\le R$. (c) Look towards $(R,1)$.
+\end{hint}
+
+\begin{hint}{c1:ex:diagonal}
+Use the workshop formula. You need only $\gcd(360,84)$.
+\end{hint}
+
+\begin{hint}{c1:ex:base12}
+Each zero at the end in base $12$ is one factor $12=2^2\cdot3$. Count the factors $2$ and $3$ in $100!$ with Legendre's formula, and ask which runs out first.
+\end{hint}
+
+\begin{hint}{c1:ex:fibonacci-run}
+For $j\ge3$ write $F_{j+1}=1\cdot F_j+F_{j-1}$ and check that $0<F_{j-1}<F_j$, so this is a genuine Euclidean division. Then follow the pairs down to $(F_3,F_2)=(2,1)$.
+\end{hint}
+
+\begin{hint}{c1:ex:halving}
+Two cases. If $r_k\le r_{k-1}/2$, the next remainder is smaller still. If $r_k>r_{k-1}/2$, what is the quotient $q_k$?
 \end{hint}
 
 \section{Solutions}
@@ -705,7 +964,7 @@ Thus $\gcd(2^a-1,2^b-1)=2^{\gcd(a,b)}-1$. The algorithm on exponents has solved 
 \end{solution}
 
 \begin{solution}{ex:lame5}
-\idea Lam\'e bounds $b$ below by a Fibonacci number; Fibonacci numbers grow like $\varphi^k$; and $d$ digits means $b<10^d$. Chain the inequalities and compare $\varphi^5$ with $10$.
+\idea Lam\'{e} bounds $b$ below by a Fibonacci number; Fibonacci numbers grow like $\varphi^k$; and $d$ digits means $b<10^d$. Chain the inequalities and compare $\varphi^5$ with $10$.
 \writeup Write $\varphi=(1+\sqrt5)/2$. We first establish $F_{k+1}\ge\varphi^{k-1}$ for every $k\ge1$. The inequality holds at $k=1,2$. If it holds at the two preceding indices, the Fibonacci recurrence gives
 \[
 F_{k+2}=F_{k+1}+F_k
@@ -714,7 +973,7 @@ F_{k+2}=F_{k+1}+F_k
 \]
 because $\varphi^2=\varphi+1$. This completes the induction.
 
-If Euclid's algorithm on a pair with smaller positive input $b$ takes $n$ divisions, Lam\'e's bound gives
+If Euclid's algorithm on a pair with smaller positive input $b$ takes $n$ divisions, Lam\'{e}'s bound gives
 $b\ge F_{n+1}\ge\varphi^{n-1}$. Suppose $b$ has $d$ decimal digits, so $b<10^d$. The relation $\varphi^2=\varphi+1$ gives $\varphi^3=2\varphi+1$, $\varphi^4=3\varphi+2$ and $\varphi^5=5\varphi+3$. This exceeds $10$ once $5\varphi>7$, that is $\varphi>7/5$. Since $\varphi=(1+\sqrt5)/2$, the inequality $\varphi>7/5$ is $1+\sqrt5>14/5$. Subtracting $1$ gives $\sqrt5>14/5-1=9/5$. Both numbers are positive, and $(9/5)^2=81/25<5$, so $\sqrt5>9/5$ and $\varphi^5>10$.
 \[
 \varphi^{n-1}\le b<10^d<\varphi^{5d}.
@@ -724,7 +983,7 @@ Because $\varphi>1$, this implies $n-1<5d$, hence $n\le5d$. The result counts di
 
 \begin{solution}{ex:frob}
 \idea First understand all integer representations of $m$: they form one family $(x-kb,y+ka)$ (Exercise~\ref{ex:bez}'s method). Among them pick the one with $0\le x<b$; the question ``is there one with $x,y\ge0$?'' is then decided by the sign of its $y$. Compute experimentally with $a=3$, $b=5$ to see that $7=3\cdot5-3-5$ is the last failure, then prove it.
-\writeup Begin with a B\'ezout representation of an arbitrary integer $m$:
+\writeup Begin with a B\'{e}zout representation of an arbitrary integer $m$:
 $ax+by=m$, possible because $\gcd(a,b)=1$. If $(x',y')$ is another representation, subtraction gives
 $a(x-x')=b(y'-y)$. By Euclid's lemma, $b\mid x-x'$, and all integer representations are of the form
 \[
@@ -785,7 +1044,7 @@ But every prime divisor of $n$ is at least $p$, whereas every prime divisor of $
 
 \begin{solution}{ex:t1-divisibility-lattice}
 \idea A sum records what linear combinations can make; an intersection records simultaneous divisibility. Divide out the gcd so that Euclid's lemma can do the cancellation.
-\writeup By the definition of the gcd and B\'ezout's identity, all integer combinations of $a,b$ form the subgroup
+\writeup By the definition of the gcd and B\'{e}zout's identity, all integer combinations of $a,b$ form the subgroup
 \[
 a\Z+b\Z=d\Z,\qquad d=\gcd(a,b).
 \]
@@ -827,7 +1086,7 @@ The last nonzero remainder is $21$, so $\gcd(1071,462)=21$. Read the second equa
 =462-3(1071-2\cdot462)
 =7\cdot462-3\cdot1071.
 \]
-Thus one B\'ezout pair is $(u,v)=(-3,7)$. Substitution confirms $1071(-3)+462(7)=21$.
+Thus one B\'{e}zout pair is $(u,v)=(-3,7)$. Substitution confirms $1071(-3)+462(7)=21$.
 \end{solution}
 
 \begin{solution}{pb:valuation}
@@ -961,6 +1220,52 @@ $r<1/\sqrt{R^2+1}$.
 \leads This is the planar case of Minkowski's geometry-of-numbers argument and is related to Pólya's orchard problem. The simple sight line through $(R,1)$ attains the natural lower obstruction scale; Volume~13 develops the lattice theorem in higher dimensions.
 \end{solution}
 
+\begin{solution}{c1:ex:diagonal}
+\idea The workshop counted squares as $a+b-\gcd(a,b)$ and found $\gcd(a,b)-1$ integer points strictly inside the diagonal. Only the gcd is left to compute.
+\writeup Euclid's algorithm gives $360=4\cdot84+24$, $84=3\cdot24+12$ and $24=2\cdot12$, so $\gcd(360,84)=12$. The diagonal passes through
+\[
+360+84-12=432
+\]
+squares. It meets $12-1=11$ grid corners strictly between its ends, at the points $(30k,7k)$ for $k=1,\ldots,11$, because $360/12=30$ and $84/12=7$. With the two ends, $13$ integer points lie on the diagonal.
+\end{solution}
+
+\begin{solution}{c1:ex:base12}
+\idea A number ends in $z$ zeros in base $12$ exactly when $12^z$ divides it and $12^{z+1}$ does not. Since $12=2^2\cdot3$, this is a question about $v_2$ and $v_3$.
+\writeup Legendre's formula gives
+\[
+v_2(100!)=50+25+12+6+3+1=97,\qquad v_3(100!)=33+11+3+1=48.
+\]
+The power $12^z=2^{2z}3^z$ divides $100!$ exactly when $2z\le97$ and $z\le48$, that is $z\le48$. So $100!$ ends in $48$ zeros in base $12$. Here the two primes run out at the same moment: the $97$ twos make $48$ pairs, with one two left over, and there are exactly $48$ threes. For comparison, in base $10$ the fives decide: $v_5(100!)=20+4=24$.
+\end{solution}
+
+\begin{solution}{c1:ex:fibonacci-run}
+\idea Fibonacci numbers satisfy $F_{j+1}=F_j+F_{j-1}$. Read with the right inequality, that recurrence is already a Euclidean division with quotient $1$.
+\writeup The sequence starts $F_1=1$, $F_2=1$, $F_3=2$, $F_4=3$. It is strictly increasing from $F_2$ on, since $F_{j+1}=F_j+F_{j-1}>F_j$ for $j\ge2$. So for $j\ge3$ we have $0<F_{j-1}<F_j$, and
+\[
+F_{j+1}=1\cdot F_j+F_{j-1}
+\]
+is the Euclidean division of $F_{j+1}$ by $F_j$, with quotient $1$ and remainder $F_{j-1}$. By uniqueness in Theorem~\ref{thm:div}, it is the division the algorithm performs.
+
+Start from $(F_{n+2},F_{n+1})$. For $j=n+1,n,\ldots,3$ the division above sends $(F_{j+1},F_j)$ to $(F_j,F_{j-1})$. That is $n-1$ divisions, all with quotient $1$, ending at the pair $(F_3,F_2)=(2,1)$. One more division, $2=2\cdot1+0$, stops the algorithm. In total there are $n$ divisions, the last quotient is $2$, and the last nonzero remainder is $1$. Hence $\gcd(F_{n+2},F_{n+1})=1$. When $n=1$ the list of quotient-$1$ steps is empty and only $2=2\cdot1+0$ remains, which still fits.
+
+Lam\'{e}'s theorem says that $n$ divisions force $b\ge F_{n+1}$ and $a\ge F_{n+2}$. The pair $(F_{n+2},F_{n+1})$ needs exactly $n$ divisions and meets both bounds with equality. So neither bound can be raised. For $n=9$ this is the pair $(89,55)$ in the worked example on the slowest pair below $100$.
+\end{solution}
+
+\begin{solution}{c1:ex:halving}
+\idea Compare $r_k$ with half of $r_{k-1}$. A small $r_k$ already makes the next remainder small. A large $r_k$ forces quotient $1$, and then the next remainder is a difference.
+\writeup Fix $k$ with $1\le k\le n$, so that $r_{k-1}=q_kr_k+r_{k+1}$ with $0\le r_{k+1}<r_k$.
+
+\emph{Case 1:} $r_k\le r_{k-1}/2$. Then $r_{k+1}<r_k\le r_{k-1}/2$.
+
+\emph{Case 2:} $r_k>r_{k-1}/2$. Then $2r_k>r_{k-1}$, so $r_k$ fits into $r_{k-1}$ only once and $q_k=1$. (Also $q_k\ge1$, since $r_k<r_{k-1}$.) So $r_{k+1}=r_{k-1}-r_k<r_{k-1}-r_{k-1}/2=r_{k-1}/2$.
+
+In both cases $r_{k+1}<r_{k-1}/2$.
+
+For the bound, apply this $j$ times. Starting from $r_1=b$ it gives $r_{1+2j}\le b/2^j$, and starting from $r_2<b$ it gives $r_{2+2j}<b/2^j$, as long as the indices stay at most $n$. Suppose first that $n$ is odd, $n=1+2j$. Then $1\le r_n\le b/2^j$, so $2^j\le b$ and $j\le\log_2b$. Hence $n=2j+1\le2\log_2b+1$. If $n$ is even, $n=2+2j$, then $1\le r_n<b/2^j$, so $j<\log_2b$ and $n<2\log_2b+2$. In either case $n<2\log_2b+2$.
+
+For $b=55$ this gives $n<2\log_2 55+2\approx13.6$, while the true worst case is $9$ divisions. Lam\'{e}'s Fibonacci bound is sharper, because $\varphi^2\approx2.618$ is larger than $2$, but the halving bound is enough to show that the number of steps grows like $\log b$.
+\end{solution}
+
 \section*{Sources and further reading}
 
 \begin{itemize}
@@ -968,6 +1273,6 @@ $r<1/\sqrt{R^2+1}$.
 \item K.~Ireland and M.~Rosen, \emph{A Classical Introduction to Modern Number Theory}, 2nd ed., Graduate Texts in Mathematics~84, Springer, 1990, Chapter~1. Unique factorisation in $\Z$, $k[x]$ and other principal ideal domains.
 \item D.~E.~Knuth, \emph{The Art of Computer Programming}, Vol.~2: \emph{Seminumerical Algorithms}, 3rd ed., Addison-Wesley, 1997, Section~4.5.3. The full analysis of Euclid's algorithm, including its average number of steps.
 \item V.~Shoup, \emph{A Computational Introduction to Number Theory and Algebra}, 2nd ed., Cambridge University Press, 2009 (free online). Number theory with algorithms and their complexity.
-\item J.~L.~Ram\'irez Alfons\'in, \emph{The Diophantine Frobenius Problem}, Oxford University Press, 2005. Algorithms and bounds for the coin problem of Exercise~\ref{ex:frob} with more denominations.
+\item J.~L.~Ram\'{i}rez Alfons\'{i}n, \emph{The Diophantine Frobenius Problem}, Oxford University Press, 2005. Algorithms and bounds for the coin problem of Exercise~\ref{ex:frob} with more denominations.
 \item Euclid, \emph{Elements}, Book~VII, Propositions~1--2 (the algorithm), in T.~L.~Heath's translation, Dover, 1956.
 \end{itemize}
