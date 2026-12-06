@@ -89,4 +89,6 @@ check("1/(1-0.525)", 1 / (1 - 0.525), 2.11, 0.005)
 # bridge
 check("L(1,chi_163) = pi/sqrt(163)", math.pi / math.sqrt(163), 0.246, 5e-4)
 
+check("Ingham exponent at 0.9: 3*0.1/1.1", 0.3/1.1, 0.273, 5e-4)
+check("10^4^-0.4 (cost at beta=9/10)", 1e4**-0.1, 0.398107, 5e-7)
 finish()

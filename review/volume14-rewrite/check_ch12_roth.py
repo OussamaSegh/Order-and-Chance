@@ -107,7 +107,7 @@ check_true("densities 4/9 and 2/3 on [0,9) and [0,3)",
 # Dirichlet example
 pts = [(j * 109) % 487 / 487 for j in range(11)]
 same = [(i, j) for i in range(11) for j in range(i + 1, 11) if int(pts[i] * 10) == int(pts[j] * 10)]
-check_true(f"Dirichlet: only j=0 and j=9 share an arc ({same})", same == [(0, 9)])
+check_true(f"Dirichlet: the arcs shared are j=0,9 and j=1,10 ({same})", same == [(0, 9), (1, 10)])
 check("9*109 mod 487", 9 * 109 % 487, 7, 0)
 # decimal Behrend example
 pts3 = [(a, b, c) for a in range(5) for b in range(5) for c in range(5)]

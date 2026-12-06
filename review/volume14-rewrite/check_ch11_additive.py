@@ -75,4 +75,17 @@ check_true("workshop mission: {0,1,3,7,9,10} has 19 sums and 19 differences",
 B8 = [1, 2, 4, 5, 10, 11, 13, 14]
 check_true("bridge: {1,2,4,5,10,11,13,14} has no 3-AP",
            not any(a + c == 2 * b for a in B8 for b in B8 for c in B8 if a < b < c))
+# workshop: adding 4 to A0 creates exactly the one new sum 8 and no new difference
+A0 = {0, 2, 3, 7, 11, 12, 14}; A1 = A0 | {4}
+S0 = {a + b for a in A0 for b in A0}; S1 = {a + b for a in A1 for b in A1}
+D0 = {a - b for a in A0 for b in A0}; D1 = {a - b for a in A1 for b in A1}
+check_true("Conway: A0 symmetric, new sums = {8}, no new difference", {14 - a for a in A0} == A0 and S1 - S0 == {8} and D1 == D0)
+# covering example and F_2^4 example
+X = []
+for x in range(12):
+    if all(abs(x - y) >= 3 for y in X): X.append(x)
+check_true("covering: kept X = {0,3,6,9}, B inside X+A-A", X == [0, 3, 6, 9] and all(any(abs(b - x) <= 2 for x in X) for b in range(12)))
+V = [0, 4, 8, 12]; Af2 = V + [1, 2]   # bits: e1=1, e2=2, e3=4, e4=8
+check("F_2^4 example: |A+A|", len({a ^ b for a in Af2 for b in Af2}), 13, 0)
+check("Conway check: 26^2/8", 26**2 / 8, 84.5, 0); check("Conway check: 25^2/8", 25**2 / 8, 78.1, 0.05)
 finish()
