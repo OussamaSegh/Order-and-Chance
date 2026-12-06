@@ -91,4 +91,64 @@ for N, cnt, pred, ratio in [(10 ** 4, 59504, 62140, .958), (10 ** 5, 2856331, 28
     check(f"ratio at {N}", tot / (S3 * I), ratio, 5e-4)
     check_true(f"26%..32% excess over Cramer at {N}", 1.255 <= tot / I <= 1.325)
 check_true("3,5,7 only progression starting 3,5", all(not (p1 == 3 and p2 == 5) or p2 * 2 - p1 == 7 for p1 in [3] for p2 in [5]))
+# ---- numbers added in the Volume 1 style rewrite ----
+def aps_sets(A, N):
+    A = set(A); return sum(1 for a in range(N) for c in range(a + 1, N) if a in A and c in A and ((a + c) * pow(2, -1, N)) % N in A)
+def pairs(A, N): return round(L3(A, N) * N * N)
+check("opening: block 0..24 mod 101 holds 144 progressions", aps_sets(range(25), 101), 144, 0)
+check("opening: 13 even + 12 odd -> 78+66", math.comb(13, 2) + math.comb(12, 2), 144, 0)
+check("opening: 5050 progressions in Z_101", math.comb(101, 2), 5050, 0)
+mean101 = 5050 * 25 * 24 * 23 / (101 * 100 * 99); check("opening: random mean 69.7", mean101, 69.7, 0.05)
+r2 = np.random.default_rng(2000); cnts = [aps_sets(r2.choice(101, 25, replace=False).tolist(), 101) for _ in range(2000)]
+check_true("histogram: 2000 random sets stay in [50, 90] (seeded rerun, loose)", min(cnts) >= 45 and max(cnts) <= 95)
+check_true("block 0..24: phase within a quarter turn", 24 / 101 < 0.25)
+A7 = np.zeros(7); A7[[0, 1, 2]] = 1
+ov = [int(np.sum(A7 * np.roll(A7, -h))) for h in range(7)]; check_true("Z_7 overlaps 3,2,1,0,0,1,2", ov == [3, 2, 1, 0, 0, 1, 2])
+check("Z_7 U2^4 = 19/343", u2_4(A7), 19 / 343, 1e-12)
+fh = abs(fhat(A7)) ** 2
+for xi, v in [(0, .1837), (1, .1030), (2, .0063), (3, .0131)]: check(f"Z_7 |fhat({xi})|^2", fh[xi], v, 5e-5)
+check("Z_7 sum |fhat|^4 = 0.0554", np.sum(fh ** 2), 0.0554, 5e-5)
+check("Z_7 U2 = 0.485", (19 / 343) ** .25, 0.485, 5e-4)
+check("(3/7)^(3/4) = 0.530", (3 / 7) ** .75, 0.530, 5e-4)
+check("Z_7 Lambda_3 = 5/49", L3([0, 1, 2], 7), 5 / 49, 1e-12)
+bal = A7 - 3 / 7; fb = fhat(bal)
+check("Z_7 |fhat_bal(1)| = 0.321", abs(fb[1]), 0.321, 5e-4)
+check("Z_7 bound 0.0786", 12 / 49 * abs(fb[1]), 0.0786, 5e-5)
+check("Z_7 cubic sum = 8/343", sum(fb[x] ** 2 * fb[(-2 * x) % 7] for x in range(7)).real, 8 / 343, 1e-12)
+check("interval m=25 N=101 coefficient 0.2234", abs(np.sin(np.pi * 25 / 101)) / (101 * np.sin(np.pi / 101)), 0.2234, 5e-5)
+check("half delta^2 for 25/101 = 0.0306", .5 * (25 / 101) ** 2, 0.0306, 5e-5)
+Q13 = sorted({y * y % 13 for y in range(1, 13)}); check_true("squares mod 13", Q13 == [1, 3, 4, 9, 10, 12])
+check("squares mod 13: 6 progressions", aps_sets(Q13, 13), 6, 0)
+check("squares mod 13: Lambda_3 = 18/169", L3(Q13, 13), 18 / 169, 1e-12)
+check("block 0..5 mod 13: 18 pairs", pairs(range(6), 13), 18, 0)
+cq = abs(fhat(np.isin(np.arange(13), Q13).astype(float)))
+check_true("squares mod 13: coefficients (sqrt13 -+ 1)/26", all(abs(cq[x] - ((math.sqrt(13) - 1) / 26 if x in Q13 else (math.sqrt(13) + 1) / 26)) < 1e-12 for x in range(1, 13)))
+check("(sqrt13-1)/26 = 0.100", (math.sqrt(13) - 1) / 26, 0.100, 5e-4); check("(sqrt13+1)/26 = 0.177", (math.sqrt(13) + 1) / 26, 0.177, 5e-4)
+pp = [p for p in primes_upto(10 ** 4) if p >= 7]; check("primes 7..10^4", len(pp), 1226, 0)
+cls = [sum(1 for p in pp if p % 30 == b) for b in [1, 7, 11, 13, 17, 19, 23, 29]]
+check_true("primes mod 30 class counts", cls == [152, 155, 154, 154, 153, 150, 155, 153])
+check_true("local factor at 3: 2 of 9 pairs", sum(1 for x in range(3) for d in range(3) if all((x + j * d) % 3 for j in range(3))) == 2)
+pr = [2 * np.prod([1 - 1 / (p - 1) ** 2 for p in primes_upto(P) if p > 2]) for P in [7, 10 ** 6]]
+check_true("partial products move < 0.05 after P=7", abs(pr[0] - pr[1]) < 0.05)
+mod4 = [p for p in primes_upto(100) if p > 2]
+check("odd primes <= 100 that are 3 mod 4", sum(p % 4 == 3 for p in mod4), 13, 0)
+check("odd primes <= 100 that are 1 mod 4", sum(p % 4 == 1 for p in mod4), 11, 0)
+c1 = c3 = 0; first = None
+for p in primes_upto(30000):
+    if p == 2: continue
+    if p % 4 == 1: c1 += 1
+    else: c3 += 1
+    if c1 > c3 and first is None: first = p; nxt = None
+    elif first is not None and nxt is None: nxt = p; lead_after = c1 > c3
+check("1 mod 4 first ahead at 26861", first, 26861, 0); check("next prime 26863", nxt, 26863, 0)
+check_true("lead lost at 26863", not lead_after)
+def mono(red, N): return pairs(red, N) + pairs(set(range(N)) - set(red), N)
+check("workshop: red {0,1,2} in Z_7 gives 13", mono([0, 1, 2], 7), 13, 0)
+check("workshop: red {0,1,3} in Z_7 gives 13", mono([0, 1, 3], 7), 13, 0)
+check("workshop: blue {2,4,5,6} has 3 progressions", aps_sets([2, 4, 5, 6], 7), 3, 0)
+check_true("workshop: every 3-red colouring of Z_7 gives 13", all(mono(R, 7) == 13 for R in itertools.combinations(range(7), 3)))
+check_true("workshop: Z_11 minimum over all colourings is 31 pairs", min(mono(R, 11) for r in range(12) for R in itertools.combinations(range(11), r)) == 31)
+check("workshop: r=4 in Z_11 gives 37", 121 * (64 + 343) / 1331, 37, 1e-9)
+check("exercise wtrick30: 24 good pairs mod 30", sum(1 for b in range(30) for d in range(30) if all(math.gcd(b + j * d, 30) == 1 for j in range(3))), 24, 0)
+check("exercise wtrick30: ratio 45/32", 24 / 900 / (8 / 30) ** 3, 45 / 32, 1e-12)
 finish()

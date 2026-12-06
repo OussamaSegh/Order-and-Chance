@@ -1,31 +1,71 @@
-Gauss computed class numbers by the hundred in the \emph{Disquisitiones Arithmeticae} (1801), and the tables of class groups of imaginary quadratic fields have grown ever since. Look at the part of the class group of order a power of $3$. It is trivial more often than not, it is $\Z/3$ about half as often as it is trivial, and the group $\Z/3\times\Z/3$ is much rarer than $\Z/9$, although both have $9$ elements. In 1983 Henri Cohen and Hendrik Lenstra proposed an explanation at the Journées Arithmétiques of Noordwijkerhout. Their principle: a finite abelian $p$-group $G$ should occur with probability proportional to $\frac1{|\operatorname{Aut}G|}$. The group $\Z/3\times\Z/3$ has $48$ automorphisms, $\Z/9$ only $6$, so it should be eight times rarer; the trivial group, with one automorphism, should occur for $56\%$ of the fields and $\Z/3$, with two, for $28\%$. The tables approach these numbers, slowly (Figure~\ref{fig:classnumbers}).
-
-The heuristic was a guess, weighted by symmetry, and it predicted everything in the tables. It also had a mechanism hidden inside it, found by Eduardo Friedman and Lawrence Washington in 1989: the Cohen--Lenstra law is the law of the cokernel of a large random matrix with entries in the $p$-adic integers. For function fields this is no metaphor, since the class group of a curve over $\mathbb F_q$ is the cokernel of $1-F$, with $F$ the Frobenius acting on a lattice.
-
-This chapter proves the probabilistic side of the story completely. We compute the moments $\mathbb E\#\operatorname{Sur}(X,G)$ of random cokernels, all equal to $1$ in the limit; we derive the Cohen--Lenstra law from them, and we prove the theorem of Melanie Wood that moments of this size determine the law of a random group. Her theorem, the moment method for random groups, has become the main tool of the subject: to prove that some arithmetic groups are Cohen--Lenstra distributed, it suffices to compute their moments. One such moment for class groups, the average number of $3$-torsion elements, is a theorem of Davenport and Heilbronn, which we quote. The question of the chapter is in the epigraph: why should a class group, a deterministic object, follow a law weighted by symmetry?
-
 \begin{reminder}[from Volumes~3, 4 and~13]
 \emph{Finite abelian groups} (Volume~3, Theorem~7.6). A finite abelian $p$-group is isomorphic to $\bigoplus_i\Z/p^{a_i}$ for a unique partition $a_1\ge a_2\ge\cdots$, its \emph{type}.
 \emph{Class groups} (Volume~13, Chapter~4). The class group $\operatorname{Cl}(K)$ of a number field is a finite abelian group; for an imaginary quadratic field $\Q(\sqrt{-d})$ its order is the class number $h(-d)$, the number of reduced binary quadratic forms of discriminant $-d$.
 \emph{Convergence in law} (Volume~4). For random variables with values in a countable set, convergence in law means $\mathbb P(X_n=x)\to\mathbb P(X=x)$ for each $x$; if the family is tight, every subsequence has a further subsequence converging in law.
 \end{reminder}
 
-Throughout, $p$ is a fixed prime, all groups are finite abelian $p$-groups, written additively, and $\operatorname{Sur}(A,G)$, $\operatorname{Hom}(A,G)$, $\operatorname{Aut}(G)$ have their usual meanings. The constant
+Throughout, $p$ is a fixed prime, and all groups are finite abelian $p$-groups, written additively. $\operatorname{Hom}(A,G)$ is the set of homomorphisms from $A$ to $G$, $\operatorname{Sur}(A,G)$ the set of surjective ones, and $\operatorname{Aut}(G)$ the group of bijective homomorphisms from $G$ to itself. One constant appears everywhere:
 \[
-c_\infty=\prod_{i\ge1}\bigl(1-p^{-i}\bigr)
+c_\infty=\prod_{i\ge1}\bigl(1-p^{-i}\bigr).
 \]
-appears everywhere; $c_\infty=0.2888$ for $p=2$, $0.5601$ for $p=3$, $0.7603$ for $p=5$.
+Its values are $c_\infty=0.2888$ for $p=2$, $0.5601$ for $p=3$ and $0.7603$ for $p=5$. Here is where the second value comes from.
+
+\begin{examplex}[the constant for $p=3$, by hand]
+The first six factors are $\frac23$, $\frac89$, $\frac{26}{27}$, $\frac{80}{81}$, $\frac{242}{243}$ and $\frac{728}{729}$. Their running products are
+\[
+0.6667,\quad0.5926,\quad0.5706,\quad0.5636,\quad0.5613,\quad0.5605 .
+\]
+The steps shrink by a factor of about $3$ each time. To bound what is left, use $(1-x)(1-y)\ge1-x-y$ for $x,y\in[0,1]$; by induction, $\prod_i(1-x_i)\ge1-\sum_ix_i$. The remaining factors have
+\[
+\sum_{i\ge7}3^{-i}=\frac{3^{-7}}{1-\frac13}=\frac1{1458}<0.0007,
+\]
+so their product lies between $0.9993$ and $1$. Multiply: $0.5601\le c_\infty\le0.5606$. Two more factors fix the fourth decimal, $c_\infty=0.5601$. Figure~\ref{fig:v15c07-product} draws the running products. This is the number that Cohen and Lenstra predict for the proportion of imaginary quadratic fields whose class number is prime to $3$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{v15c07-product}
+\caption{The running products $\prod_{i=1}^{N}(1-3^{-i})$ for $N\le8$. The first factor does most of the work; after $N=4$ the points sit on the dashed limit $c_\infty=0.5601$, the Cohen--Lenstra share of fields whose class number is prime to $3$.}
+\label{fig:v15c07-product}
+\end{figure}
 
 \section{Counting homomorphisms}
 
-For a group $A$ of type $a_1\ge a_2\ge\cdots$, let $r_k(A)=\#\{i:a_i\ge k\}$, the \emph{conjugate type}. Equivalently $r_k(A)=\dim_{\mathbb F_p}p^{k-1}A/p^kA$, and $r_1(A)$, the number of cyclic factors, is the \emph{$p$-rank} of $A$. A group of exponent dividing $p^e$ is determined by the vector $(r_1,\dots,r_e)$, which can be any non-increasing vector of non-negative integers.
+The Cohen--Lenstra weights are $1/|\operatorname{Aut}G|$, so we need to count automorphisms, and on the way, homomorphisms. A small case shows what to count.
+
+\begin{examplex}[homomorphisms from $\Z/9\times\Z/3$ to $\Z/9$]
+A homomorphism from $\Z/9\times\Z/3$ is fixed by the images of the two generators $(1,0)$ and $(0,1)$, and these may be chosen independently. The first generator has order $9$, so it may go to any of the $9$ elements of $\Z/9$. The second has order $3$, so it must go to an element $x$ with $3x=0$, that is $x\in\{0,3,6\}$. There are $9\cdot3=27$ homomorphisms. The count used one fact for each pair of cyclic factors: $\operatorname{Hom}(\Z/p^a,\Z/p^b)$ has $p^{\min(a,b)}$ elements. Here $\min(2,2)+\min(1,2)=3$, and $3^3=27$.
+\end{examplex}
+
+Sums of minima are easier to handle after a change of bookkeeping. For a group $A$ of type $a_1\ge a_2\ge\cdots$, let $r_k(A)=\#\{i:a_i\ge k\}$, the \emph{conjugate type}. If you draw the type as rows of boxes, of lengths $a_1,a_2,\dots$, then $r_k$ is the height of column $k$. For $\Z/9\times\Z/3$, the type is $(2,1)$ and the conjugate type is $(2,1)$; for $\Z/9$ it is $(1,1)$; for $\Z/3\times\Z/3$, the type is $(1,1)$ and the conjugate type is $(2)$. Equivalently $r_k(A)=\dim_{\mathbb F_p}p^{k-1}A/p^kA$, and $r_1(A)$, the number of cyclic factors, is the \emph{$p$-rank} of $A$. A group of exponent dividing $p^e$ is determined by the vector $(r_1,\dots,r_e)$, which can be any non-increasing vector of non-negative integers.
 
 \begin{lemma}\label{lem:homcount}
 For groups $A$, $G$, $|\operatorname{Hom}(A,G)|=p^{\sum_kr_k(A)r_k(G)}$ and $|\wedge^2G|=p^{\sum_k\binom{r_k(G)}2}$. In particular $|\operatorname{End}(G)|=p^{\sum_kr_k(G)^2}$.
 \end{lemma}
 \begin{proof}
-$\operatorname{Hom}(\Z/p^a,\Z/p^b)\cong\Z/p^{\min(a,b)}$, so $|\operatorname{Hom}(A,G)|=p^{\sum_{i,j}\min(a_i,g_j)}$, and $\min(a,g)=\#\{k\ge1:a\ge k\text{ and }g\ge k\}$ turns the exponent into $\sum_kr_k(A)r_k(G)$. Similarly $\wedge^2(\bigoplus_j\Z/p^{g_j})\cong\bigoplus_{j<l}\Z/p^{\min(g_j,g_l)}$, of order $p^{\sum_{j<l}\min(g_j,g_l)}$, and $\sum_{j<l}\min(g_j,g_l)=\sum_k\binom{r_k(G)}2$.
+$\operatorname{Hom}(\Z/p^a,\Z/p^b)\cong\Z/p^{\min(a,b)}$, so $|\operatorname{Hom}(A,G)|=p^{\sum_{i,j}\min(a_i,g_j)}$. Now $\min(a,g)=\#\{k\ge1:a\ge k\text{ and }g\ge k\}$, and summing over $i$ and $j$ turns the exponent into $\sum_kr_k(A)r_k(G)$. Similarly $\wedge^2(\bigoplus_j\Z/p^{g_j})\cong\bigoplus_{j<l}\Z/p^{\min(g_j,g_l)}$, of order $p^{\sum_{j<l}\min(g_j,g_l)}$, and $\sum_{j<l}\min(g_j,g_l)=\sum_k\binom{r_k(G)}2$.
 \end{proof}
+
+In the example, $r(\Z/9\times\Z/3)=(2,1)$ and $r(\Z/9)=(1,1)$, so the exponent is $2\cdot1+1\cdot1=3$, as counted. The exterior square $\wedge^2G$ will measure the size of moments later in the chapter; for now it is a number attached to $G$. For $\Z/3\times\Z/3$ it is $3^{\binom22}=3$, and for any cyclic group it is $1$.
+
+An endomorphism is an automorphism when it is bijective. For the two groups of the epigraph, the automorphisms can be counted by hand.
+
+\begin{examplex}[six against forty-eight]
+An automorphism of $\Z/9$ is fixed by the image of the generator $1$, and that image must again generate $\Z/9$. The generators are the units modulo $9$: $1$, $2$, $4$, $5$, $7$ and $8$. So $|\operatorname{Aut}(\Z/9)|=6$.
+
+An automorphism of $\Z/3\times\Z/3=\mathbb F_3^2$ is an invertible linear map, fixed by the images $v_1$, $v_2$ of the two basis vectors. The vector $v_1$ may be any of the $8$ non-zero vectors. The vector $v_2$ must avoid the line through $v_1$, which has $3$ points, so it has $9-3=6$ choices. So $|\operatorname{Aut}(\Z/3\times\Z/3)|=8\cdot6=48$. Figure~\ref{fig:v15c07-bases} shows both counts.
+
+Both groups have $9$ elements. The second has eight times as many symmetries. If a group is weighted by $1/|\operatorname{Aut}G|$, then $\Z/9$ gets eight times the weight of $\Z/3\times\Z/3$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{v15c07-bases}
+\caption{Counting automorphisms. Left: an automorphism of $\Z/9$ sends $1$ to a generator, one of the six red units; the multiples of $3$ cannot generate. Right: an automorphism of $\Z/3\times\Z/3$ sends the first basis vector to any of the $8$ non-zero vectors, here $v_1=(1,0)$, and the second to any of the $6$ red vectors off the shaded line through $v_1$. That gives $6$ against $8\cdot6=48$.}
+\label{fig:v15c07-bases}
+\end{figure}
+
+The general count follows the same plan: an endomorphism is an automorphism exactly when it is invertible modulo $p$, and modulo $p$ the question is about invertible matrices.
 
 \begin{lemma}\label{lem:autcount}
 Let $G$ have type with $m_a$ parts equal to $a$, for each $a$. Then
@@ -35,10 +75,16 @@ Let $G$ have type with $m_a$ parts equal to $a$, for each $a$. Then
 if $G$ has exponent dividing $p^e$.
 \end{lemma}
 \begin{proof}
-An endomorphism $\varphi$ of $G$ is an automorphism if and only if the induced map $\bar\varphi$ on $G/pG$ is bijective. Indeed, if $\bar\varphi$ is onto, the image $I$ of $\varphi$ satisfies $I+pG=G$, so the $p$-group $G/I$ equals $p(G/I)$ and is trivial; then $\varphi$ is onto, hence bijective as $G$ is finite. The converse is clear.
+\emph{Step 1: invertible modulo $p$ is enough.} An endomorphism $\varphi$ of $G$ is an automorphism if and only if the induced map $\bar\varphi$ on $G/pG$ is bijective. Indeed, if $\bar\varphi$ is onto, the image $I$ of $\varphi$ satisfies $I+pG=G$. Then the $p$-group $G/I$ equals $p(G/I)$, so it is trivial (a non-trivial finite $p$-group $Q$ has $pQ\ne Q$). So $\varphi$ is onto, hence bijective, as $G$ is finite. The converse is clear.
 
-Write $G=\bigoplus_j\Z/p^{g_j}$ with generators $\epsilon_j$, and $\varphi(\epsilon_j)=\sum_lc_{lj}\epsilon_l$, where $c_{lj}$ is any element of $p^{\max(0,g_l-g_j)}\Z/p^{g_l}$, the condition for $\epsilon_j\mapsto c_{lj}\epsilon_l$ to be well defined. A uniform random endomorphism is given by independent uniform $c_{lj}$ in these sets. Modulo $p$, $\bar c_{lj}=0$ when $g_l>g_j$, and $\bar c_{lj}$ is uniform on $\mathbb F_p$ when $g_l=g_j$. Ordering the $j$ by $g_j$, the matrix of $\bar\varphi$ is block triangular, with independent uniform diagonal blocks of sizes $m_a$. It is invertible if and only if each diagonal block is, which has probability $\prod_a\frac{|GL_{m_a}(\mathbb F_p)|}{p^{m_a^2}}=\prod_a\prod_{i=1}^{m_a}(1-p^{-i})$. Multiply by $|\operatorname{End}G|$ (Lemma~\ref{lem:homcount}). There are at most $e$ distinct part sizes, and each product over $i$ is at least $c_\infty$.
+\emph{Step 2: a random endomorphism modulo $p$.} Write $G=\bigoplus_j\Z/p^{g_j}$ with generators $\epsilon_j$, and $\varphi(\epsilon_j)=\sum_lc_{lj}\epsilon_l$. Here $c_{lj}$ is any element of $p^{\max(0,g_l-g_j)}\Z/p^{g_l}$; that is the condition for $\epsilon_j\mapsto c_{lj}\epsilon_l$ to be well defined. A uniform random endomorphism is given by independent uniform $c_{lj}$ in these sets. Modulo $p$, $\bar c_{lj}=0$ when $g_l>g_j$, and $\bar c_{lj}$ is uniform on $\mathbb F_p$ when $g_l=g_j$. Order the indices $j$ by $g_j$. The matrix of $\bar\varphi$ is then block triangular, with independent uniform diagonal blocks of sizes $m_a$.
+
+\emph{Step 3: count.} A block triangular matrix is invertible if and only if each diagonal block is. By the count of ordered bases (as in the example above), this has probability $\prod_a\frac{|GL_{m_a}(\mathbb F_p)|}{p^{m_a^2}}=\prod_a\prod_{i=1}^{m_a}(1-p^{-i})$. Multiply by $|\operatorname{End}G|$ (Lemma~\ref{lem:homcount}). For the inequality: there are at most $e$ distinct part sizes, and each product over $i$ is at least $c_\infty$.
 \end{proof}
+
+Check the lemma on the example. For $\Z/9$, the conjugate type is $(1,1)$, so $\sum_kr_k^2=2$, and there is one part of size $2$: $|\operatorname{Aut}|=9\cdot\frac23=6$. For $\Z/3\times\Z/3$, the conjugate type is $(2)$, so $\sum_kr_k^2=4$, and there are two parts of size $1$: $|\operatorname{Aut}|=81\cdot\frac23\cdot\frac89=48$.
+
+The last lemma of this section is a bound that Wood's theorem will need: a sum over all subgroups of $G$ is not much larger than its top term.
 
 \begin{lemma}\label{lem:subgroupsum}
 For $G$ of exponent dividing $p^e$,
@@ -50,9 +96,9 @@ In particular $G$ has at most $(\frac3{c_\infty})^e|\wedge^2G|$ subgroups.
 \begin{proof}
 Write $\lambda_k=r_k(G)$. A subgroup $H$ of conjugate type $\nu=(\nu_1,\dots,\nu_e)$ is the image of an injective homomorphism from the abstract group $H_\nu$ of that type, and two injections have the same image exactly when they differ by an automorphism of $H_\nu$. Hence, by Lemmas~\ref{lem:homcount} and~\ref{lem:autcount}, the number of such $H$ is at most
 \[
-\frac{|\operatorname{Hom}(H_\nu,G)|}{|\operatorname{Aut}H_\nu|}\le c_\infty^{-e}p^{\sum_k(\nu_k\lambda_k-\nu_k^2)},
+\frac{|\operatorname{Hom}(H_\nu,G)|}{|\operatorname{Aut}H_\nu|}\le c_\infty^{-e}p^{\sum_k(\nu_k\lambda_k-\nu_k^2)}.
 \]
-and this vanishes unless $\nu_k\le\lambda_k$ for every $k$. Indeed, in a finite abelian $p$-group $A$ the number of cyclic factors equals $\dim_{\mathbb F_p}A[p]$, where $A[p]=\{a:pa=0\}$, since $(\Z/p^a)[p]$ has order $p$. Applying this to $A=p^{k-1}H$, whose cyclic factors are the $\Z/p^{h_i-k+1}$ with $h_i\ge k$, gives $\nu_k=\dim(p^{k-1}H)[p]$; likewise $\lambda_k=\dim(p^{k-1}G)[p]$, and $(p^{k-1}H)[p]\subseteq(p^{k-1}G)[p]$. Each such $H$ has $|\wedge^2H|=p^{\sum_k\binom{\nu_k}2}$, and
+This vanishes unless $\nu_k\le\lambda_k$ for every $k$. Indeed, in a finite abelian $p$-group $A$ the number of cyclic factors equals $\dim_{\mathbb F_p}A[p]$, where $A[p]=\{a:pa=0\}$, since $(\Z/p^a)[p]$ has order $p$. Apply this to $A=p^{k-1}H$, whose cyclic factors are the $\Z/p^{h_i-k+1}$ with $h_i\ge k$: it gives $\nu_k=\dim(p^{k-1}H)[p]$. Likewise $\lambda_k=\dim(p^{k-1}G)[p]$, and $(p^{k-1}H)[p]\subseteq(p^{k-1}G)[p]$. Each such $H$ has $|\wedge^2H|=p^{\sum_k\binom{\nu_k}2}$, and
 \[
 \nu\lambda-\nu^2+\binom\nu2=\binom\lambda2-\binom{\lambda-\nu}2.
 \]
@@ -61,7 +107,28 @@ Since $\sum_{t\ge0}p^{-\binom t2}\le1+1+\frac12+\frac18+\dots\le3$, summing over
 
 \section{Cokernels of random matrices}
 
-Fix $e\ge1$ and let $R=\Z/p^e$. For an $n\times n$ matrix $M$ over $R$, its \emph{cokernel} is $\operatorname{cok}M=R^n/MR^n$, a group of exponent dividing $p^e$. A group $G$ of exponent dividing $p^e$ is an $R$-module, and homomorphisms of groups between such groups are $R$-linear.
+Friedman and Washington's idea was to produce random groups from random matrices. A matrix with integer entries cuts a sublattice out of $\Z^n$, and the quotient is a finite abelian group when the determinant is non-zero. Two matrices with the same determinant can give different groups.
+
+\begin{examplex}[two matrices of determinant $\pm9$]
+Take
+\[
+M_1=\begin{pmatrix}3&0\\0&3\end{pmatrix},\qquad M_2=\begin{pmatrix}1&3\\3&0\end{pmatrix}.
+\]
+Their columns span sublattices $L_1$, $L_2$ of $\Z^2$ of index $|\det|=9$, so each quotient $\Z^2/L_i$ has $9$ elements. In $\Z^2/L_1$ every element is killed by $3$, since $3(x,y)=x(3,0)+y(0,3)$. So $\Z^2/L_1\cong\Z/3\times\Z/3$.
+
+In $\Z^2/L_2$, look at the class of $(0,1)$. The lattice $L_2$ consists of the vectors $a(1,3)+b(3,0)=(a+3b,3a)$. Is $(0,3)$ in it? The second coordinate forces $a=1$, and then $1+3b=0$ has no integer solution. So $3(0,1)\notin L_2$. But $9(0,1)=(0,9)=3(1,3)-(3,0)\in L_2$. The class of $(0,1)$ has order $9$, so it generates, and $\Z^2/L_2\cong\Z/9$. Figure~\ref{fig:v15c07-lattice} labels the nine classes.
+
+Both quotients are killed by $9$, so reducing the entries modulo $9$ changes nothing: as matrices over $\Z/9$, $M_1$ and $M_2$ have the same two quotients.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{v15c07-lattice}
+\caption{Two sublattices of $\Z^2$ of index $9$ (red points). Each shaded cell holds one point of every class of $\Z^2$ modulo the sublattice. Left: the classes are pairs $(x\bmod3,\,y\bmod3)$, and the quotient is $\Z/3\times\Z/3$. Right: the point $(x,y)$ is labelled $k=(y-3x)\bmod 9$, and its class is $k$ times the class of $(0,1)$; one element generates all nine classes, and the quotient is $\Z/9$.}
+\label{fig:v15c07-lattice}
+\end{figure}
+
+Fix $e\ge1$ and let $R=\Z/p^e$. For an $n\times n$ matrix $M$ over $R$, its \emph{cokernel} is $\operatorname{cok}M=R^n/MR^n$, a group of exponent dividing $p^e$. A group $G$ of exponent dividing $p^e$ is an $R$-module, and homomorphisms of groups between such groups are $R$-linear. The first count is of surjections from $R^n$ itself.
 
 \begin{proposition}\label{prop:freesur}
 For $G$ of exponent dividing $p^e$ and $p$-rank $r\le n$,
@@ -70,8 +137,24 @@ For $G$ of exponent dividing $p^e$ and $p$-rank $r\le n$,
 \]
 \end{proposition}
 \begin{proof}
-A homomorphism $R^n\to G$ is the choice of the images $g_1,\dots,g_n$ of the basis vectors, and it is onto if and only if the $g_i$ generate $G$, if and only if their images generate $G/pG\cong\mathbb F_p^r$ (as in the proof of Lemma~\ref{lem:autcount}). The map $G^n\to(G/pG)^n$ is $|pG|^n$-to-one, and the number of $n$-tuples spanning $\mathbb F_p^r$ is the number of surjective linear maps $\mathbb F_p^n\to\mathbb F_p^r$, that is $(p^n-1)(p^n-p)\cdots(p^n-p^{r-1})$ (choose the images of the $r$ coordinate forms of a dual basis independently). Multiplying, $|pG|^np^{nr}\prod_{i<r}(1-p^{i-n})=|G|^n\prod_{i<r}(1-p^{i-n})$.
+A homomorphism $R^n\to G$ is the choice of the images $g_1,\dots,g_n$ of the basis vectors. It is onto if and only if the $g_i$ generate $G$, if and only if their images generate $G/pG\cong\mathbb F_p^r$ (Step~1 in the proof of Lemma~\ref{lem:autcount}). The map $G^n\to(G/pG)^n$ is $|pG|^n$-to-one. The number of $n$-tuples spanning $\mathbb F_p^r$ is the number of surjective linear maps $\mathbb F_p^n\to\mathbb F_p^r$. Such a map is given by $r$ linear forms on $\mathbb F_p^n$ that are linearly independent, so there are $(p^n-1)(p^n-p)\cdots(p^n-p^{r-1})$ of them. Multiplying, $|pG|^np^{nr}\prod_{i<r}(1-p^{i-n})=|G|^n\prod_{i<r}(1-p^{i-n})$.
 \end{proof}
+
+\begin{think}
+Let $M$ be a uniform random $n\times n$ matrix over $\Z/9$. Its cokernel has some number of surjections onto $\Z/3$: none if the cokernel is trivial, two if it is $\Z/3$ or $\Z/9$, eight if it is $\Z/3\times\Z/3$. What is the average number? Does it grow with $n$, shrink to $0$, or settle down? Guess before you read the example.
+\end{think}
+
+\begin{examplex}[the first moment for small matrices]
+Take $n=1$ and $e=2$. The matrix is one entry $m$, uniform on $\Z/9$, and $\operatorname{cok}M=(\Z/9)/(m)$. If $m$ is a unit ($6$ of the $9$ values), the cokernel is trivial and has no surjection onto $\Z/3$. If $m\in\{3,6\}$, the cokernel is $\Z/3$, with $2$ surjections. If $m=0$, it is $\Z/9$, again with $2$. The average is
+\[
+\frac{6\cdot0+2\cdot2+1\cdot2}9=\frac23=1-\frac13.
+\]
+Now take $n=2$ and $e=1$: a uniform $2\times2$ matrix over $\mathbb F_3$. Its cokernel is $\mathbb F_3^{2-\operatorname{rank}M}$. Of the $81$ matrices, $48$ have rank $2$ (count bases, as for $\operatorname{Aut}(\Z/3\times\Z/3)$), one has rank $0$, and the other $32$ have rank $1$. A cokernel $\mathbb F_3^s$ has $3^s-1$ surjections onto $\mathbb F_3$, so the average is
+\[
+\frac{48\cdot0+32\cdot2+1\cdot8}{81}=\frac{72}{81}=1-\frac19 .
+\]
+The pattern is $1-3^{-n}$.
+\end{examplex}
 
 \begin{theorem}[moments of random cokernels]\label{thm:cokmoments}
 Let $M$ be a uniform random $n\times n$ matrix over $R=\Z/p^e$. For every $G$ of exponent dividing $p^e$ and $p$-rank $r\le n$,
@@ -80,10 +163,20 @@ Let $M$ be a uniform random $n\times n$ matrix over $R=\Z/p^e$. For every $G$ of
 \]
 \end{theorem}
 \begin{proof}
-Surjections $\operatorname{cok}M\to G$ correspond to surjections $F:R^n\to G$ with $F\circ M=0$, that is with $F(Mx)=0$ for all $x$, that is $F(m_j)=0$ for each column $m_j$ of $M$. For a fixed surjective $F$, $F(m)$ is uniform on $G$ when $m$ is uniform on $R^n$ (each fibre of the onto homomorphism has the same size), and the $n$ columns are independent, so $\mathbb P(F\circ M=0)=|G|^{-n}$. Summing over $F$ and using Proposition~\ref{prop:freesur} gives the formula.
+Surjections $\operatorname{cok}M\to G$ correspond to surjections $F:R^n\to G$ with $F\circ M=0$, that is with $F(Mx)=0$ for all $x$, that is $F(m_j)=0$ for each column $m_j$ of $M$. Fix a surjective $F$. When $m$ is uniform on $R^n$, $F(m)$ is uniform on $G$, because each fibre of the onto homomorphism $F$ has the same size. The $n$ columns are independent, so $\mathbb P(F\circ M=0)=|G|^{-n}$. Summing over $F$ and using Proposition~\ref{prop:freesur} gives the formula.
 \end{proof}
 
-So, whatever the group $G$, a large random cokernel has on average one surjection onto $G$. This is all the information we need, as the rest of the chapter shows. First, the law itself.
+So the answer to the question above is: the average settles, and it settles at $1$. For $G=\Z/3$ and any $n$, it is exactly $1-3^{-n}$. Whatever the group $G$, a large random cokernel has on average one surjection onto $G$. That single fact will carry the rest of the chapter. First, the law itself, again in the smallest case.
+
+\begin{examplex}[the law of a $1\times1$ cokernel over $\Z/9$]
+From the previous example, with $m$ uniform on $\Z/9$:
+\[
+\mathbb P(\operatorname{cok}\cong0)=\tfrac69,\qquad\mathbb P(\operatorname{cok}\cong\Z/3)=\tfrac29,\qquad\mathbb P(\operatorname{cok}\cong\Z/9)=\tfrac19.
+\]
+The trivial group has one automorphism and $\Z/3$ has two. Try the rule ``$\frac1{|\operatorname{Aut}G|}$ times a correction factor''. For the trivial group the factor would be $\frac69=\frac23$, the chance that one entry is a unit. For $\Z/3$ it would be $2\cdot\frac29=\frac49=\frac23\cdot\frac23$. The theorem below says exactly this: the factor is $\prod_{j=1}^n(1-p^{-j})=\frac23$, times one more $1-p^{-n}=\frac23$ for each cyclic factor of $G$.
+
+The theorem says nothing about $\Z/9$. Over $\Z/9$, the matrix $(0)$ stands for every integer matrix $(9m)$, whose cokernel could be $\Z/27$ or $\Z/81$; reducing modulo $9$ makes them all look like $\Z/9$. So the top exponent $p^e$ is not reliable, and the theorem only speaks about groups of exponent dividing $p^{e-1}$.
+\end{examplex}
 
 \begin{theorem}[Friedman--Washington, 1989]\label{thm:fw}
 Let $M$ be a uniform random $n\times n$ matrix over $R=\Z/p^e$, and $G$ a group of exponent dividing $p^{e-1}$ and $p$-rank $r\le n$. Then
@@ -92,23 +185,34 @@ Let $M$ be a uniform random $n\times n$ matrix over $R=\Z/p^e$, and $G$ a group 
 \]
 \end{theorem}
 \begin{proof}
-The submodules $K\subseteq R^n$ with $R^n/K\cong G$ are the kernels of the surjections $R^n\to G$, and two surjections have the same kernel exactly when they differ by an automorphism of $G$: there are $\frac{\#\operatorname{Sur}(R^n,G)}{|\operatorname{Aut}G|}$ of them. For each, $|K|=\frac{p^{en}}{|G|}$, and since $p^{e-1}G=0$, $K\supseteq p^{e-1}R^n$, which is the whole $p$-torsion of $R^n$; so $K$ has $p$-torsion of dimension $n$, hence $p$-rank $n$ (for a finite abelian $p$-group, the $p$-torsion and $K/pK$ have the same dimension, the number of cyclic factors). The matrices $M$ with $MR^n=K$ are those whose $n$ columns generate $K$; by Proposition~\ref{prop:freesur} applied to $K$ (whose surjections from $R^n$ are exactly such generating $n$-tuples), there are $|K|^n\prod_{i=0}^{n-1}(1-p^{i-n})=|K|^n\prod_{j=1}^n(1-p^{-j})$ of them. Altogether
+\emph{Kernels.} The submodules $K\subseteq R^n$ with $R^n/K\cong G$ are the kernels of the surjections $R^n\to G$. Two surjections have the same kernel exactly when they differ by an automorphism of $G$. So there are $\frac{\#\operatorname{Sur}(R^n,G)}{|\operatorname{Aut}G|}$ such $K$.
+
+\emph{Each kernel has rank $n$.} For each $K$, $|K|=\frac{p^{en}}{|G|}$. Since $p^{e-1}G=0$, $K\supseteq p^{e-1}R^n$, which is the whole $p$-torsion of $R^n$. So the $p$-torsion of $K$ has dimension $n$. For a finite abelian $p$-group, the $p$-torsion and $K/pK$ have the same dimension, the number of cyclic factors. So $K$ has $p$-rank $n$.
+
+\emph{Matrices with a given image.} The matrices $M$ with $MR^n=K$ are those whose $n$ columns generate $K$. Such an $n$-tuple is the same as a surjection $R^n\to K$. By Proposition~\ref{prop:freesur} applied to $K$, there are $|K|^n\prod_{i=0}^{n-1}(1-p^{i-n})=|K|^n\prod_{j=1}^n(1-p^{-j})$ of them. Altogether
 \[
-\mathbb P(\operatorname{cok}M\cong G)=\frac1{p^{en^2}}\cdot\frac{|G|^n\prod_{i<r}(1-p^{i-n})}{|\operatorname{Aut}G|}\cdot\frac{p^{en^2}}{|G|^n}\prod_{j=1}^n(1-p^{-j}).\qedhere
+\mathbb P(\operatorname{cok}M\cong G)=\frac1{p^{en^2}}\cdot\frac{|G|^n\prod_{i<r}(1-p^{i-n})}{|\operatorname{Aut}G|}\cdot\frac{p^{en^2}}{|G|^n}\prod_{j=1}^n(1-p^{-j}).
 \]
+The factors $p^{en^2}$ and $|G|^n$ cancel, and what is left is the formula.
 \end{proof}
+
+The limits $\frac{c_\infty}{|\operatorname{Aut}G|}$ are numbers attached to groups. Do they form a probability law? For $p=3$, the six smallest groups give
+\[
+c_\infty\Bigl(1+\frac12+\frac16+\frac1{18}+\frac1{48}+\frac1{108}\Bigr)=0.9815,
+\]
+for the trivial group, $\Z/3$, $\Z/9$, $\Z/27$, $\Z/3\times\Z/3$ and $\Z/9\times\Z/3$. The sum is close to $1$, but a limit of probabilities can lose mass: if large groups carried a fixed share of the probability for every $n$, that share would disappear in the limit. Part~(c) below rules this out, because large ranks are rare uniformly in $n$, and part~(a) shows that nothing is lost.
 
 \begin{corollary}[the Cohen--Lenstra law]\label{cor:clmeasure}
 (a) $\sum_G\frac{c_\infty}{|\operatorname{Aut}G|}=1$, the sum over all finite abelian $p$-groups. The probability measure $\mu_{CL}(G)=\frac{c_\infty}{|\operatorname{Aut}G|}$ is the \emph{Cohen--Lenstra law}.
 (b) If $X$ has law $\mu_{CL}$, then $\mathbb E\#\operatorname{Sur}(X,G)=1$ for every $G$.
-(c) For $X_n=\operatorname{cok}M$ as in Theorem~\ref{thm:fw} and $G$ of exponent dividing $p^e$, $\mathbb P(\operatorname{rank}X_n\ge t)\le\frac1{|GL_t(\mathbb F_p)|}\le c_\infty^{-1}p^{-t^2}$.
+(c) For $X_n=\operatorname{cok}M$ as in Theorem~\ref{thm:fw}, $\mathbb P(\operatorname{rank}X_n\ge t)\le\frac1{|GL_t(\mathbb F_p)|}\le c_\infty^{-1}p^{-t^2}$.
 \end{corollary}
 \begin{proof}
-(c) If $X_n$ has $p$-rank at least $t$, it has at least $|GL_t(\mathbb F_p)|$ surjections onto $\mathbb F_p^t$; so by Theorem~\ref{thm:cokmoments} and Markov's inequality, $\mathbb P(\operatorname{rank}X_n\ge t)\le\frac1{|GL_t(\mathbb F_p)|}$, and $|GL_t(\mathbb F_p)|=p^{t^2}\prod_{i\le t}(1-p^{-i})\ge c_\infty p^{t^2}$.
+(c) If $X_n$ has $p$-rank at least $t$, it has at least $|GL_t(\mathbb F_p)|$ surjections onto $\mathbb F_p^t$. By Theorem~\ref{thm:cokmoments} the average number of such surjections is at most $1$, so Markov's inequality gives $\mathbb P(\operatorname{rank}X_n\ge t)\le\frac1{|GL_t(\mathbb F_p)|}$. (For $t>n$ the probability is $0$.) Finally $|GL_t(\mathbb F_p)|=p^{t^2}\prod_{i\le t}(1-p^{-i})\ge c_\infty p^{t^2}$.
 
 (a) By Fatou's lemma and Theorem~\ref{thm:fw},\[\sum_{G:\,p^{e-1}G=0}\frac{c_\infty}{|\operatorname{Aut}G|}\le1\]for every $e$, so the full sum $S$ is at most $1$. Conversely, $X_n$ has exponent $p^e$ only if it surjects onto $\Z/p^e$, which has $p^{e-1}(p-1)$ automorphisms; by Markov, this has probability at most $p^{1-e}$. By (c), all but probability $c_\infty^{-1}p^{-t^2}$ of the law of $X_n$ sits on the finitely many groups of rank $<t$ and exponent dividing $p^{e-1}$, uniformly in $n$. Letting $n\to\infty$, $S\ge1-p^{1-e}-c_\infty^{-1}p^{-t^2}$, for all $e$ and $t$.
 
-(b) Fix $G$, let $e$ exceed its exponent by at least $1$, and $X_n$ as above. Then $\#\operatorname{Sur}(X_n,G)\le|G|^{\operatorname{rank}X_n}$, and by (c) $\mathbb E[|G|^{2\operatorname{rank}X_n}]\le\sum_t|G|^{2t}c_\infty^{-1}p^{-(t-1)^2}=:B_G$, independent of $n$ and $e$. Split $\mathbb E\#\operatorname{Sur}(X_n,G)$ according to whether $p^{e-1}X_n=0$. The part where it is not is at most $\sqrt{B_Gp^{1-e}}$ by Cauchy--Schwarz. The other part is $\sum_{H:p^{e-1}H=0}\mathbb P(X_n\cong H)\#\operatorname{Sur}(H,G)$, which converges as $n\to\infty$ to $\sum_{H:p^{e-1}H=0}\mu_{CL}(H)\#\operatorname{Sur}(H,G)$, by Theorem~\ref{thm:fw} and dominated convergence (the tail over $\operatorname{rank}H\ge t$ is at most $\sqrt{B_G}\sqrt{c_\infty^{-1}p^{-t^2}}$, uniformly in $n$). By Theorem~\ref{thm:cokmoments},\[\Bigl|\sum_{H:\,p^{e-1}H=0}\mu_{CL}(H)\#\operatorname{Sur}(H,G)-1\Bigr|\le\sqrt{B_Gp^{1-e}},\]and $e\to\infty$ gives $\mathbb E_{\mu_{CL}}\#\operatorname{Sur}(X,G)=1$ by monotone convergence.
+(b) Fix $G$, let $e$ exceed its exponent by at least $1$, and $X_n$ as above. Then $\#\operatorname{Sur}(X_n,G)\le|G|^{\operatorname{rank}X_n}$, and by (c) $\mathbb E[|G|^{2\operatorname{rank}X_n}]\le\sum_t|G|^{2t}c_\infty^{-1}p^{-(t-1)^2}=:B_G$, independent of $n$ and $e$. Split $\mathbb E\#\operatorname{Sur}(X_n,G)$ according to whether $p^{e-1}X_n=0$. The part where it is not is at most $\sqrt{B_Gp^{1-e}}$ by Cauchy--Schwarz. The other part is $\sum_{H:p^{e-1}H=0}\mathbb P(X_n\cong H)\#\operatorname{Sur}(H,G)$. As $n\to\infty$ it converges to $\sum_{H:p^{e-1}H=0}\mu_{CL}(H)\#\operatorname{Sur}(H,G)$, by Theorem~\ref{thm:fw} and dominated convergence (the tail over $\operatorname{rank}H\ge t$ is at most $\sqrt{B_G}\sqrt{c_\infty^{-1}p^{-t^2}}$, uniformly in $n$). By Theorem~\ref{thm:cokmoments},\[\Bigl|\sum_{H:\,p^{e-1}H=0}\mu_{CL}(H)\#\operatorname{Sur}(H,G)-1\Bigr|\le\sqrt{B_Gp^{1-e}},\]and $e\to\infty$ gives $\mathbb E_{\mu_{CL}}\#\operatorname{Sur}(X,G)=1$ by monotone convergence.
 \end{proof}
 
 \begin{figure}[ht]
@@ -117,11 +221,11 @@ The submodules $K\subseteq R^n$ with $R^n/K\cong G$ are the kernels of the surje
 \label{fig:cokernels}
 \end{figure}
 
-The law has striking features (Exercises~\ref{ex:clcyclic} and~\ref{ex:clrank}): the $p$-rank $r$ has probability $\frac{c_\infty p^{-r^2}}{\prod_{i=1}^r(1-p^{-i})^2}$, so large ranks are extremely rare; the group is cyclic with probability $c_\infty(1+\frac p{(p-1)^2})$, which is $0.980$ for $p=3$; and yet $\mathbb E|X|=\infty$ (Exercise~\ref{ex:clmean}), because $\Z/p^a$ has probability $\frac{c_\infty}{p^{a-1}(p-1)}$ and size $p^a$.
+Figure~\ref{fig:cokernels} puts the law next to simulated cokernels; at this size the two are hard to tell apart. The law has some striking features. The $p$-rank $r$ has probability $\frac{c_\infty p^{-r^2}}{\prod_{i=1}^r(1-p^{-i})^2}$ (Exercise~\ref{ex:clrank}): for $p=3$ that is $0.5601$, $0.4201$, $0.0197$ and $0.0001$ for $r=0,1,2,3$. So large ranks are extremely rare. The group is cyclic with probability $c_\infty(1+\frac p{(p-1)^2})$, which is $0.980$ for $p=3$ (Exercise~\ref{ex:clcyclic}). And yet $\mathbb E|X|=\infty$ (Exercise~\ref{ex:clmean}), because $\Z/p^a$ has probability $\frac{c_\infty}{p^{a-1}(p-1)}$ and size $p^a$.
 
 \section{Moments determine the law}
 
-A real random variable is not always determined by its moments: the lognormal law is the classical counterexample, with moments $e^{k^2/2}$. The moments of random groups are of the same size. For $G=(\Z/p)^k$, Lemma~\ref{lem:homcount} gives $\#\operatorname{Hom}(X,G)=(p^{\operatorname{rank}X})^k$, so the Hom-moments of $X$ are the ordinary moments of $Y=p^{\operatorname{rank}X}$, and for the symmetric matrices proved later in this chapter they grow like $p^{k^2/2}$. What saves the day is that $Y$ only takes the values $1,p,p^2,\dots$. The following lemma, due to Melanie Wood and extending a one-variable construction of Roger Heath-Brown, builds analytic functions that vanish at all but one of the possible values.
+A random group with $\mathbb E\#\operatorname{Sur}(X,G)=1$ for every $G$: is its law forced to be $\mu_{CL}$? For real random variables the analogous question has a famous negative answer. The lognormal law is not determined by its moments, which are $e^{k^2/2}$. The moments of random groups are of the same size. For $G=(\Z/p)^k$, Lemma~\ref{lem:homcount} gives $\#\operatorname{Hom}(X,G)=(p^{\operatorname{rank}X})^k$. So the Hom-moments of $X$ are the ordinary moments of $Y=p^{\operatorname{rank}X}$, and for the symmetric matrices later in this chapter they grow like $p^{k^2/2}$. What saves the day is that $Y$ only takes the values $1,p,p^2,\dots$. The following lemma, due to Melanie Wood and extending a one-variable construction of Roger Heath-Brown, builds analytic functions that vanish at all but one of the possible values.
 
 For a non-increasing vector $\mu=(\mu_1,\dots,\mu_e)$ of non-negative integers, let\[Z(\mu)=\bigl(p^{\mu_1},p^{\mu_1+\mu_2},\dots,p^{\mu_1+\dots+\mu_e}\bigr).\] We order such vectors lexicographically. For each $\nu$, the set of $\mu<\nu$ is finite, since $\mu_1\le\nu_1$ and all $\mu_i\le\mu_1$.
 
@@ -133,9 +237,13 @@ Let $\sigma_i=b_1+\dots+b_i$, and
 \[
 H_b(z)=\prod_{j>b_1}\Bigl(1-\frac{z_1}{p^j}\Bigr)\cdot\prod_{i=2}^e\ \prod_{j=\sigma_i+1}^{\sigma_{i-2}+2b_{i-1}}\Bigl(1-\frac{z_i}{p^j}\Bigr),
 \]
-with $\sigma_0=0$. The first factor $G(z_1)$ is an entire function, the product converging absolutely; the second is a polynomial of degree $\sigma_{i-2}+2b_{i-1}-\sigma_i=b_{i-1}-b_i$ in each $z_i$, so the total degree in $z_2,\dots,z_e$ is at most $b_1-b_e\le b_1$. Expanding $\prod_{j\ge1}(1-wq^j)$ with $q=\frac1p$ and $w=p^{-b_1}z_1$, the coefficient of $w^n$ is $\pm\sum_{j_1<\dots<j_n}q^{j_1+\dots+j_n}$; writing $j_i=i+\mu_i$ with $0\le\mu_1\le\dots\le\mu_n$, this sum is $q^{n(n+1)/2}\sum_\mu q^{\mu_1+\dots+\mu_n}\le q^{n(n+1)/2}\prod_{i=1}^n(1-q^i)^{-1}$, a non-decreasing $\mu$ being a partition into parts at most $n$. So the coefficients of $G$ are bounded by $c_\infty^{-1}p^{-b_1n-\frac{n(n+1)}2}$, and the bound on $a_d$ follows, $E_b$ being $c_\infty^{-1}$ times the largest coefficient of the polynomial part.
+with $\sigma_0=0$.
 
-Let $\mu>b$, and let $t\ge0$ be the number of initial coordinates where $\mu$ and $b$ agree, so $\mu_{t+1}>b_{t+1}$. If $t=0$, $\mu_1\ge b_1+1$ and $G(p^{\mu_1})=0$. If $t\ge1$, the exponent $s=\mu_1+\dots+\mu_{t+1}$ of $z_{t+1}$ satisfies $s\ge\sigma_{t+1}+1$, and, since $\mu_{t+1}\le\mu_t=b_t$, $s\le\sigma_{t-1}+2b_t$; so a factor $1-\frac{z_{t+1}}{p^s}$ vanishes. Finally, at $Z(b)$, $z_i=p^{\sigma_i}$ while every factor involving $z_i$ has $j>\sigma_i$: none vanishes, and the infinite product $G(p^{b_1})=\prod_{k\ge1}(1-p^{-k})$ is non-zero.
+\emph{The function.} The first factor $G(z_1)$ is an entire function, the product converging absolutely. The second is a polynomial of degree $\sigma_{i-2}+2b_{i-1}-\sigma_i=b_{i-1}-b_i$ in each $z_i$, so the total degree in $z_2,\dots,z_e$ is at most $b_1-b_e\le b_1$.
+
+\emph{The coefficients.} Expand $\prod_{j\ge1}(1-wq^j)$ with $q=\frac1p$ and $w=p^{-b_1}z_1$. The coefficient of $w^n$ is $\pm\sum_{j_1<\dots<j_n}q^{j_1+\dots+j_n}$. Writing $j_i=i+\mu_i$ with $0\le\mu_1\le\dots\le\mu_n$, this sum is $q^{n(n+1)/2}\sum_\mu q^{\mu_1+\dots+\mu_n}\le q^{n(n+1)/2}\prod_{i=1}^n(1-q^i)^{-1}$, a non-decreasing $\mu$ being a partition into parts at most $n$. So the coefficients of $G$ are bounded by $c_\infty^{-1}p^{-b_1n-\frac{n(n+1)}2}$, and the bound on $a_d$ follows, $E_b$ being $c_\infty^{-1}$ times the largest coefficient of the polynomial part.
+
+\emph{The zeros.} Let $\mu>b$, and let $t\ge0$ be the number of initial coordinates where $\mu$ and $b$ agree, so $\mu_{t+1}>b_{t+1}$. If $t=0$, $\mu_1\ge b_1+1$ and $G(p^{\mu_1})=0$. If $t\ge1$, the exponent $s=\mu_1+\dots+\mu_{t+1}$ of $z_{t+1}$ satisfies $s\ge\sigma_{t+1}+1$, and, since $\mu_{t+1}\le\mu_t=b_t$, $s\le\sigma_{t-1}+2b_t$; so a factor $1-\frac{z_{t+1}}{p^s}$ vanishes. Finally, at $Z(b)$, $z_i=p^{\sigma_i}$ while every factor involving $z_i$ has $j>\sigma_i$: none vanishes, and the infinite product $G(p^{b_1})=\prod_{k\ge1}(1-p^{-k})$ is non-zero.
 \end{proof}
 
 \begin{theorem}[Wood, 2017]\label{thm:woodunique}
@@ -146,19 +254,19 @@ Let $e\ge1$, and let $X$, $Y$ be random finite abelian $p$-groups. Suppose there
 Then $X/p^eX$ and $Y/p^eY$ have the same law. If this holds for every $e$, then $X$ and $Y$ have the same law.
 \end{theorem}
 \begin{proof}
-\emph{Hom-moments.} Since every homomorphism is onto its image, $\#\operatorname{Hom}(X,G)=\sum_{H\le G}\#\operatorname{Sur}(X,H)$, so the Hom-moments of $X$ and $Y$ agree, and by Lemma~\ref{lem:subgroupsum} they are at most $C(\frac3{c_\infty})^e|\wedge^2G|$. Index the groups of exponent dividing $p^e$ by their conjugate types $\lambda=(\lambda_1\ge\dots\ge\lambda_e\ge0)$. By Lemma~\ref{lem:homcount}, with $x_\mu=\mathbb P(X/p^eX\text{ has conjugate type }\mu)$ and $F=C(\frac3{c_\infty})^e$,
+\emph{Hom-moments.} Every homomorphism is onto its image, so $\#\operatorname{Hom}(X,G)=\sum_{H\le G}\#\operatorname{Sur}(X,H)$. Hence the Hom-moments of $X$ and $Y$ agree, and by Lemma~\ref{lem:subgroupsum} they are at most $C(\frac3{c_\infty})^e|\wedge^2G|$. Index the groups of exponent dividing $p^e$ by their conjugate types $\lambda=(\lambda_1\ge\dots\ge\lambda_e\ge0)$. Put $x_\mu=\mathbb P(X/p^eX\text{ has conjugate type }\mu)$ and $F=C(\frac3{c_\infty})^e$. By Lemma~\ref{lem:homcount},
 \[
 C_\lambda:=\sum_\mu x_\mu p^{\sum_k\lambda_k\mu_k}=\mathbb E\#\operatorname{Hom}(X,G_\lambda)\le Fp^{\sum_k\binom{\lambda_k}2},\tag{$\ast$}
 \]
 because $\operatorname{Hom}(X,G)=\operatorname{Hom}(X/p^eX,G)$ for $G$ of exponent dividing $p^e$. The same holds for $y_\mu$, the probabilities for $Y$, with the same $C_\lambda$. We show by induction along the lexicographic order that $x_\nu$ is determined by the $C_\lambda$; then $x_\nu=y_\nu$.
 
-\emph{The lower-triangular system.} Fix $\nu$, take $H_\nu$ from Lemma~\ref{lem:woodfunctions}, and for $\lambda$ put $A_\lambda=a_d$ with $d_k=\lambda_k-\lambda_{k+1}$ ($\lambda_{e+1}=0$); this is a bijection between conjugate types and $d\in\N^e$, with $\lambda_k=d_k+\dots+d_e$. Then $\sum_k\lambda_k\mu_k=\sum_id_i(\mu_1+\dots+\mu_i)$, so for each $\mu$
+\emph{The lower-triangular system.} Fix $\nu$, take $H_\nu$ from Lemma~\ref{lem:woodfunctions}, and for $\lambda$ put $A_\lambda=a_d$ with $d_k=\lambda_k-\lambda_{k+1}$ ($\lambda_{e+1}=0$). This is a bijection between conjugate types and $d\in\N^e$, with $\lambda_k=d_k+\dots+d_e$. Then $\sum_k\lambda_k\mu_k=\sum_id_i(\mu_1+\dots+\mu_i)$, so for each $\mu$
 \[
 \sum_\lambda A_\lambda p^{\sum_k\lambda_k\mu_k}=\sum_da_d\prod_i\bigl(p^{\mu_1+\dots+\mu_i}\bigr)^{d_i}=H_\nu(Z(\mu)).
 \]
-\emph{Convergence.} We claim $\sum_\lambda|A_\lambda|C_\lambda<\infty$. Only $d$ with $s=d_2+\dots+d_e\le\nu_1$ contribute, finitely many choices of $(d_2,\dots,d_e)$; for each, $\lambda_1=d_1+s$ and $\lambda_2,\dots,\lambda_e\le s$. By the lemma and~($\ast$), the term is at most a constant times $p^{-\nu_1d_1-\frac{d_1(d_1+1)}2+\binom{d_1+s}2}=p^{d_1(s-\nu_1-1)+\binom s2}\le p^{-d_1+\binom s2}$, which is summable over $d_1$.
+\emph{Convergence.} We claim $\sum_\lambda|A_\lambda|C_\lambda<\infty$. Only $d$ with $s=d_2+\dots+d_e\le\nu_1$ contribute, finitely many choices of $(d_2,\dots,d_e)$. For each, $\lambda_1=d_1+s$ and $\lambda_2,\dots,\lambda_e\le s$. By the lemma and~($\ast$), the term is at most a constant times $p^{-\nu_1d_1-\frac{d_1(d_1+1)}2+\binom{d_1+s}2}=p^{d_1(s-\nu_1-1)+\binom s2}\le p^{-d_1+\binom s2}$, which is summable over $d_1$.
 
-\emph{Conclusion.} As all $x_\mu\ge0$, the double series $\sum_\lambda\sum_\mu A_\lambda x_\mu p^{\sum_k\lambda_k\mu_k}$ converges absolutely, and summing in both orders,
+\emph{Conclusion.} As all $x_\mu\ge0$, the double series $\sum_\lambda\sum_\mu A_\lambda x_\mu p^{\sum_k\lambda_k\mu_k}$ converges absolutely. Summing in both orders,
 \[
 \sum_\lambda A_\lambda C_\lambda=\sum_\mu x_\mu H_\nu(Z(\mu))=x_\nu H_\nu(Z(\nu))+\sum_{\mu<\nu}x_\mu H_\nu(Z(\mu)),
 \]
@@ -167,38 +275,76 @@ since $H_\nu(Z(\mu))=0$ for $\mu>\nu$. The sum over $\mu<\nu$ is finite and, by 
 For the last statement: for a finite group $A$, $A/p^eA=A$ as soon as $p^e$ exceeds its exponent, so $\mathbb P(X\cong A)=\lim_e\mathbb P(X/p^eX\cong A)$ (the events $\{X/p^eX\cong A\}$ decrease to $\{X\cong A\}$ when $p^e$ exceeds the exponent of $A$). The same holds for $Y$.
 \end{proof}
 
-The bound $|\wedge^2G|$ is exactly what the convergence step can absorb: the exponent $d_1(s-\nu_1-1)$ has no room to spare. It covers both cases of interest, moments equal to $1$ (cokernels of random matrices, class groups of imaginary quadratic fields) and moments equal to $|\wedge^2G|$ (cokernels of random \emph{symmetric} matrices, proved in this chapter).
+The bound $|\wedge^2G|$ is exactly what the convergence step can absorb: the exponent $d_1(s-\nu_1-1)$ has no room to spare. It covers the two cases of this chapter: moments equal to $1$ (cokernels of random matrices, and conjecturally class groups of imaginary quadratic fields) and moments equal to $|\wedge^2G|$ (cokernels of random \emph{symmetric} matrices, Section~\ref{sec:symmoments}).
 
 \begin{corollary}\label{cor:clcharacterize}
 A random finite abelian $p$-group $X$ has the Cohen--Lenstra law if and only if $\mathbb E\#\operatorname{Sur}(X,G)=1$ for every $G$. More generally, if $X_n$ are random groups with $\mathbb E\#\operatorname{Sur}(X_n,G)\to1$ for every $G$, then $\mathbb P(X_n\cong G)\to\mu_{CL}(G)$ for every $G$.
 \end{corollary}
 \begin{proof}
-The first statement is Theorem~\ref{thm:woodunique} with $Y$ of law $\mu_{CL}$ (Corollary~\ref{cor:clmeasure}(b)). For the second, fix $e$. As in Corollary~\ref{cor:clmeasure}(c), $\mathbb P(\operatorname{rank}X_n\ge t)\le\frac{\mathbb E\#\operatorname{Sur}(X_n,\mathbb F_p^t)}{|GL_t(\mathbb F_p)|}\le\frac2{c_\infty}p^{-t^2}$ for $n$ large, so the laws of $X_n/p^eX_n$ are tight, and the moments are uniformly integrable as in the proof of Corollary~\ref{cor:clmeasure}(b). Any subsequential limit $Z$ in law of $X_n/p^eX_n$ therefore has $\mathbb E\#\operatorname{Sur}(Z,G)=1$ for $G$ of exponent dividing $p^e$, and by Theorem~\ref{thm:woodunique} its law is that of $X/p^eX$ with $X\sim\mu_{CL}$. Every subsequence having a further subsequence with this limit, $X_n/p^eX_n$ converges in law to it, and for $G$ of exponent dividing $p^{e-1}$, $\{X_n\cong G\}$ differs from $\{X_n/p^eX_n\cong G\}$ by an event of probability at most $\frac{\mathbb E\#\operatorname{Sur}(X_n,\Z/p^e)}{p^{e-1}(p-1)}\to\frac1{p^{e-1}(p-1)}$. Let $n\to\infty$, then $e\to\infty$.
+\emph{The first statement} is Theorem~\ref{thm:woodunique} with $Y$ of law $\mu_{CL}$ (Corollary~\ref{cor:clmeasure}(b)).
+
+\emph{Tightness.} For the second, fix $e$. As in Corollary~\ref{cor:clmeasure}(c), $\mathbb P(\operatorname{rank}X_n\ge t)\le\frac{\mathbb E\#\operatorname{Sur}(X_n,\mathbb F_p^t)}{|GL_t(\mathbb F_p)|}$. Given $\varepsilon>0$, choose $t$ with $\frac2{c_\infty}p^{-t^2}<\varepsilon$; for $n$ large this probability is below $\varepsilon$. There are finitely many groups of rank $<t$ and exponent dividing $p^e$, so the laws of $X_n/p^eX_n$ are tight.
+
+\emph{Uniform integrability.} Fix $G$ of exponent dividing $p^e$. Then $\#\operatorname{Sur}(X_n,G)^2\le\#\operatorname{Hom}(X_n,G)^2=\#\operatorname{Hom}(X_n,G\times G)=\sum_{H\le G\times G}\#\operatorname{Sur}(X_n,H)$. Its expectation tends to the number of subgroups of $G\times G$, so it is bounded for $n$ large. A family with bounded second moments is uniformly integrable.
+
+\emph{The limit.} Let $Z$ be the limit in law of $X_n/p^eX_n$ along some subsequence. By uniform integrability, $\mathbb E\#\operatorname{Sur}(Z,G)=\lim\mathbb E\#\operatorname{Sur}(X_n,G)=1$ for $G$ of exponent dividing $p^e$. By Theorem~\ref{thm:woodunique}, the law of $Z$ is that of $X/p^eX$ with $X\sim\mu_{CL}$. Every subsequence has a further subsequence with this limit, so $X_n/p^eX_n$ converges in law to it. Finally, for $G$ of exponent dividing $p^{e-1}$, the events $\{X_n\cong G\}$ and $\{X_n/p^eX_n\cong G\}$ coincide: if $X_n$ had a cyclic factor $\Z/p^a$ with $a\ge e$, then $X_n/p^eX_n$ would have the factor $\Z/p^e$. The same holds for $X$. So $\mathbb P(X_n\cong G)\to\mu_{CL}(G)$ for every $G$ of exponent dividing $p^{e-1}$, and $e$ was arbitrary.
 \end{proof}
 
 \section{Class groups}
+
+Now return to the tables of the opening. The heuristic says that the class group of a random imaginary quadratic field behaves like the cokernel of a large random matrix.
 
 \medskip\noindent\textbf{The Cohen--Lenstra conjecture (1984).} \emph{Let $p$ be an odd prime. As $-d$ runs over the fundamental discriminants of imaginary quadratic fields ordered by $d$, the $p$-parts $\operatorname{Cl}(-d)_p$ of the class groups become distributed according to $\mu_{CL}$: for every finite abelian $p$-group $G$,
 \[
 \lim_{X\to\infty}\frac{\#\{d\le X:\operatorname{Cl}(-d)_p\cong G\}}{\#\{d\le X\}}=\frac{c_\infty}{|\operatorname{Aut}G|}.
 \]}
 
-By Corollary~\ref{cor:clcharacterize}, the conjecture is equivalent to: for every $G$, the average of $\#\operatorname{Sur}(\operatorname{Cl}(-d),G)$ over $d\le X$ tends to $1$. The only case proved is $G=\Z/3$: the average number of elements of order $3$ in $\operatorname{Cl}(-d)$, plus one, is $\#\operatorname{Hom}(\operatorname{Cl}(-d),\Z/3)$, and its average tends to $2=1+1$. This is a theorem of Harold Davenport and Hans Heilbronn (1971), proved by counting cubic fields, and we quote it. The prime $2$ is excluded because genus theory makes the $2$-rank of $\operatorname{Cl}(-d)$ equal to $\omega(d)-1$, which is not bounded in law. For real quadratic fields Cohen and Lenstra predicted the weights $\frac{c'}{|G|\,|\operatorname{Aut}G|}$ instead; the extra factor $\frac1{|G|}$ comes from the unit group, which has rank $1$.
+\begin{figure}[ht]
+\centering
+\fig{v15c07-threeparts}
+\caption{The $3$-parts of the class groups of the $303\,968$ imaginary quadratic fields with fundamental discriminant $-d$, $d\le10^6$ (red), against the Cohen--Lenstra law (dark). The order is right, and the cyclic groups are close. The non-cyclic group $\Z/3\times\Z/3$ is still rare: about half its predicted share.}
+\label{fig:v15c07-threeparts}
+\end{figure}
+
+Figure~\ref{fig:v15c07-threeparts} compares the conjecture with the class groups of the fields with $d\le10^6$. The shapes agree; the numbers do not yet. The data have too many trivial $3$-parts and too few non-cyclic ones.
+
+Corollary~\ref{cor:clcharacterize} turns the conjecture into a statement about averages. Pick $d\le X$ uniformly among the fundamental discriminants, and let $X$ grow. For a $p$-group $G$, every homomorphism from $\operatorname{Cl}(-d)$ to $G$ kills the part of order prime to $p$, so $\#\operatorname{Sur}(\operatorname{Cl}(-d),G)=\#\operatorname{Sur}(\operatorname{Cl}(-d)_p,G)$. So if, for every $G$, the average of $\#\operatorname{Sur}(\operatorname{Cl}(-d),G)$ over $d\le X$ tends to $1$, the conjecture follows. (The converse is not automatic: a law can converge while some averages do not.) For odd $p$, only one of these averages is known for imaginary quadratic fields, the case $G=\Z/3$. The number of surjections onto $\Z/3$, plus one, is $\#\operatorname{Hom}(\operatorname{Cl}(-d),\Z/3)$, the number of elements $x$ of $\operatorname{Cl}(-d)$ with $3x=0$. Harold Davenport and Hans Heilbronn proved in 1971 that its average tends to $2=1+1$. We quote their theorem: the proof counts cubic fields with the geometry of numbers, and it is in their paper listed in the Sources.
+
+\begin{examplex}[Davenport--Heilbronn on the computer]
+The number $\#\operatorname{Cl}(-d)[3]$ of elements killed by $3$ is $1$ when $3\nmid h(-d)$, and $3^r$ in general, where $r$ is the $3$-rank. In the opening table, the fifteen values are thirteen $1$'s and two $3$'s, with average $\frac{13+6}{15}=1.27$. Over all fundamental discriminants with $d\le X$, the averages are
+\[
+1.551\ (X=10^3),\qquad1.698\ (X=10^4),\qquad1.799\ (X=10^5),\qquad1.863\ (X=10^6).
+\]
+They climb toward $2$, slowly. Figure~\ref{fig:v15c07-dh} shows the climb. The slowness is real: the error has a secondary term of relative size about $X^{-1/6}$, found numerically by David Roberts and proved by Bhargava, Shankar and Tsimerman, and independently by Taniguchi and Thorne.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{v15c07-dh}
+\caption{The average of $\#\operatorname{Cl}(-d)[3]$ over fundamental discriminants $-d$ with $d\le X$, for $X$ up to $10^6$ (logarithmic scale). Davenport and Heilbronn proved that the limit is $2$ (dashed), the value the Cohen--Lenstra law predicts. At $X=10^6$ the average is still about $1.863$.}
+\label{fig:v15c07-dh}
+\end{figure}
+
+The prime $2$ is excluded from the conjecture because genus theory makes the $2$-rank of $\operatorname{Cl}(-d)$ equal to $\omega(d)-1$, which is not bounded in law. For real quadratic fields Cohen and Lenstra predicted the weights $\frac{c'}{|G|\,|\operatorname{Aut}G|}$ instead; the extra factor $\frac1{|G|}$ comes from the unit group, which has rank $1$.
 
 \begin{figure}[ht]
 \centering\fig{ch13-classnumbers}
-\caption{The proportion of fundamental discriminants $-d$, $d\le X$, with $p\mid h(-d)$, for $p=3$, $5$, $7$ (from bottom to top: $7$, $5$, $3$), computed from $h(-d)$ for all $d\le10^7$, against the Cohen--Lenstra predictions $1-c_\infty$ (dashed): $0.4399$, $0.2397$, $0.1632$. The convergence is slow, with a secondary term of size about $X^{-1/6}$ for $p=3$, discovered by Roberts and proved by Bhargava, Shankar and Tsimerman, and by Taniguchi and Thorne.}
+\caption{The proportion of fundamental discriminants $-d$, $d\le X$, with $p\mid h(-d)$, for $p=3$, $5$, $7$ (from bottom to top: $7$, $5$, $3$), computed from $h(-d)$ for all $d\le10^7$, against the Cohen--Lenstra predictions $1-c_\infty$ (dashed): $0.4399$, $0.2397$, $0.1632$. All three approach their predictions from below.}
 \label{fig:classnumbers}
 \end{figure}
+
+Figure~\ref{fig:classnumbers} looks at the primes $5$ and $7$ as well, through the proportion of class numbers divisible by $p$. The prediction for that proportion is $1-c_\infty$, and the same slow approach from below appears for every $p$.
 
 \begin{think}
 The Cohen--Lenstra law gives the trivial group probability $c_\infty$. Compute $\prod_{p\text{ odd}}c_\infty(p)$, assuming (wrongly, but instructively) that the $p$-parts are independent for different $p$. What does it predict for the proportion of imaginary quadratic fields with odd part of the class number equal to $1$? Is that plausible, given that $h(-d)\approx\sqrt d$ on average?
 \end{think}
 
+Each $c_\infty(p)$ is at most its first factor $1-\frac1p$. The product of $1-\frac1p$ over the odd primes is $0$, because $\sum_p\frac1p$ diverges. So the product of the $c_\infty(p)$ is $0$: the heuristic predicts that almost no field has an odd part of the class number equal to $1$. That is plausible. The class number grows like $\sqrt d$, while genus theory only provides a factor $2^{\omega(d)-1}$, which is much smaller for most $d$. Most of the class number must be odd.
+
 \begin{remark}
-These are quoted for culture; see the Sources. (a) \emph{Function fields.} Jordan Ellenberg, Akshay Venkatesh and Craig Westerland (2016) proved the analogue of the conjecture for quadratic extensions of $\mathbb F_q(t)$, in the limit where $q\to\infty$ suitably, by computing the moments as point counts on Hurwitz spaces and using homological stability. (b) \emph{The prime $2$.} For the $4$-ranks and higher $2$-power parts, where genus theory fixes the $2$-rank, analogous predictions (Gerth) were proved by Heath-Brown for $4$-ranks of related Selmer groups and by Fouvry and Klüners for $4$-ranks of class groups, with moments and the one-variable form of Lemma~\ref{lem:woodfunctions}; Alexander Smith proved the full distribution of the $2^\infty$-parts. (c) \emph{Universality.} Wood proved that the cokernels of random matrices whose entries are independent but not uniform (any non-degenerate distribution) have the same limit law: the Cohen--Lenstra law is a central limit theorem for groups.
+Three results go further than this chapter can; the papers are listed in the Sources. (a) \emph{Function fields.} Jordan Ellenberg, Akshay Venkatesh and Craig Westerland (2016) proved the analogue of the conjecture for quadratic extensions of $\mathbb F_q(t)$, in the limit where $q\to\infty$ suitably, by computing the moments as point counts on Hurwitz spaces and using homological stability. (b) \emph{The prime $2$.} For the $4$-ranks and higher $2$-power parts, where genus theory fixes the $2$-rank, Frank Gerth made the analogous predictions. Heath-Brown proved the corresponding law for the Selmer groups of the congruent number curves, and Fouvry and Klüners proved it for $4$-ranks of class groups, with moments and the one-variable form of Lemma~\ref{lem:woodfunctions}; Alexander Smith proved the full distribution of the $2^\infty$-parts. (c) \emph{Universality.} Wood proved that the cokernels of random matrices whose entries are independent but not uniform (any non-degenerate distribution) have the same limit law: the Cohen--Lenstra law is a central limit theorem for groups.
 \end{remark}
 
 \begin{beauty}
-The Cohen--Lenstra principle, ``weight by the inverse of the number of symmetries'', is the same principle that makes the uniform measure on labelled objects, seen up to isomorphism, give each isomorphism class a weight $\frac1{|\operatorname{Aut}|}$: it is what one gets by forgetting the labels of a random structure. A random matrix is labelled data, its cokernel is the structure seen up to isomorphism. And the moments $\mathbb E\#\operatorname{Sur}(X,G)=1$ say something even simpler: a random group knows nothing special about any given group $G$. Every target is hit once on average.
+The Cohen--Lenstra principle, ``weight by the inverse of the number of symmetries'', is what you get by forgetting labels. Take a uniform random labelled structure and look at it up to isomorphism: each isomorphism class gets weight proportional to $\frac1{|\operatorname{Aut}|}$. A random matrix is labelled data, and its cokernel is the structure seen up to isomorphism. The moments $\mathbb E\#\operatorname{Sur}(X,G)=1$ say something even simpler: a random group knows nothing special about any given group $G$. Every target is hit once on average.
 \end{beauty}
