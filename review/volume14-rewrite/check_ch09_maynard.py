@@ -86,7 +86,7 @@ check_true("counts in consecutive subintervals", interval_counts == [62, 135, 12
 f = lambda k: math.log(k) - 2 * math.log(math.log(k)) - 2
 k = 100
 while f(k) <= 4: k += 1
-check_true(f"log k - 2loglog k - 2 passes 4 at k={k}, near 4*10^4", 3e4 < k < 5e4)
+check(f"log k - 2loglog k - 2 passes 4 at k={k}, near 4.7*10^4", k, 4.7e4, 500)
 
 # --- Figure chance, k=200
 k = 200; A = math.log(k) - 2 * math.log(math.log(k)); T = (math.exp(A) - 1) / A
@@ -158,4 +158,24 @@ check("2 log 2", 2 * math.log(2), 1.38629, 5e-6)
 c = (-2 + math.sqrt(34)) / 3
 check("c", c, 1.2770, 5e-5)
 check("rho(c)", (40 + 30 * c + 6 * c * c) / (5 * (6 + 4 * c + c * c)), 1.38310, 5e-6)
+# second review: Chebyshev factor, the first positive k, and the true tail probability
+import numpy as np
+A_, T_ = 7.0, 39.0
+V_ = 1 + A_ * T_; g_ = T_ / V_
+mu_ = (math.log(V_) - 1 + 1 / V_) / (g_ * A_ ** 2)
+s2_ = (V_ - 2 * math.log(V_) - 1 / V_) / (g_ * A_ ** 3) - mu_ ** 2
+d_ = 582 - T_ - 581 * mu_
+check("delta / standard deviation at k=582", d_ / math.sqrt(581 * s2_), 2.96, 0.005)
+kpos = next(k for k in range(114, 1000) if k - T_ - (k - 1) * mu_ > 0 and (k - 1) * s2_ / (k - T_ - (k - 1) * mu_) ** 2 < 1)
+check("first k with positive Chebyshev factor", kpos, 209, 0)
+h = 0.005
+x = np.arange(0, T_ + h / 2, h)
+cdf = lambda t: (1 - 1 / (1 + A_ * t)) / (A_ * g_)
+pr = cdf(np.minimum(x + h / 2, T_)) - cdf(np.maximum(x - h / 2, 0)); pr /= pr.sum()
+size = 1 << int(np.ceil(np.log2(581 * T_ / h + len(pr) + 10)))
+dist = np.fft.irfft(np.fft.rfft(pr, size) ** 581, size)
+check("P(sum of 581 copies > 543)", dist[np.arange(size) * h > 543].sum(), 0.0045, 0.0002)
+k = 200; A = math.log(k) - 2 * math.log(math.log(k)); T = (math.exp(A) - 1) / A
+check_true("k=200 has A<2 (below the proof's range)", A < 2)
+check("k=200: threshold over sd", (k - T - 130.145) / 9.9216, 6.75, 0.05)
 finish()

@@ -177,4 +177,10 @@ def is_form(n):
     return n % 8 == 7
 check_true("all have the form 4^a(8b+7)", all(is_form(n) for n in bad) and all(not is_form(n) for n in range(1, 101) if n not in bad))
 check_true("ten sums of three of {0,1,4} miss 7 mod 8", sorted(sum(c) % 8 for c in itertools.combinations_with_replacement([0, 1, 4], 3)) == sorted([0, 1, 4, 2, 5, 0, 3, 6, 1, 4]))
+# second review: spread of the five-squares ratio near 1000, and the constant of the singular-integral exercise
+rs_near = [conv[n] / (J * sing(n) * n ** 1.5) for n in range(950, 1051)]
+check("five squares near 1000: min ratio", min(rs_near), 0.78, 0.005)
+check("five squares near 1000: max ratio", max(rs_near), 0.997, 0.0005)
+check_true("1000 sits near the top", conv[1000] / (J * sing(1000) * 1000 ** 1.5) > sorted(rs_near)[-15])
+check("1+1/(2 pi)", 1 + 1 / (2 * math.pi), 1.16, 0.005)
 finish()

@@ -173,4 +173,20 @@ for c_, v in zip(np.poly(A3), [1.0, 0.0, 2.25, 0.0]):
 from sympy import nextprime
 check("gap after 436273009", nextprime(436273009) - 436273009, 282, 0)
 check("(log p)^2 at 436273009", math.log(436273009) ** 2, 396, 0.5)
+# Lemma zetalengtht, last line (second review): 1+1/2+1/12+0.1 <= 1.7 and 1.7*2^sigma <= 4 for sigma <= 1
+check_true("1+1/2+1/12+0.1 <= 1.7, 1.7*2 <= 4", 1 + 0.5 + 1 / 12 + 0.1 <= 1.7 and 1.7 * 2 <= 4)
+
+# second review, part 2: Backlund test values in the workshop and its mission
+import mpmath as _mp
+_m52 = min(float(_mp.re(_mp.zeta(_mp.mpf(sg) + 52j))) for sg in [0.5 + 0.01 * k for k in range(151)])
+_m28 = min(float(_mp.re(_mp.zeta(_mp.mpf(sg) + 28j))) for sg in [0.5 + 0.01 * k for k in range(151)])
+check_true("Re zeta(sigma+52i) >= 1.04 on [1/2,2] (sampled)", _m52 >= 1.04)
+check_true("Re zeta(sigma+28i) >= 1.36 on [1/2,2] (sampled)", _m28 >= 1.36)
+# Proposition meansqpoly constants
+check_true("k(u) <= u/20 on (0,1]", all(1 / u - 1 / (2 * math.sinh(u / 2)) <= u / 20 for u in [k / 1000 for k in range(1, 1001)]))
+check_true("3 zeta(3)/(4 pi^2) <= 0.1", 3 * 1.2020569 / (4 * math.pi ** 2) <= 0.1)
+check_true("4/log 2 <= 5.78 and 2(1/20+5.78) <= 12", 4 / math.log(2) <= 5.78 and 2 * (0.05 + 5.78) <= 12)
+# Exercise meansqsigma: sigma = 1 excluded, |zeta(1+it)|^2 t^2 -> 1 as t -> 0
+check("t^2 |zeta(1+it)|^2 at t=1e-4", float(abs(_mp.zeta(1 + 1e-4j)) ** 2 * 1e-8), 1.0, 1e-3)
+
 finish()

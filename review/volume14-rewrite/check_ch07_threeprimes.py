@@ -89,4 +89,9 @@ check("workshop: 64 N L^-9 at N=1e6", 64 * 1e6 * math.log(1e6)**-9, 0.0035, 0.00
 bb = np.linspace(-6, 6, 2001) / 1000
 side = [abs(Salpha(1/3 + x)) for x in bb if abs(x * 1000) > 1]
 check("max |S(1/3+b)| for |N b|>1 (below 115)", max(side), 114.5, 0.5)
+# second review: "about a third fewer" and "drops by about a third"
+check("r3(999)/r3(1001)", 4497 / 6468, 2 / 3, 0.04)
+check("r3(1005)/r3(1003)", 4239 / 6453, 2 / 3, 0.04)
+check("S(1005)/S(1001)", sing(1005) / sing(1001), 2 / 3, 0.03)
+check("phi(6)/6^(3/4) times 64 (more than 30)", 64 * 2 / 6 ** 0.75, 33.4, 0.05)
 finish()

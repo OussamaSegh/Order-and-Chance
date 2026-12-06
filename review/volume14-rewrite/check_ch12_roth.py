@@ -136,7 +136,7 @@ check_true("criterion fails at 7, 11; holds at 19", not crit(7) and not crit(11)
 check_true("criterion holds for all p = 3 mod 4, 19 <= p < 10^4", all(crit(p) for p in range(19, 10**4) if p % 4 == 3))
 check("8+sqrt(32)", 8 + math.sqrt(32), 13.7, 0.05)
 check_true("{3,4,5} in the squares mod 11", {3, 4, 5} <= {x * x % 11 for x in range(1, 11)})
-check("Gauss sum |sum e(x^2/101 - x xi/101)| = sqrt(101) ~ 10",
+check("Gauss sum |sum e(x^2/101 - x xi/101)| = sqrt(101) (bridge text removed in second review; kept as sanity check)",
       max(abs(abs(sum(np.exp(2j * np.pi * (x * x - x * xi) / 101) for x in range(101))) - 101 ** 0.5) for xi in range(101)), 0, 1e-9)
 check_true("x^2-3(x+d)^2+3(x+2d)^2-(x+3d)^2 = 0",
            all(x * x - 3 * (x + d) ** 2 + 3 * (x + 2 * d) ** 2 - (x + 3 * d) ** 2 == 0 for x in range(-5, 6) for d in range(-5, 6)))
