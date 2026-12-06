@@ -1,12 +1,9 @@
 \chapter{Tensors and the Cost of Multiplying Matrices}\label{linear:ch:tensors}
 
 \begin{center}\itshape
-Below we will give an algorithm which computes the coefficients of the product of two square matrices $A$ and $B$ of order $n$
-\dots\ with less than $4.7\cdot n^{\log7}$ arithmetical operations.
-\upshape(Volker Strassen, \emph{Gaussian elimination is not optimal}, 1969)
+Multiplying two complex numbers by hand takes four real products.\\
+Can three do the same work? And can seven do the work of eight for $2\times2$ matrices?
 \end{center}
-
-\portrait{strassen}{Volker Strassen (born 1936), Oberwolfach, 26 October 1979. Photograph by Peter van Emde Boas. CC BY-SA 4.0.}
 
 Multiply $2+3i$ by $4+5i$. The schoolbook way uses four real products: $2\cdot4=8$, $2\cdot5=10$, $3\cdot4=12$ and $3\cdot5=15$. The real part is $8-15=-7$. The imaginary part is $10+12=22$. So the answer is $-7+22i$.
 
@@ -16,11 +13,12 @@ Suppose additions cost nothing and multiplications are expensive. Can you get bo
 
 Here is one way. Compute $2\cdot4=8$, $3\cdot5=15$ and $(2+3)(4+5)=45$. The real part is $8-15=-7$, as before. The product $(2+3)(4+5)$ contains all four schoolbook products, so taking away the two we already know leaves the cross terms: $45-8-15=22$. Three multiplications did the work of four. The price is a few more additions.
 
-Now multiply two $2\times2$ matrices. Each entry of $AB$ is a sum of two products, $c_{ik}=a_{i1}b_{1k}+a_{i2}b_{2k}$, so the schoolbook rule uses eight multiplications. In 1969 Volker Strassen published seven products that are enough. Saving one product in eight looks like a curiosity. It is not, because his formulas never use that the entries commute. They work when each entry is itself a block of a large matrix, and then the saving repeats at every level. The cost of multiplying $n\times n$ matrices drops from about $n^3$ operations to about $n^{\log_27}\approx n^{2.807}$.
+\portrait{strassen}{Volker Strassen (born 1936), Oberwolfach, 26 October 1979. Photograph by Peter van Emde Boas. CC BY-SA 4.0.}
+Now multiply two $2\times2$ matrices. Each entry of $AB$ is a sum of two products, $c_{ik}=a_{i1}b_{1k}+a_{i2}b_{2k}$, so the schoolbook rule uses eight multiplications. In 1969 Volker Strassen published seven products that are enough, in a paper called \emph{Gaussian elimination is not optimal}. It promised the product of two $n\times n$ matrices ``with less than $4.7\cdot n^{\log7}$ arithmetical operations''. Saving one product in eight looks like a curiosity. It is not, because his formulas never use that the entries commute. They work when each entry is itself a block of a large matrix, and then the saving repeats at every level. The cost of multiplying $n\times n$ matrices drops from about $n^3$ operations to about $n^{\log_27}\approx n^{2.807}$.
 
 Both tricks are facts about one object: a three-way array of numbers that records a bilinear operation. A product such as $(a+b)(c+d)$ is one simple piece of that array. Writing the array as a sum of $r$ simple pieces is the same as writing an algorithm with $r$ multiplications.
 
-The chapter needs four tools for this. Kronecker products show how two matrices make a larger one, and they turn matrix equations into ordinary linear systems. Tensor rank counts the simple pieces. Strassen's seven products and a recursion give the exponent. For arrays with only two indices, the singular value decomposition answers every question, and there it is called the Schmidt decomposition.
+Chapter~1 described an object by the maps into it and never looked inside. This chapter does the opposite: it writes every bilinear map as an array and computes with the entries. Kronecker products show how two matrices make a larger one, and they turn matrix equations into ordinary linear systems. Tensor rank counts the simple pieces. Strassen's seven products and a recursion give the exponent. For arrays with only two indices, the singular value decomposition answers every question, and there it is called the Schmidt decomposition.
 
 Three-way arrays are less tame than matrices. Their rank can depend on the field: one real array with eight entries needs three pieces over $\R$ and only two over $\C$. A limit of arrays of rank two can have rank three. Both surprises fit in a $2\times2\times2$ cube, and we will compute them. Everything in this chapter uses coordinates, so every claim can be checked by hand.
 
@@ -120,7 +118,7 @@ $\operatorname{rank}(A\otimes B)=\operatorname{rank}A\operatorname{rank}B$.
 \[
 \sum_k(a_{ik}B)(c_{kj}D)=\Bigl(\sum_ka_{ik}c_{kj}\Bigr)BD=(AC)_{ij}BD.
 \]
-The coefficients are scalars, so they commute with the entries of $B$ and $D$. This proves (i). For (ii), the adjoint swaps the row pair $(i,k)$ with the column pair $(j,l)$ and conjugates the entry $a_{ij}b_{kl}$; that is exactly the entry of $A^*\otimes B^*$. Applying (i) to $A^{-1}\otimes B^{-1}$ gives $I\otimes I=I$ in both orders, so it is the inverse.
+The coefficients are scalars, so they commute with the entries of $B$ and $D$. This proves (i). For (ii), the adjoint swaps the row pair $(i,k)$ with the column pair $(j,l)$ and conjugates the entry $a_{ij}b_{kl}$; that is the entry of $A^*\otimes B^*$. Applying (i) to $A^{-1}\otimes B^{-1}$ gives $I\otimes I=I$ in both orders, so it is the inverse.
 
 \emph{Eigenvalues.} A matrix need not have a basis of eigenvectors, so we triangularise instead of diagonalising. Schur triangularisation (Volume~8, Theorem~C.2) gives $A=UTU^*$ and $B=VSV^*$, with $U,V$ unitary and $T,S$ upper triangular. By (i) and (ii), $U\otimes V$ is unitary, and
 \[
@@ -196,7 +194,7 @@ Write $x_k=Xe_k$ for the columns of $X$. The $j$th column of $AXB$ is
 \[
 AXB e_j=A\Bigl(\sum_kb_{kj}x_k\Bigr)=\sum_kb_{kj}Ax_k.
 \]
-The $j$th block row of $B^{\mathsf T}\otimes A$ is $(b_{1j}A,\ldots,b_{nj}A)$. Multiplying it by the stacked vector $(x_1;\ldots;x_n)$ gives exactly that column. Stacking all output columns proves the identity. The transpose carries no complex conjugation: the coefficients needed are the numbers $b_{kj}$ themselves.
+The $j$th block row of $B^{\mathsf T}\otimes A$ is $(b_{1j}A,\ldots,b_{nj}A)$. Multiplying it by the stacked vector $(x_1;\ldots;x_n)$ gives that column. Stacking all output columns proves the identity. The transpose carries no complex conjugation: the coefficients needed are the numbers $b_{kj}$ themselves.
 \end{proof}
 
 Now look at the equation $AX-XB=C$ for an unknown matrix $X$. When $A$ and $B$ are diagonal, with diagonal entries $\lambda_i$ and $\mu_j$, entry $(i,j)$ of the equation says $(\lambda_i-\mu_j)x_{ij}=c_{ij}$. You can divide by $\lambda_i-\mu_j$ for every entry exactly when no $\lambda_i$ equals a $\mu_j$.
@@ -584,7 +582,7 @@ In 2022 the AlphaTensor project found a decomposition of $\langle4,4,4\rangle$ w
 \section{Two indices: the Schmidt decomposition}
 
 A two-index tensor is a matrix, but thinking of it as a sum of products of vectors still pays. The space $\C^m\otimes\C^n=\C^{mn}$ has the orthonormal coordinate basis $e_i\otimes e_j$. In quantum mechanics a unit vector
-$\psi=\sum_{i,j}\psi_{ij}e_i\otimes e_j$ describes a pure state of a system with two parts. It is a \emph{product state} if $\psi=a\otimes b$, and otherwise it is \emph{entangled}. Here these words mean exactly this linear algebra and nothing more. The question ``is $\psi$ a product?'' is a question about the coefficient matrix $\Psi=(\psi_{ij})$, and the number of terms can mislead.
+$\psi=\sum_{i,j}\psi_{ij}e_i\otimes e_j$ describes a pure state of a system with two parts. It is a \emph{product state} if $\psi=a\otimes b$, and otherwise it is \emph{entangled}. Here these words mean this linear algebra and nothing more. The question ``is $\psi$ a product?'' is a question about the coefficient matrix $\Psi=(\psi_{ij})$, and the number of terms can mislead.
 
 \begin{examplex}[four terms, one product]\label{c2:exa:hiddenproduct}
 Let
@@ -631,13 +629,13 @@ Since $0<p_s\le1$, each term is nonnegative. The sum is zero exactly when a sing
 \label{c2:fig:entropy}
 \end{figure}
 
-The top of the curve is no accident: the entropy is largest when all the probabilities are equal. Here is the proof. It rests on $\ln t\le t-1$ for $t>0$, with equality only at $t=1$. Volume~1, Chapter~8 proves $\ln(1+u)\le u$ for $u\ge0$ and $\ln(1-u)\le-u$ for $0\le u<1$. Put $u=t-1$ when $t\ge1$, and $u=1-t$ when $0<t<1$; both cases give $\ln t\le t-1$. Both inequalities are strict for $u>0$: the functions $\ln(1+u)-u$ and $\ln(1-u)+u$ vanish at $u=0$ and have the negative derivatives $-u/(1+u)$ and $-u/(1-u)$ for $u>0$, so they are strictly negative there.
+The curve peaks in the middle because the entropy is largest when all the probabilities are equal. Here is the proof. It rests on $\log t\le t-1$ for $t>0$, with equality only at $t=1$. Volume~1, Chapter~8 proves $\log(1+u)\le u$ for $u\ge0$ and $\log(1-u)\le-u$ for $0\le u<1$. Put $u=t-1$ when $t\ge1$, and $u=1-t$ when $0<t<1$; both cases give $\log t\le t-1$. Both inequalities are strict for $u>0$: the functions $\log(1+u)-u$ and $\log(1-u)+u$ vanish at $u=0$ and have the negative derivatives $-u/(1+u)$ and $-u/(1-u)$ for $u>0$, so they are strictly negative there.
 
-Apply $\ln t\le t-1$ to $t=1/(rp_s)$, multiply by the positive number $p_s$, and add over $s$. Since $\sum_sp_s=1$,
+Apply $\log t\le t-1$ to $t=1/(rp_s)$, multiply by the positive number $p_s$, and add over $s$. Since $\sum_sp_s=1$,
 \[
--\sum_sp_s\ln(rp_s)\le\sum_s\Bigl(\frac1r-p_s\Bigr)=0.
+-\sum_sp_s\log(rp_s)\le\sum_s\Bigl(\frac1r-p_s\Bigr)=0.
 \]
-Expanding $\ln(rp_s)=\ln r+\ln p_s$ gives $-\sum_sp_s\ln p_s\le\ln r$. Dividing by $\ln2$ turns natural logarithms into base~$2$:
+Expanding $\log(rp_s)=\log r+\log p_s$ gives $-\sum_sp_s\log p_s\le\log r$. Dividing by $\log2$ turns natural logarithms into base~$2$:
 \[
 E(\psi)\le\log_2 r\le\log_2\min(m,n).
 \]
@@ -693,7 +691,7 @@ A $2\times2\times2$ array over a field $K$ has eight entries. What is the larges
 
 If $M$ is diagonalisable, the slice test gives rank two. But $M$ need not be: the quarter-turn $J$ and the nilpotent $\bigl(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\bigr)$ of the $W$ cube are not. Diagonalising was too ambitious.
 
-\emph{The change of view.} A diagonal quotient means $M$ is a combination of the two rank-one pieces of $I$. Allow one more piece. Write $I=e_1e_1^{\mathsf T}+e_2e_2^{\mathsf T}$, choose numbers $\alpha$ and $\beta$, and ask that
+\emph{Allow one more piece.} A diagonal quotient means $M$ is a combination of the two rank-one pieces of $I$. Allow one more piece. Write $I=e_1e_1^{\mathsf T}+e_2e_2^{\mathsf T}$, choose numbers $\alpha$ and $\beta$, and ask that
 \[
 M-\begin{pmatrix}\alpha&0\\0&\beta\end{pmatrix}\quad\text{have rank at most one.}
 \]
@@ -703,7 +701,7 @@ T=e_1\otimes e_1\otimes(1,\alpha)+e_2\otimes e_2\otimes(1,\beta)+x\otimes y\otim
 \]
 because the first slice is $e_1e_1^{\mathsf T}+e_2e_2^{\mathsf T}=I$ and the second is $\operatorname{diag}(\alpha,\beta)+xy^{\mathsf T}=M$. Three pieces.
 
-\emph{The clean argument.} A $2\times2$ matrix has rank at most one exactly when its determinant is zero. So we need
+\emph{A determinant decides it.} A $2\times2$ matrix has rank at most one exactly when its determinant is zero. So we need
 \[
 \det\begin{pmatrix}m_{11}-\alpha&m_{12}\\m_{21}&m_{22}-\beta\end{pmatrix}=(m_{11}-\alpha)(m_{22}-\beta)-m_{12}m_{21}=0.
 \]
@@ -740,7 +738,7 @@ As an algorithm: compute $ac$, $bd$ and $(a-b)(d-c)$. The real part is $ac-bd$. 
 
 A bilinear operation is a three-way array, and an algorithm with $r$ multiplications is a decomposition of that array into $r$ pure tensors. Strassen's seven products show that $\langle2,2,2\rangle$ has rank at most seven, and because they never swap factors, the recursion on blocks gives $\omega\le\log_27\approx2.807$. Kronecker products turned matrix equations into linear systems and settled Sylvester's equation. For two indices the Schmidt decomposition gives a complete answer. For three, rank depends on the field and can jump up at a limit, and the slice test, the flattening bound and the workshop's recipe are the tools for small cases.
 
-All of this used coordinates. A module need not have a basis, and then there are no entries to write in a cube. The next question is what a tensor product can mean without entries. Chapter~\ref{c3:ch:exactness} defines the tensor product of modules by the bilinear maps it must represent, and the definition forces calculations that coordinates never suggested. Neither $\Z/2$ nor $\Z/3$ is zero, yet their tensor product is: a scalar can move across the tensor sign and die on the other side. The same chapter asks which exact sequences survive tensoring. Multiplication by $2$ on $\Z$ is injective, but after tensoring with $\Z/2$ it becomes the zero map on $\Z/2$.
+All of this used coordinates. A module need not have a basis, and then there are no entries to write in a cube. What can a tensor product mean without entries? Chapter~\ref{c3:ch:exactness} defines the tensor product of modules by the bilinear maps it must represent, and the definition forces calculations that coordinates never suggested. Neither $\Z/2$ nor $\Z/3$ is zero, yet their tensor product is: a scalar can move across the tensor sign and die on the other side. The same chapter asks which exact sequences survive tensoring. Multiplication by $2$ on $\Z$ is injective, but after tensoring with $\Z/2$ it becomes the zero map on $\Z/2$.
 
 \section{Exercises}
 
