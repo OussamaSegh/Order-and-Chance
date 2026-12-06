@@ -77,6 +77,7 @@ cub = lambda x: integrate.quad(lambda t: math.cos(t * x) * math.exp(-t ** 3), 0,
 check("workshop: f(0) = Gamma(4/3)/pi", cub(0), 0.284, 5e-4)
 check("workshop: f(4.55)", cub(4.55), -0.016, 5e-4)
 check_true("workshop: f changes sign near 3.57 and 7.83", cub(3.55) > 0 > cub(3.59) and cub(7.81) < 0 < cub(7.85))
+check_true("workshop: f negative again beyond 8.15 (caption does not claim the dip ends)", cub(8.4) < 0 and cub(12) < 0)
 check("workshop: Laplace density cf at t=0.7", integrate.quad(lambda x: math.cos(0.7 * x) * math.exp(-x), 0, np.inf)[0], 1 / (1 + 0.49), 1e-10)
 check("ex c5:bernoulli: L(pi) = log(1/2)", math.log(0.75 - 0.25), -0.693, 5e-4)
 finish()
