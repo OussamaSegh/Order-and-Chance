@@ -260,4 +260,90 @@ check("disc(x^5-x-1)", int(sympy.discriminant(Xs**5 - Xs - 1)), 2869, 0)
 check("disc(x^5-2)", int(sympy.discriminant(Xs**5 - 2)), 50000, 0)
 check("85 years 1936 -> 2021", 2021 - 1936, 85, 0)
 
+# ---------- Unit 4 rewrite: worked examples, workshop and new exercises ----------
+from sympy import factorint, mobius as _mu
+import itertools, mpmath as _mp
+def _lam(n): return (-1) ** sum(factorint(n).values())
+check_true("mu(1..12) printed in the opening", [int(_mu(n)) for n in range(1, 13)] == [1,-1,-1,0,-1,1,-1,0,0,1,-1,0])
+check("M(12)", sum(int(_mu(n)) for n in range(1, 13)), -2, 0)
+Lv = [_lam(n) for n in range(1, 101)]
+check_true("lambda(1..10)", Lv[:10] == [1,-1,-1,1,-1,1,-1,-1,1,1])
+check_true("Liouville block sums", [sum(Lv[i:i+10]) for i in range(0, 100, 10)] == [0,-4,0,4,-6,4,-2,-6,6,2])
+Lacc = list(itertools.accumulate(Lv))
+check_true("L(10),...,L(100)", [Lacc[i] for i in range(9, 100, 10)] == [0,-4,-4,0,-6,-2,-4,-10,-4,-2])
+check_true("max |L(x)| = 10 at x = 80 only, and L(x) <= 0 for 2 <= x <= 100",
+           max(map(abs, Lacc)) == 10 and [i+1 for i, a in enumerate(Lacc) if abs(a) == 10] == [80] and max(Lacc[1:]) <= 0)
+check("1/zeta(1/2)", float(1 / _mp.zeta(0.5)), -0.68, 0.005)
+# Rademacher sample on n <= 30
+fs = {2:1,7:1,11:1,19:1,29:1,3:-1,5:-1,13:-1,17:-1,23:-1}
+def _f(n):
+    fa = factorint(n)
+    if any(e > 1 for e in fa.values()): return 0
+    r = 1
+    for q in fa: r *= fs[q]
+    return r
+vals = [_f(n) for n in range(1, 31)]
+check_true("sample values n <= 30", vals == [1,1,-1,0,-1,-1,1,0,0,-1,1,0,-1,1,1,0,-1,0,1,0,-1,1,-1,0,0,-1,0,0,1,1])
+check_true("S(10), S(20), S(30) = -1, 1, 1; 19 nonzero", (sum(vals[:10]), sum(vals[:20]), sum(vals), sum(1 for v in vals if v)) == (-1, 1, 1, 19))
+check("M(30)", sum(int(_mu(n)) for n in range(1, 31)), -3, 0)
+S4, S2 = sum(vals[:4]), sum(vals[:2])
+T30 = fs[7]*S4 + fs[11]*S2 + fs[13]*S2 + fs[17] + fs[19] + fs[23] + fs[29]
+check("T(30)", T30, 1, 0)
+check("V(30)", S4**2 + 2*S2**2 + 4, 13, 0)
+check("E V(30) = Q(4) + 2 Q(2) + 4", 3 + 2*2 + 4, 11, 0)
+# fourth moment at 4 and 6
+for xx, val in ((4, 32), (6, 86)):
+    bf = sum(1 for a in range(1, xx+1) for b in range(1, xx+1) for c_ in range(1, xx+1) for d in range(1, xx+1) if a*b == c_*d)
+    check(f"E|S({xx})|^4", bf, val, 0)
+# neighbours of mu up to 100
+pr = [int(_mu(n) * _mu(n + 1)) for n in range(1, 101)]
+check_true("mu(n)mu(n+1), n <= 100: 33 nonzero, 18 plus, sum 3",
+           (sum(1 for v in pr if v), sum(1 for v in pr if v == 1), sum(pr)) == (33, 18, 3))
+# n^2 sqrt 2
+_mp.mp.dps = 40
+r2 = _mp.sqrt(2)
+fr = [float((n*n*r2) % 1) for n in range(1, 11)]
+check_true("fractional parts of n^2 sqrt2", [round(v, 3) for v in fr] == [0.414,0.657,0.728,0.627,0.355,0.912,0.296,0.510,0.551,0.421])
+check_true("4, 52, 503 in [0,1/2)", [sum(1 for n in range(1, N+1) if (n*n*r2) % 1 < 0.5) for N in (10, 100, 1000)] == [4, 52, 503])
+for N, val in ((10, 0.52), (100, 0.076), (1000, 0.016), (10**4, 0.0099)):
+    SN = abs(sum(_mp.expjpi(2*n*n*r2) for n in range(1, N+1)))
+    check(f"|S_N|/N at N={N}", float(SN / N), val, 0.0051 if N == 10 else 0.0005 if N < 10**4 else 0.00005)
+    if N == 100: check("|S_100|^2", float(SN**2), 58.5, 0.05)
+    if N == 10**4: check("|S_10^4|", float(SN), 98.6, 0.05); check("sqrt(N log N), N=10^4", math.sqrt(N*math.log(N)), 303, 0.5)
+G = sum(cmath.exp(2j*math.pi*n*n/7) for n in range(1, 8))
+check("Gauss sum mod 7 = i sqrt 7 (imag)", G.imag, math.sqrt(7), 1e-9); check("Gauss sum real part", G.real, 0, 1e-9)
+check("sqrt7/7", math.sqrt(7)/7, 0.378, 5e-4)
+nd = lambda v: min(v % 1, 1 - v % 1)
+check("1/(2||sqrt2||)", float(1/(2*nd(r2))), 1.21, 0.005)
+bound = 100 + 2*sum(min(100, 1/(2*nd(2*h*r2))) for h in range(1, 100))
+check("right side of (c04:eq:vdc) at N=100", float(bound), 1145, 0.5)
+check("70 sqrt 2", float(70*r2), 98.995, 5e-4)
+check("12 sqrt 2", float(12*r2), 16.97, 5e-3)
+terms = [min(100, 1/(2*nd(2*h*r2))) for h in range(1, 100)]
+check_true("most spike terms below 5 (79 of 99)", sum(1 for v in terms if v < 5) == 79)
+check("spike h=6", float(terms[5]), 17, 0.05); check("spike h=35", float(terms[34]), 99, 0.05)
+check_true("Pell: 17^2-8*6^2 = 99^2-8*35^2 = 577^2-8*204^2 = 1", 17**2-8*36 == 1 and 99**2-8*35**2 == 1 and 577**2-8*204**2 == 1)
+check("||204 sqrt8||", float(nd(204*_mp.sqrt(8))), 0.00087, 5e-6)
+check("spike height at h=204", float(1/(2*nd(204*_mp.sqrt(8)))), 577, 0.5)
+check_true("no h in 36..203 with ||h sqrt8|| < 0.001", all(nd(h*_mp.sqrt(8)) >= 0.001 for h in range(36, 204)))
+check("nearest miss h=169", float(nd(169*_mp.sqrt(8))), 0.0042, 5e-5)
+check_true("h ||h sqrt8|| > 1/7 for h < 10^4", min(float(h*nd(h*_mp.sqrt(8))) for h in range(1, 10**4)) > 1/7)
+# cubic types
+p_ = 101; N2_ = p_*(p_-1)//2; N3_ = (p_**3-p_)//3
+check("type 1^3 at p=101", math.comb(p_, 3)/p_**3, 0.162, 5e-4)
+check("type 1 2 at p=101", p_*N2_/p_**3, 0.495, 5e-4)
+check("type 3 at p=101", N3_/p_**3, 0.333, 5e-4)
+# curve over F_5 and Birch at p=5
+pts = sum(1 for xx in range(5) for yy in range(5) if (yy*yy - (xx**3 + xx + 1)) % 5 == 0)
+check("affine points of y^2=x^3+x+1 over F_5", pts, 8, 0)
+check("cos theta_5", -3/(2*math.sqrt(5)), -0.671, 5e-4)
+check("theta_5", math.acos(-3/(2*math.sqrt(5))), 2.31, 5e-3)
+def _chi(u): u %= 5; return 0 if u == 0 else (1 if u in (1, 4) else -1)
+tot = nons = 0
+for a_ in range(5):
+    for b_ in range(5):
+        ap = -sum(_chi(xx**3 + a_*xx + b_) for xx in range(5)); tot += ap*ap
+        if (4*a_**3 + 27*b_**2) % 5: nons += ap*ap
+check("Birch total at p=5", tot, 100, 0); check("Birch nonsingular part at p=5", nons, 96, 0)
+
 finish()
