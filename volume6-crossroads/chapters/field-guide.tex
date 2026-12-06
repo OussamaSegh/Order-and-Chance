@@ -1,7 +1,27 @@
 \chapter*{Field Guide to Counting Primes}
 \addcontentsline{toc}{chapter}{Field Guide to Counting Primes}
 
-A problem in a chapter comes with its tool attached. A problem in the wild does not. This guide is for the second kind. Each entry starts with the question you are facing, gives a test for when a method applies, and points to one small case you can check by hand. Read it after the book, or keep it open beside a hard exercise.
+How many integers up to a million have no prime factor below $100$? No chapter asks that question in those words. The survivors are not all primes: $101^2=10\,201$ survives, and so does $101\cdot103$. They are not a random sample either, because every one of them is odd. The question is a sieve, and it sits between three chapters: Legendre's identity in Chapter~\ref{ch:sieves}, Mertens's product in Chapter~\ref{ch:mertens}, and the coins of Chapter~\ref{ch:random}.
+
+This guide starts from questions like that one. Each entry names the question you are facing, gives a test for when a method applies, and points to one small case you can check by hand. The investigation below runs the whole loop once, wrong turns included.
+
+\section*{The survivors of a sieve}
+
+\emph{Compute first.} Try a small version by hand. Up to $30$, strike out the multiples of $2$, $3$ and $5$. The survivors are $1$, $7$, $11$, $13$, $17$, $19$, $23$ and $29$: eight of them. The coin picture says that each prime $p$ removes a fraction $\frac1p$, independently, so it predicts $30\cdot\frac12\cdot\frac23\cdot\frac45=8$. That is exact, because $30=2\cdot3\cdot5$ and every pattern of remainders occurs once. For a million and the $25$ primes below $100$, a short program strikes out the multiples and counts $120\,760$ survivors. We want to understand that number, not only to know it.
+
+\emph{A wrong turn.} Legendre's identity is exact. With $P$ the product of the $25$ primes below $100$, the count is $\sum_{d\mid P}\mu(d)\lfloor10^6/d\rfloor$. Replace each $\lfloor10^6/d\rfloor$ by $10^6/d$. The main term becomes
+\[
+10^6\prod_{p<100}\Bigl(1-\frac1p\Bigr)=120\,317.3.
+\]
+Each replacement costs less than $1$, and there are $2^{25}=33\,554\,432$ of them. So the error bound is more than two hundred times the count. The identity is right, and this bound for its error is useless.
+
+\emph{A better turn.} Most of those divisors are larger than a million, since $P\approx2.3\cdot10^{36}$. For such a $d$, $\lfloor10^6/d\rfloor=0$, and the replacement costs only $10^6/d$. Only $15\,850$ divisors of $P$ are at most a million, and the large ones together cost $10^6\sum_{d\mid P,\,d>10^6}\frac1d<12\,200$. So the error is below $28\,100$. That is an honest bound, about a quarter of the count. The true error is $120\,760-120\,317=443$, so the main term is right to $0.4$ percent.
+
+\emph{The method.} Mertens's third theorem (Theorem~\ref{thm:mertens3}) puts the product in closed form: $\prod_{p\le z}\bigl(1-\frac1p\bigr)\sim\frac{e^{-\gamma}}{\log z}$. At $z=100$ it gives $10^6\cdot\frac{0.5615}{4.6052}=121\,919$, within one percent of the count. The coin picture works here because $z$ is small beside $x$. A million is $100^3$, and the divisors of $P$ that do the work are far below $x$.
+
+\emph{The check.} Push $z$ up to $1000=\sqrt{10^6}$. Now the survivors are $1$ and the primes between $1000$ and a million, $78\,331$ numbers in all. The product predicts $10^6\prod_{p<1000}\bigl(1-\frac1p\bigr)=80\,965$, about $3$ percent too many. As $x$ grows with $z=\sqrt x$, the ratio tends to $2e^{-\gamma}=1.123$, the factor met in Chapter~\ref{ch:sieves}. The coins are a safe guess when $z$ is a small power of $x$, and wrong by a constant factor at $z=\sqrt x$.
+
+\emph{What carried the day.} Legendre's identity gave the truth, but it had too many error terms to bound one at a time. Counting only the divisors below $x$ made the bound honest, and Mertens gave the main term a closed form. The check at $\sqrt x$ showed where the coins stop being safe.
 
 \section*{Before any method}
 
