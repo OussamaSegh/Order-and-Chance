@@ -34,4 +34,72 @@ check("Weierstrass product", float(prod), float(mp.exp(-euler * w) / G(w + 1)), 
 # cycles generating function and Stirling asymptotic sanity: P(K_n=k)=|s(n,k)|/n!
 n = 12
 check_true("sum |s(n,k)| = n!", sum(abs(int(stirling1(n, k))) for k in range(n + 1)) == math.factorial(n))
+# ---- numbers added in the Volume 1 style rewrite ----
+import numpy as np
+from scipy.stats import norm
+def cycle_law(n, K=90):
+    c = np.zeros(K + 1); c[0] = 1.0
+    for j in range(1, n + 1):
+        p = 1.0 / j
+        c[1:] = c[1:] * (1 - p) + c[:-1] * p; c[0] *= (1 - p)
+    return c
+# opening: three cards, and n = 10^6
+check_true("K_3 law 1/3,1/2,1/6", [abs(int(stirling1(3, k))) for k in (1, 2, 3)] == [2, 3, 1])
+n = 10 ** 6
+H = float(harmonic(n)); V = sum(1 / j - 1 / j ** 2 for j in range(1, n + 1))
+check("H_1e6 = 14.39", H, 14.39, 0.005)
+check("variance 12.75", V, 12.75, 0.005)
+c6 = cycle_law(n)
+pois = lambda lam, k: math.exp(-lam + k * math.log(lam) - math.lgamma(k + 1))
+check("P(K=29) = 1.31e-4", c6[29], 1.31e-4, 0.005e-4)
+check("bell curve at 29 = 2.6e-5", norm.pdf(29, H, math.sqrt(V)), 2.6e-5, 0.05e-5)
+check("Poisson at 29 = 2.45e-4", pois(H, 29), 2.45e-4, 0.005e-4)
+check("exact/Poisson at 29 = 0.535", c6[29] / pois(H, 29), 0.535, 0.0005)
+psi = lambda x: float(mp.exp(-euler * (x - 1)) / G(x))
+check("residue at 29/H = 0.553", psi(29 / H), 0.553, 0.0005)
+check("bell five times too small", c6[29] / norm.pdf(29, H, math.sqrt(V)), 5, 0.1)
+# k = 1: P(K=1)=1/n against Poisson
+check("H e^-H = 8.08e-6", H * math.exp(-H), 8.08e-6, 0.005e-6)
+check("e^H/(nH) = 0.1237", math.exp(H) / (n * H), 0.1237, 0.00005)
+check("x = 1/H = 0.0695", 1 / H, 0.0695, 0.00005)
+check("psi(1/H) = 0.1233", psi(1 / H), 0.1233, 0.00005)
+# fig:cyclesratio caption: deviation near x=1
+c3 = cycle_law(1000, 40); H3 = float(harmonic(1000))
+check("n=1000 deviation near x=1 ~13%", max(c3[k] / pois(H3, k) / psi(k / H3) for k in (7, 8)) - 1, 0.13, 0.01)
+check("n=1e6 deviation near x=1 ~6%", max(c6[k] / pois(H, k) / psi(k / H) for k in (14, 15)) - 1, 0.06, 0.01)
+check("H_1000 = 7.49", H3, 7.49, 0.005)
+# harmonic walks
+def ratio(f, n):
+    return math.prod(f(1 / math.sqrt(k)) * math.exp(1 / (2 * k)) for k in range(1, n + 1))
+sincf = lambda u: math.sin(math.sqrt(3) * u) / (math.sqrt(3) * u)
+for n_, a, b in [(10, 0.8466, 0.9122), (100, 0.8406, 0.9082), (1000, 0.8399, 0.9078)]:
+    check(f"sign walk ratio n={n_}", ratio(math.cos, n_), a, 0.00005)
+    check(f"uniform walk ratio n={n_}", ratio(sincf, n_), b, 0.00005)
+psi24 = math.prod(math.cos(2.4 / math.sqrt(k)) * math.exp(2.4 ** 2 / (2 * k)) for k in range(1, 400001))
+check("sign residue at 2.4 = 1.18", psi24, 1.18, 0.006)
+# 2^{K_n}
+for n_, v in [(3, 0.6395), (10, 0.5880), (100, 0.5643), (1000, 0.5617)]:
+    check(f"(n+1)e^-H_n, n={n_}", (n_ + 1) * math.exp(-float(harmonic(n_))), v, 0.00005)
+check("e^-gamma = 0.5615", float(mp.exp(-euler)), 0.5615, 0.00005)
+check("2/e = 0.736", 2 / math.e, 0.736, 0.0005)
+# Dirichlet at s=2
+check("6/pi^2 = 0.608", float(6 / pi ** 2), 0.608, 0.0005)
+check("P(2|N_2)=1/4", float(mp.nsum(lambda m: 6 / (pi ** 2 * (2 * m) ** 2), [1, mp.inf])), 0.25, 1e-12)
+# workshop
+for n_, v in [(10, 0.66), (100, 0.5151), (1000, 0.5015)]:
+    check(f"(n+1)(n+2)/(2n^2), n={n_}", (n_ + 1) * (n_ + 2) / (2 * n_ ** 2), v, 0.00005)
+check_true("E[m^K_n] = binom(n+m-1,m-1)", all(sum(abs(int(stirling1(n_, k))) * m ** k for k in range(n_ + 1)) == math.factorial(n_) * math.comb(n_ + m - 1, m - 1) for n_ in range(1, 9) for m in range(1, 6)))
+pk = lambda k: mp.nsum(lambda m: mp.mpf(2) ** (-(m + 1)) * abs(stirling1(int(m), k)) / mp.factorial(m), [k, 150])
+check("random deck P(K=1)", float(pk(1)), float(log(2) / 2), 1e-12)
+check("random deck P(K=2) = (log 2)^2/4 = 0.1201", float(pk(2)), float(log(2) ** 2 / 4), 1e-12)
+check("(log 2)^2/4 = 0.1201", float(log(2) ** 2 / 4), 0.1201, 0.00005)
+# exercises
+for n_, v in [(10, 0.55718), (100, 0.56348), (1000, 0.56412)]:
+    check(f"sqrt(n) binom(2n,n)/4^n, n={n_}", float(mp.binomial(2 * n_, n_) / 4 ** n_ * sqrt(n_)), v, 0.000005)
+check("1/sqrt(pi) = 0.56419", float(1 / sqrt(pi)), 0.56419, 0.000005)
+Psi2 = float(mp.exp(sum(mp.log(1 + mpf(1) / p) - mpf(1) / p for p in primerange(2, 2 * 10 ** 6))))
+check("Psi(2) = 0.834", Psi2, 0.834, 0.0005)
+s_ = mpf("1.05")
+check("e^-lambda zeta(s)/zeta(2s) at 1.05 = 0.849", float(zeta(s_) / zeta(2 * s_) * mp.exp(-mp.primezeta(s_))), 0.849, 0.0005)
+check("ex v11 bernoulli residue: -sum 1/(j+1)^2 = 1-pi^2/6", -float(mp.nsum(lambda j: 1 / (j + 1) ** 2, [1, mp.inf])), float(1 - pi ** 2 / 6), 1e-12)
 finish()

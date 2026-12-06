@@ -72,4 +72,94 @@ def inner(t2, t3):
     return 3 * 2 * math.pi / math.sqrt(a * a - 1) if a > 1 else 0.0
 num = integrate.dblquad(lambda t3, t2: inner(t2, t3), 0, math.pi, 0, math.pi, epsabs=1e-7)[0] * 4 / (2 * math.pi) ** 3
 check("triple integral numerically", num, W, 2e-3)
+# ---- numbers added in the Volume 1 style rewrite ----
+from math import comb
+Phi = stats.norm.cdf; pdf = stats.norm.pdf
+check("ten coins P(H<=5)", 638 / 1024, 0.623, 5e-4)
+check("ten coins P(H=5)", 252 / 1024, 0.246, 5e-4)
+def coin_D(n):
+    k = np.arange(n + 1); pmf = stats.binom.pmf(k, n, 0.5); cdf = np.cumsum(pmf); x = (2 * k - n) / math.sqrt(n)
+    return max(np.max(np.abs(cdf - Phi(x))), np.max(np.abs(cdf - pmf - Phi(x))))
+for n, v, r in [(2, 0.25, 0.354), (4, 0.1875, 0.375), (10, 0.123, 0.389), (100, 0.0398, 0.398), (1000, 0.0126, 0.399)]:
+    check(f"coin D_{n}", coin_D(n), v, 6e-4 if n < 100 else 6e-5)
+    check(f"coin sqrt(n) D_{n}", math.sqrt(n) * coin_D(n), r, 6e-4)
+check("LLT guess for five heads phi(0)/sqrt(2.5)", pdf(0) / math.sqrt(2.5), 0.252, 5e-4)
+check("Gaussian summand L(1) = E[Z^2; |Z|>1]", 2 * (pdf(1) + 1 - Phi(1)), 0.80, 0.005)
+check("loud summand sqrt3/2", math.sqrt(3) / 2, 0.866, 5e-4)
+check("t = 2pi/sqrt3", 2 * math.pi / math.sqrt(3), 3.63, 5e-3)
+check("cf of loud limit at 2pi/sqrt3", math.cos(math.pi) * math.exp(-(2 * math.pi / math.sqrt(3)) ** 2 / 8), -0.193, 5e-4)
+check("-e^{-pi^2/6}", -math.exp(-math.pi ** 2 / 6), -0.193, 5e-4)
+# inversions n=10
+cnt = np.zeros(46); cnt[0] = 1
+for k in range(1, 11):
+    new = np.zeros(46)
+    for j in range(k): new[j:] += cnt[:46 - j]
+    cnt = new
+pr = cnt / math.factorial(10)
+check("inversions n=10: P(22)", pr[22], 0.0691, 5e-5); check("inversions n=10: P(23)", pr[23], 0.0691, 5e-5)
+check("inversions n=10: variance 2250/72", (2 * 1000 + 300 - 50) / 72, 31.25, 1e-12)
+check("inversions n=10: normal density at 22", pdf((22 - 22.5) / math.sqrt(31.25)) / math.sqrt(31.25), 0.0711, 5e-5)
+check("Berry-Esseen for 10 coins 3.1/sqrt10", 3.1 / math.sqrt(10), 0.98, 5e-3)
+check("Shevtsova for 100 coins", 0.4748 / 10, 0.0475, 1e-4)
+check("1 - Phi(10)", stats.norm.sf(10), 7.6e-24, 0.05e-24)
+# three cells and chi^2 example
+check("chi^2 = 1.6+0.4+0.1", 16 / 10 + 4 / 10 + 4 / 40, 2.1, 1e-12)
+check("P(chi2_2 > 2.1)", stats.chi2.sf(2.1, 2), 0.35, 5e-3)
+check("even die variance for ten rolls", 10 * 4 * 35 / 12, 350 / 3, 1e-12)
+# three dice
+tot = [sum(a) for a in itertools.product(range(1, 7), repeat=3)]
+check("three dice P(S=10)", tot.count(10) / 216, 0.125, 1e-12)
+sd3 = math.sqrt(8.75); check("three dice sigma", sd3, 2.958, 5e-4)
+check("three dice guess at 10", pdf(0.5 / sd3) / sd3, 0.133, 5e-4)
+check("three dice phi(-0.5/sigma)", pdf(0.5 / sd3), 0.3933, 5e-4)
+check("three dice guess at 3", pdf(7.5 / sd3) / sd3, 0.0054, 5e-5)
+check("phi(0)=0.399 and n=4 mass 3/8", comb(4, 2) / 16, 0.375, 1e-12)
+# return probabilities
+def u3(m):
+    n = 2 * m; s_ = 0
+    for i in range(m + 1):
+        for j in range(m + 1 - i):
+            k = m - i - j
+            s_ += math.factorial(n) // (math.factorial(i) ** 2 * math.factorial(j) ** 2 * math.factorial(k) ** 2)
+    return s_ / 6 ** n
+u1 = lambda m: comb(2 * m, m) / 4 ** m
+check("u_2 d=3", u3(1), 0.167, 5e-4); check("u_10 d=1", u1(5), 0.246, 5e-4)
+check("u_10 d=2", u1(5) ** 2, 0.0606, 5e-5); check("u_10 d=3", u3(5), 0.0194, 5e-5)
+for r, v in [(0.9, 2.294), (0.99, 7.089)]:
+    series = sum(r ** (2 * m) * u1(m) for m in range(4000))
+    integral = integrate.quad(lambda t: 1 / (1 - r * math.cos(t)), -math.pi, math.pi, limit=200)[0] / (2 * math.pi)
+    check(f"Green function on the line, r={r} (series)", series, v, 5e-4)
+    check(f"Green function on the line, r={r} (integral)", integral, v, 5e-4)
+# workshop: continuity correction
+check("ten coins P(H<=3)", stats.binom.cdf(3, 10, 0.5), 0.172, 5e-4)
+check("ten coins Phi((3-5)/sigma)", Phi(-2 / math.sqrt(2.5)), 0.103, 5e-4)
+check("ten coins P(H<=4)", stats.binom.cdf(4, 10, 0.5), 0.377, 5e-4)
+check("corrected k=5", Phi(0.5 / math.sqrt(2.5)), 0.624, 5e-4)
+check("0.5/sigma", 0.5 / math.sqrt(2.5), 0.316, 5e-4)
+check("corrected k=3", Phi(-1.5 / math.sqrt(2.5)), 0.171, 5e-4)
+check("100 coins P(H<=50)", stats.binom.cdf(50, 100, 0.5), 0.53979, 5e-6)
+check("100 coins corrected Phi(0.1)", Phi(0.1), 0.53983, 5e-6)
+for n, v in [(10, 0.0027), (100, 0.00027), (1000, 0.000027)]:
+    k = np.arange(n + 1)
+    check(f"max corrected error, {n} coins", np.max(np.abs(stats.binom.cdf(k, n, 0.5) - Phi((k + 0.5 - n / 2) / (math.sqrt(n) / 2)))), v, v * 0.03)
+dist = {0: 1}
+for _ in range(10):
+    nd = {}
+    for s_, c_ in dist.items():
+        for f in (2, 4, 6, 8, 10, 12): nd[s_ + f] = nd.get(s_ + f, 0) + c_
+    dist = nd
+ex60 = sum(c_ for s_, c_ in dist.items() if s_ <= 60) / 6 ** 10; sdd = math.sqrt(350 / 3)
+check("even die P(S<=60)", ex60, 0.2050, 5e-5)
+check("even die plain", Phi(-10 / sdd), 0.177, 5e-4)
+check("even die half-unit", Phi(-9.5 / sdd), 0.190, 5e-4)
+check("even die sigma", sdd, 10.80, 5e-3)
+check("even die half-span", Phi(-9 / sdd), 0.202, 5e-4)
+check("Cauchy P(|C|>1)", 2 * stats.cauchy.sf(1), 0.5, 1e-12)
+# new exercises
+check("two cells chi^2", 25 / (60 * (1 / 6) * (5 / 6)), 3.0, 1e-12)
+check("P(chi2_1 >= 3)", stats.chi2.sf(3, 1), 0.083, 5e-4)
+check("1/(5 pi)", 1 / (5 * math.pi), 0.0637, 5e-5)
+check("two dice sigma", math.sqrt(35 / 6), 2.415, 5e-4)
+check("two dice guess", pdf(0) / math.sqrt(35 / 6), 0.1652, 5e-5)
+check_true("spans 3, 1, 6", [math.gcd(3, 6), math.gcd(math.gcd(2, 5), 3), math.gcd(6, 12)] == [3, 1, 6])
 finish()
