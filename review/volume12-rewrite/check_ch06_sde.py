@@ -132,4 +132,16 @@ D = np.full(100000, 2.0)
 for _ in range(n2):
     D = D * math.exp(-dt2) + math.sqrt(2) * math.sqrt((1 - math.exp(-2 * dt2)) / 2) * rng2.normal(size=D.size)
 check("two particles E D_1^2 (exact OU steps, MC)", float(np.mean(D ** 2)), 4 * e ** -2 + 1 - e ** -2, 0.02)
+# review pass 2: Picard figure caption ("X^2 stays close until about t=3/4"), from the figure's own coordinates
+import re, os
+_fig = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../volume12-random-motion/figures/c06-picard.tex")).read()
+_P = [[tuple(map(float, m)) for m in re.findall(r"\(([-\d.]+),([-\d.]+)\)", l)] for l in _fig.split("\n") if l.count("--") > 50]
+_first = min(x / 10 for (x, y), (_, z) in zip(_P[1], _P[3]) if abs(y - z) / 1.222 > 0.05)
+check("Picard figure: X^2 leaves the solution (by 0.05) near t", _first, 0.75, 0.05)
+# bridge: Poisson rate 2, E N_t^2 = 2t + 4t^2 has slope 2 at 0, while (1/2) f''(0) = 1
+_t = sp.symbols("t")
+check("Poisson E N_t^2 slope at 0", float(sp.diff(2*_t + 4*_t**2, _t).subs(_t, 0)), 2, 1e-12)
+# nonunique exercise: x^{2/3} is 1/2-Hoelder for |x-y| <= 1 (sampled)
+_r = np.random.default_rng(5); _x = _r.uniform(-1, 1, 20000); _y = _x + _r.uniform(-1, 1, 20000)
+check_true("|x^{2/3}-y^{2/3}| <= |x-y|^{1/2} for |x-y|<=1", bool(np.all(np.abs(np.cbrt(_x)**2 - np.cbrt(_y)**2) <= np.abs(_x - _y)**0.5 + 1e-12)))
 finish()

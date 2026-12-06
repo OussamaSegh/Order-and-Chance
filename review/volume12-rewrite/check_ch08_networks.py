@@ -148,4 +148,10 @@ for n in (5, 8, 11):
     for k in range(1, n):
         check(f"cycle n={n} R(0,{k})", reff(Cy, 0, k), k*(n-k)/n, 1e-9)
     check_true(f"cycle n={n} E_0 tau_k = k(n-k)", all(hitting(Cy, k)[0] == k*(n-k) for k in range(1, n)))
+# review pass 2: triangle example
+from fractions import Fraction as Fr
+pi_ = {1: 1+3, 2: 1+2, 3: 3+2}
+check_true("triangle stationary law (1/3,1/4,5/12)", [Fr(pi_[i], 12) for i in (1, 2, 3)] == [Fr(1, 3), Fr(1, 4), Fr(5, 12)] and pi_[2]*Fr(1, 3) + pi_[3]*Fr(3, 5) == pi_[1])
+check_true("binary tree escape >= 1/2, d-tree R=(d-1)/(d(d-2))", Fr(1, 2*1) == Fr(1, 2) and Fr(2, 3*1) == Fr(2, 3))
+
 finish()

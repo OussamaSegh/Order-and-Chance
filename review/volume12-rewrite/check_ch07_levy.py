@@ -112,4 +112,10 @@ check("Frullani rate log 2", mp.quad(lambda g: (1-mp.e**(-g))*mp.e**(-g)/g, [0, 
 check("log 2 printed", mp.log(2), 0.693, 5e-4)
 # compensation figure: (2/3)(eps^{-3/2}-1) jumps above 1e-4
 check("number of jumps above 1e-4", mp.mpf(2)/3*(mp.mpf(10)**6-1), 670000, 5000)
+# review pass 2: exercise ex:v12levyintegrals, 1-e^{-x} >= x/2 on ]0,1]
+check_true("1-e^{-x} >= x/2 on ]0,1]", all(1-mp.e**(-x) >= x/2 for x in [mp.mpf(k)/1000 for k in range(1, 1001)]))
+# think box: compensating drift for x^{-2} dx on ]eps,1] is log(1/eps)
+check("int_eps^1 x * x^-2 dx, eps=1e-3", mp.quad(lambda x: 1/x, [mp.mpf('1e-3'), 1]), mp.log(1000), 1e-10)
+# lamp: P(X_1=0) for the Poisson-clock walk
+check("P(X_1=0) Poisson walk", mp.e**-2*mp.nsum(lambda k: 1/mp.factorial(k)**2, [0, mp.inf]), 0.3085, 5e-5)
 finish()
