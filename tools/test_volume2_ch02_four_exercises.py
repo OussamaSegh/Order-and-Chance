@@ -107,10 +107,10 @@ class TestChapterTwoFourExercises(unittest.TestCase):
             self.assertEqual(text.count(r"\begin{solution}{"+key+"}"),1)
         self.assertIn("when $n=0$, the empty product is $1$",text)
         self.assertIn("2047=23",text)
-        self.assertEqual(text.count(r"\begin{exercise}"),11)
-        self.assertEqual(text.count(r"\end{exercise}"),11)
-        self.assertEqual(text.count(r"\begin{solution}{"),11)
-        self.assertEqual(text.count(r"\begin{hint}{"),11)
+        self.assertEqual(text.count(r"\begin{exercise}"),15)
+        self.assertEqual(text.count(r"\end{exercise}"),15)
+        self.assertEqual(text.count(r"\begin{solution}{"),15)
+        self.assertEqual(text.count(r"\begin{hint}{"),15)
 
 
 if __name__=="__main__":

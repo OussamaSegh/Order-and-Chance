@@ -54,7 +54,7 @@ class TestVolume2Manuscript(unittest.TestCase):
                     self.assertIn("\\idea", body, "Missing discovery note for " + label)
                     self.assertIn("\\writeup", body, "Missing formal proof for " + label)
                 total += len(exercises)
-        self.assertEqual(total, 144, "Preserve all 144 graded exercises and their hints/solutions")
+        self.assertEqual(total, 185, "Preserve all 185 graded exercises and their hints/solutions")
 
     def test_approved_four_part_reading_order(self):
         source = (ROOT / "volume2-integers" / "main.tex").read_text(encoding="utf-8")
@@ -416,7 +416,7 @@ class TestVolume2Manuscript(unittest.TestCase):
                     material, r"Volume~(?:3|4|5|6|7|8|13|14)\b",
                     f"First-route exercise {key} requires a later volume",
                 )
-        self.assertEqual(reviewed, 37, "Keep all current one-star exercise keys audited")
+        self.assertEqual(reviewed, 59, "Keep all current one-star exercise keys audited")
 
     def test_step4_forward_exposition_references_are_curated_previews(self):
         """Forward references in prose remain explicit teaching previews."""

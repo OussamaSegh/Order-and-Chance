@@ -1,4 +1,4 @@
-"""Step 6: independent finite checks for the 144 Volume 2 exercise keys.
+"""Step 6: independent finite checks for the 185 Volume 2 exercise keys.
 
 These tests detect numerical and structural regressions but do not substitute
 for proof review or the printed proof. Run:
@@ -20,7 +20,7 @@ CHAPTERS = [
     "ch09-diophantine", "ch08-continued-fractions",
     "ch10-gaussian-eisenstein", "ch14-characters",
 ]
-EXPECTED_COUNTS = [15, 11, 21, 10, 16, 19, 8, 8, 8, 8, 20]
+EXPECTED_COUNTS = [19, 15, 25, 13, 20, 23, 12, 11, 12, 11, 24]
 
 
 def content(chapter):
@@ -95,10 +95,10 @@ class TestVolume2ExerciseKeys(unittest.TestCase):
                         self.assertIn(r"\tools", solution)
                         self.assertIn(r"\leads", solution)
                 total += len(entries)
-        self.assertEqual(total, 144)
+        self.assertEqual(total, 185)
         self.assertEqual(grade_counts, {
-            r"$\star$": 37,
-            r"$\star\star$": 77,
+            r"$\star$": 59,
+            r"$\star\star$": 96,
             r"$\star\star\star$": 23,
             "Journey": 7,
         })

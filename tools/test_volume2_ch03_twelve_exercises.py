@@ -185,10 +185,10 @@ class TestChapterThreeTwelveExercises(unittest.TestCase):
         self.assertIn(r"$n,k\ge0$",text)
         self.assertIn("Here $e(u)=",text)
         self.assertIn("some nonzero $u$ satisfies $u^t",text)
-        self.assertEqual(text.count(r"\begin{exercise}"),21)
-        self.assertEqual(text.count(r"\end{exercise}"),21)
-        self.assertEqual(text.count(r"\begin{hint}{"),21)
-        self.assertEqual(text.count(r"\begin{solution}{"),21)
+        self.assertEqual(text.count(r"\begin{exercise}"),25)
+        self.assertEqual(text.count(r"\end{exercise}"),25)
+        self.assertEqual(text.count(r"\begin{hint}{"),25)
+        self.assertEqual(text.count(r"\begin{solution}{"),25)
 
 
 if __name__=="__main__":

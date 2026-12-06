@@ -191,10 +191,10 @@ class TestAdvancedChapterThreeExercises(unittest.TestCase):
         self.assertIn("Here $e(u)=\\exp(2\\pi i u)$",text)
         self.assertIn("No later theorem on exponential sums",text)
         self.assertIn("The polynomial $X^t-1$ has at most",text)
-        self.assertEqual(text.count(r"\begin{exercise}"),21)
-        self.assertEqual(text.count(r"\end{exercise}"),21)
-        self.assertEqual(text.count(r"\begin{hint}{"),21)
-        self.assertEqual(text.count(r"\begin{solution}{"),21)
+        self.assertEqual(text.count(r"\begin{exercise}"),25)
+        self.assertEqual(text.count(r"\end{exercise}"),25)
+        self.assertEqual(text.count(r"\begin{hint}{"),25)
+        self.assertEqual(text.count(r"\begin{solution}{"),25)
 
 
 if __name__=="__main__":

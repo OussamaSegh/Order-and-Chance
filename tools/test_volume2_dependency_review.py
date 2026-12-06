@@ -46,8 +46,12 @@ class DependencyReviewChecks(unittest.TestCase):
         # The 2026-12-04 figures pass adds 46 figures with pointer sentences
         # (each written just before its figure, so a forward use) and two
         # pointers to chapter exercises: 406 references, 136 forward uses.
-        self.assertEqual(result['references'], 406)
-        self.assertEqual(result['reviewed_forward_uses'], 136)
+        # The 2026-12-06 Volume 1-style rewrite adds workshops, bridges, 80
+        # figures and 41 exercises. Every new forward use was reread in context
+        # (review/volume2-v1-style/forward-reference-review-2026-12-06.json):
+        # 588 references, 237 forward uses.
+        self.assertEqual(result['references'], 588)
+        self.assertEqual(result['reviewed_forward_uses'], 237)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):
