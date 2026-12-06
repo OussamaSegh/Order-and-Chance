@@ -179,4 +179,8 @@ check("P(dim Sel_3 >= 3) = 0.0215", 1 - sum(pi(3, k) for k in range(3)), 0.0215,
 check("2^r >= 2r averaged: 3/2", 3 / 2, 1 + 1 / (2 * 1), 1e-12)
 check_true("2^r >= 2r at integers 0..30", all(2 ** r >= 2 * r for r in range(31)))
 
+# law figure caption: finite laws against 2 pi_2, n=4 and n=5
+_l4 = {0: 7/16, 2: 35/64, 4: 1/64}; _l5 = {1: 868/1024, 3: 155/1024, 5: 1/1024}
+check("max |P(K_4=k)-2pi_2(k)| below 0.02", max(abs(v - 2 * pi(2, k)) for k, v in _l4.items()), 0.018, 1e-3)
+check("max |P(K_5=k)-2pi_2(k)| below 0.01", max(abs(v - 2 * pi(2, k)) for k, v in _l5.items()), 0.009, 1e-3)
 finish()

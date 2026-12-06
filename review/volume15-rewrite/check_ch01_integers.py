@@ -203,4 +203,9 @@ check("sum floor(30/p)", sum(30 // p for p in primes_upto(30)), 43, 0)
 check("average omega to 30", 43 / 30, 1.43, 5e-3); check("loglog 30", math.log(math.log(30)), 1.22, 5e-3)
 check("squarefree up to 100", sum(isf(n) for n in range(1, 101)), 61, 0)
 check("600/pi^2", 600 / math.pi**2, 60.79, 5e-3); check("bound at 100", 10 + 100 / 9, 21.11, 5e-3)
+# bridge to Chapter 2: the window of 190 integers after 1e6
+from sympy import isprime as _isp
+check("coins expect in ]1e6,1e6+190]", sum(1/math.log(n) for n in range(10**6+1, 10**6+191)), 13.75, 0.005)
+check("primes in ]1e6,1e6+190]", sum(_isp(n) for n in range(10**6+1, 10**6+191)), 14, 0)
+
 finish()

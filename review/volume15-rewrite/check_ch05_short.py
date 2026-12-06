@@ -73,7 +73,7 @@ for p in primes_upto(int(math.isqrt(lo + L * n_int)) + 1):
     st = ((lo + 1 + p - 1) // p) * p
     seg[st - (lo + 1)::p] = False
 counts = seg[:L * n_int].reshape(n_int, L).sum(axis=1)
-check("mean count near 1e9 (V6 Fig 10.2)", counts.mean(), 1.013, 5e-4)
+check("mean count near 1e9 (V6 Fig 10.7)", counts.mean(), 1.013, 5e-4)
 check("variance of the count near 1e9", counts.var(), 0.79, 5e-3)
 
 # ---------- V(X,H) at X = 10^8 ----------

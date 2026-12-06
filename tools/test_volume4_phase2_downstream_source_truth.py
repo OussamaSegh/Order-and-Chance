@@ -81,7 +81,8 @@ class TestDownstreamSourceTruth(unittest.TestCase):
         self.assertNotIn("Cayley's formula again (Volume~4, Chapter~12)", spectral)
         self.assertIn("Cayley's formula, now recovered", spectral)
         self.assertIn("general-filtration martingale convergence theorem of Volume~11", euler)
-        self.assertIn("finite interval partitions", euler)
+        # The solution rests on Volume 11 alone; it no longer leans on Volume 4, Theorem 11.12.
+        self.assertNotIn("Volume~4, Theorem~11.12", euler)
         self.assertIn("Volume~11, Theorem~9.2", logcorr)
         self.assertIn("restricted finite-interval-partition case", logcorr)
 

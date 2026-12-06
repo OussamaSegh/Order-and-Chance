@@ -95,4 +95,9 @@ if len(sys.argv) > 1:
 if len(sys.argv) > 2:
     t = open(sys.argv[2]).read(); v = float(re.search(r"= ([\d.]+)", t).group(1))
     check("1 followed by 1 among the first 1e8 primes ~ 18%", v, 0.18, 0.006)
+# pass 2: ex:v15-13-1 and ex:v15-13-2
+_r = np.sqrt(0.25 + z[:2] ** 2)
+check("two-wave minimum 0.474", 1 - np.sum(2 / _r), 0.474, 5e-4)
+check("Gaussian tail Phi(-1/sqrt V) = 0.0056", special.ndtr(-1 / math.sqrt(V)), 0.0056, 5e-5)
+check("1/sqrt V = 2.54", 1 / math.sqrt(V), 2.54, 5e-3)
 finish()

@@ -117,4 +117,9 @@ for k, ov in [(1, 1), (2, 12), (3, 8640), (4, 870912000)]:
     check(f"overshoot (k^2)!/g_k k={k}", G(2 * k + 1) / G(k + 1) ** 2, ov, 1e-6 * ov)
 check("G(7)", G(7), 34560, 1e-6); check("G(9)", G(9), 125411328000, 1e-3)
 check("c10:ex:smooth k=2 y=2", sum((r + 1) ** 2 * 2.0 ** -r for r in range(200)), 12, 1e-12)
+# exercises ex:v15-10-1 and ex:v15-10-3
+check("local factor of a_3 at 2", 0.5 ** 9 * sum(comb(r + 2, 2) ** 2 * 0.5 ** r for r in range(400)), 13 / 64, 1e-12)
+_eg = math.exp(0.5772156649015329)
+check("GHK matrix size, T=1e6, y=100", math.log(1e6) / (_eg * math.log(100)), 1.68, 5e-3)
+check("GHK matrix size, T=1e6, y=1000", math.log(1e6) / (_eg * math.log(1000)), 1.12, 5e-3)
 finish()

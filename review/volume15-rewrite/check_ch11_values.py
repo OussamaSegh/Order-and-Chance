@@ -141,4 +141,7 @@ check("height where 1/2 loglog T = 1.96 (log10)", math.log10(math.exp(math.exp(2
 check("1/2 loglog 1e100", 0.5 * math.log(100 * math.log(10)), 2.72, 5e-3); check("its sqrt", math.sqrt(0.5 * math.log(100 * math.log(10))), 1.65, 5e-3)
 check("e^6", math.exp(6), 403.4, 0.05); check("e^6/log 10", math.exp(6) / math.log(10), 175.2, 0.05)
 check("ch12 random count", 5050 * 25 * 24 * 23 / (101 * 100 * 99), 70, 0.5)
+# exercise c11:ex:lognormal
+check("share of E e^{2G} on G<=0", norm.cdf(-2 * math.sqrt(V6)), 0.011, 5e-4)
+check("share of E e^{4G} on G<=0", norm.cdf(-4 * math.sqrt(V6)), 2e-6, 5e-7)
 finish()

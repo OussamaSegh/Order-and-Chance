@@ -125,4 +125,10 @@ try:
         print("   set FULL=1 to recompute the workshop counts near the 100000th zero (about 8 minutes)")
 except ImportError:
     print("   mpmath missing: zero checks skipped")
+# exercise ex:v15-09-3: r*r*r
+import mpmath as _mp
+def _tent(t): return max(0.0, 1 - abs(t))
+for _a, _v in [(0, 0.75), (0.5, 0.5), (1, 0.125), (1.6, 0.0)]:
+    _pts = sorted({_a - 0.5, _a + 0.5} | {c for c in (-1, 0, 1) if _a - 0.5 < c < _a + 0.5})
+    check(f"(r*r*r)({_a})", float(_mp.quad(_tent, _pts)), _v, 1e-9)
 finish()
