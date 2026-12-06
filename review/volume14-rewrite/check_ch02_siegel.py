@@ -85,4 +85,9 @@ for p0 in primes_upto(N):
     while q0 <= N: tot[res[q0 % 163]] += l0; q0 *= p0
 check("psi(1e7,chi_163)", tot[1] - tot[-1], 9683, 1)
 check("residue total", tot[1], 5004104, 1); check("non-residue total", tot[-1], 4994420, 1)
+# ex:v14-extra-02-4 (tail and final interval)
+_tail = math.pi / 4 - sum(c4(n) / n for n in range(1, 20))
+check_true("0 < tail after 19 < 1/21 < 0.0477", 0 < _tail < 1 / 21 < 0.0477)
+check_true("0.76 < pi/4 < 0.764+0.0477 < 0.812", 0.76 < math.pi / 4 < 0.764 + 0.0477 < 0.812)
+check_true("partial sum through 19 < 0.764", sum(c4(n) / n for n in range(1, 20)) < 0.764)
 finish()

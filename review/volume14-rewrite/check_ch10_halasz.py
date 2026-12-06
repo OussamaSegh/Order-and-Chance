@@ -138,4 +138,9 @@ check("(3333)_5", 3 * 156, 468, 0)
 check("(1300)_5", 125 + 3 * 25, 200, 0)
 check("(110)_3", 9 + 3, 12, 0)
 
+# bridge to Chapter 11 (second review): {1..10} and ten powers of two
+A10 = range(1, 11); Q10 = [2 ** i for i in range(10)]
+check("|A+A| for {1..10}", len({a + b for a in A10 for b in A10}), 19, 0)
+check("|Q+Q| for 1,2,...,512", len({a + b for a in Q10 for b in Q10}), 55, 0)
+
 finish()

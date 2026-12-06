@@ -212,4 +212,8 @@ S2 = abs(np.sum(lam6 * np.exp(2j * np.pi * ((nn * math.sqrt(2)) % 1))))
 S3 = abs(np.sum(lam6 * np.exp(2j * np.pi * ((nn % 3) / 3))))
 check("|S(sqrt 2)| at 1e6", S2, 803, 1); check("|S(1/3)|/1e5 at 1e6", S3 / 1e5, 5, 0.01)
 check_true("|S(1/3)| about psi(N)/2", abs(S3 / lam6.sum() - 0.5) < 0.001)
+# average x/Q^2 + x^{5/6}/Q + sqrt x is within logs of sqrt x exactly for x^{1/3} <= Q <= sqrt x
+_x = 1e12
+check_true("x^{5/6}/Q <= sqrt x at Q=x^{1/3}", _x**(5/6) / _x**(1/3) <= _x**0.5 * 1.0000001)
+check_true("x^{5/6}/Q > 10 sqrt x at Q=x^{1/4}", _x**(5/6) / _x**0.25 > 10 * _x**0.5)
 finish()
