@@ -50,3 +50,14 @@ These portraits were downloaded from Wikimedia Commons on 4 December 2026 (Einst
 | `hecke.jpg` | Erich Hecke (1887–1947). Mathematisches Forschungsinstitut Oberwolfach, photo 9258, credited to Konrad Jacobs. His operators of 1937 turn the multiplicativity of $\tau$ into linear algebra. [File:Erich Hecke.jpg](https://commons.wikimedia.org/wiki/File:Erich_Hecke.jpg). | [CC BY-SA 2.0 de](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 291×400 | `5a5d6a4bad38ee80fdf27c7906e38c02e580fd3d8ea603cbfc98b24d23f59470` |
 
 The share-alike terms apply to the Creative Commons photographs above, not to the text of the book.
+
+## Portraits added on 6 December 2026
+
+Fetched from Wikimedia Commons. Files taller than 900 pixels were scaled down to 900 pixels tall, and PNG or GIF originals were saved as JPEG. Nothing else was edited.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `turan.jpg` | Pál Turán (1910–1976), Leipzig, 29 September 1955. Bundesarchiv, Bild 183-33149-0001. CC BY-SA 3.0 DE. [File:Bundesarchiv Bild 183-33149-0001, Leipzig, Universität, Professor Turan.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-33149-0001,_Leipzig,_Universität,_Professor_Turan.jpg). | CC BY-SA 3.0 DE | 597×800 | `d35060104c585b08a9677358446230ee1649dfeb01a1bf9d57293fce7b00858d` |
+| `cramer.jpg` | Harald Cramér (1893–1985), 22 November 1951. Photographer unknown, *Svenska Dagbladet*. Public domain, via Wikimedia Commons. [File:Harald Cramér.jpg](https://commons.wikimedia.org/wiki/File:Harald_Cramér.jpg). | Public domain (PD-Sweden-photo) | 361×486 | `ecf58d21cb8231e7edc1b7de037f98cbffa6cbb9f2a01b251afd84e92d3f0c45` |
+| `littlewood.jpg` | John Edensor Littlewood (1885–1977), 1905. Photograph credited to Stearn, *The Illustrated London News*. Public domain, via Wikimedia Commons. [File:John Edensor Littlewood (The Illustrated London News, 1905).png](https://commons.wikimedia.org/wiki/File:John_Edensor_Littlewood_(The_Illustrated_London_News,_1905).png). | Public domain | 526×517 | `a03fc82596e03cae32fe6bb016895f7e8b2347d2842f31ada0b161058b35c7da` |
+| `vandercorput.jpg` | Johannes van der Corput (1890–1975), 1932 or earlier. Photographer unknown. Public domain, via Wikimedia Commons. [File:Johannes van der Corput.jpg](https://commons.wikimedia.org/wiki/File:Johannes_van_der_Corput.jpg). | Public domain (PD-EU-no author disclosure) | 330×325 | `675fb96ffa153e40c04a1c4852737418ad86cca5f360e048488b1716b538be28` |

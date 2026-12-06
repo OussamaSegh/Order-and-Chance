@@ -31,7 +31,7 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch06-clt
 # Not a new sign-off.
 # 2026-11-28 round 5: the clip of Q^2 is the sum of two monotone clips.
 # Not a new sign-off.
-SHA="5c46119bf9b953c4191c63695f5fd8bcf94eee59"
+SHA="4e961e2fdff05a3e116eb25dcd51c974af5308e0"
 PROOFS="prop:modes prop:cdf thm:slln4 thm:gc lem:diffint prop:cfexamples thm:cfconv thm:inversion lem:normalsum thm:lindeberg cor:clt thm:local prop:cyclebern thm:gaussvec".split()
 EX="ex:slutsky ex:confidence ex:delta ex:cauchyclt ex:poissonhalf ex:returns ex:thirdmoment ex:cyclesclt c06:ex:sixes c06:ex:uniformcf c06:ex:localp".split()
 
