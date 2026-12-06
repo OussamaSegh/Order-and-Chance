@@ -49,8 +49,9 @@ class DependencyReviewChecks(unittest.TestCase):
         # The 2026-12-06 Volume 1-style rewrite adds workshops, bridges, 80
         # figures and 41 exercises. Every new forward use was reread in context
         # (review/volume2-v1-style/forward-reference-review-2026-12-06.json):
-        # 588 references, 237 forward uses.
-        self.assertEqual(result['references'], 588)
+        # 588 references, 237 forward uses. The portrait captions add one
+        # backward pointer (Eisenstein to ch:reciprocity): 589 references.
+        self.assertEqual(result['references'], 589)
         self.assertEqual(result['reviewed_forward_uses'], 237)
         self.assertIn('no automatic', result['scope'])
 
