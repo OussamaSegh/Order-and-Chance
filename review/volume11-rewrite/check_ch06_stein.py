@@ -185,4 +185,18 @@ check("P(S>=80 of 100)", binom.sf(79, 100, .5) * 1e10, 5.6, 0.05)
 check("P(Z>=6)", norm.sf(6) * 1e10, 9.9, 0.05)
 check_true("0.3 / 5.6e-10 is about five hundred million", 4.5e8 < 0.3 / binom.sf(79, 100, .5) < 5.5e8)
 check("I(0.8)", 0.8 * math.log(1.6) + 0.2 * math.log(0.4), 0.193, 0.0005)
+# pass 3: Le Cam vs Chen-Stein for Binomial(100, 0.02), closing Chapter 5's question
+from scipy.stats import binom as _binom, poisson as _poisson
+_k = np.arange(0, 101)
+_tv = 0.5 * np.abs(_binom.pmf(_k, 100, 0.02) - _poisson.pmf(_k, 2)).sum() + 0.5 * _poisson.sf(100, 2)
+check("TV Bin(100,.02) vs Po(2)", _tv, 0.0046, 0.00005)
+check("Chen-Stein 2(1-e^-2)/100", 2 * (1 - math.exp(-2)) / 100, 0.017, 0.0005)
+check("Le Cam 100*0.02^2", 100 * 0.02 ** 2, 0.04, 1e-12)
+# pass 3: ex:headruns rewritten (n = 10^6, workshop bound)
+for _r, _lam, _e, _b in [(19, 0.9537, 0.3853, 2.3e-5), (20, 0.4768, 0.6207, 7.6e-6)]:
+    _L = 2.0 ** -_r + (10 ** 6 - _r) * 2.0 ** (-_r - 1)
+    check("headruns lambda r=%d" % _r, _L, _lam, 0.00005)
+    check("headruns e^-lambda r=%d" % _r, math.exp(-_L), _e, 0.00005)
+    check("headruns bound r=%d" % _r, (1 - math.exp(-_L)) * (_r + 1) * 2.0 ** -_r * 1e6, _b * 1e6, 0.05 * _b * 1e6)
+check("headruns 1-0.3853", 1 - math.exp(-(2.0 ** -19 + (10 ** 6 - 19) * 2.0 ** -20)), 0.6147, 0.00005)
 finish()

@@ -152,4 +152,14 @@ check_true("series tail: McDiarmid needs m>=1.06e5", 2 * math.exp(-106000 * 1e-4
 check("E N_1 (Kac)", 4 * integrate.quad(rho, 0, 1, args=(1,))[0], 1.0, 1e-6)
 check("E N_2 (Kac)", 4 * integrate.quad(rho, 0, 1, args=(2,), limit=200)[0], 1.297, 0.0005)
 
+# four residues from two (mod 3)
+Zc = Counter(sum(1 for v in (x, y, (x + y) % 3, (x + 2 * y) % 3) if v == 0) for x in range(3) for y in range(3))
+check_true("four residues: Z=1 eight times, Z=4 once", Zc == Counter({1: 8, 4: 1}))
+pairs_ok = all(Counter(((f(x, y)), g(x, y)) for x in range(3) for y in range(3)) == Counter({(u, v): 1 for u in range(3) for v in range(3)})
+               for f, g in itertools.combinations([lambda x, y: x, lambda x, y: y, lambda x, y: (x + y) % 3, lambda x, y: (x + 2 * y) % 3], 2))
+check_true("four residues pairwise independent", pairs_ok)
+EZ = F(8, 9) + F(4, 9); VZ = F(8, 9) + F(16, 9) - EZ ** 2
+check_true("four residues: mean 4/3, variance 8/9 = binomial", EZ == F(4, 3) and VZ == F(8, 9) == 4 * F(1, 3) * F(2, 3))
+check_true("binomial(4,1/3) law", [math.comb(4, k) * 2 ** (4 - k) for k in range(5)] == [16, 32, 24, 8, 1])
+
 finish()
