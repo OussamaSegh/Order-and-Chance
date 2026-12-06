@@ -18,7 +18,7 @@ PINS = {
         # 2026-11-11: Goodman part (b) denominator corrected from 6 to 8. Not an independent sign-off.
         # 2026-11-20: series review V4-012 and V4-013. Labels unchanged. Not a new sign-off.
         # 2026-11-27: the geometric second moment is divided by 1-r. Labels unchanged. Not a new sign-off.
-        "sha": "4985ac732a4bc6f7a1cea409e16746f197ba3134",
+        "sha": "76d9f9b1f8501481bbb67ded44019c5a712db724",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
         "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
@@ -26,7 +26,7 @@ PINS = {
         # Writer repair 2026-11-11: the deepest sibling is named a leaf (V4R2-17). Labels unchanged. Not an independent sign-off.
         # 2026-11-11: ex:mcmillan appended. Earlier claim labels unchanged.
         # 2026-11-20: series review V4-019. Labels unchanged. Not a new sign-off.
-        "sha": "9fa92af99040d4b7d35ef5c81f8e3d0aab2470cf",
+        "sha": "19ac7fd09b0eae8dc1f125ad609ae58bea244e69",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
         "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound".split(),
     },

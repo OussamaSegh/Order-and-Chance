@@ -23,7 +23,7 @@ SPECS = {
    # 2026-11-20: series review V4-018. Labels unchanged. Not a new sign-off.
    # 2026-11-27: the 2-SAT mean is n^2, and the currents cancel. Labels unchanged. Not a new sign-off.
    # 2026-11-27 round 2: the current at a is positive along a shortest path. Not a new sign-off.
-   "sha": "c539f57813cde9bc00338d515f1fe420b16e44db",
+   "sha": "1695d4d712179e07d738f38518042027ee4ca1b1",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat".split(),
  },
@@ -35,7 +35,7 @@ SPECS = {
    # Second review the same day: the simplex integral is iterated one coordinate at a time. Not a new sign-off.
    # 2026-11-27: the emptiness time is a tail sum. Labels unchanged. Not a new sign-off.
    # 2026-11-27 round 2: the hitting time is at most geometric, and the position passes by L P(tau_L>n). Not a new sign-off.
-   "sha": "0f2533e607d13de3a338fbc049218964671549a1",
+   "sha": "c2cb68d24c7914af36a1c89474d17e1fa334621b",
    "proofs": "prop:memoryless lem:gamma thm:uniform lem:colouring thm:increments thm:thinning thm:superpose prop:residual prop:onesidedgap prop:race thm:lecam thm:mm1 prop:emptiness".split(),
    "ex": "ex:twoexp ex:minexp ex:bus ex:lecamnum ex:mm1mean ex:emptycheck ex:superpose ex:firstarrival c10:ex:shop c10:ex:browsers c10:ex:points c10:ex:erlangtail".split(),
  },

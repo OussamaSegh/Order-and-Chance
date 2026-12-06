@@ -58,7 +58,9 @@ class DependencyReviewChecks(unittest.TestCase):
         # ch:gaussian (all backward from the back matter): 601 references.
         # Moving the Euclid squares figure after the slowest-pair example (layout fix)
         # makes its in-text mention one more reviewed forward use: 243.
-        self.assertEqual(result['references'], 601)
+        # Round 2 points seven exercise notes at their sections (Bertrand twice,
+        # lifting, chord, factoring, Vieta, the boundary series), all backward: 608.
+        self.assertEqual(result['references'], 608)
         self.assertEqual(result['reviewed_forward_uses'], 243)
         self.assertIn('no automatic', result['scope'])
 
