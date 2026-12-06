@@ -51,8 +51,10 @@ class DependencyReviewChecks(unittest.TestCase):
         # (review/volume2-v1-style/forward-reference-review-2026-12-06.json):
         # 588 references, 237 forward uses. The portrait captions add one
         # backward pointer (Eisenstein to ch:reciprocity): 589 references.
-        self.assertEqual(result['references'], 589)
-        self.assertEqual(result['reviewed_forward_uses'], 237)
+        # Loop 2 (same day) adds figure pointers for five unreferenced figures
+        # and other backward citations: 597 references, 242 forward uses.
+        self.assertEqual(result['references'], 597)
+        self.assertEqual(result['reviewed_forward_uses'], 242)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):
