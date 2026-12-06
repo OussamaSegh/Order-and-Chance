@@ -5,11 +5,22 @@ What counts progressions of length four,\\
 and can it find them among the primes, which have density zero?
 \end{center}
 
-On 9 April 2004 the \emph{Annals of Mathematics} received a paper by Ben Green, then twenty-seven, and Terence Tao, twenty-eight, with a title that said everything: \emph{The primes contain arbitrarily long arithmetic progressions}. Progressions of primes had been hunted for centuries, $3,5,7$, then $5,11,17,23,29$, then longer and longer ones found by computer; in 2010 a PlayStation~3 belonging to Benoît Perichon, running the volunteer project PrimeGrid, found $26$ primes in progression, and the record today has $27$ terms. But that progressions of \emph{every} length exist had been out of reach. Van der Corput's theorem of 1939 gave length three; nothing was known for length four.
+Here are five primes: $5,11,17,23,29$. Each is $6$ more than the one before. Here are six: $7,37,67,97,127,157$, each $30$ more than the one before. Figure~\ref{c13:fig:progressions} marks them among all the primes below $160$. Try to find six primes in progression with a step smaller than $30$. You will not find any. The workshop at the end of the chapter shows why, and the reason turns out to be the first step of the proof that such progressions exist for every length.
 
-The primes have density zero, so Szemerédi's theorem (Theorem~\ref{thm:szemeredi}) does not apply to them. Green and Tao's idea was to make it apply. They found a weight $\nu$ that is much larger than the primes, so that the primes have positive density relative to it, yet behaves like the constant function $1$ in every way that matters for counting progressions. They then proved that Szemerédi's theorem holds for dense subsets of such ``pseudorandom'' weights. The weight came from the truncated divisor sums of Goldston and Yıldırım (Chapter~\ref{ch:gpy}), and the notion of ``every way that matters'' came from the norms Timothy Gowers had introduced in 2001 for his new proof of Szemerédi's theorem. Tao received the Fields Medal in 2006, in part for this work.
+\begin{figure}[ht]
+\centering
+\fig{c13-progressions}
+\caption{Two progressions of primes. Ticks mark every prime below $160$. Top: five primes with step $6$. Bottom: six primes with step $30$. The steps are multiples of $6$ and of $30$ for a reason, and the workshop finds it.}
+\label{c13:fig:progressions}
+\end{figure}
 
-This chapter develops the Gowers norms and proves their basic property, the generalized von Neumann theorem: they control the count of arithmetic progressions. We prove the inverse theorem for the $U^2$ norm and show by an explicit example why the $U^3$ norm is needed for progressions of length four. We then describe the architecture of the Green--Tao proof, proving its arithmetic ingredient (the $W$-trick) and quoting the rest, and compare the counts of prime progressions with the asymptotic formula that Green, Tao and Tamar Ziegler eventually proved.
+Progressions of primes have been hunted for centuries, and computers keep finding longer ones. In 2010 a PlayStation~3 belonging to Benoît Perichon, running the volunteer project PrimeGrid, found $26$ primes in progression. PrimeGrid found $27$ in 2019. A search finds one progression at a time, though. Van der Corput proved in 1939 that there are infinitely many progressions of three primes. Nobody could do the same for four.
+
+On 9 April 2004 the \emph{Annals of Mathematics} received a paper by Ben Green, then twenty-seven, and Terence Tao, twenty-eight. Its title says everything: \emph{The primes contain arbitrarily long arithmetic progressions}. Tao received the Fields Medal in 2006, in part for this work.
+
+The primes have density zero, so Szemerédi's theorem (Theorem~\ref{thm:szemeredi}) does not apply to them. Green and Tao made it apply. They found a weight $\nu$, much larger than the primes, so that the primes have positive density relative to $\nu$. Yet $\nu$ behaves like the constant function $1$ in every way that matters for counting progressions. They then proved Szemerédi's theorem for dense subsets of such weights. The weight came from the truncated divisor sums of Goldston and Yıldırım (Chapter~\ref{ch:gpy}). The meaning of ``every way that matters'' came from the norms Timothy Gowers introduced in 1998 and 2001 for his new proof of Szemerédi's theorem.
+
+The chapter needs three things. First, a number that says whether a function looks random to progressions of length $k$. That number is the Gowers norm $U^{k-1}$, and we compute it for a set of three residues modulo $7$ before we define it. Second, a proof that the norm really controls the count of progressions: the generalized von Neumann theorem. Third, a way to make the primes look random: the $W$-trick and the weight $\nu$. We prove the first two in full and the $W$-trick too. The rest of the Green--Tao proof rests on two deep theorems, which we state and use.
 
 \begin{reminder}[from Chapters~\ref{ch:siegel}, \ref{ch:gpy} and~\ref{ch:roth}]
 \emph{Siegel--Walfisz} (Corollary~\ref{cor:sw}). For fixed $q$ and $(a,q)=1$, $\psi(x;q,a)=\frac x{\varphi(q)}+o(x)$.
@@ -17,10 +28,41 @@ This chapter develops the Gowers norms and proves their basic property, the gene
 \emph{Counting with Fourier analysis} (Lemma~\ref{lem:count3}) and \emph{Szemerédi's theorem} (Theorem~\ref{thm:szemeredi}).
 \end{reminder}
 
-Throughout, $N$ is a prime, $\Z_N=\Z/N\Z$, $\mathbb E_{x}$ is the average over $x\in\Z_N$, and all functions are complex valued on $\Z_N$. We write $\mathcal C z=\bar z$ for complex conjugation, $|\omega|=\omega_1+\dots+\omega_k$ for $\omega\in\{0,1\}^k$, and $\omega\cdot h=\sum_i\omega_ih_i$.
+Throughout, $N$ is a prime, $\Z_N=\Z/N\Z$, $\mathbb E_{x}$ is the average over $x\in\Z_N$, and all functions are complex valued on $\Z_N$. We write $\mathcal C z=\bar{z}$ for complex conjugation, $|\omega|=\omega_1+\dots+\omega_k$ for $\omega\in\{0,1\}^k$, and $\omega\cdot h=\sum_i\omega_ih_i$.
 
 \section{The Gowers norms}
 
+A three-term progression $x,x+d,x+2d$ is a solution of $a+c=2b$. A parallelogram $x,\ x+h_1,\ x+h_2,\ x+h_1+h_2$ is a solution of $a+b=c+d$. Counting parallelograms inside a set turns out to be the right first test of randomness. Here is the count for two sets of the same size.
+
+\begin{examplex}[parallelograms in two sets of three residues]\label{c13:eg:parallelograms}
+Take $N=7$, $A=\{1,2,4\}$ (the nonzero squares modulo $7$) and $B=\{0,1,2\}$. For each set, count the triples $(x,h_1,h_2)\in\Z_7^3$ whose four corners $x$, $x+h_1$, $x+h_2$, $x+h_1+h_2$ all lie in the set.
+
+Put $a=x$, $b=x+h_1+h_2$, $c=x+h_1$, $d=x+h_2$. Then $a+b=c+d$. Conversely, a quadruple in the set with $a+b=c+d$ gives back $x=a$, $h_1=c-a$, $h_2=d-a$. So we are counting solutions of $a+b=c+d$. Let $r(s)$ be the number of ordered pairs with $a+b=s$. The answer is $\sum_sr(s)^2$.
+
+For $A$ the sums are $1+1=2$, $1+2=3$, $1+4=5$, $2+2=4$, $2+4=6$, $4+4=8\equiv1$, and the six sums with the order reversed. So $r(0),\dots,r(6)$ are $0,1,1,2,1,2,2$, and $\sum_sr(s)^2=15$. For $B$ they are $1,2,3,2,1,0,0$, and $\sum_sr(s)^2=19$. Figure~\ref{c13:fig:sums} draws both.
+
+So $15$ of the $343$ triples give a parallelogram inside $A$, and $19$ give one inside $B$. The $15$ for $A$ are all flat: $h_1=0$ or $h_2=0$, which gives $9+9-3=15$. The interval $B$ has four more, because $0+2=1+1$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c13-sums}
+\caption{How often each $s\in\Z/7$ is a sum $a+b$ of two elements. Left, the squares $\{1,2,4\}$: the sums spread out, and the sum of squares of the bar heights is $15$. Right, the interval $\{0,1,2\}$: the sums pile up in the middle, and the total is $19$. More piling up means more parallelograms.}
+\label{c13:fig:sums}
+\end{figure}
+
+A random set of density $\alpha$ would have about $\alpha^4$ of all triples. Here $\alpha^4=81/2401\approx0.034$, and $15/343\approx0.044$, $19/343\approx0.055$. The flat parallelograms push both counts up at this tiny size. Still the interval is the more structured set, and the count sees it.
+
+For a complex function $f$ we replace ``all four corners in the set'' by a product. The corners with an odd number of steps get a complex conjugate. Figure~\ref{fig:v14-extra-13-a} shows one term.
+
+\begin{figure}[ht]
+\centering
+\fig{c13-square}
+\caption{One term of the $U^2$ norm, with $x=1$, $h_1=2$, $h_2=3$ in $\Z/7$. The values at the even corners $x$ and $x+h_1+h_2$ appear plain; those at the odd corners are conjugated. The two diagonals have the same sum, $1+6=3+4$. For a linear phase $f(x)=e(\xi x/N)$ the four factors cancel exactly.}
+\label{fig:v14-extra-13-a}
+\end{figure}
+
+% PORTRAIT: Timothy Gowers — the norms of this chapter are his, introduced for his proof of Szemerédi's theorem.
 \begin{definition}\label{def:gowers}
 For $h\in\Z_N$ let $\Delta_hf(x)=f(x+h)\overline{f(x)}$. Let $\|f\|_{U^1}=|\mathbb E_xf(x)|$, and for $k\ge2$
 \[
@@ -28,16 +70,18 @@ For $h\in\Z_N$ let $\Delta_hf(x)=f(x+h)\overline{f(x)}$. Let $\|f\|_{U^1}=|\math
 \]
 \end{definition}
 
-By induction on $k$ the right side is a non-negative real number, so the definition makes sense, and unfolding it gives the \emph{cube formula}
+By induction on $k$ the right side is a non-negative real number, so the definition makes sense. Unfolding it gives the \emph{cube formula}
 \begin{equation}\label{eq:cube}
-\|f\|_{U^k}^{2^k}=\mathbb E_{x,h_1,\dots,h_k}\prod_{\omega\in\{0,1\}^k}\mathcal C^{|\omega|}f(x+\omega\cdot h):
+\|f\|_{U^k}^{2^k}=\mathbb E_{x,h_1,\dots,h_k}\prod_{\omega\in\{0,1\}^k}\mathcal C^{|\omega|}f(x+\omega\cdot h).
 \end{equation}
-indeed, if \eqref{eq:cube} holds for $k-1$, then $\|\Delta_hf\|_{U^{k-1}}^{2^{k-1}}$ is the average over $x,h_1,\dots,h_{k-1}$ of the product of $\mathcal C^{|\omega'|}\bigl(f(x+h+\omega'\cdot h')\overline{f(x+\omega'\cdot h')}\bigr)$ over $\omega'\in\{0,1\}^{k-1}$, which is \eqref{eq:cube} with $h_k=h$. The norm averages $f$ over the vertices of a $k$-dimensional parallelepiped, conjugating at the odd vertices (Figure~\ref{fig:cube}). In particular $\|\bar f\|_{U^k}=\|f\|_{U^k}$ and $\|f\|_{U^k}\le\max|f|$.
+To see it, suppose \eqref{eq:cube} holds for $k-1$. Then $\|\Delta_hf\|_{U^{k-1}}^{2^{k-1}}$ is the average over $x,h_1,\dots,h_{k-1}$ of the product of $\mathcal C^{|\omega'|}\bigl(f(x+h+\omega'\cdot h')\overline{f(x+\omega'\cdot h')}\bigr)$ over $\omega'\in\{0,1\}^{k-1}$. That is \eqref{eq:cube} with $h_k=h$.
+
+So the norm averages $f$ over the corners of a $k$-dimensional parallelepiped, conjugating at the odd corners (Figure~\ref{fig:cube}). For $f=\mathbf1_A$ and $k=2$ the conjugates do nothing, and $\|\mathbf1_A\|_{U^2}^4$ is the proportion of parallelograms inside $A$. In the example above, $\|\mathbf1_A\|_{U^2}^4=15/343$ and $\|\mathbf1_B\|_{U^2}^4=19/343$. Two facts can be read off \eqref{eq:cube} at once: $\|\bar{f}\|_{U^k}=\|f\|_{U^k}$, and $\|f\|_{U^k}\le\max|f|$.
 
 \begin{figure}[ht]
 \centering
 \fig{ch13-cube}
-\caption{The eight terms of $\|f\|_{U^3}^8$: the values of $f$ at the vertices of the parallelepiped spanned by $h_1,h_2,h_3$ at $x$, conjugated at the vertices with an odd number of $h_i$ (rust).}
+\caption{The eight terms of $\|f\|_{U^3}^8$: the values of $f$ at the corners of the parallelepiped spanned by $h_1,h_2,h_3$ at $x$. The corners reached by an odd number of steps (rust) are conjugated.}
 \label{fig:cube}
 \end{figure}
 
@@ -45,33 +89,67 @@ indeed, if \eqref{eq:cube} holds for $k-1$, then $\|\Delta_hf\|_{U^{k-1}}^{2^{k-
 $\|f\|_{U^1}\le\|f\|_{U^2}\le\|f\|_{U^3}\le\cdots$.
 \end{lemma}
 \begin{proof}
-For $k=1$: $\|f\|_{U^2}^4=\mathbb E_h|\mathbb E_x\Delta_hf(x)|^2\ge|\mathbb E_{h,x}f(x+h)\overline{f(x)}|^2=|\mathbb E f|^4$. If $\|g\|_{U^{k-1}}\le\|g\|_{U^k}$ for every $g$, then by the Cauchy--Schwarz inequality
+\emph{First step.} Since $\|g\|_{U^1}^2=|\mathbb E g|^2$,
+\[
+\|f\|_{U^2}^4=\mathbb E_h|\mathbb E_x\Delta_hf(x)|^2\ge|\mathbb E_{h,x}f(x+h)\overline{f(x)}|^2=|\mathbb E f|^4.
+\]
+\emph{Induction.} Suppose $\|g\|_{U^{k-1}}\le\|g\|_{U^k}$ for every $g$. Apply it to $g=\Delta_hf$, and then the Cauchy--Schwarz inequality $\mathbb E_hX_h^2\ge(\mathbb E_hX_h)^2$:
 \[
 \|f\|_{U^{k+1}}^{2^{k+1}}=\mathbb E_h\|\Delta_hf\|_{U^k}^{2^k}\ge\mathbb E_h\|\Delta_hf\|_{U^{k-1}}^{2^k}\ge\Bigl(\mathbb E_h\|\Delta_hf\|_{U^{k-1}}^{2^{k-1}}\Bigr)^2=\|f\|_{U^k}^{2^{k+1}}.
 \]
 \end{proof}
 
-For $k\ge2$, $\|\cdot\|_{U^k}$ is a norm: this follows from the Gowers--Cauchy--Schwarz inequality, of which Exercise~\ref{ex:u2fourier} treats the case $k=2$. The $U^2$ norm is Fourier analysis in disguise. Let $\hat f(\xi)=\mathbb E_xf(x)e(-\frac{x\xi}N)$, so that Parseval's identity reads $\sum_\xi|\hat f(\xi)|^2=\mathbb E_x|f(x)|^2$.
+For $A=\{1,2,4\}$ the lemma says $\frac37\le(15/343)^{1/4}\approx0.457$. True, and not by much.
+
+\begin{think}
+Which functions have $\|f\|_{U^1}=0$? Is there a nonzero function with $\|f\|_{U^2}=0$? Guess before reading on.
+\end{think}
+
+The $U^1$ norm vanishes for every function of mean zero, for example $f(x)=e(x/N)$. That function has $\|f\|_{U^2}=1$ (Exercise~\ref{ex:v14-extra-13-4}), so $U^1$ is blind to it. The $U^2$ norm is not blind to anything: by the next lemma, $\|f\|_{U^2}=0$ forces every Fourier coefficient of $f$ to vanish, so $f=0$. For $k\ge2$, $\|\cdot\|_{U^k}$ is a genuine norm. The triangle inequality comes from the Gowers--Cauchy--Schwarz inequality; Exercise~\ref{ex:u2fourier} treats the case $k=2$.
+
+The $U^2$ norm is Fourier analysis in disguise. Let $\hat{f}(\xi)=\mathbb E_xf(x)e(-\frac{x\xi}N)$, so that Parseval's identity reads $\sum_\xi|\hat{f}(\xi)|^2=\mathbb E_x|f(x)|^2$. The two sets above show the link before the proof.
+
+\begin{examplex}[the Fourier coefficients of the two sets]\label{c13:eg:fourier}
+Keep $A=\{1,2,4\}$ and $B=\{0,1,2\}$ in $\Z_7$, and let $\zeta=e(1/7)$. At $\xi=0$ both coefficients are $\frac37$.
+
+For $A$ and $\xi\ne0$, put $S=\zeta+\zeta^2+\zeta^4$. Its conjugate is $\bar{S}=\zeta^6+\zeta^5+\zeta^3$. All six powers together sum to $-1$, so $S+\bar{S}=-1$. Next, $S\bar{S}=\sum_{a,b\in A}\zeta^{a-b}$. The three terms with $a=b$ give $3$. The six differences $a-b$ with $a\ne b$ are $6,4,1,5,3,2$: each nonzero residue exactly once. So $S\bar{S}=3-1=2$ and $|S|=\sqrt2$. Multiplying by $\xi\ne0$ sends $A$ to $A$ or to $\{3,5,6\}$, which turns $S$ into $S$ or $\bar{S}$. So $|\hat{\mathbf1}_A(\xi)|=\frac{\sqrt2}7\approx0.202$ for all six $\xi\ne0$. Now
+\[
+\sum_\xi|\hat{\mathbf1}_A(\xi)|^4=\frac{81}{2401}+6\cdot\frac{4}{2401}=\frac{105}{2401}=\frac{15}{343}.
+\]
+This is the parallelogram count again.
+
+For $B$ the coefficient at $\xi=\pm1$ is $|1+\zeta+\zeta^2|/7=\frac{\sin(3\pi/7)}{7\sin(\pi/7)}\approx0.321$, much larger than anything $A$ has. The fourth powers of the seven coefficients of $B$ add up to $19/343$. Figure~\ref{c13:fig:fourier} draws both spectra.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c13-fourier}
+\caption{The moduli $|\hat{\mathbf1}(\xi)|$ for the two sets of the parallelogram example. The squares $\{1,2,4\}$ have a flat spectrum away from $\xi=0$. The interval $\{0,1,2\}$ has a large coefficient at $\xi=\pm1$. The sum of fourth powers is $15/343$ on the left and $19/343$ on the right.}
+\label{c13:fig:fourier}
+\end{figure}
 
 \begin{lemma}[the $U^2$ inverse theorem]\label{lem:u2}
-$\|f\|_{U^2}^4=\sum_\xi|\hat f(\xi)|^4$. Consequently, if $|f|\le1$, then
+$\|f\|_{U^2}^4=\sum_\xi|\hat{f}(\xi)|^4$. Consequently, if $|f|\le1$, then
 \[
-\max_\xi|\hat f(\xi)|\le\|f\|_{U^2}\le\max_\xi|\hat f(\xi)|^{1/2}.
+\max_\xi|\hat{f}(\xi)|\le\|f\|_{U^2}\le\max_\xi|\hat{f}(\xi)|^{1/2}.
 \]
 \end{lemma}
 \begin{proof}
-With $a=x$, $b=x+h_1+h_2$, $c=x+h_1$, $d=x+h_2$, the cube formula becomes the average of $f(a)f(b)\overline{f(c)f(d)}$ over the $N^3$ solutions of $a+b=c+d$. Detecting the equation by $\frac1N\sum_\xi e(\frac{\xi(a+b-c-d)}N)$,
+With $a=x$, $b=x+h_1+h_2$, $c=x+h_1$, $d=x+h_2$, the cube formula becomes the average of $f(a)f(b)\overline{f(c)f(d)}$ over the $N^3$ solutions of $a+b=c+d$. Detect the equation by $\frac1N\sum_\xi e(\frac{\xi(a+b-c-d)}N)$. Since $\sum_af(a)e(\frac{a\xi}N)=N\hat{f}(-\xi)$ and $\sum_c\overline{f(c)}e(-\frac{c\xi}N)=N\overline{\hat{f}(-\xi)}$,
 \[
-\|f\|_{U^2}^4=\frac1{N^4}\sum_\xi\Bigl(\sum_af(a)e\bigl(\tfrac{a\xi}N\bigr)\Bigr)^2\Bigl(\sum_c\overline{f(c)}e\bigl(-\tfrac{c\xi}N\bigr)\Bigr)^2=\sum_\xi|\hat f(-\xi)|^4.
+\|f\|_{U^2}^4=\frac1{N^4}\sum_\xi\Bigl(\sum_af(a)e\bigl(\tfrac{a\xi}N\bigr)\Bigr)^2\Bigl(\sum_c\overline{f(c)}e\bigl(-\tfrac{c\xi}N\bigr)\Bigr)^2=\sum_\xi|\hat{f}(-\xi)|^4.
 \]
-Then $\max|\hat f|^4\le\sum|\hat f|^4\le\max|\hat f|^2\sum|\hat f|^2\le\max|\hat f|^2$, by Parseval and $|f|\le1$.
+For the inequalities, use Parseval and $|f|\le1$:
+\[
+\max|\hat{f}|^4\le\sum|\hat{f}|^4\le\max|\hat{f}|^2\sum|\hat{f}|^2\le\max|\hat{f}|^2.
+\]
 \end{proof}
 
-So a function has small $U^2$ norm exactly when all its Fourier coefficients are small. The density increment of Chapter~\ref{ch:roth} was, in this language: a set without $3$-APs has a balanced function with large $U^2$ norm, hence a large Fourier coefficient.
+So a bounded function has small $U^2$ norm exactly when all its Fourier coefficients are small. The density increment of Chapter~\ref{ch:roth} said, in this language: a set without $3$-APs has a balanced function with large $U^2$ norm, hence a large Fourier coefficient.
 
 \section{Counting progressions}
 
-The point of the Gowers norms is that the $U^{k-1}$ norm controls progressions of length $k$, and more generally any family of $k$ distinct multiples of a common difference.
+The $U^{k-1}$ norm controls progressions of length $k$. More generally it controls any pattern $x+c_0d,\dots,x+c_{k-1}d$ with distinct multipliers $c_i$. The proof is $k-2$ uses of the Cauchy--Schwarz inequality. Each use doubles the variables and removes one function, until a single function is left, inside a cube.
 
 \begin{theorem}[generalized von Neumann theorem]\label{thm:gvn}
 Let $k\ge2$, let $c_0,\dots,c_{k-1}\in\Z_N$ be distinct, and let $f_0,\dots,f_{k-1}$ satisfy $|f_i|\le1$. Then for every $j$,
@@ -80,16 +158,23 @@ Let $k\ge2$, let $c_0,\dots,c_{k-1}\in\Z_N$ be distinct, and let $f_0,\dots,f_{k
 \]
 \end{theorem}
 \begin{proof}
-Relabelling, we may take $j=k-1$; replacing $x$ by $x-c_0d$, we may take $c_0=0$. We argue by induction on $k$. For $k=2$, the substitution $d\mapsto c_1^{-1}d$ (possible as $c_1\ne0$ and $N$ is prime) turns the average into $\mathbb E_{x,d}f_0(x)f_1(x+d)=\mathbb E f_0\,\mathbb E f_1$, of modulus at most $|\mathbb E f_1|=\|f_1\|_{U^1}$.
+\emph{Reductions.} Relabelling, we may take $j=k-1$. Replacing $x$ by $x-c_0d$, we may take $c_0=0$. Then $c_1,\dots,c_{k-1}$ are nonzero. We argue by induction on $k$.
 
-Let $k\ge3$ and $F(x)=\mathbb E_d\prod_{i\ge1}f_i(x+c_id)$. By the Cauchy--Schwarz inequality and $|f_0|\le1$,
+\emph{The case $k=2$.} The substitution $d\mapsto c_1^{-1}d$ is allowed, because $c_1\ne0$ and $N$ is prime. It turns the average into $\mathbb E_{x,d}f_0(x)f_1(x+d)=\mathbb E f_0\cdot\mathbb E f_1$. Its modulus is at most $|\mathbb E f_1|=\|f_1\|_{U^1}$.
+
+\emph{Removing $f_0$.} Let $k\ge3$ and $F(x)=\mathbb E_d\prod_{i\ge1}f_i(x+c_id)$. The average is $\mathbb E_xf_0(x)F(x)$. By the Cauchy--Schwarz inequality and $|f_0|\le1$,
 \[
-\Bigl|\mathbb E_xf_0(x)F(x)\Bigr|^2\le\mathbb E_x|F(x)|^2=\mathbb E_{x,d,h}\prod_{i=1}^{k-1}f_i(x+c_id)\overline{f_i(x+c_id+c_ih)},
+\Bigl|\mathbb E_xf_0(x)F(x)\Bigr|^2\le\mathbb E_x|F(x)|^2=\mathbb E_{x,d,h}\prod_{i=1}^{k-1}f_i(x+c_id)\overline{f_i(x+c_id+c_ih)}.
 \]
-where we wrote the second copy of $d$ as $d+h$. For fixed $h$, let $g_{i,h}(y)=f_i(y)\overline{f_i(y+c_ih)}$, of modulus at most $1$. The inner average $\mathbb E_{x,d}\prod_{i=1}^{k-1}g_{i,h}(x+c_id)$ has $k-1$ functions and distinct coefficients $c_1,\dots,c_{k-1}$, so by induction its modulus is at most $\|g_{k-1,h}\|_{U^{k-2}}=\|\Delta_{c_{k-1}h}f_{k-1}\|_{U^{k-2}}$, since $g_{k-1,h}=\overline{\Delta_{c_{k-1}h}f_{k-1}}$. By Hölder's inequality and the substitution $h\mapsto c_{k-1}^{-1}h$,
+Here we expanded $|F|^2$ with two copies of $d$ and wrote the second copy as $d+h$.
+
+\emph{Induction.} Fix $h$ and let $g_{i,h}(y)=f_i(y)\overline{f_i(y+c_ih)}$, of modulus at most $1$. The inner average $\mathbb E_{x,d}\prod_{i=1}^{k-1}g_{i,h}(x+c_id)$ has $k-1$ functions and distinct multipliers $c_1,\dots,c_{k-1}$. By induction its modulus is at most $\|g_{k-1,h}\|_{U^{k-2}}$. And $g_{k-1,h}=\overline{\Delta_{c_{k-1}h}f_{k-1}}$, which has the same norm as $\Delta_{c_{k-1}h}f_{k-1}$.
+
+\emph{Finish.} Average over $h$. By the power mean inequality and the substitution $h\mapsto c_{k-1}^{-1}h$,
 \[
 \Bigl|\mathbb E_xf_0F\Bigr|^2\le\mathbb E_h\|\Delta_{c_{k-1}h}f_{k-1}\|_{U^{k-2}}\le\Bigl(\mathbb E_h\|\Delta_hf_{k-1}\|_{U^{k-2}}^{2^{k-2}}\Bigr)^{2^{2-k}}=\|f_{k-1}\|_{U^{k-1}}^2.
 \]
+Take square roots.
 \end{proof}
 
 \begin{corollary}\label{cor:countk}
@@ -97,29 +182,62 @@ Let $A\subseteq\Z_N$ with $|A|=\alpha N$, $f=\mathbf1_A-\alpha$, and $3\le k\le 
 \[
 \Bigl|\mathbb E_{x,d}\prod_{i=0}^{k-1}\mathbf1_A(x+id)-\alpha^k\Bigr|\le k\|f\|_{U^{k-1}}.
 \]
-In particular, if $\|f\|_{U^{k-1}}\le\frac{\alpha^k}{2k}$ and $N>\frac2{\alpha^{k-1}}$, then $A$ contains a $k$-term progression with $d\neq0$.
+In particular, if $\|f\|_{U^{k-1}}\le\frac{\alpha^k}{2k}$ and $N>\frac2{\alpha^{k-1}}$, then $A$ contains a $k$-term progression in $\Z_N$ with $d\neq0$.
 \end{corollary}
 \begin{proof}
-For numbers $a_i,b_i$, $\prod_ia_i-\prod_ib_i=\sum_jb_0\cdots b_{j-1}(a_j-b_j)a_{j+1}\cdots a_{k-1}$. Apply this with $a_i=\mathbf1_A(x+id)$ and $b_i=\alpha$, and average: each of the $k$ terms is an average of the form of Theorem~\ref{thm:gvn} with $f$ in one place and functions bounded by $1$ elsewhere, so it is at most $\|f\|_{U^{k-1}}$ in modulus. For the last claim, the average is then at least $\frac{\alpha^k}2$, while the pairs with $d=0$ contribute only $\frac{|A|}{N^2}=\frac\alpha N<\frac{\alpha^k}2$.
+For numbers $a_i,b_i$ there is a telescoping identity:
+\[
+\prod_ia_i-\prod_ib_i=\sum_jb_0\cdots b_{j-1}(a_j-b_j)a_{j+1}\cdots a_{k-1}.
+\]
+Apply it with $a_i=\mathbf1_A(x+id)$ and $b_i=\alpha$, and average over $x,d$. The $j$-th term has the constant $\alpha$ in the places before $j$, the function $f$ in place $j$, and $\mathbf1_A$ after. All are bounded by $1$, and the multipliers $0,1,\dots,k-1$ are distinct because $k\le N$. So Theorem~\ref{thm:gvn} bounds each of the $k$ terms by $\|f\|_{U^{k-1}}$.
+
+For the last claim, the average is then at least $\alpha^k-\frac{\alpha^k}2=\frac{\alpha^k}2$. The pairs with $d=0$ contribute only $\frac{|A|}{N^2}=\frac\alpha N$, which is less than $\frac{\alpha^k}2$.
 \end{proof}
 
-For $k=3$ the corollary and Lemma~\ref{lem:u2} give back Chapter~\ref{ch:roth}'s counting lemma. For $k=4$ the natural guess, that small Fourier coefficients suffice, is false.
+For $k=3$ the corollary and Lemma~\ref{lem:u2} give back the counting lemma of Chapter~\ref{ch:roth}. For $k=4$ the natural guess is that small Fourier coefficients are enough again. A computation says no.
+
+\begin{examplex}[a set that fools Fourier analysis]\label{c13:eg:levelset}
+Take $N=1009$ and let $A$ be the set of $x\in\Z_{1009}$ for which $x^2$ is within $100$ of $0$ modulo $1009$. It has $221$ elements, so $\alpha=221/1009\approx0.219$. Its largest Fourier coefficient away from $0$ has modulus $0.037$. A set of $221$ residues chosen at random has coefficients of about the same size, and one computer draw gave exactly that, $0.037$. By the Fourier test, $A$ looks random.
+
+Now count progressions with $d\ne0$. A random set would have about $\alpha^3N(N-1)\approx10\,687$ three-term progressions and $\alpha^4N(N-1)\approx2341$ four-term ones. The set $A$ has $11\,484$ three-term progressions, close to the prediction, as Lemma~\ref{lem:u2} and Corollary~\ref{cor:countk} require. It has $4552$ four-term progressions: almost twice the prediction.
+\end{examplex}
+
+The reason is the table in Figure~\ref{c13:fig:differences}. The third differences of a quadratic vanish, so
+\[
+x^2-3(x+d)^2+3(x+2d)^2-(x+3d)^2=0.
+\]
+If $x$, $x+d$ and $x+2d$ lie in $A$, then $(x+3d)^2=x^2-3(x+d)^2+3(x+2d)^2$ is a combination of three numbers near $0$. It is more likely to be near $0$ than a random residue. The set remembers the quadratic $x^2$, and four-term progressions can feel it. Three-term progressions cannot.
+
+\begin{figure}[ht]
+\centering
+\fig{c13-differences}
+\caption{The difference table of $x^2$. Second differences are constant and third differences are $0$. Read along a four-term progression, the zero says $x^2-3(x+d)^2+3(x+2d)^2-(x+3d)^2=0$, which is why squares remember four-term progressions.}
+\label{c13:fig:differences}
+\end{figure}
+
+The cleanest version of the effect uses the quadratic phase itself.
 
 \begin{example}\label{ex:quadphase}
-Let $f(x)=e(\frac{x^2}N)$. Every Fourier coefficient has modulus $|\hat f(\xi)|=N^{-1/2}$ (Exercise~\ref{ex:quadratic}), so $\|f\|_{U^2}=N^{-1/4}$ is tiny. But the alternating sum of a quadratic polynomial over the vertices of a $3$-dimensional parallelepiped vanishes, so every term of \eqref{eq:cube} for $k=3$ equals $1$ and $\|f\|_{U^3}=1$. And since $x^2-3(x+d)^2+3(x+2d)^2-(x+3d)^2=0$,
+Let $f(x)=e(\frac{x^2}N)$. Every Fourier coefficient has modulus $|\hat{f}(\xi)|=N^{-1/2}$ (Exercise~\ref{ex:quadratic}), so $\|f\|_{U^2}=N^{-1/4}$ is tiny. But the alternating sum of a quadratic polynomial over the corners of a $3$-dimensional parallelepiped vanishes. So every term of \eqref{eq:cube} for $k=3$ equals $1$, and $\|f\|_{U^3}=1$. And since $x^2-3(x+d)^2+3(x+2d)^2-(x+3d)^2=0$,
 \[
 \mathbb E_{x,d}\,f(x)\,\overline{f(x+d)}^{\,3}f(x+2d)^3\,\overline{f(x+3d)}=1.
 \]
-The weights $f,\bar f^3,f^3,\bar f$ are as uniform as possible in the Fourier sense, yet perfectly correlated along $4$-term progressions. Gowers showed that sets built from level sets of $x^2$ modulo $N$ inherit this: their Fourier coefficients are small, but their number of $4$-APs differs from $\alpha^4N^2$ by a constant factor.
+The weights $f,\bar{f}^3,f^3,\bar{f}$ are as uniform as possible in the Fourier sense, yet perfectly correlated along $4$-term progressions. The level set of the example above is built from this phase, and Gowers showed that such sets have small Fourier coefficients but a number of $4$-APs that differs from $\alpha^4N^2$ by a constant factor.
 \end{example}
 
-So the obstructions to counting $4$-APs are not characters but \emph{quadratic phases}, and for longer progressions polynomial phases of higher degree, and then more general objects. The converse of Theorem~\ref{thm:gvn}, saying which functions have large $U^{s+1}$ norm, is the central result of the theory.
+\begin{think}
+The quadratic phase $e(x^2/N)$ has $U^2$ norm $N^{-1/4}$ and $U^3$ norm $1$. What do you expect for the cubic phase $e(x^3/N)$? Which $U^k$ is the first to see it?
+\end{think}
+
+Third differences of $x^3$ are not zero but the constant $6h_1h_2h_3$. So the terms of the cube formula for $U^3$ are $e(-6h_1h_2h_3/N)$, and their average is small: it is $(2N-1)/N^2$, the chance that $h_1$ or $h_2$ is $0$. Fourth differences of $x^3$ vanish, so $\|e(x^3/N)\|_{U^4}=1$. Exercise~\ref{c13:ex:cubic} does the computation. In general a polynomial phase of degree $s$ has $U^{s+1}$ norm $1$ (Exercise~\ref{ex:polyphase}).
+
+So the obstructions to counting $4$-APs are not characters but quadratic phases. For longer progressions they are polynomial phases of higher degree, and then more general objects. The converse of Theorem~\ref{thm:gvn}, describing which functions have a large $U^{s+1}$ norm, is the central result of the theory. To state it on an interval $[N]=\{1,\dots,N\}$, place $f$ inside $\Z_{N'}$ for a prime $N'$ between $2^{s+1}N$ and $2^{s+2}N$, extended by zero, so that no parallelepiped wraps around. Then $\|f\|_{U^{s+1}[N]}$ is its $U^{s+1}$ norm there, divided by that of $\mathbf1_{[N]}$.
 
 \begin{theorem}[inverse theorem for the Gowers norms; Green, Tao and Ziegler, 2012; quoted]\label{thm:inverse}
-For every $s\ge1$ and $\delta>0$ there is a finite collection of \emph{nilsequences} of bounded complexity such that every $f:[N]\to\C$ with $|f|\le1$ and $\|f\|_{U^{s+1}[N]}\ge\delta$ correlates, with correlation at least $c(s,\delta)>0$, with one of them.
+Let $s\ge1$ and $\delta>0$. There are a finite collection of $s$-step nilmanifolds $G/\Gamma$ and constants $M,c>0$, depending only on $s$ and $\delta$, with the following property. If $f:[N]\to\C$ has $|f|\le1$ and $\|f\|_{U^{s+1}[N]}\ge\delta$, then $|\mathbb E_{n\le N}f(n)\overline{F(g(n)\Gamma)}|\ge c$ for one nilmanifold $G/\Gamma$ of the collection, some polynomial sequence $g:\Z\to G$, and some function $F:G/\Gamma\to\C$ with $|F|\le1$ and Lipschitz constant at most $M$. The sequences $F(g(n)\Gamma)$ are called \emph{nilsequences}.
 \end{theorem}
 
-For $s=1$ the nilsequences are the characters $e(\xi n)$ and this is Lemma~\ref{lem:u2}; for $s=2$ they include the quadratic phases $e(\alpha n^2+\beta n)$ but also ``bracket quadratics'' such as $e(\lfloor\alpha n\rfloor\beta n)$, which arise from the Heisenberg group of upper triangular $3\times3$ matrices. A \emph{nilsequence} is in general a sequence $F(g^nx)$ obtained by following an orbit on a nilmanifold $G/\Gamma$, a quotient of a nilpotent Lie group. The appearance of these objects, unknown to most number theorists before 2005, in a question about progressions of integers was one of the surprises of the subject.
+For $s=1$ the nilsequences are the characters $e(\xi n)$, and the theorem is Lemma~\ref{lem:u2}. For $s=2$ they include the quadratic phases $e(\alpha n^2+\beta n)$, but also ``bracket quadratics'' such as $e(\lfloor\alpha n\rfloor\beta n)$. These come from the Heisenberg group of upper triangular $3\times3$ matrices. In general a nilsequence follows an orbit on a nilmanifold $G/\Gamma$, a quotient of a nilpotent Lie group. Few number theorists had met these objects before 2005, and their appearance in a question about progressions of integers was one of the surprises of the subject.
 
 \section{Progressions in the primes}
 
@@ -129,7 +247,26 @@ For every $k\ge3$ there are infinitely many $k$-term arithmetic progressions of 
 
 The proof has three parts. We describe each and prove the first.
 
-\emph{The $W$-trick.} The primes are not random modulo small numbers: all but one are odd, all but one avoid $0\bmod3$, and so on. A function with such biases has large Gowers norms; for instance $\Lambda-1$ correlates with $(-1)^n$ (Exercise~\ref{ex:lambdaparity}). Green and Tao removed these biases by passing to a progression of large modulus. Let $w$ be large, $W=\prod_{p\le w}p$, $(b,W)=1$, and
+\subsection*{The $W$-trick}
+
+The primes are not random modulo small numbers. All but one are odd. All but one avoid $0\bmod3$. A function with such biases has large Gowers norms. For instance $\Lambda-1$, of mean zero, correlates with $(-1)^n$ (Exercise~\ref{ex:lambdaparity}). Green and Tao removed these biases by passing to a progression with a large modulus. Here is the smallest useful case.
+
+\begin{examplex}[the $W$-trick with $W=6$]\label{c13:eg:mod6}
+Up to $10^6$, the weight $\Lambda(n)$ puts $50.03\%$ of its mass on $n\equiv1\pmod6$, $49.96\%$ on $n\equiv5$, and almost nothing on the other four classes. Only the prime powers $2^j$ and $3^j$ live there. A random weight would put $\frac16$ on each class.
+
+Now keep only $n=6m+1$ and look at $\frac13\Lambda(6m+1)$ as a function of $m$. The factor $\frac13=\frac{\varphi(6)}6$ makes its mean close to $1$: for $m\le166\,666$ the mean is $1.0003$. Split its mass by $m\bmod2$: $49.98\%$ and $50.02\%$. By $m\bmod3$: $33.30\%$, $33.39\%$, $33.31\%$. The bias at $2$ and $3$ is gone.
+
+Modulo $5$ it is not. When $m\equiv4\pmod5$, $6m+1\equiv25\equiv0\pmod5$, so $6m+1$ is a multiple of $5$. That class gets almost nothing: only the powers of $5$, such as $25$ and $625$, live there. The other four classes get a quarter each. To remove the bias at $5$ we need $5\mid W$, so $W=30$. Figure~\ref{fig:v14-extra-13-b} shows all four distributions.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c13-mod6}
+\caption{Where the weight sits, up to $10^6$. Left: $\Lambda(n)$ by $n\bmod6$, all of it on the classes $1$ and $5$; the dashed line is the even share $\frac16$. Right: $\Lambda_{1,6}(m)=\frac13\Lambda(6m+1)$ by $m\bmod2$, $3$ and $5$. Modulo $2$ and $3$ the shares are even. Modulo $5$ the class $m\equiv4$ is nearly empty, because then $5\mid6m+1$.}
+\label{fig:v14-extra-13-b}
+\end{figure}
+
+So we take $W$ to be the product of all primes up to a slowly growing $w$. Let $W=\prod_{p\le w}p$, $(b,W)=1$, and
 \[
 \Lambda_{b,W}(n)=\frac{\varphi(W)}W\Lambda(Wn+b).
 \]
@@ -141,38 +278,83 @@ For fixed $w$ and $b$, $\frac1N\sum_{n\le N}\Lambda_{b,W}(n)\to1$ as $N\to\infty
 \]
 \end{lemma}
 \begin{proof}
-The numbers $Wn+b$, $1\le n\le N$, are the integers $m\le WN+b$ with $m\equiv b\pmod W$ and $m>b$. By Corollary~\ref{cor:sw} with $q=W$ fixed, $\sum_{n\le N}\Lambda(Wn+b)=\frac{WN}{\varphi(W)}+o(N)$, which is the first claim. For the second, $n\equiv c\pmod p$ means $Wn+b\equiv Wc+b\pmod{pW}$, and $(Wc+b,pW)=1$ because $(b,W)=1$ and $p\mid W$. Corollary~\ref{cor:sw} with $q=pW$ gives $\sum\Lambda(Wn+b)=\frac{WN}{\varphi(pW)}+o(N)$ over these $n$, and $\varphi(pW)=p\varphi(W)$ since $p\mid W$.
+\emph{The mean.} The numbers $Wn+b$ with $1\le n\le N$ are the integers $m$ with $b<m\le WN+b$ and $m\equiv b\pmod W$. By Corollary~\ref{cor:sw} with $q=W$ fixed, $\sum_{n\le N}\Lambda(Wn+b)=\frac{WN}{\varphi(W)}+o(N)$. Multiply by $\frac{\varphi(W)}{WN}$.
+
+\emph{No bias at $p\le w$.} The condition $n\equiv c\pmod p$ means $Wn+b\equiv Wc+b\pmod{pW}$. The residue $Wc+b$ is prime to $pW$: it is prime to $W$ because $(b,W)=1$, and prime to $p$ because $p\mid W$. Corollary~\ref{cor:sw} with $q=pW$ gives $\sum\Lambda(Wn+b)=\frac{WN}{\varphi(pW)}+o(N)$ over these $n$. Since $p\mid W$, $\varphi(pW)=p\varphi(W)$.
 \end{proof}
 
-A progression in the support of $\Lambda_{b,W}$ is a progression of primes, so it suffices to find progressions there. As $w\to\infty$, all the local biases disappear, and what remains is the global difficulty that $\Lambda_{b,W}$, of mean $1$, is unbounded: most of its mass sits on a set of density $\frac{\varphi(W)}{W\log N}\to0$.
+A progression in the support of $\Lambda_{b,W}$ is a progression of primes, or of prime powers, which contribute nothing in the limit. So it is enough to find progressions there. As $w\to\infty$ the local biases disappear. What remains is the global difficulty: $\Lambda_{b,W}$ has mean $1$ but is unbounded, and most of its mass sits on a set of density about $\frac{W}{\varphi(W)\log N}\to0$.
 
-\emph{The pseudorandom majorant.} Let $R=N^{\theta}$ with $\theta>0$ small, and
+\subsection*{The pseudorandom majorant}
+
+The idea is to find a weight $\nu\ge0$ that sits above the primes but is spread out enough to look like the constant $1$. Goldston and Yıldırım's truncated divisor sum is the candidate. First see what it does with a small cut-off.
+
+\begin{examplex}[the divisor sum $\Lambda_R$ with $R=10$]\label{c13:eg:lambdaR}
+Take $\Lambda_{10}(m)=\sum_{d\mid m,\,d\le10}\mu(d)\log\frac{10}d$. Only $d\in\{1,2,3,5,6,7,10\}$ can contribute.
+
+For a prime $m=97$ the only such divisor is $1$, so $\Lambda_{10}(97)=\log10$. The same holds for $121=11^2$: it has no prime factor up to $10$. For $91=7\cdot13$ the divisors are $1$ and $7$, and $\Lambda_{10}(91)=\log10-\log\frac{10}7=\log7$. For $120$ the divisors that count are $1,2,3,5,6,10$, and
+\[
+\Lambda_{10}(120)=\log10-\log5-\log\tfrac{10}3-\log2+\log\tfrac{10}6+\log1=-\log2.
+\]
+Figure~\ref{c13:fig:majorant} plots $\Lambda_{10}(m)^2/\log10$ for $91\le m\le130$. Every prime reaches the top value $\log10\approx2.303$. So do numbers like $121$ with no small prime factor. Numbers with small factors get small but often nonzero weights.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c13-majorant}
+\caption{The weight $\Lambda_{10}(m)^2/\log10$ for $91\le m\le130$. Primes (rust) all reach the dashed level $\log10$. So does $121$, which has no prime factor below $10$. The weight sits above the primes and spreads its mass over many other integers.}
+\label{c13:fig:majorant}
+\end{figure}
+
+Now let $R=N^{\theta}$ with $\theta>0$ small, and define
 \[
 \nu(n)=\frac{\varphi(W)}W\,\frac{\Lambda_R(Wn+b)^2}{\log R},\qquad\Lambda_R(m)=\sum_{d\mid m,\,d\le R}\mu(d)\log\frac Rd.
 \]
-If $Wn+b$ is a prime larger than $R$, its only divisor $d\le R$ is $1$, so $\Lambda_R(Wn+b)=\log R$ and $\nu(n)=\frac{\varphi(W)}W\log R=\theta\frac{\varphi(W)}W\log N$. Hence $\Lambda_{b,W}(n)\le\frac1\theta\nu(n)$ for $n\in[\varepsilon N,N]$: \emph{the primes have positive density relative to $\nu$}. Green and Tao showed that $\nu$ satisfies a \emph{linear forms condition}: for any bounded family of linear forms $\psi_1,\dots,\psi_m$ in a few variables, no two proportional,
+If $Wn+b$ is a prime larger than $R$, its only divisor $d\le R$ is $1$. Then $\Lambda_R(Wn+b)=\log R$, and $\nu(n)=\frac{\varphi(W)}W\log R=\theta\frac{\varphi(W)}W\log N$. On the other hand $\Lambda_{b,W}(n)=\frac{\varphi(W)}W\log(Wn+b)$, and $\log(Wn+b)\le2\log N$ once $N\ge W+b$. So for $n\in[\varepsilon N,N]$ with $Wn+b$ prime and $N$ large,
 \[
-\mathbb E_{x}\nu(\psi_1(x))\cdots\nu(\psi_m(x))=1+o(1),
+\Lambda_{b,W}(n)\le\frac2\theta\,\nu(n).
 \]
-together with a correlation condition. Each such average is a sum of products of divisor sums, evaluated exactly as the Goldston--Pintz--Yıldırım sums of Chapter~\ref{ch:gpy}, by Euler products and contour integration; the $W$-trick ensures that the local factors are all $1+o(1)$.
+\emph{The primes have positive density relative to $\nu$.}
 
-\emph{The relative Szemerédi theorem.} The last step transfers Szemerédi's theorem from dense sets to dense subsets of pseudorandom weights.
+Green and Tao showed that $\nu$ satisfies a \emph{linear forms condition}. Take a bounded family of linear forms $\psi_1,\dots,\psi_m$ in a few variables, no two proportional. Then
+\[
+\mathbb E_{x}\nu(\psi_1(x))\cdots\nu(\psi_m(x))=1+o(1).
+\]
+They also proved a correlation condition, which we do not state. Each such average is a sum of products of divisor sums. It is evaluated exactly as the Goldston--Pintz--Yıldırım sums of Chapter~\ref{ch:gpy}, by Euler products and contour integration. The $W$-trick makes all the local factors $1+o(1)$.
+
+\subsection*{The relative Szemerédi theorem}
+
+The last step transfers Szemerédi's theorem from dense sets to dense subsets of pseudorandom weights. The weights live on $\Z_{N'}$ for a prime $N'$ a little larger than $kN$, so that a progression of $[N]$ never wraps around.
 
 \begin{theorem}[relative Szemerédi theorem; Green and Tao, 2008; Conlon, Fox and Zhao, 2015; quoted]\label{thm:relsz}
 Let $k\ge3$ and $\delta>0$. If $\nu$ satisfies the linear forms condition for the $k$-term progressions, $0\le g\le\nu$ and $\mathbb E g\ge\delta$, then $\mathbb E_{x,d}\prod_{i<k}g(x+id)\ge c(k,\delta)-o(1)$, with $c(k,\delta)>0$ the constant of Szemerédi's theorem in its counting form (Varnavides, Exercise~\ref{ex:varnavides}).
 \end{theorem}
 
-Its heart is the \emph{dense model theorem}: a function $0\le g\le\nu$ can be replaced by a bounded function $0\le\tilde g\le1$ with the same mean that is indistinguishable from $g$ by the Gowers norm, and Theorem~\ref{thm:gvn} then shows that $g$ and $\tilde g$ have nearly the same number of progressions. The same statement, in different clothes, had appeared in theoretical computer science as Impagliazzo's hard-core lemma, and Omer Reingold, Luca Trevisan, Madhur Tulsiani and Salil Vadhan made the connection explicit in 2008. Applying Theorem~\ref{thm:relsz} to $g=\theta\Lambda_{b,W}\mathbf1_{[\varepsilon N,N]}$ proves Theorem~\ref{thm:greentao}.
+Its heart is the \emph{dense model theorem}. A function $0\le g\le\nu$ can be replaced by a bounded function $0\le\tilde{g}\le1$ with the same mean that the Gowers norm cannot tell apart from $g$. Theorem~\ref{thm:gvn} then shows that $g$ and $\tilde{g}$ have nearly the same number of progressions, and Szemerédi's theorem counts those of $\tilde{g}$. The same statement, in different clothes, had appeared in theoretical computer science as Impagliazzo's hard-core lemma. Omer Reingold, Luca Trevisan, Madhur Tulsiani and Salil Vadhan made the connection explicit in 2008.
+
+To finish, let $g(n)=\frac\theta2\Lambda_{b,W}(n)$ when $n\in[\varepsilon N,N]$ and $Wn+b$ is prime, and $g(n)=0$ otherwise. Then $0\le g\le\nu$. By Lemma~\ref{lem:wtrick}, and since prime powers carry a negligible share of the mass, $\mathbb E g$ is at least a positive constant depending on $\theta$, $\varepsilon$ and the ratio $N'/N$. Theorem~\ref{thm:relsz} makes the weighted count $\mathbb E_{x,d}\prod_{i<k}g(x+id)$ at least a positive constant, minus $o(1)$. The pairs with $d=0$ contribute at most $\frac1{N'}\max g^{k-1}\,\mathbb E g\ll\frac{(\log N)^{k-1}}{N'}$, which tends to $0$. So some progression with $d\ne0$ lies in the support of $g$. Its terms $n_i$ lie in $[\varepsilon N,N]$ and $N'>kN$, so it is a progression of integers, and the numbers $Wn_i+b$ are primes in progression. That proves Theorem~\ref{thm:greentao}.
 
 \begin{beauty}
-The primes never become dense, and Green and Tao never needed them to. They needed only a larger, smoother object, invisible to every test that counts progressions, inside which the primes are dense. The Gowers norm decides what ``invisible'' means; Goldston and Yıldırım's divisor sums provide the object; and Szemerédi's theorem, applied to a bounded imitation of the primes, does the rest. Nothing about the primes beyond their average in progressions and the behaviour of truncated divisor sums enters the proof.
+The primes never become dense, and Green and Tao never needed them to. They needed only a larger, smoother object, invisible to every test that counts progressions, inside which the primes are dense. The Gowers norm decides what ``invisible'' means. Goldston and Yıldırım's divisor sums provide the object. Szemerédi's theorem, applied to a bounded imitation of the primes, does the rest. Nothing about the primes enters the proof beyond their average in progressions and the behaviour of truncated divisor sums.
 \end{beauty}
 
-The method later gave far more. Green and Tao, with Ziegler's work on the inverse theorem, proved the asymptotic formula for the number of $k$-term progressions of primes: the number of pairs $(x,d)$ with $d\ge1$ and $x,x+d,\dots,x+(k-1)d$ all prime and at most $N$ is
+\subsection*{How many progressions?}
+
+The method later gave far more: an asymptotic count. A random model predicts it, once the local factors are right. Here they are for $k=4$.
+
+\begin{examplex}[local factors for four-term progressions]\label{c13:eg:localfactors}
+Pick $(x,d)$ modulo $p$ at random. How likely is it that none of $x,x+d,x+2d,x+3d$ is $0\bmod p$? Compare with four independent random integers, which all avoid $0\bmod p$ with probability $(1-\frac1p)^4$.
+
+At $p=2$ the four terms avoid $0$ only when $d\equiv0$ and $x\equiv1$: probability $\frac14$. Independent integers manage $\frac1{16}$. The ratio is $4$. At $p=3$ we need $d\equiv0$ again (otherwise the four terms cover every residue), with $x\not\equiv0$: probability $\frac29$, against $(\frac23)^4=\frac{16}{81}$. The ratio is $\frac98$. At $p=5$ we may take $d\equiv0$ and $x\ne0$, which is $4$ pairs, or $d\not\equiv0$, when the four terms are distinct and miss $0$ for exactly one $x$, which is $4$ more pairs. So the probability is $\frac8{25}$, against $(\frac45)^4$, and the ratio is $\frac{25}{32}$.
+
+The product of the ratios over all primes is $\mathfrak S_4\approx2.858$. For three-term progressions the same computation gives $\mathfrak S_3\approx1.320$, and for five, $\mathfrak S_5\approx4.151$.
+\end{examplex}
+
+Green and Tao, with Ziegler's work on the inverse theorem, proved the asymptotic formula. The number of pairs $(x,d)$ with $d\ge1$ and $x,x+d,\dots,x+(k-1)d$ all prime and at most $N$ is
 \[
 (\mathfrak S_k+o(1))\sum_{x,d}\prod_{i<k}\frac1{\log(x+id)},\qquad\mathfrak S_k=\prod_p\frac{(p-1)(1+\max(p-k,0))}{p^2(1-\frac1p)^k},
 \]
-the sum running over the same pairs of integers $x\ge2$, $d\ge1$. The factor at $p$ compares the probability that $x,\dots,x+(k-1)d$ all avoid $0\bmod p$ with that for $k$ independent integers (Exercise~\ref{ex:singular}). Figure~\ref{fig:primeaps} compares this prediction with the actual counts.
+the sum running over the same pairs of integers $x\ge2$, $d\ge1$. The factor at $p$ is the ratio of the example above (Exercise~\ref{ex:singular} does it for every $k$). Figure~\ref{fig:primeaps} compares the prediction with the actual counts.
 
 \begin{figure}[ht]
 \centering
@@ -185,31 +367,44 @@ the sum running over the same pairs of integers $x\ge2$, $d\ge1$. The factor at 
 In Figure~\ref{fig:primeaps} the ratio approaches $1$ more slowly for larger $k$. The prediction uses $\frac1{\log(x+id)}$ as the probability that $x+id$ is prime. Where is this approximation worst, and why does the error grow with the number of terms?
 \end{think}
 
-Figure~\ref{fig:v14-extra-13-a} is the sign pattern in the $U^2$ cube. Figure~\ref{fig:v14-extra-13-b} is the progression of integers congruent to $1$ modulo $6$, the progression in which Lemma~\ref{lem:wtrick} removes the bias at $2$ and $3$.
+The approximation is worst where the numbers are small. There the local model fails outright: the progression $3,5,7$ contains a multiple of $3$, which the factor at $3$ forbids, and $5,11,17,23,29$ starts at a multiple of $5$. There, too, the density of primes near $n$ is only roughly $\frac1{\log n}$. Each of the $k$ terms of a progression brings its own relative error, and the errors multiply. With $k$ factors each off by a few parts in a thousand, the product is off by roughly $k$ times as much. So the ratio for $k=5$ lags behind the ratio for $k=3$.
 
-\begin{figure}[ht]
-\centering
-\fig{v14c13-phase}
-\caption{The four vertices of a $U^2$ parallelogram. The sign is $(-1)^{|\omega|}$: positive at $x$ and at $x+h_1+h_2$, negative at the other two vertices. For a linear phase these four contributions cancel.}
-\label{fig:v14-extra-13-a}
-\end{figure}
+\section{Workshop: why must the step be a multiple of 30?}\label{c13:sec:workshop}
 
-\begin{figure}[ht]
-\centering
-\fig{v14c13-wtrick}
-\caption{The integers from $1$ to $25$ congruent to $1$ modulo $6$, marked in coral. For $W=6$ and $b=1$, Lemma~\ref{lem:wtrick} says the weighted prime-counting function on this progression has mean $1$.}
-\label{fig:v14-extra-13-b}
-\end{figure}
+The opening asked for six primes in progression with step smaller than $30$. Here is how one finds out that none exist, and what that says about the $W$-trick.
+
+\emph{Small cases.} Three primes with step $2$: $3,5,7$. Try others: $5,7,9$ fails at $9$, $11,13,15$ fails at $15$, $17,19,21$ fails at $21$. Every failure is a multiple of $3$. Four primes with step $6$: $5,11,17,23$. Five primes with step $6$: $5,11,17,23,29$. Six primes: the first is $7,37,67,97,127,157$, with step $30$.
+
+\emph{A first attempt.} Steps must be even, because an odd step alternates odd and even terms, and the only even prime is $2$. Is evenness the only rule? The list says no. Steps $2$ and $4$ never give four primes, and $3,5,7$ is the only triple with step $2$. Evenness explains one factor $2$, but $30=2\cdot3\cdot5$.
+
+\emph{A change of view.} Look at the terms $x,x+d,\dots,x+(k-1)d$ modulo a prime $p$, instead of as numbers. If $p\nmid d$, multiplying by $d$ permutes the residues modulo $p$. So the residues of $x+id$, for $p$ consecutive values of $i$, are all different, and one of them is $0$. If $p\le k$, the progression has at least $p$ terms, and one of them is divisible by $p$. That term is prime, so it equals $p$. A progression of primes is increasing, so the only term that can equal $p$ is the first one, and only if $x=p$.
+
+\emph{The clean argument.} Let $x,x+d,\dots,x+(k-1)d$ be primes with $d\ge1$ and $x>k$. For each prime $p\le k$, the previous paragraph shows $p\mid d$: otherwise some term equals $p\le k<x$, which is impossible. So $d$ is divisible by the product of all primes up to $k$. For $k=6$ that product is $30$. For $k=5$ it is $30$ too, unless the progression starts at $5$, which is why $5,11,17,23,29$ can get away with step $6$. For the $27$ primes found in 2019 the step is a multiple of $2\cdot3\cdot5\cdots23=223\,092\,870$.
+
+This is the local obstruction that the $W$-trick removes. Writing the progression as $Wn+b$ with $W=\prod_{p\le w}p$ puts the factor $W$ into the step from the start. It is also the factor at $p<k$ in $\mathfrak S_k$: only $d\equiv0\pmod p$ survives, and the factor at $p=2$ for $k=4$ was $4$ because of it.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} The smallest progression of seven primes is $7,157,307,457,607,757,907$. Check that its step $150$ is not a multiple of $7$, and explain why that does not contradict the workshop. Then show that every progression of seven primes that does not start at $7$ has a step divisible by $210$.
+
+\textbf{Hint 1.} The workshop assumed $x>k$. Here $x=k=7$. \textbf{Hint 2.} For the second part, run the change of view with $p=7$: some term is a multiple of $7$ unless $7\mid d$.
+
+\textbf{Solution.} The step is $150=2\cdot3\cdot5^2$, not a multiple of $7$. The seven terms are $7+150i$ for $i=0,\dots,6$. Modulo $7$, $150\equiv3$, so the residues are $0,3,6,2,5,1,4$: all seven classes, and the term in the class $0$ is the first term, $7$ itself. That is allowed. For the second part, suppose $x\ne7$. If $p\in\{2,3,5,7\}$ did not divide $d$, some term would be divisible by $p$ and prime, hence equal to $p$, hence the first term, so $x=p\le7$. The case $x=2$ fails at once: $2+2d$ is even and larger than $2$. For $x=3$, the term $3+3d$ is a multiple of $3$ larger than $3$. For $x=5$, the term $5+5d$ is a multiple of $5$ larger than $5$. So $x>7$ or $x=7$, and we excluded $x=7$. Hence $2\cdot3\cdot5\cdot7=210$ divides $d$.
+
+\section*{What this chapter prepares}
+
+We now have a measure of randomness for each length of progression. The Gowers norm $U^{k-1}$ averages a function over the corners of parallelepipeds, and the generalized von Neumann theorem shows that it controls the count of $k$-term progressions. For $U^2$ the norm is Fourier analysis. For $U^3$ it is more, as the quadratic phase and the level set modulo $1009$ showed. The $W$-trick removes the bias of the primes modulo small primes, and the Goldston--Yıldırım weight gives the primes a pseudorandom home in which they are dense. With the inverse theorem and the relative Szemerédi theorem, quoted, this proves that the primes contain progressions of every length.
+
+The next question returns to the zeros of $\zeta$, the subject of Chapter~\ref{ch:zeros}. The first nontrivial zero is $\frac12+14.1347\ldots i$, and every zero up to height $3\cdot10^{12}$, more than ten trillion of them, lies on the line $\operatorname{Re}s=\frac12$. A computation checks finitely many. Can we prove that infinitely many lie on the line? Chapter~\ref{ch:critical} proves Hardy's theorem that they do, the mean value of $|\zeta|^2$ on that line, and, assuming Riemann's hypothesis, Montgomery's theorem on how the zeros space themselves.
 
 \section{Exercises}
 
 \begin{exercise}[$\star$]\label{ex:u2fourier}
-Show that $\|f\|_{U^2}=\bigl(\sum_\xi|\hat f(\xi)|^4\bigr)^{1/4}$ satisfies the triangle inequality, so that it is a norm on functions $\Z_N\to\C$.
+Show that $\|f\|_{U^2}=\bigl(\sum_\xi|\hat{f}(\xi)|^4\bigr)^{1/4}$ satisfies the triangle inequality, so that it is a norm on functions $\Z_N\to\C$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:quadratic}
 Let $N$ be an odd prime and $f(x)=e(\frac{x^2}N)$.
-(a) Show that $|\sum_xe(\frac{x^2-\xi x}N)|^2=N$ for every $\xi$, so $|\hat f(\xi)|=N^{-1/2}$.
+(a) Show that $|\sum_xe(\frac{x^2-\xi x}N)|^2=N$ for every $\xi$, so $|\hat{f}(\xi)|=N^{-1/2}$.
 (b) Show that $\sum_{\omega\in\{0,1\}^3}(-1)^{|\omega|}(x+\omega\cdot h)^2=0$, and deduce $\|f\|_{U^3}=1$.
 \end{exercise}
 
@@ -220,33 +415,51 @@ Let $P$ be a polynomial with integer coefficients of degree at most $k-2$.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:lambdaparity}
-Show that $\frac1N\sum_{n\le N}(\Lambda(n)-1)(-1)^n\to-1$. So $\Lambda-1$, although of mean $0$, correlates with the character $(-1)^n$ and is not Fourier-uniform; this is the bias the $W$-trick removes.
+Show that $\frac1N\sum_{n\le N}(\Lambda(n)-1)(-1)^n\to-1$. So $\Lambda-1$, although of mean $0$, correlates with the character $(-1)^n$ and is not Fourier-uniform. This is the bias the $W$-trick removes.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:singular}
-For a prime $p$ and $k\ge2$, show that the proportion of pairs $(x,d)\in(\Z/p\Z)^2$ for which $x,x+d,\dots,x+(k-1)d$ are all non-zero modulo $p$ is $\frac{(p-1)(1+\max(p-k,0))}{p^2}$. Deduce the formula for $\mathfrak S_k$, and that $\mathfrak S_3=2\prod_{p\ge3}\bigl(1-\frac1{(p-1)^2}\bigr)$.
+For a prime $p$ and $k\ge2$, show that the proportion of pairs $(x,d)\in(\Z/p\Z)^2$ for which $x,x+d,\dots,x+(k-1)d$ are all nonzero modulo $p$ is $\frac{(p-1)(1+\max(p-k,0))}{p^2}$. Deduce the formula for $\mathfrak S_k$, and that $\mathfrak S_3=2\prod_{p\ge3}\bigl(1-\frac1{(p-1)^2}\bigr)$.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v14-extra-13-1}
-Let $N=5$ and let $f$ be the indicator of $\{0\}$. Show that $\hat f(\xi)=1/5$ for every $\xi$, that $\|f\|_{U^2}=5^{-3/4}$, and that $\frac15\le5^{-3/4}\le5^{-1/2}$.
+Let $N=5$ and let $f$ be the indicator of $\{0\}$. Show that $\hat{f}(\xi)=1/5$ for every $\xi$, that $\|f\|_{U^2}=5^{-3/4}$, and that $\frac15\le5^{-3/4}\le5^{-1/2}$.
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:v14-extra-13-2}
-Compute $\varphi(6)=2$ and $\varphi(30)=8$. Deduce $\varphi(6)/6=\frac13$ and $\varphi(30)/30=\frac4{15}$.
+Compute $\frac{\varphi(W)}W$ for $W=6$, $30$ and $210$. Show that $\frac{\varphi(W)}W\to0$ as $w\to\infty$, where $W=\prod_{p\le w}p$. Why does this mean that the factor $\frac{\varphi(W)}W$ in $\Lambda_{b,W}$ is needed?
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:v14-extra-13-3}
 From Lemma~\ref{lem:wtrick} with $W=6$ and $b=1$, deduce $\sum_{n\le N}\Lambda(6n+1)\sim3N$.
 \end{exercise}
 
-\begin{exercise}[$\star\star\star$]\label{ex:v14-extra-13-4}
+\begin{exercise}[$\star\star$]\label{ex:v14-extra-13-4}
 Let $f(x)=e(x/N)$ on $\Z_N$, with $N>1$. Prove $\|f\|_{U^1}=0$ and $\|f\|_{U^k}=1$ for every $k\ge2$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c13:ex:energy}
+For $A\subseteq\Z_N$ let $E(A)$ be the number of quadruples $(a,b,c,d)\in A^4$ with $a+b=c+d$. Show that $\|\mathbf1_A\|_{U^2}^4=E(A)/N^3$, and deduce $E(A)\ge|A|^4/N$. Check the inequality for $A=\{1,2,4\}$ in $\Z_7$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c13:ex:cubic}
+Let $N>3$ be prime and $f(x)=e(\frac{x^3}N)$.
+(a) Show that $\sum_{\omega\in\{0,1\}^3}(-1)^{|\omega|}(x+\omega\cdot h)^3=-6h_1h_2h_3$.
+(b) Deduce that $\|f\|_{U^3}^8=\frac{2N-1}{N^2}$.
+(c) Show that $\|f\|_{U^4}=1$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c13:ex:lambdaR}
+Let $R\ge2$ and $\Lambda_R(m)=\sum_{d\mid m,\,d\le R}\mu(d)\log\frac Rd$.
+(a) Show that $\Lambda_R(m)=\log R$ when every prime factor of $m$ exceeds $R$, and when $m=1$.
+(b) Show that $\Lambda_R(p)=\log p$ for every prime $p\le R$.
+(c) Show that $\Lambda_R(p^j)=\log p$ for every prime $p\le R$ and $j\ge1$.
 \end{exercise}
 
 \section{Hints}
 
 \begin{hint}{ex:u2fourier}
-Use Lemma~\ref{lem:u2} and Minkowski's inequality in $\ell^4$, and that $f\mapsto\hat f$ is linear.
+Use Lemma~\ref{lem:u2} and Minkowski's inequality in $\ell^4$, and that $f\mapsto\hat{f}$ is linear.
 \end{hint}
 
 \begin{hint}{ex:quadratic}
@@ -254,7 +467,7 @@ Use Lemma~\ref{lem:u2} and Minkowski's inequality in $\ell^4$, and that $f\mapst
 \end{hint}
 
 \begin{hint}{ex:polyphase}
-(a) The $(k-1)$-st difference operator kills polynomials of degree less than $k-1$. (b) Use the cube formula and the analogous identity on cubes.
+(a) The $(k-1)$-st difference operator kills polynomials of degree less than $k-1$. (b) Use the cube formula and the same identity on cubes.
 \end{hint}
 
 \begin{hint}{ex:lambdaparity}
@@ -262,30 +475,42 @@ Only powers of $2$ are even prime powers. Use $\psi(N)\sim N$.
 \end{hint}
 
 \begin{hint}{ex:singular}
-Separate $d\equiv0$ from $d\not\equiv0$; in the second case the $k$ terms are distinct residues when $p\ge k$ and cover all residues when $p<k$.
+Separate $d\equiv0$ from $d\not\equiv0$. In the second case the $k$ terms are distinct residues when $p\ge k$ and cover all residues when $p<k$.
 \end{hint}
 
 \begin{hint}{ex:v14-extra-13-1}
-The average of $f$ against a character is $1/N$. Then $\sum|\hat f|^4=5\cdot5^{-4}$, and compare the exponents $-1$, $-3/4$ and $-1/2$.
+The average of $f$ against a character is $1/N$. Then $\sum|\hat{f}|^4=5\cdot5^{-4}$. Compare the exponents $-1$, $-3/4$ and $-1/2$.
 \end{hint}
 
 \begin{hint}{ex:v14-extra-13-2}
-Use $\varphi(n)=n\prod_{p\mid n}(1-1/p)$.
+Use $\varphi(W)=W\prod_{p\mid W}(1-1/p)$, and $1-t\le e^{-t}$ with the divergence of $\sum_p\frac1p$.
 \end{hint}
 
 \begin{hint}{ex:v14-extra-13-3}
-The lemma says the average of $\frac{\varphi(W)}W\Lambda(Wn+b)$ tends to $1$. Here $\varphi(W)/W=\frac13$, so the factor in front of $\Lambda$ is $\frac13$ and $W/\varphi(W)=3$.
+The lemma says the average of $\frac{\varphi(W)}W\Lambda(Wn+b)$ tends to $1$. Here $\frac{\varphi(6)}6=\frac13$.
 \end{hint}
 
 \begin{hint}{ex:v14-extra-13-4}
-The cube product is a linear phase whose coefficient of $x$, and of each $h_j$, is a product $(1-1)$ and therefore vanishes for $k\ge2$.
+The cube product is a linear phase. Its coefficient of $x$, and of each $h_j$, is a product containing $(1-1)$, so it vanishes for $k\ge2$.
+\end{hint}
+
+\begin{hint}{c13:ex:energy}
+Redo the substitution of the parallelogram example: $a=x$, $b=x+h_1+h_2$, $c=x+h_1$, $d=x+h_2$. Then use Lemma~\ref{lem:monotone}.
+\end{hint}
+
+\begin{hint}{c13:ex:cubic}
+(a) The alternating sum is $-\delta_{h_1}\delta_{h_2}\delta_{h_3}x^3$, where $\delta_hP(x)=P(x+h)-P(x)$. (b) Average $e(-6h_1h_2h_3/N)$ over $h_3$ first.
+\end{hint}
+
+\begin{hint}{c13:ex:lambdaR}
+Write out which $d\le R$ divide $m$, and remember that $\mu(d)=0$ unless $d$ is squarefree.
 \end{hint}
 
 \section{Solutions}
 
 \begin{solution}{ex:u2fourier}
 \idea Once the $U^2$ norm is written as an $\ell^4$ norm of the Fourier transform, the triangle inequality is Minkowski's.
-\writeup By Lemma~\ref{lem:u2}, $\|f\|_{U^2}=\|\hat f\|_{\ell^4}$, where $\|a\|_{\ell^4}=(\sum_\xi|a(\xi)|^4)^{1/4}$. Since $\widehat{f+g}=\hat f+\hat g$, Minkowski's inequality in $\ell^4$ gives $\|f+g\|_{U^2}\le\|f\|_{U^2}+\|g\|_{U^2}$. Homogeneity is clear, and $\|f\|_{U^2}=0$ forces $\hat f=0$, hence $f=0$ by Fourier inversion.
+\writeup By Lemma~\ref{lem:u2}, $\|f\|_{U^2}=\|\hat{f}\|_{\ell^4}$, where $\|a\|_{\ell^4}=(\sum_\xi|a(\xi)|^4)^{1/4}$. Since $\widehat{f+g}=\hat{f}+\hat{g}$, Minkowski's inequality in $\ell^4$ gives $\|f+g\|_{U^2}\le\|f\|_{U^2}+\|g\|_{U^2}$. Homogeneity is clear, and $\|f\|_{U^2}=0$ forces $\hat{f}=0$, hence $f=0$ by Fourier inversion.
 \end{solution}
 
 \begin{solution}{ex:quadratic}
@@ -294,19 +519,21 @@ The cube product is a linear phase whose coefficient of $x$, and of each $h_j$, 
 \[
 \Bigl|\sum_xe\Bigl(\frac{x^2-\xi x}N\Bigr)\Bigr|^2=\sum_{y,t}e\Bigl(\frac{t^2+2ty-\xi t}N\Bigr)=\sum_te\Bigl(\frac{t^2-\xi t}N\Bigr)\sum_ye\Bigl(\frac{2ty}N\Bigr).
 \]
-The inner sum is $N$ if $t=0$ and $0$ otherwise, as $2$ is invertible modulo $N$; so the total is $N$, and $|\hat f(\xi)|=\frac{\sqrt N}N$.
-(b) Group the vertices in pairs differing by $h_3$: the alternating sum is $-\sum_{\omega'\in\{0,1\}^2}(-1)^{|\omega'|}\bigl((y+h_3)^2-y^2\bigr)$ with $y=x+\omega'\cdot h'$, and $(y+h_3)^2-y^2=2h_3y+h_3^2$ is affine in $y$. The alternating sum of an affine function over a parallelogram vanishes. So every term of \eqref{eq:cube} for $k=3$ is $e(0)=1$, and $\|f\|_{U^3}^8=1$.
+The inner sum is $N$ if $t=0$ and $0$ otherwise, as $2$ is invertible modulo $N$. So the total is $N$, and $|\hat{f}(\xi)|=\frac{\sqrt N}N$.
+
+(b) Group the corners in pairs differing by $h_3$. The alternating sum is $-\sum_{\omega'\in\{0,1\}^2}(-1)^{|\omega'|}\bigl((y+h_3)^2-y^2\bigr)$ with $y=x+\omega'\cdot h'$. Here $(y+h_3)^2-y^2=2h_3y+h_3^2$ is affine in $y$, and the alternating sum of an affine function over a parallelogram vanishes. So every term of \eqref{eq:cube} for $k=3$ is $e(0)=1$, and $\|f\|_{U^3}^8=1$.
 \end{solution}
 
 \begin{solution}{ex:polyphase}
-\idea Differences lower the degree by one; after $k-1$ of them nothing is left of a polynomial of degree $k-2$.
+\idea Differences lower the degree by one. After $k-1$ of them nothing is left of a polynomial of degree $k-2$.
 \writeup (a) Let $(\delta_dQ)(x)=Q(x+d)-Q(x)$. If $\deg Q\le m$ then $\deg\delta_dQ\le m-1$, so $\delta_d^{k-1}P=0$. Expanding, $\delta_d^{k-1}P(x)=\sum_i(-1)^{k-1-i}\binom{k-1}iP(x+id)$, which is the claim up to the sign $(-1)^{k-1}$.
-(b) The same argument with $k-1$ different steps shows that $\sum_{\omega\in\{0,1\}^{k-1}}(-1)^{|\omega|}P(x+\omega\cdot h)=\delta_{h_1}\cdots\delta_{h_{k-1}}P(x)$ up to sign, which is $0$. So every term of \eqref{eq:cube} is $1$ and $\|f\|_{U^{k-1}}=1$. Similarly $\prod_if_i(x+id)=e\bigl(\frac1N\sum_i(-1)^i\binom{k-1}iP(x+id)\bigr)=1$ by (a), for all $x,d$.
+
+(b) The same argument with $k-1$ different steps shows that $\sum_{\omega\in\{0,1\}^{k-1}}(-1)^{|\omega|}P(x+\omega\cdot h)$ equals $\delta_{h_1}\cdots\delta_{h_{k-1}}P(x)$ up to sign, which is $0$. So every term of \eqref{eq:cube} is $1$ and $\|f\|_{U^{k-1}}=1$. Similarly $\prod_if_i(x+id)=e\bigl(\frac1N\sum_i(-1)^i\binom{k-1}iP(x+id)\bigr)=1$ by (a), for all $x,d$.
 \end{solution}
 
 \begin{solution}{ex:lambdaparity}
 \idea Odd prime powers carry all the mass of $\Lambda$, so $\Lambda(n)(-1)^n$ is essentially $-\Lambda(n)$.
-\writeup The even $n$ with $\Lambda(n)\ne0$ are the powers of $2$, which contribute at most $\log_2N\cdot\log2=\log N$ to $\sum_{n\le N}\Lambda(n)$. So
+\writeup The even $n$ with $\Lambda(n)\ne0$ are the powers of $2$. They contribute at most $\log_2N\cdot\log2=\log N$ to $\sum_{n\le N}\Lambda(n)$. So
 \[
 \sum_{n\le N}\Lambda(n)(-1)^n=-\psi(N)+O(\log N),\qquad\sum_{n\le N}(-1)^n=O(1),
 \]
@@ -314,26 +541,28 @@ and $\frac1N\sum_{n\le N}(\Lambda(n)-1)(-1)^n=-\frac{\psi(N)}N+o(1)\to-1$ by the
 \end{solution}
 
 \begin{solution}{ex:singular}
-\idea Count residues: a constant progression avoids $0$ unless it sits there, a genuine one covers $k$ distinct residues or all of them.
-\writeup If $d\equiv0$, the $k$ terms all equal $x$, and $x\not\equiv0$ for $p-1$ values. If $d\not\equiv0$ and $p\ge k$, the terms are $k$ distinct residues, and they avoid $0$ for $p-k$ values of $x$; if $p<k$, they cover every residue, so no $x$ works. The total is $(p-1)+(p-1)\max(p-k,0)$ pairs out of $p^2$. For $k$ independent integers the probability is $(1-\frac1p)^k$, and the ratio is the factor of $\mathfrak S_k$ at $p$. For $k=3$: at $p=2$ the factor is $\frac{1/4}{1/8}=2$, and for $p\ge3$ it is $\frac{(p-1)(p-2)p}{(p-1)^3}=1-\frac1{(p-1)^2}$.
+\idea Count residues. A constant progression avoids $0$ unless it sits there. A genuine one covers $k$ distinct residues, or all of them.
+\writeup If $d\equiv0$, the $k$ terms all equal $x$, and $x\not\equiv0$ for $p-1$ values. If $d\not\equiv0$ and $p\ge k$, the terms are $k$ distinct residues, and they avoid $0$ for $p-k$ values of $x$. If $p<k$, they cover every residue, so no $x$ works. The total is $(p-1)+(p-1)\max(p-k,0)$ pairs out of $p^2$. For $k$ independent integers the probability is $(1-\frac1p)^k$, and the ratio is the factor of $\mathfrak S_k$ at $p$. For $k=3$: at $p=2$ the factor is $\frac{1/4}{1/8}=2$, and for $p\ge3$ it is $\frac{(p-1)(p-2)p}{(p-1)^3}=1-\frac1{(p-1)^2}$.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-13-1}
 \idea The indicator of a point is flat in the Fourier basis, and Lemma~\ref{lem:u2} turns that flatness into a $U^2$ norm.
-\writeup $\hat f(\xi)=\frac1N\sum_{x}f(x)e(-x\xi/N)=1/5$ for every $\xi$. Lemma~\ref{lem:u2} gives
+\writeup $\hat{f}(\xi)=\frac1N\sum_{x}f(x)e(-x\xi/N)=1/5$ for every $\xi$. Lemma~\ref{lem:u2} gives
 \[
-\|f\|_{U^2}^4=\sum_{\xi}|\hat f(\xi)|^4=5\cdot5^{-4}=5^{-3},
+\|f\|_{U^2}^4=\sum_{\xi}|\hat{f}(\xi)|^4=5\cdot5^{-4}=5^{-3},
 \]
 so $\|f\|_{U^2}=5^{-3/4}$. Since $5>1$ and $-1<-3/4<-1/2$,
 \[
 5^{-1}<5^{-3/4}<5^{-1/2}.
 \]
-The outer members are $\max|\hat f|$ and its square root, which is the comparison in Lemma~\ref{lem:u2}.
+The outer members are $\max|\hat{f}|$ and its square root, which is the comparison in Lemma~\ref{lem:u2}.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-13-2}
-\idea Euler's product computes both values in one line, and they are the weights in the $W$-trick.
-\writeup $\varphi(6)=6\cdot\frac12\cdot\frac23=2$ and $\varphi(30)=30\cdot\frac12\cdot\frac23\cdot\frac45=8$. Therefore $\varphi(6)/6=\frac13$ and $\varphi(30)/30=\frac4{15}$.
+\idea Euler's product computes the values, and Euler's divergence of $\sum1/p$ sends them to $0$.
+\writeup $\frac{\varphi(6)}6=\frac12\cdot\frac23=\frac13$, $\frac{\varphi(30)}{30}=\frac13\cdot\frac45=\frac4{15}$, and $\frac{\varphi(210)}{210}=\frac4{15}\cdot\frac67=\frac8{35}$. In general $\frac{\varphi(W)}W=\prod_{p\le w}(1-\frac1p)\le\exp\bigl(-\sum_{p\le w}\frac1p\bigr)$, because $1-t\le e^{-t}$. The sum of $\frac1p$ diverges, so the product tends to $0$.
+
+Among the numbers $Wn+b$ the primes are denser by the factor $\frac W{\varphi(W)}$: by Corollary~\ref{cor:sw}, the progression $b\bmod W$ gets a share $\frac1{\varphi(W)}$ of the primes, not $\frac1W$. Without the factor $\frac{\varphi(W)}W$, the mean of $\Lambda(Wn+b)$ would be $\frac W{\varphi(W)}$, which grows with $w$. The factor brings it back to $1$.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-13-3}
@@ -342,23 +571,44 @@ The outer members are $\max|\hat f|$ and its square root, which is the compariso
 \[
 \frac1N\sum_{n\le N}\frac{\varphi(6)}6\Lambda(6n+1)\to1.
 \]
-The coefficient is $\frac13$, so $\frac1N\sum_{n\le N}\Lambda(6n+1)\to3$, which is $\sum_{n\le N}\Lambda(6n+1)\sim3N$. Figure~\ref{fig:v14-extra-13-b} marks the underlying progression. The same lemma says the progression has been balanced modulo $2$ and modulo $3$.
+The coefficient is $\frac13$, so $\frac1N\sum_{n\le N}\Lambda(6n+1)\to3$, which is $\sum_{n\le N}\Lambda(6n+1)\sim3N$. The example with $W=6$ in the text found the mean $1.0003$ for $N=166\,666$.
 \end{solution}
 
 \begin{solution}{ex:v14-extra-13-4}
-\idea A linear phase is constant on no scale that the $U^1$ norm can see, and it cancels on every cube of dimension at least $2$.
-\writeup The average of $e(x/N)$ over $\Z_N$ is $0$ when $N>1$, so $\|f\|_{U^1}=0$. For $k\ge2$ the cube formula multiplies, at the vertex $x+\omega\cdot h$, the factor $e\bigl((-1)^{|\omega|}(x+\omega\cdot h)/N\bigr)$. The total exponent, up to the factor $2\pi i/N$, is
+\idea A linear phase has mean zero, so $U^1$ cannot see it, and it cancels on every cube of dimension at least $2$.
+\writeup The average of $e(x/N)$ over $\Z_N$ is $0$ when $N>1$, so $\|f\|_{U^1}=0$. For $k\ge2$ the cube formula multiplies, at the corner $x+\omega\cdot h$, the factor $e\bigl((-1)^{|\omega|}(x+\omega\cdot h)/N\bigr)$. The total exponent, up to the factor $2\pi i/N$, is
 \[
 \sum_{\omega\in\{0,1\}^k}(-1)^{|\omega|}(x+\omega\cdot h).
 \]
-The coefficient of $x$ is $\sum(-1)^{|\omega|}=(1-1)^k=0$. The coefficient of $h_j$ keeps only the vertices with $\omega_j=1$, and the sign there is $-(-1)^{|\omega'|}$ as $\omega'$ runs over the remaining coordinates. That sum is $-(1-1)^{k-1}=0$ because $k\ge2$. Every exponent vanishes, the product is $1$, and the average is $1$. Thus $\|f\|_{U^k}=1$. Figure~\ref{fig:v14-extra-13-a} is the sign pattern for $k=2$. Monotonicity of the norms is strict between $U^1$ and $U^2$ for this $f$.
+The coefficient of $x$ is $\sum(-1)^{|\omega|}=(1-1)^k=0$. The coefficient of $h_j$ keeps only the corners with $\omega_j=1$, and the sign there is $-(-1)^{|\omega'|}$ as $\omega'$ runs over the other coordinates. That sum is $-(1-1)^{k-1}=0$ because $k\ge2$. Every exponent vanishes, the product is $1$, and the average is $1$. Thus $\|f\|_{U^k}=1$. Figure~\ref{fig:v14-extra-13-a} shows the cancellation for $k=2$. For this $f$ the inequality $\|f\|_{U^1}\le\|f\|_{U^2}$ of Lemma~\ref{lem:monotone} is as far from equality as it can be.
 \end{solution}
 
-\section{What we proved, and what comes next}
+\begin{solution}{c13:ex:energy}
+\idea The $U^2$ norm of an indicator counts parallelograms, and parallelograms are additive quadruples.
+\writeup For $f=\mathbf1_A$ there is nothing to conjugate, and the cube formula says that $N^3\|\mathbf1_A\|_{U^2}^4$ is the number of $(x,h_1,h_2)$ with $x,x+h_1,x+h_2,x+h_1+h_2\in A$. The map $(x,h_1,h_2)\mapsto(a,b,c,d)=(x,x+h_1+h_2,x+h_1,x+h_2)$ is a bijection onto the quadruples with $a+b=c+d$; its inverse is $x=a$, $h_1=c-a$, $h_2=d-a$. So $\|\mathbf1_A\|_{U^2}^4=E(A)/N^3$.
 
-The epigraph asked what counts progressions of length four, and whether it can find them among the primes. The answer is the Gowers norm $U^{k-1}$: the generalized von Neumann theorem (Theorem~\ref{thm:gvn}) bounds the count of $k$-term progressions weighted by $f_0,\dots,f_{k-1}$ by the $U^{k-1}$ norm of any one of them, so that a set whose balanced function has a small $U^{k-1}$ norm has the expected number of progressions (Corollary~\ref{cor:countk}). For $U^2$ the inverse theorem was proved (Lemma~\ref{lem:u2}), and it is Fourier analysis again; an explicit quadratic phase showed why $U^3$ needs more. The inverse theorem for every $U^s$ and the Green--Tao theorem itself are quoted. Of the three parts of the Green--Tao proof we proved the arithmetic one, the $W$-trick (Lemma~\ref{lem:wtrick}), which removes the bias of the primes modulo small primes, and we compared counts of prime progressions with the asymptotic formula of Green, Tao and Ziegler.
+By Lemma~\ref{lem:monotone}, $\|\mathbf1_A\|_{U^2}\ge\|\mathbf1_A\|_{U^1}=|A|/N$. Raise to the fourth power and multiply by $N^3$: $E(A)\ge|A|^4/N$. For $A=\{1,2,4\}$ in $\Z_7$, $E(A)=15$ and $|A|^4/N=81/7\approx11.6$.
+\end{solution}
 
-The book has looked at the primes through sieves, exponential sums and combinatorics. The last chapter returns to the zeros of $\zeta$, the subject of Chapter~\ref{ch:zeros}, and to the line on which Riemann thought they all lie.
+\begin{solution}{c13:ex:cubic}
+\idea Three differences leave a constant times $h_1h_2h_3$, and a fourth difference kills it.
+\writeup (a) Let $\delta_hP(x)=P(x+h)-P(x)$. Grouping corners in pairs that differ by $h_1$, then $h_2$, then $h_3$, shows that $\sum_{\omega\in\{0,1\}^3}(-1)^{|\omega|}P(x+\omega\cdot h)=-\delta_{h_1}\delta_{h_2}\delta_{h_3}P(x)$. For $P(x)=x^3$:
+\[
+\delta_{h_3}x^3=3h_3x^2+3h_3^2x+h_3^3,\quad\delta_{h_2}\delta_{h_3}x^3=6h_2h_3x+3h_2^2h_3+3h_2h_3^2,\quad\delta_{h_1}\delta_{h_2}\delta_{h_3}x^3=6h_1h_2h_3.
+\]
+(b) Conjugation changes $e(y/N)$ into $e(-y/N)$. So the product in \eqref{eq:cube} is $e(-6h_1h_2h_3/N)$, whatever $x$ is. For fixed $h_1,h_2$, the average over $h_3$ is $1$ if $6h_1h_2\equiv0\pmod N$ and $0$ otherwise. Since $N>3$ is prime, $6h_1h_2\equiv0$ exactly when $h_1=0$ or $h_2=0$: that is $2N-1$ of the $N^2$ pairs. So $\|f\|_{U^3}^8=\frac{2N-1}{N^2}$.
+
+(c) $\delta_{h_4}$ of the constant $6h_1h_2h_3$ is $0$. So every term of \eqref{eq:cube} with $k=4$ is $1$, and $\|f\|_{U^4}=1$.
+\end{solution}
+
+\begin{solution}{c13:ex:lambdaR}
+\idea Only squarefree divisors up to $R$ count, and for these three kinds of $m$ there are at most two of them.
+\writeup (a) If every prime factor of $m$ exceeds $R$, or $m=1$, the only divisor $d\le R$ of $m$ is $1$. So $\Lambda_R(m)=\mu(1)\log R=\log R$.
+
+(b) For a prime $p\le R$ the divisors up to $R$ are $1$ and $p$. So $\Lambda_R(p)=\log R-\log\frac Rp=\log p$.
+
+(c) The divisors of $p^j$ up to $R$ are powers of $p$, and $\mu(p^i)=0$ for $i\ge2$. Only $1$ and $p$ remain, and the sum is $\log p$ as in (b). So small primes and their powers get the weight $\log p$, much less than $\log R$. For $R=10$ this is why $128=2^7$ has $\Lambda_{10}(128)^2/\log10=(\log2)^2/\log10\approx0.209$ in Figure~\ref{c13:fig:majorant}.
+\end{solution}
 
 \section*{Sources and further reading}
 
@@ -367,5 +617,5 @@ The book has looked at the primes through sieves, exponential sums and combinato
 \item \emph{The inverse theorem.} B.~Green, T.~Tao and T.~Ziegler, ``An inverse theorem for the Gowers $U^{s+1}[N]$-norm'', \emph{Ann.\ of Math.}\ 176 (2012), 1231--1372.
 \item \emph{Green--Tao.} B.~Green and T.~Tao, ``The primes contain arbitrarily long arithmetic progressions'', \emph{Ann.\ of Math.}\ 167 (2008), 481--547 (received 9 April 2004); ``Linear equations in primes'', \emph{Ann.\ of Math.}\ 171 (2010), 1753--1850; ``The Möbius function is strongly orthogonal to nilsequences'', \emph{Ann.\ of Math.}\ 175 (2012), 541--566. D.~Conlon, J.~Fox and Y.~Zhao, ``A relative Szemerédi theorem'', \emph{Geom.\ Funct.\ Anal.}\ 25 (2015), 733--762.
 \item \emph{Dense models in computer science.} O.~Reingold, L.~Trevisan, M.~Tulsiani and S.~Vadhan, ``Dense subsets of pseudorandom sets'', \emph{FOCS} 2008.
-\item \emph{Records.} The PrimeGrid records, including Perichon's $26$ primes in progression of 12 April 2010 and the current record of $27$ terms, are listed in the Wikipedia article ``Primes in arithmetic progression''.
+\item \emph{Records.} The PrimeGrid records, including Perichon's $26$ primes in progression of 12 April 2010 and the $27$ primes found in 2019, are listed in the Wikipedia article ``Primes in arithmetic progression''.
 \end{itemize}
