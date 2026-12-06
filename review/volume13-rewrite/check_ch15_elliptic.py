@@ -44,4 +44,89 @@ ok = all(sum(1 for x in range(p) for y in range(p) if (y * y - x**3 - c) % p == 
          for p in sympy.primerange(5, 120) if p % 3 == 2 for c in range(1, p))
 check_true("y^2=x^3+c has p+1 points for p = 2 mod 3", ok)
 check_true("Mazur: 15 groups", len(list(range(1, 11)) + [12]) + 4 == 15)
+
+# --- Numbers added in the Volume 1-style rewrite ---
+import math
+def mul(n, P, a):
+    R = None
+    for _ in range(n): R = add(R, P, a)
+    return R
+def H(q): return max(abs(q.numerator), q.denominator)
+def sqf(q):
+    q = F(q); sgn = 1 if q > 0 else -1; r = 1
+    for p_, e in sympy.factorint(abs(q.numerator) * q.denominator).items():
+        if e % 2: r *= p_
+    return sgn * r
+# opening: tangent at (12,36) on E_6
+check_true("tangent slope at (12,36) is 11/2", F(3 * 144 - 36, 72) == F(11, 2))
+check_true("tangent meets again at (25/4,35/8)", F(121, 4) - 24 == F(25, 4) and 36 + F(11, 2) * (F(25, 4) - 12) == F(35, 8))
+x, y, n = F(25, 4), F(35, 8), 6
+check_true("(25/4,35/8) gives 7/10,120/7,1201/70", ((x*x-n*n)/y, 2*n*x/y, (x*x+n*n)/y) == (F(7, 10), F(120, 7), F(1201, 70)))
+# group law examples on y^2=x^3-x+1
+a = -1; P = (F(-1), F(1)); Q = (F(1), F(1)); R = (F(3), F(5))
+check_true("x^3-x+1=1 has roots -1,0,1", all(t**3 - t == 0 for t in (-1, 0, 1)))
+check_true("P+Q=(0,-1), 2P=(3,-5) on y^2=x^3-x+1", add(P, Q, a) == (0, -1) and add(P, P, a) == (3, -5))
+check_true("(P+Q)+R = P+(Q+R) = (1,-1), Q+R=(0,1)", add(add(P, Q, a), R, a) == (1, -1) == add(P, add(Q, R, a), a) and add(Q, R, a) == (0, 1))
+check_true("3P=(1/4,7/8) on y^2=x^3-x+1, D=23", mul(3, P, a) == (F(1, 4), F(7, 8)) and 4 * (-1)**3 + 27 == 23)
+# denominators on y^2=x^3+2
+P = (F(-1), F(1))
+m2, m3, m4 = mul(2, P, 0), mul(3, P, 0), mul(4, P, 0)
+check_true("2P,3P,4P on y^2=x^3+2", m2 == (F(17, 4), F(-71, 8)) and m3 == (F(127, 441), F(13175, 9261)) and m4 == (F(66113, 80656), F(-36583777, 22906304)))
+check_true("denominators 2^2,2^3; 21^2,21^3; 284^2,284^3", (441, 9261, 80656, 22906304) == (21**2, 21**3, 284**2, 284**3))
+check_true("y^2=x^3+2: D=108, only x=-1 among candidates", 27 * 4 == 108 and [y for y in (1, 2, 3, 6) if round(abs(y*y-2) ** (1/3))**3 == abs(y*y-2)] == [1])
+# reduction of y^2=x^3+1 mod 5
+pts5 = sorted((x, y) for x in range(5) for y in range(5) if (y*y - x**3 - 1) % 5 == 0)
+check_true("y^2=x^3+1 mod 5: (0,1),(0,4),(2,2),(2,3),(4,0)", pts5 == [(0, 1), (0, 4), (2, 2), (2, 3), (4, 0)])
+# delta on E_6
+def delta(x, es): return tuple(sqf(x - e) for e in es)
+es = (0, 6, -6)
+check_true("delta(12,36)=(3,6,2)", delta(12, es) == (3, 6, 2))
+check_true("torsion images (-1,-6,6),(6,2,3),(-6,-3,2)", (sqf(-36), sqf(-6), sqf(6)) == (-1, -6, 6) and (sqf(6), sqf(72), sqf(12)) == (6, 2, 3) and (sqf(-6), sqf(-12), sqf(72)) == (-6, -3, 2))
+check_true("2(0-6)(0+6)(6+6) = -2^5*3^3", 2 * (0 - 6) * (0 + 6) * (6 + 6) == -864 == -(2**5) * 3**3)
+# heights on E_6
+P = (F(12), F(36)); hs = []
+Rn = None
+for k in range(1, 11):
+    Rn = add(Rn, P, -36); hs.append(math.log(H(Rn[0])))
+check_true("x(3P)=16428/529, x(4P)=1442401/19600", mul(3, P, -36)[0] == F(16428, 529) and mul(4, P, -36)[0] == F(1442401, 19600))
+check_true("h(nP) rounded: 2.48,3.22,9.71,14.18", [round(v, 2) for v in hs[:4]] == [2.48, 3.22, 9.71, 14.18])
+check_true("x(10P) numerator has 39 digits", len(str(Rn[0].numerator)) == 39)
+R16 = mul(16, P, -36)
+check_true("canonical height of (12,36) about 0.889", abs(math.log(H(R16[0])) / 256 - 0.889) < 0.002 and abs(hs[9] / 100 - 0.889) < 0.003)
+# triangle from 4P
+x4, y4 = mul(4, P, -36)
+t = sorted(tri_from_point(x4, y4, 6))
+check_true("4P triangle legs and hypotenuse", t == [F(2017680, 1437599), F(1437599, 168140), F(2094350404801, 241717895860)])
+# E_1 descent and counts
+check_true("E_1 mod 5,7,11,13 has 8,8,12,8 points", [1 + sum(1 for x in range(p) for y in range(p) if (y*y - x**3 + x) % p == 0) for p in (5, 7, 11, 13)] == [8, 8, 12, 8])
+check_true("Hasse bound for those counts", all(abs(N - p - 1) <= 2 * math.sqrt(p) for p, N in ((5, 8), (7, 8), (11, 12), (13, 8))))
+# workshop n=13
+check_true("no integer x<=100000 with x^3-169x a non-zero square", not any(x**3 - 169*x > 0 and math.isqrt(x**3 - 169*x)**2 == x**3 - 169*x for x in range(-12, 100001)))
+uu = lambda t: -2*t*(3-2*t)/(1+t*t) - 2
+check_true("slopes 0,1,-1,-1/2 give u=-2,-3,3,6/5", [uu(F(t)) for t in (0, 1, -1, F(-1, 2))] == [-2, -3, 3, F(6, 5)])
+check_true("(6/5)^2+(17/5)^2=13 and (6/5)^2+13=(19/5)^2", F(36, 25) + F(289, 25) == 13 and F(36, 25) + 13 == F(19, 5)**2)
+x, y = F(-36, 25), F(1938, 125)
+check_true("(-36/25,1938/125) on E_13", y*y == x**3 - 169*x)
+check_true("triangle 780/323,323/30,106921/9690 of area 13", sorted(tri_from_point(x, y, 13)) == sorted([F(780, 323), F(323, 30), F(106921, 9690)]) and is_tri(F(780, 323), F(323, 30), F(106921, 9690), 13))
+check_true("E_13 torsion classes (-1,-13),(13,2),(-13,-26)", (sqf(-169), sqf(-13)) == (-1, -13) and (sqf(13), sqf(338)) == (13, 2) and (sqf(-13), sqf(-26)) == (-13, -26))
+check_true("try it n=7: x=25, x-7=2*3^2, x+7=2*4^2, y=120", 25 - 7 == 2 * 9 and 25 + 7 == 2 * 16 and 25 * 18 * 32 == 120**2)
+# exercise congruum
+P2 = add((F(-4), F(6)), (F(-4), F(6)), -25)
+check_true("x(2(-4,6)) on E_5 = (41/12)^2, minus 5 = (31/12)^2, plus 5 = (49/12)^2", P2[0] == F(41, 12)**2 and P2[0] - 5 == F(31, 12)**2 and P2[0] + 5 == F(49, 12)**2)
+check_true("6-8-10 area 24, 9-12-15 area 54", is_tri(6, 8, 10, 24) and is_tri(9, 12, 15, 54))
+cong = [5, 6, 7, 13, 14, 15, 20, 21, 22, 23, 24, 28, 29, 30, 31, 34, 37, 38, 39, 41, 45, 46, 47]
+check_true("every n<=50 with n=5,6,7 mod 8 is in the congruent list", all(n in cong for n in range(1, 51) if n % 8 in (5, 6, 7)))
+try:
+    import cypari2
+    pari = cypari2.Pari()
+    lst = []
+    for n in range(1, 51):
+        r = pari.ellrank(pari.ellinit([-n*n, 0]))
+        assert int(r[0]) == int(r[1]) or int(r[0]) > 0
+        if int(r[0]) > 0: lst.append(n)
+    check_true("congruent numbers up to 50 (PARI ellrank)", lst == cong)
+except ImportError:
+    pass
+check_true("integer right triangles have area divisible by 6", all((m*m - k*k) * (2*m*k) // 2 % 6 == 0 for m in range(2, 40) for k in range(1, m)))
+
 finish()

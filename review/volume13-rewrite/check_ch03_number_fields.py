@@ -47,7 +47,7 @@ check("beta^2 = 6.753", b10 ** 2, 6.753, 5e-4)
 check("3 beta = 7.796", 3 * b10, 7.796, 5e-4)
 t2 = 2 ** (1 / 3)
 check("(1+cbrt2+cbrt4)/3 = 1.2824", (1 + t2 + t2 * t2) / 3, 1.2824, 5e-5)
-check_true("min poly (1+cbrt2+cbrt4)/3 has non-integer coefficients", minimal_polynomial((1 + cbrt(2) + cbrt(2)**2) / 3, X) == X**3 - X**2 - Rational(1, 3)*X - Rational(1, 27))
+check_true("min poly (1+cbrt2+cbrt4)/3 has non-integer coefficients", minimal_polynomial((1 + cbrt(2) + cbrt(2)**2) / 3, X) == 27*X**3 - 27*X**2 - 9*X - 1)
 Msq2 = Matrix([[0, 2, 0, 0], [1, 0, 0, 0], [0, 0, 0, 2], [0, 0, 1, 0]])
 check_true("char poly of mult by sqrt2 on Q(sqrt2,sqrt3) = (X^2-2)^2", expand(Msq2.charpoly(X).as_expr() - (X**2 - 2)**2) == 0)
 Mt = Matrix([[0, 0, 2], [1, 0, 0], [0, 1, 0]])
@@ -78,7 +78,7 @@ for a_ in (-1, 0, 1):
             if not pari.polisirreducible(f) or abs(int(pari.poldisc(f))) > 400000: continue
             dd = int(pari.nfdisc(f))
             if abs(dd) <= 200: S.add(dd)
-cub = [-23, -31, -44, -59, -76, -83, -87, -104, -107, -108, -116, -135, -139, -140, -152, -172, -175, -183, -199, -200, 49, 81, 148, 169]
+cub = [-23, -31, -44, -59, -76, -83, -87, -104, -107, -108, -116, -135, -139, -140, -152, -172, -175, -199, -200, 49, 81, 148, 169]
 check_true(f"cubic discriminants |d|<=200 ({len(cub)} of them)", sorted(S) == sorted(cub))
 check_true("all are 0 or 1 mod 4", all(x % 4 in (0, 1) for x in cub))
 fig_q0 = [-40, -24, -20, -8, -4, 8, 12, 24, 28, 40]; fig_q1 = [-39, -35, -31, -23, -19, -15, -11, -7, -3, 5, 13, 17, 21, 29, 33, 37]
