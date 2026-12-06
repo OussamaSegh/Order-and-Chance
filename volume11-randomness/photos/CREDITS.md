@@ -1,7 +1,7 @@
 # Volume 11 photographs
 
-Every portrait here is a copy of a file already used, with the same credit, in an
-earlier volume of the series. The caption in the chapter repeats the credit.
+The first seven are copies of files used, with the same credit, in earlier volumes.
+The rest were fetched from Wikimedia Commons on 6 December 2026, unedited. The caption in the chapter repeats the credit.
 
 | Local file | Copied from | What it shows, source and licence |
 | --- | --- | --- |
@@ -13,7 +13,14 @@ earlier volume of the series. The caption in the chapter repeats the credit.
 | `erdos.jpg` | `volume1-first-principles/photos/` | Paul Erdős in Budapest, 1992. Photograph by Topsy Kretts. [File:Erdos head budapest fall 1992.jpg](https://commons.wikimedia.org/wiki/File:Erdos_head_budapest_fall_1992.jpg). CC BY 3.0. |
 | `kac.jpg` | `volume6-crossroads/photos/` | Mark Kac (1914–1984). Photograph by Konrad Jacobs, Oberwolfach photo 1986. [File:Mark Kac.jpg](https://commons.wikimedia.org/wiki/File:Mark_Kac.jpg). CC BY-SA 2.0 de. |
 
-Still wanted (marked `% PORTRAIT:` in the chapters): Savage, Rademacher, Feller,
-Donsker, Skorokhod, Lindeberg (no free image known), Esseen, Khinchin, Stein,
-Chen, Cramér, Varadhan, Talagrand, Ville, de Finetti, Birkhoff, Furstenberg,
-Goncharov, Dickman, Billingsley, Diaconis.
+| `rademacher.jpg` | Commons | Hans Rademacher (1892–1969). Konrad Jacobs, Oberwolfach. [File:Hans-Rademacher.jpg](https://commons.wikimedia.org/wiki/File:Hans-Rademacher.jpg). CC BY 2.0. JFIF density set from 1:1 aspect to 72 dpi; pixels unchanged. |
+| `cramer.jpg` | `/mnt/project-files/portraits/` | Harald Cramér (1893–1985). [File:Harald Cramér.jpg](https://commons.wikimedia.org/wiki/File:Harald_Cram%C3%A9r.jpg). Unknown photographer, PD-Sweden-photo. |
+| `varadhan.jpg` | Commons | S. R. S. Varadhan, Heidelberg. Markus Pössel. [File:Srinivasa Varadhan Heidelberg.JPG](https://commons.wikimedia.org/wiki/File:Srinivasa_Varadhan_Heidelberg.JPG). CC BY-SA 3.0. |
+| `talagrand.jpg` | Commons | Michel Talagrand. George Bergman. [File:Michel Talagrand.jpg](https://commons.wikimedia.org/wiki/File:Michel_Talagrand.jpg). GFDL 1.2. JFIF density set to 72 dpi. |
+| `birkhoff.jpg` | Commons | George David Birkhoff (1884–1944). Unknown author. [File:George David Birkhoff 1.jpg](https://commons.wikimedia.org/wiki/File:George_David_Birkhoff_1.jpg). PD-old. |
+| `furstenberg.jpg` | Commons | Hillel Furstenberg. Yosef Adest. [File:Professor Hillel Furstenberg Cropped.jpg](https://commons.wikimedia.org/wiki/File:Professor_Hillel_Furstenberg_Cropped.jpg). CC BY-SA 4.0. JFIF density set to 72 dpi. |
+| `billingsley.jpg` | Commons | Patrick Billingsley (1925–2011). Konrad Jacobs, Oberwolfach. [File:Patrick Billingsley.jpeg](https://commons.wikimedia.org/wiki/File:Patrick_Billingsley.jpeg). CC BY-SA 2.0 de. |
+| `diaconis.jpg` | Commons | Persi Diaconis. Steve Castillo (Flickr). [File:S Holmes-P Diaconis (cropped).jpg](https://commons.wikimedia.org/wiki/File:S_Holmes-P_Diaconis_(cropped).jpg). Public domain (Flickr PDM). |
+
+Still wanted (marked `% PORTRAIT:` in the chapters); no free image on Commons as of 6 December 2026: Savage, Feller,
+Donsker, Skorokhod, Lindeberg, Esseen, Khinchin, Stein, Chen, Ville, de Finetti, Goncharov, Dickman.
