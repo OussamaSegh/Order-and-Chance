@@ -30,7 +30,7 @@ SOURCES = {
     "ch05-geometric.tex": (
         # 2026-11-20: series review V4-015. Labels unchanged. Not a new sign-off.
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
-        "202430318fd09ecfed4cab10e1b1fc011e858567",
+        "ed8618eeb48d5faff74e17c02e125f909abd288f",
         "thm:bertrand thm:buffon",
         "",
     ),
@@ -42,14 +42,14 @@ SOURCES = {
         # Second review the same day: the plane-tree count is an induction on the given drawing,
         # and R(k,k)>m does not assume the least integer already exists. Not a new sign-off.
         # 2026-11-27: a face of degree 0 occurs only when there is no edge. Labels unchanged. Not a new sign-off.
-        "9840b2f4554ed68dbb13218cf6577aadfa1147c2",
+        "18b07213841c83a1e0085099f36264cc923a97be",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
     "ch14-graphs.tex": (
         # 2026-11-20: series review V4-021. Labels unchanged. Not a new sign-off.
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
-        "0020ed916b8893bdc82295a888ca3fd9df2e0dab",
+        "81028426971adde5308722f13917aadcbf01b3f7",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
