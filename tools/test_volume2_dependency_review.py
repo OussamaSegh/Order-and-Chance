@@ -43,8 +43,11 @@ class DependencyReviewChecks(unittest.TestCase):
         # The congruences and characters openings cite ch:divisibility and
         # ch:functions, and the primitive-roots opening drops one citation.
         # The counts are 355 references and 88 forward uses.
-        self.assertEqual(result['references'], 355)
-        self.assertEqual(result['reviewed_forward_uses'], 88)
+        # The 2026-12-04 figures pass adds 46 figures with pointer sentences
+        # (each written just before its figure, so a forward use) and two
+        # pointers to chapter exercises: 406 references, 136 forward uses.
+        self.assertEqual(result['references'], 406)
+        self.assertEqual(result['reviewed_forward_uses'], 136)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):
