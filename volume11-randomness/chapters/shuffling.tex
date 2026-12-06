@@ -1,99 +1,187 @@
 \chapter{Shuffling Cards}\label{ch:shuffling}
 
 \begin{center}\itshape
-How many random transpositions mix a deck of $n$ cards? Fourier analysis on $\mathfrak S_n$ turns the question into a sum over Young diagrams, and the character formula of Volume~10 evaluates it: the answer is $\frac12n\ln n$, and the deck goes from ordered to
-mixed abruptly, in a window of order $n$ swaps. This is the first proof of the cutoff phenomenon.
+How many random swaps does it take to mix a deck of $52$ cards?\\
+About $103$, and the deck goes from ordered to mixed within a few dozen swaps of that number.\\
+How many riffle shuffles? About seven.
 \end{center}
 
-A random transposition changes very little of a deck. After many steps, however, the distribution of its arrangement approaches uniformity. How many steps are needed, and how sharply does the transition occur?
+Take a new deck, in order. Ask one friend to name a number from $1$ to $52$, ask another friend to do the same, and swap the cards at those two positions. If both name the same number, nothing moves. Then do it again. Figure~\ref{c13:fig:swap-step} draws one step on five cards.
 
-Diaconis and Shahshahani answered this question in 1981 by analyzing the walk on the symmetric group through its irreducible representations. The untouched-card argument of Volume~4 gives the lower bound; the representation-theoretic upper bound below uses the transposition character formula from Volume~10. Together they locate the transition near $\frac12n\ln n$, in a window of order $n$ steps.
+After $50$ swaps, how mixed is the deck? A card escapes one step when neither friend names it, which happens with probability $(51/52)^2$. So after $50$ steps, on average $52(51/52)^{100}\approx7.5$ cards have never been touched. An untouched card is still in its starting place. A well-shuffled deck has, on average, one card in its starting place. Seven or more is a giveaway. The exact distance to the uniform law after $50$ swaps is $0.978$, close to the largest possible value, $1$.
 
-This chapter first develops the Fourier transform for finite groups and the upper bound lemma. It then estimates the character sum for random transpositions. Finally, the Bayer--Diaconis riffle-shuffle calculation gives a different cutoff, at $\frac32\log_2 n$, through a likelihood ratio and a Gaussian limit for rising sequences.
+After $155$ swaps the distance is $0.043$. Figure~\ref{c13:fig:cutoff52} shows what happens in between. The distance stays above $0.95$ until swap $55$. It falls from $0.9$ to $0.1$ between swap $60$ and swap $134$. The middle of the fall is near $\frac12\cdot52\ln52\approx103$.
 
-Throughout, $G$ is a finite group, and $\widehat G$ is a set of representatives of its irreducible representations $\rho:G\to\mathrm{GL}(V_\rho)$, with $d_\rho=\dim V_\rho$ and character $\chi_\rho$. Each $V_\rho$ carries an inner product for which $\rho(g)$ is unitary (average any inner product
-over $G$, as in the proof of Maschke's theorem), and we use orthonormal bases, so that $\rho(g^{-1})=\rho(g)^*$, the conjugate transpose. We use the notation of Volume~4, Chapter~9: $\|\mu-\nu\|=\frac12\sum_g|\mu(g)-\nu(g)|$ is the total variation distance, and $d(t)$ the
-distance to stationarity after $t$ steps, from the worst starting point.
+\begin{figure}[ht]
+\centering\fig{c13-swap-step}
+\caption{One step of the random-transposition shuffle on five cards. Each hand picks one of the $5$ positions, independently. If the hands pick different positions, the two cards swap; each of the $10$ pairs is chosen with probability $\frac2{25}$. If they pick the same position, which happens with probability $\frac15$, nothing moves.}
+\label{c13:fig:swap-step}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\fig{c13-cutoff52}
+\caption{The distance $d(t)$ to uniform after $t$ random swaps of $52$ cards. Solid: the exact value. Dashed: the upper bound of Proposition~\ref{prop:eigenvalues}. Dotted: the fixed-point lower bound of the workshop at the end of the chapter. The distance is above $0.9$ until $t=60$ and below $0.1$ from $t=134$ on (shaded). It first drops below $\frac14$ at $t=109$.}
+\label{c13:fig:cutoff52}
+\end{figure}
+
+The arrangement of the deck after $t$ swaps is a random permutation, so its law is a function on the symmetric group $\mathfrak S_{52}$. That function has $52!\approx8\times10^{67}$ values. Nobody can list them. This chapter computes with them anyway. A Fourier transform on the group turns one swap into a single number for each Young diagram, using the representations of Volume~10. One inequality, the upper bound lemma, turns those numbers into a bound on the distance. A count of Young diagrams finishes the estimate. Riffle shuffles need a different tool: one statistic of the deck, the number of rising sequences, and the bell curve for a sum of uniform random numbers.
+
+In 1981 Persi Diaconis and Mehrdad Shahshahani proved that $\frac12n\ln n$ swaps are needed and are enough, with a window of order $n$. It was the first proof of a sharp threshold of this kind, now called the \emph{cutoff phenomenon}. Diaconis had left school at fourteen to travel with the magician Dai Vernon, and came back to mathematics later; he took his Harvard doctorate in 1974. In 1992 Dave Bayer and Diaconis found the riffle-shuffle threshold, at $\frac32\log_2n$ shuffles.
+% PORTRAIT: Persi Diaconis — magician turned probabilist; the two cutoff theorems of this chapter are his, with Shahshahani and with Bayer.
+
+\emph{Notation.} Throughout, $G$ is a finite group, and $\widehat{G}$ is a set of representatives of its irreducible representations $\rho:G\to\mathrm{GL}(V_\rho)$, with $d_\rho=\dim V_\rho$ and character $\chi_\rho$. Each $V_\rho$ carries an inner product for which every $\rho(g)$ is unitary. (Average any inner product over $G$, as in the proof of Maschke's theorem.) We use orthonormal bases, so that $\rho(g^{-1})=\rho(g)^*$, the conjugate transpose. The distance between laws is the one of Volume~4, Chapter~9: $\|\mu-\nu\|=\frac12\sum_g|\mu(g)-\nu(g)|$ is the total variation distance, and $d(t)$ is the distance to stationarity after $t$ steps, from the worst starting point.
 
 \section{Fourier analysis on a finite group}
 
+A probability on a group is a function on the group. Doing one random step after another multiplies random group elements. The smallest group shows how a transform turns that product into ordinary multiplication.
+
+\begin{examplex}[two cards]\label{c13:exa:twocards}
+A deck of two cards has two arrangements: the identity $e$ and the swap $\tau$. Suppose each step leaves the deck alone with probability $\frac34$ and swaps with probability $\frac14$. For a function $f$ on $\mathfrak S_2=\{e,\tau\}$, take two numbers:
+\[
+\hat{f}(\mathrm{triv})=f(e)+f(\tau),\qquad\hat{f}(\mathrm{sgn})=f(e)-f(\tau).
+\]
+These are the sums of $f$ against the two one-dimensional representations, the trivial one and the sign. For the step law $Q$ they are $1$ and $\frac34-\frac14=\frac12$.
+
+Two steps compose two independent random elements. The law of the product is $Q_2(e)=(\frac34)^2+(\frac14)^2=\frac58$ and $Q_2(\tau)=2\cdot\frac34\cdot\frac14=\frac38$. Its transform at the sign is $\frac58-\frac38=\frac14=(\frac12)^2$. The transform turned the convolution into a square. After $t$ steps the transform at the sign is $2^{-t}$, and solving the two equations back gives
+\[
+P(\text{deck in order after }t\text{ steps})=\frac{1+2^{-t}}2.
+\]
+At $t=2$ this is $\frac58$, as computed directly.
+\end{examplex}
+
+On a larger group the irreducible representations are matrices, and the transform takes matrix values.
+
 \begin{definition}\label{def:fouriergroup}
-The \emph{Fourier transform} of a function $f:G\to\C$ at $\rho\in\widehat G$ is the matrix $\hat f(\rho)=\sum_{g\in G}f(g)\rho(g)$. The \emph{convolution} of $f_1,f_2$ is $(f_1*f_2)(g)=\sum_{h\in G}f_1(h)f_2(h^{-1}g)$.
+The \emph{Fourier transform} of a function $f:G\to\C$ at $\rho\in\widehat{G}$ is the matrix $\hat{f}(\rho)=\sum_{g\in G}f(g)\rho(g)$. The \emph{convolution} of $f_1,f_2$ is $(f_1*f_2)(g)=\sum_{h\in G}f_1(h)f_2(h^{-1}g)$.
 \end{definition}
 
-In other words, $\hat f(\rho)$ is the image of $\sum f(g)g\in\C[G]$ in the factor $\operatorname{End}(V_\rho)$ of Wedderburn's isomorphism in Volume~10, and convolution is the product of $\C[G]$. So $\widehat{f_1*f_2}(\rho)=\hat f_1(\rho)\hat f_2(\rho)$, as one can also
-check directly: $\sum_g\sum_hf_1(h)f_2(h^{-1}g)\rho(h)\rho(h^{-1}g)$ is $\hat f_1(\rho)\hat f_2(\rho)$ after the substitution $g=hx$. If $X$ and $Y$ are independent random elements of $G$ with laws $\mu$ and $\nu$, the law of $XY$ is $\mu*\nu$: $P(XY=g)=\sum_hP(X=h)P(Y=h^{-1}g)$.
-For $G$ abelian, $\widehat G$ is the dual group and the matrices are $1\times1$. Volume~3, Theorem~11.14, puts the factor $1/|G|$ into the transform $\hat f(\chi)=\frac1{|G|}\sum f(a)\overline{\chi(a)}$ and inverts without it. Here the factor sits in the inversion formula, and the character is not conjugated. The two conventions differ by the factor $|G|$ and by that conjugation.
+Convolution is the law of a product. If $X$ and $Y$ are independent random elements of $G$ with laws $\mu$ and $\nu$, then $P(XY=g)=\sum_hP(X=h)P(Y=h^{-1}g)$, so the law of $XY$ is $\mu*\nu$.
+
+The transform turns convolution into a product of matrices: $\widehat{f_1*f_2}(\rho)=\hat{f}_1(\rho)\hat{f}_2(\rho)$. To check it, write out $\sum_g\sum_hf_1(h)f_2(h^{-1}g)\rho(h)\rho(h^{-1}g)$ and substitute $g=hx$; the double sum splits as $\hat{f}_1(\rho)\hat{f}_2(\rho)$. In the language of Volume~10, $\hat{f}(\rho)$ is the image of $\sum f(g)g\in\C[G]$ in the factor $\operatorname{End}(V_\rho)$ of Wedderburn's isomorphism, and convolution is the product of $\C[G]$.
+
+For $G$ abelian, $\widehat{G}$ is the dual group and the matrices are $1\times1$. Volume~3, Theorem~11.14, puts the factor $1/|G|$ into the transform $\hat{f}(\chi)=\frac1{|G|}\sum f(a)\overline{\chi(a)}$ and inverts without it. Here the factor sits in the inversion formula, and the character is not conjugated. The two conventions differ by the factor $|G|$ and by that conjugation.
+
+The two-card example recovered a probability from its transform. The general recipe is the next theorem.
 
 \begin{theorem}[Fourier inversion and Plancherel]\label{thm:plancherelG}
 For $f,f':G\to\C$ and $g\in G$,
 \[
-f(g)=\frac1{|G|}\sum_{\rho\in\widehat G}d_\rho\operatorname{tr}\bigl(\rho(g^{-1})\hat f(\rho)\bigr),\qquad
-\sum_{g\in G}f(g)\overline{f'(g)}=\frac1{|G|}\sum_{\rho\in\widehat G}d_\rho\operatorname{tr}\bigl(\hat f(\rho)\hat f'(\rho)^*\bigr).
+f(g)=\frac1{|G|}\sum_{\rho\in\widehat{G}}d_\rho\operatorname{tr}\bigl(\rho(g^{-1})\hat{f}(\rho)\bigr),\qquad
+\sum_{g\in G}f(g)\overline{f'(g)}=\frac1{|G|}\sum_{\rho\in\widehat{G}}d_\rho\operatorname{tr}\bigl(\hat{f}(\rho)\hat{f}'(\rho)^*\bigr).
 \]
 \end{theorem}
 
 \begin{proof}
-\emph{The regular character.} $G$ acts on $\C[G]$ by left multiplication, permuting the basis; $g\ne e$ fixes no basis element, so the character of this \emph{regular representation} is $\chi_{\mathrm{reg}}(g)=|G|$ if $g=e$ and $0$ otherwise. The multiplicity of
-$\rho$ in it is $\langle\chi_{\mathrm{reg}},\chi_\rho\rangle=\frac1{|G|}|G|\overline{\chi_\rho(e)}=d_\rho$ (Volume~3, Corollary~11.9), so $\chi_{\mathrm{reg}}=\sum_\rho d_\rho\chi_\rho$, that is,
+\emph{The regular character.} $G$ acts on $\C[G]$ by left multiplication, permuting the basis. An element $g\ne e$ fixes no basis element. So the character of this \emph{regular representation} is $\chi_{\mathrm{reg}}(g)=|G|$ if $g=e$ and $0$ otherwise. The multiplicity of $\rho$ in it is $\langle\chi_{\mathrm{reg}},\chi_\rho\rangle=\frac1{|G|}|G|\overline{\chi_\rho(e)}=d_\rho$ (Volume~3, Corollary~11.9). So $\chi_{\mathrm{reg}}=\sum_\rho d_\rho\chi_\rho$, that is,
 \[
 \sum_{\rho}d_\rho\chi_\rho(x)=|G|\,\mathbf 1_{x=e}.
 \]
 
-\emph{Inversion.} Both sides are linear in $f$, so it suffices to take $f=\mathbf 1_h$, with $\hat f(\rho)=\rho(h)$. The right side is $\frac1{|G|}\sum_\rho d_\rho\chi_\rho(g^{-1}h)$, which is $1$ if $g=h$ and $0$ otherwise, by the identity above.
+\emph{Inversion.} Both sides are linear in $f$, so it is enough to take $f=\mathbf 1_h$, with $\hat{f}(\rho)=\rho(h)$. The right side is then $\frac1{|G|}\sum_\rho d_\rho\chi_\rho(g^{-1}h)$. By the identity above, this is $1$ if $g=h$ and $0$ otherwise.
 
 \emph{Plancherel.} Apply inversion to $f$, multiply by $\overline{f'(g)}$ and sum over $g$:
 \[
-\sum_gf(g)\overline{f'(g)}=\frac1{|G|}\sum_\rho d_\rho\operatorname{tr}\Bigl(\Bigl(\sum_g\overline{f'(g)}\rho(g)^*\Bigr)\hat f(\rho)\Bigr)=\frac1{|G|}\sum_\rho d_\rho\operatorname{tr}\bigl(\hat f'(\rho)^*\hat f(\rho)\bigr),
+\sum_gf(g)\overline{f'(g)}=\frac1{|G|}\sum_\rho d_\rho\operatorname{tr}\Bigl(\Bigl(\sum_g\overline{f'(g)}\rho(g)^*\Bigr)\hat{f}(\rho)\Bigr)=\frac1{|G|}\sum_\rho d_\rho\operatorname{tr}\bigl(\hat{f}'(\rho)^*\hat{f}(\rho)\bigr).
 \]
-using $\rho(g^{-1})=\rho(g)^*$; and $\operatorname{tr}(AB)=\operatorname{tr}(BA)$.
+The first step uses $\rho(g^{-1})=\rho(g)^*$. Finally $\operatorname{tr}(AB)=\operatorname{tr}(BA)$.
 \end{proof}
 
+Shuffles have one more feature that makes the matrices simple. The chance of a step usually depends only on its cycle type: every swap of two cards is as likely as every other. Here is what that does on three cards.
+
+\begin{examplex}[three cards, a scalar transform]\label{c13:exa:threecards}
+On three cards, the swap shuffle of the opening leaves the deck alone with probability $\frac13$ and applies each of the three transpositions with probability $\frac29$. Call this law $Q$. The group $\mathfrak S_3$ has three irreducible representations: trivial, sign, and the two-dimensional standard representation, whose character is $2$ at $e$, $0$ at the transpositions and $-1$ at the $3$-cycles.
+
+At the sign, $\hat{Q}=\frac13-3\cdot\frac29=-\frac13$. At the standard representation $\hat{Q}$ is a $2\times2$ matrix, and its trace is $\frac13\cdot2+3\cdot\frac29\cdot0=\frac23$. The next proposition says the matrix is a multiple of the identity. So $\hat{Q}(\mathrm{std})=\frac13I$: the step shrinks the whole standard block by the same factor $\frac13$.
+\end{examplex}
+
 \begin{proposition}\label{prop:classfourier}
-If $f$ is constant on conjugacy classes, then $\hat f(\rho)$ is the scalar matrix $\frac1{d_\rho}\bigl(\sum_gf(g)\chi_\rho(g)\bigr)I$.
+If $f$ is constant on conjugacy classes, then $\hat{f}(\rho)$ is the scalar matrix $\frac1{d_\rho}\bigl(\sum_gf(g)\chi_\rho(g)\bigr)I$.
 \end{proposition}
 
 \begin{proof}
-For $x\in G$, substituting $g\mapsto x^{-1}gx$,
+For $x\in G$, substitute $g\mapsto x^{-1}gx$ in the sum:
 \[
-\rho(x)\hat f(\rho)\rho(x)^{-1}=\sum_gf(g)\rho(xgx^{-1})=\hat f(\rho).
-\] So $\hat f(\rho)$ commutes with every $\rho(x)$, and is a scalar by Schur's lemma; taking traces identifies the scalar.
+\rho(x)\hat{f}(\rho)\rho(x)^{-1}=\sum_gf(g)\rho(xgx^{-1})=\hat{f}(\rho).
+\]
+So $\hat{f}(\rho)$ commutes with every $\rho(x)$, and it is a scalar by Schur's lemma. Taking traces identifies the scalar.
 \end{proof}
 
 \section{The upper bound lemma}
 
-A random walk on $G$ driven by a probability $Q$ moves from $x$ to $\tau x$, where $\tau$ is drawn from $Q$ independently at each step. Started at $e$, its law after $t$ steps is the $t$-fold convolution $Q^{*t}$, with Fourier transform $\hat Q(\rho)^t$. Started at $x$, its law is the
-translate $g\mapsto Q^{*t}(gx^{-1})$, at the same distance from the uniform law $U$; so $d(t)=\|Q^{*t}-U\|$. Note that $\hat U(\rho)=0$ for $\rho\ne1$: the sum $\sum_g\rho(g)$ commutes with $\rho(G)$, so it is a scalar, of trace $|G|\langle\chi_\rho,1\rangle=0$.
+A random walk on $G$ driven by a probability $Q$ moves from $x$ to $\tau x$, where $\tau$ is drawn from $Q$, independently at each step. Started at $e$, its law after $t$ steps is the $t$-fold convolution $Q^{*t}$, with Fourier transform $\hat{Q}(\rho)^t$. Started at $x$, its law is the translate $g\mapsto Q^{*t}(gx^{-1})$, which is at the same distance from the uniform law $U$. So $d(t)=\|Q^{*t}-U\|$.
+
+\begin{think}
+The uniform law $U$ is where every shuffle should end. What is its Fourier transform $\hat{U}(\rho)$ at a representation $\rho$ other than the trivial one? Try the sign of $\mathfrak S_3$ first.
+\end{think}
+
+At the sign, $\hat{U}=\frac16(3-3)=0$, since half the permutations are even. The same holds for every $\rho\ne1$: the matrix $\sum_g\rho(g)$ commutes with $\rho(G)$, so it is a scalar, and its trace is $|G|\langle\chi_\rho,1\rangle=0$. Uniform is the law with no Fourier coefficients except the trivial one. A shuffle mixes when its other coefficients die out.
+
+\begin{examplex}[three cards, one swap]\label{c13:exa:onestep}
+After one step of the three-card shuffle, the identity has probability $\frac13$ and each transposition $\frac29$; the two $3$-cycles have probability $0$. The uniform law gives $\frac16$ to each of the $6$ arrangements. The distance is the sum of the positive parts of $Q-U$:
+\[
+d(1)=\Bigl(\frac13-\frac16\Bigr)+3\Bigl(\frac29-\frac16\Bigr)=\frac16+\frac16=\frac13.
+\]
+Now add up the squared Fourier coefficients, each weighted by its dimension: $2\cdot\operatorname{tr}\bigl((\frac13I)(\frac13I)\bigr)=\frac49$ from the standard representation, and $(-\frac13)^2=\frac19$ from the sign. One quarter of the total is $\frac5{36}$. Compare it with $d(1)^2=\frac19=\frac4{36}$. The squared distance is a little smaller than this Fourier sum.
+\end{examplex}
+
+That inequality holds for every probability on every finite group.
 
 \begin{lemma}[Diaconis--Shahshahani upper bound lemma]\label{lem:upperbound}
 For a probability $\mu$ on $G$,
 \[
-\|\mu-U\|^2\le\frac14\sum_{\rho\ne1}d_\rho\operatorname{tr}\bigl(\hat\mu(\rho)\hat\mu(\rho)^*\bigr),
+\|\mu-U\|^2\le\frac14\sum_{\rho\ne1}d_\rho\operatorname{tr}\bigl(\hat{\mu}(\rho)\hat{\mu}(\rho)^*\bigr),
 \]
 the sum running over the non-trivial irreducible representations.
 \end{lemma}
 
 \begin{proof}
-By Cauchy--Schwarz, $\bigl(\sum_g|\mu(g)-U(g)|\bigr)^2\le|G|\sum_g|\mu(g)-U(g)|^2$. By Plancherel, applied to $f=f'=\mu-U$, the last sum is $\frac1{|G|}\sum_\rho d_\rho\operatorname{tr}(\hat f(\rho)\hat f(\rho)^*)$. Here $\hat f(1)=1-1=0$, and $\hat f(\rho)=\hat\mu(\rho)$ for $\rho\ne1$.
-Divide by $4$.
+By Cauchy--Schwarz, $\bigl(\sum_g|\mu(g)-U(g)|\bigr)^2\le|G|\sum_g|\mu(g)-U(g)|^2$. Apply Plancherel to $f=f'=\mu-U$: the last sum is $\frac1{|G|}\sum_\rho d_\rho\operatorname{tr}(\hat{f}(\rho)\hat{f}(\rho)^*)$. Here $\hat{f}(1)=1-1=0$, and $\hat{f}(\rho)=\hat{\mu}(\rho)$ for $\rho\ne1$. Divide by $4$.
 \end{proof}
 
-The proof throws away very little when $\mu$ is spread out: Cauchy--Schwarz is nearly an equality when $|\mu-U|$ is nearly constant. Its strength is that it turns a sum over the $n!$ permutations into a sum over the much fewer irreducible representations, each weighted by
-explicit numbers. For the lazy walk on a cycle, the eigenvalues are $\cos^2(\pi m/n)$, which Volume~3, Chapter~11, diagonalises, and the same Cauchy--Schwarz bound is then a geometric series.
+The lemma loses only in the Cauchy--Schwarz step, and that step is nearly an equality when $|\mu-U|$ is nearly constant, that is, when $\mu$ is spread out. What it gains is size. A sum over the $n!$ permutations becomes a sum over the irreducible representations, each with explicit numbers. For the lazy walk on a cycle, the eigenvalues are $\cos^2(\pi m/n)$, which Volume~3, Chapter~11, diagonalises, and the same Cauchy--Schwarz bound becomes a geometric series.
+
+For three cards, the step multiplies the sign coefficient by $-\frac13$ and the standard block by $\frac13$. After $t$ steps the lemma gives $d(t)^2\le\frac14(4+1)9^{-t}$, so $d(t)\le\frac{\sqrt5}2\,3^{-t}\approx1.12\cdot3^{-t}$. The exact answer, from Exercise~\ref{ex:threecards}, is $d(t)=\frac{11-(-1)^t}{12}\,3^{-t}$, which is $3^{-t}$ at odd times. Figure~\ref{fig:v11-ch13-three-card-spectrum} draws the eigenvalues and the exact distance.
+
+\begin{figure}[ht]
+\centering\fig{c13-three-card-spectrum}
+\caption{Three cards. Left: the eigenvalues $s=-\frac13,\frac13,1$ of one step, with their multiplicities $1,4,1$ (the squares of the dimensions $1,2,1$). Right: the exact distance $d(t)=\frac{11-(-1)^t}{12}3^{-t}$ on a log scale. It falls by a factor $3$ per step. The negative eigenvalue of the sign makes the factor alternate slightly between even and odd times.}
+\label{fig:v11-ch13-three-card-spectrum}
+\end{figure}
 
 \section{Random transpositions}
 
-The shuffle of Volume~4 picks a card $L$ with the left hand and a card $R$ with the right, independently and uniformly, and swaps them. So the step $\tau$ has law
+The shuffle of the opening is the one of Volume~4. It picks a card $L$ with the left hand and a card $R$ with the right, independently and uniformly, and swaps them. So the step $\tau$ has law
 \[
 Q(e)=\frac1n,\qquad Q(\tau)=\frac2{n^2}\ \text{for each transposition }\tau,
 \]
-and $Q=0$ elsewhere. (Whether we swap cards or positions, that is, multiply on the left or on the right, makes no difference, since $Q$ is constant on conjugacy classes: Exercise~\ref{ex:leftright}.) For $\lambda\vdash n$, write
+and $Q=0$ elsewhere. For $n=5$ these are the numbers $\frac15$ and $\frac2{25}$ of Figure~\ref{c13:fig:swap-step}. Whether we swap cards or positions, that is, multiply on the left or on the right, makes no difference, because $Q$ is constant on conjugacy classes (Exercise~\ref{ex:leftright}).
+
+Proposition~\ref{prop:classfourier} says that $\hat{Q}$ is a scalar on each irreducible representation. For $\mathfrak S_n$ these are the Specht modules $S^\lambda$, one for each Young diagram $\lambda$ with $n$ cells, of dimension $f^\lambda$. The transposition character formula of Volume~10 gives the scalar through the \emph{contents} of the cells: the cell in row $i$ and column $j$ has content $j-i$. For $\lambda\vdash n$, write
 \[
 r(\lambda)=\frac{\chi^\lambda(\tau)}{f^\lambda}=\frac1{\binom n2}\sum_{(i,j)\in\lambda}(j-i),\qquad s(\lambda)=\frac1n+\frac{n-1}n\,r(\lambda).
 \]
 
+\begin{examplex}[four cards]\label{c13:exa:fourcards}
+There are five Young diagrams with four cells. Figure~\ref{c13:fig:four-shapes} writes the content in each cell. For $\lambda=(3,1)$ the contents are $0,1,2$ in the first row and $-1$ below, with sum $2$. So $r=\frac2{\binom42}=\frac13$ and $s=\frac14+\frac34\cdot\frac13=\frac12$. The same arithmetic for all five shapes gives
+\[
+\begin{array}{c|ccccc}
+\lambda&(4)&(3,1)&(2,2)&(2,1,1)&(1,1,1,1)\\\hline
+\text{content sum}&6&2&0&-2&-6\\
+s(\lambda)&1&\frac12&\frac14&0&-\frac12\\
+f^\lambda&1&3&2&3&1
+\end{array}
+\]
+The trivial shape $(4)$ has $s=1$, as it must: a probability has total mass $1$. The shape $(2,1,1)$ has $s=0$: one step wipes out that part of the starting law at once.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c13-four-shapes}
+\caption{The five Young diagrams with four cells. Each cell holds its content, column minus row. The content sum gives the eigenvalue $s(\lambda)$ of one random swap of four cards, and $(f^\lambda)^2$ is how often that eigenvalue counts in the upper bound lemma.}
+\label{c13:fig:four-shapes}
+\end{figure}
+
 \begin{proposition}\label{prop:eigenvalues}
-$\hat Q(S^\lambda)=s(\lambda)I$. Consequently, the probability that the deck is in the arrangement $\sigma$ after $t$ swaps from the ordered deck is
+$\hat{Q}(S^\lambda)=s(\lambda)I$. Consequently, the probability that the deck is in the arrangement $\sigma$ after $t$ swaps from the ordered deck is
 \[
 Q^{*t}(\sigma)=\frac1{n!}\sum_{\lambda\vdash n}f^\lambda\chi^\lambda(\sigma)\,s(\lambda)^t,
 \]
@@ -104,12 +192,22 @@ d(t)^2\le\frac14\sum_{\lambda\ne(n)}(f^\lambda)^2s(\lambda)^{2t}.
 \end{proposition}
 
 \begin{proof}
-By Proposition~\ref{prop:classfourier}, $\hat Q(S^\lambda)$ is the scalar $\frac1{f^\lambda}\bigl(\frac1nf^\lambda+\binom n2\frac2{n^2}\chi^\lambda(\tau)\bigr)=\frac1n+\frac{n-1}nr(\lambda)$. Then $\widehat{Q^{*t}}(S^\lambda)=s(\lambda)^tI$, and Fourier inversion gives the formula, as characters of
-$\mathfrak S_n$ are real (each $\sigma$ is conjugate to $\sigma^{-1}$). The last claim is Lemma~\ref{lem:upperbound}, with $\operatorname{tr}(s^tI\cdot s^tI)=f^\lambda s^{2t}$ and $d_\rho=f^\lambda$.
+By Proposition~\ref{prop:classfourier}, $\hat{Q}(S^\lambda)$ is the scalar $\frac1{f^\lambda}\bigl(\frac1nf^\lambda+\binom n2\frac2{n^2}\chi^\lambda(\tau)\bigr)=\frac1n+\frac{n-1}nr(\lambda)$. Then $\widehat{Q^{*t}}(S^\lambda)=s(\lambda)^tI$. Fourier inversion gives the formula, because the characters of $\mathfrak S_n$ are real (each $\sigma$ is conjugate to $\sigma^{-1}$). The last claim is Lemma~\ref{lem:upperbound}, with $d_\rho=f^\lambda$ and $\operatorname{tr}(s^tI\cdot s^tI)=f^\lambda s^{2t}$.
 \end{proof}
 
-So the whole problem is to bound a sum over Young diagrams. The eigenvalue $s(\lambda)$ is close to $1$ only when $\lambda$ has a very long first row: for $\lambda=(n-1,1)$, $r=\frac{n-3}{n-1}$ and $s=1-\frac2n$, and this term alone is $(n-1)^2(1-\frac2n)^{2t}\approx n^2e^{-4t/n}$,
-which is small exactly when $t$ exceeds $\frac12n\ln n$ by a multiple of $n$. The work is to show that the other $p(n)-2$ diagrams do not spoil this. Two lemmas do it: one bounds $s(\lambda)$, the other counts.
+For four cards, the table gives
+\[
+d(t)^2\le\frac14\Bigl(9\cdot4^{-t}+4\cdot16^{-t}+1\cdot4^{-t}\Bigr)=\frac14\bigl(10\cdot4^{-t}+4\cdot16^{-t}\bigr).
+\]
+At $t=3$ this is $0.0393$, so $d(3)\le0.198$. The exact value, from the formula for $Q^{*t}$, is $d(3)=\frac{65}{384}\approx0.169$.
+
+\begin{think}
+Which Young diagrams have $|s(\lambda)|$ closest to $1$, apart from the trivial one $(n)$? Look at the four-card table, guess, and then test your guess on $n=52$.
+\end{think}
+
+The winners are the long thin shapes. For $\lambda=(n-1,1)$ the contents sum to $\binom{n-1}2-1$, so $r=\frac{n-3}{n-1}$ and $s=1-\frac2n$. For the single column $(1^n)$, $s=-1+\frac2n$. Every other shape is further from $\pm1$ (Exercise~\ref{ex:spectralonly}). The term of $(n-1,1)$ in the bound is $(n-1)^2(1-\frac2n)^{2t}\approx n^2e^{-4t/n}$. It is small exactly when $t$ exceeds $\frac12n\ln n$ by a multiple of $n$.
+
+So the whole problem is a sum over Young diagrams. The work is to show that the other $p(n)-2$ diagrams do not spoil what $(n-1,1)$ suggests. Two lemmas do it: one bounds $s(\lambda)$, the other counts the diagrams with their weights.
 
 \begin{lemma}\label{lem:ratiobounds}
 Let $\lambda\vdash n$, let $m=\max(\lambda_1,\lambda'_1)$ be the length of its longest row or column, and $k=n-m$. Then
@@ -119,19 +217,19 @@ Let $\lambda\vdash n$, let $m=\max(\lambda_1,\lambda'_1)$ be the length of its l
 \end{lemma}
 
 \begin{proof}
-\emph{Crude bounds.} Since $\sum_i\lambda_i(\lambda_i-1)\le(\lambda_1-1)\sum_i\lambda_i=n(\lambda_1-1)$, and similarly for columns, the transposition character of Volume~10 gives
+\emph{Crude bounds.} Add the contents row by row, and then column by column: the content sum is $\sum_i\binom{\lambda_i}2-\sum_j\binom{\lambda'_j}2$, and the transposition character of Volume~10 turns it into $r(\lambda)=\frac{\sum_i\lambda_i(\lambda_i-1)-\sum_j\lambda'_j(\lambda'_j-1)}{n(n-1)}$. Since $\sum_i\lambda_i(\lambda_i-1)\le(\lambda_1-1)\sum_i\lambda_i=n(\lambda_1-1)$, and similarly for columns, this gives
 \[
 -\frac{\lambda'_1-1}{n-1}\le r(\lambda)\le\frac{\lambda_1-1}{n-1},\qquad\text{so}\qquad\frac{2-\lambda'_1}n\le s(\lambda)\le\frac{\lambda_1}n.
 \]
-Both bounds are at most $\frac mn$ in absolute value, which is the first claim.
+Both bounds are at most $\frac mn$ in absolute value. That is the first claim.
 
-\emph{Long first row.} Suppose $\lambda_1=n-k$. The other rows hold $k$ cells, so $\sum_{i\ge2}\lambda_i(\lambda_i-1)\le k(k-1)$ (a sum of squares with a fixed sum is largest when concentrated). Dropping the columns,
+\emph{Long first row.} Suppose $\lambda_1=n-k$. The other rows hold $k$ cells, so $\sum_{i\ge2}\lambda_i(\lambda_i-1)\le k(k-1)$: a sum of squares with a fixed sum is largest when it is concentrated in one term. Dropping the columns,
 \[
 r(\lambda)\le\frac{(n-k)(n-k-1)+k(k-1)}{n(n-1)}=1-\frac{2k(n-k)}{n(n-1)},\qquad\text{so}\qquad s(\lambda)\le1-\frac{2k(n-k)}{n^2}.
 \]
-Also $\lambda'_1\le k+1$ (the first column has at most $k$ cells below row $1$), so the crude bound gives $s(\lambda)\ge\frac{1-k}n$. This proves the second claim when $m=\lambda_1$.
+Also $\lambda'_1\le k+1$, because the first column has at most $k$ cells below row $1$. So the crude bound gives $s(\lambda)\ge\frac{1-k}n$. This proves the second claim when $m=\lambda_1$.
 
-\emph{Long first column.} If $m=\lambda'_1$, apply the previous case to $\lambda'$, whose first row is $n-k$. Since contents change sign under conjugation, as Volume~10 records, $r(\lambda)=-r(\lambda')$, and $s(\lambda)=\frac2n-s(\lambda')$. So
+\emph{Long first column.} If $m=\lambda'_1$, apply the previous case to the conjugate $\lambda'$, whose first row is $n-k$. Contents change sign under conjugation, as Volume~10 records, so $r(\lambda)=-r(\lambda')$ and $s(\lambda)=\frac2n-s(\lambda')$. Therefore
 \[
 -1+\frac2n+\frac{2k(n-k)}{n^2}\le s(\lambda)\le\frac2n+\frac{k-1}n=\frac{k+1}n,
 \]
@@ -143,10 +241,10 @@ For $0\le k\le n$, the sum of $(f^\lambda)^2$ over the $\lambda\vdash n$ with $\
 \end{lemma}
 
 \begin{proof}
-A standard tableau of shape $\lambda$, with $\lambda_1=n-k$, is determined by the set of $k$ entries below the first row, and by the way they fill the diagram $\mu=(\lambda_2,\lambda_3,\dots)\vdash k$, which, relabelled increasingly by $1,\dots,k$, is a standard tableau of shape $\mu$.
-So $f^\lambda\le\binom nkf^\mu$, and distinct $\lambda$ give distinct $\mu$. By the Robinson--Schensted correspondence of Volume~10, $\sum_{\mu\vdash k}(f^\mu)^2=k!$, which gives the first bound, and $\binom nk\le n^k/k!$ gives the second. Conjugation preserves $f^\lambda$, as Volume~10 records, and the shapes with
-$\lambda'_1=n-k$ are the conjugates of those with $\lambda_1=n-k$.
+Take a standard tableau of shape $\lambda$, with $\lambda_1=n-k$. It is determined by two things: the set of $k$ entries below the first row, and the way they fill the diagram $\mu=(\lambda_2,\lambda_3,\dots)\vdash k$. Relabelled increasingly by $1,\dots,k$, that filling is a standard tableau of shape $\mu$. So $f^\lambda\le\binom nkf^\mu$, and distinct $\lambda$ give distinct $\mu$. By the Robinson--Schensted correspondence of Volume~10, $\sum_{\mu\vdash k}(f^\mu)^2=k!$. This gives the first bound, and $\binom nk\le n^k/k!$ gives the second. Conjugation preserves $f^\lambda$, as Volume~10 records, and the shapes with $\lambda'_1=n-k$ are the conjugates of those with $\lambda_1=n-k$.
 \end{proof}
+
+Now the main estimate. The proof groups the diagrams by the length of their longest row or column, and treats three ranges differently: long rows, middle shapes, short rows.
 
 \begin{theorem}[Diaconis and Shahshahani, 1981]\label{thm:ds}
 For random transpositions on $n\ge10^4$ cards, if $c\ge\frac32$ and $t\ge\frac12n\ln n+cn$, then
@@ -156,35 +254,30 @@ d(t)\le3e^{-4c/3}.
 \end{theorem}
 
 \begin{proof}
-Let $S=\sum_{\lambda\ne(n)}(f^\lambda)^2|s(\lambda)|^{2t}$; by Proposition~\ref{prop:eigenvalues}, $d(t)\le\frac12\sqrt S$. As $|s(\lambda)|\le1$ and $2t\ge N=n\ln n+2cn$, we may replace the exponent $2t$ by $N$. Group the diagrams by $m=\max(\lambda_1,\lambda'_1)=n-k$, and let $x=\frac kn$.
+Let $S=\sum_{\lambda\ne(n)}(f^\lambda)^2|s(\lambda)|^{2t}$. By Proposition~\ref{prop:eigenvalues}, $d(t)\le\frac12\sqrt S$. As $|s(\lambda)|\le1$ and $2t\ge N=n\ln n+2cn$, we may replace the exponent $2t$ by $N$. Group the diagrams by $m=\max(\lambda_1,\lambda'_1)=n-k$, and let $x=\frac kn$.
 
-\emph{The sign representation} ($k=0$, $\lambda=(1^n)$): $s=-1+\frac2n$, and $(1-\frac2n)^N\le e^{-2N/n}=n^{-2}e^{-4c}$.
+\emph{The sign representation} ($k=0$, $\lambda=(1^n)$). Here $s=-1+\frac2n$, and $(1-\frac2n)^N\le e^{-2N/n}=n^{-2}e^{-4c}$.
 
-\emph{Long rows or columns: $1\le k\le\frac n3$.} On $[0,\frac13]$, $1-2x(1-x)$ decreases from $1$ to $\frac59$, and $\frac{k+1}n\le\frac13+\frac1n\le\frac59$; so Lemma~\ref{lem:ratiobounds} gives $|s(\lambda)|\le1-2x(1-x)\le e^{-2x(1-x)}$. With Lemma~\ref{lem:countshapes}, these $\lambda$ contribute at most
+\emph{Long rows or columns: $1\le k\le\frac n3$.} On $[0,\frac13]$, $1-2x(1-x)$ decreases from $1$ to $\frac59$, and $\frac{k+1}n\le\frac13+\frac1n\le\frac59$. So Lemma~\ref{lem:ratiobounds} gives $|s(\lambda)|\le1-2x(1-x)\le e^{-2x(1-x)}$. With Lemma~\ref{lem:countshapes}, these $\lambda$ contribute at most
 \[
 \frac{2n^{2k}}{k!}\,e^{-2x(1-x)(n\ln n+2cn)}=\frac{2n^{2k}}{k!}\,n^{-2k(1-x)}e^{-4ck(1-x)}\le2\,\frac{n^{2k^2/n}}{k!}\,e^{-8ck/3},
 \]
-using $1-x\ge\frac23$. Now $k!\ge(k/e)^k$, so $\frac{n^{2k^2/n}}{k!}\le h_k^k$ with $\ln h_k=1+\frac{2k}n\ln n-\ln k$. This is a convex function of $k$, so on $[1,\frac n3]$ it is at most its value at an endpoint: $1+\frac{2\ln n}n\le1+\frac2e$ at $k=1$, and
-$1+\ln3-\frac13\ln n\le2.1$ at $k=\frac n3$. So $h_k\le e^{2.1}<8.2$, and with $q=8.2e^{-8c/3}\le8.2e^{-4}<0.151$, the contribution of all these $k$ is at most
+using $1-x\ge\frac23$. Now $k!\ge(k/e)^k$, so $\frac{n^{2k^2/n}}{k!}\le h_k^k$ with $\ln h_k=1+\frac{2k}n\ln n-\ln k$. This is a convex function of $k$, so on $[1,\frac n3]$ it is at most its value at an endpoint. At $k=1$ the value is $1+\frac{2\ln n}n\le1+\frac2e$. At $k=\frac n3$ it is $1+\ln3-\frac13\ln n\le2.1$. So $h_k\le e^{2.1}<8.2$. With $q=8.2e^{-8c/3}\le8.2e^{-4}<0.151$, all these $k$ together contribute at most
 \[
 2\sum_{k\ge1}q^k=\frac{2q}{1-q}\le2.36\,q<19.4\,e^{-8c/3}.
 \]
 
-\emph{Middle shapes: $\frac n3<k\le\frac n2$.} Now $1-2x(1-x)\le\frac59$ and $\frac{k+1}n\le\frac12+\frac1n$, so $|s(\lambda)|\le\sigma_x=\max\bigl(1-2x(1-x),x+\frac1n\bigr)\le0.56$, and $\ln\sigma_x<-0.57$. Using $k!\ge(k/e)^k$ and $\ln k=\ln x+\ln n$, the logarithm of the
-contribution of one value of $k$ is at most
+\emph{Middle shapes: $\frac n3<k\le\frac n2$.} Now $1-2x(1-x)\le\frac59$ and $\frac{k+1}n\le\frac12+\frac1n$, so $|s(\lambda)|\le\sigma_x=\max\bigl(1-2x(1-x),x+\frac1n\bigr)\le0.56$, and $\ln\sigma_x<-0.57$. Use $k!\ge(k/e)^k$ and $\ln k=\ln x+\ln n$. The logarithm of the contribution of one value of $k$ is at most
 \[
 \begin{aligned}\ln2+2k\ln n-k\ln k+k+N\ln\sigma_x&=\ln2+n\ln n\,(x+\ln\sigma_x)\\&\quad+nx(1-\ln x)+2cn\ln\sigma_x.\end{aligned}
 \]
-The function $x+\ln(1-2x+2x^2)$ has derivative $\frac{2x^2+2x-1}{1-2x+2x^2}$, so on $[\frac13,\frac12]$ it is largest at an endpoint, where it is $-0.254$ or $-0.193$; and $x+\ln(x+\frac1n)\le\frac12+\ln(0.5001)<-0.19$. So $x+\ln\sigma_x<-0.19$. Also
-$x(1-\ln x)\le0.85$ on this interval. Since $\ln n\ge9.2$, the bound is at most $\ln2-0.89n-1.14cn$, and the $n/6$ or so values of $k$ contribute in total less than $n\,e^{-0.89n}e^{-8c/3}$, which is negligible.
+The function $x+\ln(1-2x+2x^2)$ has derivative $\frac{2x^2+2x-1}{1-2x+2x^2}$, so on $[\frac13,\frac12]$ it is largest at an endpoint, where it is $-0.254$ or $-0.193$. Also $x+\ln(x+\frac1n)\le\frac12+\ln(0.5001)<-0.19$. So $x+\ln\sigma_x<-0.19$. On this interval $x(1-\ln x)\le0.85$. Since $\ln n\ge9.2$, the bound is at most $\ln2-0.89n-1.14cn$. The $n/6$ or so values of $k$ contribute in total less than $n\,e^{-0.89n}e^{-8c/3}$, which is negligible.
 
-\emph{Short rows and columns: $k>\frac n2$}, that is, $m<\frac n2$. Let $y=\frac mn<\frac12$; then $|s(\lambda)|\le y$ by Lemma~\ref{lem:ratiobounds}. By Lemma~\ref{lem:countshapes}, the weight is at most $2\binom nk^2k!=2n!\binom nk/m!\le2^{n+1}n!/m!$. With $n!\le n^n$ and
-$m!\ge(m/e)^m$, the logarithm of the contribution of one value of $m$ is at most
+\emph{Short rows and columns: $k>\frac n2$}, that is, $m<\frac n2$. Let $y=\frac mn<\frac12$. Then $|s(\lambda)|\le y$ by Lemma~\ref{lem:ratiobounds}. By Lemma~\ref{lem:countshapes}, the weight is at most $2\binom nk^2k!=2n!\binom nk/m!\le2^{n+1}n!/m!$. With $n!\le n^n$ and $m!\ge(m/e)^m$, the logarithm of the contribution of one value of $m$ is at most
 \[
 \begin{aligned}(n+1)\ln2+n\ln n-m\ln m+m+N\ln y&=(n+1)\ln2+n\ln n\,(1-y+\ln y)\\&\quad+ny(1-\ln y)+2cn\ln y.\end{aligned}
 \]
-On $(0,\frac12]$, $1-y+\ln y$ is increasing, hence $\le\frac12-\ln2<-0.19$, $y(1-\ln y)$ is increasing, hence $\le0.85$, and $\ln y\le-\ln2$. With $\ln n\ge9.2$ this is at most $\ln2-0.20n-1.38cn$, and the fewer than $n$ values of $m$ contribute
-less than $2n\,e^{-0.2n}e^{-8c/3}$, again negligible for $n\ge10^4$.
+On $(0,\frac12]$, $1-y+\ln y$ is increasing, hence at most $\frac12-\ln2<-0.19$; $y(1-\ln y)$ is increasing, hence at most $0.85$; and $\ln y\le-\ln2$. With $\ln n\ge9.2$ this is at most $\ln2-0.20n-1.38cn$. The fewer than $n$ values of $m$ contribute less than $2n\,e^{-0.2n}e^{-8c/3}$, again negligible for $n\ge10^4$.
 
 \emph{Total.} Adding up,
 \[
@@ -193,8 +286,9 @@ S\le n^{-2}e^{-4c}+19.4e^{-8c/3}+(\text{negligible})\,e^{-8c/3}\le19.5\,e^{-8c/3
 and $d(t)\le\frac12\sqrt{19.5}\,e^{-4c/3}<3e^{-4c/3}$.
 \end{proof}
 
-The threshold $n\ge10^4$ and the constants come from our crude treatment of the middle and short shapes, and are far from optimal. Diaconis and Shahshahani proved $d(\frac12n\ln n+cn)\le ae^{-2c}$ for all $n$ and $c>0$, with a universal constant $a$; the exponent $2c$
-is the rate suggested by the $(n-1,1)$ term in this spectral upper estimate; that term alone is not a lower bound on total variation. Numerically, for $n=52$ the sum of Proposition~\ref{prop:eigenvalues} already gives $d(155)\le0.06$, with $155\approx\frac12n\ln n+n$ (Figure~\ref{fig:cutoff}).
+The threshold $n\ge10^4$ and the constants come from the crude treatment of the middle and short shapes. They are far from optimal. Diaconis and Shahshahani proved $d(\frac12n\ln n+cn)\le ae^{-2c}$ for all $n$ and all $c>0$, with a universal constant $a$. The rate $e^{-2c}$ is the one the $(n-1,1)$ term suggests. For a real deck the sum of Proposition~\ref{prop:eigenvalues} can be computed shape by shape: for $n=52$ it gives $d(155)\le0.06$, where $155\approx\frac12n\ln n+n$. Figure~\ref{c13:fig:cutoff52} draws this bound as the dashed curve.
+
+The lower bound comes from Volume~4: while many cards are untouched, the deck is visibly unmixed. Together the two bounds pin the mixing time.
 
 \begin{corollary}[Cutoff for random transpositions]\label{cor:cutoff}
 For $n\ge10^4$, interpreting the displayed times as rounded integer times and the lower bound only for nonnegative times,
@@ -205,57 +299,89 @@ In particular $\frac12n\ln n-2n<t_{\mathrm{mix}}\le\lceil\frac12n\ln n+2n\rceil$
 \end{corollary}
 
 \begin{proof}
-The lower bound is Volume~4, Proposition~9.11, and the upper bound is Theorem~\ref{thm:ds}; at $c=2$, $3e^{-8/3}<0.21<\frac14$. For $\varepsilon\in(0,1)$, choose $c$ with $3e^{-4c/3}\le\varepsilon$ and $c'$ with $1-6e^{1-2c'}>\varepsilon$: then
-$\lfloor\frac12n\ln n-c'n\rfloor<t_{\mathrm{mix}}(\varepsilon)\le\lceil\frac12n\ln n+cn\rceil$ for all sufficiently large $n$, when the lower time is nonnegative.
+The lower bound is Volume~4, Proposition~9.11, and the upper bound is Theorem~\ref{thm:ds}. At $c=2$, $3e^{-8/3}<0.21<\frac14$ and $1-6e^{-3}>\frac14$. For $\varepsilon\in(0,1)$, choose $c$ with $3e^{-4c/3}\le\varepsilon$ and $c'$ with $1-6e^{1-2c'}>\varepsilon$. Then $\lfloor\frac12n\ln n-c'n\rfloor<t_{\mathrm{mix}}(\varepsilon)\le\lceil\frac12n\ln n+cn\rceil$ for all sufficiently large $n$, when the lower time is nonnegative.
 \end{proof}
 
-So the mixing time is $\frac12n\ln n$, with a window of order $n$, much smaller than $n\ln n$: rescaled by $\frac12n\ln n$, the distance $d$ drops from $1$ to $0$ at time $1$, like a step function. This is the cutoff.
+So the mixing time is $\frac12n\ln n$, with a window of order $n$. The window is much smaller than the time itself. Measured in units of $\frac12n\ln n$, the distance drops from $1$ to $0$ at time $1$, like a step function. This is the cutoff. Figure~\ref{fig:cutoff} draws it on the scale where the window has fixed width.
 
 \begin{figure}[ht]
 \centering
 \fig{ch10-cutoff}
-\caption{The distance $d(t)$ to uniform for random transpositions, against $c=(t-\frac12n\ln n)/n$. Solid: the exact value for $n=10$ and $n=20$, computed from the formula of Proposition~\ref{prop:eigenvalues} and the characters of $\mathfrak S_n$. Dashed: the upper bound
-$\frac12\sqrt S$ for $n=52$. Dotted: the lower bound $1-6e^{1+2c}$ of Volume~4. In the scale $c$, the curves for different $n$ almost coincide, and the transition from $1$ to $0$ takes place in a window of a few units, that is, a few multiples of $n$ swaps.}
+\caption{The distance $d(t)$ to uniform for random transpositions, against $c=(t-\frac12n\ln n)/n$. Solid: the exact value for $n=10$ and $n=20$, computed from the formula of Proposition~\ref{prop:eigenvalues} and the characters of $\mathfrak S_n$. Dashed: the upper bound $\frac12\sqrt S$ for $n=52$. Dotted: the lower bound $1-6e^{1+2c}$ of Volume~4. In the scale $c$, the curves for different $n$ almost coincide, and the transition from $1$ to $0$ takes place in a window of a few units, that is, a few multiples of $n$ swaps.}
 \label{fig:cutoff}
 \end{figure}
 
+\begin{figure}[ht]
+\centering\fig{c13-untouched}
+\caption{One run of the swap shuffle on $52$ cards, with the two counts behind the lower bound. Thin lines: the number of cards never touched, and the number of cards in their starting place. Every untouched card is in its starting place, so the second count is always at least the first. Dashed: their expectations $52(1-\frac1{52})^{2t}$ and $1+51(1-\frac2{52})^t$. Near $t=\frac12n\ln n\approx103$ both have come down to a handful of cards.}
+\label{c13:fig:untouched}
+\end{figure}
+
 \begin{think}
-Why $\frac12n\ln n$? After $t$ swaps, $2t$ cards have been touched, counted with repetition, and an untouched card remains fixed, and an excess of fixed cards provides statistical evidence against uniformity. By the coupon collector of Volume~4, all cards have been touched after about $n\ln n$ touches, that is, $\frac12n\ln n$ swaps.
-The lower bound is this argument; the content of the theorem is that nothing else delays mixing. Can you see why the time to touch every card cannot be an upper bound in itself?
+Why $\frac12n\ln n$? After $t$ swaps, $2t$ cards have been touched, counted with repetition. An untouched card is still in place, and too many cards in place is evidence against uniformity (Figure~\ref{c13:fig:untouched}). By the coupon collector of Volume~4, all cards have been touched after about $n\ln n$ touches, that is, $\frac12n\ln n$ swaps. The lower bound is this argument. The theorem says that nothing else delays mixing. Can you see why the time to touch every card cannot be an upper bound by itself?
 \end{think}
 
+Touching every card does not make the deck uniform. A card touched once has moved, but to a place chosen by the other hand, and the record of who swapped with whom is still in the deck. What makes the upper bound true is the count of Young diagrams, not a stopping rule.
+
 \begin{beauty}
-Cutoff has since been proved for many shuffles and walks: riffle shuffles (Bayer and Diaconis, 1992, at $\frac32\log_2n$ shuffles; for $52$ cards the distance is still about $0.61$ after six shuffles and $0.33$ after seven, which is where ``seven shuffles'' comes from), random walks on hypercubes, many random walks on groups generated by conjugacy classes, and random walks on random
-regular graphs. Yet there is no general theory saying which chains have a cutoff. In 2004 Yuval Peres proposed a simple criterion: the mixing time should be much larger than the inverse of the spectral gap. It is necessary, and it is sufficient for some large classes of
-chains, but not in general. For random transpositions, the gap is $\frac2n$ and the mixing time $\frac12n\ln n$; their product $\ln n$ tends to infinity, as the criterion asks.
+Cutoff has since been proved for many shuffles and walks: riffle shuffles (Bayer and Diaconis, 1992, at $\frac32\log_2n$ shuffles; for $52$ cards the distance is still about $0.61$ after six shuffles and $0.33$ after seven, which is where ``seven shuffles'' comes from), random walks on hypercubes, many random walks on groups generated by conjugacy classes, and random walks on random regular graphs. Yet there is no general theory saying which chains have a cutoff. In 2004 Yuval Peres proposed a simple criterion: the mixing time should be much larger than the inverse of the spectral gap. For reversible chains it is necessary, and it is sufficient for some large classes of chains, but not in general. For random transpositions, the gap is $\frac2n$ and the mixing time $\frac12n\ln n$; their product $\ln n$ tends to infinity, as the criterion asks.
 \end{beauty}
 
 \input{chapters/riffle-cutoff}
 
 \begin{figure}[ht]
-\centering\fig{ch13-three-card-spectrum}
-\caption{The three irreducible representations for three cards have eigenvalues $1,1/3,-1/3$ and multiplicities $1,4,1$. The negative eigenvalue contributes an alternating sign to the transition law.}
-\label{fig:v11-ch13-three-card-spectrum}
-\end{figure}
-
-\begin{figure}[ht]
-\centering\fig{ch13-riffle-normal}
-\caption{Two normal densities of equal variance with means $0$ and $-1$. Their positive difference to the right of the crossing at $-1/2$ integrates to $2\Phi(1/2)-1$, the riffle-shuffle profile at $s=1$.}
+\centering\fig{c13-riffle-normal}
+\caption{Two normal densities of variance $1$, with means $0$ (the uniform deck) and $-1$ (the shuffled deck), on the scale of $Z_n$. They cross at $z=-\frac12$. The shaded area, where the uniform density is higher, is $\Phi(\frac12)-\Phi(-\frac12)=2\Phi(\frac12)-1\approx0.383$. That is the limiting distance at $s=1$, that is, at $\gamma=\frac1{2\sqrt3}$.}
 \label{fig:v11-ch13-riffle-normal}
 \end{figure}
 
-\section{What we proved, and what comes next}
+\section{Workshop: how do you prove a deck is not mixed?}\label{c13:sec:workshop}
 
-The epigraph asked how many random transpositions mix a deck of $n$ cards. Fourier analysis on $\mathfrak S_n$ (Theorem~\ref{thm:plancherelG}) and
-the upper bound lemma (Lemma~\ref{lem:upperbound}) turned the question into a sum over Young diagrams, and the transposition character of Volume~10
-bounded it: $\frac12n\ln n+cn$ swaps suffice (Theorem~\ref{thm:ds}), and with the untouched-card bound of Volume~4 this is a cutoff
-(Corollary~\ref{cor:cutoff}). For riffle shuffles, the Bayer--Diaconis formula reduced everything to the number of rising sequences, a rounded sum of
-uniforms, and the limit profile came out as a distance between two Gaussians (Theorem~\ref{thm:bd}), with the cutoff at $\frac32\log_2n$ riffles
-(Corollary~\ref{cor:riffle}). Quoted, not proved: the sharp $ae^{-2c}$ bound of Diaconis and Shahshahani for all $n$, and the cutoffs for other
-walks listed above.
+To show that a deck is far from uniform, one test is enough. Find a set $A$ of arrangements that the shuffled deck lands in often and a uniform deck rarely. Then $d(t)\ge P_t(A)-U(A)$, where $P_t$ is the law after $t$ swaps.
 
-That closes the theory of this volume. The last chapter is a collection of problems, longer than exercises, that use its tools on sums of random
-pieces: local limit theorems, signed sums, Bernoulli convolutions, random polynomials, and the digits of continued fractions.
+\emph{A small case.} Take $52$ cards and $50$ swaps. Let $F$ be the number of cards in their starting place. By Exercise~\ref{ex:fixedpoints}, the shuffled deck has
+\[
+\mathbb E_t[F]=1+51\Bigl(1-\frac2{52}\Bigr)^{50}\approx8.18.
+\]
+A uniform deck has $\mathbb E_U[F]=1$ and $\operatorname{Var}_U(F)=1$, the hat-check numbers. So try $A=\{F\ge5\}$. Chebyshev's inequality gives $U(A)\le P_U(|F-1|\ge4)\le\frac1{16}$. (The true value is about $0.004$.)
+
+\emph{A failed attempt.} Now we need $P_t(A)$ to be large, and the mean $8.18$ does not say that. A law could put mass $0.9$ on $F=1$ and spread the rest over very large values, and still have mean $8.18$. Markov's inequality bounds the chance of large values from above. Here we need a bound from below. The mean alone cannot give one.
+
+\emph{The change of view.} What rules out the bad law is a small variance. The variance needs $\mathbb E_t[F(F-1)]$, and $F(F-1)$ counts ordered pairs of distinct cards that are both in place. Ordered pairs carry a permutation representation of $\mathfrak S_n$, and this chapter knows how to take expectations of characters. Exercise~\ref{ex:orderedpairs} splits that representation into Specht modules and gets, with $\lambda=1-\frac2n$,
+\[
+\mathbb E_t\bigl[F(F-1)\bigr]=1+2(n-1)\lambda^t+\frac{n(n-3)}2\lambda^{2t}+\frac{(n-1)(n-2)}2\Bigl(1-\frac4n\Bigr)^t.
+\]
+Write $\mu=(n-1)\lambda^t$, so that $\mathbb E_t[F]=1+\mu$. For $n\ge4$, $0\le1-\frac4n\le\lambda^2$, so the last term is at most $\frac{(n-1)(n-2)}2\lambda^{2t}$. The two $\lambda^{2t}$ terms add up to at most $(n^2-3n+1)\lambda^{2t}=\mu^2-n\lambda^{2t}\le\mu^2$. So $\mathbb E_t[F(F-1)]\le1+2\mu+\mu^2$, and
+\[
+\operatorname{Var}_t(F)=\mathbb E_t[F(F-1)]+\mathbb E_t[F]-\bigl(\mathbb E_t[F]\bigr)^2\le(1+\mu)^2+(1+\mu)-(1+\mu)^2=1+\mu.
+\]
+The spread of $F$ is of order $\sqrt\mu$, much smaller than its mean $1+\mu$ when $\mu$ is large.
+
+\emph{The clean argument.} Cut halfway between the two means: $A=\{F\ge1+\frac\mu2\}$. Chebyshev's inequality under each law gives
+\[
+U(A)\le\frac{\operatorname{Var}_U(F)}{(\mu/2)^2}=\frac4{\mu^2},\qquad P_t(A^c)\le\frac{\operatorname{Var}_t(F)}{(\mu/2)^2}\le\frac{4(1+\mu)}{\mu^2}.
+\]
+Therefore
+\[
+d(t)\ge1-\frac{4(2+\mu)}{\mu^2},\qquad\mu=(n-1)\Bigl(1-\frac2n\Bigr)^t.
+\]
+For $52$ cards and $50$ swaps, $\mu=7.18$ and the bound is $d(50)\ge0.287$. The untouched-card argument of Volume~4 gives $1-6/m$ with $m=52(\frac{51}{52})^{100}\approx7.46$, that is, $0.196$. Fixed points do better because every untouched card is fixed but not every fixed card is untouched. The true value is $0.978$, so both tests are blunt for one deck. The dotted curve of Figure~\ref{c13:fig:cutoff52} is this bound.
+
+For large $n$ the bound has the right shape. At $t=\frac12n\ln n-cn$ the mean excess $\mu$ is about $e^{2c}$, so $d(t)\ge1-4e^{-2c}-8e^{-4c}$, roughly. Exercise~\ref{c13:ex:secondmoment} makes this precise. Together with Theorem~\ref{thm:ds}, it gives the cutoff again, with every ingredient from this chapter.
+
+\subsection*{Try it, then take a hint}
+
+\textbf{Mission.} For $52$ cards, find the largest $t$ for which the workshop's bound proves $d(t)\ge\frac14$. Compare with the exact value of the mixing time, $109$.
+
+\textbf{Hint 1.} The condition $1-\frac{4(2+\mu)}{\mu^2}\ge\frac14$ is a quadratic inequality in $\mu$. \textbf{Hint 2.} Then take logarithms in $51(\frac{25}{26})^t\ge\mu_0$.
+
+\textbf{Solution.} The condition is $3\mu^2-16\mu-32\ge0$, that is, $\mu\ge\mu_0=\frac{16+\sqrt{640}}6\approx6.883$. Since $1-\frac2{52}=\frac{25}{26}$, we need $t\le\ln(51/\mu_0)/\ln\frac{26}{25}\approx51.06$. So the bound proves $d(51)\ge\frac14$ (indeed $\mu=6.90$ there and the bound is $0.252$), and fails at $t=52$, where it gives $0.215$. The exact mixing time is $109$. The test statistic $F$ catches the first half of the fall and misses the rest. Near $t=103$ the expected number of fixed points is about $1.9$, too close to the uniform value $1$ for any test built on $F$ to say much.
+
+\section*{What this chapter prepares}
+
+A random walk on a group can be computed through the group's representations. Fourier inversion and the upper bound lemma turn the distance to uniform into a sum over irreducible representations. For random swaps that sum runs over Young diagrams, and the content formula of Volume~10 bounds it: $\frac12n\ln n+cn$ swaps suffice (Theorem~\ref{thm:ds}). With the untouched-card bound of Volume~4, or the fixed-point bound of the workshop, this is a cutoff (Corollary~\ref{cor:cutoff}). Riffle shuffles took a different route. The shuffled law depends only on the number of rising sequences, that number is a rounded sum of uniforms, and the limit profile is the distance between two Gaussians (Theorem~\ref{thm:bd}). Hence the cutoff at $\frac32\log_2n$ riffles.
+
+The riffle proof used the bell curve only on intervals: $P(Z_n\le z)\to\Phi(z)$. A finer question was left open. For a uniform deck of $52$ cards, the chance of exactly $26$ rising sequences is $0.18407$, and the normal density with the same mean and variance gives $0.18453$ at that point. The next question is when a sum of random pieces follows the bell curve point by point, and not only on intervals. The next chapter, \emph{Sums of Random Pieces}, starts with three dice and answers it with the local limit theorem, among other problems that use the tools of this volume.
 
 \section{Exercises}
 
@@ -308,19 +434,43 @@ For the random-transposition shuffle, track one designated card. Compute the pro
 Use Theorem~\ref{thm:bd} to evaluate the limiting distance for a sequence of $a_n$-shuffles with $a_n/n^{3/2}\to1/(2\sqrt3)$. What happens if that limiting scale doubles?
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c13:ex:fourcards}
+Four cards. (a) Compute $d(1)$ directly from the law of one swap, and compare it with the bound $d(t)^2\le\frac14(10\cdot4^{-t}+4\cdot16^{-t})$ of the text at $t=1$. (b) Find the law of the deck after two swaps, class by class, and show that $d(2)=\frac9{32}$. What does the bound give at $t=2$?
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c13:ex:secondmoment}
+Let $n\ge10$ and let $t$ be an integer with $0\le t\le\frac12n\ln n-cn$. Show that $\mu=(n-1)(1-\frac2n)^t\ge\frac12e^{2c}$, and deduce from the workshop's bound that $d(t)\ge1-8e^{-2c}-32e^{-4c}$. Compare with the bound $1-6e^{1-2c}\approx1-16.3\,e^{-2c}$ of Volume~4.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c13:ex:fourriffle}
+Use the Bayer--Diaconis formula to find the law of the arrangement after one riffle shuffle of four cards, and show that its distance to uniform is $\frac12$. Which arrangements can one riffle not produce?
+\end{exercise}
+
 \section{Hints}
 
-\noindent\textbf{\ref{ex:leftright}.} In $\sum_h\mu(h)\nu(h^{-1}g)$, put $x=h^{-1}g$ and conjugate.
+\begin{hint}{ex:leftright}
+In $\sum_h\mu(h)\nu(h^{-1}g)$, put $x=h^{-1}g$ and conjugate.
+\end{hint}
 
-\noindent\textbf{\ref{ex:threecards}.} The contents of $(2,1)$ add up to $0$. Use the formula of Proposition~\ref{prop:eigenvalues} on the three classes.
+\begin{hint}{ex:threecards}
+The contents of $(2,1)$ add up to $0$. Use the formula of Proposition~\ref{prop:eigenvalues} on the three classes.
+\end{hint}
 
-\noindent\textbf{\ref{ex:spectralonly}.} Use Lemma~\ref{lem:ratiobounds} for the first part, and $\pi_{\min}=1/n!$.
+\begin{hint}{ex:spectralonly}
+Use Lemma~\ref{lem:ratiobounds} for the first part, and $\pi_{\min}=1/n!$.
+\end{hint}
 
-\noindent\textbf{\ref{ex:fixedpoints}.} $\mathbb E[\chi^\lambda(X_t)]=\sum_\sigma Q^{*t}(\sigma)\chi^\lambda(\sigma)$ is the trace of a Fourier transform; and $F=\chi^{(n)}+\chi^{(n-1,1)}$ by the identification of the standard representation in Volume~10.
+\begin{hint}{ex:fixedpoints}
+$\mathbb E[\chi^\lambda(X_t)]=\sum_\sigma Q^{*t}(\sigma)\chi^\lambda(\sigma)$ is the trace of a Fourier transform. Also $F=\chi^{(n)}+\chi^{(n-1,1)}$, by the identification of the standard representation in Volume~10.
+\end{hint}
 
-\noindent\textbf{\ref{ex:lazyhalf}.} $s_{1/2}(\lambda)=\frac12+\frac12r(\lambda)$, and $\ln(1-u)\ge-\frac u{1-u}$.
+\begin{hint}{ex:lazyhalf}
+$s_{1/2}(\lambda)=\frac12+\frac12r(\lambda)$, and $\ln(1-u)\ge-\frac u{1-u}$.
+\end{hint}
 
-\noindent\textbf{\ref{ex:orderedpairs}.} $M=M^{(n-2,1,1)}$. Count orbits on pairs of ordered pairs (there are $7$) and on (ordered pair, point) (there are $3$). Then $\chi_M(\sigma)=F(\sigma)(F(\sigma)-1)$.
+\begin{hint}{ex:orderedpairs}
+$M=M^{(n-2,1,1)}$. Count orbits on pairs of ordered pairs (there are $7$) and on (ordered pair, point) (there are $3$). Then $\chi_M(\sigma)=F(\sigma)(F(\sigma)-1)$.
+\end{hint}
 
 \begin{hint}{ex:v11-ch13-two-card}
 There are four equally likely ordered choices of the two cards.
@@ -336,6 +486,18 @@ The transition matrix has off-diagonal entries $2/n^2$.
 
 \begin{hint}{ex:v11-ch13-riffle-profile}
 Substitute the two values of $\gamma$ into the normal formula.
+\end{hint}
+
+\begin{hint}{c13:ex:fourcards}
+After two swaps, count the ordered pairs of transpositions whose product is a given $3$-cycle, or a given product of two disjoint transpositions.
+\end{hint}
+
+\begin{hint}{c13:ex:secondmoment}
+For $0\le x\le\frac12$, $\ln(1-x)\ge-x-x^2$. Apply it with $x=\frac2n$, and note that $\frac{\ln n}n$ decreases for $n\ge3$.
+\end{hint}
+
+\begin{hint}{c13:ex:fourriffle}
+The Eulerian numbers for $n=4$ are $1,11,11,1$: that many arrangements have $1,2,3,4$ rising sequences.
 \end{hint}
 
 \section{Solutions}
@@ -400,30 +562,53 @@ which is the stated formula. At $t=0$ it gives $1+2(n-1)+\frac{n(n-3)}2+\frac{(n
 \end{solution}
 
 \begin{solution}{ex:v11-ch13-two-card}
-\idea There are four equally likely ordered choices of the two cards.
-\writeup Two choices select the same card and give the identity; the other two give the transposition. Thus $Q=U$ and $d(t)=0$ for $t\ge1$. At time zero the distance is $1/2$.
+\idea On two cards, one swap step already lands on each arrangement with probability $\frac12$.
+\writeup There are four equally likely ordered choices of the two positions. Two choices select the same card and give the identity; the other two give the transposition. Thus $Q=U$ and $d(t)=0$ for $t\ge1$. At time zero the distance is $1/2$.
 \end{solution}
 
 \begin{solution}{ex:v11-ch13-parity}
-\idea The sign of a product is the product of its signs.
-\writeup One step has expected sign $1/n-(n-1)/n=-1+2/n$. Independence gives $\mathbb E\operatorname{sgn}(X_t)=(-1+2/n)^t$. Hence $P(X_t\text{ even})=(1+(-1+2/n)^t)/2$. The uniform probability is $1/2$, so $d(t)\ge\frac12(1-2/n)^t$.
+\idea The sign is a one-dimensional representation, so its expectation is multiplied by the same factor at each step.
+\writeup The sign of a product is the product of the signs. One step has expected sign $1/n-(n-1)/n=-1+2/n$. Independence gives $\mathbb E\operatorname{sgn}(X_t)=(-1+2/n)^t$. Hence $P(X_t\text{ even})=(1+(-1+2/n)^t)/2$. The uniform probability is $1/2$. Taking $A$ to be the set of even permutations, $d(t)\ge|P(X_t\in A)-U(A)|=\frac12(1-2/n)^t$. This is the sign term of Proposition~\ref{prop:eigenvalues}, and it is tiny at $t=\frac12n\ln n$: parity is not what keeps the deck unmixed.
 \end{solution}
 
 \begin{solution}{ex:v11-ch13-fixed-card}
-\idea The transition matrix has off-diagonal entries $2/n^2$.
-\writeup The transition matrix is $(1-2/n)I+(2/n)J/n$, where $J$ is the all-ones matrix. Its uniform projection has eigenvalue one and the orthogonal complement has eigenvalue $1-2/n$. The diagonal entry of its $t$-th power is $1/n+(1-1/n)(1-2/n)^t$. Summing over the $n$ cards reproduces the fixed-point formula.
+\idea One card performs a Markov chain on the $n$ positions, and that chain treats all other positions alike.
+\writeup The card moves from its position to a given other position when the two hands pick those two positions, in either order: probability $2/n^2$. The transition matrix is $(1-2/n)I+(2/n)J/n$, where $J$ is the all-ones matrix. Its uniform projection has eigenvalue one and the orthogonal complement has eigenvalue $1-2/n$. The diagonal entry of its $t$-th power is $1/n+(1-1/n)(1-2/n)^t$. Summing over the $n$ cards reproduces the fixed-point formula.
 \end{solution}
 
 \begin{solution}{ex:v11-ch13-riffle-profile}
-\idea Substitute the two values of $\gamma$ into the normal formula.
-\writeup At $\gamma=1/(2\sqrt3)$ the distance tends to $1-2\Phi(-1/2)=2\Phi(1/2)-1\approx0.383$. Doubling the scale changes the limit to $2\Phi(1/4)-1\approx0.197$. The limiting profile therefore changes by an order-one amount when the number of riffles increases by one, whenever the corresponding scaling sequence exists.
+\idea The limit depends on $\gamma$ only through $\frac1{4\sqrt3\,\gamma}$.
+\writeup At $\gamma=1/(2\sqrt3)$ the distance tends to $1-2\Phi(-1/2)=2\Phi(1/2)-1\approx0.383$. Doubling the scale changes the limit to $2\Phi(1/4)-1\approx0.197$. Doubling $a$ is one more riffle. So one extra riffle near $\frac32\log_2n$ halves the argument of $\Phi$ and changes the distance by an amount that does not shrink as $n$ grows. The window of the riffle cutoff is a bounded number of shuffles.
+\end{solution}
+
+\begin{solution}{c13:ex:fourcards}
+\idea Count by conjugacy class; the law after $t$ swaps is a class function.
+\writeup (a) After one swap the identity has probability $\frac14$ and each of the $6$ transpositions $\frac18$; the other $17$ arrangements have probability $0$. The uniform law gives $\frac1{24}$ each. So $d(1)=(\frac14-\frac1{24})+6(\frac18-\frac1{24})=\frac5{24}+\frac{12}{24}=\frac{17}{24}\approx0.708$. The bound of the text gives $d(1)^2\le\frac14(\frac{10}4+\frac4{16})=0.6875$, so $d(1)\le0.829$. The bound is honest but loose after one step, when the law is far from spread out.
+
+(b) Two swaps give the identity when both steps are the identity or both are the same transposition: $\frac1{16}+6\cdot\frac1{64}=\frac5{32}$. A given transposition comes from (identity, it) or (it, identity): $2\cdot\frac14\cdot\frac18=\frac1{16}$. The $30$ ordered pairs of distinct transpositions split into $6$ pairs of disjoint ones, giving each of the $3$ double transpositions twice, and $24$ pairs sharing a point, giving each of the $8$ three-cycles three times. So a double transposition has probability $\frac2{64}=\frac1{32}$ and a $3$-cycle $\frac3{64}$, while $4$-cycles have probability $0$. The total is $\frac5{32}+\frac{12}{32}+\frac3{32}+\frac{12}{32}=1$. The positive parts of $P_2-U$ are $\frac5{32}-\frac1{24}=\frac{11}{96}$, then $6(\frac1{16}-\frac1{24})=\frac{12}{96}$, then $8(\frac3{64}-\frac1{24})=\frac4{96}$. So $d(2)=\frac{27}{96}=\frac9{32}\approx0.281$. The bound gives $d(2)^2\le\frac14(\frac{10}{16}+\frac4{256})\approx0.160$, so $d(2)\le0.400$.
+\end{solution}
+
+\begin{solution}{c13:ex:secondmoment}
+\idea Turn the power $(1-\frac2n)^t$ into an exponential with a small correction, and use that the bound of the workshop decreases as $\mu$ decreases.
+\writeup The function $\ln(1-x)+x+x^2$ vanishes at $0$ and has derivative $\frac{x(1-2x)}{1-x}\ge0$ on $[0,\frac12]$, so $\ln(1-x)\ge-x-x^2$ there. With $x=\frac2n\le\frac12$,
+\[
+\Bigl(1-\frac2n\Bigr)^t\ge\exp\Bigl(-\frac{2t}n\Bigl(1+\frac2n\Bigr)\Bigr).
+\]
+Since $t\ge0$ and $\frac{2t}n\le\ln n-2c$, the exponent is at least $-(\ln n-2c)-\frac{2t}n\cdot\frac2n\ge-\ln n+2c-\frac{2\ln n}n$. Hence $\mu\ge e^{2c}(1-\frac1n)n^{-2/n}$. For $n\ge10$, $1-\frac1n\ge0.9$, and $\frac{\ln n}n\le\frac{\ln10}{10}$, so $n^{-2/n}\ge e^{-0.461}\ge0.63$. The product is at least $0.56\ge\frac12$.
+
+The workshop's bound is $1-\frac4\mu-\frac8{\mu^2}$, which increases with $\mu$. With $\mu\ge\frac12e^{2c}$ it gives $d(t)\ge1-8e^{-2c}-32e^{-4c}$. For large $c$ the leading constant $8$ beats the $6e\approx16.3$ of the untouched-card bound, because a fixed card need not be untouched.
+\end{solution}
+
+\begin{solution}{c13:ex:fourriffle}
+\idea The probability of an arrangement depends only on its number $r$ of rising sequences.
+\writeup With $a=2$ and $n=4$, $Q_2(\sigma)=\frac1{16}\binom{6-r}4$. For $r=1$ (the ordered deck) this is $\frac5{16}$; for $r=2$ it is $\frac1{16}$; for $r=3,4$ it is $0$. The total is $\frac5{16}+11\cdot\frac1{16}=1$, as it should be. The distance to uniform is the sum of the positive parts of $Q_2-U$: $(\frac5{16}-\frac1{24})+11(\frac1{16}-\frac1{24})=\frac{13}{48}+\frac{11}{48}=\frac12$. Equivalently, the $12$ arrangements with $3$ or $4$ rising sequences are never produced, and they carry uniform mass $\frac{12}{24}=\frac12$. One riffle cuts the deck into two packets and interleaves them, so every result has at most two rising sequences; the reversed deck $4321$, with four, is out of reach.
 \end{solution}
 
 \section*{Sources and further reading}
 \addcontentsline{toc}{section}{Sources and further reading}
 
 P.~Diaconis and M.~Shahshahani, ``Generating a random permutation with random transpositions'', \emph{Z.\ Wahrscheinlichkeitstheorie verw.\ Gebiete} 57 (1981), 159--179; D.~Aldous and P.~Diaconis, ``Shuffling cards and stopping times'', \emph{Amer.\ Math.\ Monthly} 93 (1986), 333--348;
-D.~Bayer and P.~Diaconis, ``Trailing the dovetail shuffle to its lair'', \emph{Ann.\ Appl.\ Probab.} 2 (1992), 294--313. The biographical facts and quotations about Diaconis, Vernon, Gardner and Mosteller are from the MacTutor biography of Persi Diaconis (J.~J.~O'Connor and E.~F.~Robertson).
+S.~Tanny, ``A probabilistic interpretation of Eulerian numbers'', \emph{Duke Math.\ J.} 40 (1973), 717--722; D.~Bayer and P.~Diaconis, ``Trailing the dovetail shuffle to its lair'', \emph{Ann.\ Appl.\ Probab.} 2 (1992), 294--313. The biographical facts about Diaconis are from the MacTutor biography of Persi Diaconis (J.~J.~O'Connor and E.~F.~Robertson).
 
 For more: P.~Diaconis, \emph{Group Representations in Probability and Statistics} (Institute of Mathematical Statistics, 1988), Chapters~3 and~4, the source of this chapter; D.~A.~Levin and Y.~Peres, \emph{Markov Chains and Mixing Times} (American Mathematical Society, 2nd edition 2017), Chapters~8, 18 and~23, on
 cutoff and Peres' criterion; L.~Saloff-Coste, ``Random walks on finite groups'', in \emph{Probability on Discrete Structures}, Encyclopaedia Math.\ Sci.\ 110 (Springer, 2004), 263--346.

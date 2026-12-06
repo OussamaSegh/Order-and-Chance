@@ -5,13 +5,34 @@ How far, exactly, is a sum of dependent pieces from a Gaussian, or a count of ra
 Stein answered with one integration by parts, and the answer covers colliding hashes, triangles in random graphs and samples without replacement.
 \end{center}
 
-Suppose we count the collisions among a collection of randomly assigned identifiers. Two collision indicators can depend on the same identifier. Multiplying their characteristic functions would not be justified. Yet the count is often close to Poisson. How can we measure the error without pretending the indicators are independent?
+Roll four fair dice and count the pairs of dice that show the same face. There are $\binom42=6$ pairs. Each pair matches with probability $\frac16$, so the expected number of matching pairs is exactly $6\cdot\frac16=1$. A count of several rare coincidences with mean $1$ ought to look like a Poisson$(1)$ variable. That law puts mass $e^{-1}=0.368$ on zero.
 
-Charles Stein's 1972 paper on normal approximation started from a property of the Gaussian density: its derivative is minus $x$ times the density. Integration by parts converts this into an identity for expectations. More surprisingly, the identity characterises the law. If a variable nearly satisfies the identity for a suitable family of test functions, the discrepancy measures its distance from a Gaussian.
+\begin{think}
+Guess the probability that four dice show four different faces. Is it close to $0.368$, above it, or below it?
+\end{think}
 
-Louis Chen's 1971 thesis and 1975 paper adapted the idea to Poisson approximation. In 1989 Arratia, Goldstein and Gordon developed bounds that use the first and second moments of local indicators. Two events may share some randomness; what matters is how their dependence is organised and how often they occur together.
+Count. Four different faces can be rolled in $6\cdot5\cdot4\cdot3=360$ of the $6^4=1296$ equally likely ways. The probability is $360/1296=0.278$, lower than the Poisson guess by $0.09$. The rest of the law is just as easy to count.
+\begin{itemize}
+\item One matching pair and two other faces: choose the pair in $6$ ways, its face in $6$ ways and the two other faces in $5\cdot4$ ways. That is $720$ rolls.
+\item Two matching pairs, such as $3,3,5,5$: split the dice into two pairs in $3$ ways and pick two faces in $6\cdot5$ ways. That is $90$ rolls.
+\item Three equal faces and one other: $4\cdot6\cdot5=120$ rolls. Each of them has \emph{three} matching pairs.
+\item Four equal faces: $6$ rolls, with six matching pairs each.
+\end{itemize}
+The counts add up: $360+720+90+120+6=1296$. Figure~\ref{c6:fig:dice} sets the law next to Poisson$(1)$.
 
-We first solve the normal Stein equation and bound its derivatives. We use the bounds on independent sums, then on an exchangeable pair obtained by making one random change to a sample. We finish with the discrete Poisson equation and apply it to birthdays, hashes and triangles in random graphs. Each example gives an explicit error, rather than just a limiting distribution.
+\begin{figure}[ht]
+\centering\fig{c06-dice}
+\caption{The number of matching pairs among four dice (dark) against Poisson$(1)$ (light). The means agree. The shapes do not: the exact law has too much mass at $1$ and $3$ and too little at $0$ and $2$, because three equal faces make three pairs at once.}
+\label{c6:fig:dice}
+\end{figure}
+
+The triple is the culprit. Three equal faces produce three matching pairs at one stroke, so matches come in clumps, and Poisson counts do not clump. The match indicators are also dependent. Any two of them are independent, even when they share a die: the chance that dice $1$, $2$ and $3$ all agree is $\frac1{36}=\frac16\cdot\frac16$. But six indicators that are only pairwise independent cannot be fed to a product of characteristic functions, so the tools of Chapter~4 have nothing to say. Four dice can be listed by hand. A million hashed keys cannot. How do we measure the distance to a Poisson law, or to a Gaussian, with an actual number, when the pieces depend on each other?
+
+The answer needs three things. The first is an identity that the target law satisfies and no other law does. For the Gaussian it is $\mathbb Ef'(Z)=\mathbb E\,Zf(Z)$. For the Poisson law it is $\mathbb E\,Wg(W)=\lambda\,\mathbb Eg(W+1)$. The second is an equation, differential or difference, whose solution turns a failure of the identity into a distance between laws. Its solution must come with explicit bounds. The third is a way to measure how badly a given $W$ fails the identity, using whatever structure $W$ has: independence, a random swap that leaves its law unchanged, or small neighbourhoods of dependence.
+
+Charles Stein introduced the method for the Gaussian in a 1972 paper of the Sixth Berkeley Symposium, held in 1970. His student Louis Chen carried it to the Poisson law in his 1971 thesis and a 1975 paper. Arratia, Goldstein and Gordon's 1989 paper, ``Two moments suffice'', gave the neighbourhood form used in this chapter.
+% PORTRAIT: Charles Stein — the method is his, from the 1972 Berkeley paper on normal approximation.
+% PORTRAIT: Louis H. Y. Chen — Stein's student, who built the Poisson version used for birthdays, hashes and triangles.
 
 \begin{reminder}[from Volume 4 and Chapters 3 and 4]
 The total variation distance between laws on a countable set is $\|\mu-\nu\|=\max_A|\mu(A)-\nu(A)|$ (Volume~4, Chapter~9), and Le Cam's inequality says that a
@@ -22,6 +43,26 @@ of~\eqref{eq:gausstail}: $1-\Phi(x)\ge\frac x{1+x^2}\varphi(x)$ for $x>0$. By sy
 
 \section{The Gaussian integration by parts}
 
+The Gaussian identity is easiest to meet on coins, where every expectation is a finite sum.
+
+\begin{examplex}[ten coins and the cube]\label{c6:ex:tencoins}
+Toss ten fair coins. Let $S=\varepsilon_1+\dots+\varepsilon_{10}$, where $\varepsilon_i=+1$ for heads and $-1$ for tails, and let $W=S/\sqrt{10}$. Then $\mathbb EW=0$ and $\mathbb EW^2=1$. We test the identity $\mathbb Ef'(W)=\mathbb E\,Wf(W)$ on two functions.
+
+With $f(w)=w$, the left side is $\mathbb E1=1$ and the right side is $\mathbb EW^2=1$. They agree.
+
+With $f(w)=w^3$, the left side is $3\,\mathbb EW^2=3$. The right side is $\mathbb EW^4$. Expand $S^4$ as a sum of products $\varepsilon_i\varepsilon_j\varepsilon_k\varepsilon_l$ over ordered quadruples of indices. A product has mean zero unless every index appears an even number of times. The $10$ quadruples $(i,i,i,i)$ give $1$ each. The quadruples with two different indices, each used twice, number $3\cdot10\cdot9=270$: there are $3$ ways to split four places into two pairs, then $10\cdot9$ ways to name the indices. So $\mathbb ES^4=280$ and $\mathbb EW^4=280/100=2.8$.
+
+The identity misses by $3-2.8=0.2$. The same count for $n$ coins gives $\mathbb ES^4=n+3n(n-1)$ and $\mathbb EW^4=3-\frac2n$, so the miss is exactly $\frac2n$. Figure~\ref{c6:fig:coins} shows how close the ten coins already are to the Gaussian.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c06-coins}
+\caption{Ten fair coins, standardized: the histogram of $W=S/\sqrt{10}$, each bar of width $2/\sqrt{10}$, against the Gaussian density. The fourth moments differ by $0.2$. That gap is the failure of the identity $\mathbb Ef'(W)=\mathbb E\,Wf(W)$ at $f(w)=w^3$.}
+\label{c6:fig:coins}
+\end{figure}
+
+For the Gaussian the gap is zero, for every reasonable $f$. And the Gaussian is the only law with that property.
+
 \begin{lemma}[Stein's lemma]\label{lem:stein}
 Let $W$ be a random variable with $\mathbb E|W|<\infty$.
 \begin{enumerate}[label=(\roman*)]
@@ -30,16 +71,16 @@ Let $W$ be a random variable with $\mathbb E|W|<\infty$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(i) Since $\varphi'(x)=-x\varphi(x)$, integration by parts on $[-R,R]$ gives
+(i) The density satisfies $\varphi'(x)=-x\varphi(x)$. Integration by parts on $[-R,R]$ gives
 \[
 \int_{-R}^Rf'(x)\varphi(x)\dd x=f(R)\varphi(R)-f(-R)\varphi(-R)+\int_{-R}^Rxf(x)\varphi(x)\dd x.
 \]
-As $f'$ is bounded, $|f(x)|\le|f(0)|+\|f'\|\,|x|$, so the boundary terms tend to $0$ and both integrals converge absolutely as $R\to\infty$.
+As $f'$ is bounded, $|f(x)|\le|f(0)|+\|f'\|\,|x|$. So the boundary terms tend to $0$, and both integrals converge absolutely, as $R\to\infty$.
 
-(ii) Let $\chi(t)=\mathbb E e^{itW}$. Since $\mathbb E|W|<\infty$, dominated convergence gives $\chi'(t)=i\mathbb E[We^{itW}]$. Apply the assumed identity to the real and imaginary parts of $f(w)=e^{itw}$; together they give $it\chi(t)=\mathbb E[We^{itW}]$. Hence $\chi'(t)=-t\chi(t)$. Multiplying by $e^{t^2/2}$ shows that $e^{t^2/2}\chi(t)$ has zero derivative and equals $1$ at zero. Thus $\chi(t)=e^{-t^2/2}$, which determines the standard normal law.
+(ii) Let $\chi(t)=\mathbb E e^{itW}$. Since $\mathbb E|W|<\infty$, dominated convergence gives $\chi'(t)=i\mathbb E[We^{itW}]$. Apply the assumed identity to the real and imaginary parts of $f(w)=e^{itw}$. Together they give $it\chi(t)=\mathbb E[We^{itW}]$. Hence $\chi'(t)=-t\chi(t)$. The product $e^{t^2/2}\chi(t)$ then has zero derivative, and it equals $1$ at $t=0$. Thus $\chi(t)=e^{-t^2/2}$, which determines the standard normal law.
 \end{proof}
 
-Part (ii) is the seed of the method. Fix a test function $h$ and solve the \emph{Stein equation}
+Part (ii) is the seed of the method. If $W$ satisfies the identity exactly, it is Gaussian. If it satisfies the identity nearly, it should be nearly Gaussian. To make ``nearly'' a number, fix a test function $h$ and solve the \emph{Stein equation}
 \begin{equation}\label{eq:steineq}
 f'(w)-wf(w)=h(w)-\mathbb Eh(Z).
 \end{equation}
@@ -47,8 +88,7 @@ Put $W$ in it and take expectations:
 \begin{equation}\label{eq:steinid}
 \mathbb Eh(W)-\mathbb Eh(Z)=\mathbb E\bigl[f'(W)-Wf(W)\bigr].
 \end{equation}
-The left side is what we want to bound, a question about two laws. The right side involves only $W$, and if $f$ is smooth with controlled derivatives we
-can attack it with Taylor's formula, independence, symmetry, whatever structure $W$ has. Everything rests on bounds for the solution~$f$.
+The left side is a question about two laws. The right side involves only $W$. If $f$ is smooth with controlled derivatives, we can attack it with Taylor's formula and with whatever structure $W$ has: independence, symmetry, a small random change. Everything rests on bounds for the solution~$f$.
 
 \begin{think}
 Why not simply check that $W$ has the Gaussian moments $\mathbb EW^k$? The integration-by-parts proof of Lemma~\ref{lem:stein} also applies to polynomials, since the Gaussian density makes every polynomial boundary term vanish and every polynomial moment finite. With $f(w)=w^{k-1}$ it gives
@@ -56,12 +96,42 @@ $\mathbb EZ^k=(k-1)\mathbb EZ^{k-2}$, and the moments do characterize the Gaussi
 $\mathbb E[f'(W)-Wf(W)]$ for a whole class of $f$ will?
 \end{think}
 
+It does not give a number. The ten coins have $\mathbb EW^4=2.8$ instead of $3$. That tells us $W$ is not Gaussian, which we knew. It does not tell us how far $P(W\le1)$ is from $\Phi(1)$. A bound on $\mathbb E[f'(W)-Wf(W)]$ that holds for every $f$ in a class does. Through~\eqref{eq:steinid} it bounds $\mathbb Eh(W)-\mathbb Eh(Z)$ for every matching test function $h$ at once, and a supremum over test functions is a distance between laws. The moment method also needs every moment to exist. Stein's method needs three.
+
 \section{Solving the Stein equation}
 
-\begin{lemma}[the solution and its derivatives]\label{lem:steinsol}
-Let $h:\R\to\R$ be $C^1$ with $\|h'\|=\sup|h'|<\infty$, and $\tilde h=h-\mathbb Eh(Z)$. The function
+The Stein equation~\eqref{eq:steineq} is a linear differential equation of first order in $f$.
+
+\begin{think}
+How many solutions does~\eqref{eq:steineq} have, and which one should we use?
+\end{think}
+
+Write $\tilde{h}=h-\mathbb Eh(Z)$. Since $\varphi'=-w\varphi$, the product rule gives $(\varphi f)'=\varphi\,(f'-wf)$. So the equation says $(\varphi f)'=\tilde{h}\varphi$, and every solution has the form
 \[
-f(w)=\frac1{\varphi(w)}\int_{-\infty}^w\tilde h(x)\varphi(x)\dd x
+f(w)=\frac1{\varphi(w)}\int_{-\infty}^w\tilde{h}(x)\varphi(x)\dd x+\frac C{\varphi(w)}
+\]
+for a constant $C$. There are infinitely many solutions. The extra term $C/\varphi(w)=C\sqrt{2\pi}\,e^{w^2/2}$ grows faster than any polynomial. The difference of two bounded solutions would be such a term, and bounded, so it would have $C=0$. At most one solution is bounded, and if there is one, it is the one with $C=0$. That is the solution we use. A polynomial test function shows the formula at work.
+
+\begin{examplex}[a polynomial test with a polynomial answer]\label{c6:ex:polytest}
+Take $h(w)=w^4$, so $\mathbb Eh(Z)=3$ and $\tilde{h}(w)=w^4-3$. Try a cubic $f(w)=aw^3+bw$. Then
+\[
+f'(w)-wf(w)=3aw^2+b-aw^4-bw^2.
+\]
+Matching coefficients with $w^4-3$ gives $a=-1$, then $3a-b=0$, so $b=-3$; the constant term $b=-3$ matches too. So $f(w)=-w^3-3w$. It grows only like a polynomial, so it is the solution with $C=0$.
+
+Now~\eqref{eq:steinid} reads
+\[
+\mathbb EW^4-3=\mathbb E\bigl[-3W^2-3+W^4+3W^2\bigr]=\mathbb EW^4-3,
+\]
+a true identity. For the ten coins both sides are $-0.2$, the gap of the previous section.
+\end{examplex}
+
+This $h$ is not Lipschitz and this $f$ is unbounded. Nothing in the example bounds $f$ by $h$. The next lemma does, for test functions $h$ with a bounded derivative. Figure~\ref{fig:steinsol} draws the solution for $h(x)=|x|$.
+
+\begin{lemma}[the solution and its derivatives]\label{lem:steinsol}
+Let $h:\R\to\R$ be $C^1$ with $\|h'\|=\sup|h'|<\infty$, and $\tilde{h}=h-\mathbb Eh(Z)$. The function
+\[
+f(w)=\frac1{\varphi(w)}\int_{-\infty}^w\tilde{h}(x)\varphi(x)\dd x
 \]
 is $C^2$, solves~\eqref{eq:steineq}, and satisfies
 \[
@@ -69,28 +139,31 @@ is $C^2$, solves~\eqref{eq:steineq}, and satisfies
 \]
 \end{lemma}
 \begin{proof}
-Since $\frac{\dd}{\dd w}\frac1{\varphi(w)}=\frac w{\varphi(w)}$, differentiating gives $f'(w)=wf(w)+\tilde h(w)$, which is~\eqref{eq:steineq}; $f'$ is continuous,
-and so is $f''=f+wf'+h'$. The work is in the bounds, and the trick is to write everything in terms of $h'$.
+The computation before the example shows that $f$ solves~\eqref{eq:steineq}: $f'(w)=wf(w)+\tilde{h}(w)$. So $f'$ is continuous, and so is $f''=f+wf'+h'$. The work is in the bounds. The trick is to write everything in terms of $h'$.
 
-\emph{Step 1: $\tilde h$ in terms of $h'$.} Writing $h(x)-h(y)=\int_y^xh'(z)\dd z$ and integrating against $\varphi(y)\dd y$, Fubini gives
+\emph{Step 1: $\tilde{h}$ in terms of $h'$.} Write $h(x)-h(y)=\int_y^xh'(z)\dd z$ and integrate against $\varphi(y)\dd y$. Fubini's theorem gives
 \[
-\tilde h(x)=\int_{\R}\bigl(h(x)-h(y)\bigr)\varphi(y)\dd y=\int_{-\infty}^xh'(z)\Phi(z)\dd z-\int_x^\infty h'(z)\bigl(1-\Phi(z)\bigr)\dd z,
+\tilde{h}(x)=\int_{\R}\bigl(h(x)-h(y)\bigr)\varphi(y)\dd y=\int_{-\infty}^xh'(z)\Phi(z)\dd z-\int_x^\infty h'(z)\bigl(1-\Phi(z)\bigr)\dd z.
 \]
-since $z<x$ lies between $y$ and $x$ exactly when $y<z$, which has weight $\Phi(z)$, and $z>x$ lies between $x$ and $y$ when $y>z$, of weight $1-\Phi(z)$.
-Call the two integrals $A(x)$ and $B(x)$, so $\tilde h=A-B$.
+A point $z<x$ lies between $y$ and $x$ exactly when $y<z$, which has weight $\Phi(z)$. A point $z>x$ lies between $x$ and $y$ exactly when $y>z$, of weight $1-\Phi(z)$.
+Call the two integrals $A(x)$ and $B(x)$, so $\tilde{h}=A-B$.
 
-\emph{Step 2: $f$ in terms of $h'$.} Integrate $\tilde h\varphi$ up to $w$ and use Fubini again: $\int_{-\infty}^wA\varphi=\int_{-\infty}^wh'(z)\Phi(z)\bigl(\Phi(w)-\Phi(z)\bigr)\dd z$
-and $\int_{-\infty}^wB\varphi=\int_{-\infty}^wh'(z)(1-\Phi(z))\Phi(z)\dd z+\Phi(w)B(w)$. Subtracting,
+\emph{Step 2: $f$ in terms of $h'$.} Integrate $\tilde{h}\varphi$ up to $w$ and use Fubini again:
+\[
+\int_{-\infty}^wA\varphi=\int_{-\infty}^wh'(z)\Phi(z)\bigl(\Phi(w)-\Phi(z)\bigr)\dd z,\qquad
+\int_{-\infty}^wB\varphi=\int_{-\infty}^wh'(z)\bigl(1-\Phi(z)\bigr)\Phi(z)\dd z+\Phi(w)B(w).
+\]
+Subtracting,
 \begin{equation}\label{eq:steinrep}
 f(w)=-\frac{\bigl(1-\Phi(w)\bigr)A(w)+\Phi(w)B(w)}{\varphi(w)}.
 \end{equation}
 Introduce the two positive functions
 \[
 \begin{gathered}
-\psi(w)=\int_w^\infty\bigl(1-\Phi(z)\bigr)\dd z=\varphi(w)-w\bigl(1-\Phi(w)\bigr),\\\psi(-w)=\int_{-\infty}^w\Phi(z)\dd z=\varphi(w)+w\Phi(w)
+\psi(w)=\int_w^\infty\bigl(1-\Phi(z)\bigr)\dd z=\varphi(w)-w\bigl(1-\Phi(w)\bigr),\\\psi(-w)=\int_{-\infty}^w\Phi(z)\dd z=\varphi(w)+w\Phi(w).
 \end{gathered}
 \]
-(differentiate the right sides, using $\varphi'=-w\varphi$, and check the limits). Then $|A(w)|\le\|h'\|\psi(-w)$ and $|B(w)|\le\|h'\|\psi(w)$.
+To check the closed forms, differentiate the right sides using $\varphi'=-w\varphi$, and look at the limits. Since $|h'|\le\|h'\|$, we get $|A(w)|\le\|h'\|\psi(-w)$ and $|B(w)|\le\|h'\|\psi(w)$.
 
 \emph{Step 3: $\|f\|$.} By~\eqref{eq:steinrep}, $|f(w)|\le\|h'\|\bigl((1-\Phi)\psi(-w)+\Phi\psi(w)\bigr)/\varphi$, and
 \[
@@ -108,26 +181,25 @@ $\psi(w)\le\varphi(w)-\frac{w^2}{1+w^2}\varphi(w)=\frac{\varphi(w)}{1+w^2}$, and
 \frac{2\psi(w)\psi(-w)}{\varphi(w)}\le\frac{2\varphi(0)}{1+w^2}+\frac{2w}{1+w^2}\le2\varphi(0)+1<2.
 \]
 
-\emph{Step 5: $\|f''\|$.} From $f''=f+wf'+h'=(1+w^2)f+w\tilde h+h'$ and~\eqref{eq:steinrep},
+\emph{Step 5: $\|f''\|$.} From $f''=f+wf'+h'=(1+w^2)f+w\tilde{h}+h'$ and~\eqref{eq:steinrep},
 \[
 \begin{gathered}
-(1+w^2)f+w\tilde h=A(w)\,\alpha(w)+B(w)\,\beta(w),\\
+(1+w^2)f+w\tilde{h}=A(w)\,\alpha(w)+B(w)\,\beta(w),\\
 \alpha=w-\frac{(1+w^2)(1-\Phi)}{\varphi},\qquad\beta=-w-\frac{(1+w^2)\Phi}\varphi.
 \end{gathered}
 \]
-The tail bound says exactly that $\alpha\le0$ for $w>0$, and $\alpha\le0$ is clear for $w\le0$; likewise $\beta\le0$ everywhere. So
+The tail bound says exactly that $\alpha\le0$ for $w>0$, and $\alpha\le0$ is clear for $w\le0$. Likewise $\beta\le0$ everywhere. So
 \[
-\bigl|(1+w^2)f+w\tilde h\bigr|\le\|h'\|\bigl(-\alpha\,\psi(-w)-\beta\,\psi(w)\bigr),
+\bigl|(1+w^2)f+w\tilde{h}\bigr|\le\|h'\|\bigl(-\alpha\,\psi(-w)-\beta\,\psi(w)\bigr).
 \]
-and expanding with the formulas for $\psi(\pm w)$, the $w\varphi$ terms cancel, the $\Phi(1-\Phi)$ terms cancel, and what is left is
+Expand with the formulas for $\psi(\pm w)$. The $w\varphi$ terms cancel, the $\Phi(1-\Phi)$ terms cancel, and what is left is
 \[
 -w(\varphi+w\Phi)+w\bigl(\varphi-w(1-\Phi)\bigr)+\frac{1+w^2}{\varphi}\bigl((1-\Phi)\varphi+\Phi\varphi\bigr)=-w^2+(1+w^2)=1.
 \]
 Therefore $|f''|\le\|h'\|+|h'|\le2\|h'\|$.
 \end{proof}
 
-The constant $2$ for $f'$ is not sharp: the function $2\psi(w)\psi(-w)/\varphi(w)$ has its maximum $2\varphi(0)=\sqrt{2/\pi}\approx0.80$ at $w=0$, a fact proved
-in Chen, Goldstein and Shao's book (Lemma~2.4) and checked numerically. The constant $1$ for $f$ is sharp: $h(x)=x$ gives $f\equiv-1$.
+The constant $2$ for $f'$ is not sharp. The function $2\psi(w)\psi(-w)/\varphi(w)$ has its maximum $2\varphi(0)=\sqrt{2/\pi}\approx0.80$ at $w=0$; Chen, Goldstein and Shao prove this (their Lemma~2.4), and the dashed envelope in Figure~\ref{fig:steinsol} shows it. The constant $1$ for $f$ is sharp: $h(x)=x$ gives $f\equiv-1$ (Exercise~\ref{ex:v11-ch06-linear}).
 
 \begin{figure}[ht]
 \centering\fig{ch06-steinsol}
@@ -138,15 +210,57 @@ $1$-Lipschitz $h$; here $f'$ touches it at $w=0$, where it equals $\sqrt{2/\pi}$
 
 \section{Wasserstein distance and the central limit theorem}
 
-Lemma~\ref{lem:steinsol} controls $f$ through $\|h'\|$, so the natural distance is the one tested by Lipschitz functions. For random variables $X,Y$ with
-finite means, the \emph{Wasserstein distance} is
+Lemma~\ref{lem:steinsol} controls $f$ through $\|h'\|$. So the natural distance is the one tested by functions with $|h'|\le1$, the $1$-Lipschitz functions.
+
+\begin{definitionx}[Wasserstein distance]
+For random variables $X,Y$ with finite means, the \emph{Wasserstein distance} is
 \[
 d_W(X,Y)=\sup\bigl\{|\mathbb Eh(X)-\mathbb Eh(Y)|:\ |h(x)-h(y)|\le|x-y|\text{ for all }x,y\bigr\}.
 \]
-It depends only on the laws, and $d_W(X_n,Y)\to0$ implies $X_n\Rightarrow Y$ (Exercise~\ref{ex:dwlaw}). Two remarks make it usable. First, the supremum may be taken
-over $C^1$ functions with $\|h'\|\le1$: if $h$ is $1$-Lipschitz and $N\sim N(0,1)$, then $h_\varepsilon(x)=\mathbb Eh(x+\varepsilon N)$ is $C^1$ (differentiate the Gaussian
+\end{definitionx}
+
+It depends only on the laws of $X$ and $Y$. Two plain facts make it computable. Any single $1$-Lipschitz $h$ gives a lower bound. Any way of building $X$ and $Y$ on one probability space gives an upper bound, because then
+\[
+|\mathbb Eh(X)-\mathbb Eh(Y)|\le\mathbb E|h(X)-h(Y)|\le\mathbb E|X-Y|.
+\]
+When the two bounds meet, we know the distance.
+
+\begin{think}
+A fair coin $W=\pm1$ has mean $0$ and variance $1$, like $Z$. Guess $d_W(W,Z)$. Is it about $0.05$, about $0.5$, or about $1$?
+\end{think}
+
+\begin{examplex}[one coin against the Gaussian]\label{c6:ex:onecoin}
+For the lower bound, take the distance from $x$ to the set $\{-1,1\}$, that is $h(x)=\bigl||x|-1\bigr|$. It is $1$-Lipschitz, and it vanishes where $W$ lives, so $\mathbb Eh(W)=0$. Figure~\ref{c6:fig:coin-distance} draws it. Against the Gaussian,
+\[
+\mathbb Eh(Z)=2\int_0^1(1-z)\varphi(z)\dd z+2\int_1^\infty(z-1)\varphi(z)\dd z.
+\]
+Use $\int z\varphi(z)\dd z=-\varphi(z)$. The first integral is $\Phi(1)-\frac12-\varphi(0)+\varphi(1)$, and the second is $\varphi(1)-1+\Phi(1)$. So
+\[
+\mathbb Eh(Z)=4\Phi(1)-3-2\varphi(0)+4\varphi(1)=3.3654-3-0.7979+0.9679=0.535.
+\]
+For the upper bound, build $W$ from $Z$: let $W=+1$ when $Z>0$ and $W=-1$ when $Z<0$. This is a fair coin, and $|Z-W|=\bigl||Z|-1\bigr|$. So $\mathbb E|Z-W|$ is the same number. The two bounds meet:
+\[
+d_W(W,Z)=0.535.
+\]
+The coin and the Gaussian share their first two moments, and still differ by about half a unit. For ten coins, a numerical integration gives $d_W=0.159$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c06-coin-distance}
+\caption{A fair coin $W=\pm1$ (arrows) against the standard Gaussian (shaded). The test function $h(x)=\bigl||x|-1\bigr|$ is $1$-Lipschitz and vanishes at $\pm1$, so $\mathbb Eh(W)=0$, while $\mathbb Eh(Z)=0.535$. Sending each Gaussian point to the nearer of $\pm1$ costs the same amount, so $0.535$ is the exact Wasserstein distance.}
+\label{c6:fig:coin-distance}
+\end{figure}
+
+Convergence in this distance implies convergence in law (Exercise~\ref{ex:dwlaw}). Two more remarks make it usable. First, the supremum may be taken
+over $C^1$ functions with $\|h'\|\le1$. If $h$ is $1$-Lipschitz and $N\sim N(0,1)$, then $h_\varepsilon(x)=\mathbb Eh(x+\varepsilon N)$ is $C^1$ (differentiate the Gaussian
 density), $1$-Lipschitz, and $|h_\varepsilon-h|\le\varepsilon\mathbb E|N|\le\varepsilon$. Second, it controls the Kolmogorov distance
-$d_K(X,Y)=\sup_x|P(X\le x)-P(Y\le x)|$ to a Gaussian.
+$d_K(X,Y)=\sup_x|P(X\le x)-P(Y\le x)|$ to a Gaussian. The indicator $\mathbf1_{\{w\le x\}}$ is not Lipschitz, but a ramp of width $\varepsilon$ is (Figure~\ref{fig:v11-ch06-test-ramp}).
+
+\begin{figure}[ht]
+\centering\fig{ch06-test-ramp}
+\caption{To compare distribution functions, replace the discontinuous test $\mathbf1_{\{w\le x\}}$ by a ramp of width $\varepsilon$. The ramp has Lipschitz constant $1/\varepsilon$; its extra Gaussian expectation is at most $\varepsilon\varphi(0)/2$. Balancing these two errors gives Proposition~\ref{prop:dkdw}.}
+\label{fig:v11-ch06-test-ramp}
+\end{figure}
 
 \begin{proposition}\label{prop:dkdw}
 For any $W$ with finite mean,
@@ -155,7 +269,7 @@ d_K(W,Z)\le\sqrt{2\varphi(0)\,d_W(W,Z)}=(2/\pi)^{1/4}\sqrt{d_W(W,Z)}.
 \]
 \end{proposition}
 \begin{proof}
-Fix $x$ and $\varepsilon>0$, and let $h$ be $1$ on $(-\infty,x]$, $0$ on $[x+\varepsilon,\infty)$ and linear in between. Then $\varepsilon h$ is $1$-Lipschitz and
+Fix $x$ and $\varepsilon>0$. Let $h$ be $1$ on $(-\infty,x]$, $0$ on $[x+\varepsilon,\infty)$ and linear in between. Then $\varepsilon h$ is $1$-Lipschitz and
 \[
 \begin{gathered}
 P(W\le x)-\Phi(x)\le\mathbb Eh(W)-\mathbb Eh(Z)+\mathbb Eh(Z)-\Phi(x)\\\le\frac{d_W}\varepsilon+\int_x^{x+\varepsilon}\Bigl(1-\frac{t-x}\varepsilon\Bigr)\varphi(t)\dd t
@@ -164,6 +278,10 @@ P(W\le x)-\Phi(x)\le\mathbb Eh(W)-\mathbb Eh(Z)+\mathbb Eh(Z)-\Phi(x)\\\le\frac{
 \]
 The ramp from $x-\varepsilon$ to $x$ gives the same bound for $\Phi(x)-P(W\le x)$. If $d_W>0$, take $\varepsilon=\sqrt{2d_W/\varphi(0)}$. If $d_W=0$, let $\varepsilon\downarrow0$ in the same two bounds.
 \end{proof}
+
+For the single coin, $d_W=0.535$ gives $d_K\le(2/\pi)^{1/4}\sqrt{0.535}=0.65$. The true value is $0.341$: at $x=-1$ the coin's distribution function jumps to $\frac12$, while $\Phi(-1)=0.159$.
+
+Now the central limit theorem with an error. The proof uses independence twice, and only twice.
 
 \begin{theorem}[CLT with an error in Wasserstein distance]\label{thm:steinclt}
 Let $X_1,\dots,X_n$ be independent, with $\mathbb EX_i=0$, $\sum_i\mathbb EX_i^2=1$ and $\mathbb E|X_i|^3<\infty$, and let $W=X_1+\dots+X_n$. Then
@@ -174,33 +292,53 @@ In particular, for i.i.d.\ $\xi_i$ with mean $0$, variance $\sigma^2>0$ and $\rh
 $d_W\bigl(\frac{\xi_1+\dots+\xi_n}{\sigma\sqrt n},Z\bigr)\le\frac{3\rho}{\sqrt n}$.
 \end{theorem}
 \begin{proof}
-Let $h$ be $C^1$ with $\|h'\|\le1$ and $f$ the solution of Lemma~\ref{lem:steinsol}; by~\eqref{eq:steinid} we must bound $\mathbb E[f'(W)-Wf(W)]$. Let
-$\sigma_i^2=\mathbb EX_i^2$ and $W^{(i)}=W-X_i$, which is independent of $X_i$. Since $\mathbb EX_i=0$,
+Let $h$ be $C^1$ with $\|h'\|\le1$, and let $f$ be the solution of Lemma~\ref{lem:steinsol}. By~\eqref{eq:steinid} we must bound $\mathbb E[f'(W)-Wf(W)]$. Let
+$\sigma_i^2=\mathbb EX_i^2$ and $W^{(i)}=W-X_i$, the sum with the $i$-th piece left out. It is independent of $X_i$.
+
+\emph{First use of independence.} Since $\mathbb EX_i=0$, $\mathbb E\,X_if(W^{(i)})=0$, and so
 \[
 \mathbb E\,X_if(W)=\mathbb E\,X_i\bigl(f(W)-f(W^{(i)})\bigr)=\mathbb E\Bigl[X_i^2\int_0^1f'\bigl(W^{(i)}+tX_i\bigr)\dd t\Bigr].
 \]
-Sum over $i$, and write $\mathbb Ef'(W)=\sum_i\sigma_i^2\mathbb Ef'(W)$ and $\mathbb E\,X_i^2f'(W^{(i)})=\sigma_i^2\mathbb Ef'(W^{(i)})$ by independence:
+\emph{Second use.} Write $\mathbb Ef'(W)=\sum_i\sigma_i^2\mathbb Ef'(W)$, and $\mathbb E\,X_i^2f'(W^{(i)})=\sigma_i^2\mathbb Ef'(W^{(i)})$. Summing the first display over $i$,
 \[
 \begin{aligned}
 \mathbb E\bigl[f'(W)-Wf(W)\bigr]&=\sum_i\sigma_i^2\,\mathbb E\bigl[f'(W)-f'(W^{(i)})\bigr]\\
 &\quad-\sum_i\mathbb E\Bigl[X_i^2\int_0^1\bigl(f'(W^{(i)}+tX_i)-f'(W^{(i)})\bigr)\dd t\Bigr].
 \end{aligned}
 \]
-The first sum is at most $\|f''\|\sum_i\sigma_i^2\mathbb E|X_i|$ in absolute value, and the second at most $\|f''\|\sum_i\mathbb E|X_i|^3\int_0^1t\dd t$. By
+\emph{Estimate.} The first sum is at most $\|f''\|\sum_i\sigma_i^2\mathbb E|X_i|$ in absolute value, and the second at most $\|f''\|\sum_i\mathbb E|X_i|^3\int_0^1t\dd t$. By
 Jensen's inequality $\sigma_i^2\le(\mathbb E|X_i|^3)^{2/3}$ and $\mathbb E|X_i|\le(\mathbb E|X_i|^3)^{1/3}$, so $\sigma_i^2\mathbb E|X_i|\le\mathbb E|X_i|^3$. With $\|f''\|\le2$
 the total is at most $2\sum\mathbb E|X_i|^3+\sum\mathbb E|X_i|^3$. The i.i.d.\ case is $X_i=\xi_i/(\sigma\sqrt n)$.
 \end{proof}
 
-The order $n^{-1/2}$ is right: for fair $\pm1$ steps the lattice forces $d_W\ge\frac1{2\sqrt n}-O(\frac1n)$ (Exercise~\ref{ex:latticedw}). Through
-Proposition~\ref{prop:dkdw} the theorem only gives $d_K=O(n^{-1/4})$, worse than Berry--Esseen (Theorem~\ref{thm:berryesseen}); Stein's method can recover
+Check it on the coins. One coin has $\rho=1$, so the bound is $3$, against the true $0.535$. Ten coins give $3/\sqrt{10}=0.95$, against the true $0.159$. The bound is honest and about six times too large. Its order is right: for fair $\pm1$ steps the lattice forces $d_W\ge\frac1{2\sqrt n}-O(\frac1n)$ (Exercise~\ref{ex:latticedw}).
+
+Through Proposition~\ref{prop:dkdw} the theorem only gives $d_K=O(n^{-1/4})$, worse than Berry--Esseen (Theorem~\ref{thm:berryesseen}). Stein's method can recover
 $n^{-1/2}$ for $d_K$ too, with a ``concentration inequality'' that is more delicate (Chen, Goldstein and Shao, Chapter~3). The point of the proof above is
-different: it used independence in exactly one place, to write $\mathbb EX_if(W^{(i)})=0$ and $\mathbb EX_i^2f'(W^{(i)})=\sigma_i^2\mathbb Ef'(W^{(i)})$. Any structure
-that gives approximate versions of these two facts gives a CLT with an error bound.
+different. It used independence in exactly two places: to write $\mathbb EX_if(W^{(i)})=0$, and to write $\mathbb EX_i^2f'(W^{(i)})=\sigma_i^2\mathbb Ef'(W^{(i)})$. Any structure
+that gives approximate versions of these two facts gives a central limit theorem with an error bound.
 
 \section{Exchangeable pairs}
 
-Stein's own device for dependence: build a second copy $W'$ of $W$ by a small random change, so that the pair $(W,W')$ is \emph{exchangeable},
-$(W,W')\overset{\mathrm d}=(W',W)$.
+Stein's own device for dependence is a second copy of $W$. Make a small random change to the experiment, and call the new value $W'$. If the change leaves the law of the whole experiment unchanged, and the reverse change is as likely as the change, then the pair $(W,W')$ is \emph{exchangeable}: $(W,W')\overset{\mathrm d}=(W',W)$. A tiny urn shows what such a pair looks like.
+
+\begin{examplex}[four balls, swap one]\label{c6:ex:swap}
+An urn holds $N=4$ balls, $K=2$ white and $2$ black. Draw a sample of $m=2$ without replacement, and let $S$ be the number of white balls in it. The $\binom42=6$ samples are equally likely, so $S=0,1,2$ with probabilities $\frac16,\frac46,\frac16$. The mean is $1$ and the variance is $\sigma^2=\frac13$.
+
+Now swap one ball of the sample, chosen uniformly, with one ball outside, chosen uniformly. There are $2\cdot2=4$ equally likely swaps. Call the new count $S'$.
+\begin{itemize}
+\item If $S=0$, the sample is two black balls and the outside is two white ones. Every swap brings a white ball in, so $S'=1$.
+\item If $S=1$, the swap trades white for white, or black for black, in two cases out of four, and $S'=1$. It sends the white ball out and brings a black one in once, so $S'=0$, and the reverse once, so $S'=2$.
+\item If $S=2$, every swap sends a white ball out, so $S'=1$.
+\end{itemize}
+Figure~\ref{c6:fig:swap} tabulates $P(S=i,S'=j)$. The table is symmetric, so $(S,S')$ is exchangeable. Look at the average change: $\mathbb E[S'-S\mid S]$ is $+1$, $0$, $-1$ for $S=0,1,2$. That is $-(S-1)$. The swap pulls $S$ back towards its mean, in proportion to the distance. For $W=(S-1)/\sigma$ it reads $\mathbb E[W'-W\mid W]=-W$. The average squared change, $\mathbb E[(S'-S)^2\mid S]$, is $1,\frac12,1$. It is not constant, and how much it fluctuates is what the next theorem charges for.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c06-swap}
+\caption{The swap move for an urn of four balls, two white, with a sample of two. From $S=1$ the swap raises the count, lowers it, or keeps it, with probabilities $\frac14,\frac14,\frac12$. The joint law of $(S,S')$ is symmetric about the diagonal, so the pair is exchangeable.}
+\label{c6:fig:swap}
+\end{figure}
 
 \begin{theorem}[exchangeable pairs]\label{thm:exch}
 Let $(W,W')$ be exchangeable with $\mathbb EW^2=1$, let $\mathcal G$ be a $\sigma$-field for which $W$ is measurable, and suppose that for some $\lambda>0$
@@ -213,21 +351,29 @@ d_W(W,Z)\le2\,\mathbb E\Bigl|1-\frac{\mathbb E[D^2\mid\mathcal G]}{2\lambda}\Big
 \]
 \end{theorem}
 \begin{proof}
-Let $f$ be bounded, $C^2$, with $f',f''$ bounded. By exchangeability, the antisymmetric function $(w,w')\mapsto(w'-w)(f(w')+f(w))$ has mean $0$ at $(W,W')$.
-Writing $f(W')+f(W)=(f(W')-f(W))+2f(W)$ and using $\mathbb E[Df(W)]=\mathbb E\bigl[f(W)\mathbb E[D\mid\mathcal G]\bigr]=-\lambda\mathbb E\,Wf(W)$,
+If $\mathbb E|D|^3=\infty$ there is nothing to prove, so assume it is finite; then every expectation below is finite. Let $f$ be bounded and $C^2$, with $f',f''$ bounded.
+
+\emph{Exchangeability.} The function $(w,w')\mapsto(w'-w)(f(w')+f(w))$ changes sign when $w$ and $w'$ swap. So it has mean $0$ at $(W,W')$.
+Write $f(W')+f(W)=(f(W')-f(W))+2f(W)$, and use $\mathbb E[Df(W)]=\mathbb E\bigl[f(W)\mathbb E[D\mid\mathcal G]\bigr]=-\lambda\mathbb E\,Wf(W)$:
 \[
 \mathbb E\,Wf(W)=\frac1{2\lambda}\mathbb E\bigl[D\bigl(f(W')-f(W)\bigr)\bigr]=\frac1{2\lambda}\mathbb E\bigl[D^2f'(W)\bigr]+\frac1{2\lambda}\mathbb E[DR],
 \]
-where $R=f(W')-f(W)-Df'(W)$ satisfies $|R|\le\frac12\|f''\|D^2$. Conditioning the first term on $\mathcal G$,
+where $R=f(W')-f(W)-Df'(W)$ satisfies $|R|\le\frac12\|f''\|D^2$ by Taylor's formula.
+
+\emph{Conditioning.} Condition the first term on $\mathcal G$:
 \[
-\mathbb E\bigl[f'(W)-Wf(W)\bigr]=\mathbb E\Bigl[f'(W)\Bigl(1-\frac{\mathbb E[D^2\mid\mathcal G]}{2\lambda}\Bigr)\Bigr]-\frac1{2\lambda}\mathbb E[DR],
+\mathbb E\bigl[f'(W)-Wf(W)\bigr]=\mathbb E\Bigl[f'(W)\Bigl(1-\frac{\mathbb E[D^2\mid\mathcal G]}{2\lambda}\Bigr)\Bigr]-\frac1{2\lambda}\mathbb E[DR].
 \]
-which is at most $\|f'\|\,\mathbb E|1-\mathbb E[D^2\mid\mathcal G]/(2\lambda)|+\|f''\|\,\mathbb E|D|^3/(4\lambda)$ in absolute value. Apply this to the solution of Lemma~\ref{lem:steinsol}
-for $C^1$ functions $h$ with $\|h'\|\le1$, so that $\|f'\|,\|f''\|\le2$. (All expectations are finite if $\mathbb E|D|^3<\infty$; otherwise there is nothing to prove.)
+This is at most $\|f'\|\,\mathbb E|1-\mathbb E[D^2\mid\mathcal G]/(2\lambda)|+\|f''\|\,\mathbb E|D|^3/(4\lambda)$ in absolute value.
+
+\emph{Finish.} Apply this to the solution of Lemma~\ref{lem:steinsol}
+for $C^1$ functions $h$ with $\|h'\|\le1$, so that $\|f'\|,\|f''\|\le2$.
 \end{proof}
 
-Two sanity checks. Taking expectations in the hypothesis gives $\mathbb EW=0$; and $\mathbb E\,WW'=(1-\lambda)\mathbb EW^2$, so $\mathbb ED^2=2\lambda$: the quantity
-$\mathbb E[D^2\mid\mathcal G]/(2\lambda)$ always has mean $1$, and the first term of the bound measures how much it fluctuates.
+Two sanity checks. Taking expectations in the hypothesis gives $\mathbb EW=0$. And $\mathbb E\,WW'=(1-\lambda)\mathbb EW^2$, so $\mathbb ED^2=2\lambda$. The quantity
+$\mathbb E[D^2\mid\mathcal G]/(2\lambda)$ always has mean $1$, and the first term of the bound measures how much it fluctuates. In the four-ball urn, $\lambda=1$ and $D^2=3(S'-S)^2$, so $\mathbb E[D^2\mid S]/2$ is $\frac32,\frac34,\frac32$, with mean $\frac16\cdot\frac32+\frac46\cdot\frac34+\frac16\cdot\frac32=1$.
+
+The same swap works for any urn, and it gives the normal approximation behind every opinion poll.
 
 \begin{example}[sampling without replacement]\label{ex:hypergeom}
 An urn holds $N\ge2$ balls, $K$ of them white, with $0<K<N$; we draw $1\le m<N$ without replacement and count the white ones, $S$. This is the situation of every opinion poll, and of
@@ -237,66 +383,106 @@ d_W\Bigl(\frac{S-mp}\sigma,Z\Bigr)\le\frac2\sigma+\frac4N.
 \]
 \end{example}
 \begin{proof}
-Make the exchangeable pair by swapping a uniformly chosen ball of the sample with a uniformly chosen ball outside it. This move from one $m$-subset to
-another has the same probability $\frac1{m(N-m)}$ as the reverse move, and the sample is uniform, so (sample, new sample) is exchangeable, and so is $(S,S')$.
-The count changes by $+1$ if we discard a black ball and bring in a white one, by $-1$ in the opposite case:
+\emph{The pair.} Swap a uniformly chosen ball of the sample with a uniformly chosen ball outside it, as in the four-ball urn. This move from one $m$-subset to
+another has the same probability $\frac1{m(N-m)}$ as the reverse move, and the sample is uniform. So (sample, new sample) is exchangeable, and so is $(S,S')$.
+
+\emph{The regression.} The count rises by $1$ if we discard a black ball and bring in a white one. It falls by $1$ in the opposite case:
 \[
 P(S'-S=1\mid S)=\frac{(m-S)(K-S)}{m(N-m)},\qquad P(S'-S=-1\mid S)=\frac{S(N-m-K+S)}{m(N-m)}.
 \]
-Subtracting, the $S^2$ and $mS$ and $KS$ terms cancel: $\mathbb E[S'-S\mid S]=\frac{mK-NS}{m(N-m)}=-\frac N{m(N-m)}(S-mp)$. So
-$W=(S-mp)/\sigma$ satisfies the hypothesis with $\mathcal G=\sigma(S)$ and $\lambda=\frac N{m(N-m)}$. Adding instead of subtracting, and writing $S=mp+x$,
+Subtract. The $S^2$, $mS$ and $KS$ terms cancel: $\mathbb E[S'-S\mid S]=\frac{mK-NS}{m(N-m)}=-\frac N{m(N-m)}(S-mp)$. So
+$W=(S-mp)/\sigma$ satisfies the hypothesis of Theorem~\ref{thm:exch} with $\mathcal G=\sigma(S)$ and $\lambda=\frac N{m(N-m)}$.
+
+\emph{The squared change.} Add instead of subtracting, and write $S=mp+x$:
 \[
 \begin{gathered}
 m(N-m)\,\mathbb E[(S'-S)^2\mid S]=mK+S(N-2m-2K)+2S^2\\=c+N(1-2a)(1-2p)\,x+2(x^2-\sigma^2),
 \end{gathered}
 \]
-with $a=\frac mN$ and a constant $c$; the constant is whatever makes the mean right, since $\mathbb E[D^2]=2\lambda$. As $D^2=(S'-S)^2/\sigma^2$ and $2\lambda m(N-m)\sigma^2=2N\sigma^2$,
+with $a=\frac mN$ and a constant $c$. The constant is whatever makes the mean right, since $\mathbb E[D^2]=2\lambda$. As $D^2=(S'-S)^2/\sigma^2$ and $2\lambda m(N-m)\sigma^2=2N\sigma^2$,
 \[
 \mathbb E\Bigl|1-\frac{\mathbb E[D^2\mid S]}{2\lambda}\Bigr|=\frac{\mathbb E\bigl|N(1-2a)(1-2p)x+2(x^2-\sigma^2)\bigr|}{2N\sigma^2}\le\frac{N\sigma+4\sigma^2}{2N\sigma^2}=\frac1{2\sigma}+\frac2N,
 \]
-using $\mathbb E|x|\le\sigma$ and $\mathbb E|x^2-\sigma^2|\le2\sigma^2$. Finally $|D|$ is $0$ or $\frac1\sigma$, so $\mathbb E|D|^3=\frac1\sigma\mathbb ED^2=\frac{2\lambda}\sigma$.
+using $|1-2a|,|1-2p|\le1$, $\mathbb E|x|\le\sigma$ and $\mathbb E|x^2-\sigma^2|\le2\sigma^2$.
+
+\emph{The cube.} $|D|$ is $0$ or $\frac1\sigma$, so $\mathbb E|D|^3=\frac1\sigma\mathbb ED^2=\frac{2\lambda}\sigma$.
 Theorem~\ref{thm:exch} gives $2\bigl(\frac1{2\sigma}+\frac2N\bigr)+\frac1\sigma$.
 \end{proof}
 
-The bound depends on the sampling parameters through $\sigma$ and $N$, and does not care whether $m$ is a small or large fraction of $N$, the case where binomial
-approximations fail. For a poll of $m=1000$ out of $N=10^4$ with $p=\frac12$, $\sigma\approx15$ and the bound is $0.13$, while the true distance, computed numerically, is $0.017$. Stein bounds are honest, not tight.
+The bound depends on the sampling parameters only through $\sigma$ and $N$. It does not care whether $m$ is a small or a large fraction of $N$, the case where binomial
+approximations fail. For a poll of $m=1000$ out of $N=10^4$ with $p=\frac12$, $\sigma\approx15$ and the bound is $0.13$. The true distance, computed numerically, is $0.017$. Stein bounds are honest, not tight.
 
 \section{The Chen--Stein method}
 
-The Poisson law has its own integration by parts. If $W\sim$ Poisson$(\lambda)$, with $\lambda>0$, and $g$ is bounded on $\N$, then
+The Poisson law has its own integration by parts. Here is the smallest case. For Poisson$(1)$, $\pi_0=e^{-1}$ and $\pi_1=e^{-1}$, so $1\cdot\pi_1=1\cdot\pi_0$. In general, if $W\sim$ Poisson$(\lambda)$, with $\lambda>0$, then $k\pi_k=\lambda\pi_{k-1}$ for $k\ge1$. Multiply by $g(k)$ and add. For every bounded $g$ on $\N$,
 \[
-\mathbb E\,Wg(W)=\sum_{k\ge1}kg(k)e^{-\lambda}\frac{\lambda^k}{k!}=\lambda\sum_{k\ge1}g(k)e^{-\lambda}\frac{\lambda^{k-1}}{(k-1)!}=\lambda\,\mathbb Eg(W+1),
+\mathbb E\,Wg(W)=\sum_{k\ge1}kg(k)e^{-\lambda}\frac{\lambda^k}{k!}=\lambda\sum_{k\ge1}g(k)e^{-\lambda}\frac{\lambda^{k-1}}{(k-1)!}=\lambda\,\mathbb Eg(W+1).
 \]
-and conversely this identity characterizes the Poisson law (Exercise~\ref{ex:poissonchar}). Write $\pi_k=e^{-\lambda}\frac{\lambda^k}{k!}$, $\mathrm{Po}(A)=\sum_{k\in A}\pi_k$ and
+Conversely, this identity characterizes the Poisson law (Exercise~\ref{ex:poissonchar}). The four dice of the opening fail it, and badly.
+
+\begin{examplex}[the Poisson identity on four dice]\label{c6:ex:dicecheck}
+Let $W$ be the number of matching pairs among four dice, so $\lambda=\mathbb EW=1$. With $g=\mathbf1_{\{k\}}$ the identity reads $kP(W=k)=\lambda P(W=k-1)$. Use the counts of the opening, out of $1296$:
+\[
+\begin{array}{c|ccc}
+k&1&2&3\\\hline
+kP(W=k)&720&180&360\\
+P(W=k-1)&360&720&90
+\end{array}
+\]
+For Poisson$(1)$ the two rows would agree. Here they differ by factors of $2$ and $4$, in both directions. The triples, with three pairs each, push the row $3P(W=3)$ far above $P(W=2)$. Theorem~\ref{thm:chenstein} below turns a failure of this kind into a bound on the total variation distance. For the dice the true distance is $0.223$.
+\end{examplex}
+
+To turn the identity into a distance, solve a difference equation instead of a differential one. Write $\pi_k=e^{-\lambda}\frac{\lambda^k}{k!}$, $\mathrm{Po}(A)=\sum_{k\in A}\pi_k$ and
 $U_k=\{0,1,\dots,k\}$. The Stein equation for a set $A\subseteq\N$ is
 \begin{equation}\label{eq:chensteineq}
 \lambda g(k+1)-kg(k)=\mathbf 1_A(k)-\mathrm{Po}(A),\qquad k\ge0.
 \end{equation}
-Multiply by $\pi_k$ and use $k\pi_k=\lambda\pi_{k-1}$: the left side becomes $\lambda\bigl(\pi_kg(k+1)-\pi_{k-1}g(k)\bigr)$, which telescopes. With $g(0)=0$ the
+Multiply by $\pi_k$ and use $k\pi_k=\lambda\pi_{k-1}$. The left side becomes $\lambda\bigl(\pi_kg(k+1)-\pi_{k-1}g(k)\bigr)$, which telescopes. With $g(0)=0$ the
 unique solution is, for $k\ge0$,
 \begin{equation}\label{eq:chensteinsol}
 g_A(k+1)=\frac{\mathrm{Po}(A\cap U_k)-\mathrm{Po}(A)\,\mathrm{Po}(U_k)}{\lambda\pi_k}.
 \end{equation}
 
+\begin{examplex}[solving for $A=\{0\}$ by hand]\label{c6:ex:poissonsol}
+Take $\lambda=1$ and $A=\{0\}$, so $\mathrm{Po}(A)=e^{-1}=0.3679$. The equation~\eqref{eq:chensteineq} is a recursion: $g(k+1)=\mathbf1_A(k)-e^{-1}+k\,g(k)$, starting from $g(0)=0$.
+\[
+\begin{aligned}
+g(1)&=1-0.3679=0.6321,\\
+g(2)&=0-0.3679+1\cdot0.6321=0.2642,\\
+g(3)&=-0.3679+2\cdot0.2642=0.1606,\\
+g(4)&=-0.3679+3\cdot0.1606=0.1139.
+\end{aligned}
+\]
+The values decrease towards $0$. The largest step is the first one, $g(1)-g(0)=1-e^{-1}$. Figure~\ref{c6:fig:poisson-solution} plots this solution and the one for $A=\{2\}$. (The recursion multiplies rounding errors by $k$, so for large $k$ use the closed form~\eqref{eq:chensteinsol}.)
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c06-poisson-solution}
+\caption{Solutions of the Poisson Stein equation with $\lambda=1$, for $A=\{0\}$ (dark) and $A=\{2\}$ (light). Each solution decreases, except for one upward step at $k=j$, from $j$ to $j+1$, where $A=\{j\}$. The biggest step of all is the first one for $A=\{0\}$, of size $1-e^{-1}$: the bound of Lemma~\ref{lem:chensteinsol} is attained.}
+\label{c6:fig:poisson-solution}
+\end{figure}
+
+The picture has the whole proof of the next lemma in it: one upward step, and downward steps everywhere else.
+
 \begin{lemma}[the Poisson Stein solution]\label{lem:chensteinsol}
 For every $A\subseteq\N$, $\displaystyle\sup_{k\ge0}|g_A(k+1)-g_A(k)|\le\frac{1-e^{-\lambda}}\lambda\le\min\Bigl(1,\frac1\lambda\Bigr)$.
 \end{lemma}
 \begin{proof}
-Write $\Delta g(k)=g(k+1)-g(k)$. The solution is linear in $\mathbf 1_A$, so $g_A=\sum_{j\in A}g_j$ with $g_j=g_{\{j\}}$, and $\sum_{j\ge0}g_j=g_\N=0$ because
+Write $\Delta g(k)=g(k+1)-g(k)$. The solution is linear in $\mathbf 1_A$, so $g_A=\sum_{j\in A}g_j$ with $g_j=g_{\{j\}}$. Also $\sum_{j\ge0}g_j=g_\N=0$, because
 the right side of~\eqref{eq:chensteineq} vanishes for $A=\N$.
 
 \emph{Signs.} From~\eqref{eq:chensteinsol}, for $k\ge j$,
 \[
 g_j(k+1)=\frac{\pi_j\bigl(1-\mathrm{Po}(U_k)\bigr)}{\lambda\pi_k}=\pi_j\sum_{i>k}\frac{k!\,\lambda^{i-k-1}}{i!}=\pi_j\sum_{r\ge0}\frac{k!\,\lambda^r}{(k+1+r)!},
 \]
-positive and decreasing in $k$; and for $k<j$,
+which is positive and decreasing in $k$. For $k<j$,
 \[
 g_j(k+1)=-\frac{\pi_j\mathrm{Po}(U_k)}{\lambda\pi_k}=-\pi_j\sum_{r=0}^k\frac{k(k-1)\cdots(k-r+1)}{\lambda^{r+1}},
 \]
-negative and decreasing in $k$, as is $g_j(0)=0\ge g_j(1)$. So $g_j$ decreases on $\{0,\dots,j\}$ and on $\{j+1,j+2,\dots\}$: $\Delta g_j(k)\le0$ for every $k\ne j$.
+which is negative and decreasing in $k$, as is $g_j(0)=0\ge g_j(1)$. So $g_j$ decreases on $\{0,\dots,j\}$ and on $\{j+1,j+2,\dots\}$: $\Delta g_j(k)\le0$ for every $k\ne j$.
 
-\emph{Reduction.} Fix $k$. If $k\in A$, then $\Delta g_A(k)=\sum_{j\in A}\Delta g_j(k)\le\Delta g_k(k)$, dropping the non-positive terms $j\ne k$; if $k\notin A$,
-$\Delta g_A(k)\le0$. Applying this to $A^c$ and using $g_A=-g_{A^c}$ gives the lower bound $\Delta g_A(k)\ge-\Delta g_k(k)$. So $|\Delta g_A(k)|\le\Delta g_k(k)$.
+\emph{Reduction.} Fix $k$. If $k\in A$, then $\Delta g_A(k)=\sum_{j\in A}\Delta g_j(k)\le\Delta g_k(k)$, dropping the non-positive terms $j\ne k$. If $k\notin A$,
+$\Delta g_A(k)\le0$. Apply this to $A^c$ and use $g_A=-g_{A^c}$: this gives the lower bound $\Delta g_A(k)\ge-\Delta g_k(k)$. So $|\Delta g_A(k)|\le\Delta g_k(k)$.
 
 \emph{The value.} By the two formulas, $g_k(k+1)=\frac1\lambda\sum_{i>k}\pi_i$ and $g_k(k)=-\frac1k\sum_{i<k}\pi_i$ (and $g_0(0)=0$). Since $\frac1k\le\frac1{i+1}$ for $i<k$,
 \[
@@ -306,19 +492,30 @@ $\Delta g_A(k)\le0$. Applying this to $A^c$ and using $g_A=-g_{A^c}$ gives the l
 Finally $1-e^{-\lambda}\le\min(1,\lambda)$.
 \end{proof}
 
-Now let $W=\sum_{\alpha\in\Gamma}I_\alpha$ be a finite sum of indicators, $p_\alpha=\mathbb EI_\alpha$, $\lambda=\sum p_\alpha=\mathbb EW>0$. When $\lambda=0$, every indicator vanishes almost surely and the Poisson approximation is exact. Suppose each $\alpha$ has a
+Exercise~\ref{c6:ex:sharp} checks that $A=\{0\}$ attains the bound for every $\lambda$, as it did for $\lambda=1$ in the example.
+
+Now the setting. Let $W=\sum_{\alpha\in\Gamma}I_\alpha$ be a finite sum of indicators, $p_\alpha=\mathbb EI_\alpha$, and $\lambda=\sum p_\alpha=\mathbb EW>0$. (When $\lambda=0$, every indicator vanishes almost surely and the Poisson approximation is exact.) Suppose each $\alpha$ has a
 \emph{neighbourhood} $B_\alpha\ni\alpha$ such that $I_\alpha$ is independent of the family $(I_\beta)_{\beta\notin B_\alpha}$. Put
 \[
 b_1=\sum_{\alpha\in\Gamma}\sum_{\beta\in B_\alpha}p_\alpha p_\beta,\qquad b_2=\sum_{\alpha\in\Gamma}\sum_{\beta\in B_\alpha\setminus\{\alpha\}}\mathbb E[I_\alpha I_\beta].
 \]
-$b_1$ is small when the neighbourhoods are small; $b_2$ is small when neighbouring events rarely happen together, so that occurrences do not come in clumps.
+The first, $b_1$, is small when the neighbourhoods are small. The second, $b_2$, is small when neighbouring events rarely happen together, so that occurrences do not come in clumps. Figure~\ref{fig:v11-ch06-dependence} draws a neighbourhood for hash collisions.
+
+\begin{figure}[ht]
+\centering\fig{ch06-dependence}
+\caption{A collision indicator for keys $1,2$ depends on the two corresponding hash values. Its neighbourhood contains every pair incident to either key. The pair $(3,4)$ lies outside that neighbourhood; overlapping pairs can be pairwise independent without being jointly independent.}
+\label{fig:v11-ch06-dependence}
+\end{figure}
 
 \begin{theorem}[Chen--Stein, local dependence]\label{thm:chenstein}
 Under these assumptions, $\displaystyle\|\mathcal L(W)-\text{Poisson}(\lambda)\|\le(b_1+b_2)\frac{1-e^{-\lambda}}\lambda$.
 \end{theorem}
 \begin{proof}
-Fix $A$ and let $g=g_A$; by~\eqref{eq:chensteineq} at $k=W$, $P(W\in A)-\mathrm{Po}(A)=\mathbb E[\lambda g(W+1)-Wg(W)]=\sum_\alpha\bigl(p_\alpha\mathbb Eg(W+1)-\mathbb E\,I_\alpha g(W)\bigr)$.
-Fix $\alpha$ and split $W=I_\alpha+Z_\alpha+V_\alpha$ with $Z_\alpha=\sum_{\beta\in B_\alpha\setminus\{\alpha\}}I_\beta$ and $V_\alpha=\sum_{\beta\notin B_\alpha}I_\beta$, independent of $I_\alpha$.
+\emph{Setup.} Fix $A$ and let $g=g_A$. By~\eqref{eq:chensteineq} at $k=W$,
+\[
+P(W\in A)-\mathrm{Po}(A)=\mathbb E[\lambda g(W+1)-Wg(W)]=\sum_\alpha\bigl(p_\alpha\mathbb Eg(W+1)-\mathbb E\,I_\alpha g(W)\bigr).
+\]
+\emph{One index.} Fix $\alpha$ and split $W=I_\alpha+Z_\alpha+V_\alpha$, with $Z_\alpha=\sum_{\beta\in B_\alpha\setminus\{\alpha\}}I_\beta$ the neighbours and $V_\alpha=\sum_{\beta\notin B_\alpha}I_\beta$ the rest, which is independent of $I_\alpha$.
 On $\{I_\alpha=1\}$, $W=1+Z_\alpha+V_\alpha$, so
 \[
 \mathbb E\,I_\alpha g(W)=\mathbb E\,I_\alpha g(V_\alpha+1)+\mathbb E\bigl[I_\alpha\bigl(g(1+Z_\alpha+V_\alpha)-g(1+V_\alpha)\bigr)\bigr],
@@ -331,15 +528,23 @@ and $\mathbb E\,I_\alpha g(V_\alpha+1)=p_\alpha\mathbb Eg(V_\alpha+1)$ by indepe
 &\qquad-\mathbb E\bigl[I_\alpha\bigl(g(1+Z_\alpha+V_\alpha)-g(1+V_\alpha)\bigr)\bigr].
 \end{aligned}
 \]
-A difference $g(a+b)-g(a)$ with $b\ge0$ is a sum of $b$ increments, so it is at most $b\sup|\Delta g|$. Here $W-V_\alpha=\sum_{\beta\in B_\alpha}I_\beta$ and the second
-difference is at most $Z_\alpha\sup|\Delta g|$, so the right side is at most $\sup|\Delta g|\bigl(\sum_{\beta\in B_\alpha}p_\alpha p_\beta+\mathbb E\,I_\alpha Z_\alpha\bigr)$.
+\emph{Estimate.} A difference $g(a+b)-g(a)$ with $b\ge0$ is a sum of $b$ increments, so it is at most $b\sup|\Delta g|$ in absolute value. Here $W-V_\alpha=\sum_{\beta\in B_\alpha}I_\beta$, and the second
+difference is at most $Z_\alpha\sup|\Delta g|$. So the right side is at most $\sup|\Delta g|\bigl(\sum_{\beta\in B_\alpha}p_\alpha p_\beta+\mathbb E\,I_\alpha Z_\alpha\bigr)$.
 Sum over $\alpha$, use Lemma~\ref{lem:chensteinsol}, and take the supremum over $A$.
 \end{proof}
 
-With independent indicators take $B_\alpha=\{\alpha\}$: $b_2=0$, $b_1=\sum p_\alpha^2$, and the bound is $\frac{1-e^{-\lambda}}\lambda\sum p_\alpha^2$, which improves Le Cam's
+With independent indicators take $B_\alpha=\{\alpha\}$. Then $b_2=0$, $b_1=\sum p_\alpha^2$, and the bound is $\frac{1-e^{-\lambda}}\lambda\sum p_\alpha^2$. This improves Le Cam's
 inequality by the factor $\min(1,\frac1\lambda)$, as promised in Volume~4. For binomial$(n,\frac\lambda n)$ it reads $\frac{\lambda(1-e^{-\lambda})}n\le\frac\lambda n$ instead of $\frac{\lambda^2}n$.
 
-\section{Birthdays, hashes and triangles}
+\section{Birthdays, hashes and triangles}\label{c6:sec:birthdays}
+
+Software gives objects random identifiers and hopes they never collide. With $32$ bits there are $2^{32}\approx4.3\times10^9$ identifiers.
+
+\begin{think}
+How many objects with independent uniform $32$-bit identifiers make a collision an even bet? About $2^{16}=65\,536$? About a million? About two billion?
+\end{think}
+
+The pairs, not the objects, are what count, and the theorem counts pairs.
 
 \begin{example}[birthdays and hash collisions]\label{ex:hashcs}
 Hash $n\ge2$ keys independently and uniformly into $d\ge1$ buckets, and let $W$ be the number of colliding pairs. Then $\lambda=\binom n2/d$ and
@@ -348,17 +553,14 @@ Hash $n\ge2$ keys independently and uniformly into $d\ge1$ buckets, and let $W$ 
 \]
 \end{example}
 \begin{proof}
-Index by pairs $\alpha=\{i,j\}$, $I_\alpha=\mathbf 1\{h(i)=h(j)\}$, $p_\alpha=\frac1d$. $I_{\{i,j\}}$ is a function of $h(i),h(j)$, so it is independent of the
-indicators of pairs disjoint from $\{i,j\}$; take $B_\alpha$ to be the $2(n-2)+1=2n-3$ pairs meeting $\alpha$. For $\beta\ne\alpha$ in $B_\alpha$, say $\alpha=\{i,j\}$
+Index by pairs $\alpha=\{i,j\}$, with $I_\alpha=\mathbf 1\{h(i)=h(j)\}$ and $p_\alpha=\frac1d$. The indicator $I_{\{i,j\}}$ is a function of $h(i),h(j)$, so it is independent of the
+indicators of pairs disjoint from $\{i,j\}$. Take $B_\alpha$ to be the $2(n-2)+1=2n-3$ pairs meeting $\alpha$. For $\beta\ne\alpha$ in $B_\alpha$, say $\alpha=\{i,j\}$
 and $\beta=\{i,k\}$, $P(h(i)=h(j)=h(k))=\frac1{d^2}$: the collision indicators are pairwise independent even when they overlap. So
 $b_1=\binom n2(2n-3)\frac1{d^2}$, $b_2=\binom n2\,2(n-2)\frac1{d^2}$, and $(b_1+b_2)/\lambda=\frac{4n-7}d$.
 \end{proof}
 
-For $23$ people and $365$ days, $\lambda=0.693$ and $e^{-\lambda}=0.500$, while the exact probability of no shared birthday is $0.493$ (Volume~1, Chapter~10; see also Volume~4, Exercise~1.1);
-the bound $0.12$ is true but loose (Figure~\ref{fig:birthday}). The bound shines where the exact product is unpleasant and the stakes are real. With $32$-bit identifiers
-($d=2^{32}$) and $n=10^5$ objects, $\lambda=1.164$: the probability that all identifiers are distinct is $e^{-1.164}=0.312$ up to an error at most
-$6.5\times10^{-5}$. With $77\,163$ objects the probability of a collision is $\frac12$, within $4\times10^{-5}$. A $32$-bit identifier is not unique for a hundred
-thousand objects, and the Chen--Stein bound says so with a certificate.
+Start with birthdays. For $23$ people and $365$ days, $\lambda=0.693$ and $e^{-\lambda}=0.500$, while the exact probability of no shared birthday is $0.493$ (Volume~1, Chapter~10; see also Volume~4, Exercise~1.1).
+The bound $0.12$ is true but loose (Figure~\ref{fig:birthday}). Figure~\ref{c6:fig:pairs} goes further than the probability of no match: it compares the whole law of the number of shared pairs with Poisson$(0.693)$. Here, unlike the dice, triples are rare, and the fit is close. For the four dice, with $n=4$ and $d=6$, the bound is $9(1-e^{-1})/6=0.95$ against the true distance $0.223$. The theorem is built for many keys and many buckets.
 
 \begin{figure}[ht]
 \centering\fig{ch06-birthday}
@@ -367,6 +569,19 @@ and the Chen--Stein band of half-width $(4n-7)(1-e^{-\lambda})/365$ (shaded). Th
 \label{fig:birthday}
 \end{figure}
 
+\begin{figure}[ht]
+\centering\fig{c06-pairs}
+\caption{The number of shared-birthday pairs among $23$ people: $200\,000$ simulated rooms (dark) against Poisson$(253/365)$ (light). With $365$ days a triple is rare, so pairs rarely clump, and the two laws agree to within $0.02$ at every count.}
+\label{c6:fig:pairs}
+\end{figure}
+
+The bound shines where the exact product is unpleasant and the stakes are real. With $32$-bit identifiers
+($d=2^{32}$) and $n=10^5$ objects, $\lambda=1.164$. The probability that all identifiers are distinct is $e^{-1.164}=0.312$, up to an error of at most
+$6.5\times10^{-5}$. Now the question in the box. With $2^{16}$ objects, $\lambda=0.49999$ and a collision has probability about $1-e^{-1/2}=0.39$. Even odds need $\lambda=\ln2$, that is $\binom n2\approx2^{32}\ln2$, or $n=77\,163$: with that many objects the probability of a collision is $\frac12$, within $4\times10^{-5}$. A $32$-bit identifier is not unique for a hundred
+thousand objects, and the Chen--Stein bound says so with a certificate.
+
+The same theorem handles a random graph, where the dependence comes from shared edges.
+
 \begin{example}[triangles in a sparse random graph]\label{ex:triangles}
 In the random graph $G(n,p)$ of Volume~4 (each of the $\binom n2$ edges present independently with probability $p$) with $p=c/n$, where $c>0$ and $n\ge\max(3,c)$, let $T$ be the number of
 triangles. Then $\|\mathcal L(T)-\text{Poisson}(\lambda_n)\|\le\frac{c^5}{2n}+\frac{c^6}{2n^2}$ with $\lambda_n=\binom n3p^3\to\frac{c^3}6$. In particular
@@ -374,7 +589,7 @@ $P(G(n,c/n)\text{ has no triangle})\to e^{-c^3/6}$.
 \end{example}
 \begin{proof}
 Index by triples $\alpha$ of vertices, and let $I_\alpha$ indicate that the three edges of $\alpha$ are present, so $p_\alpha=p^3$. Triples that share at most one vertex share
-no edge, so $I_\alpha$ is independent of the indicators of those triples; take $B_\alpha$ to be $\alpha$ and the $3(n-3)$ triples sharing an edge with $\alpha$.
+no edge, so $I_\alpha$ is independent of the indicators of those triples. Take $B_\alpha$ to be $\alpha$ and the $3(n-3)$ triples sharing an edge with $\alpha$.
 Two triangles sharing an edge use $5$ edges, so
 \[
 \begin{gathered}b_1=\binom n3\bigl(3n-8\bigr)p^6\le\frac{n^3}6\cdot3n\cdot\frac{c^6}{n^6},\qq b_2=\binom n3\,3(n-3)\,p^5\le\frac{n^3}6\cdot3n\cdot\frac{c^5}{n^5}.\end{gathered}
@@ -382,7 +597,15 @@ Two triangles sharing an edge use $5$ edges, so
 Since $\frac{1-e^{-\lambda}}\lambda\le1$, Theorem~\ref{thm:chenstein} gives the bound, and $\lambda_n=\frac{n(n-1)(n-2)}6\frac{c^3}{n^3}\to\frac{c^3}6$.
 \end{proof}
 
-In the dense regime $p$ fixed, $\lambda\to\infty$ and the triangle count is approximately normal instead; the bound of Theorem~\ref{thm:chenstein} then grows, as it
+Put in numbers: $n=100$ and $p=0.02$, so $c=2$. Then $\lambda=\binom{100}3(0.02)^3=1.294$, and the probability of no triangle is $e^{-1.294}=0.274$, up to $\frac{32}{200}+\frac{64}{20\,000}=0.163$. The exact $b_1$ and $b_2$, with the factor $\frac{1-e^{-\lambda}}\lambda=0.561$, give the sharper $0.086$. A simulation of $20\,000$ graphs found no triangle in $29.6\%$ of them (Figure~\ref{c6:fig:triangles}). Almost all of $b_2$ comes from pairs of triangles sharing an edge, a clump that needs only five edges.
+
+\begin{figure}[ht]
+\centering\fig{c06-triangles}
+\caption{Triangles in $G(100,0.02)$: $20\,000$ simulated graphs (dark) against Poisson$(1.29)$ (light). The Chen--Stein bound guarantees agreement to within $0.086$ in total variation; the simulation differs from it by about $0.03$.}
+\label{c6:fig:triangles}
+\end{figure}
+
+In the dense regime, $p$ fixed, $\lambda\to\infty$ and the triangle count is approximately normal instead. The bound of Theorem~\ref{thm:chenstein} then grows, as it
 should, since a Poisson law with large mean is itself close to normal and is no longer the right description of the fluctuations.
 
 \begin{think}
@@ -392,30 +615,58 @@ Gordon's paper, and Barbour, Holst and Janson's book, handle such cases with \em
 law of $W-1$ given $I_\alpha=1$, and measure how far it is from $W-I_\alpha$.
 \end{think}
 
-\begin{figure}[ht]
-\centering\fig{ch06-test-ramp}
-\caption{To compare distribution functions, replace the discontinuous test $\mathbf1_{\{w\le x\}}$ by a ramp of width $\varepsilon$. The ramp has Lipschitz constant $1/\varepsilon$; its extra Gaussian expectation is at most $\varepsilon\varphi(0)/2$. Balancing these two errors gives Proposition~\ref{prop:dkdw}.}
-\label{fig:v11-ch06-test-ramp}
-\end{figure}
+With neighbourhoods only, every neighbourhood must be all of $\{1,\dots,n\}$. Then $b_1=1$ and $b_2=n(n-1)\cdot\frac1{n(n-1)}=1$, and the bound is $2(1-e^{-1})=1.26$, which says nothing. The coupling version gives a bound that tends to $0$.
+
+\section{Workshop: how long is the longest run of heads?}\label{c6:sec:workshop}
+
+Toss a fair coin $200$ times. Is a run of seven heads in a row likely? People who invent coin tosses rarely write one. They feel that seven heads is a lot. Here is the question as an inequality: what is $P(\text{some run of at least $7$ heads})$?
+
+\emph{Small cases.} Take $10$ tosses and runs of $3$. A sequence with no $\mathrm{HHH}$ ends in $\mathrm T$, $\mathrm{TH}$ or $\mathrm{THH}$, so the counts $a_n$ of such sequences satisfy $a_n=a_{n-1}+a_{n-2}+a_{n-3}$, with $a_0=1$, $a_1=2$, $a_2=4$. Then $a_3,\dots,a_{10}$ are $7,13,24,44,81,149,274,504$. So $P(\text{no }\mathrm{HHH}\text{ in }10)=504/1024=0.492$. The same recursion, with seven terms, gives $0.456$ for no run of $7$ in $200$ tosses. A run of seven is more likely than not.
+
+\emph{A first attempt.} Count \emph{windows}: let $V$ be the number of positions $i\le n-r+1$ with $X_i=\dots=X_{i+r-1}=\mathrm H$. Each window has probability $2^{-r}$, so $\mathbb EV=(n-r+1)2^{-r}$. For $10$ tosses and $r=3$ this is $1$, and the Poisson guess for $P(V=0)$ is $e^{-1}=0.368$, against the true $0.492$. For $200$ tosses and $r=7$ it is $194/128=1.52$, and the guess $e^{-1.52}=0.220$ is half the true $0.456$. The dashed curve in Figure~\ref{c6:fig:longest-run} is wrong for every $r$.
+
+\emph{Why it fails.} Theorem~\ref{thm:chenstein} says why. Windows clump. If a window of seven heads starts at $i$, the next window starts at $i+1$ with probability $\frac12$: one more head is enough. For $0<k<r$, $P(\text{windows at }i\text{ and }i+k)=2^{-r-k}$, so each window brings about $2\sum_{k\ge1}2^{-r-k}\approx2\cdot2^{-r}$ to $b_2$. Then $b_2\approx2\lambda$, and the bound is about $2(1-e^{-\lambda})$, which is larger than $1$ for $\lambda\ge0.7$. The theorem refuses to certify the guess, and it is right to refuse.
+
+\emph{The change of view.} Count clumps, not windows. Every run of at least $r$ heads has exactly one \emph{start}: its first head, preceded by a tail or by the beginning of the sequence. Figure~\ref{c6:fig:runs} shows a run of nine heads with three windows of seven and one start. The longest run is shorter than $r$ exactly when there is no start. So let
+\[
+J_1=\mathbf1\{X_1=\dots=X_r=\mathrm H\},\qquad J_i=\mathbf1\{X_{i-1}=\mathrm T,\ X_i=\dots=X_{i+r-1}=\mathrm H\}\quad(2\le i\le n-r+1),
+\]
+and $W=\sum_iJ_i$. The first start has probability $2^{-r}$, the others $2^{-r-1}$, so $\lambda=2^{-r}+(n-r)2^{-r-1}$. For $n=200$ and $r=7$, $\lambda=0.762$ and $e^{-\lambda}=0.467$. The truth is $0.456$.
 
 \begin{figure}[ht]
-\centering\fig{ch06-dependence}
-\caption{A collision indicator for keys $1,2$ depends on the two corresponding hash values. Its neighbourhood contains every pair incident to either key. The pair $(3,4)$ lies outside that neighbourhood; overlapping pairs can be pairwise independent without being jointly independent.}
-\label{fig:v11-ch06-dependence}
+\centering\fig{c06-runs}
+\caption{A run of nine heads (positions $3$ to $11$) contains three windows of seven heads, so window indicators come in clumps. The same run has only one start: a tail at position $2$, then heads. Counting starts counts each run once.}
+\label{c6:fig:runs}
 \end{figure}
 
-\section{What we proved, and what comes next}
+\emph{The clean argument.} $J_i$ depends only on tosses $i-1,\dots,i+r-1$. So it is independent of the $J_j$ with $|j-i|>r$, and we take $B_i=\{j:|j-i|\le r\}$. Two starts in one neighbourhood cannot both happen. If $0<j-i\le r$, then $i\le j-1\le i+r-1$, so $J_i=1$ needs $X_{j-1}=\mathrm H$, while $J_j=1$ needs $X_{j-1}=\mathrm T$. So $J_iJ_j=0$ and $b_2=0$. A neighbourhood has at most $2r+1$ indices, at most one of which is the first position, so $\sum_{j\in B_i}p_j\le2^{-r}+2r\cdot2^{-r-1}=(r+1)2^{-r}$, and $b_1\le\lambda(r+1)2^{-r}$. Theorem~\ref{thm:chenstein} gives
+\[
+\bigl|P(\text{no run of }r\text{ heads})-e^{-\lambda}\bigr|\le(1-e^{-\lambda})(r+1)2^{-r}.
+\]
+For $n=200$ and $r=7$ the right side is $0.033$. So a run of at least seven heads in $200$ tosses has probability $0.533$, within $0.033$; the exact value is $0.544$. For $r=6$ the estimate is $0.784\pm0.086$, against the exact $0.801$. A list of $200$ invented tosses without a run of six heads is suspicious. Figure~\ref{c6:fig:longest-run} shows all run lengths from $4$ to $11$: the band is wide where $\lambda$ is large and $r$ small, and it is thinner than the dots from $r=8$ on.
 
-The epigraph asked how far a sum of dependent pieces is from a Gaussian, and a count of rare events from a Poisson law. Stein's answer starts from
-the identity $\mathbb Ef'(Z)=\mathbb E\,Zf(Z)$, which characterises the normal law (Lemma~\ref{lem:stein}), and from bounds on the solution of the
-Stein equation (Lemma~\ref{lem:steinsol}). They turn any approximate version of the identity into a bound on the Wasserstein distance: for sums of
-independent pieces, for exchangeable pairs (Theorem~\ref{thm:exch}), and so for samples drawn without replacement. The Poisson version,
-Theorem~\ref{thm:chenstein}, needs only first and second moments over a neighbourhood of dependence, and it certified the birthday and hash estimates
-and the Poisson limit for triangles in a sparse random graph.
+\begin{figure}[ht]
+\centering\fig{c06-longest-run}
+\caption{The probability of no run of $r$ heads in $200$ fair tosses. Dots: exact. Dashed: the Poisson guess from counting windows, too small for every $r$ because windows clump. Solid with band: the guess from counting starts, with the Chen--Stein error bound $(1-e^{-\lambda})(r+1)2^{-r}$. Every dot lies in the band.}
+\label{c6:fig:longest-run}
+\end{figure}
 
-All these results describe the \emph{typical} size of a sum: deviations of order $\sqrt n$, and errors in the probability of such deviations. The next
-chapter asks about the \emph{rare} ones. What is the probability that the average of $n$ fair coin tosses exceeds $0.6$? It is exponentially small in $n$,
-and Cram\'er found the exact exponent.
+The lesson is general. When a rare event, once it happens, tends to happen again nearby, the Poisson law fits the clumps and not the events. The term $b_2$ is the alarm.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Estimate the probability that the longest run of heads in $200$ fair tosses is exactly $7$, with an error bound.
+
+\textbf{Hint 1.} ``The longest run is exactly $7$'' means ``some run of $7$'' and ``no run of $8$''. Write it as a difference of two probabilities of no run.
+
+\textbf{Hint 2.} For $r=8$, $\lambda=2^{-8}+192\cdot2^{-9}=0.379$.
+
+\textbf{Solution.} The probability is $P(\text{no run of }8)-P(\text{no run of }7)$. The workshop gives $e^{-0.379}=0.685$ for the first, within $(1-e^{-0.379})\cdot9\cdot2^{-8}=0.011$, and $0.467$ for the second, within $0.033$. So the answer is $0.218$, within $0.011+0.033=0.044$. The exact value is $0.680-0.456=0.224$. The same subtraction gives $0.257$ for a longest run of exactly $6$, so six is the most likely value. Yet the longest run is at least $7$ more often than not.
+
+\section*{What this chapter prepares}
+
+The Gaussian is the only law with $\mathbb Ef'(Z)=\mathbb E\,Zf(Z)$, and the solution of the Stein equation has derivatives bounded by twice those of the test function. Together they turn any near-miss of the identity into a Wasserstein distance. Independence gave the error $3\sum\mathbb E|X_i|^3$ in the central limit theorem. A random swap gave the normal approximation for samples drawn without replacement. The Poisson version needs only first moments and the joint probabilities of neighbouring events. It certified birthdays, hash collisions, triangles in a sparse random graph and long runs of heads, and its term $b_2$ warned us when events clump.
+
+Every one of these errors is additive, and of the size of $n^{-1/2}$ or $\lambda/n$. That is the right size for typical fluctuations, and useless for rare ones. Eighty or more heads in $100$ tosses has probability $5.6\times10^{-10}$. Theorem~\ref{thm:steinclt} bounds the error for $100$ coins by $0.3$, five hundred million times that probability, and the Gaussian tail $P(Z\ge6)=9.9\times10^{-10}$ is off by almost a factor of two. The next question is how fast such probabilities vanish. The next chapter shows that they are exponentially small in $n$, and that the exponent per toss, here $0.193$, is a relative entropy.
 
 \section{Exercises}
 
@@ -470,6 +721,19 @@ Let $B$ be Bernoulli$(p)$ with $0<p<1$ and $W=2B$. Use the Chen--Stein theorem w
 For independent Bernoulli indicators with success probabilities $p_i$, obtain the Chen--Stein bound with singleton neighbourhoods. For $n$ equal probabilities $\lambda/n$, compare this bound with Le Cam's and find their ratio as $\lambda\downarrow0$.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c6:ex:threedice}
+Roll three fair dice and let $W$ be the number of pairs of dice showing the same face. Find the law of $W$ by counting, compute its total variation distance to Poisson$(\frac12)$, and compare it with the bound of Example~\ref{ex:hashcs}.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c6:ex:sharp}
+Let $\lambda>0$ and $A=\{0\}$. Show that the solution of~\eqref{eq:chensteineq} with $g(0)=0$ has $g(1)-g(0)=\frac{1-e^{-\lambda}}\lambda$, so the first bound of Lemma~\ref{lem:chensteinsol} cannot be improved for any $\lambda$.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c6:ex:exponential}
+Find the Stein identity of the exponential law. Show that a random variable $W$ has the exponential law of mean $1$ if and only if $\mathbb Ef'(W)=\mathbb Ef(W)$ for every bounded $C^1$ function $f$ with $f'$ bounded and $f(0)=0$. Why is the condition $f(0)=0$ needed?
+\end{exercise}
+
+
 \section{Hints}
 
 \begin{hint}{ex:gaussmoments}
@@ -506,6 +770,16 @@ The neighbourhood of either indicator contains both; the product of the two indi
 \begin{hint}{ex:v11-ch06-independent}
 The off-diagonal sum $b_2$ vanishes.
 \end{hint}
+\begin{hint}{c6:ex:threedice}
+Three dice either show three different faces, exactly two equal faces, or three equal faces. The last case has three matching pairs.
+\end{hint}
+\begin{hint}{c6:ex:sharp}
+Put $k=0$ in~\eqref{eq:chensteineq}.
+\end{hint}
+\begin{hint}{c6:ex:exponential}
+Integrate by parts against $e^{-x}$ on $[0,\infty)$. For the converse, use $f(w)=1-e^{itw}$, split into real and imaginary parts, and solve for the characteristic function.
+\end{hint}
+
 
 \section{Solutions}
 
@@ -601,6 +875,26 @@ For comparison, $P(W=1)=0$ whereas the Poisson probability of $1$ is $2pe^{-2p}$
 \writeup For $B_i=\{i\}$ we have $b_1=\sum_i p_i^2$ and $b_2=0$. At $\lambda=\sum_i p_i>0$ the distance is bounded by $(1-e^{-\lambda})\sum_i p_i^2/\lambda$. For $p_i=\lambda/n$ this is $\lambda(1-e^{-\lambda})/n$, while Le Cam's bound is $\lambda^2/n$. The ratio is $(1-e^{-\lambda})/\lambda$, which tends to $1$ as $\lambda\downarrow0$ by the derivative of the exponential at zero. For large $\lambda$ it is at most $1/\lambda$, giving an improved bound. The case $\lambda=0$ is exact.
 \end{solution}
 
+\begin{solution}{c6:ex:threedice}
+\idea Small enough to count every case; the clump of a triple again does the damage.
+\writeup Out of $6^3=216$ rolls, $6\cdot5\cdot4=120$ show three different faces ($W=0$), $3\cdot6\cdot5=90$ show exactly one pair (choose the odd die, the pair's face and the other face; $W=1$), and $6$ show three equal faces ($W=3$). So $P(W=0)=\frac59=0.556$, $P(W=1)=\frac5{12}=0.417$, $P(W=3)=\frac1{36}=0.028$, and $\mathbb EW=\frac5{12}+\frac3{36}=\frac12$, as it must be: three pairs, each matching with probability $\frac16$. Poisson$(\frac12)$ has $\pi_0=0.607$, $\pi_1=0.303$, $\pi_2=0.076$, $\pi_3=0.013$. The total variation distance is the sum of the positive parts of $P(W=k)-\pi_k$, which occur at $k=1$ and $k=3$: $(0.417-0.303)+(0.028-0.013)=0.129$. Example~\ref{ex:hashcs} with $n=3$, $d=6$ gives $\frac{5(1-e^{-1/2})}6=0.328$. The bound is true and about two and a half times too large.
+\end{solution}
+
+\begin{solution}{c6:ex:sharp}
+\idea The first step of the recursion is the whole story.
+\writeup At $k=0$ the equation reads $\lambda g(1)-0\cdot g(0)=\mathbf1_A(0)-\mathrm{Po}(A)=1-e^{-\lambda}$. So $g(1)=\frac{1-e^{-\lambda}}\lambda$, and since $g(0)=0$ this is $g(1)-g(0)$. Lemma~\ref{lem:chensteinsol} says $|\Delta g_A(k)|\le\frac{1-e^{-\lambda}}\lambda$ for every $A$ and $k$, and here equality holds at $k=0$. For $\lambda=1$ this is the step $0.632$ of the worked example and of Figure~\ref{c6:fig:poisson-solution}.
+\end{solution}
+
+\begin{solution}{c6:ex:exponential}
+\idea The exponential density is its own derivative up to sign, just as $\varphi'=-w\varphi$; the boundary at $0$ is the new feature.
+\writeup If $W$ has density $e^{-x}$ on $[0,\infty)$, integrate by parts on $[0,R]$:
+\[
+\int_0^Rf'(x)e^{-x}\dd x=f(R)e^{-R}-f(0)+\int_0^Rf(x)e^{-x}\dd x.
+\]
+As $f$ is bounded, $f(R)e^{-R}\to0$, and with $f(0)=0$ we get $\mathbb Ef'(W)=\mathbb Ef(W)$. Without $f(0)=0$ the identity is $\mathbb Ef'(W)=\mathbb Ef(W)-f(0)$; the constant $f=1$ shows that the plain identity fails. Conversely, suppose the identity holds for all such $f$. Fix $t$ and apply it to the real and imaginary parts of $f(w)=1-e^{itw}$, which are bounded, $C^1$, with bounded derivatives, and vanish at $0$. With $\chi(t)=\mathbb Ee^{itW}$ this gives $-it\chi(t)=1-\chi(t)$, so $\chi(t)=\frac1{1-it}$. That is the characteristic function of the exponential law, since $\int_0^\infty e^{itx}e^{-x}\dd x=\frac1{1-it}$, and a characteristic function determines the law. The Stein equation of the exponential law is $f'(w)-f(w)=h(w)-\mathbb Eh(W)$ with $f(0)=0$; the method then runs as for the Gaussian.
+\end{solution}
+
+
 \section*{Sources and further reading}
 
 \begin{itemize}
@@ -619,4 +913,5 @@ couplings, random graphs and much more.
 \item N.~Ross, ``Fundamentals of Stein's method'', \emph{Probab.\ Surveys} 8 (2011), 210--293. The best place to start.
 \item P.~Diaconis and F.~Mosteller, ``Methods for studying coincidences'', \emph{J.\ Amer.\ Statist.\ Assoc.}\ 84 (1989), 853--861. Birthdays, near-birthdays and why
 coincidences are not surprising.
+\item M.~F.~Schilling, ``The longest run of heads'', \emph{College Math.\ J.}\ 21 (1990), 196--207. Exact recursions for the longest run of heads, and how long it tends to be.
 \end{itemize}

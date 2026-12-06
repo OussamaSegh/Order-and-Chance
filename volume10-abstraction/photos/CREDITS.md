@@ -35,7 +35,26 @@ and credited, in another volume of the series. No image was edited.
 Print heights are capped so the short side stays at least 300 ppi: Dedekind 1.08 in,
 Haar 1.23 in, Sylvester 1.33 in. The others use the series cap of 1.65 in.
 
-Portraits still wanted are marked `% PORTRAIT:` in the chapter files (Noether,
-Mac Lane, Eilenberg, Yoneda, Strassen, Schmidt, Whitney, Baer, Gordan, Krull,
-Lasker, Cartan, Schreier, Schur, Burnside, Young, Weyl). Wikimedia Commons refused
-requests from the build container, so none could be checked and added here.
+Seven more portraits were fetched from Wikimedia Commons on 5 December 2026. No pixels were edited. The Cartan file declared a resolution of 1 dpi, which XeLaTeX reads as a page 269 inches wide; its EXIF resolution field was set to 72 so the size cap applies.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `maclane.jpg` | Saunders Mac Lane (1909–2005), about 1972. Photograph by Konrad Jacobs, Oberwolfach. [File:Saunders MacLane.jpg](https://commons.wikimedia.org/wiki/File:Saunders_MacLane.jpg). | CC BY-SA 2.0 DE | 283×400 | `7b9705a33fb088358983be2fe30838d6a74052c4b364c7c42520f802f2f0a2ec` |
+| `eilenberg.jpg` | Samuel Eilenberg (1913–1998), 1970. Photograph by Konrad Jacobs, Oberwolfach. [File:Samuel Eilenberg MFO.jpeg](https://commons.wikimedia.org/wiki/File:Samuel_Eilenberg_MFO.jpeg). | CC BY-SA 2.0 DE | 273×400 | `b509d80b0704e3f64543edd3e0c1cc39505d2f6b47601ea1006599216d1e084d` |
+| `gordan.jpg` | Paul Gordan (1837–1912). Photographer and date unknown. [File:Paul Albert Gordan.jpg](https://commons.wikimedia.org/wiki/File:Paul_Albert_Gordan.jpg). | Public domain (PD-old-assumed-expired) | 311×282 | `7688135011a04c1eea9163cd16af5d3a602ad8482c4398a86bc78755ffe281ed` |
+| `lasker.jpg` | Emanuel Lasker (1868–1941), 19 March 1929. Bundesarchiv, Bild 102-00457. [File:Bundesarchiv Bild 102-00457, Emanuel Lasker.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-00457,_Emanuel_Lasker.jpg). | CC BY-SA 3.0 DE | 546×800 | `f5c6c0ac7c660670a15e30e1bc0af65ac2393da4f85a4e197dbc7d5a8ab16f30` |
+| `cartan.jpg` | Henri Cartan (1904–2008), 1968. Photograph by Konrad Jacobs, Oberwolfach. [File:Henri Cartan.jpg](https://commons.wikimedia.org/wiki/File:Henri_Cartan.jpg). | CC BY-SA 2.0 DE | 269×401 | `396c08a85c7b8340c48a7a909fbd2258817dc68ba3327b249af5b0972a1201e2` |
+| `schur.jpg` | Issai Schur (1875–1941). Oberwolfach Photo Collection, photo 12209. [File:Schur.jpg](https://commons.wikimedia.org/wiki/File:Schur.jpg). | CC BY-SA 2.0 DE | 239×400 | `fce8f34fb9724ee3b4c62d439e628378322c565d1776ec13597e3ecd7bdd3214` |
+| `weyl.jpg` | Hermann Weyl (1885–1955). ETH-Bibliothek Zürich, Bildarchiv, Portr_00890. [File:Hermann Weyl ETH-Bib Portr 00890.jpg](https://commons.wikimedia.org/wiki/File:Hermann_Weyl_ETH-Bib_Portr_00890.jpg). | CC BY-SA 3.0 | 462×479 | `cfdff0894d77c4cb2e9ab2b565a7375774853b7fef819c714e050125c95ea44f` |
+
+Three more were fetched on 6 December 2026, again with no pixels edited.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `noether.jpg` | Emmy Noether (1882–1935), around 1900. Photographer unknown. [File:Emmy Noether (3x4 cropped).jpg](https://commons.wikimedia.org/wiki/File:Emmy_Noether_(3x4_cropped).jpg). | Public domain (PD-anon-70-EU) | 1114×1491 | `db0222dd2b2cafb0b35f6e1cc4c1a849664419a956695e9d79f82a34ba579833` |
+| `burnside.jpg` | William Burnside (1852–1927). Photographer and date unknown. [File:Burnside 2.jpeg](https://commons.wikimedia.org/wiki/File:Burnside_2.jpeg). | Copyrighted free use | 277×326 | `a7e2a3d8c985a56e046d67556ac2397d6c5b67db37a478ae2ec4fd34866b795f` |
+| `schmidt.jpg` | Erhard Schmidt (1876–1959). Photograph by Konrad Jacobs, Oberwolfach. [File:Erhard Schmidt.jpg](https://commons.wikimedia.org/wiki/File:Erhard_Schmidt.jpg). | CC BY-SA 2.0 DE | 284×400 | `baba5b5ce8b6271709dd95d2dc06471bb31adfdf416c48a27ec440d60c54d0d9` |
+
+The share-alike terms apply to these photographs, not to the text of the book.
+
+Portraits still wanted are marked `% PORTRAIT:` in the chapter files. Wikimedia Commons rate-limits the build container, so they are fetched a few at a time.

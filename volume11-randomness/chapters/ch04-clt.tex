@@ -1,80 +1,132 @@
 \chapter{The Central Limit Theorem, Sharpened}
 \begin{center}\itshape
-Volume~4 proved that sums of many small independent pieces look Gaussian. This chapter asks the questions that come next:\\
-is the condition of the theorem the right one? How good is the Gaussian approximation for a given $n$?\\
-Does it hold point by point, for the probability of each value? And what does it say about walks coming home?
+Volume~4 proved that sums of many small independent pieces look Gaussian.\\
+Is its condition the right one? How good is the Gaussian answer for a given $n$?\\
+Does it hold for the probability of a single value? And what does it say about a walk coming home?
 \end{center}
 
-A Gaussian approximation is useful only if we know what it can be trusted to answer. For example, if a sum is close to normal in distribution, the approximation may be adequate for a broad interval but still give the wrong probability for one lattice point. This chapter separates those two questions and asks for quantitative error bounds.
+Toss ten fair coins and count the heads, $H$. The mean of $H$ is $5$ and its variance is $10\cdot\frac14=\frac52$. The central limit theorem says that $(H-5)/\sqrt{2.5}$ is roughly standard normal. Test it at the centre. The bell curve says $P(H\le5)\approx\Phi(0)=\frac12$. The exact answer is
+\[
+P(H\le5)=\frac{1+10+45+120+210+252}{1024}=\frac{638}{1024}=0.623.
+\]
+That is not a rounding error. Five heads alone has probability $252/1024=0.246$, so the distribution function of $H$ jumps by $0.246$ at $5$. The smooth curve $\Phi$ has to pass through that jump somewhere. It passes through the middle, and it misses the top of the step by $0.123$. Figure~\ref{c4:fig:tencoins} shows the staircase and the curve.
 
-In 1920 George P\'olya gave the central limit theorem its name. Lindeberg's 1922 theorem supplied a condition on the large summands of a normalised array; the converse was established by Feller and L\'evy in 1935 under a negligibility hypothesis. The first question, then, is not merely whether a sum looks Gaussian, but which assumptions force it to do so.
+\begin{figure}[ht]
+\centering\fig{c04-tencoins}
+\caption{The number of heads $H$ in ten fair tosses, centred and scaled: its distribution function is a staircase (black), and $\Phi$ (dashed) is the Gaussian approximation. At $x=0$ the staircase jumps from $0.377$ to $0.623$ and $\Phi$ crosses at $0.5$, so the error there is half the jump, $0.123$.}
+\label{c4:fig:tencoins}
+\end{figure}
 
-Berry and Esseen subsequently established a uniform distribution-function error of order $n^{-1/2}$ for i.i.d.\ summands with a finite third absolute moment. We prove an explicit bound with constant $3.1$. The numerical bounds on the optimal constant mentioned below are quoted results, not constants derived from our proof.
+With a hundred tosses the same gap is $0.0398$, and with a thousand it is $0.0126$. Multiply each gap by $\sqrt n$ and you get $0.389$, $0.398$, $0.399$. The error shrinks like $n^{-1/2}$, and the constant in front settles near $1/\sqrt{2\pi}=0.399$.
 
-For vector sums the same characteristic-function method gives a Gaussian covariance matrix and Pearson's goodness-of-fit statistic. For integer sums Fourier inversion gives a sharper conclusion at individual lattice points. Finally, inversion expresses the probability of returning to the origin in terms of the characteristic function of a walk. The behaviour near frequency zero explains why recurrence changes at dimension two.
+These ten coins already raise the four questions of this chapter. When must a sum become Gaussian at all? Volume~4 gave a sufficient condition, Lindeberg's; Section~\ref{c4:sec:feller} shows it is also necessary, as long as no single summand dominates. How fast does the error shrink? The Berry--Esseen theorem says at most $3.1\rho/(\sigma^3\sqrt n)$ for every law with a finite third moment, and the coin shows that $n^{-1/2}$ cannot be beaten. Can the theorem predict the jump $0.246$ itself? The local limit theorem says yes: it predicts $\phi(0)/\sqrt{2.5}=0.252$. And the same Fourier formula that gives the size of one jump gives the chance that a random walk is back at the origin, which decides whether it comes home.
+
+George P\'olya gave the central limit theorem its name in 1920. Jarl Waldemar Lindeberg proved his condition in 1922. William Feller and Paul L\'evy found the converse independently in 1935. Andrew Berry (1941) and Carl-Gustav Esseen (1942) proved the rate $n^{-1/2}$, also independently.
+% PORTRAIT: Jarl Waldemar Lindeberg — his 1922 condition opens the chapter, and Feller's theorem shows it is the right one.
+% PORTRAIT: Carl-Gustav Esseen — the smoothing inequality and the Berry--Esseen rate.
+
+The tool throughout is the characteristic function. Here is what we take from earlier chapters.
 
 \begin{reminder}[from Volume 4 and Chapter 3]
-The \emph{characteristic function} of a random vector $X$ in $\R^d$ is $\varphi_X(t)=\mathbb E e^{i\langle t,X\rangle}$; it determines the law, and if
-$\int|\varphi_X|<\infty$ for real $X$ then $X$ has the density $\frac1{2\pi}\int e^{-itx}\varphi_X(t)\dd t$ (Volume~4, Theorem~6.8). The \emph{Lindeberg
-theorem} (Volume~4, Theorem~6.10): if $X_{n,1},\dots,X_{n,k_n}$ are independent and centred, with variances $\sigma_{n,k}^2$ summing to $1$, and for
-every $\varepsilon>0$
+The \emph{characteristic function} of a random vector $X$ in $\R^d$ is $\varphi_X(t)=\mathbb E e^{i\langle t,X\rangle}$. It determines the law. If $X$ is real and $\int|\varphi_X|<\infty$, then $X$ has the density $\frac1{2\pi}\int e^{-itx}\varphi_X(t)\dd t$ (Volume~4, Theorem~6.8).
+
+The \emph{Lindeberg theorem} (Volume~4, Theorem~6.10): let $X_{n,1},\dots,X_{n,k_n}$ be independent and centred, with variances $\sigma_{n,k}^2$ summing to $1$. If for every $\varepsilon>0$
 \[
 L_n(\varepsilon)=\sum_k\mathbb E\bigl[X_{n,k}^2\mathbf 1_{|X_{n,k}|>\varepsilon}\bigr]\to0,
 \]
-then $S_n=\sum_kX_{n,k}\Rightarrow N(0,1)$. In particular (Volume~4, Corollary~6.11) $S_n/(\sigma\sqrt n)\Rightarrow N(0,1)$ for i.i.d.\ centred steps of
-variance $\sigma^2$. \emph{L\'evy's continuity theorem} (Theorem~\ref{thm:levycont}): $X_n\Rightarrow X$ in $\R^d$ if and only if
-$\varphi_{X_n}\to\varphi_X$ pointwise. The \emph{Cram\'er--Wold device} (Corollary~\ref{cor:cramerwold}): $X_n\Rightarrow X$ in $\R^d$ if and
-only if $\langle t,X_n\rangle\Rightarrow\langle t,X\rangle$ for every $t$. For a walk on $\Z^d$ with i.i.d.\ steps, $u_n=P(S_n=0)$, and the walk is
-\emph{recurrent} (returns to $0$ with probability $1$, then infinitely often) if and only if $\sum_nu_n=\infty$ (Volume~4, Proposition~8.4: the proof
-there is written for the simple walk but uses only that the steps are i.i.d.).
+then $S_n=\sum_kX_{n,k}\Rightarrow N(0,1)$. In particular (Volume~4, Corollary~6.11), $S_n/(\sigma\sqrt n)\Rightarrow N(0,1)$ for i.i.d.\ centred steps of variance $\sigma^2$.
+
+\emph{L\'evy's continuity theorem} (Theorem~\ref{thm:levycont}): $X_n\Rightarrow X$ in $\R^d$ if and only if $\varphi_{X_n}\to\varphi_X$ pointwise. The \emph{Cram\'er--Wold device} (Corollary~\ref{cor:cramerwold}): $X_n\Rightarrow X$ in $\R^d$ if and only if $\langle t,X_n\rangle\Rightarrow\langle t,X\rangle$ for every $t$.
+
+For a walk on $\Z^d$ with i.i.d.\ steps, put $u_n=P(S_n=0)$. The walk is \emph{recurrent} (it returns to $0$ with probability $1$, and then infinitely often) if and only if $\sum_nu_n=\infty$ (Volume~4, Proposition~8.4; the proof there is written for the simple walk but uses only that the steps are i.i.d.).
 \end{reminder}
 
-We use two Taylor bounds for $u$ real, both from $e^{iu}-\sum_{j<m}\frac{(iu)^j}{j!}=\frac{i^m}{(m-1)!}\int_0^u(u-s)^{m-1}e^{is}\dd s$:
+We also need two Taylor bounds for real $u$. Both come from the formula $e^{iu}-\sum_{j<m}\frac{(iu)^j}{j!}=\frac{i^m}{(m-1)!}\int_0^u(u-s)^{m-1}e^{is}\dd s$, with $m=2$ and $m=3$:
 \begin{equation}\label{eq:taylor}
 \Bigl|e^{iu}-1-iu\Bigr|\le\frac{u^2}2,\qquad\Bigl|e^{iu}-1-iu+\frac{u^2}2\Bigr|\le\frac{|u|^3}6.
 \end{equation}
 
-\section{Lindeberg's condition is the right one}
+\section{Lindeberg's condition is the right one}\label{c4:sec:feller}
 
-Lindeberg's condition says that the summands which are large, compared with the total standard deviation, carry a negligible part of the variance.
-It implies that every single summand is negligible: $\sigma_{n,k}^2\le\varepsilon^2+L_n(\varepsilon)$, so
+Lindeberg's condition says that the large summands, large compared with the total standard deviation $1$, carry a negligible part of the variance. Is that more than we need? Try to break it.
+
+\begin{think}
+Can a sum be exactly Gaussian while Lindeberg's condition fails? Look for an array in which one summand does all the work.
+\end{think}
+
+Yes. Let $X_{n,1}\sim N(0,1)$ and let every other summand be $0$. The sum is exactly $N(0,1)$ for every $n$. But for $\varepsilon=1$ we get $L_n(1)=\mathbb E[X_{n,1}^2\mathbf 1_{|X_{n,1}|>1}]=0.80$, the same for every $n$, so Lindeberg's condition fails. A Gaussian summand stays Gaussian whatever else happens. So the converse needs one more hypothesis: no single summand may carry a fixed share of the variance. The next example shows what goes wrong when one summand does, and the summand is not Gaussian.
+
+\begin{examplex}[one loud summand]\label{c4:ex:loud}
+Let $\varepsilon_1,\varepsilon_2,\dots$ be independent fair signs. Build the $n$-th row from one loud summand and $n-1$ quiet ones:
+\[
+X_{n,1}=\frac{\sqrt3}2\,\varepsilon_1,\qquad X_{n,k}=\frac{\varepsilon_k}{2\sqrt{n-1}}\quad(2\le k\le n).
+\]
+The variances are $\frac34$ and $\frac1{4(n-1)}$, and they add up to $\frac34+\frac14=1$.
+
+Compute Lindeberg's sum for $\varepsilon=\frac12$. The loud summand always has $|X_{n,1}|=0.866>\frac12$, so it contributes its whole variance $\frac34$. A quiet summand has size $1/(2\sqrt{n-1})$, which is below $\frac12$ once $n\ge3$, so it contributes nothing. Hence $L_n(\frac12)=\frac34$ for every $n\ge3$. The condition fails.
+
+The quiet part is a scaled coin-tossing walk, so by Volume~4's theorem it tends to $N(0,\frac14)$. The limit of the whole row is therefore $\frac{\sqrt3}2\varepsilon_1+Z$ with $Z\sim N(0,\frac14)$ independent, and its characteristic function is
+\[
+\cos\Bigl(\frac{\sqrt3}2t\Bigr)e^{-t^2/8}.
+\]
+At $t=2\pi/\sqrt3=3.63$ the cosine is $-1$ and the value is $-e^{-\pi^2/6}=-0.193$. A Gaussian characteristic function is never negative. So the limit has variance $1$ and is not $N(0,1)$. Figure~\ref{c4:fig:loudvoice} shows its density: two bumps, centred at $\pm0.866$.
+
+Compare the coin-tossing row $X_{n,k}=\varepsilon_k/\sqrt n$. Every summand has size $1/\sqrt n$, so $L_n(\varepsilon)=0$ as soon as $1/\sqrt n\le\varepsilon$. For $\varepsilon=0.1$ that means $n\ge100$.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c04-loudvoice}
+\caption{The limit law of the row with one loud summand (black): a fair sign of size $0.866$ plus an independent $N(0,\frac14)$. It has mean $0$ and variance $1$, like the standard Gaussian (dashed), but it has two bumps. One summand with a fixed share of the variance is enough to keep the limit from being Gaussian.}
+\label{c4:fig:loudvoice}
+\end{figure}
+
+Lindeberg's condition rules this out. It implies that every single summand is negligible: $\sigma_{n,k}^2\le\varepsilon^2+L_n(\varepsilon)$, so
 \begin{equation}\label{eq:uan}
 \max_k\sigma_{n,k}^2\to0.
 \end{equation}
-Without~\eqref{eq:uan} there is no hope of a converse: if $X_{n,1}\sim N(0,1)$ and all the other summands are $0$, the sum is Gaussian and Lindeberg's
-condition fails. Feller's theorem says that under the negligibility condition~\eqref{eq:uan}, convergence to the standard Gaussian forces Lindeberg's condition.
+Without~\eqref{eq:uan} there is no hope of a converse, as the single Gaussian summand showed. Feller's theorem says that once we assume~\eqref{eq:uan}, convergence to the standard Gaussian forces Lindeberg's condition.
 
 \begin{theorem}[Lindeberg--Feller]\label{thm:feller}
 Let $X_{n,1},\dots,X_{n,k_n}$ be independent and centred, with variances $\sigma_{n,k}^2$ such that $\sum_k\sigma_{n,k}^2=1$ and $\max_k\sigma_{n,k}^2\to0$.
 Then $S_n\Rightarrow N(0,1)$ if and only if Lindeberg's condition holds.
 \end{theorem}
+
+The idea of the proof fits in one picture, Figure~\ref{c4:fig:cosine}. Convergence to $N(0,1)$ forces $\sum_k\mathbb E[1-\cos(tX_{n,k})]$ to behave like $\frac{t^2}2$ for every $t$. A small value $u$ of $tX_{n,k}$ contributes about $\frac{u^2}2$, a quadratic. A large value contributes at most $2$, however large $t$ is. A quantity that must grow like $t^2$ cannot be carried by contributions capped at $2$. So the large values must carry almost no variance.
+
+\begin{figure}[ht]
+\centering\fig{c04-cosine}
+\caption{The function $1-\cos u$ (black) against $\frac{u^2}2$ (dashed). Near $0$ they agree, and $1-\cos u\le\frac{u^2}2$ everywhere. But $1-\cos u$ never exceeds $2$. In the proof of Feller's theorem, small summands feed the quadratic and large ones hit the ceiling.}
+\label{c4:fig:cosine}
+\end{figure}
+
 \begin{proof}
-``If'' is Volume~4's theorem. Conversely, suppose $S_n\Rightarrow N(0,1)$, and fix $t\in\R$. Let $\varphi_{n,k}$ be the characteristic function of
-$X_{n,k}$. By~\eqref{eq:taylor} and $\mathbb EX_{n,k}=0$, $|\varphi_{n,k}(t)-1|\le\frac{t^2}2\sigma_{n,k}^2$, which is at most $\frac12$ for all $k$ once $n$ is
-large. For complex $w$ with $|w|\le\frac12$, the series of the logarithm gives
+``If'' is Volume~4's theorem. Conversely, suppose $S_n\Rightarrow N(0,1)$, and fix $t\in\R$. Let $\varphi_{n,k}$ be the characteristic function of $X_{n,k}$.
+
+\emph{Step 1: the logarithm.} By~\eqref{eq:taylor} and $\mathbb EX_{n,k}=0$, $|\varphi_{n,k}(t)-1|\le\frac{t^2}2\sigma_{n,k}^2$. By~\eqref{eq:uan} this is at most $\frac12$ for all $k$ once $n$ is large. For complex $w$ with $|w|\le\frac12$, the series of the logarithm gives
 \[
 |\log(1+w)-w|\le\sum_{j\ge2}\frac{|w|^j}2=\frac{|w|^2}{2(1-|w|)}\le|w|^2.
 \]
-Taking real parts, with $w=\varphi_{n,k}(t)-1$ and $\operatorname{Re}\log z=\log|z|$:
+Take $w=\varphi_{n,k}(t)-1$ and real parts, using $\operatorname{Re}\log z=\log|z|$:
 \[
 \Bigl|\sum_k\log|\varphi_{n,k}(t)|-\sum_k\operatorname{Re}(\varphi_{n,k}(t)-1)\Bigr|\le\sum_k|\varphi_{n,k}(t)-1|^2\le\frac{t^2}2\max_k\sigma_{n,k}^2\cdot\frac{t^2}2\sum_k\sigma_{n,k}^2\to0.
 \]
-The first sum is $\log|\varphi_{S_n}(t)|$, which tends to $\log e^{-t^2/2}=-\frac{t^2}2$ because the characteristic functions converge. Hence
+The first sum is $\log|\varphi_{S_n}(t)|$. It tends to $\log e^{-t^2/2}=-\frac{t^2}2$, because the characteristic functions converge. Hence
 \[
 \sum_k\mathbb E\bigl[1-\cos(tX_{n,k})\bigr]=-\sum_k\operatorname{Re}(\varphi_{n,k}(t)-1)\to\frac{t^2}2.
 \]
-Now split each expectation at $|X_{n,k}|=\varepsilon$. On $\{|X_{n,k}|\le\varepsilon\}$ use $1-\cos u\le\frac{u^2}2$; on the complement use $1-\cos u\le2$ and
-Chebyshev, $\sum_kP(|X_{n,k}|>\varepsilon)\le\sum_k\sigma_{n,k}^2/\varepsilon^2=\varepsilon^{-2}$:
+
+\emph{Step 2: split at $\varepsilon$.} Split each expectation at $|X_{n,k}|=\varepsilon$. On $\{|X_{n,k}|\le\varepsilon\}$ use $1-\cos u\le\frac{u^2}2$. On the complement use $1-\cos u\le2$ and Chebyshev, $\sum_kP(|X_{n,k}|>\varepsilon)\le\sum_k\sigma_{n,k}^2/\varepsilon^2=\varepsilon^{-2}$. Then
 \[
 \sum_k\mathbb E\bigl[1-\cos(tX_{n,k})\bigr]\le\frac{t^2}2\sum_k\mathbb E\bigl[X_{n,k}^2\mathbf 1_{|X_{n,k}|\le\varepsilon}\bigr]+\frac2{\varepsilon^2}
 =\frac{t^2}2\bigl(1-L_n(\varepsilon)\bigr)+\frac2{\varepsilon^2}.
 \]
-Letting $n\to\infty$, $\frac{t^2}2\limsup_nL_n(\varepsilon)\le\frac2{\varepsilon^2}$. This holds for every $t$, so $\limsup_nL_n(\varepsilon)=0$.
+
+\emph{Step 3: finish.} Let $n\to\infty$. The left side tends to $\frac{t^2}2$, so $\frac{t^2}2\limsup_nL_n(\varepsilon)\le\frac2{\varepsilon^2}$. This holds for every $t$, so $\limsup_nL_n(\varepsilon)=0$.
 \end{proof}
 
-The proof shows where the Gaussian comes from: $\sum_k\mathbb E[1-\cos tX_{n,k}]$ must behave like $\frac{t^2}2$, the contribution of small values,
-and large values would add a part bounded in $t$, which a quadratic cannot absorb. When the large values are \emph{not} negligible the limit can
-still exist, but it is not Gaussian: that is the subject of Chapter~5 (Poisson and stable limits).
+When the large values are \emph{not} negligible, a limit can still exist, as in the example of the loud summand. It is just not Gaussian. Those limits are the subject of Chapter~5.
+
+In practice one rarely checks Lindeberg's condition directly. A higher moment is easier to compute, and it is enough.
 
 \begin{corollary}[Lyapunov's condition]\label{cor:lyapunov}
 Under the normalisation of Theorem~\ref{thm:feller}, if $\sum_k\mathbb E|X_{n,k}|^{2+\delta}\to0$ for some $\delta>0$, then $S_n\Rightarrow N(0,1)$.
@@ -86,41 +138,73 @@ L_n(\varepsilon)\le\varepsilon^{-\delta}\sum_k\mathbb E|X_{n,k}|^{2+\delta}\to0.
 \]
 \end{proof}
 
+For the coin-tossing row, with $\delta=1$, the sum is $n\cdot n^{-3/2}=n^{-1/2}\to0$. The next example has summands of very different sizes, and the bounded ones still pass.
+
 \begin{example}[inversions, or the work of insertion sort]\label{ex:inversions}
-An \emph{inversion} of a permutation $\pi$ of $\{1,\dots,n\}$ is a pair of positions $i<j$ with $\pi(i)>\pi(j)$. Insertion sort, which slides each new
-element left past the larger ones, makes exactly one swap per inversion, so the number $I_n$ of inversions of a uniform random permutation is the
-cost of insertion sort on random data. For $k\le n$ let $Y_k$ be the number of $i<k$ with $\pi(i)>\pi(k)$: the number of earlier elements that the
-$k$-th must pass. Then $I_n=Y_1+\dots+Y_n$ and $0\le Y_k\le k-1$. The map $\pi\mapsto(Y_1,\dots,Y_n)$ is injective (read the vector backwards:
-$Y_n$ says which value sits in the last position, namely the $(Y_n+1)$-th largest, and so on), and both sets have $n!$ elements, so it is a
-bijection onto $\prod_k\{0,\dots,k-1\}$. Under the uniform law, therefore, the $Y_k$ are \emph{independent}, $Y_k$ uniform on $\{0,\dots,k-1\}$, with
-mean $\frac{k-1}2$ and variance $\frac{k^2-1}{12}$. Summing (Exercise~\ref{ex:inversionsvar}),
+An \emph{inversion} of a permutation $\pi$ of $\{1,\dots,n\}$ is a pair of positions $i<j$ with $\pi(i)>\pi(j)$. The permutation $3\,1\,2$ has two inversions, the pairs of positions $(1,2)$ and $(1,3)$. Insertion sort slides each new element left past the larger ones, one swap per inversion. So the number $I_n$ of inversions of a uniform random permutation is the cost of insertion sort on random data.
+
+For $k\le n$ let $Y_k$ be the number of $i<k$ with $\pi(i)>\pi(k)$: the number of earlier elements that the $k$-th must pass. Then $I_n=Y_1+\dots+Y_n$ and $0\le Y_k\le k-1$. The map $\pi\mapsto(Y_1,\dots,Y_n)$ is injective. (Read the vector backwards: $Y_n$ says which value sits in the last position, namely the $(Y_n+1)$-th largest, and so on.) Both sets have $n!$ elements, so it is a bijection onto $\prod_k\{0,\dots,k-1\}$. Under the uniform law, therefore, the $Y_k$ are \emph{independent}, and $Y_k$ is uniform on $\{0,\dots,k-1\}$, with mean $\frac{k-1}2$ and variance $\frac{k^2-1}{12}$. Summing (Exercise~\ref{ex:inversionsvar}),
 \[
 \mathbb EI_n=\frac{n(n-1)}4,\qquad s_n^2=\operatorname{Var}I_n=\frac{2n^3+3n^2-5n}{72}.
 \]
-Put $X_{n,k}=(Y_k-\frac{k-1}2)/s_n$. Then $|X_{n,k}|\le n/s_n\to0$, so for each $\varepsilon$ all the indicators in $L_n(\varepsilon)$ vanish for
-large $n$, and Lindeberg gives
+Put $X_{n,k}=(Y_k-\frac{k-1}2)/s_n$. Then $|X_{n,k}|\le n/s_n\to0$, so for each $\varepsilon$ all the indicators in $L_n(\varepsilon)$ vanish for large $n$, and Lindeberg gives
 \[
 \frac{I_n-n^2/4}{n^{3/2}/6}\Rightarrow N(0,1).
 \]
-Sorting a million random keys by insertion costs $2.5\times10^{11}$ swaps, give or take about $1.7\times10^8$: the fluctuation is less than one part in a
-thousand.
+Sorting a million random keys by insertion costs $2.5\times10^{11}$ swaps, give or take about $1.7\times10^8$: the fluctuation is less than one part in a thousand.
 \end{example}
+
+Already at $n=10$ the fit is close. The mean is $22.5$ and the variance is $2250/72=31.25$. The most likely counts, $22$ and $23$, each have probability $0.0691$; the Gaussian density at $22$ is $0.0711$. Figure~\ref{c4:fig:inversions} draws all $46$ values.
+
+\begin{figure}[ht]
+\centering\fig{c04-inversions}
+\caption{The exact law of the number of inversions of a uniform random permutation of $10$ elements (bars), against the normal density with mean $22.5$ and variance $31.25$ (curve). The ten independent pieces $Y_1,\dots,Y_{10}$ have different sizes, from always $0$ to uniform on $\{0,\dots,9\}$, and the sum is already close to Gaussian.}
+\label{c4:fig:inversions}
+\end{figure}
 
 \section{How fast? The Berry--Esseen theorem}
 
-The central limit theorem says $F_n(x)\to\Phi(x)$ for every $x$ (Volume~4, Definition~6.1). We now bound the speed, uniformly in $x$. The tool is a smoothing inequality: it converts a bound on characteristic functions into a bound on distribution functions,
-at the price of a term that measures how much we smoothed.
+The central limit theorem says $F_n(x)\to\Phi(x)$ for every $x$ (Volume~4, Definition~6.1). It does not say how fast. The ten coins of the opening give one data point, and you can guess the next.
+
+\begin{think}
+For ten fair coins the largest error $\sup_x|F_n(x)-\Phi(x)|$ is $0.123$. Guess the largest error for a hundred coins: $0.4$, $0.04$ or $0.004$?
+\end{think}
+
+\begin{examplex}[the exact error for coin tossing]\label{c4:ex:coinerror}
+Let $F_n$ be the distribution function of $S_n/\sqrt n$, where $S_n$ is the sum of $n$ independent fair signs, and let $D_n=\sup_x|F_n(x)-\Phi(x)|$. A finite computation over the atoms gives:
+\begin{center}
+\small
+\begin{tabular}{r|rrrrr}
+$n$&$2$&$4$&$10$&$100$&$1000$\\\hline
+$D_n$&$0.250$&$0.1875$&$0.123$&$0.0398$&$0.0126$\\
+$\sqrt n\,D_n$&$0.354$&$0.375$&$0.389$&$0.398$&$0.399$
+\end{tabular}
+\end{center}
+So the answer to the question above is $0.04$. Multiplying the number of coins by $100$ divided the error by $\sqrt{100}=10$. In each case the worst point is $x=0$, the middle of the central jump.
+\end{examplex}
+
+We now prove that this rate holds for every law with a finite third moment, uniformly in $x$. The tool is a smoothing inequality. It converts a bound on characteristic functions into a bound on distribution functions, at the price of a term that measures how much we smoothed. To smooth, we add a small independent noise $Y$ whose characteristic function vanishes outside $[-T,T]$. Then only the frequencies $|t|\le T$ matter, and those are the frequencies we can control. P\'olya found such a noise.
 
 \begin{lemma}[P\'olya's density]\label{lem:polya}
 $h(x)=\dfrac{1-\cos x}{\pi x^2}$ is a probability density, with characteristic function $(1-|t|)^+$. For $T>0$, $h_T(x)=Th(Tx)$ is a density
 with characteristic function $(1-|t|/T)^+$, and if $Y$ has density $h_T$ then $P(|Y|>\delta)\le\frac4{\pi T\delta}$.
 \end{lemma}
 \begin{proof}
-The triangular density $(1-|y|)^+$ has characteristic function $2\int_0^1(1-y)\cos(ty)\dd y=\frac{2(1-\cos t)}{t^2}=2\pi h(t)$, which is integrable. By
-inversion, $(1-|y|)^+=\frac1{2\pi}\int e^{-ity}\,2\pi h(t)\dd t=\int e^{-ity}h(t)\dd t$. At $y=0$ this says $\int h=1$, and $h\ge0$; replacing $y$ by $-t$,
-the characteristic function of $h$ is $(1-|t|)^+$. Scaling gives $h_T$. Finally $h_T(x)\le\frac2{\pi Tx^2}$, so
+The triangular density $(1-|y|)^+$ has characteristic function $2\int_0^1(1-y)\cos(ty)\dd y=\frac{2(1-\cos t)}{t^2}=2\pi h(t)$, which is integrable. By inversion,
+\[
+(1-|y|)^+=\frac1{2\pi}\int e^{-ity}\,2\pi h(t)\dd t=\int e^{-ity}h(t)\dd t.
+\]
+At $y=0$ this says $\int h=1$, and $h\ge0$. Replacing $y$ by $-t$, the characteristic function of $h$ is $(1-|t|)^+$. Scaling gives $h_T$. Finally $h_T(x)\le\frac2{\pi Tx^2}$, so
 $P(|Y|>\delta)\le2\int_\delta^\infty\frac2{\pi Tx^2}\dd x=\frac4{\pi T\delta}$.
 \end{proof}
+
+\begin{figure}[ht]
+\centering\fig{c04-polya}
+\caption{P\'olya's density $h(x)=(1-\cos x)/(\pi x^2)$ (left) and its characteristic function, the tent $(1-|t|)^+$ (right). The tent vanishes for $|t|\ge1$. Adding a noise with density $h_T$ therefore throws away every frequency above $T$, which is what the smoothing inequality needs. The price is the tail of $h$, which decays only like $x^{-2}$.}
+\label{c4:fig:polya}
+\end{figure}
+
+Figure~\ref{c4:fig:polya} shows the pair. With the noise in hand, here is the inequality.
 
 \begin{lemma}[Esseen's smoothing inequality]\label{lem:smoothing}
 Let $F$ and $G$ be distribution functions with characteristic functions $\varphi$ and $\gamma$, where $G$ has a density bounded by $m$. Let $T>0$, and
@@ -130,7 +214,7 @@ suppose $\int_{-T}^T|\varphi(t)-\gamma(t)|/|t|\dd t<\infty$. Then
 \]
 \end{lemma}
 \begin{proof}
-Let $\Delta=F-G$, $\eta=\sup|\Delta|$, and $\Delta_T(x)=\int\Delta(x-y)h_T(y)\dd y$.
+Let $\Delta=F-G$, $\eta=\sup|\Delta|$, and $\Delta_T(x)=\int\Delta(x-y)h_T(y)\dd y$. Step 1 bounds the smoothed difference $\Delta_T$. Step 2 shows that smoothing cannot hide much of $\eta$.
 
 \emph{Step 1: $|\Delta_T(x)|\le\frac1{2\pi}\int_{-T}^T|\varphi-\gamma|/|t|$.} The function $\int F(x-y)h_T(y)\dd y$ is the distribution function of
 $X+Y$, with $X\sim F$ and $Y\sim h_T$ independent. Its characteristic function $\varphi(t)(1-|t|/T)^+$ is integrable, so it has the density
@@ -154,6 +238,8 @@ If it is $-\eta$, the mirror argument ($\Delta(x_0-s)\le-\eta+ms$ for $s>0$, and
 Steps 1 and 2 together give the lemma.
 \end{proof}
 
+The smoothing inequality needs $|\varphi-\gamma|$ to be small on $[-T,T]$, and divided by $|t|$. For a normalised sum, $\varphi$ is $\varphi(t/\sqrt n)^n$ and $\gamma$ is $e^{-t^2/2}$. The next lemma compares them, and the third moment $\rho$ decides how far out we may go.
+
 \begin{lemma}\label{lem:cfestimate}
 Let $X$ be centred with $\mathbb EX^2=1$ and $\rho=\mathbb E|X|^3<\infty$, with characteristic function $\varphi$. Then $\rho\ge1$, and for $n\ge10$ and
 $|t|\le T=\frac{4\sqrt n}{3\rho}$,
@@ -162,14 +248,15 @@ $|t|\le T=\frac{4\sqrt n}{3\rho}$,
 \]
 \end{lemma}
 \begin{proof}
-$\rho\ge(\mathbb EX^2)^{3/2}=1$ by Jensen (or H\"older). Let $s=t/\sqrt n$, so $|s|\le\frac4{3\rho}\le\frac43$. By~\eqref{eq:taylor}, $|\varphi(s)-1+\frac{s^2}2|\le\frac{\rho|s|^3}6$.
-As $\frac{s^2}2\le\frac89<1$ and $\frac{\rho|s|}6\le\frac29$,
+$\rho\ge(\mathbb EX^2)^{3/2}=1$ by Jensen (or H\"older). Let $s=t/\sqrt n$, so $|s|\le\frac4{3\rho}\le\frac43$.
+
+\emph{Each factor is small.} By~\eqref{eq:taylor}, $|\varphi(s)-1+\frac{s^2}2|\le\frac{\rho|s|^3}6$. As $\frac{s^2}2\le\frac89<1$ and $\frac{\rho|s|}6\le\frac29$,
 \[
 |\varphi(s)|\le1-\frac{s^2}2+\frac{\rho|s|}6s^2\le1-\frac5{18}s^2\le e^{-5s^2/18}.
 \]
-So $|\varphi(s)|^{n-1}\le e^{-5(n-1)t^2/(18n)}\le e^{-t^2/4}$, since $20(n-1)\ge18n$ for $n\ge10$; also $(e^{-s^2/2})^{n-1}\le e^{-t^2/4}$. For complex $a,b$ of
-modulus at most $1$, $|a^n-b^n|=|a-b|\,|\sum_ja^jb^{n-1-j}|\le n|a-b|\max(|a|,|b|)^{n-1}$. With $a=\varphi(s)$, $b=e^{-s^2/2}$, and $0\le e^{-v}-1+v\le\frac{v^2}2$
-for $v\ge0$,
+So $|\varphi(s)|^{n-1}\le e^{-5(n-1)t^2/(18n)}\le e^{-t^2/4}$, since $20(n-1)\ge18n$ for $n\ge10$. Also $(e^{-s^2/2})^{n-1}\le e^{-t^2/4}$.
+
+\emph{Compare the powers.} For complex $a,b$ of modulus at most $1$, $|a^n-b^n|=|a-b|\,|\sum_ja^jb^{n-1-j}|\le n|a-b|\max(|a|,|b|)^{n-1}$. Take $a=\varphi(s)$ and $b=e^{-s^2/2}$. With $0\le e^{-v}-1+v\le\frac{v^2}2$ for $v\ge0$,
 \[
 n|a-b|\le n\Bigl(\frac{\rho|s|^3}6+\frac{s^4}8\Bigr)=\frac{\rho|t|^3}{6\sqrt n}+\frac{t^4}{8n}.
 \]
@@ -193,8 +280,9 @@ integrand is at most $\frac{\rho t^2}{3\sqrt n}e^{-t^2/4}$, which is integrable,
 and the bracket is $0.7523\ldots+2.2858\ldots<3.1$.
 \end{proof}
 
-The rate $n^{-1/2}$ cannot be improved in general, and the reason is arithmetic: a lattice variable puts atoms of size about $n^{-1/2}$, which no
-continuous law can match.
+For the fair coin, $\sigma=\rho=1$. At ten tosses the theorem promises an error at most $3.1/\sqrt{10}=0.98$, which says almost nothing. At a hundred tosses it promises $0.31$, while the truth is $0.0398$. The theorem is a guarantee for every law at once, and the constant $3.1$ comes from a short proof, not from the worst law.
+
+The rate $n^{-1/2}$, on the other hand, cannot be improved, and the reason is arithmetic. A lattice variable has atoms of size about $n^{-1/2}$, and no continuous law can follow a jump.
 
 \begin{proposition}\label{prop:latticelower}
 For the coin-tossing walk ($X_i=\pm1$, so $\sigma=\rho=1$) and $n$ even, $\sup_x|F_n(x)-\Phi(x)|\ge\dfrac1{2\sqrt{2n}}$.
@@ -204,12 +292,20 @@ $F_n$ jumps by $u_n=P(S_n=0)$ at $0$, while $\Phi$ is continuous, so $|F_n(0)-\P
 $\frac{u_n}2$. By Volume~4, Lemma~8.9, $u_n\ge\frac1{2\sqrt{n/2}}=\frac1{\sqrt{2n}}$.
 \end{proof}
 
+For four tosses the jump at $0$ is $6/16$ (Figure~\ref{fig:v11-ch04-lattice-jump}), so the error is at least $3/16=0.1875$. The table above shows that $0.1875$ is the exact error: for the coin, the whole error is the half-jump at the centre.
+
+\begin{figure}[ht]
+\centering\fig{ch04-lattice-jump}
+\caption{The distribution function of a four-step fair-sign walk after division by $\sqrt4$. At zero the jump has height $6/16$. A continuous approximation must differ from one side of the jump by at least $3/16$, regardless of how well it fits away from the jump.}
+\label{fig:v11-ch04-lattice-jump}
+\end{figure}
+
 \begin{remark}[the constant]
 Our $3.1$ is far from the truth. The best constant $C_0$ in $\sup|F_n-\Phi|\le C_0\rho/(\sigma^3\sqrt n)$ is known to satisfy
 \[
-0.4097\le\frac{\sqrt{10}+3}{6\sqrt{2\pi}}\le C_0\le0.4748;
+0.4097\le\frac{\sqrt{10}+3}{6\sqrt{2\pi}}\le C_0\le0.4748.
 \]
-the lower bound is Esseen's (1956), attained in the limit by suitable two-point laws, and the upper bound is Shevtsova's (2011). These are the published bounds quoted here; neither is proved by our elementary argument. Proposition~\ref{prop:latticelower} gives $C_0\ge0.35$ for free. Figure~\ref{fig:berryesseen} shows the exact error for binomial sums.
+The lower bound is Esseen's (1956), attained in the limit by suitable two-point laws. The upper bound is Shevtsova's (2011), and its proof is much longer than ours. Proposition~\ref{prop:latticelower} gives $C_0\ge0.35$ for free. With Shevtsova's constant, the guarantee for a hundred fair coins drops from $0.31$ to $0.0475$, close to the true $0.0398$. Figure~\ref{fig:berryesseen} shows the exact error for binomial sums.
 \end{remark}
 
 \begin{figure}[ht]
@@ -225,7 +321,21 @@ The Berry--Esseen bound is uniform in $x$, so it says nothing useful about tail 
 Which theorem of Volume~4 would you use for those? (Chapter~7 of this volume sharpens it.)
 \end{think}
 
+For a fair coin, $\Phi$ puts $1-\Phi(10)=7.6\times10^{-24}$ beyond $10$. Berry--Esseen only says that the true tail is within $0.4748/\sqrt n$ of that, which for $n=100$ allows anything up to $0.047$. Hoeffding's inequality (Volume~4, Chapter~4) does the job instead: for fair signs, $P(S_n\ge a)\le e^{-a^2/(2n)}$, so $P(S_n\ge10\sqrt n)\le e^{-50}$ for every $n$.
+
 \section{Several dimensions and Pearson's test}
+
+Roll a die many times and count how often each face appears. The six counts are not six separate coin-tossing sums. They are tied together, because they always add up to the number of rolls. The multivariate central limit theorem keeps track of that tie through a covariance matrix.
+
+\begin{examplex}[one die, three cells]\label{c4:ex:threecells}
+Roll a fair die and record which of three cells it falls in: the face $1$, the face $2$, or a face from $3$ to $6$. Write the result as a vector of indicators, $X=(\mathbf 1_{\{1\}},\mathbf 1_{\{2\}},\mathbf 1_{\{3,\dots,6\}})$. Its mean is $p=(\frac16,\frac16,\frac23)$. An indicator of probability $p_i$ has variance $p_i(1-p_i)$. Two indicators of disjoint events have $\mathbb E[\mathbf 1_A\mathbf 1_B]=0$, so their covariance is $-p_ip_j$. The covariance matrix is
+\[
+\Sigma=\begin{pmatrix}\frac5{36}&-\frac1{36}&-\frac19\\[2pt]-\frac1{36}&\frac5{36}&-\frac19\\[2pt]-\frac19&-\frac19&\frac29\end{pmatrix}.
+\]
+Each row adds up to $0$. So $\Sigma$ kills the vector $(1,1,1)$, and it is not invertible. That is the tie: the three coordinates of $X$ always add up to $1$, so after $n$ rolls the centred counts add up to $0$. The Gaussian limit lives in the plane $x_1+x_2+x_3=0$, which has dimension $3-1=2$.
+\end{examplex}
+
+The same computation works for any vector with finite second moments, and the theorem below says the centred sums are Gaussian with that covariance.
 
 \begin{theorem}[multivariate central limit theorem]\label{thm:multiclt}
 Let $X_1,X_2,\dots$ be i.i.d.\ random vectors in $\R^d$ with $\mathbb E|X_1|^2<\infty$, mean $\mu$ and covariance matrix $\Sigma$. Then
@@ -233,16 +343,23 @@ $(S_n-n\mu)/\sqrt n\Rightarrow N(0,\Sigma)$.
 \end{theorem}
 \begin{proof}
 Let $Y\sim N(0,\Sigma)$ (it exists: Volume~4, Theorem~6.14). For $t\in\R^d$, the variables $\langle t,X_i-\mu\rangle$ are i.i.d., centred, with variance
-$t^{\mathsf T}\Sigma t$. If this is $0$ they vanish almost surely and $\langle t,(S_n-n\mu)/\sqrt n\rangle=0=\langle t,Y\rangle$ almost surely; otherwise the
+$t^{\mathsf T}\Sigma t$. If this is $0$ they vanish almost surely and $\langle t,(S_n-n\mu)/\sqrt n\rangle=0=\langle t,Y\rangle$ almost surely. Otherwise the
 one-dimensional theorem gives convergence to $N(0,t^{\mathsf T}\Sigma t)$, the law of $\langle t,Y\rangle$. Conclude by Cram\'er--Wold.
 \end{proof}
 
-The most famous application is older than the theorem. Exercise~\ref{ex:multinomial} derives from it Pearson's: if $(N_1,\dots,N_d)$ counts $n$
-independent trials falling into $d$ cells with probabilities $p_1,\dots,p_d>0$ summing to $1$, then
+The most famous application is older than the theorem. Exercise~\ref{ex:multinomial} of Chapter~3 derives Pearson's test from it. If $(N_1,\dots,N_d)$ counts $n$ independent trials falling into $d$ cells with probabilities $p_1,\dots,p_d>0$ summing to $1$, then
 \[
 \chi^2=\sum_{i=1}^d\frac{(N_i-np_i)^2}{np_i}\Rightarrow\chi^2_{d-1},
 \]
-the law of the sum of the squares of $d-1$ independent standard Gaussians. Large values of $\chi^2$ are evidence against the probabilities $p_i$.
+the law of the sum of the squares of $d-1$ independent standard Gaussians. One degree of freedom is lost to the tie of the example above. Large values of $\chi^2$ are evidence against the probabilities $p_i$.
+
+For a small case, roll the die $60$ times and suppose the three cells receive $14$, $8$ and $38$ rolls, against the expected $10$, $10$ and $40$. Then
+\[
+\chi^2=\frac{4^2}{10}+\frac{2^2}{10}+\frac{2^2}{40}=1.6+0.4+0.1=2.1.
+\]
+The law $\chi^2_2$ is exponential with mean $2$, so it exceeds $2.1$ with probability $e^{-1.05}=0.35$. Such a deviation happens about one time in three with a fair die, and it is no evidence of bias. Exercise~\ref{c4:ex:twocells} treats the case of two cells, where $\chi^2$ is the square of a single standardised count.
+
+The first data Pearson tested were $26\,306$ throws of twelve dice.
 
 \begin{example}[Weldon's dice]\label{ex:weldon}
 In a letter to Francis Galton dated 2 February 1894, the zoologist Raphael Weldon reported $26\,306$ throws of twelve dice, recording each time the
@@ -267,22 +384,44 @@ observed&105&14&4&0\\
 expected&87&13&1&0
 \end{tabular}
 \end{center}
-There are too few small counts and too many large ones. In 1900 Karl Pearson used these data to introduce his test, and concluded that the dice
-were not fair, quoting odds of about $62\,499$ to $1$ against chance. Redone today: the last two cells expect only $1.2$ and $0.05$ throws, too few
-for the $\chi^2$ approximation (a single throw in the last cell would add about $18$ to the statistic), so we merge the cells $10$, $11$ and $12$. The
-statistic over the eleven remaining cells is $35.5$, and a $\chi^2_{10}$ variable exceeds it with probability about $10^{-4}$: the verdict stands. The maximum-likelihood estimate from the eleven grouped cells is $0.33769\ldots$ instead of $1/3$ (maximise the likelihood with the last cell assigned the sum of the three binomial probabilities). With this fitted value the statistic drops to $8.18\ldots$, an ordinary value for $\chi^2_9$. Fitting one regular parameter to those same grouped cells removes one degree of freedom, as in Fisher's 1924 analysis. In 2009 Zacariah Labby rebuilt the experiment with a dice-throwing
-machine, $26\,306$ throws of twelve dice again; he too found fives and sixes slightly too frequent, but traced the excess to small irregularities of
-the cubes rather than to the hollowed-out pips that had long been blamed.
+There are too few small counts and too many large ones. In 1900 Karl Pearson used these data to introduce his test. He concluded that the dice were not fair, quoting odds of about $62\,499$ to $1$ against chance.
+
+Redo the computation today. The last two cells expect only $1.2$ and $0.05$ throws, too few for the $\chi^2$ approximation: a single throw in the last cell would add about $18$ to the statistic. So merge the cells $10$, $11$ and $12$. The statistic over the eleven remaining cells is $35.5$, and a $\chi^2_{10}$ variable exceeds it with probability about $10^{-4}$. The verdict stands.
+
+What went wrong with the dice? Estimate the chance of a five or a six from the data instead of assuming $\frac13$. The maximum-likelihood estimate from the eleven grouped cells is $0.33769\ldots$ (maximise the likelihood with the last cell assigned the sum of the three binomial probabilities). With this fitted value the statistic drops to $8.18\ldots$, an ordinary value for $\chi^2_9$. Fitting one regular parameter removes one degree of freedom, as in Fisher's 1924 analysis. So the dice look like fair-shaped binomial trials whose success probability is a little above $\frac13$.
+
+In 2009 Zacariah Labby rebuilt the experiment with a dice-throwing machine, $26\,306$ throws of twelve dice again. He too found fives and sixes slightly too frequent. He traced the excess to small irregularities of the cubes rather than to the hollowed-out pips that had long been blamed.
 \end{example}
+
+\begin{figure}[ht]
+\centering\fig{c04-weldon}
+\caption{Weldon's dice: the standardised residual $(O-E)/\sqrt E$ in each cell, with fair-dice expectations and the cells $10$ to $12$ merged. The squares add up to $\chi^2=35.5$. The signs are not random: every cell from $0$ to $4$ is short and every cell from $5$ up is in excess. That is the pattern of a success probability slightly above $\frac13$.}
+\label{c4:fig:weldon}
+\end{figure}
+
+Figure~\ref{c4:fig:weldon} shows where the $35.5$ comes from. A large $\chi^2$ says that something is wrong. The signs of the residuals often say what.
 
 \section{The local limit theorem}
 
-The central limit theorem speaks of intervals. For integer-valued variables one can ask for more: the probability of each single value. Volume~4,
-Theorem~6.12 did it for the binomial law, with Stirling's formula. The Fourier method does it for integer laws with positive finite variance,
-provided the law is not trapped on a sublattice. An integer-valued $X$ has \emph{span~$1$} if the differences $x-y$ of points of its support (the
-values taken with positive probability) have greatest common divisor $1$. Otherwise, with $h\ge2$ that divisor, $X$ lives in $x_0+h\Z$, and $S_n$ lives
-in $nx_0+h\Z$. Then $P(S_n=k)=0$ outside that lattice, and the question must be asked on it (Exercise~\ref{ex:lltdensity} hints at the
-general picture).
+The central limit theorem speaks of intervals. For integer-valued variables we can ask for more: the probability of each single value. Volume~4, Theorem~6.12 did it for the binomial law, with Stirling's formula. Here we do it for every integer law with finite variance, with Fourier analysis, after one warning.
+
+\begin{think}
+A die has faces $2$, $4$, $6$, $8$, $10$, $12$. Roll it ten times. What is the probability that the total is $71$? What does the bell curve with the right mean and variance say?
+\end{think}
+
+The probability is $0$: every total is even. The bell curve, with mean $70$ and variance $10\cdot4\cdot\frac{35}{12}=\frac{350}3$, gives a positive density at $71$. The law is trapped on a sublattice, the even integers, and the approximation must be asked on that lattice only.
+
+An integer-valued $X$ has \emph{span~$1$} if the differences $x-y$ of points of its support (the values taken with positive probability) have greatest common divisor $1$. The even die has span $2$. In general, if $h\ge2$ is that divisor, $X$ lives in $x_0+h\Z$, and $S_n$ lives in $nx_0+h\Z$. Then $P(S_n=k)=0$ outside that lattice, and the question must be asked on it. Exercise~\ref{ex:v11-ch04-span-two} works out the case $h=2$ for a walk with steps $\pm1$.
+
+\begin{examplex}[three dice]\label{c4:ex:threedice}
+An ordinary die has span $1$. For the total $S$ of three dice, the mean is $3\cdot\frac72=10.5$ and the variance is $3\cdot\frac{35}{12}=8.75$, so $\sigma=2.958$. Of the $216$ outcomes, $27$ give the total $10$, so $P(S=10)=0.125$. The Gaussian guess for one value is the density of $N(10.5,8.75)$ at that value:
+\[
+\frac1{2.958}\,\phi\Bigl(\frac{10-10.5}{2.958}\Bigr)=\frac{0.3933}{2.958}=0.133.
+\]
+In the tail the guess is rougher. Only one outcome gives the total $3$, so $P(S=3)=\frac1{216}=0.0046$, and the guess is $\phi(2.535)/2.958=0.0054$. With three summands both are already the right size. The theorem below says that the error, multiplied by $\sigma\sqrt n$, tends to $0$ uniformly in the value.
+\end{examplex}
+
+For ten coins, the same recipe gives $\phi(0)/\sqrt{2.5}=0.252$ for five heads, against the exact $0.246$. The proof works with $P(S_n=k)$ written as an integral of the characteristic function over one period, and the first step is to show that, for span $1$, the characteristic function has modulus $1$ only at the multiples of $2\pi$.
 
 \begin{lemma}\label{lem:span}
 If $X$ is integer-valued with span $1$, then $|\varphi_X(t)|<1$ for $0<|t|\le\pi$.
@@ -299,21 +438,21 @@ Let $X_1,X_2,\dots$ be i.i.d., integer-valued with span $1$, mean $\mu$ and vari
 \]
 \end{theorem}
 \begin{proof}
-Let $\varphi=\varphi_{X_1}$ and $\chi(t)=e^{-i\mu t}\varphi(t)$, the characteristic function of $X_1-\mu$. Since $\varphi(t)^n=\sum_jP(S_n=j)e^{itj}$, an absolutely
-convergent series, integrating term by term gives
+Let $\varphi=\varphi_{X_1}$ and $\chi(t)=e^{-i\mu t}\varphi(t)$, the characteristic function of $X_1-\mu$.
+
+\emph{Step 1: one value as an integral.} Since $\varphi(t)^n=\sum_jP(S_n=j)e^{itj}$, an absolutely convergent series, integrating term by term over one period gives
 \[
 P(S_n=k)=\frac1{2\pi}\int_{-\pi}^\pi e^{-itk}\varphi(t)^n\dd t.
 \]
-Put $x=\frac{k-n\mu}{\sigma\sqrt n}$ and substitute $t=\frac u{\sigma\sqrt n}$; as $e^{-itk}\varphi(t)^n=e^{-iux}\chi(t)^n$,
+Put $x=\frac{k-n\mu}{\sigma\sqrt n}$ and substitute $t=\frac u{\sigma\sqrt n}$. As $e^{-itk}\varphi(t)^n=e^{-iux}\chi(t)^n$,
 \[
 \sigma\sqrt n\,P(S_n=k)=\frac1{2\pi}\int_{|u|\le\pi\sigma\sqrt n}e^{-iux}\psi_n(u)\dd u,\qquad\psi_n(u)=\chi\Bigl(\frac u{\sigma\sqrt n}\Bigr)^n,
 \]
-and $\psi_n$ is the characteristic function of $(S_n-n\mu)/(\sigma\sqrt n)$. (For the expansion of $\chi$ used below: by~\eqref{eq:taylor},
-$|e^{iu}-1-iu+\frac{u^2}2|\le\min(\frac{|u|^3}6,u^2)$, so with $Y=X_1-\mu$ we get $|\chi(t)-1+\frac{\sigma^2t^2}2|\le t^2\,\mathbb E\min(\frac{|t||Y|^3}6,Y^2)$, and
-the expectation tends to $0$ by dominated convergence, with bound $Y^2$.) By inversion, $\phi(x)=\frac1{2\pi}\int e^{-iux}e^{-u^2/2}\dd u$. Since
-$\chi(t)=1-\frac{\sigma^2t^2}2+o(t^2)$, there is $\delta\in(0,\pi]$ with $|\chi(t)|\le1-\frac{\sigma^2t^2}4\le e^{-\sigma^2t^2/4}$ for
-$|t|\le\delta$; and by Lemma~\ref{lem:span} and continuity, $\eta=\max_{\delta\le|t|\le\pi}|\varphi(t)|<1$. For $A>0$ the difference in the theorem is
-at most $\frac1{2\pi}$ times
+and $\psi_n$ is the characteristic function of $(S_n-n\mu)/(\sigma\sqrt n)$. By inversion, the Gaussian side has the same shape: $\phi(x)=\frac1{2\pi}\int e^{-iux}e^{-u^2/2}\dd u$.
+
+\emph{Step 2: control of $\chi$.} By~\eqref{eq:taylor}, $|e^{iu}-1-iu+\frac{u^2}2|\le\min(\frac{|u|^3}6,u^2)$. With $Y=X_1-\mu$ this gives $|\chi(t)-1+\frac{\sigma^2t^2}2|\le t^2\,\mathbb E\min(\frac{|t||Y|^3}6,Y^2)$, and the expectation tends to $0$ as $t\to0$ by dominated convergence, with bound $Y^2$. So $\chi(t)=1-\frac{\sigma^2t^2}2+o(t^2)$, and there is $\delta\in(0,\pi]$ with $|\chi(t)|\le1-\frac{\sigma^2t^2}4\le e^{-\sigma^2t^2/4}$ for $|t|\le\delta$. Away from $0$, Lemma~\ref{lem:span} and continuity give $\eta=\max_{\delta\le|t|\le\pi}|\varphi(t)|<1$.
+
+\emph{Step 3: four pieces.} For $A>0$ and $n$ large, the difference in the theorem is at most $\frac1{2\pi}$ times
 \[
 \begin{gathered}
 \int_{|u|\le A}\bigl|\psi_n(u)-e^{-u^2/2}\bigr|\dd u+\int_{|u|>A}e^{-u^2/2}\dd u\\
@@ -321,7 +460,7 @@ at most $\frac1{2\pi}$ times
 \end{gathered}
 \]
 uniformly in $x$. The first term tends to $0$ by the central limit theorem (pointwise convergence of $\psi_n$, bounded by $2$ on a bounded interval).
-In the third, $|\psi_n(u)|\le e^{-u^2/4}$. The fourth is at most $2\pi\sigma\sqrt n\,\eta^n\to0$. So the $\limsup$ of the difference is at most
+In the third, $|\psi_n(u)|\le e^{-u^2/4}$ by Step 2. The fourth is at most $2\pi\sigma\sqrt n\,\eta^n\to0$. So the $\limsup$ of the difference is at most
 $\frac1{2\pi}\int_{|u|>A}2e^{-u^2/4}\dd u$, which is as small as we like.
 \end{proof}
 
@@ -333,17 +472,44 @@ The fit is already good point by point, with a visible skew that the next term o
 \label{fig:llt}
 \end{figure}
 
-\textbf{One walk at three scales.} Let $S_j$ sum $j$ independent fair signs, with $S_0=0$. On $[0,1]$ join the values $S_j/\sqrt n$ at times $j/n$ by straight lines. Theorem~\ref{thm:donsker} gives Brownian motion as the limit of these random paths. The continuous map that reads the value at time $1$ gives $S_n/\sqrt n\Rightarrow N(0,1)$. Reading the whole path tells you more. With four steps, $+,+,-,-$ and $+,-,+,-$ both end at zero, but their unscaled maxima are $2$ and $1$.
+Figure~\ref{fig:llt} shows a less symmetric law, with steps $0$, $1$ and $3$.
 
-To find the chance of one endpoint $k$, write $S_n=2H_n-n$, where $H_n$ counts the plus signs. If $k$ and $n$ have opposite parity, that count cannot equal $(n+k)/2$ and the probability is zero. Otherwise apply Theorem~\ref{thm:llt} to $H_n$. Its summands have span one and standard deviation $1/2$, so
+\textbf{One walk at three scales.} The coin-tossing walk now has three limit theorems, and each answers a different question. Let $S_j$ be the sum of $j$ independent fair signs, with $S_0=0$.
+
+The first reads the whole path. On $[0,1]$, join the values $S_j/\sqrt n$ at times $j/n$ by straight lines. Theorem~\ref{thm:donsker} says that these random paths converge to Brownian motion. The path knows more than its endpoint: with four steps, $+,+,-,-$ and $+,-,+,-$ both end at zero, but their highest points are $2$ and $1$.
+
+The second reads only the endpoint, on intervals. The map that reads the value at time $1$ is continuous, so $S_n/\sqrt n\Rightarrow N(0,1)$.
+
+The third reads the endpoint at a single site $k$. Write $S_n=2H_n-n$, where $H_n$ counts the plus signs. If $k$ and $n$ have opposite parity, $H_n$ cannot equal $(n+k)/2$, and the probability is zero. Otherwise apply Theorem~\ref{thm:llt} to $H_n$, whose summands have span $1$ and standard deviation $\frac12$:
 \[
-P(S_n=k)=\frac{2}{\sqrt n}\phi(k/\sqrt n)+o(n^{-1/2})
+P(S_n=k)=\frac{2}{\sqrt n}\phi(k/\sqrt n)+o(n^{-1/2}),
 \]
-uniformly over integers of the reachable parity. The factor $2$ comes from the distance $2/\sqrt n$ between consecutive reachable sites on the scaled axis. At $n=4$, the exact mass at zero is $\binom42/2^4=3/8$. At $n=5$ the mass at zero is exactly zero. The path, the endpoint on an interval, and the endpoint at one site each ask a different question.
+uniformly over the integers of the reachable parity. The factor $2$ is the distance between neighbouring reachable sites. At $n=4$ the exact mass at zero is $\binom42/2^4=0.375$, and the formula gives $\phi(0)=0.399$. At $n=5$ the mass at zero is exactly zero.
 
 \section{Coming home: recurrence by Fourier analysis}
 
-Volume~4 decided recurrence for the simple walk on $\Z^d$ by counting paths. Fourier analysis, in the hands of Kai Lai Chung and Wolfgang Fuchs (1951), decides transience in dimensions $d\ge3$ even without a moment hypothesis, and recurrence for centred finite-variance walks in dimensions $1$ and $2$, and explains the dimension $2$ as a convergence exponent: whether $\int|t|^{-2}\dd t$ converges near $0$ in $\R^d$.
+Volume~4 decided recurrence for the simple walk on $\Z^d$ by counting paths. Counting needs a formula for $u_n=P(S_n=0)$, and for most walks there is none. Look first at the simple walk, where the numbers are exact.
+
+\begin{examplex}[how often the simple walk is at home]\label{c4:ex:home}
+On $\Z$, the walk is at $0$ at time $2m$ when it has taken $m$ steps each way, so $u_{2m}=\binom{2m}m4^{-m}$. On $\Z^2$, rotating the axes by $45^\circ$ turns the walk into two independent walks on $\Z$ (Exercise~\ref{c4:ex:planewalk}), so $u_{2m}$ is the square of the one-dimensional value. On $\Z^3$ there is a triple sum over the numbers of steps in each direction. At times $2$ and $10$:
+\begin{center}
+\small
+\begin{tabular}{r|rrr}
+&$d=1$&$d=2$&$d=3$\\\hline
+$u_2$&$0.5$&$0.25$&$0.167$\\
+$u_{10}$&$0.246$&$0.0606$&$0.0194$
+\end{tabular}
+\end{center}
+The local limit theorem predicts the decay: each coordinate is near $0$ with probability of order $m^{-1/2}$, so $u_{2m}$ is of order $m^{-d/2}$. Figure~\ref{c4:fig:returns} confirms the slopes $-\frac12$, $-1$, $-\frac32$ on a log-log scale. The sum $\sum_mm^{-d/2}$ diverges for $d\le2$ and converges for $d=3$. The simple walk comes home in the line and the plane, and escapes in space.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering\fig{c04-returns}
+\caption{The exact probability $u_{2m}$ that the simple walk on $\Z^d$ is at the origin at time $2m$, for $d=1$ (black), $d=2$ (rust) and $d=3$ (grey), on logarithmic axes. The lines have slopes $-\frac12$, $-1$ and $-\frac32$. The total $\sum_mu_{2m}$ is infinite exactly when the slope is $-1$ or shallower.}
+\label{c4:fig:returns}
+\end{figure}
+
+For a general walk, Fourier analysis replaces the count. Kai Lai Chung and Wolfgang Fuchs (1951) used it to decide transience in dimensions $d\ge3$ even without a moment hypothesis, and recurrence for centred finite-variance walks in dimensions $1$ and $2$. Their argument explains the dimension $2$ as a convergence exponent: whether $\int|t|^{-2}\dd t$ converges near $0$ in $\R^d$. The first step writes the generating function of the $u_n$ as an integral.
 
 \begin{lemma}\label{lem:greenfourier}
 Let $S_n$ be a walk on $\Z^d$ with i.i.d.\ steps of characteristic function $\varphi$, and $u_n=P(S_n=0)$. For $0<r<1$,
@@ -357,10 +523,18 @@ For $x\in\Z^d$, $\int_{[-\pi,\pi]^d}e^{i\langle t,x\rangle}\dd t$ is $(2\pi)^d$ 
 by term. The left side is real, so only the real part of the integral survives.
 \end{proof}
 
-Note that $\operatorname{Re}\frac1z=\frac{\operatorname{Re}z}{|z|^2}>0$ when $\operatorname{Re}z>0$, which is the case for $z=1-r\varphi(t)$. We say that the
-steps \emph{generate} $\Z^d$ if every point of $\Z^d$ is an integer combination of points of the support. Then the support spans $\R^d$, so it
-contains a basis $v_1,\dots,v_d$ of $\R^d$; and $\varphi(t)=1$ forces $\langle t,x\rangle\in2\pi\Z$ for every $x$ in the support, hence for every $x\in\Z^d$, so
-$t\in2\pi\Z^d$: in the cube $[-\pi,\pi]^d$, only $t=0$.
+\begin{examplex}[the lemma on the line]\label{c4:ex:greenline}
+For the simple walk on $\Z$, $\varphi(t)=\cos t$. The integral in the lemma is a classical one:
+\[
+\frac1{2\pi}\int_{-\pi}^\pi\frac{\dd t}{1-r\cos t}=\frac1{\sqrt{1-r^2}}.
+\]
+On the other side, $\sum_mr^{2m}\binom{2m}m4^{-m}$ is the binomial series of $(1-r^2)^{-1/2}$, so the lemma checks out. At $r=0.9$ both sides equal $2.294$, and at $r=0.99$ both equal $7.089$. As $r\uparrow1$ they tend to infinity: $\sum_nu_n=\infty$, and the walk is recurrent. The blow-up comes from $t$ near $0$, where $1-\cos t\approx\frac{t^2}2$ and the integrand is about $2/t^2$.
+\end{examplex}
+
+
+Two small facts prepare the theorem. First, the integrand in the lemma is positive. For $z=1-r\varphi(t)$ we have $\operatorname{Re}z\ge1-r>0$, and $\operatorname{Re}\frac1z=\frac{\operatorname{Re}z}{|z|^2}$.
+
+Second, a walk that can reach every site has $\varphi(t)=1$ only at $t=0$ in the cube. We say that the steps \emph{generate} $\Z^d$ if every point of $\Z^d$ is an integer combination of points of the support. Then the support spans $\R^d$, so it contains a basis $v_1,\dots,v_d$ of $\R^d$. If $\varphi(t)=1$, then $\langle t,x\rangle\in2\pi\Z$ for every $x$ in the support, hence for every $x\in\Z^d$. Taking $x$ to be the unit vectors gives $t\in2\pi\Z^d$, and the only such point of $[-\pi,\pi]^d$ is $t=0$.
 
 \begin{theorem}[recurrence on $\Z^d$]\label{thm:recurrencefourier}
 Let the i.i.d.\ steps $X_i$ of a walk generate $\Z^d$.
@@ -383,7 +557,7 @@ $c'|t|^2$. Shrinking $c$, $1-\operatorname{Re}\varphi(t)\ge c|t|^2$ on the whole
 \[
 \operatorname{Re}\frac1{1-r\varphi(t)}\le\frac1{\operatorname{Re}(1-r\varphi(t))}\le\frac1{r\bigl(1-\operatorname{Re}\varphi(t)\bigr)}\le\frac1{rc|t|^2}.
 \]
-In dimension $d\ge3$, $|t|^{-2}$ is integrable near $0$ (in polar coordinates, $\int_0^1s^{-2}s^{d-1}\dd s<\infty$). So by Lemma~\ref{lem:greenfourier}, $\sum_nr^nu_n$
+In dimension $d\ge3$, $|t|^{-2}$ is integrable near $0$: in polar coordinates the integral becomes a constant times $\int_0^1s^{-2}s^{d-1}\dd s<\infty$ (Figure~\ref{fig:v11-ch04-radial-integral}). So by Lemma~\ref{lem:greenfourier}, $\sum_nr^nu_n$
 is bounded for $r\in[\frac12,1)$, and by monotone convergence $\sum_nu_n<\infty$: the walk is transient.
 
 (b) Let $K=\mathbb E|X_1|^2$. From $1-\cos u\le\frac{u^2}2$ and Cauchy--Schwarz, $1-\operatorname{Re}\varphi(t)\le\frac K2|t|^2$. Since $\mathbb EX_1=0$,
@@ -397,46 +571,92 @@ and these functions are non-negative; by Fatou's lemma and Lemma~\ref{lem:greenf
 recurrent.
 \end{proof}
 
+The whole proof turns on one integral near $t=0$, where $1-\varphi(t)$ is of order $|t|^2$. In polar coordinates, the volume of the shell at radius $s$ is of order $s^{d-1}$, so the question is whether $\int_0s^{d-3}\dd s$ converges. Figure~\ref{fig:v11-ch04-radial-integral} draws the three answers. In the line and the plane the integral diverges, and the walk comes home. In space it converges, and the walk escapes.
+
+\begin{figure}[ht]
+\centering\fig{ch04-radial-integral}
+\caption{The truncated radial integral $I_d(\epsilon)=\int_\epsilon^1 r^{d-3}\dd r$ behind the recurrence criterion. In dimension one it grows like $1/\epsilon-1$, in dimension two like $-\log\epsilon$, and in dimension three it stays below one. The plane is the borderline: the divergence there is only logarithmic.}
+\label{fig:v11-ch04-radial-integral}
+\end{figure}
+
 \begin{remark}[P\'olya's constant]
 For the simple walk on $\Z^3$, $\varphi(t)=\frac13(\cos t_1+\cos t_2+\cos t_3)$ is real, and Lemma~\ref{lem:greenfourier} with $r\to1$ gives
 \[
 \sum_{n\ge0}u_n=\frac1{(2\pi)^3}\int_{[-\pi,\pi]^3}\frac{\dd t}{1-\frac13(\cos t_1+\cos t_2+\cos t_3)}=1.5163\ldots,
 \]
 one of three ``triple integrals'' evaluated in closed form by G.~N.~Watson in 1939. Since $\sum_{n\ge0}u_n=\frac1{1-F}$ (Volume~4, Proposition~8.4), the
-probability of ever returning is $F=0.3405\ldots$: a random walker in three dimensions comes home only about one time in three. A numerical
-integration confirms both values.
+probability of ever returning is $F=0.3405\ldots$: a random walker in three dimensions comes home only about one time in three.
 \end{remark}
 
+Part (b) asks for a finite variance. In dimension $1$ that is more than needed: Chapter~2 (Exercise~\ref{ex:chungfuchs}) showed that mean $0$ is enough.
+
 \begin{think}
-Part (b) needs a finite variance only in dimension $2$. In dimension $1$, Chapter~2 (Exercise~\ref{ex:chungfuchs}) showed that a finite \emph{mean}
-$0$ is enough. Can a symmetric walk on $\Z$ be transient? The answer is yes, with heavy enough tails: see Exercise~\ref{ex:heavytail}.
+Take a symmetric walk on $\Z$ whose steps have no mean at all. Must it still come home?
 \end{think}
 
-\begin{figure}[ht]
-\centering\fig{ch04-lattice-jump}
-\caption{The distribution function of a four-step fair-sign walk after division by $\sqrt4$. At zero the jump has height $6/16$. A continuous approximation must differ from one side of the jump by at least $3/16$, regardless of how well it fits away from the jump.}
-\label{fig:v11-ch04-lattice-jump}
-\end{figure}
+No. Symmetry is not enough. If the jumps have heavy enough tails, $1-\varphi(t)$ near $0$ is of order $|t|^\alpha$ with $\alpha<1$, and then $\int|t|^{-\alpha}\dd t$ converges even on the line. The walk makes long jumps and loses its way home. Exercise~\ref{ex:heavytail} carries this out.
+
+\section{Workshop: where should a smooth curve cut a staircase?}\label{c4:sec:workshop}
+
+The chapter opened with a bad miss. For ten fair coins, $P(H\le5)=0.623$, and the bell curve said $0.5$. Berry--Esseen says such misses shrink like $n^{-1/2}$, and Proposition~\ref{prop:latticelower} says that for the coin they shrink no faster. Can we do better with the same bell curve, just by reading it at a better place?
+
+\emph{Small cases.} Keep ten coins, so $\mu=5$ and $\sigma=\sqrt{2.5}=1.581$. Compare two values of the staircase with the curve read at the same point:
+\begin{center}
+\small
+\begin{tabular}{r|rr}
+&exact&$\Phi\bigl(\frac{k-5}{1.581}\bigr)$\\\hline
+$P(H\le3)$&$0.172$&$0.103$\\
+$P(H\le5)$&$0.623$&$0.500$
+\end{tabular}
+\end{center}
+Both guesses are too low. The staircase is right-continuous, so $P(H\le k)$ includes the whole jump at $k$, and the curve, read at $k$, gets only part of it.
+
+\emph{A failed attempt.} Then read the curve one unit later, at $k+1$? For $P(H\le4)=0.377$ this reads $\Phi(0)=0.5$ again, now too high by $0.123$. Moving a whole step trades one error for the same error on the other side. The jump has to be split.
+
+\emph{The change of view.} The local limit theorem says how to split it. It says that one atom is close to the area of a strip of width $1$ under the bell curve:
+\[
+P(H=j)\approx\frac1\sigma\,\phi\Bigl(\frac{j-\mu}\sigma\Bigr)\approx\int_{j-1/2}^{j+1/2}\frac1\sigma\,\phi\Bigl(\frac{y-\mu}\sigma\Bigr)\dd y.
+\]
+The strips for $j=0,1,\dots,k$ fit together into the region to the left of $k+\frac12$. So the natural reading point is halfway between two steps:
+\[
+P(H\le k)\approx\Phi\Bigl(\frac{k+\frac12-\mu}\sigma\Bigr).
+\]
+This is the \emph{continuity correction}. Test it. For $k=5$ it gives $\Phi(0.316)=0.624$, against the exact $0.623$. For $k=3$ it gives $\Phi(-0.949)=0.171$, against $0.172$. With a hundred coins it gives $P(H\le50)\approx\Phi(0.1)=0.53983$, and the exact value is $0.53979$.
 
 \begin{figure}[ht]
-\centering\fig{ch04-radial-integral}
-\caption{The truncated radial integral $I_d(\epsilon)=\int_\epsilon^1 r^{d-3}\dd r$ underlying the recurrence criterion. In dimension one it grows as $1/\epsilon-1$, in dimension two as $-\log\epsilon$, and in dimension three it stays bounded by one.}
-\label{fig:v11-ch04-radial-integral}
+\centering\fig{c04-correction}
+\caption{Ten fair coins: the distribution function of the number of heads (staircase, dots at the values $P(H\le k)$), the bell curve read at $k$ (grey, dashed) and read at $k+\frac12$ (rust). The shifted curve passes almost exactly through the top corner of every step. The unshifted one cuts each jump near its middle.}
+\label{c4:fig:correction}
 \end{figure}
 
-\section{What we proved, and what comes next}
+Figure~\ref{c4:fig:correction} shows all the steps at once.
 
-The epigraph asked four questions. Lindeberg's condition is the right one: when no single summand matters, it is necessary as well as sufficient
-(Theorem~\ref{thm:feller}). The error in the distribution function is at most $3.1\rho/(\sigma^3\sqrt n)$ (Theorem~\ref{thm:berryesseen}), and for a
-lattice law nothing better than $n^{-1/2}$ is possible (Proposition~\ref{prop:latticelower}); the true constant lies between $0.4097$ and $0.4748$,
-which we quoted and did not prove. The approximation holds point by point for integer walks of span $1$ (Theorem~\ref{thm:llt}). And Fourier
-analysis decides the way home: every walk generating $\Z^d$ is transient in dimension $3$ or more, and every centred walk with finite variance is
-recurrent in dimensions $1$ and $2$ (Theorem~\ref{thm:recurrencefourier}). The multivariate theorem (Theorem~\ref{thm:multiclt}) gave Pearson's test,
-and Weldon's dice failed it.
+\emph{The clean argument at the centre.} Take $n$ even and $H$ the number of heads in $n$ fair tosses, so $\mu=\frac n2$ and $\sigma=\frac{\sqrt n}2$. By symmetry $P(H<\frac n2)=P(H>\frac n2)$, so
+\[
+P\Bigl(H\le\frac n2\Bigr)=\frac12+\frac12P\Bigl(H=\frac n2\Bigr).
+\]
+Theorem~\ref{thm:llt} gives $\sigma P(H=\frac n2)\to\phi(0)$, so the exact value is $\frac12+\frac{\phi(0)}{2\sigma}+o(n^{-1/2})$. The corrected curve gives $\Phi(\frac1{2\sigma})=\frac12+\frac{\phi(0)}{2\sigma}+O(n^{-3/2})$, by Taylor's formula, since $\phi'(0)=0$. The two agree to within $o(n^{-1/2})$. The uncorrected curve misses by about $\frac{\phi(0)}{2\sigma}=\frac{0.399}{\sqrt n}$, which is exactly the constant we saw in the opening table.
 
-All of this assumed a finite variance. Without it, Lindeberg's condition cannot even be written, and the limit, when there is one, need not be
-Gaussian. The next chapter finds every possible limit of sums of small independent pieces: the infinitely divisible laws, and among them the stable
-laws with their heavy tails.
+Over all $k$ the gain is large. The largest error of the corrected curve is $0.0027$ for ten coins, $0.00027$ for a hundred and $0.000027$ for a thousand. It falls like $1/n$, not like $n^{-1/2}$. Esseen's expansion for lattice laws proves this; it is in the book of Gnedenko and Kolmogorov, and we do not prove it here. The lesson is the one the local limit theorem teaches: for a lattice law, the bell curve is a curve of strips, and you should read it at the edge of a strip.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} A die has faces $2,4,6,8,10,12$. Roll it ten times, and estimate $P(S\le60)$ for the total $S$. The exact value is $0.2050$. The plain bell curve gives $0.177$, and the correction by half a unit gives $0.190$. Both are poor. Find the right correction.
+
+\textbf{Hint 1.} Which totals can occur? How far apart are two neighbouring steps of the staircase?
+
+\textbf{Hint 2.} The strips now have width $2$, the span of the law.
+
+\textbf{Solution.} Every total is even, so the staircase has steps at $\dots,58,60,62,\dots$ and is flat in between. Each atom is close to the area of a strip of width $2$ centred on it: this is the local limit theorem on the lattice $2\Z$, as in Exercise~\ref{ex:v11-ch04-span-two}. The strips up to $60$ end at $61$. With mean $70$ and variance $\frac{350}3$, so $\sigma=10.80$,
+\[
+P(S\le60)\approx\Phi\Bigl(\frac{61-70}{10.80}\Bigr)=\Phi(-0.833)=0.202,
+\]
+against the exact $0.205$. The correction is half the span, not half a unit.
+
+\section*{What this chapter prepares}
+
+The bell curve now comes with its limits. Lindeberg's condition is the right one: once no single summand matters, it is necessary as well as sufficient. The Berry--Esseen theorem bounds the error by a constant times $\rho/(\sigma^3\sqrt n)$, and the coin shows that $n^{-1/2}$ is the true rate. The local limit theorem goes down to single values. Read through Fourier analysis, the same formula decides whether a walk keeps coming home. In the line and the plane it does, when the steps are centred with finite variance. In space it returns only finitely often, and the simple walk returns at all only about one time in three.
+
+Everything here assumed a finite variance. Drop that, and averaging stops working. Take a hundred independent observations with density $1/(\pi(1+x^2))$. Their average falls outside $[-1,1]$ with probability exactly $\frac12$, the same as for one observation. The next question is what other laws a sum of many small independent pieces can have. Chapter~5 finds all of them: the Poisson law of rare events, the Cauchy law, and the stable laws with their heavy tails.
 
 \section{Exercises}
 
@@ -491,6 +711,26 @@ Let the i.i.d.\ steps $X_i$ take the values $1,-1$ with probabilities $p,1-p$, w
 For $d=1,2,3$, compute $I_d(\epsilon)=\int_\epsilon^1 r^{d-3}\dd r$, where $0<\epsilon<1$. Use the result to explain why the singularity $|t|^{-2}$ is integrable near the origin in dimension three but not in dimensions one and two.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c4:ex:twocells}
+(Two cells.) In Pearson's setting with $d=2$, write $p=p_1$, so that $N_2=n-N_1$ and $p_2=1-p$. Show that
+\[
+\chi^2=\frac{(N_1-np)^2}{np(1-p)},
+\]
+the square of a single standardised binomial count, and deduce $\chi^2\Rightarrow\chi^2_1$ from the one-dimensional central limit theorem. A die is rolled $60$ times and shows $15$ sixes. Compute $\chi^2$ for the cells ``six'' and ``not six'', and the approximate probability that a fair die does at least this badly.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c4:ex:planewalk}
+(The plane walk is two line walks.) Let $S_n=(A_n,B_n)$ be the simple walk on $\Z^2$, which moves one unit north, south, east or west with probability $\frac14$ each. Put $U_n=A_n+B_n$ and $V_n=A_n-B_n$. Show that $U$ and $V$ are independent simple walks on $\Z$, and deduce
+\[
+P(S_{2m}=0)=\Bigl(\binom{2m}m4^{-m}\Bigr)^2.
+\]
+Use the local limit theorem to show that this is $\frac1{\pi m}(1+o(1))$, compare with the exact value at $m=5$, and conclude that the walk is recurrent.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c4:ex:spans}
+(Spans.) Find the span of each of the face sets $\{1,4,7\}$, $\{0,2,5\}$ and $\{3,9,15\}$, and say on which lattice the sum of $n$ rolls lives. Then roll two ordinary dice: compare $P(S=7)$ with the Gaussian guess $\frac1\sigma\phi\bigl(\frac{7-\mu}\sigma\bigr)$ of Theorem~\ref{thm:llt}.
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:fellercounter}
@@ -529,6 +769,15 @@ Apply the span-one theorem to $B_i=(X_i+1)/2$ and use $S_n=2\sum_iB_i-n$.
 \end{hint}
 \begin{hint}{ex:v11-ch04-radial}
 In polar coordinates the volume element contributes a radial factor $r^{d-1}$.
+\end{hint}
+\begin{hint}{c4:ex:twocells}
+$N_2-np_2=-(N_1-np)$, and $\frac1p+\frac1{1-p}=\frac1{p(1-p)}$.
+\end{hint}
+\begin{hint}{c4:ex:planewalk}
+List the four steps in the coordinates $(U,V)$. For the asymptotics, apply Theorem~\ref{thm:llt} to the number of plus signs among $2m$ fair signs, as in Exercise~\ref{ex:binomialsharp}.
+\end{hint}
+\begin{hint}{c4:ex:spans}
+The span is the greatest common divisor of the differences of the faces. For two dice, $\mu=7$ and $\sigma^2=\frac{35}6$.
 \end{hint}
 
 \section{Solutions}
@@ -658,6 +907,37 @@ I_2(\epsilon)=-\log\epsilon,\qquad
 I_3(\epsilon)=1-\epsilon.
 \]
 The first two tend to infinity as $\epsilon\downarrow0$, whereas the third tends to $1$. In $d$ dimensions, integration of a radial function over a ball is a positive constant (the surface measure of the unit sphere) times $\int_0^1f(r)r^{d-1}\dd r$. For $f(r)=r^{-2}$ this is the displayed integral. Thus the singularity is integrable in dimension three and not in dimensions one or two, exactly the distinction used in Theorem~\ref{thm:recurrencefourier}.
+\end{solution}
+
+\begin{solution}{c4:ex:twocells}
+\idea With two cells the counts are tied by $N_1+N_2=n$, so there is only one free count, and $\chi^2$ is its square in standard units.
+\writeup Since $N_2-n(1-p)=n-N_1-n+np=-(N_1-np)$,
+\[
+\chi^2=(N_1-np)^2\Bigl(\frac1{np}+\frac1{n(1-p)}\Bigr)=\frac{(N_1-np)^2}{np(1-p)}.
+\]
+$N_1$ is a sum of $n$ independent Bernoulli$(p)$ variables, so $Z_n=(N_1-np)/\sqrt{np(1-p)}\Rightarrow N(0,1)$. The map $z\mapsto z^2$ is continuous, so $\chi^2=Z_n^2\Rightarrow Z^2$ with $Z\sim N(0,1)$, which is the law $\chi^2_1$.
+
+For the die, $n=60$ and $p=\frac16$, so $np=10$ and $np(1-p)=\frac{25}3$. Then $\chi^2=\frac{25}{25/3}=3$. Equivalently $Z=\sqrt3=1.73$, and
+\[
+P(\chi^2_1\ge3)=P(|Z|\ge\sqrt3)=2\bigl(1-\Phi(1.732)\bigr)=0.083.
+\]
+A fair die does at least this badly about one time in twelve. That is no strong evidence of a loaded die.
+\end{solution}
+
+\begin{solution}{c4:ex:planewalk}
+\idea Turning the square lattice by $45^\circ$ makes each step move both new coordinates by $\pm1$, independently.
+\writeup The steps east, west, north and south change $(A,B)$ by $(1,0)$, $(-1,0)$, $(0,1)$, $(0,-1)$. They change $(U,V)$ by $(1,1)$, $(-1,-1)$, $(1,-1)$, $(-1,1)$. Each of these four pairs has probability $\frac14$, so the step of $U$ and the step of $V$ are independent fair signs. Different steps are independent, so $U$ and $V$ are independent simple walks on $\Z$. Since $S_{2m}=0$ exactly when $U_{2m}=V_{2m}=0$,
+\[
+P(S_{2m}=0)=P(U_{2m}=0)P(V_{2m}=0)=\Bigl(\binom{2m}m4^{-m}\Bigr)^2.
+\]
+For the asymptotics, $U_{2m}=0$ means that $m$ of $2m$ fair signs are plus. The number of plus signs is a sum of $2m$ Bernoulli$(\frac12)$ variables, with span $1$, mean $m$ and standard deviation $\sqrt{2m}/2=\sqrt{m/2}$. Theorem~\ref{thm:llt} at the mean gives $\sqrt{m/2}\,P(U_{2m}=0)\to\phi(0)=\frac1{\sqrt{2\pi}}$, so $P(U_{2m}=0)=\frac1{\sqrt{\pi m}}(1+o(1))$ and $P(S_{2m}=0)=\frac1{\pi m}(1+o(1))$. At $m=5$ the exact value is $(252/1024)^2=0.0606$, and $\frac1{5\pi}=0.0637$. Finally $\sum_m\frac1{\pi m}=\infty$, so $\sum_nP(S_n=0)=\infty$, and the walk is recurrent by the criterion recalled at the start of the chapter.
+\end{solution}
+
+\begin{solution}{c4:ex:spans}
+\idea The span is the step of the smallest lattice the law lives on, after a shift.
+\writeup For $\{1,4,7\}$ the differences are $3$ and $6$, so the span is $3$; the faces lie in $1+3\Z$, and the sum of $n$ rolls lies in $n+3\Z$. For $\{0,2,5\}$ the differences $2$, $5$ and $3$ have greatest common divisor $1$, so the span is $1$, and Theorem~\ref{thm:llt} applies as it stands. For $\{3,9,15\}$ the differences are $6$ and $12$, so the span is $6$; the faces lie in $3+6\Z$, and the sum lies in $3n+6\Z$.
+
+Two ordinary dice give $P(S=7)=\frac6{36}=0.1667$. With $\mu=7$ and $\sigma=\sqrt{35/6}=2.415$, the Gaussian guess is $\phi(0)/2.415=0.3989/2.415=0.1652$. With only two summands the guess is already within one per cent.
 \end{solution}
 
 \section*{Sources and further reading}

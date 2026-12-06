@@ -5,13 +5,43 @@ the year when claims are twice the average, the code word that the noise turns i
 How small are their probabilities? Exponentially small, and the exponent is an entropy.
 \end{center}
 
-Suppose a fair coin is tossed a thousand times. The law of large numbers says that the proportion of heads is usually close to $1/2$. The central limit theorem describes deviations of size about $1/\sqrt{1000}$. But what if we ask for at least $600$ heads? That is a fixed displacement of the average from its mean, not a fluctuation on the central-limit scale.
+Toss a fair coin ten times. Eight or more heads happens in
+\[
+\binom{10}{8}+\binom{10}{9}+\binom{10}{10}=45+10+1=56
+\]
+of the $1024$ equally likely sequences. Its probability is $56/1024\approx0.055$, about one evening in eighteen.
 
-The useful quantity is the logarithm of the probability divided by the number of trials. Cram\'er's theorem says that this quantity has a limit under an exponential-moment condition. Its proof uses an idea introduced by Fredrik Esscher in insurance mathematics in 1932: give large observations more weight until the rare average becomes typical. The change of probability costs an exponential factor. Cram\'er's 1937 conference paper, published in 1938, turned this idea into a limit theorem.
+Now ask for the same proportion from twice as many tosses: sixteen or more heads out of twenty.
 
-Sanov's 1957 theorem applies the same question to an entire histogram. For a finite alphabet its rate is relative entropy, the difference between the information cost of the observed frequencies and that of the original law. We can prove this by counting words with prescribed frequencies.
+\begin{think}
+Ten tosses gave $0.055$. Guess the probability of at least $16$ heads in $20$ tosses before you read on. Is it half as large? A tenth? The square of $0.055$?
+\end{think}
 
-Varadhan's work in the 1960s developed a general theory of large deviations. Here the sample-mean version gives a direct route to a model of a magnet: the same exponential competition between probability and energy produces a change in the most likely magnetization. On the way, we find the typical shape of a conditioned rare event and the error exponent of a statistical test.
+Count again. The sequences with $16$, $17$, $18$, $19$ or $20$ heads number $4845+1140+190+20+1=6196$, out of $2^{20}=1\,048\,576$. The probability is $0.0059$. That is ten times smaller, and close to the square $0.055^2=0.0030$: it is about twice the square. Doubling the number of tosses roughly squares the probability. A quantity that squares when $n$ doubles is an exponential in $n$, so the natural thing to measure is
+\[
+-\frac1n\ln P(S_n\ge0.8n),
+\]
+where $S_n$ is the number of heads. Figure~\ref{c7:fig:coin-exponent} computes it exactly for every $n$ up to $400$ that is a multiple of $5$. It falls from $0.335$ at $n=5$ to $0.200$ at $n=400$, and it is settling on
+\[
+I(0.8)=0.8\ln\frac{0.8}{0.5}+0.2\ln\frac{0.2}{0.5}=0.1927.
+\]
+That number is a relative entropy. It compares the coin we would need, one with heads probability $0.8$, with the coin we have.
+
+\begin{figure}[ht]
+\centering\fig{c07-coin-exponent}
+\caption{For a fair coin, $-\frac1n\ln P(S_n\ge0.8n)$ computed from exact binomial sums, $n=5,10,\dots,400$. The points approach $I(0.8)=0.1927$ from above. The approach is slow, because the probability carries a factor of order $n^{-1/2}$ in front of the exponential, and $\frac1n\ln n$ shrinks slowly.}
+\label{c7:fig:coin-exponent}
+\end{figure}
+
+The central limit theorem does not see this number. It treats $S_n$ as Gaussian with mean $n/2$ and variance $n/4$, which predicts the exponent $\frac{(0.3)^2}{2\cdot0.25}=0.18$ instead of $0.1927$. The difference looks small. At $n=400$ it is a factor of about $80$: the Gaussian guess is $1.8\times10^{-33}$, and the truth is $2.2\times10^{-35}$. The central limit theorem describes deviations of size $\sqrt n$. Eighty heads in a hundred tosses is a deviation of size $n$, and that needs its own theory.
+
+This chapter builds that theory. Cram\'er's theorem finds the exponent for the average of any independent, identically distributed variables with exponential moments. Its proof uses an idea that Fredrik Esscher introduced in insurance mathematics in 1932: give large observations more weight until the rare average becomes typical, and pay for the change with an exponential factor. Harald Cram\'er presented the limit theorem at a conference in Geneva in 1937, and it was published in 1938. Ivan Sanov's theorem of 1957 asks the same question of a whole histogram, and there the exponent is a relative entropy, found by counting words.
+
+% PORTRAIT: Harald Cramér — proved the large deviation theorem for sample means in 1937–38, with insurance risk in mind.
+
+Three uses follow. Given that a rare event happened, we find what it looked like: each observation behaves as if drawn from a tilted law. We find how many observations tell two coins apart. And we watch a model magnet choose a direction below a critical temperature, by the same competition between probability and energy. S.~R.~S.~Varadhan shaped the general theory in the 1960s, and it brought him the Abel Prize in 2007. We keep to sample means and finite alphabets, where every proof fits on a page.
+
+% PORTRAIT: S. R. S. Varadhan — built the general theory of large deviations; Abel Prize 2007.
 
 \begin{reminder}[from Volume 4]
 Volume~4, Chapter~4, derives the exponential upper bound for sums of independent fair Bernoulli variables by applying Markov's inequality to $e^{\lambda S_n}$. It does not prove the matching logarithmic limit for Bernoulli$(p)$. This chapter proves it: for $0<p<a<1$ and $S_n$ a sum of $n$ independent Bernoulli$(p)$ variables,
@@ -22,35 +52,66 @@ numbers holds for i.i.d.\ variables with finite variance (Volume~1, Chapter~10).
 
 \section{Cram\'er's theorem}
 
-Let $X$ be a real random variable with law $\mu$, not almost surely constant, and assume throughout this section that
+The upper bound comes first, and it is one line of Markov's inequality with a free parameter. Here it is on the opening coin.
+
+\begin{examplex}[Markov's inequality, tuned]\label{c7:ex:tuned}
+Let $S_{10}$ be the number of heads in ten fair tosses. For any $\theta\ge0$, the event $S_{10}\ge8$ is the event $e^{\theta S_{10}}\ge e^{8\theta}$. Markov's inequality and independence give
+\[
+P(S_{10}\ge8)\le e^{-8\theta}\,\mathbb Ee^{\theta S_{10}}=e^{-8\theta}\Bigl(\frac{1+e^\theta}2\Bigr)^{10}=\Bigl(e^{-0.8\theta}\,\frac{1+e^\theta}2\Bigr)^{10}.
+\]
+At $\theta=0$ the bound is $1$, which says nothing. At $\theta=1$ it is $0.165$. To find the best $\theta$, minimise the logarithm of the bracket, $-0.8\theta+\ln(1+e^\theta)-\ln2$. Its derivative is $-0.8+\frac{e^\theta}{1+e^\theta}$, which vanishes when $e^\theta=4$. There the bracket is $4^{-0.8}\cdot\frac52=0.8247$, and the bound is
+\[
+P(S_{10}\ge8)\le0.8247^{10}=0.1455=e^{-10\times0.1927}.
+\]
+The true value is $0.0547$. The bound is off by a factor of $2.7$, but its exponent is the number $I(0.8)$ of Figure~\ref{c7:fig:coin-exponent}. Notice what $e^\theta=4$ means: $\frac{e^\theta}{1+e^\theta}=0.8$. The best tilt is the one that makes heads have probability $0.8$.
+\end{examplex}
+
+The rest of the theory generalises that computation. Let $X$ be a real random variable with law $\mu$, not almost surely constant, and assume throughout this section that
 \begin{equation}\label{eq:cramercond}
 \Lambda(\theta)=\log\mathbb Ee^{\theta X}<\infty\qquad\text{for every }\theta\in\R.
 \end{equation}
-This holds for bounded, Gaussian and Poisson variables. The exponential law used in an example below has a moment generating function finite only for $\theta<1$; the general theorem here assumes finiteness everywhere. Exercise~\ref{ex:heavyld} shows what can go wrong without positive exponential moments. Let $m=\mathbb EX$, and let $L<M$ be the essential
-infimum and supremum of $X$ (possibly infinite). For each $\theta$, the \emph{tilted law} is $\mu_\theta(\dd x)=e^{\theta x-\Lambda(\theta)}\mu(\dd x)$: Esscher's trick.
+Bounded, Gaussian and Poisson variables satisfy this. The exponential law does not: its moment generating function is finite only for $\theta<1$. We still use it in examples, and Exercise~\ref{ex:ratefns} checks that the upper bound survives. Exercise~\ref{ex:heavyld} and the workshop at the end of the chapter show what goes wrong with no positive exponential moment at all.
+
+Let $m=\mathbb EX$, and let $L<M$ be the essential infimum and supremum of $X$, possibly infinite. For each $\theta$, the \emph{tilted law} is
+\[
+\mu_\theta(\dd x)=e^{\theta x-\Lambda(\theta)}\mu(\dd x).
+\]
+This is Esscher's trick. The factor $e^{\theta x}$ favours large values when $\theta>0$, and $e^{-\Lambda(\theta)}$ makes the total mass $1$. In the example, $\mu$ is the fair coin on $\{0,1\}$, and $\mu_\theta$ gives heads the weight $\frac{e^\theta}{1+e^\theta}$. Figure~\ref{fig:v11-ch07-tilt-coin} shows the smallest case, one toss tilted to mean $3/4$.
+
+\begin{figure}[ht]
+\centering\fig{ch07-tilt-coin}
+\caption{Tilting a fair Bernoulli law to mean $3/4$ multiplies the odds of heads by $e^\theta=3$. Under the new law, the old rare mean is typical. The exponential cost per observation is $D(3/4\,\|\,1/2)$.}
+\label{fig:v11-ch07-tilt-coin}
+\end{figure}
+
+The function $\Lambda$ is the \emph{cumulant generating function}. Its two derivatives are the mean and the variance of the tilted law, and that is all we need from it.
 
 \begin{lemma}[the cumulant generating function]\label{lem:Lambda}
 $\Lambda$ is $C^\infty$, $\Lambda'(\theta)$ is the mean of $\mu_\theta$ and $\Lambda''(\theta)>0$ its variance. The map $\Lambda'$ is an increasing bijection from $\R$ onto $(L,M)$.
 \end{lemma}
 \begin{proof}
-For $|\theta'-\theta|\le1$ and $k\ge0$, $|x|^ke^{\theta'x}\le C_k\bigl(e^{(\theta+2)x}+e^{(\theta-2)x}\bigr)$, an integrable bound, so we may differentiate $\mathbb Ee^{\theta X}$ under the
-expectation as often as we like. Then $\Lambda'=\mathbb E[Xe^{\theta X}]/\mathbb Ee^{\theta X}$ is the mean of $\mu_\theta$, and $\Lambda''$ is its variance, positive since $\mu_\theta$ has the same null sets as
-$\mu$ and is not a point mass. So $\Lambda'$ is continuous and strictly increasing, and its values lie in $(L,M)$, as means of laws carried by $[L,M]$ that are not point masses at
-an endpoint.
+\emph{Smoothness.} For $|\theta'-\theta|\le1$ and $k\ge0$, $|x|^ke^{\theta'x}\le C_k\bigl(e^{(\theta+2)x}+e^{(\theta-2)x}\bigr)$, an integrable bound. So we may differentiate $\mathbb Ee^{\theta X}$ under the expectation as often as we like.
 
-It remains to see that $\Lambda'(\theta)\to M$ as $\theta\to\infty$ (the limit at $-\infty$ is symmetric). Let $b<b'<M$. Then
+\emph{Mean and variance.} Then $\Lambda'=\mathbb E[Xe^{\theta X}]/\mathbb Ee^{\theta X}$, which is the mean of $\mu_\theta$, and $\Lambda''$ is its variance. The variance is positive because $\mu_\theta$ has the same null sets as $\mu$, so it is not a point mass. Hence $\Lambda'$ is continuous and strictly increasing. Its values lie in $(L,M)$, because they are means of laws carried by $[L,M]$ that are not point masses at an endpoint.
+
+\emph{The range.} It remains to see that $\Lambda'(\theta)\to M$ as $\theta\to\infty$; the limit at $-\infty$ is the mirror image. Let $b<b'<M$. Then
 \[
 \Lambda'(\theta)-b'=\frac{\mathbb E[(X-b')e^{\theta X}]}{\mathbb Ee^{\theta X}}\ge-\frac{\mathbb E[(b'-X)^+e^{\theta X}]}{\mathbb Ee^{\theta X}}.
 \]
-Split the numerator on the right. On $\{b\le X<b'\}$, $(b'-X)^+\le b'-b$, which contributes at most $b'-b$ to the ratio. On $\{X<b\}$, $e^{\theta X}\le e^{\theta b}$ for $\theta>0$,
-while $\mathbb Ee^{\theta X}\ge e^{\theta b'}P(X>b')$ with $P(X>b')>0$; that part of the ratio is at most $e^{-\theta(b'-b)}\mathbb E|b'-X|/P(X>b')\to0$. So
-$\liminf_{\theta\to\infty}\Lambda'(\theta)\ge b$, for every $b<M$.
+Split the numerator on the right in two. On $\{b\le X<b'\}$, $(b'-X)^+\le b'-b$, which contributes at most $b'-b$ to the ratio. On $\{X<b\}$, $e^{\theta X}\le e^{\theta b}$ for $\theta>0$, while $\mathbb Ee^{\theta X}\ge e^{\theta b'}P(X>b')$ with $P(X>b')>0$. So that part of the ratio is at most $e^{-\theta(b'-b)}\mathbb E|b'-X|/P(X>b')$, which tends to $0$. Therefore $\liminf_{\theta\to\infty}\Lambda'(\theta)\ge b$, for every $b<M$.
 \end{proof}
 
-The \emph{rate function} is the Legendre transform
+In the tuned example, the best $\theta$ was the one where the tilted mean $\Lambda'(\theta)$ equals the target $0.8$. The bound was $e^{-n(\theta x-\Lambda(\theta))}$ at that $\theta$. So the exponent is the largest value of $\theta x-\Lambda(\theta)$. That is the definition. The \emph{rate function} is the Legendre transform
 \[
 \Lambda^*(x)=\sup_{\theta\in\R}\bigl(\theta x-\Lambda(\theta)\bigr)\in[0,\infty].
 \]
+Figure~\ref{c7:fig:legendre} is the picture to keep. Draw the convex graph of $\Lambda$ and the line of slope $x$ through the origin. The rate $\Lambda^*(x)$ is the largest height of the line above the graph, and it is reached where the tangent to the graph has slope $x$.
+
+\begin{figure}[ht]
+\centering\fig{c07-legendre}
+\caption{The Legendre transform for the fair coin on $\{0,1\}$, where $\Lambda(\theta)=\ln\frac{1+e^\theta}2$. The line $0.8\,\theta$ rises above the graph of $\Lambda$ for $\theta>0$. The gap is largest at $\theta=\ln4$, where the tangent (dashed) is parallel to the line, and the largest gap is $\Lambda^*(0.8)=0.1927$.}
+\label{c7:fig:legendre}
+\end{figure}
 
 \begin{lemma}[the rate function]\label{lem:ratefn}
 \begin{enumerate}[label=(\roman*)]
@@ -62,22 +123,50 @@ $(\Lambda^*)'(x)=\theta_x$; it decreases on $(L,m]$ and increases on $[m,M)$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(i) A supremum of affine functions of $x$ is convex and lower semicontinuous; $\theta=0$ gives $\Lambda^*\ge0$. By Jensen, $\Lambda(\theta)\ge\theta m$, so $\theta m-\Lambda(\theta)\le0$ and $\Lambda^*(m)=0$.
-(ii) If $x\ge m$ and $\theta<0$, then $\theta x-\Lambda(\theta)\le\theta x-\theta m\le0$, which does not beat $\theta=0$. (iii) The function $\theta\mapsto\theta x-\Lambda(\theta)$ is concave with
-derivative $x-\Lambda'(\theta)$, which vanishes at $\theta_x$, so the maximum is there. By the inverse function theorem $x\mapsto\theta_x$ is $C^1$, and differentiating
-$\theta_xx-\Lambda(\theta_x)$ gives $\theta_x+(x-\Lambda'(\theta_x))\theta_x'=\theta_x$, negative for $x<m=\Lambda'(0)$ and positive for $x>m$. (iv) If $x>M$, then $\Lambda(\theta)\le\theta M$ for $\theta>0$
-and $\theta x-\Lambda(\theta)\ge\theta(x-M)\to\infty$; similarly below $L$.
+(i) A supremum of affine functions of $x$ is convex and lower semicontinuous. The choice $\theta=0$ gives $\Lambda^*\ge0$. By Jensen's inequality, $\Lambda(\theta)\ge\theta m$, so $\theta m-\Lambda(\theta)\le0$ for every $\theta$ and $\Lambda^*(m)=0$.
+
+(ii) If $x\ge m$ and $\theta<0$, then $\theta x-\Lambda(\theta)\le\theta x-\theta m\le0$, which does not beat $\theta=0$. The case $x\le m$ is the same with signs reversed.
+
+(iii) The function $\theta\mapsto\theta x-\Lambda(\theta)$ is concave with derivative $x-\Lambda'(\theta)$, which vanishes at $\theta_x$. So the maximum is there. By the inverse function theorem, $x\mapsto\theta_x$ is $C^1$, and differentiating $\theta_xx-\Lambda(\theta_x)$ gives
+\[
+\theta_x+(x-\Lambda'(\theta_x))\theta_x'=\theta_x.
+\]
+This is negative for $x<m=\Lambda'(0)$ and positive for $x>m$.
+
+(iv) If $x>M$, then $\Lambda(\theta)\le\theta M$ for $\theta>0$, and $\theta x-\Lambda(\theta)\ge\theta(x-M)\to\infty$. Below $L$ it is the same.
 \end{proof}
 
-Four rate functions to keep in mind (Exercise~\ref{ex:ratefns}): $\frac{x^2}2$ for $N(0,1)$; $x\log\frac x\lambda-x+\lambda$ for Poisson$(\lambda)$; $x-1-\log x$ for the exponential law
-of mean $1$; and $I_p(x)$ for Bernoulli$(p)$. Figure~\ref{fig:ratefns} compares three of them with the same mean and variance: they agree near the mean,
-where the central limit theorem rules, and nowhere else.
+Check (iii) on the coin. For $x=0.8$, $\theta_x=\ln4$ and $\Lambda(\ln4)=\ln\frac52$, so $\Lambda^*(0.8)=0.8\ln4-\ln2.5=0.1927$, the number of the opening.
+
+Four rate functions are worth knowing by heart (Exercise~\ref{ex:ratefns}): $\frac{x^2}2$ for $N(0,1)$; $x\log\frac x\lambda-x+\lambda$ for Poisson$(\lambda)$; $x-1-\log x$ for the exponential law of mean $1$; and $I_p(x)$ for Bernoulli$(p)$. Figure~\ref{fig:ratefns} compares three of them with the same mean and variance. They agree near the mean, where the central limit theorem rules, and nowhere else.
 
 \begin{figure}[ht]
 \centering\fig{ch07-ratefns}
 \caption{Rate functions of three laws with mean $1$ and variance $1$: Gaussian $\frac{(x-1)^2}2$, Poisson$(1)$ $x\log x-x+1$, exponential $x-1-\log x$. All have curvature $1$
-at the mean, as the central limit theorem demands, but their tails differ: the exponential law makes large values cheap, the Poisson law makes them expensive.}
+at the mean, as the central limit theorem demands. Away from the mean they part. Above it, large values are cheapest for the exponential law and dearest for the Gaussian, with the Poisson law in between. Below it the order is reversed, and the exponential law cannot go below $0$ at all.}
 \label{fig:ratefns}
+\end{figure}
+
+The upper bound of the tuned example holds for every $n$. The lower bound needs a second idea, and the coin shows it too.
+
+\begin{examplex}[the rare event, made typical]\label{c7:ex:madetypical}
+Toss ten coins with heads probability $0.8$ instead of $0.5$. This is the tilted law with $e^\theta=4$. Under it, eight or more heads is no longer rare: its probability is $0.678$. Now compare the two coins one sequence at a time. A sequence with $k$ heads has probability $2^{-10}$ under the fair coin and $0.8^k0.2^{10-k}$ under the tilted coin. The ratio is
+\[
+\frac{2^{-10}}{0.8^k\,0.2^{10-k}}=\begin{cases}0.1455&k=8,\\ 0.0364&k=9,\\ 0.0091&k=10.\end{cases}
+\]
+At $k=8$, the boundary of the event, the ratio is exactly $e^{-10\Lambda^*(0.8)}$. Each further head divides it by $4$. The fair probability of a sequence is its tilted probability times this ratio. Under the tilted coin, $S=8$, $9$, $10$ have probabilities $0.302$, $0.268$ and $0.107$. So
+\[
+P(S_{10}\ge8)=0.1455\times0.302+0.0364\times0.268+0.0091\times0.107=0.0547,
+\]
+the value we counted before. In general, on the window of averages between $x$ and $x+\delta$ the ratio is at least $e^{-n\Lambda^*(x)-n\theta\delta}$, and the tilted law gives that window a probability that does not go to zero. A ratio of size $e^{-n\Lambda^*(x)}$ times a probability of fixed size: that is the whole lower bound.
+\end{examplex}
+
+Figure~\ref{c7:fig:tilt-histogram} shows the same change for twenty tosses. Under the fair coin, the event $S_{20}\ge16$ sits far in the right tail. Under the tilted coin, it holds most of the mass.
+
+\begin{figure}[ht]
+\centering\fig{c07-tilt-histogram}
+\caption{The number of heads in $20$ tosses: fair coin (left bars) and tilted coin with $p=0.8$ (right bars). Darker bars are the event of at least $16$ heads. It has probability $0.0059$ under the fair coin and $0.63$ under the tilted one. The lower bound in Cram\'er's theorem pays for the switch with the likelihood ratio on that event.}
+\label{c7:fig:tilt-histogram}
 \end{figure}
 
 \begin{theorem}[Cram\'er]\label{thm:cramerR}
@@ -90,44 +179,53 @@ Let $X_1,X_2,\dots$ be i.i.d.\ copies of $X$, satisfying~\eqref{eq:cramercond}, 
 In particular $\frac1n\log P(S_n\ge na)\to-\Lambda^*(a)$ for $m<a<M$.
 \end{theorem}
 \begin{proof}
-(a) For $\theta\ge0$, Markov's inequality gives $P(S_n\ge nx)\le e^{-n\theta x}\mathbb Ee^{\theta S_n}=e^{-n(\theta x-\Lambda(\theta))}$. Take the infimum over $\theta\ge0$ and use
-Lemma~\ref{lem:ratefn}(ii). The lower tail is the same with $\theta\le0$.
+(a) This is the tuned example in general. For $\theta\ge0$, Markov's inequality gives
+\[
+P(S_n\ge nx)\le e^{-n\theta x}\mathbb Ee^{\theta S_n}=e^{-n(\theta x-\Lambda(\theta))}.
+\]
+Take the infimum over $\theta\ge0$ and use Lemma~\ref{lem:ratefn}(ii). The lower tail is the same with $\theta\le0$.
 
-(b) If $m\in F$ there is nothing to prove. Otherwise let $x_+$ be the smallest point of $F$ above $m$ and $x_-$ the largest below (if they exist; $F$ is closed). Then
-$P(S_n/n\in F)\le P(S_n\ge nx_+)+P(S_n\le nx_-)\le2e^{-n\min(\Lambda^*(x_+),\Lambda^*(x_-))}$ by (a), and this minimum is $\inf_F\Lambda^*$, because $\Lambda^*$, convex with minimum
-$0$ at $m$, is non-decreasing on $[m,\infty)$ and non-increasing on $(-\infty,m]$.
+(b) If $m\in F$, then $\inf_F\Lambda^*=0$ and there is nothing to prove. Otherwise let $x_+$ be the smallest point of $F$ above $m$ and $x_-$ the largest point below $m$, when they exist; they exist as soon as $F$ has points on that side, because $F$ is closed. By (a),
+\[
+P(S_n/n\in F)\le P(S_n\ge nx_+)+P(S_n\le nx_-)\le2e^{-n\min(\Lambda^*(x_+),\Lambda^*(x_-))},
+\]
+with a missing point simply left out. This minimum is $\inf_F\Lambda^*$, because $\Lambda^*$ is convex with minimum $0$ at $m$, so it is non-decreasing on $[m,\infty)$ and non-increasing on $(-\infty,m]$. The factor $2$ disappears in $\frac1n\log$.
 
 (c) It suffices to show that for every $x\in G$ with $\Lambda^*(x)<\infty$ and every small $\delta>0$,
 \begin{equation}\label{eq:locallower}
 \liminf_{n\to\infty}\frac1n\log P\Bigl(\Bigl|\frac{S_n}n-x\Bigr|<\delta\Bigr)\ge-\Lambda^*(x).
 \end{equation}
-First let $x\in(L,M)$ and $\theta=\theta_x$. Under the product of tilted laws $\mu_\theta^{\otimes n}$, the density of $\mu^{\otimes n}$ is $e^{-\theta(x_1+\dots+x_n)+n\Lambda(\theta)}$. On the event
-$|S_n/n-x|<\delta$ this density is at least $e^{-n(\theta x-\Lambda(\theta))-n|\theta|\delta}$, so
+
+\emph{Interior points.} First let $x\in(L,M)$ and $\theta=\theta_x$. Under the product of tilted laws $\mu_\theta^{\otimes n}$, the density of $\mu^{\otimes n}$ is $e^{-\theta(x_1+\dots+x_n)+n\Lambda(\theta)}$. On the event $|S_n/n-x|<\delta$ this density is at least $e^{-n(\theta x-\Lambda(\theta))-n|\theta|\delta}$. So
 \[
 P\Bigl(\Bigl|\frac{S_n}n-x\Bigr|<\delta\Bigr)\ge e^{-n\Lambda^*(x)-n|\theta|\delta}\,P_\theta\Bigl(\Bigl|\frac{S_n}n-x\Bigr|<\delta\Bigr),
 \]
-where under $P_\theta$ the $X_i$ are i.i.d.\ with law $\mu_\theta$, of mean $x$ and finite variance. By the weak law the last probability tends to $1$, so the $\liminf$ in~\eqref{eq:locallower}
-is at least $-\Lambda^*(x)-|\theta|\delta$. The probability decreases when $\delta$ decreases, so the same bound holds with any $\delta'<\delta$ in place of $\delta$ on the right; let
-$\delta'\to0$.
+where under $P_\theta$ the $X_i$ are i.i.d.\ with law $\mu_\theta$, of mean $x$ and finite variance. By the weak law the last probability tends to $1$. So the $\liminf$ in~\eqref{eq:locallower} is at least $-\Lambda^*(x)-|\theta|\delta$. The probability on the left decreases when $\delta$ decreases, so the same bound holds with any $\delta'<\delta$ in place of $\delta$ on the right. Let $\delta'\to0$.
 
-If $x\notin(L,M)$ but $\Lambda^*(x)<\infty$, then $x$ is a finite endpoint, say $x=M$. For $0\le t<1$ the point $x_t=tM+(1-t)m$ lies in $(m,M)$, and by convexity
-$\Lambda^*(x_t)\le t\Lambda^*(M)\le\Lambda^*(M)$. For $t$ close to $1$, $(x_t-\delta',x_t+\delta')\subseteq(x-\delta,x+\delta)$ for a small $\delta'$, and the first case applies at $x_t$.
+\emph{Endpoints.} If $x\notin(L,M)$ but $\Lambda^*(x)<\infty$, then $x$ is a finite endpoint, say $x=M$. For $0\le t<1$ the point $x_t=tM+(1-t)m$ lies in $(m,M)$, and by convexity $\Lambda^*(x_t)\le t\Lambda^*(M)\le\Lambda^*(M)$. For $t$ close to $1$, $(x_t-\delta',x_t+\delta')\subseteq(x-\delta,x+\delta)$ for a small $\delta'$, and the interior case applies at $x_t$.
 
-Finally, for $m<a<M$, apply (b) to $[a,\infty)$ and (c) to $(a,\infty)$; both infima equal $\Lambda^*(a)$, by monotonicity and continuity of $\Lambda^*$ on $(L,M)$.
+\emph{The tail.} Finally, for $m<a<M$, apply (b) to $[a,\infty)$ and (c) to $(a,\infty)$. Both infima equal $\Lambda^*(a)$, because $\Lambda^*$ is increasing and continuous on $[m,M)$.
 \end{proof}
 
-The proof of (c) is the heart of the subject. To see a rare event, \emph{change the law} so that it becomes typical, here by tilting until the mean is $x$; the cost of the
-change is the exponential of the relative entropy between the two laws, which is exactly $n\Lambda^*(x)$ (Exercise~\ref{ex:tiltentropy}). This suggests an algorithm, \emph{importance sampling}: sample under the tilted law and multiply the event indicator by the likelihood ratio. The expectation is unchanged. A suitable tilt can greatly reduce the variance for rare-event estimation, although a sample size or accuracy guarantee needs a separate variance calculation.
+The proof of (c) is the heart of the subject. To see a rare event, \emph{change the law} so that it becomes typical, here by tilting until the mean is $x$. The change costs a factor $e^{-n\Lambda^*(x)}$, and $n\Lambda^*(x)$ is exactly the relative entropy of the $n$ tilted coordinates with respect to the original ones (Exercise~\ref{ex:tiltentropy}). The same idea is an algorithm, \emph{importance sampling}. To estimate a rare probability by simulation, sample under the tilted law and multiply the event indicator by the likelihood ratio. The expectation is unchanged. A good tilt can make the variance far smaller than plain sampling. How much smaller takes its own variance calculation, and Exercise~\ref{c7:ex:importance} does it for the coin: $200$ tilted samples do the work of $17\,000$ plain ones.
 
-How good is the exponent alone? Cram\'er's 1938 paper already contained a sharper expansion; in the following form the result is due to Bahadur and Ranga Rao
-(1960): for a nonlattice law, an interior threshold $m<a<M$, and a moment generating function finite in a neighbourhood of the positive tilt $\theta_a$, the quoted asymptotic is
+How good is the exponent alone? The next example measures it on a question that insurers actually ask.
+
+\begin{examplex}[a hundred claims]\label{c7:ex:claims}
+An insurer faces $100$ independent claims, each exponential with mean $1$. How likely is a total above $200$, twice the expected total? The sum of $100$ such claims has a gamma law, so the probability can be computed exactly: it is $1.84\times10^{-15}$. Now compare three estimates.
+\begin{itemize}
+\item \emph{Cram\'er's bound.} For the exponential law, $\Lambda(\theta)=-\ln(1-\theta)$ for $\theta<1$. The tilt that moves the mean to $2$ solves $\frac1{1-\theta}=2$, so $\theta=\frac12$, and $\Lambda^*(2)=2\cdot\frac12-\ln2=1-\ln2=0.3069$. The bound is $e^{-100\times0.3069}=4.7\times10^{-14}$. It is $25$ times too large, but safe.
+\item \emph{The central limit theorem.} The total has mean $100$ and standard deviation $10$, so a total of $200$ is ten standard deviations up. The Gaussian estimate is $1-\Phi(10)=7.6\times10^{-24}$. It is wrong by a factor of $10^8$, and on the dangerous side.
+\item \emph{A sharper formula.} The estimate $1.88\times10^{-15}$ below is within $2\%$.
+\end{itemize}
+An insurer who trusted the bell curve would hold far too little capital. This is the error Cram\'er warned the actuaries about.
+\end{examplex}
+
+The sharper formula is a refinement of the exponent. Cram\'er's 1938 paper already contained an expansion of this kind; in the following form the result is due to Bahadur and Ranga Rao (1960), and we quote it without proof. For a nonlattice law, an interior threshold $m<a<M$, and a moment generating function finite in a neighbourhood of the positive tilt $\theta_a$,
 \[
 P(S_n\ge na)\sim\frac{e^{-n\Lambda^*(a)}}{\theta_a\sigma_a\sqrt{2\pi n}},\qquad\sigma_a^2=\Lambda''(\theta_a).
 \]
-For the Gaussian this is the tail estimate~\eqref{eq:gausstail} (Exercise~\ref{ex:gaussprefactor}). For an insurer facing $100$ independent claims with exponential law of mean $1$,
-the probability that the total exceeds $200$ is $1.84\times10^{-15}$ (it is a gamma tail, computable exactly). The bound $e^{-n\Lambda^*(2)}$ gives $4.7\times10^{-14}$, the
-Bahadur--Rao formula $1.88\times10^{-15}$, and the central limit theorem, $1-\Phi(10)$, gives $7.6\times10^{-24}$: wrong by a factor of $10^8$, and on the dangerous side.
-That is the error Cram\'er warned the actuaries about.
+For the claims, $\theta_a=\frac12$ and $\sigma_a^2=\frac1{(1-\theta_a)^2}=4$, so the prefactor is $\frac1{\frac12\cdot2\cdot\sqrt{200\pi}}=0.040$, which turns $4.7\times10^{-14}$ into $1.88\times10^{-15}$. For the Gaussian, the formula is the tail estimate~\eqref{eq:gausstail} (Exercise~\ref{ex:gaussprefactor}). The factor $n^{-1/2}$ is also why the points in Figure~\ref{c7:fig:coin-exponent} approach their limit so slowly.
 
 \begin{think}
 The Gaussian approximation is excellent at $a=m+\frac c{\sqrt n}$ and terrible at $a=m+c$. Where does it stop being good? Expand $\Lambda^*$ around $m$:
@@ -135,12 +233,35 @@ $\Lambda^*(m+h)=\frac{h^2}{2\sigma^2}-\frac{\kappa_3h^3}{6\sigma^6}+\dots$, with
 a bounded amount?
 \end{think}
 
+The cubic term contributes $n\frac{\kappa_3h^3}{6\sigma^6}$ to the exponent. This stays bounded while $h$ is at most a constant times $n^{-1/3}$. So, when $\kappa_3\ne0$, the Gaussian exponent is trustworthy for deviations up to about $n^{-1/3}$ in the average, that is up to about $n^{1/6}$ standard deviations of the sum. Beyond that scale the true rate $\Lambda^*$ takes over. The claims of the example sit at $h=1$, far outside.
+
 \section{Types and Sanov's theorem}
 
-Now let $X$ take values in a finite alphabet $A$, with law $\mu$ such that $\mu(a)>0$ for every $a$. Write $\mathcal P(A)$ for the simplex of probability vectors on $A$, a
-compact subset of $\R^A$, and $D(\nu\,\|\,\mu)=\sum_a\nu(a)\log\frac{\nu(a)}{\mu(a)}$, a continuous function of $\nu\in\mathcal P(A)$ since $\mu>0$. The \emph{type} of a word
-$x=(x_1,\dots,x_n)\in A^n$ is its histogram $L_x(a)=\frac1n\#\{i:x_i=a\}$, and the random type of $X_1,\dots,X_n$ is the \emph{empirical measure} $L_n$. Let $\mathcal P_n$ be the set of
-possible types of words of length $n$, and $T(\nu)=\{x\in A^n:L_x=\nu\}$ the \emph{type class} of $\nu\in\mathcal P_n$. Finally $H(\nu)=-\sum_a\nu(a)\log\nu(a)$.
+Cram\'er's theorem watches one number, the average. Now watch the whole histogram. A word of length six in the letters $0$ and $1$ is enough to see what happens.
+
+\begin{examplex}[words of length six]\label{c7:ex:sixletters}
+Toss a fair coin six times and record the word, such as $010010$. Its \emph{type} is its histogram: here two ones and four zeros, the probability vector $\nu=(\frac23,\frac13)$ on $\{0,1\}$. How many words have this type, and how likely is it?
+
+\emph{Counting.} There are $\binom62=15$ such words, each of probability $2^{-6}$, so the type has probability $\frac{15}{64}=0.234$.
+
+\emph{Entropy.} The entropy of $\nu$ is $H(\nu)=-\frac23\ln\frac23-\frac13\ln\frac13=0.6365$, and $e^{6H(\nu)}=45.6$. The count $15$ lies between $45.6/(6+1)^2=0.93$ and $45.6$. So $e^{nH}$ gets the number of words right up to a factor that is polynomial in $n$.
+
+\emph{Relative entropy.} Against the fair coin, $D(\nu\,\|\,\mu)=\ln2-H(\nu)=0.0566$, and $e^{-6D}=0.712$. The probability $0.234$ lies between $0.712/49$ and $0.712$.
+
+With six letters the polynomial factor is large. With six thousand it is $(6001)^{2}$ against an exponential in $6000$, and only the exponent matters.
+\end{examplex}
+
+Now the general setting. Let $X$ take values in a finite alphabet $A$, with law $\mu$ such that $\mu(a)>0$ for every $a$. Write $\mathcal P(A)$ for the simplex of probability vectors on $A$, a compact subset of $\R^A$. The relative entropy
+\[
+D(\nu\,\|\,\mu)=\sum_a\nu(a)\log\frac{\nu(a)}{\mu(a)}
+\]
+is a continuous function of $\nu\in\mathcal P(A)$, because $\mu>0$. The \emph{type} of a word $x=(x_1,\dots,x_n)\in A^n$ is its histogram $L_x(a)=\frac1n\#\{i:x_i=a\}$, and the random type of $X_1,\dots,X_n$ is the \emph{empirical measure} $L_n$. Let $\mathcal P_n$ be the set of possible types of words of length $n$, and $T(\nu)=\{x\in A^n:L_x=\nu\}$ the \emph{type class} of $\nu\in\mathcal P_n$. Finally $H(\nu)=-\sum_a\nu(a)\log\nu(a)$ is the entropy. Figure~\ref{fig:v11-ch07-types-triangle} draws the possible types for three letters and $n=4$. There are only $15$ of them, and in general only polynomially many.
+
+\begin{figure}[ht]
+\centering\fig{ch07-types-triangle}
+\caption{Types for words of length four on a three-letter alphabet. Each dot is a histogram $(k_1,k_2,k_3)/4$ with $k_1+k_2+k_3=4$. The grid becomes dense in the simplex; Sanov's theorem assigns an entropy cost to regions of this triangle.}
+\label{fig:v11-ch07-types-triangle}
+\end{figure}
 
 \begin{lemma}[the method of types]\label{lem:types}
 For $\nu\in\mathcal P_n$:
@@ -152,24 +273,31 @@ For $\nu\in\mathcal P_n$:
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(i) Each $n\nu(a)$ is an integer in $\{0,\dots,n\}$. (ii)
+(i) Each $n\nu(a)$ is an integer in $\{0,\dots,n\}$.
+
+(ii) A word of type $\nu$ contains the letter $a$ exactly $n\nu(a)$ times, so
 \[
 \mu^{\otimes n}(x)=\prod_a\mu(a)^{n\nu(a)}=\exp\Bigl(n\sum_a\nu(a)\log\mu(a)\Bigr),
 \]
-and $\sum_a\nu\log\mu=-H(\nu)-D(\nu\|\mu)$.
-(iii) By (ii) with $\mu=\nu$ (allowing zeros, with $0^0=1$), every word of $T(\nu)$ has probability $e^{-nH(\nu)}$ under $\nu^{\otimes n}$, so $|T(\nu)|e^{-nH(\nu)}=\nu^{\otimes n}(T(\nu))\le1$.
-For the lower bound we show that $T(\nu)$ is the most likely type class under $\nu^{\otimes n}$. For $\nu'\in\mathcal P_n$, counting words,
+and $\sum_a\nu(a)\log\mu(a)=-H(\nu)-D(\nu\|\mu)$.
+
+(iii) \emph{Upper bound.} Apply (ii) with $\mu=\nu$, allowing zeros, with $0^0=1$. Every word of $T(\nu)$ has probability $e^{-nH(\nu)}$ under $\nu^{\otimes n}$, so $|T(\nu)|e^{-nH(\nu)}=\nu^{\otimes n}(T(\nu))\le1$.
+
+\emph{Lower bound.} We show that $T(\nu)$ is the most likely type class under $\nu^{\otimes n}$. For $\nu'\in\mathcal P_n$, counting words,
 \[
 \frac{\nu^{\otimes n}(T(\nu'))}{\nu^{\otimes n}(T(\nu))}=\prod_a\frac{(n\nu(a))!}{(n\nu'(a))!}\,\nu(a)^{n\nu'(a)-n\nu(a)}.
 \]
-If $\nu(a)=0<\nu'(a)$ the product is $0$. Otherwise use $\frac{k!}{l!}\le k^{k-l}$ for integers $k\ge1$, $l\ge0$ (for $l\le k$ it is a product of $k-l$ factors at most $k$; for
-$l>k$ it is $1$ over a product of $l-k$ factors at least $k+1$); the factors with $\nu(a)=\nu'(a)=0$ equal $1$. Then the product is at most
-$\prod_a(n\nu(a))^{n\nu(a)-n\nu'(a)}\nu(a)^{n\nu'(a)-n\nu(a)}=n^{\,n\sum_a(\nu(a)-\nu'(a))}=1$. Summing over the at most $(n+1)^{|A|}$ type classes,
-$1\le(n+1)^{|A|}\nu^{\otimes n}(T(\nu))=(n+1)^{|A|}|T(\nu)|e^{-nH(\nu)}$. (iv) Multiply (ii) and (iii).
+If $\nu(a)=0<\nu'(a)$ for some $a$, the product is $0$. Otherwise use $\frac{k!}{l!}\le k^{k-l}$ for integers $k\ge1$, $l\ge0$. For $l\le k$ it is a product of $k-l$ factors, each at most $k$. For $l>k$ it is $1$ over a product of $l-k$ factors, each at least $k+1$. The factors with $\nu(a)=\nu'(a)=0$ equal $1$. Then the product is at most
+\[
+\prod_a(n\nu(a))^{n\nu(a)-n\nu'(a)}\nu(a)^{n\nu'(a)-n\nu(a)}=n^{\,n\sum_a(\nu(a)-\nu'(a))}=1.
+\]
+Summing over the at most $(n+1)^{|A|}$ type classes,
+$1\le(n+1)^{|A|}\nu^{\otimes n}(T(\nu))=(n+1)^{|A|}|T(\nu)|e^{-nH(\nu)}$.
+
+(iv) Multiply (ii) and (iii).
 \end{proof}
 
-So the probability of seeing the histogram $\nu$ is $e^{-nD(\nu\|\mu)}$, up to a polynomial factor that is invisible on the exponential scale. Boltzmann had made the same count in
-1877 for the molecules of a gas: the number of microscopic states compatible with a histogram is $e^{nH}$.
+So the probability of seeing the histogram $\nu$ is $e^{-nD(\nu\|\mu)}$, up to a polynomial factor that is invisible on the exponential scale. Ludwig Boltzmann made the same count in 1877 for the molecules of a gas: the number of microscopic states compatible with a histogram is $e^{nH}$. To get the probability of a set of histograms, add over the polynomially many types in it. The largest term wins.
 
 \begin{theorem}[Sanov, finite alphabet]\label{thm:sanov}
 For every $\Gamma\subseteq\mathcal P(A)$, with interior $\Gamma^\circ$ and closure $\overline\Gamma$ taken in $\mathcal P(A)$,
@@ -178,14 +306,20 @@ For every $\Gamma\subseteq\mathcal P(A)$, with interior $\Gamma^\circ$ and closu
 \]
 \end{theorem}
 \begin{proof}
-Upper bound: by Lemma~\ref{lem:types}, $P(L_n\in\Gamma)=\sum_{\nu\in\Gamma\cap\mathcal P_n}P(L_n=\nu)\le(n+1)^{|A|}e^{-n\inf_\Gamma D}$, and $\inf_\Gamma D\ge\inf_{\overline\Gamma}D$.
-Lower bound: let $\nu\in\Gamma^\circ$. Fix $a_0\in A$, and let $\nu_n(a)=\lfloor n\nu(a)\rfloor/n$ for $a\ne a_0$ and $\nu_n(a_0)=1-\sum_{a\ne a_0}\nu_n(a)$. Then $\nu_n\in\mathcal P_n$ and
-$|\nu_n(a)-\nu(a)|\le\frac{|A|}n$ for all $a$, so $\nu_n\in\Gamma$ for large $n$, and $P(L_n\in\Gamma)\ge P(L_n=\nu_n)\ge(n+1)^{-|A|}e^{-nD(\nu_n\|\mu)}$. By continuity of $D$,
-$\liminf\frac1n\log P(L_n\in\Gamma)\ge-D(\nu\,\|\,\mu)$; take the supremum over $\nu\in\Gamma^\circ$.
+\emph{Upper bound.} By Lemma~\ref{lem:types},
+\[
+P(L_n\in\Gamma)=\sum_{\nu\in\Gamma\cap\mathcal P_n}P(L_n=\nu)\le(n+1)^{|A|}e^{-n\inf_\Gamma D},
+\]
+and $\inf_\Gamma D\ge\inf_{\overline\Gamma}D$.
+
+\emph{Lower bound.} Let $\nu\in\Gamma^\circ$. We need a type of length $n$ close to $\nu$. Fix $a_0\in A$, and let $\nu_n(a)=\lfloor n\nu(a)\rfloor/n$ for $a\ne a_0$ and $\nu_n(a_0)=1-\sum_{a\ne a_0}\nu_n(a)$. Then $\nu_n\in\mathcal P_n$ and $|\nu_n(a)-\nu(a)|\le\frac{|A|}n$ for all $a$. So $\nu_n\in\Gamma$ for large $n$, and
+\[
+P(L_n\in\Gamma)\ge P(L_n=\nu_n)\ge(n+1)^{-|A|}e^{-nD(\nu_n\|\mu)}.
+\]
+By continuity of $D$, $\liminf\frac1n\log P(L_n\in\Gamma)\ge-D(\nu\,\|\,\mu)$. Take the supremum over $\nu\in\Gamma^\circ$.
 \end{proof}
 
-Sanov's theorem contains Cram\'er's for functions of $X$: if $f:A\to\R$, then $\frac1n\sum f(X_i)=\sum_af(a)L_n(a)$ is a linear function of $L_n$, and the exponent is a
-minimum of relative entropy under a linear constraint. Computing it is Gibbs' variational principle.
+Sanov's theorem contains Cram\'er's for functions of $X$. If $f:A\to\R$, then $\frac1n\sum f(X_i)=\sum_af(a)L_n(a)$ is a linear function of $L_n$. So the exponent for the average of $f$ is a minimum of relative entropy under a linear constraint. Computing that minimum is Gibbs' variational principle, and the answer is the tilted law again.
 
 \begin{proposition}[Gibbs' variational principle]\label{prop:gibbsvar}
 Let $f:A\to\R$, $\langle f,\nu\rangle=\sum_af(a)\nu(a)$, $\Lambda(\theta)=\log\langle e^{\theta f},\mu\rangle$, and $\mu_\theta(a)=\mu(a)e^{\theta f(a)-\Lambda(\theta)}$. For every $\nu\in\mathcal P(A)$ and $\theta\in\R$,
@@ -195,15 +329,27 @@ D(\nu\,\|\,\mu)=\theta\langle f,\nu\rangle-\Lambda(\theta)+D(\nu\,\|\,\mu_\theta
 Consequently, if $f$ is not constant and $\langle f,\mu\rangle\le x<\max f$, then $\min\{D(\nu\,\|\,\mu):\langle f,\nu\rangle\ge x\}=\Lambda^*(x)$, attained only at $\nu=\mu_{\theta_x}$.
 \end{proposition}
 \begin{proof}
-$\log\frac{\nu(a)}{\mu(a)}=\log\frac{\nu(a)}{\mu_\theta(a)}+\theta f(a)-\Lambda(\theta)$; average over $\nu$. Here $\Lambda$ is the cumulant generating function of $f(X)$, whose essential
-supremum is $\max f$. If $\langle f,\nu\rangle=y\ge x$, take $\theta=\theta_x\ge0$: $D(\nu\|\mu)=\theta_xy-\Lambda(\theta_x)+D(\nu\|\mu_{\theta_x})\ge\theta_xx-\Lambda(\theta_x)=\Lambda^*(x)$, with
-equality only if $\theta_x(y-x)=0$ and $\nu=\mu_{\theta_x}$; and $\nu=\mu_{\theta_x}$ does satisfy $\langle f,\nu\rangle=\Lambda'(\theta_x)=x$.
+\emph{The identity.} By definition of $\mu_\theta$, $\log\frac{\nu(a)}{\mu(a)}=\log\frac{\nu(a)}{\mu_\theta(a)}+\theta f(a)-\Lambda(\theta)$. Average over $\nu$.
+
+\emph{The minimum.} Here $\Lambda$ is the cumulant generating function of $f(X)$, whose essential supremum is $\max f$. If $\langle f,\nu\rangle=y\ge x$, take $\theta=\theta_x\ge0$. Then
+\[
+D(\nu\|\mu)=\theta_xy-\Lambda(\theta_x)+D(\nu\|\mu_{\theta_x})\ge\theta_xx-\Lambda(\theta_x)=\Lambda^*(x),
+\]
+with equality only if $\theta_x(y-x)=0$ and $\nu=\mu_{\theta_x}$. And $\nu=\mu_{\theta_x}$ does satisfy $\langle f,\nu\rangle=\Lambda'(\theta_x)=x$.
 \end{proof}
 
 The minimizer is a \emph{Gibbs measure}: among all histograms with the required average, the cheapest one tilts $\mu$ exponentially. That is why Boltzmann's distribution
 $e^{-E/kT}$ appears in physics, and the next theorem makes the statement precise.
 
 \section{The shape of a rare event}
+
+Sanov's theorem says how unlikely a rare histogram is. It also says which histogram we will see, if the rare event does happen.
+
+\begin{think}
+A hundred fair dice are rolled, and the total turns out to be at least $450$ instead of the usual $350$. Look at the first die. Is it now more likely to show a $6$ than before? Is it less likely to show a $1$? Guess the ratio $P(6)/P(1)$ given the total.
+\end{think}
+
+A natural first guess is that a few dice came up $6$ and the rest behaved normally. The cost of that story is high: a handful of sixes cannot lift the average by a whole point. Proposition~\ref{prop:gibbsvar} says the cheapest histogram with average $4.5$ is the tilted law $\mu_{\theta}$, and the next theorem says that this histogram is what we see. Every face moves a little: the answer is $P(6)/P(1)\approx0.347/0.054=6.4$, computed in Example~\ref{ex:brandeis}.
 
 \begin{theorem}[Gibbs conditioning principle]\label{thm:gibbscond}
 Let $A$, $\mu$, $f$ be as above, $X_1,X_2,\dots$ i.i.d.\ with law $\mu$, $\langle f,\mu\rangle<x<\max f$, $E_n=\{f(X_1)+\dots+f(X_n)\ge nx\}$, and $\nu^*=\mu_{\theta_x}$. For each fixed $k$
@@ -213,22 +359,26 @@ P(X_1=a_1,\dots,X_k=a_k\mid E_n)\longrightarrow\nu^*(a_1)\cdots\nu^*(a_k).
 \]
 \end{theorem}
 \begin{proof}
-\emph{The empirical measure concentrates.} Let $\Gamma=\{\nu:\langle f,\nu\rangle\ge x\}$, closed, so $E_n=\{L_n\in\Gamma\}$. Fix $\delta>0$ and let $K=\{\nu\in\Gamma:\max_a|\nu(a)-\nu^*(a)|\ge\delta\}$, a compact set. If $K$ is empty there is nothing to prove for this $\delta$. Otherwise the continuous function $D(\cdot\|\mu)$ has a minimum on $K$, larger than $\Lambda^*(x)$ by Proposition~\ref{prop:gibbsvar}: say $\Lambda^*(x)+2\eta$. By Theorem~\ref{thm:sanov},
-$P(L_n\in K)\le e^{-n(\Lambda^*(x)+\eta)}$ for large $n$. On the other side, $\Gamma^\circ$ contains $\{\nu:\langle f,\nu\rangle>x\}$, which contains $\mu_{\theta_y}$ for $x<y<\max f$, with
-$D(\mu_{\theta_y}\|\mu)=\Lambda^*(y)\to\Lambda^*(x)$ as $y\downarrow x$. So $\inf_{\Gamma^\circ}D=\Lambda^*(x)$, and $P(E_n)\ge e^{-n(\Lambda^*(x)+\eta/2)}$ for large $n$. Therefore
-$P(L_n\in K\mid E_n)\to0$.
+The proof has three steps. Given $E_n$, the histogram is close to $\nu^*$. Given the histogram, the first $k$ letters are draws from an urn with that histogram. Put together, they are nearly independent draws from $\nu^*$.
 
-\emph{Given its type, a word is uniform.} By Lemma~\ref{lem:types}(ii), all words with type $\nu$ are equally likely, so given $L_n=\nu$ the first $k$ letters are $k$ draws without
-replacement from an urn with $n\nu(a)$ balls of colour $a$:
+\emph{The empirical measure concentrates.} Let $\Gamma=\{\nu:\langle f,\nu\rangle\ge x\}$, a closed set, so that $E_n=\{L_n\in\Gamma\}$. Fix $\delta>0$ and cut out the histograms that are far from $\nu^*$:
+\[
+K=\{\nu\in\Gamma:\max_a|\nu(a)-\nu^*(a)|\ge\delta\},
+\]
+a compact set. If $K$ is empty there is nothing to prove for this $\delta$. Otherwise the continuous function $D(\cdot\|\mu)$ has a minimum on $K$. By Proposition~\ref{prop:gibbsvar} this minimum is larger than $\Lambda^*(x)$; call it $\Lambda^*(x)+2\eta$. By Theorem~\ref{thm:sanov}, $P(L_n\in K)\le e^{-n(\Lambda^*(x)+\eta)}$ for large $n$.
+
+Now bound $P(E_n)$ from below. The interior $\Gamma^\circ$ contains $\{\nu:\langle f,\nu\rangle>x\}$. That set contains $\mu_{\theta_y}$ for every $y$ with $x<y<\max f$, and $D(\mu_{\theta_y}\|\mu)=\Lambda^*(y)\to\Lambda^*(x)$ as $y\downarrow x$. So $\inf_{\Gamma^\circ}D=\Lambda^*(x)$, and Theorem~\ref{thm:sanov} gives $P(E_n)\ge e^{-n(\Lambda^*(x)+\eta/2)}$ for large $n$. Dividing, $P(L_n\in K\mid E_n)\le e^{-n\eta/2}\to0$.
+
+\emph{Given its type, a word is uniform.} By Lemma~\ref{lem:types}(ii), all words with type $\nu$ are equally likely. So, given $L_n=\nu$, the first $k$ letters are $k$ draws without replacement from an urn with $n\nu(a)$ balls of colour $a$:
 \[
 P(X_1=a_1,\dots,X_k=a_k\mid L_n=\nu)=\prod_{i=1}^k\frac{(n\nu(a_i)-c_i)^+}{n-i+1},
 \]
-where $c_i\le i-1$ is the number of $j<i$ with $a_j=a_i$ (the positive part makes the formula right when the urn runs out of colour $a_i$). Each factor is in $[0,1]$
-and differs from $\nu(a_i)$ by at most $\frac{|c_i-(i-1)\nu(a_i)|}{n-i+1}\le\frac{i-1}{n-k}$, and a product of numbers in $[0,1]$ moves by at most the sum of the changes, so
-$\bigl|P(X_1=a_1,\dots,X_k=a_k\mid L_n=\nu)-\prod_i\nu(a_i)\bigr|\le\frac{k^2}{n-k}$.
+where $c_i\le i-1$ is the number of $j<i$ with $a_j=a_i$. The positive part makes the formula right when the urn runs out of colour $a_i$. Each factor is in $[0,1]$ and differs from $\nu(a_i)$ by at most $\frac{|c_i-(i-1)\nu(a_i)|}{n-i+1}\le\frac{i-1}{n-k}$. A product of numbers in $[0,1]$ moves by at most the sum of the changes of its factors, so
+\[
+\Bigl|P(X_1=a_1,\dots,X_k=a_k\mid L_n=\nu)-\prod_i\nu(a_i)\Bigr|\le\frac{k^2}{n-k}.
+\]
 
-\emph{Conclusion.} $E_n$ depends only on $L_n$, so averaging over $L_n$ given $E_n$: the conditional probability is within $\frac{k^2}{n-k}+P(L_n\in K\mid E_n)$ of a product
-$\prod_i\nu(a_i)$ with $\max_a|\nu(a)-\nu^*(a)|<\delta$, hence within $\frac{k^2}{n-k}+P(L_n\in K\mid E_n)+k\delta$ of $\prod_i\nu^*(a_i)$. Let $n\to\infty$, then $\delta\to0$.
+\emph{Conclusion.} The event $E_n$ depends only on $L_n$, so we may average over $L_n$ given $E_n$. The conditional probability is within $\frac{k^2}{n-k}+P(L_n\in K\mid E_n)$ of a product $\prod_i\nu(a_i)$ with $\max_a|\nu(a)-\nu^*(a)|<\delta$, hence within $\frac{k^2}{n-k}+P(L_n\in K\mid E_n)+k\delta$ of $\prod_i\nu^*(a_i)$. Let $n\to\infty$, then $\delta\to0$.
 \end{proof}
 
 \begin{example}[the Brandeis dice]\label{ex:brandeis}
@@ -242,18 +392,35 @@ Each die in the lucky sequence behaves as if its probabilities were tilted geome
 $3.5$. The rate is $\Lambda^*(4.5)=0.178$; for $100$ dice, $P(\text{sum}\ge450)=1.5\times10^{-9}$ exactly, against the upper bound $e^{-17.8}=1.8\times10^{-8}$.
 \end{example}
 
-The conditioning principle explains why the heavy-tailed sums of Exercise~\ref{ex:heavyld} behave so differently: there the cheapest way to a large sum is one huge
-term, not a uniform tilt.
+Figure~\ref{c7:fig:dice-tilt} draws $\nu^*$ next to the fair die. Each face's probability is multiplied by $e^{0.371}=1.45$ for each extra spot, then the total is rescaled to $1$. The faces $1$, $2$ and $3$ all lose, and $4$ stays almost where it was.
+
+\begin{figure}[ht]
+\centering\fig{c07-dice-tilt}
+\caption{The fair die (left bars, $1/6$ each) and the law $\nu^*$ that each die follows given that the average of many dice is at least $4.5$ (right bars). Every face moves, in geometric proportion: $\nu^*(6)/\nu^*(1)=e^{5\times0.371}=6.4$.}
+\label{c7:fig:dice-tilt}
+\end{figure}
+
+The conditioning principle needs exponential moments, and with a finite alphabet they are automatic. Without them the picture is the opposite. The heavy-tailed sums of Exercise~\ref{ex:heavyld} reach a large total through one huge term, not through a uniform tilt. The workshop at the end of the chapter watches this happen for two insurance claims.
 
 \section{The best test}
 
 A coin is either fair ($\mu_0$) or biased with $P(\text{heads})=0.6$ ($\mu_1$). We see $n$ tosses and must decide. A test is a set $B\subseteq A^n$ of outcomes on which we
 declare ``fair''. It errs in two ways: rejecting a fair coin, with probability $\mu_0^{\otimes n}(B^c)$, and accepting a biased one, with probability $\mu_1^{\otimes n}(B)$. A spam filter,
-a medical screening and an A/B test all face the same trade-off. Let
+a medical screening and an A/B test all face the same trade-off. Start with a hundred tosses.
+
+\begin{examplex}[a hundred tosses]\label{c7:ex:hundredtosses}
+Declare ``fair'' when there are at most $58$ heads in $100$ tosses. A fair coin gives $59$ or more heads with probability $0.044$, so the first error is below $5\%$. A coin with $P(\text{heads})=0.6$ gives $58$ or fewer heads with probability $0.377$. That second error is large: a hundred tosses barely separate $0.5$ from $0.6$. The best test with first error at most $0.05$ does only a little better, with second error $0.359$. At $1000$ tosses the best second error is $1.1\times10^{-6}$. From $100$ to $1000$ tosses the second error fell by a factor of about $300\,000$. It falls exponentially in $n$, and the question is at what rate.
+\end{examplex}
+
+Let
 \[
 \beta_n(\varepsilon)=\min\bigl\{\mu_1^{\otimes n}(B):\ B\subseteq A^n,\ \mu_0^{\otimes n}(B^c)\le\varepsilon\bigr\}
 \]
 be the smallest second error compatible with a first error at most $\varepsilon$.
+
+\begin{think}
+Suppose we relax the first error from $\varepsilon=0.01$ to $\varepsilon=0.2$. The second error can only go down. Does its exponential rate of decay change?
+\end{think}
 
 \begin{theorem}[Chernoff--Stein lemma]\label{thm:chernoffstein}
 Let $\mu_0,\mu_1$ be laws on a finite set $A$ with full support. For every $0<\varepsilon<1$, $\displaystyle\frac1n\log\beta_n(\varepsilon)\to-D(\mu_0\,\|\,\mu_1)$.
@@ -261,25 +428,34 @@ Let $\mu_0,\mu_1$ be laws on a finite set $A$ with full support. For every $0<\v
 \begin{proof}
 Write $D=D(\mu_0\|\mu_1)$ and $P_j=\mu_j^{\otimes n}$.
 
-\emph{A good test.} Fix $\delta>0$ and let $B=\{x:\max_a|L_x(a)-\mu_0(a)|<\delta\}$. By the weak law applied to each indicator $\mathbf 1\{X_i=a\}$, $P_0(B^c)\to0$, so $P_0(B^c)\le\varepsilon$ for
-large $n$. And by Lemma~\ref{lem:types}, $P_1(B)\le(n+1)^{|A|}e^{-nd_\delta}$, where $d_\delta=\min\{D(\nu\|\mu_1):\max_a|\nu(a)-\mu_0(a)|\le\delta\}\to D$ as $\delta\to0$, by continuity. So
-$\limsup\frac1n\log\beta_n(\varepsilon)\le-d_\delta$ for every $\delta$.
+\emph{A good test.} Fix $\delta>0$ and declare ``fair'' when the histogram is close to $\mu_0$: $B=\{x:\max_a|L_x(a)-\mu_0(a)|<\delta\}$. By the weak law applied to each indicator $\mathbf 1\{X_i=a\}$, $P_0(B^c)\to0$, so $P_0(B^c)\le\varepsilon$ for large $n$. By Lemma~\ref{lem:types}, $P_1(B)\le(n+1)^{|A|}e^{-nd_\delta}$, where
+\[
+d_\delta=\min\{D(\nu\|\mu_1):\max_a|\nu(a)-\mu_0(a)|\le\delta\}\to D\quad\text{as }\delta\to0,
+\]
+by continuity. So $\limsup\frac1n\log\beta_n(\varepsilon)\le-d_\delta$ for every $\delta$.
 
-\emph{No test is better.} The log-likelihood ratio $\frac1n\log\frac{P_0(X)}{P_1(X)}=\frac1n\sum_i\log\frac{\mu_0(X_i)}{\mu_1(X_i)}$ is an average of bounded i.i.d.\ variables of mean $D$ under $P_0$.
-By the weak law, $T=\{x:P_1(x)\ge P_0(x)e^{-n(D+\delta)}\}$ has $P_0(T)\to1$. If $P_0(B^c)\le\varepsilon$, then $P_0(B\cap T)\ge1-\varepsilon-P_0(T^c)\ge\frac{1-\varepsilon}2$ for large $n$ (uniformly in $B$), and
+\emph{No test is better.} The log-likelihood ratio $\frac1n\log\frac{P_0(X)}{P_1(X)}=\frac1n\sum_i\log\frac{\mu_0(X_i)}{\mu_1(X_i)}$ is an average of bounded i.i.d.\ variables of mean $D$ under $P_0$. By the weak law, the set $T=\{x:P_1(x)\ge P_0(x)e^{-n(D+\delta)}\}$ has $P_0(T)\to1$. If $P_0(B^c)\le\varepsilon$, then $P_0(B\cap T)\ge1-\varepsilon-P_0(T^c)\ge\frac{1-\varepsilon}2$ for large $n$, uniformly in $B$, and
 \[
 P_1(B)\ge\sum_{x\in B\cap T}P_1(x)\ge e^{-n(D+\delta)}P_0(B\cap T)\ge\frac{1-\varepsilon}2e^{-n(D+\delta)}.
 \]
 So $\liminf\frac1n\log\beta_n(\varepsilon)\ge-D-\delta$.
 \end{proof}
 
-The lemma carries the names of Herman Chernoff and of the Charles Stein of the previous chapter. It says that relative entropy is not only a measure of surprise but the
-exact price of telling two hypotheses apart, and that the first error $\varepsilon$ does not affect the exponent. For the coin, $D(\mu_0\|\mu_1)=0.0204$, so $\log(10^6)/0.0204\approx680$ tosses is a leading-order estimate for a second error of $10^{-6}$. It is not a finite-sample guarantee. The finite-sample likelihood-ratio calculation gives a sample size of roughly $1000$ when the first error is constrained to $0.05$. Note the asymmetry: $D(\mu_1\|\mu_0)=0.0201$ is the exponent if the roles are exchanged.
+The answer to the think box is no. The level $\varepsilon$ enters the proof only through the factor $\frac{1-\varepsilon}2$, which disappears on the exponential scale. The lemma carries the names of Herman Chernoff and of the Charles Stein of the previous chapter. It says that relative entropy is not only a measure of surprise. It is the exact price of telling two hypotheses apart.
+
+For the coin, $D(\mu_0\|\mu_1)=0.0204$, so $\ln(10^6)/0.0204\approx680$ tosses is a leading-order estimate for a second error of $10^{-6}$. It is not a finite-sample guarantee. The example found that the best test needs roughly $1000$ tosses when the first error is held at $0.05$. Figure~\ref{c7:fig:stein-exponent} shows why: $\frac1n\ln\beta_n(0.05)$ approaches $-0.0204$ slowly, and at $n=2000$ it is still only $-0.0151$. The correction is of order $n^{-1/2}$, the size of the Gaussian fluctuations of the averaged log-likelihood ratio around its mean $D$. Note also the asymmetry: $D(\mu_1\|\mu_0)=0.0201$ is the exponent if the roles of the two coins are exchanged.
+
+\begin{figure}[ht]
+\centering\fig{c07-stein-exponent}
+\caption{For the fair coin against $P(\text{heads})=0.6$, the exponent $\frac1n\ln\beta_n(0.05)$ of the best test, computed exactly for $n$ from $20$ to $2000$. It heads for $-D(\mu_0\,\|\,\mu_1)=-0.0204$, as the Chernoff--Stein lemma says, but the approach is slow.}
+\label{c7:fig:stein-exponent}
+\end{figure}
 
 \section{Varadhan's lemma and a toy magnet}
 
-Laplace's method says that $\int e^{nF(x)}g(x)\dd x$ grows like $e^{n\max F}$. Varadhan's lemma is its probabilistic form: an exponential integral against a law satisfying
-large deviation bounds is governed by a balance between the integrand and the rate.
+Start with a sum of $n+1$ positive numbers. It is at least its largest term, and at most $n+1$ times that term. If the largest term is $e^{cn}$, the sum lies between $e^{cn}$ and $(n+1)e^{cn}$. After taking $\frac1n\log$, the factor $n+1$ is gone: on the exponential scale, the largest term is the whole sum. This is Laplace's method, which says that $\int e^{nF(x)}g(x)\dd x$ grows like $e^{n\max F}$.
+
+Now put a probability inside. In $\mathbb Ee^{nF(S_n/n)}$ two factors compete. The integrand pays $e^{nF(x)}$ when the average is near $x$. Cram\'er's theorem says the average is near $x$ with probability about $e^{-n\Lambda^*(x)}$. So each $x$ contributes about $e^{n(F(x)-\Lambda^*(x))}$, and the largest contribution wins. That is Varadhan's lemma.
 
 \begin{theorem}[Varadhan's lemma, for sample means]\label{thm:varadhan}
 Under the assumptions of Theorem~\ref{thm:cramerR}, let $F:\R\to\R$ be continuous and bounded. Then
@@ -294,28 +470,43 @@ and for every closed $C\subseteq\R$,
 \begin{proof}
 Let $s=\sup(F-\Lambda^*)$; it is finite, between $F(m)$ and $\sup F$.
 
-\emph{Lower bound.} Let $x$ with $\Lambda^*(x)<\infty$ and $\varepsilon>0$; choose $\delta$ with $F\ge F(x)-\varepsilon$ on $(x-\delta,x+\delta)$. Then
-$\mathbb Ee^{nF(S_n/n)}\ge e^{n(F(x)-\varepsilon)}P(|S_n/n-x|<\delta)$, and Theorem~\ref{thm:cramerR}(c) gives $\liminf\frac1n\log\mathbb Ee^{nF(S_n/n)}\ge F(x)-\varepsilon-\Lambda^*(x)$.
+\emph{Lower bound.} Take $x$ with $\Lambda^*(x)<\infty$, and $\varepsilon>0$. Choose $\delta>0$ so that $F\ge F(x)-\varepsilon$ on $(x-\delta,x+\delta)$. Keeping only the event that the average is in that window,
+\[
+\mathbb Ee^{nF(S_n/n)}\ge e^{n(F(x)-\varepsilon)}P\Bigl(\Bigl|\frac{S_n}n-x\Bigr|<\delta\Bigr).
+\]
+Theorem~\ref{thm:cramerR}(c) gives $\liminf\frac1n\log\mathbb Ee^{nF(S_n/n)}\ge F(x)-\varepsilon-\Lambda^*(x)$. Let $\varepsilon\to0$ and take the supremum over $x$.
 
-\emph{Upper bound on a closed set $C$.} Taking $\theta=\pm1$ in the definition, $\Lambda^*(y)\ge|y|-c$ with $c=\max(\Lambda(1),\Lambda(-1))$. Fix $K>0$ and choose $R$ with $R-c>\sup|F|+K+1$.
-By Theorem~\ref{thm:cramerR}(b) applied to $\{|y|\ge R\}$, $\mathbb E[e^{nF(S_n/n)};|S_n/n|\ge R]\le e^{n\sup|F|}e^{-n(R-c-1)}\le e^{-nK}$ for large $n$. Next, $F$ is uniformly
-continuous on $[-R,R]$: cover $C\cap[-R,R]$ by finitely many closed intervals $J_1,\dots,J_k$ contained in $[-R,R]$, of length so small that $F$ varies by at most $\varepsilon$ on each. Discard intervals whose intersection with $C$ is empty. By Theorem~\ref{thm:cramerR}(b) for the
+\emph{Far away.} Taking $\theta=\pm1$ in the definition of $\Lambda^*$ gives $\Lambda^*(y)\ge|y|-c$, with $c=\max(\Lambda(1),\Lambda(-1))$. So large averages are very expensive. Fix $K>0$ and choose $R$ with $R-c>\sup|F|+K+1$.
+By Theorem~\ref{thm:cramerR}(b) applied to the closed set $\{|y|\ge R\}$,
+\[
+\mathbb E\Bigl[e^{nF(S_n/n)};\Bigl|\frac{S_n}n\Bigr|\ge R\Bigr]\le e^{n\sup|F|}e^{-n(R-c-1)}\le e^{-nK}
+\]
+for large $n$.
+
+\emph{Near by.} On $[-R,R]$ the function $F$ is uniformly continuous. Cover $C\cap[-R,R]$ by finitely many closed intervals $J_1,\dots,J_k$ contained in $[-R,R]$, so short that $F$ varies by at most $\varepsilon$ on each. Discard the intervals that miss $C$. By Theorem~\ref{thm:cramerR}(b) for the
 closed set $C\cap J_i$,
 \[
 \limsup_{n\to\infty}\frac1n\log\mathbb E\Bigl[e^{nF(S_n/n)};\frac{S_n}n\in C\cap J_i\Bigr]\le\sup_{C\cap J_i}F-\inf_{C\cap J_i}\Lambda^*\le\sup_{C\cap J_i}(F-\Lambda^*)+\varepsilon.
 \]
-The $\limsup$ of $\frac1n\log$ of a sum of $k+1$ terms is the largest of the $\limsup$s, so the left side of the claim is at most $\max\bigl(\sup_C(F-\Lambda^*)+\varepsilon,-K\bigr)$. Let
+\emph{Adding up.} The expectation over $C$ is at most the sum of these $k$ pieces and the far piece. The $\limsup$ of $\frac1n\log$ of a sum of $k+1$ terms is the largest of the $\limsup$s, by the remark that opened this section. So the left side of the claim is at most $\max\bigl(\sup_C(F-\Lambda^*)+\varepsilon,-K\bigr)$. Let
 $\varepsilon\to0$ and $K\to\infty$. With $C=\R$ this is the upper bound for the first statement.
 \end{proof}
 
-\emph{The Curie--Weiss magnet.} In his thesis of 1895 Pierre Curie found that iron loses its magnetism above a critical temperature, now the Curie point. In 1907 Pierre
-Weiss explained it with a ``molecular field'': each elementary magnet feels the average of all the others. The simplest model has $n$ spins $\sigma_i\in\{-1,+1\}$, an energy
-$-\frac1{2n}(\sigma_1+\dots+\sigma_n)^2$ that rewards alignment, and, at inverse temperature $\beta>0$, the Gibbs probability
+\emph{The Curie--Weiss magnet.} Heat a magnet and it stops being a magnet. Pierre Curie measured this in his thesis of 1895: iron loses its magnetism above a critical temperature, now called the Curie point. In 1907 Pierre
+Weiss explained it with a ``molecular field'': each elementary magnet feels the average of all the others.
+
+The simplest model has $n$ spins $\sigma_i\in\{-1,+1\}$, each an arrow pointing up or down. The energy $-\frac1{2n}(\sigma_1+\dots+\sigma_n)^2$ is lowest when the arrows agree. At inverse temperature $\beta>0$, the Gibbs probability of a configuration is
 \[
 P_{n,\beta}(\sigma)=\frac1{Z_n}\exp\Bigl(\frac\beta{2n}\Bigl(\sum_i\sigma_i\Bigr)^2\Bigr),\qquad Z_n=\sum_{\sigma\in\{\pm1\}^n}\exp\Bigl(\frac\beta{2n}\Bigl(\sum_i\sigma_i\Bigr)^2\Bigr).
 \]
-The \emph{magnetization} is $m_n=\frac1n\sum_i\sigma_i$. If the $\sigma_i$ are fair independent signs, $Z_n=2^n\mathbb E\,e^{nF(m_n)}$ with $F(y)=\frac\beta2\min(y^2,1)$, which is bounded
-and continuous and equals $\frac\beta2y^2$ on $[-1,1]$, where $m_n$ lives. For a fair sign, $\Lambda(\theta)=\log\cosh\theta$ and
+Large $\beta$ means low temperature, and agreement is strongly rewarded. The \emph{magnetization} is the average arrow, $m_n=\frac1n\sum_i\sigma_i$.
+
+\begin{think}
+Take $100$ spins at $\beta=1.5$. Disorder has far more configurations: there are $\binom{100}{50}\approx10^{29}$ with $m_{100}=0$ and only one with $m_{100}=1$. Agreement has the better energy. Which wins? Guess where the law of $m_{100}$ has its peak.
+\end{think}
+
+Here is the competition in the language of Varadhan's lemma. If the $\sigma_i$ are fair independent signs, then $Z_n=2^n\mathbb E\,e^{nF(m_n)}$ with $F(y)=\frac\beta2\min(y^2,1)$. This $F$ is bounded
+and continuous, and it equals $\frac\beta2y^2$ on $[-1,1]$, where $m_n$ lives. The energy is the reward $F$. The count of configurations is the probability under fair signs, and its rate is the rate function of a fair sign. Since $\Lambda(\theta)=\log\cosh\theta$,
 \[
 \Lambda^*(y)=J(y)=\frac{1+y}2\log(1+y)+\frac{1-y}2\log(1-y)\quad\text{on }[-1,1]
 \]
@@ -327,55 +518,99 @@ $m^*(\beta)$ is the unique positive solution of $m=\tanh(\beta m)$. In both case
 where $\mathcal M$ is the set of maximizers.
 \end{theorem}
 \begin{proof}
-The limit is Theorem~\ref{thm:varadhan}, since $\Lambda^*=\infty$ outside $[-1,1]$. Let $g(y)=\frac\beta2y^2-J(y)$, even, continuous on $[-1,1]$, with $g'(y)=\beta y-\operatorname{artanh}y$ on
-$(-1,1)$ and $g'(y)\to-\infty$ as $y\to1$; so maximizers are interior critical points, solutions of $y=\tanh(\beta y)$. If $\beta\le1$, $\tanh(\beta y)<\beta y\le y$ for $y>0$, and $0$ is the only
-critical point. If $\beta>1$, $h(y)=\tanh(\beta y)-y$ is strictly concave on $[0,\infty)$, with $h(0)=0$, $h'(0)=\beta-1>0$ and $h(1)<0$: it has exactly one zero $m^*$ in $(0,1)$. Then
-$g'>0$ on $(0,m^*)$ and $g'<0$ on $(m^*,1)$, so $m^*$ is the maximum on $[0,1]$, and by evenness $\pm m^*$ are the maximizers, while $0$ is not one.
+\emph{The limit.} This is Theorem~\ref{thm:varadhan}, since $\Lambda^*=\infty$ outside $[-1,1]$.
 
-For the concentration, let $C=\{y\in[-1,1]:\operatorname{dist}(y,\mathcal M)\ge\delta\}$, compact. If $C$ is empty the probability is zero. Otherwise on $C$ the continuous $g$ has maximum $<\max g$, say $\max g-2\eta$. Then
+\emph{The maximizers.} Let $g(y)=\frac\beta2y^2-J(y)$. It is even and continuous on $[-1,1]$, with $g'(y)=\beta y-\operatorname{artanh}y$ on
+$(-1,1)$, and $g'(y)\to-\infty$ as $y\to1$. So a maximizer is not $\pm1$; it is an interior critical point, a solution of $y=\tanh(\beta y)$. If $\beta\le1$, then $\tanh(\beta y)<\beta y\le y$ for $y>0$, and $0$ is the only
+critical point. If $\beta>1$, the function $h(y)=\tanh(\beta y)-y$ is strictly concave on $[0,\infty)$, with $h(0)=0$, $h'(0)=\beta-1>0$ and $h(1)<0$. So it has exactly one zero $m^*$ in $(0,1)$. Then
+$g'>0$ on $(0,m^*)$ and $g'<0$ on $(m^*,1)$, so $m^*$ is the maximum on $[0,1]$. By evenness, $\pm m^*$ are the maximizers, and $0$ is not one.
+
+\emph{Concentration.} For the last claim, let $C=\{y\in[-1,1]:\operatorname{dist}(y,\mathcal M)\ge\delta\}$, compact. If $C$ is empty the probability is zero. Otherwise on $C$ the continuous $g$ has maximum $<\max g$, say $\max g-2\eta$. Then
 \[
 P_{n,\beta}\bigl(m_n\in C\bigr)=\frac{\mathbb E[e^{nF(m_n)};m_n\in C]}{\mathbb Ee^{nF(m_n)}},
 \]
 whose numerator is at most $e^{n(\max g-\eta)}$ for large $n$ by the second part of Theorem~\ref{thm:varadhan}, and whose denominator is at least $e^{n(\max g-\eta/2)}$.
 \end{proof}
 
-At high temperature ($\beta<1$) the spins disagree and the magnet is not magnetized. Below the Curie point ($\beta>1$) the magnetization is close to $+m^*$ or $-m^*$, each with
-probability $\frac12$ by symmetry: $m^*(1.5)=0.859$, $m^*(2)=0.958$. The system must choose a direction, and the symmetric average hides it. Figure~\ref{fig:curieweiss} shows the
-function $g$ changing shape at $\beta=1$. The square-root law $m^*(\beta)\sim\sqrt{3(\beta-1)}$ near the transition is Exercise~\ref{ex:curieweiss}. At $\beta=1$ exactly, $g(y)=-\frac{y^4}{12}+O(y^6)$ is so flat that
-$m_n$ lives at the scale $n^{-1/4}$ instead of $n^{-1/2}$: Ellis and Newman (1978) proved that $n^{1/4}m_n$ converges in law to the density proportional to $e^{-u^4/12}$, a
-non-Gaussian limit for a sum of $\pm1$ spins.
+Answer to the think box: agreement wins. At $\beta=1.5$ the law of $m_{100}$ has two peaks, near $\pm0.87$, and puts probability only $3\times10^{-6}$ on $|m_{100}|<0.1$. Figure~\ref{c7:fig:magnet} draws it next to the law at $\beta=0.8$, which has one peak at $0$.
+
+\begin{figure}[ht]
+\centering\fig{c07-magnet}
+\caption{The exact law of the magnetization of $100$ spins. At $\beta=0.8$ (high temperature) it is a bell centred at $0$. At $\beta=1.5$ (low temperature) it has two peaks, close to $\pm m^*(1.5)=\pm0.859$, and almost no mass near $0$. The magnet picks a direction, and each direction has probability $\frac12$.}
+\label{c7:fig:magnet}
+\end{figure}
+
+At high temperature, $\beta<1$, the spins disagree and the magnet is not magnetized. Below the Curie point, $\beta>1$, the magnetization is close to $+m^*$ or to $-m^*$, each with
+probability $\frac12$ by symmetry. For example $m^*(1.5)=0.859$ and $m^*(2)=0.958$. The system must choose a direction, and the symmetric average $\mathbb Em_n=0$ hides the choice. Figure~\ref{fig:curieweiss} shows the
+function $g$ changing shape at $\beta=1$. Near the transition $m^*(\beta)\sim\sqrt{3(\beta-1)}$, a square-root law (Exercise~\ref{ex:curieweiss}).
+
+At $\beta=1$ exactly, $g(y)=-\frac{y^4}{12}+O(y^6)$. This is so flat that
+$m_n$ lives at the scale $n^{-1/4}$ instead of $n^{-1/2}$. Ellis and Newman proved in 1978 that $n^{1/4}m_n$ converges in law to the density proportional to $e^{-u^4/12}$. That is a
+non-Gaussian limit for a sum of $\pm1$ spins: the spins are not independent, and the central limit theorem does not apply.
 
 \begin{figure}[ht]
 \centering\fig{ch07-curieweiss}
 \caption{The function $g(y)=\frac\beta2y^2-J(y)$ of the Curie--Weiss model, whose maximum gives the free energy, for $\beta=0.8$, $1$ and $1.5$. At $\beta=1$ the maximum at $0$
-becomes flat; beyond it splits into two, at $\pm m^*(\beta)$ (dots), and the magnet magnetizes.}
+becomes flat. Beyond it, the maximum splits in two, at $\pm m^*(\beta)$ (dots), and the magnet magnetizes.}
 \label{fig:curieweiss}
 \end{figure}
 
-\begin{figure}[ht]
-\centering\fig{ch07-tilt-coin}
-\caption{Tilting a fair Bernoulli law to mean $3/4$ multiplies the odds of heads by $e^\theta=3$. Under the new law, the old rare mean is typical. The exponential cost per observation is $D(3/4\,\|\,1/2)$.}
-\label{fig:v11-ch07-tilt-coin}
-\end{figure}
+\section{Workshop: one big claim, or two medium ones?}\label{c7:sec:workshop}
+
+An insurer has two independent claims, and their total came in above $20$. Was it one huge claim and one ordinary one? Or two medium claims, about $10$ each? The answer depends on the tail of the claim size, and it changes completely between two laws that look alike at first.
+
+\begin{examplex}[two exponential claims]\label{c7:ex:twoexp}
+Let $X$ and $Y$ be independent exponential claims of mean $1$. The density of $X+Y$ at $s$ is $se^{-s}$, so
+\[
+P(X+Y>20)=\int_{20}^\infty se^{-s}\dd s=21e^{-20}=4.3\times10^{-8}.
+\]
+Now split a total $s$ into $x$ and $s-x$. The joint density at that split is $e^{-x}e^{-(s-x)}=e^{-s}$. It does not depend on $x$. So, given $X+Y=s$, the first claim is uniform on $[0,s]$, and the larger claim's share of the total is uniform on $[\frac12,1]$. A $10+10$ split is exactly as likely as $1+19$. Neither story wins.
+\end{examplex}
+
+Now make the tail heavier. Let each claim have $P(X>t)=(1+t)^{-3}$ for $t\ge0$, the law of Exercise~\ref{ex:heavyld}. Its mean is $\frac12$ and its variance is finite.
+
+\emph{A first attempt.} Copy Cram\'er: tilt the law by $e^{\theta x}$ until the total $20$ is typical. This fails at once. For every $\theta>0$, $\mathbb Ee^{\theta X}=\infty$, so there is no tilted law to tilt to. The Gibbs picture, where every claim moves a little, has nothing to say.
+
+\emph{Compute instead.} One huge claim: $P(X>20)=21^{-3}=1.08\times10^{-4}$. Two medium claims: $P(X>10,\ Y>10)=11^{-6}=5.6\times10^{-7}$, two hundred times smaller. A numerical integral gives $P(X+Y>20)=2.35\times10^{-4}$, and $2P(X>20)=2.16\times10^{-4}$ is $92\%$ of it. Almost always, one claim did all the work. Figure~\ref{c7:fig:two-claims} shows the larger claim's share of the total in both models.
 
 \begin{figure}[ht]
-\centering\fig{ch07-types-triangle}
-\caption{Types for words of length four on a three-letter alphabet. Each dot is a histogram $(k_1,k_2,k_3)/4$ with $k_1+k_2+k_3=4$. The grid becomes dense in the simplex; Sanov's theorem assigns an entropy cost to regions of this triangle.}
-\label{fig:v11-ch07-types-triangle}
+\centering\fig{c07-two-claims}
+\caption{Given that two independent claims add up to more than $20$, the share of the total carried by the larger claim. Exponential claims (grey): the share is uniform on $[\frac12,1]$, so each bin has probability $0.2$. Claims with $P(X>t)=(1+t)^{-3}$ (red): in $96\%$ of cases the larger claim carries more than $90\%$ of the total.}
+\label{c7:fig:two-claims}
 \end{figure}
 
-\section{What we proved, and what comes next}
+\emph{The change of view.} Write each density as $e^{-c(x)}$ and call $c(x)$ the \emph{cost} of a claim of size $x$. A split of $s$ into $x$ and $s-x$ costs $c(x)+c(s-x)$, and the cheapest split is the likely one. There are three cases.
+\begin{itemize}
+\item If $c$ is convex, Jensen's inequality says that $c(x)+c(s-x)\ge2c(\frac s2)$: the even split is cheapest. Gaussian claims, with $c(x)=\frac{x^2}2+\text{const}$, are of this kind.
+\item If $c$ is linear, every split costs the same. That is the exponential law, $c(x)=x$.
+\item If $c$ is concave, the inequality turns round: the even split is the most expensive, and the ends are cheapest. For our heavy law the density is $3(1+x)^{-4}$, so $c(x)=4\ln(1+x)-\ln3$, which is concave.
+\end{itemize}
+For $s=20$ the heavy density at the split $0+20$ is $\frac{3\cdot3\cdot21^{-4}}{(3\cdot11^{-4})^2}=\frac{11^8}{21^4}\approx1100$ times its value at $10+10$.
 
-The epigraph asked how small the probability of an unusual average is. Cram\'er's theorem answers: $P(S_n\ge na)=e^{-n\Lambda^*(a)+o(n)}$, where the rate
-$\Lambda^*$ is the Legendre transform of the cumulant generating function (Theorem~\ref{thm:cramerR}), and the bound $e^{-n\Lambda^*(a)}$ holds for every $n$. For
-histograms the rate is a relative entropy (Theorem~\ref{thm:sanov}), proved by counting words of a given type. Three consequences followed: given a rare
-average, each variable behaves as if drawn from the tilted Gibbs law (Theorem~\ref{thm:gibbscond}); relative entropy is the exact exponent of the best
-test (Theorem~\ref{thm:chernoffstein}); and exponential integrals are governed by a balance between integrand and rate (Theorem~\ref{thm:varadhan}), which
-showed the Curie--Weiss magnet choosing a direction below its critical temperature (Theorem~\ref{thm:curieweiss}). The general theory, on Polish spaces and
-without the condition that $\Lambda$ be finite everywhere, is quoted from Dembo and Zeitouni and not proved.
+\emph{The clean argument.} For the heavy law, $P(X+Y>t)\sim2P(X>t)$ as $t\to\infty$. The lower bound is the event that one claim alone exceeds $t$:
+\[
+P(X+Y>t)\ge P(X>t\text{ or }Y>t)=2P(X>t)-P(X>t)^2.
+\]
+For the upper bound, fix $0<\varepsilon<\frac12$. If $X+Y>t$, then $X>(1-\varepsilon)t$, or $Y>(1-\varepsilon)t$, or both exceed $\varepsilon t$. So
+\[
+P(X+Y>t)\le2\bigl(1+(1-\varepsilon)t\bigr)^{-3}+(1+\varepsilon t)^{-6}.
+\]
+Divide both bounds by $2P(X>t)=2(1+t)^{-3}$. The lower bound tends to $1$. The upper bound tends to $(1-\varepsilon)^{-3}$, because the last term is of order $t^{-6}$. Let $\varepsilon\to0$.
 
-Cram\'er's theorem is about one function of the data, the sum. The next chapter keeps the exponential bounds but drops the linearity: any function of
-many independent variables that depends little on each of them concentrates around its mean, with Gaussian tails, whatever its formula.
+So there are two ways to be rare. Light tails, with convex cost, spread a large total over every term: that is Cram\'er's tilt and the dice of Example~\ref{ex:brandeis}. Heavy tails, with concave cost, put it on one term: that is the single large claim of Exercise~\ref{ex:heavyld}. The exponential law sits exactly on the boundary.
+
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Let $X$ and $Y$ be independent standard Gaussians, and suppose $X+Y=10$. Find the most likely split, and say how many times more likely it is than the split $10+0$.
+
+\textbf{Hint 1.} The cost is $c(x)=\frac{x^2}2$ plus a constant. \textbf{Hint 2.} Minimise $\frac{x^2}2+\frac{(10-x)^2}2$.
+
+\textbf{Solution.} The total cost $\frac{x^2}2+\frac{(10-x)^2}2=(x-5)^2+25$ is smallest at $x=5$, where it is $25$. At $x=10$ it is $50$. The density ratio is $e^{50-25}=e^{25}\approx7.2\times10^{10}$. In fact, given $X+Y=10$, the first variable is Gaussian with mean $5$ and variance $\frac12$: the total is shared evenly, up to fluctuations of order one.
+
+\section*{What this chapter prepares}
+
+An average of independent variables strays far from its mean with probability $e^{-n\Lambda^*(x)}$, up to factors that are invisible on the exponential scale. The rate $\Lambda^*$ is the Legendre transform of the cumulant generating function, and the proof works by tilting the law until the rare average is typical. For whole histograms the rate is a relative entropy, found by counting words of each type. Then three consequences: a rare event happens in its cheapest way, which for the dice means a geometric tilt of every face; relative entropy is the exact price of telling two coins apart; and a magnet below its Curie point picks a direction.
+
+Every one of these results needs a sum, or a linear function of the histogram. The next question has no sum in it. Throw $100$ balls into $100$ bins and count the empty bins. On average $36.6$ stay empty, and the count is not a sum of independent pieces, yet it almost never strays by more than $10$. The next chapter explains why: a function of many independent inputs, none of which matters much, is nearly constant, with Gaussian tails.
 
 \section{Exercises}
 
@@ -428,6 +663,27 @@ Let $X_i$ be independent standard Gaussians and $a>0$. Compare the Chernoff uppe
 Under the hypotheses of Cram\'er's theorem, write $\sigma^2=\operatorname{Var}X>0$. Show that $(\Lambda^*)''(m)=1/\sigma^2$ and derive $\Lambda^*(m+h)=h^2/(2\sigma^2)+o(h^2)$ as $h\to0$.
 \end{exercise}
 
+\begin{exercise}[$\star$]\label{c7:ex:helpdesk}
+A help desk receives on average one call a minute, so the number $N$ of calls in $100$ minutes is a sum of $100$ independent Poisson$(1)$ counts. Its mean is $100$ and its standard deviation is $10$. Use the Poisson rate function to bound $P(N\ge150)$ and $P(N\le50)$. Both thresholds are five standard deviations from the mean. Which event is more likely, and why does the central limit theorem not see the difference? The exact values are $1.9\times10^{-6}$ and $2.4\times10^{-8}$.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c7:ex:threeletters}
+A source emits the letters $a$, $b$, $c$ independently and uniformly. Find the exponential rate of the probability that at least half of $n$ letters are $a$, in two ways: by Cram\'er's theorem for the indicator of $a$, and by Sanov's theorem, minimising $D(\nu\,\|\,\mu)$ over $\nu(a)\ge\frac12$. Given this event, what is the limiting probability that the first letter is $b$?
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c7:ex:importance}
+Let $p_n=P(S_n\ge0.8n)$ for $n$ fair tosses, with $0.8n$ an integer. To estimate $p_n$ by simulation, toss a coin with heads probability $0.8$ instead, and record
+\[
+Z=\mathbf 1\{S_n\ge0.8n\}\,\frac{2^{-n}}{0.8^{S_n}\,0.2^{n-S_n}}.
+\]
+\begin{enumerate}[label=(\alph*)]
+\item Show that $Z$ has mean $p_n$ under the tilted coin.
+\item Show that its second moment under the tilted coin is at most $e^{-nI(0.8)}p_n$, with $I(0.8)=0.1927$ as in the opening.
+\item Deduce that $\operatorname{Var}Z/p_n^2$ grows more slowly than any exponential in $n$, while for the plain estimator $\mathbf 1\{S_n\ge0.8n\}$ under the fair coin the same ratio is $(1-p_n)/p_n$, which grows exponentially.
+\item For $n=20$, where $p_{20}=0.0059$, about how many samples does each method need for a relative standard error of $10\%$?
+\end{enumerate}
+\end{exercise}
+
 \section{Hints}
 
 \begin{hint}{ex:ratefns}
@@ -463,6 +719,15 @@ Use the Gaussian tail bounds from Chapter~3; keep the polynomial prefactor separ
 \end{hint}
 \begin{hint}{ex:v11-ch07-curvature}
 Differentiate $\Lambda'(\theta_x)=x$ and use $(\Lambda^*)'(x)=\theta_x$.
+\end{hint}
+\begin{hint}{c7:ex:helpdesk}
+The Poisson$(1)$ rate is $\Lambda^*(x)=x\ln x-x+1$. Evaluate it at $1.5$ and at $0.5$.
+\end{hint}
+\begin{hint}{c7:ex:threeletters}
+For a fixed share $x$ of the letter $a$, the relative entropy is smallest when $b$ and $c$ share the rest equally.
+\end{hint}
+\begin{hint}{c7:ex:importance}
+Write the likelihood ratio as $(5/2)^n4^{-S_n}$. It decreases in $S_n$. For (b), a second moment under the tilted coin is a first moment under the fair coin.
 \end{hint}
 
 \section{Solutions}
@@ -549,6 +814,37 @@ Dividing the logarithm by $n$ gives $-a^2/2$, since $\log n/n\to0$. But the rati
 \begin{solution}{ex:v11-ch07-curvature}
 \idea The rate's derivative is the tilt, and the derivative of the tilt is the reciprocal variance.
 \writeup The function $\Lambda'$ is a smooth strictly increasing bijection onto the interior of the support interval, with $\Lambda''>0$. Differentiating its inverse gives $\theta_x'=1/\Lambda''(\theta_x)$. By Lemma~\ref{lem:ratefn}, $(\Lambda^*)''(x)=1/\Lambda''(\theta_x)$. At $x=m$, $\theta_m=0$ and $\Lambda''(0)=\sigma^2$, yielding the stated curvature. Since $\Lambda^*(m)=0$ and $(\Lambda^*)'(m)=0$, Taylor's formula gives $\Lambda^*(m+h)=h^2/(2\sigma^2)+o(h^2)$. This explains the local agreement of the Gaussian and large-deviation scales.
+\end{solution}
+
+\begin{solution}{c7:ex:helpdesk}
+\idea The Poisson rate function is lopsided, so equal distances from the mean have unequal costs.
+\writeup With $\Lambda^*(x)=x\ln x-x+1$, the upper deviation costs $\Lambda^*(1.5)=1.5\ln1.5-0.5=0.1082$ and the lower one costs $\Lambda^*(0.5)=0.5\ln0.5+0.5=0.1534$. Theorem~\ref{thm:cramerR}(a) gives
+\[
+P(N\ge150)\le e^{-10.82}=2.0\times10^{-5},\qquad P(N\le50)\le e^{-15.34}=2.2\times10^{-7}.
+\]
+Both bounds are about ten times the exact values. The upper event is more likely, by a factor of about $80$ in the exact values. The central limit theorem gives both the same estimate, $1-\Phi(5)=2.9\times10^{-7}$, because it keeps only the quadratic term $\frac{h^2}2$ of the rate. The cubic term of the think box after the claims example breaks the tie. For Poisson$(1)$ the third cumulant is $\kappa_3=1>0$, so $\Lambda^*(1+h)=\frac{h^2}2-\frac{h^3}6+\dots$ is smaller for $h>0$ than for $-h$. A count can run high without limit, but it cannot go below $0$.
+\end{solution}
+
+\begin{solution}{c7:ex:threeletters}
+\idea Sanov's minimum under a constraint on one letter leaves the other letters in their old proportions.
+\writeup \emph{Cram\'er.} The indicator of $a$ is Bernoulli$(\frac13)$, so the rate is $I_{1/3}(\frac12)=\frac12\ln\frac{1/2}{1/3}+\frac12\ln\frac{1/2}{2/3}=\frac12\ln\frac98=0.0589$.
+
+\emph{Sanov.} Let $\nu=(x,y,z)$ with $x\ge\frac12$. Then $D(\nu\,\|\,\mu)=x\ln3x+y\ln3y+z\ln3z$. For fixed $x$, the convex function $y\ln3y+z\ln3z$ with $y+z=1-x$ is smallest at $y=z=\frac{1-x}2$, by Jensen's inequality. There $D=x\ln3x+(1-x)\ln\frac{3(1-x)}2=I_{1/3}(x)$, which increases for $x\ge\frac13$. So the minimum over the closed set $\{x\ge\frac12\}$ is at $\nu^*=(\frac12,\frac14,\frac14)$, with $D=\ln3-\frac32\ln2=0.0589$, the same number. The interior $\{x>\frac12\}$ has the same infimum, by continuity, so Theorem~\ref{thm:sanov} gives the limit and not only bounds.
+
+\emph{Conditioning.} Theorem~\ref{thm:gibbscond} with $f=\mathbf 1_a$ and threshold $\frac12$ (which lies strictly between $\langle f,\mu\rangle=\frac13$ and $\max f=1$) says that the first letter has limiting law $\nu^*$. So it is $b$ with probability tending to $\frac14$. The letters $b$ and $c$ split what $a$ left over, in their old ratio.
+\end{solution}
+
+\begin{solution}{c7:ex:importance}
+\idea Sampling under the tilted coin makes the event common. The likelihood ratio pays for the switch, and on the event it is never larger than $e^{-nI(0.8)}$.
+\writeup Write $P$ for the fair coin and $P_\theta$ for the coin with heads probability $0.8$, and let $L=\frac{2^{-n}}{0.8^{S_n}0.2^{n-S_n}}=(5/2)^n4^{-S_n}$ be the ratio of the probabilities of the observed word.
+
+(a) $\mathbb E_\theta Z=\sum_{x:\,S\ge0.8n}P_\theta(x)\frac{P(x)}{P_\theta(x)}=P(S_n\ge0.8n)=p_n$.
+
+(b) In the same way $\mathbb E_\theta Z^2=\mathbb E\bigl[\mathbf 1\{S_n\ge0.8n\}L\bigr]$. Since $L$ decreases in $S_n$, on the event it is at most its value at $S_n=0.8n$, which is $(5/2)^n4^{-0.8n}=e^{-n(0.8\ln4-\ln2.5)}=e^{-nI(0.8)}$, as in the example of the rare event made typical. So $\mathbb E_\theta Z^2\le e^{-nI(0.8)}p_n$.
+
+(c) Hence $\operatorname{Var}_\theta Z/p_n^2\le e^{-nI(0.8)}/p_n-1$. Theorem~\ref{thm:cramerR}, with $m=0.5<0.8<1=M$, gives $p_n=e^{-nI(0.8)+o(n)}$, so the bound is $e^{o(n)}$. For the plain indicator the ratio is $p_n(1-p_n)/p_n^2=(1-p_n)/p_n=e^{nI(0.8)+o(n)}$.
+
+(d) With $N$ independent samples the relative standard error is $\sqrt{(\operatorname{Var}/p^2)/N}$, so $10\%$ needs $N=100\operatorname{Var}/p^2$. Plain sampling: $(1-p_{20})/p_{20}=168$, so about $17\,000$ samples. Tilted sampling: the bound of (c) is $0.0212/0.0059-1=2.6$, so at most about $260$ samples. The exact ratio is $1.97$, about $200$ samples.
 \end{solution}
 
 \section*{Sources and further reading}
