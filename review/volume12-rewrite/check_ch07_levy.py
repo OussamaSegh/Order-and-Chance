@@ -26,4 +26,90 @@ check("Poisson exponent", abs(psi - r*(mp.e**(1j*xi)-1)), 0, 1e-7)
 # E J^beta finite iff beta<1/2: P(J>x) ~ sqrt(2/pi) x^{-1/2}
 X = mp.mpf(10)**8
 check("tail of J", (1-mp.e**(-mp.sqrt(2/(mp.pi*X))))*mp.sqrt(X), mp.sqrt(2/mp.pi), tol=1e-3)
+
+# ---- numbers added in the Volume 1 style rewrite ----
+import sympy as sp
+t, s_, x_, u_ = sp.symbols('t s x u', positive=True)
+# opening: E N_t^2 = 2t+4t^2 for Poisson rate 2; slopes 1 and 2 at 0
+k = sp.symbols('k', integer=True, nonnegative=True)
+EN2 = sp.summation(k**2*sp.exp(-2*t)*(2*t)**k/sp.factorial(k), (k, 0, sp.oo))
+check_true("E N_t^2 = 2t+4t^2", sp.simplify(EN2 - (2*t + 4*t**2)) == 0)
+check_true("Dynkin identity int_0^t 2(4s+1) ds = 4t^2+2t", sp.simplify(sp.integrate(2*(4*s_+1), (s_, 0, t)) - (4*t**2+2*t)) == 0)
+# lamp: P_t = exp(tQ), rates 1 and 2
+Q = sp.Matrix([[-1, 1], [2, -2]])
+Pt = sp.simplify((Q*t).exp())
+check_true("lamp P_t", sp.simplify(Pt - sp.Matrix([[sp.Rational(2,3)+sp.exp(-3*t)/3, sp.Rational(1,3)-sp.exp(-3*t)/3],
+                                                  [sp.Rational(2,3)-2*sp.exp(-3*t)/3, sp.Rational(1,3)+2*sp.exp(-3*t)/3]])) == sp.zeros(2))
+# lamp exercise: Q^2 = -(a+b) Q and e^{tQ} = I + (1-e^{-(a+b)t})/(a+b) Q
+a, b = sp.symbols('alpha beta', positive=True)
+Qg = sp.Matrix([[-a, a], [b, -b]])
+check_true("Q^2 = -(a+b)Q", sp.simplify(Qg**2 + (a+b)*Qg) == sp.zeros(2))
+E = sp.eye(2) + (1-sp.exp(-(a+b)*t))/(a+b)*Qg
+check_true("e^{tQ} solves P'=PQ, P(0)=I", sp.simplify(E.diff(t) - E*Qg) == sp.zeros(2) and E.subs(t, 0) == sp.eye(2))
+# heat on a bump: d/dt P_t f at 0 = f''/2, and P_t f = (1+t)^{-1/2} exp(-x^2/(2(1+t)))
+Ptf = (1+t)**sp.Rational(-1,2)*sp.exp(-x_**2/(2*(1+t)))
+check_true("heat equation for P_t f", sp.simplify(Ptf.diff(t) - Ptf.diff(x_, 2)/2) == 0)
+for tv, pk in [(0.5, 0.82), (2, 0.58), (8, 0.33)]:
+    check(f"peak at t={tv}", (1+tv)**-0.5, pk, 0.005)
+# rectangle: P(N(A)=1,N(B)=0) = 2 e^{-6}
+check("rectangle joint", 6*mp.e**-6/3, 2*mp.e**-6, 1e-15)
+# positions: mean 3/2, variance 1
+check("positions mean", 3*mp.mpf(1)/2, 1.5, 1e-12)
+check("positions variance", mp.mpf(3)/12 + mp.mpf(3)/4, 1, 1e-12)
+# small jumps: 2(eps^{-1/2}-1) and 2(1-sqrt eps)
+for e, m1, m2 in [(0.01, 18, 1.8), (0.0001, 198, 1.98)]:
+    check(f"count/mean at eps={e}", 2*(e**-0.5-1), m1, 1e-9)
+    check(f"total at eps={e}", 2*(1-e**0.5), m2, 1e-9)
+# Poisson-clock walk: P(X_1=0) = e^{-2} sum 1/(k!)^2 = e^{-2} I_0(2)
+p0 = mp.e**-2*mp.nsum(lambda j: 1/mp.factorial(j)**2, [0, mp.inf])
+check("P(X_1=0)", p0, 0.3085, 5e-5)
+check("P(X_1=0) = e^-2 I_0(2)", p0, mp.e**-2*mp.besseli(0, 2), 1e-12)
+# clock example: X_t = t/2 + N_t has b = 3/2, d = 1/2
+xi = mp.mpf('0.7')
+lhs = 1j*xi/2 + (mp.e**(1j*xi)-1)
+rhs = 1.5j*xi + (mp.e**(1j*xi)-1-1j*xi)
+check("clock triple b=3/2", abs(lhs-rhs), 0, 1e-12)
+# excursion counts sqrt(2/(pi x)) at x = 1, 0.01, 1e-4
+for xv, pr in [(1, 0.80), (0.01, 8.0), (1e-4, 80)]:
+    check(f"excursion count x={xv}", mp.sqrt(2/(mp.pi*xv)), pr, 0.005*pr)
+# workshop: walk tail binom(2m,m)/4^m, ratios, n=48
+from math import comb
+tails = [mp.mpf(comb(2*m, m))/4**m for m in range(1, 5)]
+check_true("walk tails 1/2,3/8,5/16,35/128", tails == [mp.mpf(1)/2, mp.mpf(3)/8, mp.mpf(5)/16, mp.mpf(35)/128])
+# brute-force the tails by enumeration
+import itertools
+for m in (1, 2, 3, 4):
+    n = 2*m; c = 0
+    for steps in itertools.product((1, -1), repeat=n):
+        pos = 0; ok = True
+        for st in steps:
+            pos += st
+            if pos >= 1: ok = False; break
+        c += ok
+    check(f"walk tail P(tau>{n}) by enumeration", mp.mpf(c)/2**n, tails[m-1], 1e-15)
+check("walk tail n=48", mp.mpf(comb(48, 24))/4**24, 0.1146, 5e-5)
+check("sqrt(2/(pi 48))", mp.sqrt(2/(mp.pi*48)), 0.1152, 5e-5)
+# workshop scaling: density k y^{-3/2} gives Phi = 2k sqrt(pi lam); k = 1/sqrt(2 pi)
+kk = 1/mp.sqrt(2*mp.pi)
+check("k from Phi", 2*kk*mp.sqrt(mp.pi*lam), mp.sqrt(2*lam), 1e-12)
+# mission: int (1-e^{-lam x}) alpha x^{-1-alpha} dx = Gamma(1-alpha) lam^alpha
+al = mp.mpf('0.3')
+I2 = lam*mp.quad(lambda y: mp.e**(-lam*y)*y**(-al), [0, 1, mp.inf])  # after integrating by parts (boundary terms vanish)
+check("stable subordinator constant", I2, mp.gamma(1-al)*lam**al, 1e-6)
+check("alpha=1/2 density constant", sp.sqrt(2)/(2*sp.sqrt(sp.pi)), 1/mp.sqrt(2*mp.pi), 1e-12)
+# exit-time exercise: E tau = ab, P(B_tau=b) = a/(a+b)
+A_, B_ = sp.symbols('a b', positive=True)
+pp = A_/(A_+B_)
+check_true("exit E tau = ab", sp.simplify(B_**2*pp + A_**2*(1-pp) - A_*B_) == 0)
+check_true("exit mean zero", sp.simplify(pp*B_ - (1-pp)*A_) == 0)
+# negative binomial exercise
+ss = mp.mpf('0.37'); tt = mp.mpf('1.3')
+check("E s^Y_t", mp.quad(lambda g: mp.e**(-(1-ss)*g)*g**(tt-1)*mp.e**(-g)/mp.gamma(tt), [0, mp.inf]), (2-ss)**(-tt), 1e-10)
+check("geometric", sum(mp.mpf(2)**(-j-1)*ss**j for j in range(200)), 1/(2-ss), 1e-15)
+check("sum 1/(k 2^k) = log 2", mp.nsum(lambda j: 1/(j*mp.mpf(2)**j), [1, mp.inf]), mp.log(2), 1e-15)
+check("-t log(2-s) expansion", -tt*mp.log(2-ss), tt*mp.nsum(lambda j: (ss**j-1)/(j*mp.mpf(2)**j), [1, mp.inf]), 1e-12)
+check("Frullani rate log 2", mp.quad(lambda g: (1-mp.e**(-g))*mp.e**(-g)/g, [0, 1, mp.inf]), mp.log(2), 1e-10)
+check("log 2 printed", mp.log(2), 0.693, 5e-4)
+# compensation figure: (2/3)(eps^{-3/2}-1) jumps above 1e-4
+check("number of jumps above 1e-4", mp.mpf(2)/3*(mp.mpf(10)**6-1), 670000, 5000)
 finish()

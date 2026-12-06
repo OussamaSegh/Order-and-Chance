@@ -226,6 +226,14 @@ For Langevin's equation the comparison is exact.
 If $X$ and $Y$ solve $\mathrm dX=-X\dd t+\mathrm dB$ from $x$ and $y$, with the same $B$, then the noise cancels in the difference: $\mathrm d(X-Y)=-(X-Y)\dd t$.
 So $X_t-Y_t=(x-y)e^{-t}$ for every path.
 Two particles kicked by the same noise forget their difference, exponentially fast.
+Figure~\ref{fig:v12oudecay} shows three of them.
+
+\begin{figure}[ht]
+\centering
+\fig{c06-ouforget}
+\caption{Three solutions of $\mathrm dX=-X\dd t+\mathrm dB$, from $3$, $0$ and $-3$, all driven by the same Brownian path. Their differences shrink exactly like $e^{-t}$: by $t=3$ the outer two are within $0.3$ of each other, and soon after they move as one.}
+\label{fig:v12oudecay}
+\end{figure}
 
 For $x\in\R^d$ let $X^x$ be the solution from $x$, and define $P_tf(x)=\mathbb Ef(X^x_t)$ for bounded measurable $f$.
 The equation has no memory in it: the coefficients look only at the present position.
@@ -319,6 +327,39 @@ Thus $X_t=Y_t$ almost surely on $\{t\le\tau_k\}$ for each $t$ and $k$. Let $k\to
 
 \section{Linear equations: Langevin and Black--Scholes}
 
+When the coefficients are linear, the equation can be solved by hand.
+The trick is the integrating factor of ordinary equations, and It\^o's formula does not get in its way.
+Start with numbers.
+
+\begin{examplex}[Langevin's equation from $x=3$]\label{c6:eg:ou}
+Take $\mathrm dX=-X\dd t+\mathrm dB$ with $X_0=3$.
+Without the noise the solution would be $3e^{-t}$.
+To undo the pull, multiply by $e^t$.
+It\^o's formula for $f(t,x)=e^tx$ has no second-derivative term, because $f$ is linear in $x$:
+\[
+\mathrm d(e^tX_t)=e^tX_t\dd t+e^t\dd X_t=e^t\dd B_t .
+\]
+Integrate from $0$ to $t$ and divide by $e^t$:
+\[
+X_t=3e^{-t}+\int_0^te^{-(t-s)}\dd B_s .
+\]
+The integrand of the last term is an ordinary function, not a random one.
+So the integral is a centred Gaussian variable, and the isometry gives its variance:
+$\int_0^te^{-2(t-s)}\dd s=\frac12(1-e^{-2t})$.
+At $t=1$ the mean is $3e^{-1}\approx1.104$ and the variance is $\frac12(1-e^{-2})\approx0.432$, a standard deviation of about $0.658$.
+As $t$ grows the mean goes to $0$ and the variance goes to $\frac12$.
+Figure~\ref{fig:ou} draws ten paths, the mean and the band of two standard deviations.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c06-oubands}
+\caption{Ten paths of $\mathrm dX=-X\dd t+\mathrm dB$ from $X_0=3$ (grey), the mean $3e^{-t}$ (dark) and the band of two standard deviations around it (shaded). The band opens from width $0$ to width $4/\sqrt2\approx2.83$, the stationary law $N(0,\frac12)$ seen from two standard deviations. After $t\approx2$ the paths have forgotten where they started.}
+\label{fig:ou}
+\end{figure}
+
+Replace the pull $1$ by $\theta$ and the kick $1$ by $\sigma$, and the same three lines give the general statement.
+
 \begin{proposition}[Ornstein--Uhlenbeck, 1930]\label{prop:ou}
 Let $\theta,\sigma>0$. The solution of $\dd X=-\theta X\dd t+\sigma\dd B$, $X_0=x$, is
 \[
@@ -329,39 +370,143 @@ $X_t$ has this law for every $t$.
 \end{proposition}
 
 \begin{proof}
-It\^o's formula for $f(t,x)=e^{\theta t}x$ gives $\dd(e^{\theta t}X_t)=\theta e^{\theta t}X_t\dd t+e^{\theta t}\dd X_t=\sigma e^{\theta t}\dd B_t$, whence the formula; conversely the formula defines a solution by the same
-computation, and the solution is unique (Theorem~\ref{thm:sdeexist}). The integral of the deterministic function $e^{-\theta(t-s)}$ is a Wiener integral (Exercise~\ref{ex:wienerito}), Gaussian, centred, with
-variance $\sigma^2\int_0^te^{-2\theta(t-s)}\dd s=\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})$, and jointly Gaussian at several times. The limit in law follows from the characteristic functions. If $X_0\sim N(0,\frac{\sigma^2}{2\theta})$ is
-independent of $B$, then $X_t$ is the sum of the independent Gaussians $e^{-\theta t}X_0$ and $\sigma\int_0^te^{-\theta(t-s)}\dd B_s$, with variance $\frac{\sigma^2}{2\theta}e^{-2\theta t}+\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})$.
+It\^o's formula for $f(t,x)=e^{\theta t}x$ gives $\dd(e^{\theta t}X_t)=\theta e^{\theta t}X_t\dd t+e^{\theta t}\dd X_t=\sigma e^{\theta t}\dd B_t$, whence the formula.
+Conversely, the same computation shows that the formula defines a solution, and the solution is unique by Theorem~\ref{thm:sdeexist}.
+The integral of the deterministic function $e^{-\theta(t-s)}$ is a Wiener integral (Exercise~\ref{ex:wienerito}).
+It is Gaussian and centred, with variance $\sigma^2\int_0^te^{-2\theta(t-s)}\dd s=\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})$, and its values at several times are jointly Gaussian.
+The limit in law follows from the characteristic functions.
+If $X_0\sim N(0,\frac{\sigma^2}{2\theta})$ is independent of $B$, then $X_t$ is the sum of the independent Gaussians $e^{-\theta t}X_0$ and $\sigma\int_0^te^{-\theta(t-s)}\dd B_s$.
+Its variance is $\frac{\sigma^2}{2\theta}e^{-2\theta t}+\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})=\frac{\sigma^2}{2\theta}$.
 \end{proof}
 
-With $\sigma=\sqrt2$, $\theta=1$ and $X_0\sim N(0,1)$ this is the stationary process of covariance $e^{-|t-s|}$ met in Chapter~1 (Exercise~\ref{ex:ou}). Langevin's velocity has a position $\int_0^tX_s\dd s$; over long times it behaves like
-a Brownian motion with variance $\frac{\sigma^2}{\theta^2}t$ (Exercise~\ref{ex:langevin}), which is Einstein's diffusion recovered from Newton's law.
+With $\sigma=\sqrt2$, $\theta=1$ and $X_0\sim N(0,1)$ this is the stationary process of covariance $e^{-|t-s|}$ met in Chapter~1 (Exercise~\ref{ex:ou}).
+Langevin's unknown was a velocity, and the particle's position is $\int_0^tX_s\dd s$.
+Over long times the position behaves like a Brownian motion with variance $\frac{\sigma^2}{\theta^2}t$ (Exercise~\ref{ex:langevin}).
+That is Einstein's diffusion, recovered from Newton's law.
+
+Now let the noise be proportional to the size of the thing it kicks.
+A price is the natural example.
+Louis Bachelier modelled prices on the Paris exchange by Brownian motion itself in his thesis of 1900, but a Brownian price can become negative.
+Paul Samuelson proposed in 1965 to let the \emph{logarithm} of the price move like a Brownian motion with drift.
+The price then solves $\mathrm dS=\mu S\dd t+\sigma S\dd B$: over a short time it gains a fraction $\mu\dd t$ on average and trembles by a fraction $\sigma\dd B$.
+% PORTRAIT: Louis Bachelier — used Brownian motion for stock prices in his 1900 thesis, five years before Einstein.
+
+\begin{think}
+A stock gains $5\%$ a year on average, with volatility $40\%$: $\mu=0.05$, $\sigma=0.4$.
+You put $100$ into it and wait $40$ years.
+The average fortune is then $100e^{0.05\cdot40}\approx739$.
+Is your fortune more likely to be above $100$ or below it?
+\end{think}
+
+Below, with probability about $0.7$.
+The next example does the computation.
+
+\begin{examplex}[the mean and the typical path]\label{c6:eg:gbm}
+Try $S_t=100\exp(\sigma B_t+ct)$ and find the constant $c$.
+It\^o's formula for $f(t,y)=100e^{\sigma y+ct}$ gives
+\[
+\mathrm dS=S\bigl(\sigma\dd B+c\dd t+\tfrac12\sigma^2\dd t\bigr).
+\]
+This is $\mu S\dd t+\sigma S\dd B$ exactly when $c=\mu-\frac12\sigma^2$.
+With $\mu=0.05$ and $\sigma=0.4$, $c=0.05-0.08=-0.03$.
+Since $B_t$ is symmetric, the median of $S_{40}$ is $100e^{-0.03\cdot40}=100e^{-1.2}\approx30.1$.
+The chance of ending above $100$ is $P(0.4B_{40}>1.2)=P(Z>0.474)\approx0.32$, with $Z$ standard normal.
+Yet the mean is $100e^{-1.2}\,\mathbb Ee^{0.4B_{40}}=100e^{-1.2}e^{0.08\cdot40}=100e^{2}\approx739$.
+A few paths that climb very high carry the mean, and most paths lose.
+Figure~\ref{c6:fig:gbm} shows eight of them.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c06-gbm}
+\caption{Eight paths of $\mathrm dS=0.05\,S\dd t+0.4\,S\dd B$ from $100$, over $40$ years, on a logarithmic scale. The mean $100e^{0.05t}$ (black) rises; the median $100e^{-0.03t}$ (dashed) falls. Most paths follow the median, and one or two lucky ones hold up the mean.}
+\label{c6:fig:gbm}
+\end{figure}
 
 \begin{proposition}[geometric Brownian motion]\label{prop:gbm}
 Let $\mu\in\R$, $\sigma>0$, $s>0$. The solution of $\dd S=\mu S\dd t+\sigma S\dd B$, $S_0=s$, is $S_t=s\exp\bigl(\sigma B_t+(\mu-\frac{\sigma^2}2)t\bigr)$.
 \end{proposition}
 
 \begin{proof}
-It\^o's formula for $f(t,y)=s\exp(\sigma y+(\mu-\frac{\sigma^2}2)t)$ gives $\dd f(t,B_t)=f\cdot\bigl((\mu-\frac{\sigma^2}2)\dd t+\sigma\dd B_t+\frac{\sigma^2}2\dd t\bigr)=\mu S\dd t+\sigma S\dd B$; the coefficients are linear, so
-the solution is unique.
+It\^o's formula for $f(t,y)=s\exp(\sigma y+(\mu-\frac{\sigma^2}2)t)$ gives
+$\dd f(t,B_t)=f\cdot\bigl((\mu-\frac{\sigma^2}2)\dd t+\sigma\dd B_t+\frac{\sigma^2}2\dd t\bigr)=\mu S\dd t+\sigma S\dd B$.
+The coefficients are linear, so the solution is unique.
 \end{proof}
 
-The correction $-\frac{\sigma^2}2$ is It\^o's: the median of $S_t$ grows at rate $\mu-\frac{\sigma^2}2$, the mean at rate $\mu$. If $0<\mu<\frac{\sigma^2}2$, the mean tends to infinity while almost every path tends
-to $0$ (Exercise~\ref{ex:gbm}).
+The correction $-\frac{\sigma^2}2$ is It\^o's.
+The median of $S_t$ grows at rate $\mu-\frac{\sigma^2}2$, the mean at rate $\mu$.
+If $0<\mu<\frac{\sigma^2}2$, the mean tends to infinity while almost every path tends to $0$ (Exercise~\ref{ex:gbm}).
+
+The same correction tells an investor how much to risk.
+Keep a fixed fraction $f$ of your fortune $V$ in the stock and the rest in cash that earns nothing.
+Then $\mathrm dV=f\mu V\dd t+f\sigma V\dd B$, a geometric Brownian motion with drift $f\mu$ and volatility $f\sigma$.
+Its typical growth rate is $f\mu-\frac12f^2\sigma^2$, a parabola in $f$.
+It is largest at $f^*=\mu/\sigma^2$, where it equals $\mu^2/(2\sigma^2)$.
+With $\mu=0.05$ and $\sigma=0.4$, the best fraction is $f^*=0.3125$, with a typical growth of about $0.78\%$ a year.
+Putting everything in the stock, $f=1$, gives $-3\%$ a year.
+This is John Kelly's criterion of 1956, and Figure~\ref{c6:fig:kelly} draws it.
+
+\begin{figure}[ht]
+\centering
+\fig{c06-kelly}
+\caption{Investing a fraction $f$ of the fortune in a stock with $\mu=0.05$, $\sigma=0.4$. The mean growth rate $f\mu$ (black line) always rewards more risk. The typical growth rate $f\mu-\frac12f^2\sigma^2$ (rust parabola) peaks at $f^*=\mu/\sigma^2=0.3125$ and is negative beyond $f=0.625$.}
+\label{c6:fig:kelly}
+\end{figure}
 
 \medskip
-\emph{The Black--Scholes model.} A market has a bond worth $e^{rt}$ at time $t$ (interest rate $r\ge0$) and a stock with price $S$ as in Proposition~\ref{prop:gbm}. A \emph{European call} with strike $K>0$ and
-maturity $T$ pays $(S_T-K)^+$ at time $T$: the right to buy the stock at price $K$. A \emph{strategy} holds $a_t$ shares and $c_t$ bonds, with $a,c$ progressive and locally bounded on $[0,T[$; its value is
-$V_t=a_tS_t+c_te^{rt}$, and it is \emph{self-financing} if
+Now the most famous linear equation of all.
+An \emph{option} is a contract whose payoff depends on a future price.
+How much should one pay for it today?
+One step of a coin already holds the answer.
+
+\begin{examplex}[pricing with one coin toss]\label{c6:eg:onestep}
+A stock costs $100$ today.
+Tomorrow it is worth $120$ or $80$.
+A \emph{call} with strike $100$ pays $(S_1-100)^+$ tomorrow: $20$ if the stock goes up, $0$ if it goes down.
+Interest is zero.
+Buy $a$ shares and hold $c$ in cash.
+Tomorrow this is worth $120a+c$ or $80a+c$.
+To match the call in both cases,
+\[
+120a+c=20,\qquad 80a+c=0 .
+\]
+Subtract: $40a=20$, so $a=\frac12$ and $c=-40$.
+The portfolio costs $50-40=10$ today and pays exactly what the call pays, whatever happens.
+So the call is worth $10$.
+If it sold for $11$, you could sell it, buy the portfolio for $10$, and keep $1$ without risk.
+Notice what never entered: the probability that the stock goes up.
+Figure~\ref{c6:fig:onestep} draws the tree.
+\end{examplex}
+
+\begin{figure}[ht]
+\centering
+\fig{c06-onestep}
+\caption{One step of a market. Half a share and a debt of $40$ pay $20$ in the up state and $0$ in the down state, exactly like the call. The portfolio costs $10$ today, so the call does too. The probabilities of up and down never appear.}
+\label{c6:fig:onestep}
+\end{figure}
+
+Black and Scholes did the same in continuous time.
+The stock moves by geometric Brownian motion, so the tree has infinitely many branches.
+The portfolio must then be rebalanced at every instant, and It\^o's formula keeps the books.
+% PORTRAIT: Fischer Black and Myron Scholes — priced the option by replication in 1973; Robert Merton gave the continuous-time argument the same year.
+
+\emph{The Black--Scholes model.}
+A market has a bond worth $e^{rt}$ at time $t$ (interest rate $r\ge0$) and a stock with price $S$ as in Proposition~\ref{prop:gbm}.
+A \emph{European call} with strike $K>0$ and maturity $T$ pays $(S_T-K)^+$ at time $T$: it is the right to buy the stock at price $K$.
+A \emph{strategy} holds $a_t$ shares and $c_t$ bonds, with $a,c$ progressive and locally bounded on $[0,T[$.
+Its value is $V_t=a_tS_t+c_te^{rt}$.
+It is \emph{self-financing} if
 \[
 V_t=V_0+\int_0^ta_u\dd S_u+\int_0^tc_u\,re^{ru}\dd u\qquad(t<T),
 \]
-that is, if the value changes only through the price movements, without money added or withdrawn. Let $\Phi$ and $\varphi$ be the standard normal distribution function and density, $\tau=T-t$, and
+that is, if the value changes only through the price movements, without money added or withdrawn.
+Let $\Phi$ and $\varphi$ be the standard normal distribution function and density, $\tau=T-t$, and
 \[
 d_\pm(t,s)=\frac{\log(s/K)+(r\pm\frac{\sigma^2}2)\tau}{\sigma\sqrt\tau},\qquad C(t,s)=s\,\Phi(d_+)-Ke^{-r\tau}\Phi(d_-)\quad(t<T),
 \]
 and $C(T,s)=(s-K)^+$.
+For a number, take $s=K=100$, $r=0$, $\sigma=0.2$ and one year to go.
+Then $d_\pm=\pm0.1$ and $C=100\bigl(\Phi(0.1)-\Phi(-0.1)\bigr)\approx7.97$.
 
 \begin{theorem}[Black, Scholes and Merton, 1973]\label{thm:blackscholes}
 The strategy $a_t=\Phi(d_+(t,S_t))$, $c_t=e^{-rt}(C(t,S_t)-a_tS_t)$ is self-financing, its value is $V_t=C(t,S_t)$, and $V_t\to(S_T-K)^+$ as $t\to T$. An investor who starts with $C(0,S_0)$ can therefore
@@ -373,13 +518,16 @@ reproduce the payoff of the call exactly, whatever the path of the stock.
 \[
 C(t,s)=e^{-r\tau}\,\mathbb E\bigl[(se^{\sigma\sqrt\tau Z+(r-\sigma^2/2)\tau}-K)^+\bigr].
 \]
-Indeed the payoff is positive exactly when $Z>-d_-$, and $Ke^{-r\tau}P(Z>-d_-)=Ke^{-r\tau}\Phi(d_-)$; completing the square,
+Indeed the payoff is positive exactly when $Z>-d_-$, and $Ke^{-r\tau}P(Z>-d_-)=Ke^{-r\tau}\Phi(d_-)$.
+Completing the square,
 \[
 \mathbb E\bigl[e^{\sigma\sqrt\tau Z-\sigma^2\tau/2}\mathbf 1_{\{Z>-d_-\}}\bigr]=P(Z>-d_--\sigma\sqrt\tau)=\Phi(d_+).
 \]
 By dominated convergence this expression tends to $(s-K)^+$ as $t\to T$, locally uniformly in $s$, so $C$ is continuous on $[0,T]\times]0,\infty[$.
 
-\emph{The partial differential equation.} Since $d_+^2-d_-^2=(d_+-d_-)(d_++d_-)=2(\log\frac sK+r\tau)$, we have $s\varphi(d_+)=Ke^{-r\tau}\varphi(d_-)$. As $d_+-d_-=\sigma\sqrt\tau$ does not depend on $s$,
+\emph{The partial differential equation.}
+Since $d_+^2-d_-^2=(d_+-d_-)(d_++d_-)=2(\log\frac sK+r\tau)$, we have $s\varphi(d_+)=Ke^{-r\tau}\varphi(d_-)$.
+As $d_+-d_-=\sigma\sqrt\tau$ does not depend on $s$,
 \[
 \partial_sC=\Phi(d_+)+s\varphi(d_+)\partial_sd_+-Ke^{-r\tau}\varphi(d_-)\partial_sd_-=\Phi(d_+),\qquad\partial_{ss}C=\frac{\varphi(d_+)}{s\sigma\sqrt\tau} ,
 \]
@@ -392,8 +540,10 @@ Therefore, on $[0,T[\times]0,\infty[$, where $C$ is $C^\infty$,
 \partial_tC+rs\,\partial_sC+\frac{\sigma^2s^2}2\partial_{ss}C=rC.
 \end{equation}
 
-\emph{Replication.} $S$ stays in $]0,\infty[$, and It\^o's formula (in the $C^{1,2}$ form, on $[0,T-\varepsilon]$, after stopping when $S$ leaves $[1/k,k]$ and letting $k\to\infty$) gives, with
-$\dd\langle S\rangle=\sigma^2S^2\dd t$ and \eqref{eq:bspde},
+\emph{Replication.}
+$S$ stays in $]0,\infty[$.
+Apply It\^o's formula in the $C^{1,2}$ form on $[0,T-\varepsilon]$, after stopping when $S$ leaves $[1/k,k]$ and letting $k\to\infty$.
+With $\dd\langle S\rangle=\sigma^2S^2\dd t$ and \eqref{eq:bspde} it gives
 \[
 \dd C(t,S_t)=\partial_sC\dd S_t+\Bigl(\partial_tC+\frac{\sigma^2S_t^2}2\partial_{ss}C\Bigr)\dd t=a_t\dd S_t+r\bigl(C(t,S_t)-a_tS_t\bigr)\dd t=a_t\dd S_t+c_t\,re^{rt}\dd t.
 \]
@@ -401,23 +551,42 @@ So $V_t=a_tS_t+c_te^{rt}=C(t,S_t)$ satisfies the self-financing identity, and $V
 \end{proof}
 
 \begin{remark}
-If the call were sold at a price $p>C(0,S_0)$, one could sell it, run the strategy with $C(0,S_0)$, and keep $p-C(0,S_0)$ without risk; if $p<C(0,S_0)$, the reverse trade works. This \emph{no-arbitrage}
-argument makes $C(0,S_0)$ the only rational price. The drift $\mu$ has disappeared: two investors who disagree about the expected return of the stock agree on the price of the option. The expectation
-formula in the proof says that $C(0,S_0)$ is the discounted mean payoff for a stock with drift $r$ instead of $\mu$: by Girsanov's theorem (Theorem~\ref{thm:girsanov}) the price is an expectation under the
-\emph{risk-neutral} probability, under which $e^{-rt}S_t$ is a martingale. This is the starting point of mathematical finance; see Karatzas and Shreve (1998) or Shreve (2004).
+If the call were sold at a price $p>C(0,S_0)$, one could sell it, run the strategy with $C(0,S_0)$, and keep $p-C(0,S_0)$ without risk.
+If $p<C(0,S_0)$, the reverse trade works.
+This \emph{no-arbitrage} argument makes $C(0,S_0)$ the only rational price.
+The drift $\mu$ has disappeared, as the probability of an up move did in the one-step example: two investors who disagree about the expected return of the stock agree on the price of the option.
+The expectation formula in the proof says that $C(0,S_0)$ is the discounted mean payoff for a stock with drift $r$ instead of $\mu$.
+By Girsanov's theorem (Theorem~\ref{thm:girsanov}) the price is an expectation under the \emph{risk-neutral} probability, under which $e^{-rt}S_t$ is a martingale.
+This is the starting point of mathematical finance; see Karatzas and Shreve (1998) or Shreve (2004).
 \end{remark}
 
 \begin{think}
-The strategy holds $\Phi(d_+)$ shares, a number between $0$ and $1$ which moves continuously. What happens to $a_t$ just before maturity, according to whether $S_t$ is above or below $K$? And why can a
-strategy that only buys and sells the stock reproduce a payoff that is not linear in $S_T$?
+The strategy holds $\Phi(d_+)$ shares, a number between $0$ and $1$ which moves continuously.
+What happens to $a_t$ just before maturity, according to whether $S_t$ is above or below $K$?
+And why can a strategy that only buys and sells the stock reproduce a payoff that is not linear in $S_T$?
 \end{think}
+
+As $t\to T$, $\tau\to0$ and $d_+\to+\infty$ if $S_t>K$, $d_+\to-\infty$ if $S_t<K$.
+So the strategy ends holding one share when the call will be exercised and none when it will not.
+In between it buys as the price rises and sells as it falls.
+A single fixed portfolio is linear in $S_T$; a portfolio that keeps changing its holdings along the path is not.
+That is how the kink of $(S_T-K)^+$ gets built, one small trade at a time.
 
 \section{Bessel processes: which dimensions hit zero}
 
-Let $B$ be a Brownian motion in $\R^d$ from $x$ and $Z=|B|^2$. It\^o's formula gives $Z_t=|x|^2+2\sum_i\int_0^tB^i\dd B^i+dt$. The martingale part is a time-changed Brownian motion run with the
-speed $4Z$:
+Begin in dimension one.
+Let $Z=B^2$ with $B$ a Brownian motion from $1$.
+It\^o's formula gives $\mathrm dZ=2B\dd B+\mathrm dt$.
+Write $2B=2\sqrt Z\operatorname{sgn}(B)$.
+The process $\int\operatorname{sgn}(B)\dd B$ is a continuous martingale with bracket $t$, so it is a Brownian motion $\beta$ by L\'evy's characterisation.
+Hence
+\[
+\mathrm dZ=\mathrm dt+2\sqrt Z\dd\beta .
+\]
+In dimension $d$ the same computation, coordinate by coordinate, gives $d\dd t$ in place of $\mathrm dt$.
 
 \begin{proposition}\label{prop:besqd}
+Let $B$ be a Brownian motion in $\R^d$ from $x$ and $Z=|B|^2$.
 Let $\beta_t=\sum_{i=1}^d\int_0^t\frac{B^i_s}{|B_s|}\mathbf 1_{\{B_s\ne0\}}\dd B^i_s+\int_0^t\mathbf 1_{\{B_s=0\}}\dd B^1_s$. Then $\beta$ is a Brownian motion and
 \[
 Z_t=|x|^2+dt+2\int_0^t\sqrt{Z_s}\dd\beta_s.
@@ -425,58 +594,153 @@ Z_t=|x|^2+dt+2\int_0^t\sqrt{Z_s}\dd\beta_s.
 \end{proposition}
 
 \begin{proof}
-$\beta$ is a continuous local martingale with $\langle\beta\rangle_t=\int_0^t(\mathbf 1_{\{B_s\ne0\}}+\mathbf 1_{\{B_s=0\}})\dd s=t$, a Brownian motion by L\'evy's characterisation. By Proposition~\ref{prop:itoprops}(b),
+It\^o's formula gives $Z_t=|x|^2+2\sum_i\int_0^tB^i\dd B^i+dt$.
+$\beta$ is a continuous local martingale with $\langle\beta\rangle_t=\int_0^t(\mathbf 1_{\{B_s\ne0\}}+\mathbf 1_{\{B_s=0\}})\dd s=t$, a Brownian motion by L\'evy's characterisation.
+By Proposition~\ref{prop:itoprops}(b),
 $\int\sqrt{Z}\dd\beta=\sum_i\int|B|\frac{B^i}{|B|}\mathbf 1_{\{B\ne0\}}\dd B^i=\sum_i\int B^i\dd B^i$, since $\sqrt Z=0$ on $\{B=0\}$.
 \end{proof}
 
-The equation $\dd Z=\delta\dd t+2\sqrt{Z}\dd\beta$ makes sense for every real $\delta\ge0$, and its coefficient $2\sqrt z$ is $\frac12$-H\"older, so by Theorem~\ref{thm:yamada} (applied with $\sigma(z)=2\sqrt{|z|}$)
-it has at most one solution for a given $\beta$.
+The dimension $d$ now appears only as a number in front of $\mathrm dt$.
+Nothing stops us from putting any real $\delta\ge0$ there.
+The coefficient $2\sqrt z$ is $\frac12$-H\"older, so by Theorem~\ref{thm:yamada} (applied with $\sigma(z)=2\sqrt{|z|}$) the equation $\dd Z=\delta\dd t+2\sqrt{Z}\dd\beta$ has at most one solution for a given $\beta$.
 
 \begin{definition}\label{def:besq}
 Let $\delta\ge0$ and $z\ge0$. A \emph{squared Bessel process of dimension $\delta$} from $z$ is a continuous adapted process $Z\ge0$ with $Z_t=z+\delta t+2\int_0^t\sqrt{Z_s}\dd\beta_s$ for a Brownian motion $\beta$.
 $\sqrt Z$ is a \emph{Bessel process} of dimension $\delta$.
 \end{definition}
 
-For integer $\delta=d$, Proposition~\ref{prop:besqd} constructs one: the squared distance from the origin of $d$-dimensional Brownian motion. For non-integer $\delta$ a solution also exists (Revuz and Yor,
-Chapter~XI); we shall not need it. The dimension decides whether the origin is reached, and the answer extends Corollary~\ref{cor:recurrence} to fractional dimensions.
+For integer $\delta=d$, Proposition~\ref{prop:besqd} constructs one: the squared distance from the origin of $d$-dimensional Brownian motion.
+For non-integer $\delta$ a solution also exists (Revuz and Yor, Chapter~XI); we shall not need it.
+Taking expectations (after stopping), $\mathbb EZ_t=z+\delta t$: the dimension is the rate at which the squared distance grows on average.
+
+\begin{think}
+Brownian motion in the line returns to the origin, and in the plane it never hits a given point (Corollary~\ref{cor:recurrence}).
+Guess: does a squared Bessel process of dimension $1.5$ reach $0$?
+And of dimension $2.5$?
+\end{think}
+
+The threshold is $2$, and dimension $2$ itself is on the side that never arrives.
+So $1.5$ reaches $0$ and $2.5$ does not.
+The proof rests on one function of $Z$ that is a martingale.
+In dimensions $1$ and $3$ you have met it already.
+
+\begin{examplex}[two hitting problems you know]\label{c6:eg:besselhit}
+\emph{Dimension $1$.} Take $Z=B^2$ with $B$ from $1$.
+The event ``$Z$ reaches $\varepsilon$ before $4$'' is the event ``$B$ reaches $\sqrt\varepsilon$ before $2$'', because $B$ must cross $\sqrt\varepsilon$ before it can go negative.
+Gambler's ruin for Brownian motion gives the probability $\frac{2-1}{2-\sqrt\varepsilon}$, which tends to $\frac12$ as $\varepsilon\to0$.
+In terms of $Z$ it is $\frac{s(4)-s(1)}{s(4)-s(\varepsilon)}$ with $s(z)=z^{1/2}$.
+
+\emph{Dimension $3$.} Take $Z=|x+B|^2$ with $B$ three-dimensional and $|x|=1$.
+The harmonic function $1/|y|$ of Chapter~5 gives the chance of reaching the sphere of radius $r$ before the sphere of radius $2$:
+\[
+\frac{1/2-1}{1/2-1/r}.
+\]
+For $r=0.1$ this is $0.5/9.5\approx0.053$, and it tends to $0$ as $r\to0$.
+In terms of $Z$ it is the same formula with $s(z)=z^{-1/2}$ and $\varepsilon=r^2$.
+
+In both cases $s(Z)$ is a martingale, and $s(z)=z^{1-\delta/2}$.
+The sign of the exponent decides everything.
+\end{examplex}
 
 \begin{theorem}\label{thm:besqzero}
 Let $Z$ be a squared Bessel process of dimension $\delta>0$ from $z>0$, and $T_0=\inf\{t:Z_t=0\}$. If $\delta\ge2$, then $T_0=\infty$ almost surely; if $0<\delta<2$, then $T_0<\infty$ almost surely.
 \end{theorem}
 
 \begin{proof}
-Let $0<\varepsilon<z<R$, $T_a=\inf\{t:Z_t=a\}$ and $\tau=T_\varepsilon\wedge T_R$. First, $\tau\le T_R<\infty$ almost surely: stopped at $T_R\wedge t$ the stochastic integral has an integrand bounded by $\sqrt R$, so
-$\mathbb EZ_{T_R\wedge t}=z+\delta\,\mathbb E[T_R\wedge t]\le R$, and $\mathbb ET_R\le R/\delta$ by monotone convergence.
+Let $0<\varepsilon<z<R$, $T_a=\inf\{t:Z_t=a\}$ and $\tau=T_\varepsilon\wedge T_R$.
 
-The generator of $Z$ acts on $C^2$ functions by $\mathcal Lf(z)=\delta f'(z)+2zf''(z)$, since $\dd\langle Z\rangle=4Z\dd t$. The \emph{scale function}
+\emph{The exit time is finite.}
+Stopped at $T_R\wedge t$, the stochastic integral has an integrand bounded by $\sqrt R$.
+So $\mathbb EZ_{T_R\wedge t}=z+\delta\,\mathbb E[T_R\wedge t]\le R$, and $\mathbb ET_R\le R/\delta$ by monotone convergence.
+In particular $\tau\le T_R<\infty$ almost surely.
+
+\emph{The scale function.}
+The generator of $Z$ acts on $C^2$ functions by $\mathcal Lf(z)=\delta f'(z)+2zf''(z)$, since $\dd\langle Z\rangle=4Z\dd t$.
+The \emph{scale function}
 \[
 s(z)=z^{1-\delta/2}\ (\delta\ne2),\qquad s(z)=\log z\ (\delta=2)
 \]
-satisfies $\mathcal Ls=0$ on $]0,\infty[$: for $p=1-\frac\delta2$, $\mathcal Lz^p=pz^{p-1}(\delta+2(p-1))=0$, and $\mathcal L\log z=\frac{\delta-2}z$. By It\^o's formula (for a $C^2$ function equal to $s$ on $[\varepsilon,R]$),
-$s(Z_{t\wedge\tau})$ is a bounded martingale, so $s(z)=\mathbb Es(Z_\tau)$, that is
+satisfies $\mathcal Ls=0$ on $]0,\infty[$.
+Indeed, for $p=1-\frac\delta2$, $\mathcal Lz^p=pz^{p-1}(\delta+2(p-1))=0$, and $\mathcal L\log z=\frac{\delta-2}z$.
+By It\^o's formula (for a $C^2$ function equal to $s$ on $[\varepsilon,R]$), $s(Z_{t\wedge\tau})$ is a bounded martingale.
+So $s(z)=\mathbb Es(Z_\tau)$, that is,
 \[
 P(T_\varepsilon<T_R)=\frac{s(R)-s(z)}{s(R)-s(\varepsilon)}.
 \]
-\emph{Case $\delta\ge2$.} As $\varepsilon\to0$, $s(\varepsilon)\to-\infty$ if $\delta=2$ and $s(\varepsilon)\to+\infty$ if $\delta>2$, so $P(T_\varepsilon<T_R)\to0$. Since $T_0\ge T_\varepsilon$, $P(T_0<T_R)=0$ for every $R$. A
-continuous path is bounded on $[0,T_0]$ when $T_0<\infty$, so $\{T_0<\infty\}\subseteq\bigcup_R\{T_0<T_R\}$, a null set.
 
-\emph{Case $\delta<2$.} Now $p>0$ and $s(\varepsilon)\to0$: $P(T_\varepsilon<T_R)\to1-(z/R)^p$. The events $\{T_\varepsilon<T_R\}$ decrease as $\varepsilon\downarrow0$; on their intersection $T_\varepsilon<T_R<\infty$ for all
-$\varepsilon$, and $T_\varepsilon$ increases to a limit at which $Z=0$ by continuity, so $T_0\le T_R<\infty$. Hence $P(T_0<\infty)\ge1-(z/R)^p$ for every $R$, and $T_0<\infty$ almost surely.
+\emph{Case $\delta\ge2$.}
+As $\varepsilon\to0$, $s(\varepsilon)\to-\infty$ if $\delta=2$ and $s(\varepsilon)\to+\infty$ if $\delta>2$, so $P(T_\varepsilon<T_R)\to0$.
+Since $T_0\ge T_\varepsilon$, $P(T_0<T_R)=0$ for every $R$.
+A continuous path is bounded on $[0,T_0]$ when $T_0<\infty$, so $\{T_0<\infty\}\subseteq\bigcup_R\{T_0<T_R\}$, a null set.
+
+\emph{Case $\delta<2$.}
+Now $p>0$ and $s(\varepsilon)\to0$, so $P(T_\varepsilon<T_R)\to1-(z/R)^p$.
+The events $\{T_\varepsilon<T_R\}$ decrease as $\varepsilon\downarrow0$.
+On their intersection $T_\varepsilon<T_R<\infty$ for all $\varepsilon$, and $T_\varepsilon$ increases to a limit at which $Z=0$ by continuity, so $T_0\le T_R<\infty$.
+Hence $P(T_0<\infty)\ge1-(z/R)^p$ for every $R$, and $T_0<\infty$ almost surely.
 \end{proof}
 
-For $\delta=2$ this is again the fact that planar Brownian motion never hits a given point; for $\delta=1$, $\sqrt Z$ is $|x+B|$, which does. The threshold $2$ is a dimension, but nothing forces it to be an
-integer. The next section meets a process that lives exactly at the threshold.
+\begin{figure}[ht]
+\centering
+\fig{c06-bessel}
+\caption{Squared Bessel processes from $z=1$, built as $|x+B|^2$. In dimension $1$ (rust) the path touches $0$ at the time $T_0$ marked on the axis. In dimension $3$ (black) it wanders but never comes back down to $0$.}
+\label{c6:fig:bessel}
+\end{figure}
+
+For $\delta=2$ this is again the fact that planar Brownian motion never hits a given point.
+For $\delta=1$, $\sqrt Z$ is $|x+B|$, which does.
+Figure~\ref{c6:fig:bessel} shows both behaviours.
+The threshold $2$ is a dimension, but nothing forces it to be an integer.
+The next section meets a process whose gaps behave like dimension $3$.
 
 \section{Dyson Brownian motion}
 
-Let $\mathcal H_n$ be the real vector space of Hermitian $n\times n$ matrices, of dimension $n^2$, with the inner product $\langle A,A'\rangle=\operatorname{tr}(AA')$. An orthonormal basis is formed by the
-$e_je_j^*$, the $\frac1{\sqrt2}(e_je_l^*+e_le_j^*)$ and the $\frac{i}{\sqrt2}(e_je_l^*-e_le_j^*)$, $j<l$. A \emph{Hermitian Brownian motion} is $H_t=\sum_\alpha B^\alpha_tE_\alpha$, where $(E_\alpha)$ is an orthonormal
-basis and the $B^\alpha$ are independent Brownian motions: the diagonal entries are real Brownian motions and the entries above the diagonal are $\frac1{\sqrt2}$ times complex Brownian motions. An orthogonal change
-of basis maps an $n^2$-dimensional Brownian motion to another (Exercise~\ref{ex:rotation}), so the definition does not depend on the basis; in particular $UH_tU^*$ is again a Hermitian Brownian motion for a fixed
-unitary $U$.
+Take a symmetric matrix and shake its entries at random.
+Its eigenvalues move.
+Can two of them meet?
 
-Write $\lambda_1(H)\le\dots\le\lambda_n(H)$ for the eigenvalues of $H$, and $\mathcal G$ for the set of matrices with $n$ distinct eigenvalues, which is open (it is $\{\mathrm{disc}\ne0\}$, where the
-discriminant of the characteristic polynomial is a polynomial in the entries).
+\begin{think}
+A real symmetric $2\times2$ matrix $\begin{pmatrix}a&b\\b&c\end{pmatrix}$ has a double eigenvalue for which $a,b,c$?
+How many real equations is that?
+And for a complex Hermitian matrix $\begin{pmatrix}a&b\\\bar b&c\end{pmatrix}$, with $a,c$ real?
+\end{think}
+
+The eigenvalues are $\frac{a+c}2\pm\sqrt{(\frac{a-c}2)^2+|b|^2}$.
+They coincide exactly when $a=c$ and $b=0$.
+For a real matrix that is two equations, $a-c=0$ and $b=0$.
+For a Hermitian matrix it is three, because $b=0$ means $\operatorname{Re}b=0$ and $\operatorname{Im}b=0$.
+A Brownian motion in $\R^3$ never hits a given point.
+So if the three numbers $\frac{a-c}2$, $\operatorname{Re}b$, $\operatorname{Im}b$ move like a three-dimensional Brownian motion, the two eigenvalues never meet.
+
+\begin{examplex}[a gap, and how it moves]\label{c6:eg:twobytwo}
+Take $H=\begin{pmatrix}1&0.2\\0.2&0\end{pmatrix}$.
+Here $\frac{a+c}2=0.5$, $\frac{a-c}2=0.5$ and $b=0.2$.
+The eigenvalues are $0.5\pm\sqrt{0.29}$, about $1.0385$ and $-0.0385$, and the gap is $2\sqrt{0.29}\approx1.077$.
+
+Now push a diagonal matrix in an off-diagonal direction.
+Let $D=\operatorname{diag}(0,1)$ and $E=\begin{pmatrix}0&1\\1&0\end{pmatrix}$.
+The lower eigenvalue of $D+\varepsilon E$ is $\frac12\bigl(1-\sqrt{1+4\varepsilon^2}\bigr)=-\varepsilon^2+O(\varepsilon^4)$.
+For $\varepsilon=0.1$ it is $-0.009902$, against $-\varepsilon^2=-0.01$.
+The first-order change is $0$, because $E$ has zero diagonal.
+The second-order change is negative: the lower eigenvalue is pushed down, away from the upper one, by $\varepsilon^2|E_{12}|^2/(\lambda_1-\lambda_2)$ with $\lambda_1-\lambda_2=-1$.
+The push is the square of the off-diagonal entry divided by the gap.
+Added up over all the directions of the noise, it becomes the repulsion $\frac1{\lambda_i-\lambda_k}$ of the theorem below.
+\end{examplex}
+
+The lemma below says the same for every $n$.
+First the matrices.
+Let $\mathcal H_n$ be the real vector space of Hermitian $n\times n$ matrices, of dimension $n^2$, with the inner product $\langle A,A'\rangle=\operatorname{tr}(AA')$.
+An orthonormal basis is formed by the following matrices, for $j<l$:
+\[
+e_je_j^*,\qquad\tfrac1{\sqrt2}(e_je_l^*+e_le_j^*),\qquad\tfrac{i}{\sqrt2}(e_je_l^*-e_le_j^*).
+\]
+A \emph{Hermitian Brownian motion} is $H_t=\sum_\alpha B^\alpha_tE_\alpha$, where $(E_\alpha)$ is an orthonormal basis and the $B^\alpha$ are independent Brownian motions.
+Its diagonal entries are real Brownian motions, and its entries above the diagonal are $\frac1{\sqrt2}$ times complex Brownian motions.
+An orthogonal change of basis maps an $n^2$-dimensional Brownian motion to another (Exercise~\ref{ex:rotation}), so the definition does not depend on the basis.
+In particular $UH_tU^*$ is again a Hermitian Brownian motion for a fixed unitary $U$.
+
+Write $\lambda_1(H)\le\dots\le\lambda_n(H)$ for the eigenvalues of $H$, and $\mathcal G$ for the set of matrices with $n$ distinct eigenvalues.
+It is open: it is $\{\mathrm{disc}\ne0\}$, where the discriminant of the characteristic polynomial is a polynomial in the entries.
 
 \begin{lemma}[eigenvalue perturbation]\label{lem:perturb}
 The functions $\lambda_i$ are $C^\infty$ on $\mathcal G$. If $H\in\mathcal G$ has orthonormal eigenvectors $u_1,\dots,u_n$ and $E\in\mathcal H_n$, then
@@ -486,19 +750,29 @@ D\lambda_i(H)[E]=u_i^*Eu_i,\qquad D^2\lambda_i(H)[E,E]=2\sum_{k\ne i}\frac{|u_k^
 \end{lemma}
 
 \begin{proof}
-Since $\lambda_i(UHU^*)=\lambda_i(H)$ for unitary $U$, we may assume $H=D=\mathrm{diag}(\lambda_1,\dots,\lambda_n)$ and $u_k=e_k$. Fix $i$ and consider, for $H'$ near $D$, $v\in e_i^\perp\subseteq\mathbb C^n$ and
-$\mu\in\mathbb C$, the smooth map $G(v,\mu;H')=H'(e_i+v)-\mu(e_i+v)$. Its differential in $(v,\mu)$ at $(0,\lambda_i;D)$ is $(w,\nu)\mapsto(D-\lambda_i)w-\nu e_i$, a bijection from $e_i^\perp\times\mathbb C$ onto
-$\mathbb C^n$ because $D-\lambda_i$ is invertible on $e_i^\perp$. The implicit function theorem gives smooth $v(H')$, $\mu_i(H')$ near $D$ with $G=0$: $\mu_i(H')$ is an eigenvalue of $H'$. Doing this for each $i$,
-the $n$ eigenvalues $\mu_1(H'),\dots,\mu_n(H')$ are close to the distinct $\lambda_1<\dots<\lambda_n$, hence distinct, hence they are all the eigenvalues of $H'$, in increasing order: $\mu_i=\lambda_i$ near $D$.
+\emph{Smoothness.}
+Since $\lambda_i(UHU^*)=\lambda_i(H)$ for unitary $U$, we may assume $H=D=\mathrm{diag}(\lambda_1,\dots,\lambda_n)$ and $u_k=e_k$.
+Fix $i$.
+For $H'$ near $D$, $v\in e_i^\perp\subseteq\mathbb C^n$ and $\mu\in\mathbb C$, consider the smooth map $G(v,\mu;H')=H'(e_i+v)-\mu(e_i+v)$.
+Its differential in $(v,\mu)$ at $(0,\lambda_i;D)$ is $(w,\nu)\mapsto(D-\lambda_i)w-\nu e_i$.
+This is a bijection from $e_i^\perp\times\mathbb C$ onto $\mathbb C^n$, because $D-\lambda_i$ is invertible on $e_i^\perp$.
+The implicit function theorem gives smooth $v(H')$, $\mu_i(H')$ near $D$ with $G=0$, so $\mu_i(H')$ is an eigenvalue of $H'$.
+Do this for each $i$.
+The $n$ eigenvalues $\mu_1(H'),\dots,\mu_n(H')$ are close to the distinct $\lambda_1<\dots<\lambda_n$, hence distinct, hence they are all the eigenvalues of $H'$, in increasing order: $\mu_i=\lambda_i$ near $D$.
 
-For the derivatives, put $H'=D+\varepsilon E$, $\lambda(\varepsilon)=\lambda_i(D+\varepsilon E)$ and $v(\varepsilon)$ as above. The $i$-th coordinate of $G=0$ reads
-$\lambda(\varepsilon)=\lambda_i+\varepsilon E_{ii}+\varepsilon\sum_{k\ne i}E_{ik}v_k(\varepsilon)$, and the $k$-th coordinate, $k\ne i$, reads $(\lambda(\varepsilon)-\lambda_k)v_k(\varepsilon)=\varepsilon(E(e_i+v(\varepsilon)))_k$, so that
-$v_k(\varepsilon)=\varepsilon\frac{E_{ki}}{\lambda_i-\lambda_k}+O(\varepsilon^2)$. Hence
+\emph{Derivatives.}
+Put $H'=D+\varepsilon E$, $\lambda(\varepsilon)=\lambda_i(D+\varepsilon E)$ and $v(\varepsilon)$ as above.
+The $i$-th coordinate of $G=0$ reads $\lambda(\varepsilon)=\lambda_i+\varepsilon E_{ii}+\varepsilon\sum_{k\ne i}E_{ik}v_k(\varepsilon)$.
+The $k$-th coordinate, $k\ne i$, reads $(\lambda(\varepsilon)-\lambda_k)v_k(\varepsilon)=\varepsilon(E(e_i+v(\varepsilon)))_k$, so that $v_k(\varepsilon)=\varepsilon\frac{E_{ki}}{\lambda_i-\lambda_k}+O(\varepsilon^2)$.
+Hence
 \[
 \lambda(\varepsilon)=\lambda_i+\varepsilon E_{ii}+\varepsilon^2\sum_{k\ne i}\frac{E_{ik}E_{ki}}{\lambda_i-\lambda_k}+O(\varepsilon^3),
 \]
-and $E_{ik}E_{ki}=|E_{ki}|^2$ since $E$ is Hermitian. The first two derivatives of the smooth function $\lambda$ at $0$ are read off.
+and $E_{ik}E_{ki}=|E_{ki}|^2$ since $E$ is Hermitian.
+The first two derivatives of the smooth function $\lambda$ at $0$ are read off.
 \end{proof}
+
+In the example above, $i=1$, $k=2$, $|E_{21}|^2=1$ and $\lambda_1-\lambda_2=-1$, so $\frac12D^2\lambda_1[E,E]=-1$: the coefficient of $\varepsilon^2$ we found by hand.
 
 \begin{figure}[ht]
 \centering
@@ -507,6 +781,9 @@ and $E_{ik}E_{ki}=|E_{ki}|^2$ since $E$ is Hermitian. The first two derivatives 
 The eigenvalues repel and never cross; the independent paths cross freely.}
 \label{fig:dyson}
 \end{figure}
+
+Figure~\ref{fig:dyson} shows what the theorem below proves.
+% PORTRAIT: Freeman Dyson — wrote the eigenvalues of a random matrix as Brownian particles that repel, in 1962.
 
 \begin{theorem}[Dyson, 1962; McKean, 1969]\label{thm:dyson}
 Let $H_0\in\mathcal G$ and $H_t=H_0+W_t$ with $W$ a Hermitian Brownian motion. Almost surely, $H_t\in\mathcal G$ for all $t\ge0$: the eigenvalues never collide. The eigenvalues $\lambda_i(t)=\lambda_i(H_t)$ satisfy
@@ -517,21 +794,27 @@ where $\beta_1,\dots,\beta_n$ are independent Brownian motions.
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: the generator.} Let $f\in C^2$ on the open set $\Omega=\{x\in\R^n:x_1<\dots<x_n\}$ and $F=f\circ\lambda$ on $\mathcal G$, which is $C^2$ by Lemma~\ref{lem:perturb}. Put $b_i(x)=\sum_{k\ne i}(x_i-x_k)^{-1}$. We claim that
-for any orthonormal basis $(E_\alpha)$ of $\mathcal H_n$ and $H\in\mathcal G$, with $x=\lambda(H)$,
+\emph{Step 1: the generator.}
+Let $f\in C^2$ on the open set $\Omega=\{x\in\R^n:x_1<\dots<x_n\}$ and $F=f\circ\lambda$ on $\mathcal G$, which is $C^2$ by Lemma~\ref{lem:perturb}.
+Put $b_i(x)=\sum_{k\ne i}(x_i-x_k)^{-1}$.
+We claim that for any orthonormal basis $(E_\alpha)$ of $\mathcal H_n$ and $H\in\mathcal G$, with $x=\lambda(H)$,
 \begin{equation}\label{eq:dysongen}
 \begin{gathered}
 \sum_\alpha D\lambda_i(H)[E_\alpha]\,D\lambda_j(H)[E_\alpha]=\delta_{ij},\\
 \frac12\sum_\alpha D^2F(H)[E_\alpha,E_\alpha]=\frac12\Delta f(x)+\sum_ib_i(x)\partial_if(x).
 \end{gathered}
 \end{equation}
-Both sums are unchanged by an orthogonal change of basis (they are the trace of a quadratic form, and a sum of products of coordinates of two vectors), so we may use the basis $UE'_\alpha U^*$, where
-$H=U\mathrm{diag}(x)U^*$ and $(E'_\alpha)$ is the basis listed above. By Lemma~\ref{lem:perturb}, $D\lambda_i[Ue_je_j^*U^*]=\delta_{ij}$ and $D^2\lambda_i[Ue_je_j^*U^*,\cdot]=0$; for the two basis elements attached to
-$j<l$, $D\lambda_i=0$ (their diagonal entries vanish) and $D^2\lambda_i=2\cdot\frac12\bigl(\frac{\delta_{ij}}{x_j-x_l}+\frac{\delta_{il}}{x_l-x_j}\bigr)$ for each. The first identity follows, and summing,
-$\sum_\alpha D^2\lambda_i[E_\alpha,E_\alpha]=2b_i(x)$. The chain rule $D^2F[E,E]=\sum_{i,j}\partial_{ij}f\,D\lambda_i[E]D\lambda_j[E]+\sum_i\partial_if\,D^2\lambda_i[E,E]$ gives the second identity.
+Both sums are unchanged by an orthogonal change of basis: they are the trace of a quadratic form, and a sum of products of coordinates of two vectors.
+So we may use the basis $UE'_\alpha U^*$, where $H=U\mathrm{diag}(x)U^*$ and $(E'_\alpha)$ is the basis listed above.
+By Lemma~\ref{lem:perturb}, $D\lambda_i[Ue_je_j^*U^*]=\delta_{ij}$ and $D^2\lambda_i[Ue_je_j^*U^*,\cdot]=0$.
+For each of the two basis elements attached to $j<l$, $D\lambda_i=0$ (their diagonal entries vanish) and $D^2\lambda_i=2\cdot\frac12\bigl(\frac{\delta_{ij}}{x_j-x_l}+\frac{\delta_{il}}{x_l-x_j}\bigr)$.
+The first identity follows, and summing, $\sum_\alpha D^2\lambda_i[E_\alpha,E_\alpha]=2b_i(x)$.
+The chain rule $D^2F[E,E]=\sum_{i,j}\partial_{ij}f\,D\lambda_i[E]D\lambda_j[E]+\sum_i\partial_if\,D^2\lambda_i[E,E]$ gives the second identity.
 
-\emph{Step 2: It\^o's formula.} For $\varepsilon,R>0$ let $\mathcal K_{\varepsilon,R}=\{H:\|H\|\le R,\ \lambda_{i+1}(H)-\lambda_i(H)\ge\varepsilon\ \forall i\}$, a compact subset of $\mathcal G$, and $\tau_{\varepsilon,R}$ the exit time of $H_t$ from it.
-Multiplying $F$ by a smooth function equal to $1$ on $\mathcal K_{\varepsilon,R}$ and supported in $\mathcal G$, It\^o's formula in the $n^2$ coordinates $B^\alpha$ gives, for $t\le\tau_{\varepsilon,R}$, by \eqref{eq:dysongen},
+\emph{Step 2: It\^o's formula.}
+For $\varepsilon,R>0$ let $\mathcal K_{\varepsilon,R}=\{H:\|H\|\le R,\ \lambda_{i+1}(H)-\lambda_i(H)\ge\varepsilon\ \forall i\}$, a compact subset of $\mathcal G$, and $\tau_{\varepsilon,R}$ the exit time of $H_t$ from it.
+Multiply $F$ by a smooth function equal to $1$ on $\mathcal K_{\varepsilon,R}$ and supported in $\mathcal G$.
+It\^o's formula in the $n^2$ coordinates $B^\alpha$ and \eqref{eq:dysongen} give, for $t\le\tau_{\varepsilon,R}$,
 \[
 f(\lambda(t))=f(\lambda(0))+\sum_i\int_0^t\partial_if(\lambda(s))\dd\beta_i(s)+\int_0^t\Bigl(\frac12\Delta f+\sum_ib_i\partial_if\Bigr)(\lambda(s))\dd s,
 \]
@@ -543,45 +826,76 @@ where $\beta_i(t)=\sum_\alpha\int_0^tD\lambda_i(H_s)[E_\alpha]\mathbf 1_{\{H_s\i
 \]
 For $g(x)=\sum_{i<j}\log(x_j-x_i)$ we have $\partial_ig=b_i$, so $\frac12\Delta g=-\frac12S$ with $S=\sum_{i\ne k}(x_i-x_k)^{-2}$, and
 \[
-\sum_ib_i\partial_ig=\sum_ib_i^2=S+\sum_{i,k,l\ \text{distinct}}\frac1{(x_i-x_k)(x_i-x_l)}=S,
+\sum_ib_i\partial_ig=\sum_ib_i^2=S+\sum_{i,k,l\ \text{distinct}}\frac1{(x_i-x_k)(x_i-x_l)}=S.
 \]
-because the sum over distinct triples vanishes: grouping the six orderings of $\{i,k,l\}$, it is a sum of terms $\frac{(x_k-x_l)+(x_l-x_i)+(x_i-x_k)}{(x_i-x_k)(x_k-x_l)(x_l-x_i)}=0$. So the drift of $g$ is $\frac12S$.
-For $\sum x_i^2$ the drift is $n+2\sum_ix_ib_i=n+\sum_{i\ne k}\frac{2x_i}{x_i-x_k}=n+\sum_{i<k}2=n^2$. Hence $\frac12\Delta\psi+\sum b_i\partial_i\psi=n^2-\frac12S\le n^2$.
+The sum over distinct triples vanishes: grouping the six orderings of $\{i,k,l\}$, it is a sum of terms $\frac{(x_k-x_l)+(x_l-x_i)+(x_i-x_k)}{(x_i-x_k)(x_k-x_l)(x_l-x_i)}=0$.
+So the drift of $g$ is $\frac12S$.
+For $\sum x_i^2$ the drift is $n+2\sum_ix_ib_i=n+\sum_{i\ne k}\frac{2x_i}{x_i-x_k}=n+\sum_{i<k}2=n^2$.
+Hence $\frac12\Delta\psi+\sum b_i\partial_i\psi=n^2-\frac12S\le n^2$.
 
-On the other hand $\psi$ is bounded below. Since $\log y\le cy^2+C_c$ for every $c>0$ and $(x_j-x_i)^2\le2x_i^2+2x_j^2$, choosing $c$ small gives $\sum_{i<j}\log(x_j-x_i)\le\frac12\sum_ix_i^2+C$, with $C$ depending on $n$ only.
-Hence $\psi\ge-C$, and more precisely, if some gap $x_{i+1}-x_i$ equals $\varepsilon$, then, isolating that term, $\psi(x)\ge\log\frac1\varepsilon-C'$.
+On the other hand $\psi$ is bounded below.
+Since $\log y\le cy^2+C_c$ for every $c>0$ and $(x_j-x_i)^2\le2x_i^2+2x_j^2$, choosing $c$ small gives $\sum_{i<j}\log(x_j-x_i)\le\frac12\sum_ix_i^2+C$, with $C$ depending on $n$ only.
+Hence $\psi\ge-C$.
+More precisely, if some gap $x_{i+1}-x_i$ equals $\varepsilon$, then, isolating that term, $\psi(x)\ge\log\frac1\varepsilon-C'$.
 
 The stochastic integral stopped at $\tau_{\varepsilon,R}$ has bounded integrands, so taking expectations,
-$\mathbb E\psi(\lambda(t\wedge\tau_{\varepsilon,R}))\le\psi(\lambda(0))+n^2t$. Let $\tau_\varepsilon=\inf\{t:\min_i(\lambda_{i+1}-\lambda_i)(t)\le\varepsilon\}$; since $\|H_t\|$ is bounded on bounded intervals, $\tau_{\varepsilon,R}=\tau_\varepsilon$ for $R$
-large (depending on $\omega$ and $t$), and Fatou's lemma applied to $\psi+C\ge0$ gives $\mathbb E[\psi(\lambda(t\wedge\tau_\varepsilon))+C]\le\psi(\lambda(0))+n^2t+C$. On $\{\tau_\varepsilon\le t\}$ a gap equals $\varepsilon$ at time $\tau_\varepsilon$, so
+$\mathbb E\psi(\lambda(t\wedge\tau_{\varepsilon,R}))\le\psi(\lambda(0))+n^2t$.
+Let $\tau_\varepsilon=\inf\{t:\min_i(\lambda_{i+1}-\lambda_i)(t)\le\varepsilon\}$.
+Since $\|H_t\|$ is bounded on bounded intervals, $\tau_{\varepsilon,R}=\tau_\varepsilon$ for $R$ large (depending on $\omega$ and $t$).
+Fatou's lemma applied to $\psi+C\ge0$ gives $\mathbb E[\psi(\lambda(t\wedge\tau_\varepsilon))+C]\le\psi(\lambda(0))+n^2t+C$.
+On $\{\tau_\varepsilon\le t\}$ a gap equals $\varepsilon$ at time $\tau_\varepsilon$, so
 \[
 P(\tau_\varepsilon\le t)\Bigl(\log\frac1\varepsilon-C'+C\Bigr)\le\psi(\lambda(0))+n^2t+C.
 \]
-A collision before $t$ implies $\tau_\varepsilon\le t$ for every $\varepsilon$, so its probability is $0$. This holds for every $t$: almost surely $H_t\in\mathcal G$ for all $t$.
+A collision before $t$ implies $\tau_\varepsilon\le t$ for every $\varepsilon$, so its probability is $0$.
+This holds for every $t$: almost surely $H_t\in\mathcal G$ for all $t$.
 
-\emph{Step 4: the equation.} The $\beta_i$ are continuous local martingales with $\langle\beta_i,\beta_j\rangle_t=\int_0^t\sum_\alpha D\lambda_i[E_\alpha]D\lambda_j[E_\alpha]\dd s=\delta_{ij}t$ by \eqref{eq:dysongen}, so they are independent
-Brownian motions (Theorem~\ref{thm:levychar}). Step 2 with $f(x)=x_i$, valid up to $\tau_{\varepsilon,R}$ for all $\varepsilon,R$, hence for all $t$ by Step 3, is the stated equation.
+\emph{Step 4: the equation.}
+The $\beta_i$ are continuous local martingales with $\langle\beta_i,\beta_j\rangle_t=\int_0^t\sum_\alpha D\lambda_i[E_\alpha]D\lambda_j[E_\alpha]\dd s=\delta_{ij}t$ by \eqref{eq:dysongen}.
+So they are independent Brownian motions (Theorem~\ref{thm:levychar}).
+Step 2 with $f(x)=x_i$, valid up to $\tau_{\varepsilon,R}$ for all $\varepsilon,R$, hence for all $t$ by Step 3, is the stated equation.
 \end{proof}
 
+For $n=2$ the theorem can be watched directly.
+The gap $\lambda_2-\lambda_1$ is $\sqrt2$ times the length of a three-dimensional Brownian motion (Exercise~\ref{ex:twobytwo}).
+Figure~\ref{fig:v12dyson2gap} puts it next to $\sqrt2$ times one coordinate of the same Brownian motion, which is what the gap would be if only $\frac{a-c}2$ were shaken.
+
+\begin{figure}[ht]
+\centering
+\fig{c06-dysongap}
+\caption{For a $2\times2$ Hermitian Brownian motion, the gap $\lambda_2-\lambda_1=\sqrt2\,|Y|$ (black), with $Y$ a three-dimensional Brownian motion, against $\sqrt2\,Y^1$ (grey). One coordinate crosses $0$ freely. The length of all three never comes back to $0$: the gap is pushed away whenever it gets small.}
+\label{fig:v12dyson2gap}
+\end{figure}
+
 \begin{beauty}
-Nothing in the definition of $H_t$ prevents two eigenvalues from meeting: the matrices with a repeated eigenvalue are a perfectly good subset of $\mathcal H_n$. But it has codimension $3$, and the
-eigenvalues feel it as a force $\frac1{\lambda_i-\lambda_k}$, exactly the force that makes a three-dimensional Brownian motion avoid the origin. For $n=2$ this is literal: the gap
-$\lambda_2-\lambda_1$, divided by $\sqrt2$, is a Bessel process of dimension $3$ (Exercise~\ref{ex:twobytwo}). The repulsion that Chapter~\ref{ch:cue} derives for the eigenvalues, and compares with the zeros of the zeta function, is already here.
+Nothing in the definition of $H_t$ prevents two eigenvalues from meeting: the matrices with a repeated eigenvalue are a perfectly good subset of $\mathcal H_n$.
+But it has codimension $3$, as the think box above found for $n=2$.
+The eigenvalues feel it as a force $\frac1{\lambda_i-\lambda_k}$, exactly the force that makes a three-dimensional Brownian motion avoid the origin.
+For $n=2$ this is literal: the gap $\lambda_2-\lambda_1$, divided by $\sqrt2$, is a Bessel process of dimension $3$ (Exercise~\ref{ex:twobytwo}).
+The repulsion that Chapter~\ref{ch:cue} derives for the eigenvalues, and compares with the zeros of the zeta function, is already here.
 \end{beauty}
 
 \begin{remark}
-Dyson also considered real symmetric and quaternionic matrices; the eigenvalues then satisfy the same equation with the Brownian terms multiplied by $\sqrt{2/\beta}$, where $\beta=1,2,4$ is Dyson's index (in a suitable normalisation), and
-they never collide for any $\beta\ge1$ (Anderson, Guionnet and Zeitouni, Section~4.3). The theorem above starts from $H_0$ with distinct eigenvalues. The entrance from a multiple eigenvalue, in particular from $H_0=0$, is not proved here, and neither is the claim that $\lambda(1)$ has the joint density proportional to
-$\prod_{i<j}(x_j-x_i)^2e^{-\sum x_i^2/2}$. Chapter~\ref{ch:semicircle} studies the semicircle, the Marchenko--Pastur law and a Wigner spike; it does not derive that Gaussian unitary density.
+Dyson also considered real symmetric and quaternionic matrices.
+The eigenvalues then satisfy the same equation with the Brownian terms multiplied by $\sqrt{2/\beta}$, where $\beta=1,2,4$ is Dyson's index (in a suitable normalisation), and they never collide for any $\beta\ge1$ (Anderson, Guionnet and Zeitouni, Section~4.3).
+For $\beta=1$ the think box above counted two equations, not three, and for $n=2$ the gap, halved, is then a Bessel process of dimension $2$: still on the side that never reaches $0$, but only just.
+The theorem above starts from $H_0$ with distinct eigenvalues.
+The entrance from a multiple eigenvalue, in particular from $H_0=0$, is not proved here, and neither is the claim that $\lambda(1)$ has the joint density proportional to $\prod_{i<j}(x_j-x_i)^2e^{-\sum x_i^2/2}$.
+Chapter~\ref{ch:semicircle} studies the semicircle, the Marchenko--Pastur law and a Wigner spike; it does not derive that Gaussian unitary density.
 \end{remark}
 
 \section{Solving equations numerically: Euler--Maruyama}
 
-The simplest scheme freezes the coefficients on each step. For a step $h>0$ let $\eta(s)=h\lfloor s/h\rfloor$ and define $X^h$ by $X^h_0=x$ and
+The coin scheme of the opening is the general method.
+Freeze the coefficients over each step, and replace the noise by the Brownian increment.
+For a step $h>0$ let $\eta(s)=h\lfloor s/h\rfloor$, the last grid time before $s$, and define $X^h$ by $X^h_0=x$ and
 \[
-X^h_t=X^h_{\eta(t)}+b(X^h_{\eta(t)})(t-\eta(t))+\sigma(X^h_{\eta(t)})(B_t-B_{\eta(t)}) ,
+X^h_t=X^h_{\eta(t)}+b(X^h_{\eta(t)})(t-\eta(t))+\sigma(X^h_{\eta(t)})(B_t-B_{\eta(t)}) .
 \]
-so that $X^h$ at the grid times is computed with one Gaussian vector per step, and $X^h_t=x+\int_0^tb(X^h_{\eta(s)})\dd s+\int_0^t\sigma(X^h_{\eta(s)})\dd B_s$. This is Maruyama's 1955 scheme, Euler's method with noise.
+At the grid times this needs one Gaussian vector per step.
+Written as one formula, $X^h_t=x+\int_0^tb(X^h_{\eta(s)})\dd s+\int_0^t\sigma(X^h_{\eta(s)})\dd B_s$.
+This is Gisiro Maruyama's scheme of 1955: Euler's method with noise.
+% PORTRAIT: Gisiro Maruyama — proved in 1955 that Euler's method with Brownian increments converges.
 
 \begin{theorem}[strong order $\frac12$]\label{thm:eulermaruyama}
 Under the hypotheses of Theorem~\ref{thm:sdeexist}, let $X$ be the solution from $x$. For every $T$ there is $C$, depending on $T,K,b(0),\sigma(0)$ and $|x|$, with
@@ -589,50 +903,118 @@ $\mathbb E\sup_{t\le T}|X_t-X^h_t|^2\le Ch$ for all $h\le1$.
 \end{theorem}
 
 \begin{proof}
-As for Theorem~\ref{thm:sdeexist}, Gronwall applied to $\mathbb E\sup_{s\le t}|X^h_s|^2$ gives $\mathbb E\sup_{t\le T}|X^h_t|^2\le C_1$, uniformly in $h$. Then for every $s\le T$,
+As for Theorem~\ref{thm:sdeexist}, Gronwall applied to $\mathbb E\sup_{s\le t}|X^h_s|^2$ gives $\mathbb E\sup_{t\le T}|X^h_t|^2\le C_1$, uniformly in $h$.
+Then for every $s\le T$,
 \[
 \mathbb E|X^h_s-X^h_{\eta(s)}|^2\le2h^2\,\mathbb E|b(X^h_{\eta(s)})|^2+2h\,\mathbb E|\sigma(X^h_{\eta(s)})|^2\le C_2h.
 \]
-Let $e_t=X_t-X^h_t=\int_0^t(b(X_s)-b(X^h_{\eta(s)}))\dd s+\int_0^t(\sigma(X_s)-\sigma(X^h_{\eta(s)}))\dd B_s$. By Cauchy--Schwarz, Doob's inequality, \eqref{eq:isomvec} and
-$|X_s-X^h_{\eta(s)}|\le|e_s|+|X^h_s-X^h_{\eta(s)}|$, the function $\varphi(t)=\mathbb E\sup_{s\le t}|e_s|^2$ satisfies
-with $L=2(T+4)K^2$,
+Let $e_t=X_t-X^h_t=\int_0^t(b(X_s)-b(X^h_{\eta(s)}))\dd s+\int_0^t(\sigma(X_s)-\sigma(X^h_{\eta(s)}))\dd B_s$.
+Use Cauchy--Schwarz, Doob's inequality, \eqref{eq:isomvec} and $|X_s-X^h_{\eta(s)}|\le|e_s|+|X^h_s-X^h_{\eta(s)}|$.
+With $L=2(T+4)K^2$, the function $\varphi(t)=\mathbb E\sup_{s\le t}|e_s|^2$ satisfies
 \[
 \varphi(t)\le L\int_0^t\mathbb E|X_s-X^h_{\eta(s)}|^2\dd s\le2L\int_0^t\bigl(\varphi(s)+C_2h\bigr)\dd s ,
 \]
 and Gronwall gives $\varphi(T)\le2LTC_2h\,e^{2LT}$.
 \end{proof}
 
-The rate $\sqrt h$ for the error is the size of one Brownian increment, and it is sharp in general (Exercise~\ref{ex:emgbm}). Adding the next term of the It\^o--Taylor expansion,
-$\frac12\sigma\sigma'(X^h_{\eta(t)})((B_t-B_{\eta(t)})^2-(t-\eta(t)))$ in dimension one, gives Milstein's scheme (1974), of strong order $1$; and for expectations $\mathbb Ef(X_T)$ of smooth $f$ the Euler scheme
-already has \emph{weak} order $1$ (Kloeden and Platen, 1992). Both convergence orders can be measured numerically.
+The bound is on the mean square, so the error itself is of order $\sqrt h$, the size of one Brownian increment.
+For an ordinary equation Euler's method has error of order $h$.
+Is the loss of a square root real, or an artefact of the proof?
+The workshop answers this on one equation.
+Adding the next term of the It\^o--Taylor expansion, $\frac12\sigma\sigma'(X^h_{\eta(t)})((B_t-B_{\eta(t)})^2-(t-\eta(t)))$ in dimension one, gives Milstein's scheme (1974), of strong order $1$.
+For expectations $\mathbb Ef(X_T)$ of smooth $f$ the Euler scheme already has \emph{weak} order $1$ (Kloeden and Platen, 1992).
+
+\section{Workshop: how fast does Euler's scheme converge?}\label{c6:sec:workshop}
+
+Take the equation of the Picard example, $\mathrm dX=X\dd B$, $X_0=1$.
+Its solution at time $1$ is $X_1=e^{B_1-1/2}$.
+With $n=1/h$ steps, Euler's scheme multiplies by $1+\Delta_kB$ at each step, so $X^h_1=\prod_{k=1}^n(1+\Delta_kB)$.
+How large is $\mathbb E(X_1-X^h_1)^2$?
+
+\emph{One step.}
+With $h=1$, $X^h_1=1+B_1$.
+Expand the square.
+$\mathbb Ee^{2B_1-1}=e$.
+$\mathbb E(1+B_1)^2=2$.
+For the cross term, $\mathbb E[B_1e^{B_1}]=e^{1/2}$ (differentiate $\mathbb Ee^{\lambda B_1}=e^{\lambda^2/2}$ at $\lambda=1$), so $\mathbb E[(1+B_1)e^{B_1-1/2}]=1+1=2$.
+The mean square error is $e-4+2=e-2\approx0.718$.
+
+\emph{A guess from ordinary equations.}
+For $x'=ax$, one Euler step errs by about $\frac12a^2h^2x$ (Exercise~\ref{ex:v12eulerlocal}).
+Over $1/h$ steps that is an error of order $h$, so a mean square error of order $h^2$.
+Halving $h$ should divide the mean square error by $4$.
+
+\emph{Test it.}
+The $n$ factors are independent, so each expectation is a product of one-step expectations.
+For one step of length $h$, $\mathbb E(1+\Delta B)^2=1+h$ and $\mathbb E[e^{\Delta B-h/2}(1+\Delta B)]=1+h$, by the same computation as above.
+So $\mathbb E(X^h_1)^2=\mathbb E[X_1X^h_1]=(1+h)^{1/h}$, and
+\[
+\mathbb E(X_1-X^h_1)^2=e-(1+h)^{1/h}.
+\]
+\begin{center}
+\begin{tabular}{c|ccccc}
+$h$ & $1$ & $\frac12$ & $\frac14$ & $\frac18$ & $\frac1{16}$\\\hline
+$e-(1+h)^{1/h}$ & $0.718$ & $0.468$ & $0.277$ & $0.152$ & $0.080$\\
+ratio to $h$ & $0.718$ & $0.937$ & $1.108$ & $1.220$ & $1.286$
+\end{tabular}
+\end{center}
+Halving $h$ roughly halves the mean square error.
+It does not divide it by $4$.
+The guess was wrong.
+
+\emph{The change of view.}
+Look at the formula again: $(1+h)^{1/h}$ is Euler's method for $x'=x$, $x(0)=1$, at time $1$.
+So the mean square error of the noisy scheme is exactly the error of the deterministic scheme, not its square.
+Since $\frac1h\log(1+h)=1-\frac h2+O(h^2)$, that error is $e\frac h2+O(h^2)$.
+The ratio in the table tends to $\frac e2\approx1.359$, and the error itself is about $1.17\sqrt h$.
+
+\emph{Why the square root.}
+Over one step the solution multiplies by $e^{\Delta B-h/2}=1+\Delta B+\frac12\bigl((\Delta B)^2-h\bigr)+\dots$, and the scheme by $1+\Delta B$.
+The missing term $\frac12((\Delta B)^2-h)$ has mean $0$ and standard deviation $h/\sqrt2$.
+Deterministic step errors are of size $h^2$ and all have the same sign, so $1/h$ of them add up to order $h$.
+These step errors are of size $h$, much larger, but they are independent with mean $0$.
+They add like a random walk: $1/h$ of them give $\sqrt{1/h}\cdot h=\sqrt h$.
+So the order $\frac12$ of Theorem~\ref{thm:eulermaruyama} cannot be improved, and Exercise~\ref{ex:emgbm} shows that the error is of size $\sqrt h$ on an event of probability bounded below, not only in mean square.
+
+The cure is visible too: put the missing term back.
+That is Milstein's scheme, and Figure~\ref{c6:fig:emerror} shows its error falling like $h$ instead of $\sqrt h$.
 
 \begin{figure}[ht]
 \centering
-\fig{v12oudecay}
-\caption{Mean reversion in the Ornstein--Uhlenbeck equation makes the expected position decay exponentially towards zero.}
-\label{fig:v12oudecay}
+\fig{c06-emerror}
+\caption{The root-mean-square error at time $1$ for $\mathrm dX=X\dd B$, $X_0=1$, computed exactly for $h=2^{-1},\dots,2^{-10}$, on log-log axes. Euler's scheme (black), $\sqrt{e-(1+h)^{1/h}}$, has slope $\frac12$. Milstein's scheme (rust), $\sqrt{e-(1+h+h^2/2)^{1/h}}$, has slope $1$. At $h=2^{-10}$ the errors are about $0.036$ and $0.00066$.}
+\label{c6:fig:emerror}
 \end{figure}
 
-\begin{figure}[ht]
-\centering
-\fig{v12dyson2gap}
-\caption{The gap between two ordered Dyson eigenvalues remains positive; its reciprocal drift pushes harder when the gap is small.}
-\label{fig:v12dyson2gap}
-\end{figure}
+\subsection*{Try it, then take a hint}
+\textbf{Mission.} Milstein's scheme for $\mathrm dX=X\dd B$ multiplies by $1+\Delta B+\frac12((\Delta B)^2-h)$ at each step.
+Show that its mean square error at time $1$ is $e-(1+h+\frac12h^2)^{1/h}$, and that this is about $\frac e6h^2$.
 
-\section{What we proved, and what comes next}
+\textbf{Hint 1.} As in the workshop, compute $\mathbb E$ of the square of one factor, and $\mathbb E$ of one factor times $e^{\Delta B-h/2}$.
+\textbf{Hint 2.} Multiplying by $e^{\Delta B-h/2}$ turns the law $N(0,h)$ of $\Delta B$ into $N(h,h)$.
 
-The epigraph asked two questions. An equation $\mathrm dX=b(X)\dd t+\sigma(X)\dd B$ with Lipschitz coefficients has exactly one solution (Theorem~\ref{thm:sdeexist}),
-found by Picard's iteration with Doob's inequality in place of a supremum bound; the solution depends continuously on its start
-(Proposition~\ref{prop:sdeflow}) and forgets its past (Theorem~\ref{thm:sdemarkov}). In dimension one a $\frac12$-H\"older diffusion coefficient is enough
-for uniqueness (Theorem~\ref{thm:yamada}). Linear equations are solved by hand: Ornstein--Uhlenbeck (Proposition~\ref{prop:ou}), geometric Brownian motion
-(Proposition~\ref{prop:gbm}) and the Black--Scholes replication (Theorem~\ref{thm:blackscholes}). Squared Bessel processes hit $0$ exactly when their
-dimension is below $2$ (Theorem~\ref{thm:besqzero}). And two eigenvalues of a Hermitian Brownian motion started with a simple spectrum never meet: they
-solve Dyson's system with repulsion $\frac1{\lambda_i-\lambda_k}$ (Theorem~\ref{thm:dyson}), proved with McKean's Lyapunov function. The entrance from a
-repeated eigenvalue is not proved. The Euler--Maruyama scheme converges at strong order $\frac12$ (Theorem~\ref{thm:eulermaruyama}).
+\textbf{Solution.}
+Write $M=1+\Delta B+\frac12((\Delta B)^2-h)$.
+Then $\mathbb EM^2=1+h+\frac14\cdot2h^2=1+h+\frac12h^2$, because the cross terms have mean $0$ and $\mathbb E((\Delta B)^2-h)^2=2h^2$.
+Under the law $N(h,h)$, $\mathbb E\Delta B=h$ and $\mathbb E(\Delta B)^2=h+h^2$, so $\mathbb E[e^{\Delta B-h/2}M]=1+h+\frac12h^2$ as well.
+Multiplying over the $1/h$ independent steps, the mean square error is $e-2q+q=e-q$ with $q=(1+h+\frac12h^2)^{1/h}$.
+Finally $\log(1+h+\frac12h^2)=h-\frac16h^3+O(h^4)$, so $q=e^{1-h^2/6+O(h^3)}$ and $e-q=\frac e6h^2+O(h^3)$.
+The root-mean-square error is about $0.67h$, the rust line in Figure~\ref{c6:fig:emerror}.
 
-Every equation here was driven by Brownian motion, and every solution was continuous and forgot its past. The next chapter keeps the forgetting and drops
-the continuity: Markov processes described by their generators, and L\'evy processes, which jump.
+\section*{What this chapter prepares}
+An equation with $\mathrm dB$ next to $\mathrm dt$ now has a meaning and, when its coefficients are Lipschitz, exactly one solution, found by Picard's iteration with Doob's inequality in place of a supremum bound.
+That solution forgets its past.
+Linear equations are solved by hand.
+Langevin's velocity settles into the law $N(0,\frac{\sigma^2}{2\theta})$.
+The call of the one-step example costs $10$ whatever the chance of an up move, and the Black--Scholes price ignores the drift $\mu$ in the same way.
+A squared Bessel process reaches $0$ exactly when its dimension is below $2$, and the eigenvalues of a Hermitian Brownian motion never meet because their collisions have codimension $3$.
+The coin scheme of the opening converges, at rate $\sqrt h$.
+
+Every motion here was continuous, and every one was described by its coefficients $b$ and $\sigma$.
+Exercise~\ref{ex:sdegenerator} packs them into one operator, $\mathcal Lf=b\cdot\nabla f+\frac12\sum_{i,j}(\sigma\sigma^{\mathsf T})_{ij}\partial_{ij}f$, the slope at time $0$ of $\mathbb Ef(X_t)$.
+The next question is what that slope looks like when the path can jump.
+For a Poisson process of rate $2$, $\mathbb EN_t^2=2t+4t^2$, and the slope at $0$ is $2=2(f(1)-f(0))$ for $f(x)=x^2$, not $\frac12f''(0)$.
+The next chapter shows that, for motions with independent stationary increments, a drift and these two kinds of slope are the only possibilities.
 
 \section{Exercises}
 
@@ -673,6 +1055,7 @@ three-dimensional Brownian motion with variance $\frac12$ per coordinate, and de
 \begin{exercise}[$\star\star$]\label{ex:emgbm}
 Let $d=m=1$, $b(x)=0$, $\sigma(x)=x$ and $x=1$, so that $X_t=e^{B_t-t/2}$, and let $X^h$ be the Euler--Maruyama approximation. Show that $X^h_1=\prod_{k=1}^{1/h}(1+\Delta_kB)$ ($1/h$ an integer), and that
 $\mathbb E|X_1-X^h_1|^2\ge ch$ for some $c>0$ and all small $h$, so that the order $\frac12$ cannot be improved for this scheme.
+The workshop computes this mean square exactly; here, show more: $|X_1-X^h_1|\ge\frac18\sqrt h$ on an event whose probability stays above a fixed $p>0$ as $h\to0$.
 \end{exercise}
 
 \begin{exercise}[$\star\star\star$]\label{ex:sdegenerator}
@@ -694,6 +1077,24 @@ For the deterministic equation $\dd X_t=aX_t\dd t$ with initial value $x$, compa
 
 \begin{exercise}[$\star\star\star$]\label{ex:v12dysonbessel}
 For $n=2$, the Dyson equations with independent Brownian drivers $\beta_1,\beta_2$ give $\dd\lambda_i=\dd\beta_i+\sum_{j\ne i}(\lambda_i-\lambda_j)^{-1}\dd t$. Put $G_t=\lambda_2(t)-\lambda_1(t)>0$ and $R_t=G_t/\sqrt2$. Derive the equation for $R$ and identify its Bessel dimension.
+\end{exercise}
+
+\begin{exercise}[$\star\star$]\label{c6:ex:picard}
+Let $X_t=e^{B_t-t/2}$ and let $X^n$ be the Picard iterates of the example on page~\pageref{c6:eg:picard}, with $X^0=1$.
+Show that $D^n=X-X^n$ satisfies $D^{n+1}_t=\int_0^tD^n_s\dd B_s$, and deduce that $\mathbb E(X_t-X^n_t)^2=\sum_{k>n}t^k/k!$.
+How many iterates bring the mean square error at $t=1$ below $10^{-3}$?
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c6:ex:onestep}
+A stock costs $100$ today and is worth $130$ or $90$ tomorrow; interest is zero.
+Find the portfolio of shares and cash that pays exactly what a call with strike $100$ pays, and the price of the call.
+Find the number $q$ with $100=130q+90(1-q)$, and check that the price is $q$ times the payoff in the up state.
+\end{exercise}
+
+\begin{exercise}[$\star$]\label{c6:ex:twoparticles}
+Let $X$ and $Y$ solve $\mathrm dX=-X\dd t+\mathrm dB$ and $\mathrm dY=-Y\dd t+\mathrm dB'$ from $x$ and $y$, with $B$ and $B'$ independent Brownian motions.
+Show that $X-Y$ is an Ornstein--Uhlenbeck process, and compute $\mathbb E(X_t-Y_t)^2$.
+Compare with the case $B'=B$ of Section~1.
 \end{exercise}
 
 \section{Hints}
@@ -735,7 +1136,7 @@ It\^o's formula, then take expectations; for the limit, $\mathcal Lf$ is bounded
 \end{hint}
 
 \begin{hint}{ex:v12oumoments}
-Multiply the equation by $e^{at}$, then use the Itô isometry.
+Multiply the equation by $e^{at}$, then use the It\^o isometry.
 \end{hint}
 
 \begin{hint}{ex:v12gbmvariance}
@@ -748,6 +1149,18 @@ Use the Taylor series of the exponential through the quadratic term.
 
 \begin{hint}{ex:v12dysonbessel}
 Subtract the two equations and normalize the difference of the independent Brownian noises.
+\end{hint}
+
+\begin{hint}{c6:ex:picard}
+Subtract $X^{n+1}_t=1+\int_0^tX^n\dd B$ from $X_t=1+\int_0^tX\dd B$. Then use the isometry and induction, starting from $\mathbb E(X_t-1)^2=e^t-1$.
+\end{hint}
+
+\begin{hint}{c6:ex:onestep}
+Two unknowns, two equations: one for the up state and one for the down state.
+\end{hint}
+
+\begin{hint}{c6:ex:twoparticles}
+$(B-B')/\sqrt2$ is a Brownian motion, by L\'evy's characterisation.
 \end{hint}
 
 \section{Solutions}
@@ -824,23 +1237,57 @@ $\mathbb E|X^x_s-x|^2\le2\|b\|^2s^2+2\|\sigma\|^2s$ uniformly in $x$, which give
 \end{solution}
 
 \begin{solution}{ex:v12oumoments}
-\idea Multiply the equation by $e^{at}$, then use the Itô isometry.
-\writeup The integrating-factor rule gives $X_t=xe^{-at}+\sigma\int_0^te^{-a(t-s)}\dd B_s$. The stochastic integral is centred, so $\mathbb EX_t=xe^{-at}$. Its variance is $\sigma^2\int_0^te^{-2a(t-s)}\dd s=\sigma^2(1-e^{-2at})/(2a)$. The variance approaches $\sigma^2/(2a)$: mean reversion does not eliminate the random fluctuations.
+\idea The pull shrinks the starting point exponentially, while the noise builds up a Gaussian whose variance saturates.
+\writeup As in the example on page~\pageref{c6:eg:ou}, the integrating-factor rule gives $X_t=xe^{-at}+\sigma\int_0^te^{-a(t-s)}\dd B_s$. The stochastic integral is centred, so $\mathbb EX_t=xe^{-at}$. Its variance is $\sigma^2\int_0^te^{-2a(t-s)}\dd s=\sigma^2(1-e^{-2at})/(2a)$. The variance approaches $\sigma^2/(2a)$: the pull does not remove the fluctuations, it only keeps them bounded.
 \end{solution}
 
 \begin{solution}{ex:v12gbmvariance}
-\idea Start from $S_t=s\exp((\mu-\sigma^2/2)t+\sigma B_t)$.
-\writeup The Gaussian exponential moment gives $\mathbb ES_t=se^{\mu t}$. It also gives $\mathbb ES_t^2=s^2e^{(2\mu-\sigma^2)t}\mathbb Ee^{2\sigma B_t}=s^2e^{2\mu t+\sigma^2t}$. Subtracting the square of the mean yields $\operatorname{Var}S_t=s^2e^{2\mu t}(e^{\sigma^2t}-1)$. This variance vanishes when $\sigma=0$, as it should.
+\idea Both moments are exponential moments of a Gaussian, $\mathbb Ee^{\lambda B_t}=e^{\lambda^2t/2}$.
+\writeup Start from $S_t=s\exp((\mu-\sigma^2/2)t+\sigma B_t)$. The Gaussian exponential moment gives $\mathbb ES_t=se^{\mu t}$. It also gives $\mathbb ES_t^2=s^2e^{(2\mu-\sigma^2)t}\mathbb Ee^{2\sigma B_t}=s^2e^{2\mu t+\sigma^2t}$. Subtracting the square of the mean yields $\operatorname{Var}S_t=s^2e^{2\mu t}(e^{\sigma^2t}-1)$. This variance vanishes when $\sigma=0$, as it should.
 \end{solution}
 
 \begin{solution}{ex:v12eulerlocal}
-\idea Use the Taylor series of the exponential through the quadratic term.
-\writeup Taylor's theorem gives $e^{ah}=1+ah+\frac12a^2h^2+O(h^3)$ for fixed $a$. Thus $xe^{ah}-x(1+ah)=\frac12xa^2h^2+O(h^3)$. The one-step error is of order $h^2$, while accumulation over approximately $1/h$ steps on a fixed interval produces an order-$h$ global error under suitable stability. This deterministic calculation helps distinguish local error from the lower strong order of Euler--Maruyama for noisy equations.
+\idea The exact factor $e^{ah}$ and the Euler factor $1+ah$ agree to first order, so they differ at second order.
+\writeup Taylor's theorem gives $e^{ah}=1+ah+\frac12a^2h^2+O(h^3)$ for fixed $a$. Thus $xe^{ah}-x(1+ah)=\frac12xa^2h^2+O(h^3)$. The one-step error is of order $h^2$, while accumulation over approximately $1/h$ steps on a fixed interval produces an order-$h$ global error under suitable stability. The workshop shows that with noise the step errors are of size $h$, not $h^2$, which is why Euler--Maruyama only reaches order $\frac12$.
 \end{solution}
 
 \begin{solution}{ex:v12dysonbessel}
-\idea Subtract the two equations and normalize the difference of the independent Brownian noises.
+\idea The difference of two independent Brownian motions is $\sqrt2$ times a Brownian motion, and the repulsion $2/G$ becomes the Bessel drift.
 \writeup Subtracting gives $\dd G_t=\dd\beta_2-\dd\beta_1+2G_t^{-1}\dd t=\sqrt2\,\dd W_t+2G_t^{-1}\dd t$, where $W=(\beta_2-\beta_1)/\sqrt2$ is Brownian motion. Dividing by $\sqrt2$ yields $\dd R_t=\dd W_t+R_t^{-1}\dd t$. A Bessel process of dimension $\delta$ has drift $(\delta-1)/(2R_t)$, so $\delta=3$. Started from a positive gap it does not reach zero; this is the two-eigenvalue case of noncollision.
+\end{solution}
+
+\begin{solution}{c6:ex:picard}
+\idea The error of the next iterate is the stochastic integral of the error of the previous one, and the isometry turns that into an ordinary integral of the mean square.
+\writeup All the processes involved are square integrable: $X^n_t$ is a polynomial in $B_t$ and $t$, and $\mathbb EX_t^2=\mathbb Ee^{2B_t-t}=e^t$.
+Subtracting $X^{n+1}_t=1+\int_0^tX^n_s\dd B_s$ from $X_t=1+\int_0^tX_s\dd B_s$ gives $D^{n+1}_t=\int_0^tD^n_s\dd B_s$.
+By the isometry, $\mathbb E(D^{n+1}_t)^2=\int_0^t\mathbb E(D^n_s)^2\dd s$.
+For $n=0$, $\mathbb E(D^0_t)^2=\mathbb EX_t^2-2\mathbb EX_t+1=e^t-1=\sum_{k\ge1}t^k/k!$.
+If $\mathbb E(D^n_s)^2=\sum_{k>n}s^k/k!$, integrating term by term gives $\sum_{k>n}t^{k+1}/(k+1)!=\sum_{k>n+1}t^k/k!$, which is the claim for $n+1$.
+At $t=1$ the error is $\sum_{k>n}1/k!$: about $0.0016$ for $n=5$ and $0.00023$ for $n=6$.
+So six iterates suffice.
+\end{solution}
+
+\begin{solution}{c6:ex:onestep}
+\idea Matching the payoff in both states fixes the portfolio, and its cost is the price; the probabilities of the two states never enter.
+\writeup With $a$ shares and $c$ in cash, $130a+c=30$ and $90a+c=0$.
+So $40a=30$, $a=\frac34$ and $c=-67.5$.
+The portfolio costs $75-67.5=7.5$, so the call is worth $7.5$; at any other price one of the two trades of the one-step example makes money without risk.
+The equation $100=130q+90(1-q)$ gives $40q=10$, $q=\frac14$.
+Then $q\cdot30=7.5$, the price.
+So the price is the expected payoff under the probability $q$ that makes the stock price a martingale: the one-step form of the risk-neutral probability of the remark after Theorem~\ref{thm:blackscholes}.
+\end{solution}
+
+\begin{solution}{c6:ex:twoparticles}
+\idea With independent kicks the difference is kicked twice as hard in variance, and it settles to a law of its own instead of to $0$.
+\writeup Let $D=X-Y$ and $W=(B-B')/\sqrt2$.
+$W$ is a continuous martingale with $\langle W\rangle_t=\frac12(t+t)=t$, since $\langle B,B'\rangle=0$, so it is a Brownian motion.
+Subtracting the equations, $\mathrm dD=-D\dd t+\sqrt2\dd W$, the equation of Proposition~\ref{prop:ou} with $\theta=1$ and $\sigma=\sqrt2$, from $x-y$.
+So $D_t\sim N\bigl((x-y)e^{-t},1-e^{-2t}\bigr)$ and
+\[
+\mathbb E(X_t-Y_t)^2=(x-y)^2e^{-2t}+1-e^{-2t}\to1 .
+\]
+With the same noise the answer was $(x-y)^2e^{-2t}\to0$.
+Both particles forget where they started either way; with independent kicks they stay a random distance apart, of mean square $1$.
 \end{solution}
 
 \section*{Sources and further reading}
@@ -848,7 +1295,7 @@ $\mathbb E|X^x_s-x|^2\le2\|b\|^2s^2+2\|\sigma\|^2s$ uniformly in $x$, which give
 \begin{itemize}
 \item \emph{History.} P.~Langevin, ``Sur la th\'eorie du mouvement brownien'', \emph{Comptes rendus de l'Acad\'emie des sciences} 146 (1908), 530--533; English translation by A.~Gythiel, with an introduction by D.~S.~Lemons,
 \emph{American Journal of Physics} 65 (1997), 1079--1081. G.~E.~Uhlenbeck and L.~S.~Ornstein, ``On the theory of the Brownian motion'', \emph{Physical Review} 36 (1930), 823--841. K.~It\^o, \emph{On Stochastic Differential
-Equations}, Memoirs of the American Mathematical Society 4, 1951. G.~Maruyama, ``Continuous Markov processes and stochastic equations'', \emph{Rendiconti del Circolo Matematico di Palermo} 4 (1955), 48--90.
+Equations}, Memoirs of the American Mathematical Society 4, 1951. L.~Bachelier, ``Th\'eorie de la sp\'eculation'', \emph{Annales scientifiques de l'\'Ecole Normale Sup\'erieure} 17 (1900), 21--86. P.~A.~Samuelson, ``Rational theory of warrant pricing'', \emph{Industrial Management Review} 6 (1965), 13--39. G.~Maruyama, ``Continuous Markov processes and stochastic equations'', \emph{Rendiconti del Circolo Matematico di Palermo} 4 (1955), 48--90.
 F.~Black and M.~Scholes, ``The pricing of options and corporate liabilities'', \emph{Journal of Political Economy} 81 (1973), 637--654. R.~C.~Merton, ``Theory of rational option pricing'', \emph{Bell Journal of
 Economics and Management Science} 4 (1973), 141--183. F.~Black, ``How we came up with the option formula'', \emph{Journal of Portfolio Management} 15 (1989), 4--8. F.~J.~Dyson, ``A Brownian-motion model for the
 eigenvalues of a random matrix'', \emph{Journal of Mathematical Physics} 3 (1962), 1191--1198. H.~P.~McKean, \emph{Stochastic Integrals}, Academic Press, 1969. T.~Yamada and S.~Watanabe, ``On the uniqueness of
