@@ -55,6 +55,16 @@ Three more were fetched on 6 December 2026, again with no pixels edited.
 | `burnside.jpg` | William Burnside (1852–1927). Photographer and date unknown. [File:Burnside 2.jpeg](https://commons.wikimedia.org/wiki/File:Burnside_2.jpeg). | Copyrighted free use | 277×326 | `a7e2a3d8c985a56e046d67556ac2397d6c5b67db37a478ae2ec4fd34866b795f` |
 | `schmidt.jpg` | Erhard Schmidt (1876–1959). Photograph by Konrad Jacobs, Oberwolfach. [File:Erhard Schmidt.jpg](https://commons.wikimedia.org/wiki/File:Erhard_Schmidt.jpg). | CC BY-SA 2.0 DE | 284×400 | `baba5b5ce8b6271709dd95d2dc06471bb31adfdf416c48a27ec440d60c54d0d9` |
 
+Five more were fetched on 6 December 2026.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `whitney.jpg` | Hassler Whitney (1907–1989), April 1973. Supplied to Commons by his daughter Sally Thurston. [File:HasslerWhitney-April1973.jpg](https://commons.wikimedia.org/wiki/File:HasslerWhitney-April1973.jpg). | CC BY 3.0 | 2001×3008 | `08ca9f301d7e6aca3d9d1dd3380a7dfbe809a01a3a0410ace399574422416cd0` |
+| `baer.jpg` | Reinhold Baer (1902–1979). Photograph by Konrad Jacobs, Oberwolfach. [File:ReinholdBaer.jpg](https://commons.wikimedia.org/wiki/File:ReinholdBaer.jpg). | CC BY-SA 2.0 DE | 309×400 | `dcd1bf14bdba4440f635583ceb64bfeaaaddc6e8b36efd62004ee5b29fb951eb` |
+| `schreier.jpg` | Otto Schreier (1901–1929). Photographer unknown, before 1930. [File:O Schreier 1.jpg](https://commons.wikimedia.org/wiki/File:O_Schreier_1.jpg). | Public domain (PD-Germany-§134) | 268×326 | `b7245c8573e88dad17893e935b606050382f1be65bf37e5cb228d8f4e2eb01f0` |
+| `strassen.jpg` | Volker Strassen (born 1936), Oberwolfach, 26 October 1979. Photograph by Peter van Emde Boas, scaled down to 900 pixels tall. [File:VStrassen 19791026 339.jpg](https://commons.wikimedia.org/wiki/File:VStrassen_19791026_339.jpg). | CC BY-SA 4.0 | 613×900 | `cb51f699e15cd4a03ac92b4e5943385a3d669b96ddbb425ed10a3e506c19e24a` |
+| `krull.jpg` | Wolfgang Krull (1899–1971), 1967. Photograph by Konrad Jacobs, Archives of the Mathematisches Forschungsinstitut Oberwolfach (photo 2347); PNG saved as JPEG. [File:Wolfgang Krull 1967.png](https://commons.wikimedia.org/wiki/File:Wolfgang_Krull_1967.png). | CC BY-SA 2.5 | 285×400 | `d3754cf767c294106bb7d98d671254620b6324d71a84ece6fb685ec8d81a427a` |
+
 The share-alike terms apply to these photographs, not to the text of the book.
 
 Portraits still wanted are marked `% PORTRAIT:` in the chapter files. Wikimedia Commons rate-limits the build container, so they are fetched a few at a time.
