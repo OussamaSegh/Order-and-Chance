@@ -71,4 +71,79 @@ top = np.linalg.eigvalsh(X @ X.T / N)[-1]
 check("spiked covariance top eigenvalue near 2.92", top, 2.92, 0.15)
 # GOE Lipschitz constant sqrt(2/n) gives e^{-n t^2/4}
 check("concentration exponent", 1/(2*(2/1)), 1/4, 1e-15)
+
+# ---- numbers added in the Volume-1-style rewrite ----
+import itertools, math
+from math import erf, exp, pi
+# opening: eight 2x2 sign matrices, tr A^2 = 4, eigenvalues {0,2},{-2,0},{+-sqrt2}
+evs=[]
+for a,b,c in itertools.product([1,-1],repeat=3):
+    A=np.array([[a,b],[b,c]],float); e=np.linalg.eigvalsh(A); evs+=list(e)
+    check_true(f"tr A^2=4 for {(a,b,c)}", abs(np.trace(A@A)-4)<1e-12)
+check_true("sixteen eigenvalues on {-2,-sqrt2,0,sqrt2,2}", all(min(abs(x-y) for y in [-2,-sqrt(2),0,sqrt(2),2])<1e-12 for x in evs))
+# fourth moment by substitution; cos^4, cos^6 integrals
+check("int cos^4", mp.quad(lambda t: mp.cos(t)**4,[0,mp.pi]), 3*pi/8, 1e-12)
+check("int cos^6", mp.quad(lambda t: mp.cos(t)**6,[0,mp.pi]), 5*pi/16, 1e-12)
+check("int cos^4 sin^2", mp.quad(lambda t: mp.cos(t)**4*mp.sin(t)**2,[0,mp.pi]), pi/16, 1e-12)
+check("semicircle peak 1/pi", 2/(2*pi), 0.32, 0.005)
+# three-vertex walks
+X=np.array([[0,1,1],[1,0,1],[1,1,0]],float)
+check("tr X^4 triangle", np.trace(np.linalg.matrix_power(X,4)), 18, 1e-9)
+check_true("eigs 2,-1,-1", np.allclose(np.linalg.eigvalsh(X),[-1,-1,2]))
+Y=np.array([[0,1,1],[1,0,-1],[1,-1,0]],float)
+check_true("flipped: eigs -2,1,1", np.allclose(np.linalg.eigvalsh(Y),[-2,1,1]))
+check("flipped tr^4", np.trace(np.linalg.matrix_power(Y,4)), 18, 1e-9)
+check("flipped tr^3 = 6s", np.trace(np.linalg.matrix_power(Y,3)), -6, 1e-9)
+check("n(n-1)(2n-3) at n=3", 3*2*3, 18, 0)
+# 2x2 GOE gap: P(s>t)=exp(-t^2/8)
+rng2=np.random.default_rng(56); M=200000
+a=rng2.normal(0,sqrt(2),M); c=rng2.normal(0,sqrt(2),M); b=rng2.normal(0,1,M)
+s=np.sqrt((a-c)**2+4*b**2)
+check("P(s>2) simulated", (s>2).mean(), exp(-0.5), 0.005)
+check("P(s<=0.1)", 1-exp(-0.01/8), 0.00125, 0.00001)
+check("P(|N(0,1)|<=0.05)", erf(0.05/sqrt(2)), 0.0399, 0.0001)
+check("ratio about 32", erf(0.05/sqrt(2))/(1-exp(-0.01/8)), 32, 0.5)
+check("E s = sqrt(2 pi)", s.mean(), sqrt(2*pi), 0.02)
+check("sqrt(2pi)", sqrt(2*pi), 2.51, 0.005)
+check("2 sqrt(2/pi)", 2*sqrt(2/pi), 1.60, 0.005)
+# variance of m_n(2), GOE: Var tr X^2 = 4n^2+4n
+n=6; R=200000; rng3=np.random.default_rng(3)
+G=rng3.standard_normal((R,n,n)); Xs=(G+G.transpose(0,2,1))/np.sqrt(2)
+tr2=(Xs**2).sum(axis=(1,2))
+check("Var tr X^2 n=6 (simulated, rel)", tr2.var()/(4*n*n+4*n), 1, 0.02)
+# s_sc(3)
+check("s_sc(3)", mp.quad(lambda x: mp.sqrt(4-x*x)/(2*mp.pi)/(x-3),[-2,2]), (-3+sqrt(5))/2, 1e-10)
+check("printed -0.382", (-3+sqrt(5))/2, -0.382, 0.0005)
+check("G(2)=1", mp.quad(lambda x: mp.sqrt(4-x*x)/(2*mp.pi)/(2-x),[-2,2]), 1, 1e-6)
+# two quantities, four samples
+S=np.array([[1,1,1,-1],[1,1,1,1]],float); S=S@S.T/4
+check_true("S eigs 1/2, 3/2", np.allclose(np.linalg.eigvalsh(S),[0.5,1.5]))
+tot=0
+for e in itertools.product([1,-1],repeat=8):
+    Z=np.array(e,float).reshape(2,4)/1; Sz=Z@Z.T/4; tot+=np.trace(Sz@Sz)/2
+check("E (1/p) tr S^2 = 1+(p-1)/N, p=2 N=4", tot/256, 1.25, 1e-12)
+# expected max of two Gaussians
+check("1/sqrt(2pi)", 1/sqrt(2*pi), 0.399, 0.0005)
+check("e^{-10}", exp(-10), 4.5e-5, 0.05e-5)
+# 2x2 secular example
+for th in [1.5, 0.1]:
+    Mx=np.diag([1.0,-1.0])+th*0.5*np.ones((2,2))
+    check(f"secular 2x2 top th={th}", np.linalg.eigvalsh(Mx)[-1], (th+sqrt(th*th+4))/2, 1e-12)
+check("th=0.1 top about 1.05", (0.1+sqrt(0.01+4))/2, 1.05, 0.002)
+# workshop data points come from figures/c09-outlier.tex; predictions
+for th,obs in [(2,2.493),(2.5,2.896)]:
+    check(f"theta+1/theta vs sample th={th}", th+1/th, obs, 0.02)
+for sg,th in [(0.5,1.0),(2.0,3.0)]:
+    z=th+sg*sg/th; Gs=(z/sg-sqrt((z/sg)**2-4))/2/sg
+    check(f"G_sigma(theta+sigma^2/theta)=1/theta s={sg}", Gs, 1/th, 1e-12)
+check("z_1.1 - 2", 1.1+1/1.1-2, 0.009, 0.0005)
+# uniform law Stieltjes transform
+z=mp.mpc(0.3,0.7)
+check("uniform Stieltjes", abs(mp.quad(lambda x: 0.5/(x-z),[-1,1]) - 0.5*mp.log((z-1)/(z+1))), 0, 1e-12)
+check("uniform Im at x=0.3", mp.im(0.5*mp.log((mp.mpc(0.3,1e-9)-1)/(mp.mpc(0.3,1e-9)+1))), pi/2, 1e-6)
+# two uniform points within pi/10: probability 1/10
+check("uniform pair within pi/10", (2*pi/10)/(2*pi), 0.1, 1e-15)
+# workshop moment-free numbers: edge figure
+check("edge fig n=10 range", 1.673, 1.67, 0.005)
+
 finish()
