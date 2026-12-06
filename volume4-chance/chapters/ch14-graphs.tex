@@ -302,7 +302,7 @@ Here $\varepsilon=\frac1{10}$, so the search asks $n^2/20$ questions and expects
 The coins are the same on both sides of $c=1$. Nothing in the model knows about the number $1$. Yet below it every component is logarithmic, and above it a path of linear length appears with probability tending to $1$. The two proofs are cousins. Below $1$, an exploration that finds on average fewer than one new vertex per step dies quickly, and an exponential Markov bound says how quickly. Above $1$, a search that finds more than one new vertex per step cannot keep its finished set small without asking too many questions. Chance, averaged over many independent coins, has produced a structure that no single coin contains.
 \end{beauty}
 
-\subsection*{Try it, then take a hint}
+\subsection*{A small search by hand}
 \textbf{Mission.} Run the depth-first search on the graph with vertices $1,\ldots,6$ and edges $13$, $34$, $15$, $26$. Count the questions it asks, the ``yes'' answers, and the largest size of the stack. Check after each move that the number of questions is at least $|S|\,|T|$.
 
 \textbf{Hint 1.} The first moves are: put $1$ on the stack, ask $12$ (no), ask $13$ (yes, push $3$), ask $32$ (no), ask $34$ (yes, push $4$). \textbf{Hint 2.} When $4$ moves to $S$, the questions $42$, $45$, $46$ have all been asked.
@@ -311,7 +311,7 @@ The coins are the same on both sides of $c=1$. Nothing in the model knows about 
 
 \section*{What this chapter prepares}
 
-This chapter is the last of the book, and it used almost all of it. The model is a list of independent coins, the first object of Chapter~1. The degrees tend to the Poisson law of Chapter~2. The exponential Markov bound behind the small components is the Chernoff idea of Chapter~4. The curve that the giant follows is the extinction equation of Chapter~3. The triangle window is the second moment of Chapter~13, and the giant itself was found with Chebyshev's inequality from Volume~1.
+The random graph $G(n,p)$ is nothing but a list of independent coins, the first object of Chapter~1, and almost every chapter since has a part in it. The degrees tend to the Poisson law of Chapter~2. The exponential Markov bound behind the small components is the Chernoff idea of Chapter~4. The curve that the giant follows is the extinction equation of Chapter~3. The triangle window is the second moment of Chapter~13, and the giant itself was found with Chebyshev's inequality from Volume~1.
 
 Look back at the path. Part~I gave chance a language: outcomes, laws, generating functions. Part~II proved its laws: averages settle, sums become bell-shaped, and information can be measured. Part~III set chance in motion, in walks, chains, the Poisson clock, martingales and Brownian motion, where a fair game and a wandering path were handled with the same tools. Part~IV turned it into a tool. A random colouring proved that a good colouring exists. A random graph, made of nothing but independent coins, grew one connected piece that holds most of its vertices. Chance did not destroy structure. Averaged over many independent choices, it produced it.
 
@@ -494,10 +494,12 @@ Then $\mathbb E[I^2]=\mathbb E[I(I-1)]+\mathbb E[I]\to\alpha^2+\alpha$. Proposit
 \end{solution}
 
 \begin{solution}{c14:ex:small}
+\idea Every quantity is a sum of indicators: one per pair for edges, one per vertex for isolated vertices, one per triple for triangles. Linearity does the rest.
 \writeup There are $\binom{10}2=45$ pairs, so the expected number of edges is $45/5=9$. Vertex $1$ is isolated when its $9$ edges are absent: $(4/5)^9\approx0.134$. By linearity, the expected number of isolated vertices is $10(4/5)^9\approx1.34$. There are $\binom{10}3=120$ triples, each a triangle with probability $(1/5)^3=1/125$, so the expected number of triangles is $120/125=0.96$.
 \end{solution}
 
 \begin{solution}{c14:ex:monotone}
+\idea Build $G(n,p')$ inside $G(n,p)$ by thinning: keep each edge with probability $p'/p$. A bigger graph has bigger components.
 \writeup If $p'=0$ the kept graph has no edges, which is $G(n,0)$. Otherwise, a pair is in the kept graph when its edge coin (probability $p$) and its keeping coin (probability $p'/p$) both succeed, which has probability $p'$. Different pairs use disjoint sets of independent coins, so the kept indicators are independent. The kept graph is therefore $G(n,p')$. It is a subgraph of $G(n,p)$, so each of its components lies inside a component of $G(n,p)$. If the kept graph has a component with at least $k$ vertices, so does $G(n,p)$. Hence $P(G(n,p')\text{ has one})\le P(G(n,p)\text{ has one})$.
 \end{solution}
 
@@ -511,6 +513,7 @@ and for fixed $k$ the left side tends to $c^k/(2k)$, since each factor $(n-i)/n$
 \end{solution}
 
 \begin{solution}{c14:ex:dfs}
+\idea Prove both claims by induction on the moves of the search: each move either pushes a neighbour of the top or pops the top. For the last question, look at what breadth-first search keeps in its queue.
 \writeup A vertex goes onto a nonempty stack only after a yes answer for the pair joining it to the top, so it is adjacent to the vertex below it. A restart puts a vertex on an empty stack. A move to $S$ removes the top and leaves the rest as it was. So by induction on the moves, consecutive vertices of the stack are adjacent, and since all are distinct the stack is a path. A vertex $u$ moves to $S$ only when every vertex then in $T$ has been asked about with $u$. Vertices never enter $T$, so every pair from $u$ to a later member of $T$ was asked. This holds for every $u$ in $S$.
 
 Breadth-first search processes vertices in order of discovery, and its queue is not a path: the queue of Figure~\ref{fig:exploration} is a layer of the tree, whose vertices may be far apart. A long queue does not give a long path: it can be one wide layer of a bushy tree. The theorem asks for a path, and only the depth-first stack supplies one for free. Depth-first search turns ``many vertices found but not finished'' into ``a long path''.

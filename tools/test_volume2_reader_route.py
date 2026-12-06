@@ -68,7 +68,10 @@ class TestVolume2ReaderRoute(unittest.TestCase):
                 opening = src[:src.index(r"\section{")]
                 main_text = src[:src.index(r"\section{Exercises}")]
                 exercises = src[src.index(r"\section{Exercises}"):]
-                forward = r"\noindent\emph{The next question.}"
+                # The closing bridge is the last section before the exercises.
+                # Its old fixed label was removed in the 2026-12-06 template pass.
+                forward = r"\section*{What this chapter prepares}"
+                self.assertNotIn(r"\emph{The next question.}", src)
                 self.assertEqual(main_text.count(forward), 1)
                 self.assertNotIn(forward, exercises)
                 self.assertIn(NEXT_BRIDGE[index], main_text.split(forward)[-1])

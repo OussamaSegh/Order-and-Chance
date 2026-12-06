@@ -67,4 +67,4 @@ Five more were fetched on 6 December 2026.
 
 The share-alike terms apply to these photographs, not to the text of the book.
 
-Portraits still wanted are marked `% PORTRAIT:` in the chapter files. Wikimedia Commons rate-limits the build container, so they are fetched a few at a time.
+Nobuo Yoneda and Alfred Young have no portrait with clear reuse rights that we could find, so their chapters go without one.
