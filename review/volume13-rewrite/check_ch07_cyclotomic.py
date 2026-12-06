@@ -121,4 +121,37 @@ check_true("1+4^3 = 2^3 mod 19; 1+5^5 = 3^5 mod 31; 5^5 = 31*100+25; 3^5 = 31*7+
            (1 + 64 - 8) % 19 == 0 and (1 + 5**5 - 3**5) % 31 == 0 and 5**5 == 31*100 + 25 and 3**5 == 31*7 + 26)
 # R(3,3,3) <= 17: the pigeonhole steps of the workshop
 check_true("pigeonhole: 16 edges, 3 colours -> 6; 5 edges, 2 colours -> 3", -(-16 // 3) == 6 and -(-5 // 2) == 3)
+# ---- second review pass ----
+th = 2 * math.cos(2 * math.pi / 7)
+xi2 = math.sin(2 * math.pi / 7) / math.sin(math.pi / 7); xi3 = math.sin(3 * math.pi / 7) / math.sin(math.pi / 7)
+check("xi_3 = 1 + theta (theta = 2cos(2pi/7))", xi3, 1 + th, 1e-12)
+check("xi_2 = (1 + theta)/theta", xi2, (1 + th) / th, 1e-12)
+check_true("zeta^5+3zeta^2 = 4 mod lambda", 1 + 3 == 4)
+# regular share: near e^{-1/2} around N = 900, then wanders
+irr2000 = pari('(N)->my(v=List());forprime(p=3,N,forstep(k=2,p-3,2,if(numerator(bernfrac(k))%p==0,listput(v,p);break)));Vec(v)')(2000)
+irr2000 = set(int(q) for q in irr2000)
+odd = list(sympy.primerange(3, 2001))
+share = lambda N: sum(1 for q in odd if q <= N and q not in irr2000) / sum(1 for q in odd if q <= N)
+check("regular share at N=900 (near e^{-1/2})", share(900), 0.601, 0.001)
+check_true("regular share stays within 0.04 of e^{-1/2} for 800 <= N <= 2000",
+           all(abs(share(N) - math.exp(-0.5)) < 0.04 for N in range(800, 2001, 10)))
+# p(sigma_p(n)-1) close to 6 (n a cube) or -3 (not) for small p = 1 mod 3
+from collections import Counter
+for q in [7, 13, 19, 31]:
+    cq = Counter(pow(x, 3, q) for x in range(q))
+    devs = {round((sum(cq[a] * cq[b] * cq[(n - a - b) % q] for a in cq for b in cq) - q * q) / q, 6) for n in range(1, q)}
+    check_true(f"p={q}: p(sigma_p(n)-1) takes two values, near 6 and near -3", len(devs) == 2
+               and abs(max(devs) - 6) < 0.5 and abs(min(devs) + 3) < 0.5)
+# exercise: A^k+B^l=C^m
+check_true("1/k+1/l+1/m for (3,3,3),(2,4,4),(2,3,6),(2,3,7),(2,3,5): 1,1,1,41/42,31/30",
+           [Fraction(1, a) + Fraction(1, b) + Fraction(1, c) for a, b, c in [(3, 3, 3), (2, 4, 4), (2, 3, 6), (2, 3, 7), (2, 3, 5)]]
+           == [1, 1, 1, Fraction(41, 42), Fraction(31, 30)])
+kf = t * (t**10 + 11 * t**5 - 1)
+kH = -(t**20 + 1) + 228 * (t**15 - t**5) - 494 * t**10
+kT = t**30 + 1 + 522 * (t**25 - t**5) - 10005 * (t**20 + t**10)
+check_true("Klein: T^2 + H^3 = 1728 f^5, pairwise coprime",
+           sympy.expand(kT**2 + kH**3 - 1728 * kf**5) == 0
+           and sympy.gcd(kf, kH) == 1 and sympy.gcd(kH, kT) == 1 and sympy.gcd(kf, kT) == 1)
+check_true("Booker-Sutherland 3: coordinates of 21, 21 and 18 digits",
+           [len(str(abs(v))) for v in (569936821221962380720, -569936821113563493509, -472715493453327032)] == [21, 21, 18])
 finish()

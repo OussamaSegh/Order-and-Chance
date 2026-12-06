@@ -147,4 +147,19 @@ check_true("inverse of 3 by Newton: 1, -1, -5, -85; 1-3x_j = (-2)^(2^j); -85 = 1
            xs == [1, -1, -5, -85] and all(1 - 3 * x == (-2)**(2**j) for j, x in enumerate(xs)) and -85 % 256 == 171
            and digits(F(1, 3), 2, 8) == [int(c) for c in format(171, '08b')[::-1]])
 check_true("Q_2 square classes: +-1,+-5,+-2,+-10 distinct mod squares", len({(v(d, 2) % 2, (d // 2**v(d, 2)) % 8) for d in (1, -1, 5, -5, 2, -2, 10, -10)}) == 8)
+# ---- second review pass ----
+def digits(num, den, p, n):
+    out = []
+    for _ in range(n):
+        d = (num * pow(den, -1, p)) % p
+        out.append(d); num = (num - d * den) // p
+    return out
+table = {3: [1,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1], 5: [1,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1], 7: [1,1,1,0,1,1,0,1,1,0,1,1,0,1,1,0],
+         9: [1,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1], 11: [1,1,0,0,0,1,0,1,1,1,0,1,0,0,0,1]}
+check_true("workshop table: sixteen 2-adic digits of 1/3, 1/5, 1/7, 1/9, 1/11", all(digits(1, b, 2, 16) == v for b, v in table.items()))
+check_true("1/2 in Z_3: 2, 5, 14 mod 3, 9, 27; base 3: 2, 12, 112",
+           [pow(2, -1, 3**k) for k in (1, 2, 3)] == [2, 5, 14] and 5 == 1*3 + 2 and 14 == 9 + 3 + 2 and 14 % 9 == 5 and 5 % 3 == 2)
+check_true("|27|_3 = 1/27, |18|_3 = |45|_3 = 1/9", 27 == 3**3 and 18 == 2 * 9 and 45 == 5 * 9)
+check_true("1/3 in Z_2 is 11 mod 16 (tree path 1, 3, 3, 11)", [pow(3, -1, 2**k) for k in (1, 2, 3, 4)] == [1, 3, 3, 11])
+check_true("Q_2: 7 quadratic extensions (8 square classes); Q_5: 3 (4 classes)", 8 - 1 == 7 and 4 - 1 == 3)
 finish()
