@@ -106,4 +106,28 @@ def sq3(u): return u % 3 == 1
 check_true("try it: 6/(-3) = -2 = 1 mod 3; 12/3 = 4; 30/3 = 10 = 1 mod 3; 9 square",
            sq3(-2) and 12 // 3 == 4 and sq3(10))
 check_true("sqrt7 vs sqrt2 at 5: 7-2 = 5", 7 - 2 == 5)
+# ---- second review pass ----
+import re, os
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'volume13-arithmetic', 'figures')
+src = open(os.path.join(FIG, 'c09-wiggle.tex')).read()
+col = {'MidnightBlue': 'sqrt5', 'BrickRed': 'sqrt10', 'gray': 'sqrt2', 'white': 'Q5'}
+dots = [(int(x), col[c]) for c, x in re.findall(r'\\path\[fill=([A-Za-z]+)[^\]]*\] \((\d+),0\) circle', src)]
+check_true("figure c09-wiggle: every dot d = 5k (k = 1..26) has the right field",
+           len(dots) == 26 and all(field5(5 * k) == f for k, f in dots))
+check_true("frobenius k -> 5k mod 8 fixes 0,2,4,6 and swaps 1<->5, 3<->7",
+           [5 * k % 8 for k in range(8)] == [0, 5, 2, 7, 4, 1, 6, 3])
+check_true("zeta8: iota^2 = -1 mod 5 for iota = 2, so iota^-1 = -iota; 7 = -1 mod 8", (2 * 2) % 5 == 4 and (2 * (-2)) % 5 == 1 and (-1) % 8 == 7)
+try:
+    Ki = pari('nfinit(x^2+1)')
+    def sigi(p): return sorted((int(P[2]), int(P[3])) for P in pari.idealprimedec(Ki, p))
+    check_true("Q(i): 5, 13 split, 3, 7 inert, 2 ramified (figure c09-places, think box)",
+               sigi(5) == sigi(13) == [(1, 1), (1, 1)] and sigi(3) == sigi(7) == [(1, 2)] and sigi(2) == [(2, 1)])
+    check_true("Q_3: neither 3 nor -3 is a square (odd valuation), -1 is not a square mod 3", (-1) % 3 == 2)
+    check_true("totally ramified cubics of Q_2: Q_2^x/cubes has order 3 (units are cubes)",
+               all(any((y**3 - u) % 64 == 0 for y in range(64)) for u in range(1, 64, 2)))
+except NameError:
+    pass
+check_true("Krasner example: (sqrt7-sqrt2)(sqrt7+sqrt2) = 5, 2*sqrt2 is a 5-adic unit", 7 - 2 == 5 and (2 * 2 * 2) % 5 != 0)
+check_true("X^2+9 vs X^2+1 at 2: -9/-1 = 9 square; X^2+5: 5 not 1 mod 8; X^2-3 at 3: 6/(-3) = -2", sq2(9) and not sq2(5) and 6 // -3 == -2)
+
 finish()

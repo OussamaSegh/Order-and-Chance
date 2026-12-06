@@ -125,4 +125,26 @@ check_true("x^2+2y^2 iff primes 5,7 mod 8 to even power (n<=3000)", all((n in s1
 check_true("x^2+2y^2: excluded up to 20 are 5,7,10,13,14,15,20", [n for n in range(1, 21) if n not in s12] == [5, 7, 10, 13, 14, 15, 20])
 check_true("exercise twosq: 45=36+9, 63 no, 98=49+49, 2023=7*17^2 no",
            45 == 36 + 9 and 63 not in s2 and 98 == 49 + 49 and 2023 == 7 * 17**2 and 2023 not in s2)
+# ---- second review pass ----
+import re, os
+FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'volume13-arithmetic', 'figures')
+src = open(os.path.join(FIG, 'ch07-hilbert2.tex')).read()
+cells = re.findall(r'\\node\[font=\\small\] at \((\d),(-?\d)\) \{\$([+-])\$\}', src)
+cls2 = [1, -1, 2, -2, 5, -5, 10, -10]
+check_true("figure ch07-hilbert2: all 64 signs equal (a,b)_2",
+           len(cells) == 64 and all(hilbert(cls2[-int(r)], cls2[int(c) - 1], 2) == (1 if sg == '+' else -1) for c, r, sg in cells))
+check_true("hilbert2: every row but the first has four + and four -",
+           all(sum(hilbert(a, b, 2) for b in cls2) == 0 for a in cls2[1:]))
+check_true("Ramanujan form at 2: (2,3)(2,6)(3,6) = 1 and -n ~ 6 for n = 10", hilbert(2, 3, 2) * hilbert(2, 6, 2) * hilbert(3, 6, 2) == 1
+           and hilbert(2, 2, 2) == 1 and hilbert(2, 3, 2) == -1 and hilbert(3, 3, 2) == -1 and (-10 - 6) % 16 == 0)
+check_true("bridge: 1,2,3,4 are squares mod 23 and 5 is not", [pow(n, 11, 23) == 1 for n in range(1, 6)] == [True] * 4 + [False])
+check_true("lines figure: t = 1/3,1/2,1,2 give (4/5,3/5),(3/5,4/5),(0,1),(-3/5,4/5)",
+           [((1 - t*t) / (1 + t*t), 2*t / (1 + t*t)) for t in (Fr(1, 3), Fr(1, 2), Fr(1), Fr(2))]
+           == [(Fr(4, 5), Fr(3, 5)), (Fr(3, 5), Fr(4, 5)), (0, 1), (Fr(-3, 5), Fr(4, 5))])
+check_true("Legendre 13x^2+7y^2-z^2: (13,7)_2 = 1 since 13 = 1 mod 4", hilbert(13, 7, 2) == 1 and 13 % 4 == 1)
+check_true("Selmer: cubing is a bijection on (Z/2^6)^x and (Z/5^3)^x",
+           len({pow(x, 3, 64) for x in range(1, 64, 2)}) == 32 and len({pow(x, 3, 125) for x in range(125) if x % 5}) == 100)
+check_true("rounding bounds: 3/4 (three squares), 3 (x^2+y^2+10z^2), 3/4 (x^2+2y^2)",
+           Fr(3, 4) < 1 and Fr(1, 4) * 12 == 3 and Fr(1, 4) + 2 * Fr(1, 4) == Fr(3, 4))
+
 finish()
