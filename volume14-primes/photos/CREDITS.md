@@ -23,4 +23,12 @@ Fetched from Wikimedia Commons. The fetch added a 5,771-byte metadata segment to
 | `maynard.jpg` | James Maynard (born 1987). Photograph by Petra Lein, Oberwolfach, 2013. [File:James_Maynard_MFO_2013.jpg](https://commons.wikimedia.org/wiki/File:James_Maynard_MFO_2013.jpg). | [CC BY-SA 2.0 de](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 265×241 | `8566d3a496238e1862fffb9a4e584db98780faedef5f9a7797cfc84385357718` |
 | `gowers.jpg` | Timothy Gowers (born 1963). Photograph by Commons user AllenS, Joint Mathematics Meetings, Washington DC, 7 January 2009. [File:Timothy_Gowers_Washington_2009.jpg](https://commons.wikimedia.org/wiki/File:Timothy_Gowers_Washington_2009.jpg). | Public domain (released by the author) | 1600×1200 | `1caeeed9a9b6d4dc95d6ea90bcd2a74b036a846344bea2015767d528a373af96` |
 
-No free photograph on Commons (December 2026): Ingham, Kloosterman, Pintz, Yıldırım, Halász, Ruzsa, Roth. Hua Luogeng's only Commons photograph (1956, by Niu Weiyu) is public domain in China but flagged as possibly under copyright in the United States, so it is not used. Their placeholder comments were removed from the chapters.
+## Added for Chapter 12
+
+A byte-identical copy of `volume6-crossroads/photos/turan.jpg` (hash checked against `volume6-crossroads/photos/CREDITS.md`).
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `turan.jpg` | Pál Turán (1910–1976), Leipzig, 29 September 1955. Bundesarchiv, Bild 183-33149-0001. [File:Bundesarchiv Bild 183-33149-0001, Leipzig, Universität, Professor Turan.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-33149-0001,_Leipzig,_Universität,_Professor_Turan.jpg). | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) | 597×800 | `d35060104c585b08a9677358446230ee1649dfeb01a1bf9d57293fce7b00858d` |
+
+No free photograph on Commons (December 2026): Ingham, Kloosterman, Pintz, Yıldırım, Halász, Ruzsa, Roth. The Commons photograph of Johannes van der Corput has no named author, and the 1905 photograph of J. E. Littlewood carries only an assumed public-domain tag, so neither is used here. Hua Luogeng's only Commons photograph (1956, by Niu Weiyu) is public domain in China but flagged as possibly under copyright in the United States, so it is not used. Their placeholder comments were removed from the chapters.
