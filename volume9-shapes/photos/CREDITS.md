@@ -73,7 +73,6 @@ Each file below is a byte-identical copy of the file in the named folder; its fu
 | `euler.jpg` | `volume1-first-principles/photos/` | `8cf8672f45157d315c862e5c15b23398db9c11277a2554355c7344da25fa6dec` |
 | `frobenius.jpg` | `volume3-symmetry/photos/` | `672210d75291a22866b1b636d3a674281885730ff2bec09af5547a39ddc34c2f` |
 | `gauss.jpg` | `volume1-first-principles/photos/` | `5c665924edf1f54c3fac2a987f0da27bbf3e7a834f8674f7317c18fc65116f18` |
-| `haar.jpg` | `volume8-analysis/photos/` | `ef488aaf6fa80132567437ec0680b3880d5a74317942bc8c633b79e4baebdb2e` |
 | `hamilton.jpg` | `volume1-first-principles/photos/` | `9f5dad9fc34d05bb847166836542c5b34cda020591eec216a555ba6b32735d1b` |
 | `minkowski.jpg` | `volume1-first-principles/photos/` | `a3e408fb401ccd313fe672afc95184878ede7c444e0776c6e593de78ed1364cc` |
 | `pascal.jpg` | `volume1-first-principles/photos/` | `7394363fa46a90beb6ad8cf2ad88fd55d0266b291f09cf8c2fcbe8e2c50387c0` |
@@ -109,3 +108,6 @@ Fetched from Wikimedia Commons. Files taller than 900 pixels were scaled down to
 | `bachet.jpg` | Claude-Gaspard Bachet de Méziriac (1581–1638). Anonymous portrait, about 1685–1700, Palace of Versailles. Public domain, via Wikimedia Commons. [File:Claude Gaspard Bachet de Méziriac - Versailles MV 2893.jpg](https://commons.wikimedia.org/wiki/File:Claude_Gaspard_Bachet_de_Méziriac_-_Versailles_MV_2893.jpg). | Public domain | 744×887 | `2a4c8e9b75557c9f5c1fd261bcc4498863d187a8a800061fb1d324f290cf528e` |
 | `lobachevsky.jpg` | Nikolai Lobachevsky (1792–1856). Portrait by Lev Kryukov, 1839. Public domain, via Wikimedia Commons. [File:Lobachevsky 03 crop.jpg](https://commons.wikimedia.org/wiki/File:Lobachevsky_03_crop.jpg). | Public domain | 474×674 | `61b5e02a5178894ae579c964dbd715067e322378b4daa3ffc412b3ff9b225fac` |
 | `cartan.jpg` | Élie Cartan (1869–1951) lecturing. Photographer and date unknown; album of the Mathematical Seminar, Hamburg; rights at the Mathematisches Forschungsinstitut Oberwolfach. [File:ElieCartanMFO.jpg](https://commons.wikimedia.org/wiki/File:ElieCartanMFO.jpg). | CC BY-SA 2.5 | 400×304 | `fdf598c8603c01c65e0756fd53a766083d9bd3c28fcce250f7f797f618cbba27` |
+
+
+The portrait of Alfréd Haar was removed on 6 December 2026: its Commons page gives no photographer and no date, which does not meet the series rule for clear rights.
