@@ -14,7 +14,7 @@ from pathlib import Path
 SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch10-martingales.tex"
 # Reread 2026-11-11 for the Riemann-sum factor (V4R2-14). Labels unchanged.
 # Writer follow-up the same day: the omitted interval's contribution tends to 0. Not an independent sign-off.
-SHA="ba560a6f524f4cc08ccc3f9ef979e50ca224446a"
+SHA="ca868140ef3da63b9fba36840480f0f26f66e1b3"
 PROOFS="thm:os thm:os2 thm:upcross prop:orthinc prop:l2cauchy thm:doob thm:azuma thm:monkey thm:L2conv thm:polyaurn thm:asconv".split()
 EX="ex:tower ex:barrier ex:stopmean ex:azumacoin ex:pattern c11:ex:doubling c11:ex:coins c11:ex:abra c11:ex:urn c11:ex:cubic c11:ex:biased".split()
 

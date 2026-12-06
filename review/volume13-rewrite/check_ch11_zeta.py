@@ -48,7 +48,7 @@ for pol in ["x^3-2", "polcyclo(5)", "x^2+23"]:
 # ---- numbers added in the Volume 1-style rewrite ----
 Sp = [sum(leg(n, 23) / n for n in range(1, N + 1)) for N in (1, 2, 3, 4, 5, 100, 1000)]
 check_true("opening partial sums 1, 1.5, 1.8333, 2.0833, 1.8833, 1.9748, 1.9652",
-           [round(x, 4) for x in Sp] == [1.0, 1.5, 1.8333, 2.0833, 1.8833, 1.9748, 1.9652])
+           [round(float(x), 4) for x in Sp] == [1.0, 1.5, 1.8333, 2.0833, 1.8833, 1.9748, 1.9652])
 check_true("squares mod 23", sorted({x*x % 23 for x in range(1, 23)}) == [1, 2, 3, 4, 6, 8, 9, 12, 13, 16, 18])
 check_true("reduced forms of disc -23: x2+xy+6y2, 2x2+-xy+3y2", int(pari("qfbclassno(-23)")) == 3 and 1 - 24 == -23)
 check_true("ideals of Z[i] of norm 1..10: 1,1,0,1,2,0,0,1,1,2",
