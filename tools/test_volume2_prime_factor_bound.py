@@ -52,7 +52,7 @@ class TestVolume2PrimeFactorBound(unittest.TestCase):
         self.assertNotIn(r"Dirichlet's theorem and its quantitative consequence", required)
         self.assertIn("Chebyshev", required)
         self.assertIn(r"x^{1-\delta}", required)
-        self.assertIn(r"\pi(y)=O(y/\log y)", required)
+        self.assertIn(r"\pi(y)=O(y/\ln y)", required)
 
     def test_odd_prime_powers_have_at_most_two_sqrt_minus_one_roots(self):
         for p in (3, 5, 7, 11, 13, 17, 19):
