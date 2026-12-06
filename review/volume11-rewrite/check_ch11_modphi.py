@@ -102,4 +102,20 @@ check("Psi(2) = 0.834", Psi2, 0.834, 0.0005)
 s_ = mpf("1.05")
 check("e^-lambda zeta(s)/zeta(2s) at 1.05 = 0.849", float(zeta(s_) / zeta(2 * s_) * mp.exp(-mp.primezeta(s_))), 0.849, 0.0005)
 check("ex v11 bernoulli residue: -sum 1/(j+1)^2 = 1-pi^2/6", -float(mp.nsum(lambda j: 1 / (j + 1) ** 2, [1, mp.inf])), float(1 - pi ** 2 / 6), 1e-12)
+# ex v11 shifted binomial: X ~ Bin(n^2, 1/n), ratio P(X=2n)/P(Poisson(n)=2n)
+from scipy.stats import binom, poisson
+for n_, v in ((10, 0.628), (100, 0.609)):
+    check(f"binomial/Poisson at 2n, n={n_}", binom.pmf(2 * n_, n_ * n_, 1 / n_) / poisson.pmf(2 * n_, n_), v, 0.0005)
+check("limit e^-1/2", math.exp(-0.5), 0.607, 0.0005)
+# K_4 law from z(z+1)(z+2)(z+3)/24
+from fractions import Fraction as Fr
+c4 = [6, 11, 6, 1]
+check_true("K_4 law 1/4, 11/24, 1/4, 1/24", [Fr(c, 24) for c in c4] == [Fr(1, 4), Fr(11, 24), Fr(1, 4), Fr(1, 24)])
+check_true("E K_4 = 25/12", sum(Fr(c * (k + 1), 24) for k, c in enumerate(c4)) == Fr(25, 12))
+# uniform on 1..12: divisibility by 5 and 7
+cov = Fr(sum(1 for k in range(1, 13) if k % 35 == 0), 12) - Fr(2, 12) * Fr(1, 12)
+check_true("covariance of 5|K, 7|K on 1..12 is -1/72", cov == Fr(-1, 72))
+cov23 = Fr(sum(1 for k in range(1, 13) if k % 6 == 0), 12) - Fr(6, 12) * Fr(4, 12)
+check_true("2|K, 3|K independent on 1..12", cov23 == 0)
+
 finish()

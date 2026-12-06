@@ -117,4 +117,9 @@ check_true("greedy = base-3 set below 27", greedy == [m for m in range(27) if '2
 check("E[tau|x0=1]", 2 / 3 * 1 + 1 / 3 * 2, 4 / 3, 1e-15)
 check("int_{x0=0} tau", 0.25 * 2, 0.5, 0)
 
+# period-4 word 1100: average of nu(A & T^-n A & T^-2n A), n=1..4
+w = [1, 1, 0, 0]
+vals = [Fr(sum(w[i] * w[(i + n) % 4] * w[(i + 2 * n) % 4] for i in range(4)), 4) for n in range(1, 5)]
+check_true("cylinders: average 1/8 = nu(A)^3", sum(vals) / 4 == Fr(1, 8) == Fr(1, 2) ** 3)
+
 finish()

@@ -91,6 +91,7 @@ check_true("inspection: long gaps fill 3/4", F(3,2)/2 == F(3,4))
 check("inspection: uniform[0,2] wait", integrate.quad(lambda y: y*y/2, 0, 2)[0]/2, 2/3, 1e-12)
 # exercise ex:v11-ch02-renewal
 check_true("renewal exercise: P(N(3)=1,2,3) = 3/4, 1/8, 1/8", F(1,2)+F(1,4) == F(3,4) and F(1,8)+F(1,8)+F(3,4) == 1)
+check_true("renewal exercise: E N(3) = 11/8, E N(3)/3 = 11/24", 1*F(3,4)+2*F(1,8)+3*F(1,8) == F(11,8) and abs(float(F(11,24))-0.458)<5e-4 and abs(0.5-float(F(11,24))-0.042)<5e-4)
 # bridge: P(max_{k<=n} S_k <= sqrt n) -> P(|Z|<=1)
 check("bridge: P(|Z|<=1)", 2*stats.norm.cdf(1) - 1, 0.683, 5e-4)
 finish()

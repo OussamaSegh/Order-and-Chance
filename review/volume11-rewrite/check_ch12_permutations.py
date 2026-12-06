@@ -203,4 +203,9 @@ Hh = lambda n: sum(Fr(1, j) for j in range(1, n + 1))
 check("long cycle n=4", Hh(4) - Hh(2), Fr(7, 12), 0)
 check("long cycle n=100", float(Hh(100) - Hh(50)), 0.6882, 5e-5)
 check("prisoners", 1 - float(Hh(100) - Hh(50)), 0.3118, 5e-5)
+# cycle types of five elements
+cnt = collections.Counter(tuple(sorted(perm_cycles(p))) for p in itertools.permutations(range(5)))
+check_true("n=5: seven types, counts 24,30,20,20,15,10,1", len(cnt) == 7 and sorted(cnt.values()) == [1, 10, 15, 20, 20, 24, 30])
+check("n=5: mean number of 2-cycles", sum(c * t.count(2) for t, c in cnt.items()) / 120, 0.5, 0)
+
 finish()
