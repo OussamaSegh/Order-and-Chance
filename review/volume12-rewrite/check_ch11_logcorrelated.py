@@ -207,4 +207,11 @@ _X = _pts[:, 1]/0.45; _m = _pts[:, 0] < 5.34-1e-9; _V = sum(1/j for j in range(1
 check("chaos caption: total mass gamma=0.5", np.mean(np.exp(0.5*_X[_m]-0.125*_V)), 0.95, 0.01)
 check("chaos caption: total mass gamma=1.3", np.mean(np.exp(1.3*_X[_m]-0.845*_V)), 0.59, 0.01)
 check("cos 1 = 0.54", np.cos(1), 0.54, 0.0005)
+
+# ---- review pass 3 ----
+_H = sum(1/j for j in range(1, 1001))
+check("harmonic solution: log 1001 = 6.909", log(1001), 6.909, 0.0005)
+check("harmonic solution: H_1000 = 7.485", _H, 7.485, 0.0005)
+check("harmonic solution: 1+log 1000 = 7.908", 1+log(1000), 7.908, 0.0005)
+check_true("v12chaosnorm: E Y^p = exp(p(p-1)g^2 v/2), p=2 gives e^{g^2 v}", abs(2*(2-1)/2 - 1) < 1e-15)
 finish()

@@ -97,11 +97,23 @@ al = mp.mpf('0.3')
 I2 = lam*mp.quad(lambda y: mp.e**(-lam*y)*y**(-al), [0, 1, mp.inf])  # after integrating by parts (boundary terms vanish)
 check("stable subordinator constant", I2, mp.gamma(1-al)*lam**al, 1e-6)
 check("alpha=1/2 density constant", sp.sqrt(2)/(2*sp.sqrt(sp.pi)), 1/mp.sqrt(2*mp.pi), 1e-12)
-# exit-time exercise: E tau = ab, P(B_tau=b) = a/(a+b)
-A_, B_ = sp.symbols('a b', positive=True)
-pp = A_/(A_+B_)
-check_true("exit E tau = ab", sp.simplify(B_**2*pp + A_**2*(1-pp) - A_*B_) == 0)
-check_true("exit mean zero", sp.simplify(pp*B_ - (1-pp)*A_) == 0)
+# exit-time exercise with drift: mu E tau = E X_tau, a = b = 1 gives tanh(mu)/mu
+mu_ = sp.symbols('mu', positive=True)
+pd = (sp.exp(2*mu_) - 1)/(sp.exp(2*mu_) - sp.exp(-2*mu_))   # Exercise driftruin with a = b = 1
+check_true("drift exit p = 1/(1+e^{-2mu})", sp.simplify(pd - 1/(1 + sp.exp(-2*mu_))) == 0)
+check_true("drift exit E X_tau = tanh mu", sp.simplify((2*pd - 1 - sp.tanh(mu_)).rewrite(sp.exp)) == 0)
+check("drift exit E tau at mu=1", mp.tanh(1), 0.76, 0.005)
+check("drift exit E tau at mu=1 (solution)", mp.tanh(1), 0.762, 0.0005)
+check_true("drift exit limit mu->0 is 1", sp.limit(sp.tanh(mu_)/mu_, mu_, 0) == 1)
+# Monte Carlo of E tau for mu = 1 on ]-1,1[ (Euler, small step)
+import numpy as _np
+_rng = _np.random.default_rng(7); _n = 20000; _h = 1e-3
+_x = _np.zeros(_n); _t = _np.zeros(_n); _alive = _np.ones(_n, bool)
+while _alive.any():
+    k = _alive.sum()
+    _x[_alive] += _h + _np.sqrt(_h)*_rng.standard_normal(k); _t[_alive] += _h
+    _alive &= _np.abs(_x) < 1
+check("drift exit E tau by simulation", _t.mean(), float(mp.tanh(1)), 0.03)
 # negative binomial exercise
 ss = mp.mpf('0.37'); tt = mp.mpf('1.3')
 check("E s^Y_t", mp.quad(lambda g: mp.e**(-(1-ss)*g)*g**(tt-1)*mp.e**(-g)/mp.gamma(tt), [0, mp.inf]), (2-ss)**(-tt), 1e-10)

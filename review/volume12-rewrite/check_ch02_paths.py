@@ -114,4 +114,11 @@ Zs = rng.normal(size=(2, 400000)); s_ = 0.3
 check("P(sqrt s |Z| >= sqrt(1-s)|Z'|) = (2/pi) arcsin sqrt s", np.mean(math.sqrt(s_)*abs(Zs[0]) >= math.sqrt(1-s_)*abs(Zs[1])), 2/math.pi*math.asin(math.sqrt(s_)), 0.003)
 # bridge: quadratic variation over 1024 pieces
 check("sd of sum of squares over 1024 pieces ~ 0.044", math.sqrt(1024*2*(1/1024)**2), 0.044, 5e-4)
+# pass 3: exercise on time spent near zero
+from scipy import integrate
+check("sqrt(8/pi) ~ 1.60", math.sqrt(8/math.pi), 1.60, 5e-3)
+for eps in [1e-2, 1e-3]:
+    EL = integrate.quad(lambda t: 2*stats.norm.cdf(eps/math.sqrt(t))-1, 0, 1, limit=200)[0]
+    check_true(f"E L_eps <= sqrt(8/pi) eps (quadrature tol 1e-6), eps={eps}", EL <= math.sqrt(8/math.pi)*eps*(1+1e-6))
+    check(f"E L_eps/eps near sqrt(8/pi), eps={eps}", EL/eps, math.sqrt(8/math.pi), 0.02)
 finish()

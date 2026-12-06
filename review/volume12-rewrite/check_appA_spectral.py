@@ -108,4 +108,27 @@ C4 = nx.cycle_graph(4); Lp = np.linalg.pinv(nx.laplacian_matrix(C4).toarray().as
 R = Lp[0,0]+Lp[1,1]-2*Lp[0,1]
 check("R_eff C4 adjacent = 3/4", R, 0.75, 1e-12)
 check("tau(C4 with 0,1 merged)/tau(C4)", tau(nx.contracted_nodes(C4, 0, 1, self_loops=False))/tau(C4), 0.75, 0)
+# pass 3: rewritten exercises A.6-A.9
+for n in range(2, 9):
+    P = nx.path_graph(n); evs = sorted(np.linalg.eigvalsh(nx.laplacian_matrix(P).toarray().astype(float)))
+    pred = sorted(2-2*np.cos(np.pi*j/n) for j in range(n))
+    check_true(f"path P_{n} Laplacian eigenvalues 2-2cos(pi j/n)", np.allclose(evs, pred))
+    x = np.array([np.cos(np.pi*1/n*(v-0.5)) for v in range(1, n+1)])
+    check_true(f"cos eigenvector j=1 on P_{n}", np.allclose(nx.laplacian_matrix(P).toarray()@x, (2-2*np.cos(np.pi/n))*x))
+check("P_4 product of non-zero eigenvalues = 4", (2-np.sqrt(2))*2*(2+np.sqrt(2)), 4, 1e-12)
+TT = nx.Graph([(1,2),(2,3),(1,3),(3,4),(4,5),(5,6),(4,6)])
+ev = sorted(np.linalg.eigvalsh(nx.laplacian_matrix(TT).toarray().astype(float)))
+check_true("two triangles: 0, (5-sqrt17)/2, 3,3,3, (5+sqrt17)/2", np.allclose(ev, [0,(5-17**.5)/2,3,3,3,(5+17**.5)/2]))
+check("two triangles: tau = 9", tau(TT), 9, 0)
+check("two triangles: (5-r)(5+r)/4 * 27 / 6", (25-17)/4*27/6, 9, 1e-12)
+for n in range(4, 10):
+    for k in range(2, n-1):  # chord between 0 and k
+        G = nx.cycle_graph(n); G.add_edge(0, k); a, b = k+1, n-k+1
+        check(f"C_{n} + chord (a={a}, b={b}): ab-1", tau(G), a*b-1, 0)
+G = nx.MultiDiGraph(); G.add_edges_from([(1,2),(1,2),(2,1),(2,1)])
+arcs = list(G.edges(keys=True)); circ = set()
+for perm in itertools.permutations(arcs):
+    if perm[0] != arcs[0]: continue
+    if all(perm[i][1] == perm[(i+1) % 4][0] for i in range(4)): circ.add(perm)
+check("two vertices, two arcs each way: Eulerian circuits", len(circ), 2, 0)
 finish()

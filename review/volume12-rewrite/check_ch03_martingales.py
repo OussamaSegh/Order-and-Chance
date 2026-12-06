@@ -122,4 +122,9 @@ check("strictlocal: lowest point before reaching 1", _W[:_i + 1].min(), -3.11, 0
 check("strictlocal: u at which W reaches 1 (label 8.8)", _i * 1e-3, 8.8, 0.05)
 check("strictlocal: t = u/(1+u) near 0.9", _i * 1e-3 / (1 + _i * 1e-3), 0.9, 0.01)
 
+# Exercise v12exitmean (pass 3): square-root boundary, E tau = c^2/(1-c^2)
+_c = sp.Rational(1, 2); _m = sp.symbols("m")
+check_true("sqrt boundary: m = c^2(1+m) solves to c^2/(1-c^2)", sp.solve(sp.Eq(_m, _c**2 * (1 + _m)), _m) == [_c**2 / (1 - _c**2)])
+check("sqrt boundary: c=1/2 gives 1/3", float(_c**2 / (1 - _c**2)), 1 / 3, 1e-12)
+
 finish()
