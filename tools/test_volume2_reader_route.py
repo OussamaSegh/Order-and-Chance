@@ -111,7 +111,7 @@ class TestVolume2ReaderRoute(unittest.TestCase):
     def test_field_guide_keeps_advanced_notation_out_of_first_toolbox(self):
         src = chapter_source("field-guide")
         main, preview = src.split(
-            r"\section*{Optional later-volume preview: ideals and $p$-adic notation}",
+            r"\section*{Symbols for later: ideals and $p$-adic notation}",
             1,
         )
         self.assertIn(r"\section*{Which tool should I try?}", main)
@@ -127,7 +127,7 @@ class TestVolume2ReaderRoute(unittest.TestCase):
             self.assertNotIn(advanced, main)
             self.assertIn(advanced, preview)
         self.assertLess(
-            src.index(r"\section*{Optional later-volume preview"),
+            src.index(r"\section*{Symbols for later"),
             src.index(r"\section*{From arithmetic to symmetry"),
         )
         last = src.split(r"\section*{From arithmetic to symmetry}", 1)[1]
