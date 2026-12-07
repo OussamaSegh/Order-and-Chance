@@ -18,7 +18,6 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 STEM = "Volume 2 - The Integers"
-ISBN = "9798167208650"
 
 
 def check(condition, reason):
@@ -96,10 +95,11 @@ def run(root=ROOT):
     check(abs(float(size.group(1))/72 - meta["wrap_width_in"]) < 0.001 and
           abs(float(size.group(2))/72 - meta["wrap_height_in"]) < 0.001,
           "Cover dimensions do not match spine and bleed metadata")
-    check(re.search(r"ISBN\s*979\s*[- ]?\s*8167208650", pdftotext(wrap)),
-          "Full printed ISBN missing from paperback cover")
+    # No ISBN in the book or on the cover: KDP assigns it and prints its own barcode.
+    check("ISBN" not in pdftotext(wrap), "Paperback cover must not print an ISBN")
     text = pdftotext(reading)
-    check(ISBN in text, "Paperback ISBN missing from copyright page")
+    # Chapter 3 has an exercise on ISBN check digits, so look for the copyright-page line only.
+    check(not re.search(r"ISBN \((paperback|eBook)\)", text), "Copyright page must not print an ISBN")
     chapters = [int("".join(m.group(1).split()))
                 for line in text.splitlines()
                 if (m := re.match(r"^ *C H A PT E R ([0-9 ]+) *$", line))]
@@ -189,7 +189,7 @@ def run(root=ROOT):
         "spine_in": meta["spine_in"],
         "wrap_width_in": meta["wrap_width_in"],
         "wrap_height_in": meta["wrap_height_in"],
-        "print_isbn": ISBN,
+        "print_isbn": None,
         "printed_chapters": chapters,
         "epub_chapters": len(nav_chapters),
         "epub_manifest_items": len(manifest),

@@ -83,13 +83,16 @@ KDP rules followed by the build (checked against the KDP help pages in October 2
 - Page count 24 to 828; the build fails outside that range.
 - Cover: width = 0.125 + 7 + spine + 7 + 0.125 in, height = 10.25 in; spine text only from
   80 pages; text kept 0.125 in inside the trim and 0.0625 in inside the spine folds; the
-  barcode area (lower right of the back cover) holds the ISBN barcode (EAN-13, `tools/ean13.py`)
-  as soon as the volume's `main.tex` sets `\bookisbnprint`; in KDP, say the cover has a barcode.
-  Before that it is left empty.
+  barcode area (lower right of the back cover, a 2 x 1.2 in box at least 0.25 in from the spine
+  and the bottom trim) is left empty, with no text in it; KDP prints its own ISBN barcode there.
+  If a volume's `main.tex` ever sets a non-empty `\bookisbnprint`, the build draws an EAN-13
+  barcode there instead (`tools/ean13.py`); then tell KDP the cover has a barcode.
 - Fonts: every font is embedded (no bitmap/Type 3 fonts); links use readable coral accents.
 - Publisher: the books are published from the authors' own KDP account with free KDP ISBNs,
-  so the imprint is "Independently published". Once KDP assigns a volume's paperback ISBN, put it
-  in that volume's `main.tex` with `\renewcommand{\bookisbnprint}{978-...}`.
+  so the imprint is "Independently published". Volumes 1 to 3 set `\bookisbnprint` empty: no ISBN
+  on the copyright page or the cover, because KDP assigns the ISBN for each new paperback edition
+  and adds the barcode itself (the person's decision, 2026-12-07). An empty value leaves the
+  copyright-page line out.
 - Author: Elias Sorel only, a pen name (the user's decision, 2026-12-06; it replaces the
   real name used before). Never print the real name in a book, cover, listing or page. The
   About the Author page is `common/about-the-author.tex`, input after About the Cover in every
