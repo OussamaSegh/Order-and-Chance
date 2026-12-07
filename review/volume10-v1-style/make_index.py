@@ -17,7 +17,7 @@ TERMS = {
     "ex:functors": ["forgetful functor", "abelianisation"],
     "def:nat": ["natural transformation", "natural isomorphism"],
     "def:initial": ["initial object", "terminal object"],
-    "prop:initialunique": ["universal objects are unique"],
+    "prop:initialunique": ["universal objects are unique", "universal property"],
     "def:product": ["product, categorical", "coproduct"],
     "def:adjunction": ["adjoint functors"],
     "thm:yoneda": ["representable functor"],
@@ -96,6 +96,22 @@ TERMS = {
     "thm:traces": ["moments of $\\operatorname{tr}U$"],
     "cor:gaussiantrace": ["random unitary trace, Gaussian limit"],
 }
+# Named statements whose bare name is ambiguous get a gloss. Names that only
+# repeat a TERMS entry for the same statement (with a date added) are dropped.
+RENAME = {
+    "Burnside": "Burnside's vanishing lemma",
+    "Schreier": "Schreier's theorem on extensions",
+    "universal property": "universal property of localisation",
+}
+DROP = {
+    "carrying",
+    "Hook length formula; Frame, Robinson and Thrall, 1954",
+    "Peter--Weyl, 1927",
+    "Strassen, 1969",
+    "Wedderburn, 1908",
+    "Weyl's character formula for $U(n)$, 1925",
+    "Schur, 1904; Zassenhaus, 1937",
+}
 entries = {}
 labels = {}
 for f in order:
@@ -106,7 +122,10 @@ for f in order:
         k, name, lab = m.groups()
         labels[lab] = kinds[k]
         if name and name[1:-1].strip():
-            entries.setdefault(name[1:-1].strip(), []).append(lab)
+            n = name[1:-1].strip()
+            if n in DROP:
+                continue
+            entries.setdefault(RENAME.get(n, n), []).append(lab)
 for lab, terms in TERMS.items():
     assert lab in labels, lab
     for term in terms:
@@ -126,7 +145,8 @@ out = [r"\chapter*{Index}", r"\addcontentsline{toc}{chapter}{Index}",
        "", r"\begin{description}"]
 for n in sorted(entries, key=key):
     refs = "; ".join(f"{labels[l]}~\\ref{{{l}}}\\ocindexpage{{{l}}}" for l in entries[n])
-    out.append(f"\\item[{n}] {refs}.")
+    label = "{" + n + "}" if "[" in n or "]" in n else n
+    out.append(f"\\item[{label}] {refs}.")
 out.append(r"\end{description}")
 (VOL / "index.tex").write_text("\n".join(out) + "\n")
 print(len(entries))

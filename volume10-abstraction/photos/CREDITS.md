@@ -30,18 +30,16 @@ and credited, in another volume of the series. No image was edited.
 | `sylvester.jpg` | James Joseph Sylvester (1814–1897). Photograph, nineteenth century. | `volume1-first-principles/photos/` | Public domain | 287×400 | `b1129001b3b0aff5bb2cc82e1cdc4668032adcd8365c0f84cf9d9dbb37b19d57` |
 | `dedekind.jpg` | Richard Dedekind (1831–1916). Photograph, about 1870. [File:Dedekind.jpeg](https://commons.wikimedia.org/wiki/File:Dedekind.jpeg). | `volume7-spaces/photos/` | Public domain | 262×326 | `48d2e22a7d4ef1162b9aaa03c85091dcb9ca480fb084c132cd0ef4e6d76f4cd2` |
 | `frobenius.jpg` | Ferdinand Georg Frobenius (1849–1917). Photograph from the album for Weierstrass, between 1870 and 1885. | `volume3-symmetry/photos/` | Public domain | 808×1309 | `672210d75291a22866b1b636d3a674281885730ff2bec09af5547a39ddc34c2f` |
-| `haar.jpg` | Alfréd Haar (1885–1933). Photograph, artist unknown. [File:Haar Alfréd.jpg](https://commons.wikimedia.org/wiki/File:Haar_Alfr%C3%A9d.jpg). | `volume8-analysis/photos/` | Public domain | 276×371 | `ef488aaf6fa80132567437ec0680b3880d5a74317942bc8c633b79e4baebdb2e` |
 
 Print heights are capped so the short side stays at least 300 ppi: Dedekind 1.08 in,
-Haar 1.23 in, Sylvester 1.33 in. The others use the series cap of 1.65 in.
+Sylvester 1.33 in. The others use the series cap of 1.65 in.
 
-Seven more portraits were fetched from Wikimedia Commons on 5 December 2026. No pixels were edited. The Cartan file declared a resolution of 1 dpi, which XeLaTeX reads as a page 269 inches wide; its EXIF resolution field was set to 72 so the size cap applies.
+Six more portraits were fetched from Wikimedia Commons on 5 December 2026. No pixels were edited. The Cartan file declared a resolution of 1 dpi, which XeLaTeX reads as a page 269 inches wide; its EXIF resolution field was set to 72 so the size cap applies.
 
 | File | What it is | Licence | Pixels | SHA256 |
 | --- | --- | --- | --- | --- |
 | `maclane.jpg` | Saunders Mac Lane (1909–2005), about 1972. Photograph by Konrad Jacobs, Oberwolfach. [File:Saunders MacLane.jpg](https://commons.wikimedia.org/wiki/File:Saunders_MacLane.jpg). | CC BY-SA 2.0 DE | 283×400 | `7b9705a33fb088358983be2fe30838d6a74052c4b364c7c42520f802f2f0a2ec` |
 | `eilenberg.jpg` | Samuel Eilenberg (1913–1998), 1970. Photograph by Konrad Jacobs, Oberwolfach. [File:Samuel Eilenberg MFO.jpeg](https://commons.wikimedia.org/wiki/File:Samuel_Eilenberg_MFO.jpeg). | CC BY-SA 2.0 DE | 273×400 | `b509d80b0704e3f64543edd3e0c1cc39505d2f6b47601ea1006599216d1e084d` |
-| `gordan.jpg` | Paul Gordan (1837–1912). Photographer and date unknown. [File:Paul Albert Gordan.jpg](https://commons.wikimedia.org/wiki/File:Paul_Albert_Gordan.jpg). | Public domain (PD-old-assumed-expired) | 311×282 | `7688135011a04c1eea9163cd16af5d3a602ad8482c4398a86bc78755ffe281ed` |
 | `lasker.jpg` | Emanuel Lasker (1868–1941), 19 March 1929. Bundesarchiv, Bild 102-00457. [File:Bundesarchiv Bild 102-00457, Emanuel Lasker.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-00457,_Emanuel_Lasker.jpg). | CC BY-SA 3.0 DE | 546×800 | `f5c6c0ac7c660670a15e30e1bc0af65ac2393da4f85a4e197dbc7d5a8ab16f30` |
 | `cartan.jpg` | Henri Cartan (1904–2008), 1968. Photograph by Konrad Jacobs, Oberwolfach. [File:Henri Cartan.jpg](https://commons.wikimedia.org/wiki/File:Henri_Cartan.jpg). | CC BY-SA 2.0 DE | 269×401 | `396c08a85c7b8340c48a7a909fbd2258817dc68ba3327b249af5b0972a1201e2` |
 | `schur.jpg` | Issai Schur (1875–1941). Oberwolfach Photo Collection, photo 12209. [File:Schur.jpg](https://commons.wikimedia.org/wiki/File:Schur.jpg). | CC BY-SA 2.0 DE | 239×400 | `fce8f34fb9724ee3b4c62d439e628378322c565d1776ec13597e3ecd7bdd3214` |
@@ -68,3 +66,5 @@ Five more were fetched on 6 December 2026.
 The share-alike terms apply to these photographs, not to the text of the book.
 
 Nobuo Yoneda and Alfred Young have no portrait with clear reuse rights that we could find, so their chapters go without one.
+
+The portraits of Alfréd Haar and Paul Gordan were removed on 6 December 2026. Their Commons pages give an unknown photographer (PD-HU-unknown and PD-old-assumed-expired), which does not meet the series rule for clear rights.
