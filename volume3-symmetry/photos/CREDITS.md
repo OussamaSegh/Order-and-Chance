@@ -27,3 +27,20 @@ These portraits were downloaded from Wikimedia Commons on 4 December 2026 (Einst
 | `kronecker.jpg` | Leopold Kronecker (1823–1891), 1865. Photograph, photographer unknown. [File:Leopold Kronecker 1865.jpg](https://commons.wikimedia.org/wiki/File:Leopold_Kronecker_1865.jpg). | Public domain | 343×450 | `eb3bd635c2ca79ddec7436669d0fcbdb211b15c0e5b2d693a093255bf1667baf` |
 | `moore.jpg` | Eliakim Hastings Moore (1862–1932). Photograph, photographer unknown. [File:Moore Eliakim 2.jpeg](https://commons.wikimedia.org/wiki/File:Moore_Eliakim_2.jpeg). | Public domain | 257×326 | `1d4d3bedfb564f6fdb2e5ef7519496c78012f3afb7ee74879881c62059da622a` |
 | `noether.jpg` | Emmy Noether (1882–1935). Photograph, about 1900–1910, photographer unknown. [File:Emmy Noether (3x4 cropped).jpg](https://commons.wikimedia.org/wiki/File:Emmy_Noether_(3x4_cropped).jpg). | Public domain | 1114×1491 | `06ab4ab273657aa1b064bd30f3ee9471d4bcb1c68392552254643dbd71d6f3f6` |
+
+## Added 7 December 2026
+
+Copies of portraits already used in other volumes, byte for byte. The source volume's `photos/CREDITS.md` row is the provenance and is repeated here.
+
+- `schur.jpg`, copied from `volume10-abstraction/photos/schur.jpg` (SHA256 `fce8f34fb9724ee3b4c62d439e628378322c565d1776ec13597e3ecd7bdd3214`). Source row:
+
+  | `schur.jpg` | Issai Schur (1875–1941). Oberwolfach Photo Collection, photo 12209. [File:Schur.jpg](https://commons.wikimedia.org/wiki/File:Schur.jpg). | CC BY-SA 2.0 DE | 239×400 | `fce8f34fb9724ee3b4c62d439e628378322c565d1776ec13597e3ecd7bdd3214` |
+
+- `hadamard.jpg`, copied from `volume5-calculation/photos/hadamard.jpg` (SHA256 `f99713dfa119dfc00b73173b06cb96f98fe96fd492d448d294000a2a5104eda0`). Source row:
+
+  | `hadamard.jpg` | Jacques Hadamard (1865–1963). Photograph (Commons File:Hadamard2.jpg). | `volume6-crossroads/photos/hadamard.jpg` | Public domain | 300×513 | `f99713dfa119dfc00b73173b06cb96f98fe96fd492d448d294000a2a5104eda0` |
+
+- `klein.jpg`, copied from `volume9-shapes/photos/klein.jpg` (SHA256 `f0e2c24f26d7a2b0f2f79553793aee680ae41b0a296e5a0c7475bcd13f359864`). Source row:
+
+  | `klein.jpg` | Felix Klein (1849–1925), before 1897. Accademia delle Scienze di Torino. Public domain, via Wikimedia Commons. [File:Felix Klein, ante 1897 - Accademia delle Scienze di Torino 0078 B.jpg](https://commons.wikimedia.org/wiki/File:Felix_Klein,_ante_1897_-_Accademia_delle_Scienze_di_Torino_0078_B.jpg). | Public domain | 543×715 | `f0e2c24f26d7a2b0f2f79553793aee680ae41b0a296e5a0c7475bcd13f359864` |
+
