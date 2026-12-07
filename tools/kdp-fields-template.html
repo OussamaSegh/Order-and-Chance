@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Order and Chance — KDP listing fields</title>
+<style>
+@font-face {font-family:"OC Garamond";src:url("fonts/EBGaramond-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face {font-family:"OC Garamond";src:url("fonts/EBGaramond-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face {font-family:"OC Display";src:url("fonts/CormorantGaramond-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face {font-family:"OC Label";src:url("fonts/FiraSans-Book.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face {font-family:"OC Label";src:url("fonts/FiraSans-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+:root {color-scheme:light;--bg:#fbf9f6;--card:#fffdfa;--ink:#151516;--muted:#746a66;--line:#ded5cf;--accent:#a34232;--soft:#f1ebe6}
+@media(prefers-color-scheme:dark) {:root {color-scheme:dark;--bg:#151516;--card:#222020;--ink:#fdf8f6;--muted:#c6bdb7;--line:#493c39;--accent:#ff8a78;--soft:#312321}}
+* {box-sizing:border-box}body {margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "OC Garamond",Georgia,serif}
+main {max-width:980px;margin:auto;padding:28px 24px 64px}a {color:var(--accent)}
+nav,button,.label,.count,.toc,footer {font-family:"OC Label",system-ui,sans-serif}
+nav {display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px;font-size:.85rem}
+h1,h2 {font-family:"OC Display",Georgia,serif;font-weight:600}h1 {font-size:2.6rem;margin:28px 0 8px}
+.intro {color:var(--muted);max-width:46rem}.toc {display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 32px;font-size:.8rem}.toc a {border:1px solid var(--line);padding:6px 10px;border-radius:2px;text-decoration:none}
+section.book {background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;margin:0 0 28px;scroll-margin-top:16px}
+section.book h2 {margin:0 0 16px;font-size:1.7rem}
+.field {display:grid;grid-template-columns:11rem minmax(0,1fr) auto;gap:12px;align-items:start;border-top:1px solid var(--line);padding:10px 0}
+.label {font-size:.75rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-top:4px}
+.value {overflow-wrap:anywhere}.value.description {max-height:22rem;overflow:auto;padding-right:8px}.value.description p,.value.description ul {margin:0 0 .7em}
+.count {display:block;font-size:.72rem;color:var(--muted);margin-top:4px;text-transform:none;letter-spacing:0}
+.copies {display:flex;flex-direction:column;gap:6px}
+button {background:var(--ink);color:var(--bg);border:0;border-radius:2px;padding:7px 12px;font-size:.75rem;font-weight:500;letter-spacing:.04em;cursor:pointer;white-space:nowrap;box-shadow:inset 0 -2px 0 #ff8a78}
+button.done {background:var(--accent)}button:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+textarea.source {position:absolute;left:-9999px;width:1px;height:1px}
+footer {border-top:1px solid var(--line);margin-top:40px;padding-top:20px;color:var(--muted);font-size:.8rem}
+@media(max-width:700px) {.field {grid-template-columns:1fr}.copies {flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="./">← Back to the library</a><span>Publishing kit</span></nav>
+<h1>KDP listing fields</h1>
+<p class="intro">Each field of Amazon KDP's book details form, one volume at a time. Press a button to copy one field, then paste it into the matching box in KDP. For the description, switch KDP's editor to <b>Source</b> and paste the HTML, or paste the formatted copy straight into the normal editor. KDP counts the HTML tags in its 4000-character limit. Keywords go one per box.</p>
+<div class="toc">{toc}</div>
+{sections}
+<footer><p>Generated from each volume's kdp.md (checked against KDP's limits by tools/listing.py) on {date}{commit}.</p></footer>
+</main>
+<script>
+(() => {
+ function fallback(text) {
+  const area=document.createElement('textarea');area.value=text;area.className='source';document.body.appendChild(area);area.select();
+  try {document.execCommand('copy');} finally {area.remove();}
+ }
+ async function copy(button) {
+  const source=document.getElementById(button.dataset.source).value;
+  try {
+   if (button.dataset.mode==='rich' && window.ClipboardItem) {
+    const plain=document.getElementById(button.dataset.plain).value;
+    await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([source],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+   } else if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(source);
+   } else {fallback(source);}
+  } catch (e) {fallback(source);}
+  const label=button.textContent;button.textContent='Copied';button.classList.add('done');
+  setTimeout(()=>{button.textContent=label;button.classList.remove('done');},1500);
+ }
+ document.querySelectorAll('button[data-source]').forEach(b=>b.addEventListener('click',()=>copy(b)));
+})();
+</script>
+</body></html>

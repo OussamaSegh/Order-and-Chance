@@ -1,25 +1,31 @@
 # Description
 
-In finite dimension a bounded sequence has a convergent subsequence, every linear map is continuous, and every operator has an eigenvalue. In infinite dimension all three fail. The repairs built between 1900 and 1935 are among the most useful ideas in mathematics. This book proves them, and then uses them.
-
-It opens with the pillars of functional analysis. Hahn-Banach produces a linear form that meets a prescribed bound. Banach-Steinhaus turns a pointwise bound into a uniform one, and shows that some continuous function has a divergent Fourier series. The open mapping theorem and the closed graph theorem follow. Weak compactness is the place where a bounded sequence recovers a convergent subsequence. Hilbert spaces come next, with orthogonal projections and orthonormal bases.
-
-Spectral theory then runs from the finite to the infinite. The spectral theorem for matrices, singular values, and a graph heard through its eigenvalues. Cuts, mixing, and expansion. Expanders, and the Riemann hypothesis for graphs. Banach algebras and Wiener's lemma. The spectral theorem for a compact self-adjoint operator, which hears the shape of a vibrating string.
-
-Fourier analysis is treated in each setting the series needs. On the line: inversion, Plancherel, Poisson summation, and Shannon's sampling theorem. On distributions, where differentiation is always possible and the Dirac delta is a continuous linear form. On finite abelian groups, where the transform is a fast algorithm and proves quadratic reciprocity. On locally compact groups: Haar measure, amenability, and the p-adic numbers, which are isomorphic to their own dual.
-
-Complex analysis closes the main path. Cauchy's theorem in Dixon's form. The Phragmén-Lindelöf principle, and Hadamard's factorisation of an entire function of finite order. The Mellin transform. Tauberian theorems, from Tauber's own theorem to Wiener's and to Wiener-Ikehara, which recover a sequence from its transform and prove the prime number theorem with no contour integral in the argument. A last chapter of problems turns these tools on the values of the zeta function. Six appendices hold the linear algebra the book uses: duality, determinants as volume, eigenvalues, inner products, inequalities between matrices, and linear dynamics.
-
-The theorems on the main path are proved, and the quotations are marked. Every chapter ends with exercises, each with a hint and a solution that shows how the argument is found.
-
-Written for the reader who wants to see why the statement is true.
+<p><b>In finite dimension a bounded sequence has a convergent subsequence, every linear map is continuous, and every operator has an eigenvalue. In infinite dimension all three fail.</b></p>
+<p>The repairs, built between 1900 and 1935, are among the most useful ideas in mathematics. This book proves them and then puts them to work, on vibrating strings, signals, graphs and the prime numbers.</p>
+<p><b>Inside the book</b></p>
+<ul>
+<li><b>Banach and Hilbert spaces.</b> The Hahn–Banach theorem, the three consequences of Baire's theorem, including a continuous function whose Fourier series diverges, duals and weak topologies. Hilbert spaces, projections, orthonormal bases, orthogonal polynomials and reproducing kernels.</li>
+<li><b>Spectral theory.</b> The spectral theorem for matrices, min–max and Weyl's inequalities, singular values, low-rank approximation and principal component analysis. Graphs through their eigenvalues, Cheeger's inequality, expanders and Ramanujan graphs, with the Riemann hypothesis for graphs. Compact operators, the Fredholm alternative, Banach algebras and Wiener's lemma, and Sturm–Liouville problems.</li>
+<li><b>Fourier and Tauberian methods.</b> The Fourier transform, Plancherel and the Hermite functions, band-limited signals and Shannon sampling, distributions and Sobolev spaces, Fourier analysis on finite abelian groups with a proof of quadratic reciprocity, Haar measure and amenability. Entire functions, the Mellin transform, and Tauberian theorems up to Wiener–Ikehara, which proves the prime number theorem with no contour integral.</li>
+<li><b>Linear algebra appendices.</b> Duality, determinants as volume, eigenvalues and Jordan form, inner products and least squares, matrix inequalities, and linear dynamics.</li>
+</ul>
+<p><b>What you get</b></p>
+<ul>
+<li>More than 160 worked examples and about 200 figures.</li>
+<li>More than 350 exercises, each with a hint and a solution that shows how the argument is found.</li>
+<li>The theorems on the main path are proved, and every quotation is marked.</li>
+<li>A <i>Field Guide to Analysis</i> that helps you choose a method, and a closing chapter of problems on the values of the zeta function.</li>
+</ul>
+<p><b>Who it is for</b></p>
+<p>Readers who know metric spaces, the Lebesgue integral and L<sup>p</sup> spaces, as in Volume 7 of <i>Order and Chance</i>, and the complex analysis and Fourier series of Volume 5. It suits graduate students and advanced undergraduates in mathematics, physics, engineering and data science who want to see why the statements are true.</p>
+<p><i>Analysis: Operators, Spectra and Transforms</i> is Volume 8 of <i>Order and Chance: The Hidden Architecture of Mathematics</i>, a fifteen-volume series from first proofs to the research frontier.</p>
 
 # Keywords
 
 functional analysis with complete proofs
-Hilbert spaces and spectral theory
+Banach spaces and Hilbert spaces
+spectral theory of operators and matrices
 Fourier transform and distributions
-Haar measure and p-adic numbers
-entire functions and Mellin transform
-prime number theorem without contours
-self-study graduate mathematics
+expander graphs and spectral graph theory
+Tauberian theorems and prime number theorem
+advanced linear algebra and matrix inequalities

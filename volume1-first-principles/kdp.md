@@ -1,23 +1,32 @@
 # Description
 
-A surprising pattern is easy to spot. Proving it is another matter.
-
-The first ten cubes add to 3025—the square of 1 + 2 + ... + 10. A few examples suggest a rule; they cannot establish it. This book teaches you how to ask the right question, choose a useful definition and build a proof that someone else can check. It also asks a different question: if four guests receive their hats in random order, how likely is it that nobody gets their own? One question is about certainty; the other is about chance. Both can be answered with mathematics.
-
-First Principles is the starting point of Order and Chance: The Hidden Architecture of Mathematics. The fifteen volumes treat proofs, arithmetic, symmetry, probability, calculation, analysis, geometry, randomness and number theory, and the meeting of structure with chance. Each volume builds on the previous foundations. Volume 2, The Integers, carries the methods developed here into primes, congruences and equations in whole numbers. This first volume stands on its own.
-
-Starting with secondary-school algebra and elementary geometry—not prior courses in proof, calculus or abstract algebra—you will learn to read quantified statements, test conjectures, use induction, count without double-counting, and turn numerical patterns into arguments. You will encounter sequences and limits, order relations, groups and subgroups, complex numbers and roots of unity, polynomials, linear algebra, calculus, inequalities and finite probability. You will see how an identity gets several different proofs, why a sequence converges, how complex numbers describe turns, why matrices simplify problems with several unknowns, and how counting becomes probability. More substantial theorems are developed from their foundations rather than required as prior knowledge.
-
-The chapters combine worked examples and proof-finding workshops with exercises graded from one to three stars. Every numbered exercise has a hint and a complete solution. Each solution separates how to find the idea from the final write-up. Optional advanced bridges are clearly signposted, so the main reading route remains accessible with a high-school foundation.
-
-The cube identity, the hat check, and the intermediate value theorem are here so you can see why a formula holds.
+<p><b>The first ten cubes add up to 3025, the square of 1 + 2 + … + 10. A few examples suggest a rule. Only a proof can settle it.</b></p>
+<p>This book teaches you how to make that step. You learn to read a statement carefully, test small cases, choose a useful definition, and write an argument that someone else can check. It also asks a question about chance: if four guests get their hats back in random order, how likely is it that nobody receives their own? One question is about certainty and the other about chance. Mathematics answers both, and the book shows you how.</p>
+<p><b>Inside the book</b></p>
+<ul>
+<li><b>The language of proof.</b> Statements, connectives and quantifiers, sets and functions, relations and equivalence classes, and how to choose a proof method.</li>
+<li><b>Counting and sums.</b> Telescoping, induction in three forms, binomial coefficients, four proofs of one identity, inclusion–exclusion, derangements, lattice paths and generating functions.</li>
+<li><b>Algebra, limits and functions.</b> What a limit is and why some sequences must converge, series, partial orders, complex numbers and roots of unity, polynomials and their roots, linear algebra with determinants and eigenvalues, and calculus up to Taylor's formula with its error kept.</li>
+<li><b>Chance and inequality.</b> Convexity, power means and the classical inequalities, then finite probability: conditioning, expectation, variance, waiting times and the weak law of large numbers.</li>
+</ul>
+<p><b>What you get</b></p>
+<ul>
+<li>63 worked examples and 119 figures.</li>
+<li>160 exercises graded from one to three stars, each with a hint and a complete solution that first shows how to find the idea, then writes it up.</li>
+<li>Proof workshops that show how an argument is found, not only how it ends.</li>
+<li>Short portraits of the mathematicians behind the ideas.</li>
+<li>A field guide at the back that helps you choose a method when a new problem has no chapter heading.</li>
+</ul>
+<p><b>Who it is for</b></p>
+<p>Anyone with secondary-school algebra and geometry who wants to learn how mathematicians think: students on their way to university mathematics, adults coming back to the subject, and self-learners. No previous course in proof, calculus or abstract algebra is assumed. Harder results are built from their foundations, and optional advanced bridges are clearly signposted.</p>
+<p><i>First Principles</i> is Volume 1 of <i>Order and Chance: The Hidden Architecture of Mathematics</i>, a fifteen-volume series that runs from first proofs to the research frontier, where structure meets randomness. It stands on its own. Volume 2, <i>The Integers</i>, carries these methods into primes, congruences and equations in whole numbers.</p>
 
 # Keywords
 
-induction and counting techniques
-math puzzles with complete solutions
-self study for adult learners
-sequences limits and infinite series
-complex numbers roots of unity
-introductory calculus and matrices
-elementary probability and combinatorics
+how to write mathematical proofs
+introduction to proofs for beginners
+induction, counting and combinatorics
+complex numbers, polynomials, linear algebra
+calculus, limits and inequalities
+math book for self study with full solutions
+preparation for university mathematics

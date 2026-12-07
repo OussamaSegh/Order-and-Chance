@@ -1,23 +1,32 @@
 # Description
 
-A microscopic particle jiggling in water, a stock price, the spectrum of a heavy nucleus and the zeros of the Riemann zeta function all move to the same music: Brownian motion. This book builds it, develops the calculus it requires, puts it to work across analysis, networks and random matrices, and follows it all the way to the zeros of zeta.
-
-The first part builds Brownian motion. Gaussian processes and Kolmogorov's continuity criterion give the path; Lévy's modulus of continuity, the zero set of dimension one half and the law of the maximum describe its fine structure.
-
-The second part is stochastic calculus and what it does. Continuous martingales and the Itô integral lead to Itô's formula, Lévy's characterisation, the Dambis-Dubins-Schwarz time change, Tanaka's formula and the local time. Brownian motion then solves the heat equation through the Feynman-Kac formula, changes probability through Girsanov's theorem, solves the Dirichlet problem, decides which dimensions are recurrent, and in the plane is conformally invariant up to a random time change. Stochastic differential equations go from Ornstein-Uhlenbeck and Black-Scholes to Bessel processes and Dyson's Brownian motion of eigenvalues, with the Euler-Maruyama scheme to solve them numerically. Markov semigroups, Poisson random measures and the Lévy-Itô decomposition describe every process with independent increments.
-
-The third part is networks and random matrices. Random walks on networks become electrical circuits, recurrence is decided by resistance, and Kesten's theorem computes how fast a random walk on a free group forgets its way home. Wigner's semicircle law, the Marchenko-Pastur law and the phase transition of a signal hidden in noise come first. Then the unitary group: the eigenvalues of a random unitary matrix follow the sine kernel, their counts are sums of independent coin flips, and the characteristic polynomial splits into independent factors, which give the moments found by Keating and Snaith and a central limit theorem for its logarithm. These are the laws that Montgomery, Dyson and Odlyzko found in the zeros of the Riemann zeta function, and the book says plainly which comparisons are theorems, which are conjectures and which are observations. The book ends with log-correlated fields, the branching random walk and Kahane's multiplicative chaos, and with the conjecture of Fyodorov, Hiary and Keating on the largest values of zeta. An appendix counts spanning trees and Eulerian circuits with the Laplacian of a graph.
-
-Every theorem is proved, with one clearly marked exception at the research frontier. Each chapter opens with the story behind its ideas, checked against the original sources, and has pause-and-think questions, figures, and graded exercises, each with a hint and a complete solution that first explains how to find the idea.
-
-Written for curious minds with a taste for rigour, who read mathematics for the pleasure of understanding it.
+<p><b>A grain of pollen jiggling in water, a stock price, the energy levels of a heavy nucleus and the zeros of the Riemann zeta function all move to the same music: Brownian motion.</b></p>
+<p>This book builds Brownian motion, develops the calculus it requires, and puts it to work across analysis, networks and random matrices, all the way to the zeros of zeta.</p>
+<p><b>Inside the book</b></p>
+<ul>
+<li><b>Brownian motion.</b> Gaussian processes, Kolmogorov's continuity criterion, Brownian motion as a random Fourier series, the Wiener integral and fractional Brownian motion. The fine structure of a path: Lévy's modulus of continuity, the law of the maximum, and a zero set of dimension one half.</li>
+<li><b>Stochastic calculus.</b> Continuous martingales and quadratic variation, the Itô integral built from fair bets, Itô's formula, Lévy's characterisation, Burkholder's inequality, Tanaka's formula and local time. Brownian motion and analysis: the Feynman–Kac formula, Girsanov's theorem, the Dirichlet problem, recurrence and conformal invariance. Stochastic differential equations from Langevin and Black–Scholes to Bessel processes and Dyson's Brownian motion, solved numerically by the Euler–Maruyama scheme. Markov semigroups, Poisson random measures and Lévy processes.</li>
+<li><b>Networks and random matrices.</b> Random walks as electrical networks, with recurrence decided by resistance, and walks on trees and groups. Wigner's semicircle law, the Marchenko–Pastur law, the largest eigenvalue, and a phase transition for a signal hidden in noise. Random unitary matrices, the sine kernel, and the characteristic polynomial, which reproduce the statistics of the zeros of zeta. Log-correlated fields, the branching random walk and multiplicative chaos.</li>
+<li><b>Appendix.</b> Spectral graph theory: counting spanning trees and Eulerian circuits with the Laplacian.</li>
+</ul>
+<p>The book says plainly which comparisons between random matrices and zeta are theorems, which are conjectures and which are observations. With the Riemann hypothesis proved in 2026, Montgomery's pair-correlation theorem now holds outright; the rest of the picture is still conjecture and computation.</p>
+<p><b>What you get</b></p>
+<ul>
+<li>More than 90 worked examples and more than 120 figures.</li>
+<li>About 180 graded exercises, each with a hint and a complete solution that first explains how to find the idea.</li>
+<li>Every theorem proved, with one clearly marked exception at the research frontier.</li>
+<li>A <i>Field Guide to Random Motion</i> that helps you choose a method.</li>
+</ul>
+<p><b>Who it is for</b></p>
+<p>Readers who know the probability of Volume 4 of <i>Order and Chance</i> and the martingales and limit theorems of Volume 11; measure theory, Hilbert spaces and Haar measure from Volumes 7 to 9 are used where needed. It suits graduate students in probability, mathematical finance, physics and statistics.</p>
+<p><i>Random Motion: The Geometry of Random Paths</i> is Volume 12 of <i>Order and Chance: The Hidden Architecture of Mathematics</i>, a fifteen-volume series from first proofs to the research frontier.</p>
 
 # Keywords
 
-Brownian motion, stochastic calculus proofs
-Ito integral, stochastic differential equations
-Levy processes, martingales, Girsanov theorem
-random walks on graphs, electrical networks
-matrix spectra, semicircle law, sine kernel
-Riemann zeta zeros, Montgomery, Keating-Snaith
-log-correlated fields and multiplicative chaos
+Brownian motion and stochastic calculus
+Ito integral and stochastic differential equations
+Levy processes and Markov semigroups
+random walks and electrical networks
+random matrix theory and the semicircle law
+Riemann zeta zeros and random unitary matrices
+Black-Scholes model and Feynman-Kac formula

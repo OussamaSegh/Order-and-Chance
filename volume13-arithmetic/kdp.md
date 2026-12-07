@@ -1,27 +1,31 @@
 # Description
 
-In the ring of numbers a + b√−5, the number 6 factors in two different ways: 2 · 3, and (1 + √−5)(1 − √−5). Unique factorisation, the foundation of ordinary arithmetic, is lost. In the 1840s Kummer, chasing Fermat's Last Theorem, found the same failure in the cyclotomic integers and repaired it with "ideal numbers". Dedekind turned them into ideals, and a whole world opened. What follows is number fields, the p-adic numbers, and curves, up to the modular forms that tie them together.
-
-Volume 12 of the series set the zeros of the Riemann zeta function beside random matrices. This volume shows that zeta is not alone: it belongs to a family of zeta and L-functions, built here from the arithmetic they count.
-
-The first part studies number fields. Their integers form a lattice, primes split into prime ideals according to a single symmetry, the Frobenius, and Minkowski's geometry of numbers proves that class groups are finite and that units form a lattice. Kummer's cyclotomic fields give the first serious attack on Fermat's Last Theorem, and Mason's theorem proves Fermat for polynomials in a few lines.
-
-The second and third parts look at one prime at a time, then at all of them together. The p-adic numbers and their extensions, the local-global principle of Hasse and Minkowski, which decides every quadratic equation by congruences and settles which integers are sums of three squares, zeta functions and the class number formula, and Chebotarev's theorem, which says how often each symmetry occurs as a Frobenius. Adèles put the real and p-adic worlds on an equal footing, and Tate's thesis derives the functional equation of the zeta function from Fourier analysis. Class field theory describes all abelian extensions of the rationals: the Kronecker-Weber theorem is proved in full and used to decide which primes have the form x² + ny².
-
-The fourth part is arithmetic geometry. Bézout's theorem and Riemann-Roch for plane curves, the group of points on an elliptic curve and Mordell's theorem that it is finitely generated, proved for every curve, the congruent number problem, the Riemann hypothesis for curves over finite fields by the elementary method of Stepanov and Bombieri, and Hasse's bound. The book ends with modular forms: the discriminant function and Ramanujan's tau, Hecke operators, Hecke's functional equation, and a power series whose coefficients count the points of an elliptic curve modulo every prime, a first glimpse of the modularity theorem behind the proof of Fermat's Last Theorem.
-
-The beauty of the subject lies in coincidences that turn out not to be coincidences. Whether a prime splits in a cubic field is decided by writing it as x² + 27y². The points of y² = x³ − x modulo p are predicted by Gaussian integers. Each is a shadow of one large structure, and the book tries to make that structure visible.
-
-Every theorem is proved in full, except the main theorems of class field theory, which are clearly marked as admitted; deeper results such as the modularity theorem are quoted in remarks and never used as hidden premises. Each chapter opens with the story behind its ideas, checked against the original sources, and has pause-and-think questions, figures, and graded exercises, each with a hint and a complete solution that first explains how to find the idea.
-
-Written for curious minds with a taste for rigour, who read mathematics for the pleasure of understanding it.
+<p><b>In the numbers a + b√−5, the number 6 factors in two different ways: 2 · 3 and (1 + √−5)(1 − √−5). Unique factorisation, the foundation of ordinary arithmetic, is lost.</b></p>
+<p>In the 1840s Kummer, chasing Fermat's Last Theorem, found the same failure and repaired it with ideal numbers. Dedekind turned them into ideals, and a whole world opened. This book explores that world: number fields, the p-adic numbers, elliptic curves and the modular forms that tie them together.</p>
+<p><b>Inside the book</b></p>
+<ul>
+<li><b>Number fields.</b> Quadratic fields and their integers, ideals and class groups, rings of integers and discriminants, how primes split, Minkowski's geometry of numbers, Dirichlet's unit theorem, and cyclotomic fields with Kummer's attack on Fermat's Last Theorem. Mason's theorem proves Fermat for polynomials in a few lines.</li>
+<li><b>Local and global.</b> The p-adic numbers, Hensel's lemma and Ostrowski's theorem, local fields and ramification, the Hasse–Minkowski theorem, which decides every quadratic equation by congruences and settles which integers are sums of three squares. Dedekind zeta functions, the class number formula and Chebotarev's density theorem.</li>
+<li><b>Adèles and Tate's thesis.</b> Adèles and idèles, Fourier analysis that yields the functional equation of zeta, and class field theory: the Kronecker–Weber theorem proved in full, cubic reciprocity, and which primes have the form x² + ny².</li>
+<li><b>Elliptic curves and modular forms.</b> Bézout's theorem and Riemann–Roch for plane curves, the group law on an elliptic curve, Mordell's theorem, congruent numbers, the Riemann hypothesis for curves over finite fields by Bombieri and Stepanov's elementary method, and Hasse's bound. Modular forms, Ramanujan's tau function, Hecke operators, and a first glimpse of the modularity behind the proof of Fermat's Last Theorem.</li>
+</ul>
+<p><b>What you get</b></p>
+<ul>
+<li>About 160 worked examples and more than 170 figures.</li>
+<li>More than 250 exercises graded from warm-ups to small gems, each with a hint and a complete solution that first explains how to find the idea.</li>
+<li>Every theorem proved, except Artin reciprocity, the existence theorem and the Hilbert class field, which are clearly marked as admitted; deeper results are quoted in remarks and never used as hidden premises.</li>
+<li><i>A Field Guide to Arithmetic</i> that helps you choose a method.</li>
+</ul>
+<p><b>Who it is for</b></p>
+<p>Readers who know elementary number theory, rings and Galois theory, as in Volumes 2 and 3 of <i>Order and Chance</i>, with some complex analysis for the analytic chapters. It suits graduate students and advanced undergraduates beginning algebraic number theory or arithmetic geometry.</p>
+<p><i>Arithmetic: From Equations to Hidden Worlds</i> is Volume 13 of <i>Order and Chance: The Hidden Architecture of Mathematics</i>, a fifteen-volume series from first proofs to the research frontier.</p>
 
 # Keywords
 
 algebraic number theory with full proofs
-ideals, class groups and Dedekind domains
-p-adic numbers and local-global principle
-class field theory and Kronecker-Weber
+p-adic numbers and local fields
+class field theory and Kronecker-Weber theorem
 elliptic curves and Mordell's theorem
-Riemann hypothesis for curves, Hasse bound
-modular forms, Hecke operators, elliptic curves
+modular forms and Hecke operators
+Fermat's Last Theorem and cyclotomic fields
+quadratic forms and the local-global principle

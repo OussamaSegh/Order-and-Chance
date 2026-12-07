@@ -5,6 +5,8 @@ Copies each standard 7 x 10 reading PDF and EPUB with readable filenames into th
 output directory, the online reader dist/html/<volume>/ into read/<volume>/, and writes index.html.
 Each volume's card also links its Amazon KDP files from dist/kdp/: the Kindle cover, the paperback
 cover, print interior and listing. The download PDF includes its front cover.
+kdp.html lists every KDP form field of every volume (title, subtitle, series, author, description,
+the seven keywords), each with its own copy button, read from <volume>/kdp.md by tools/listing.py.
 """
 import datetime
 import html
@@ -21,6 +23,7 @@ from book_outputs import clean
 from legacy_urls import OLD_PREFIX, OLD_STEMS, redirect_html
 from public_names import filename
 from urllib.parse import quote
+import listing
 
 PRINT_TRIM = f"{LAYOUT['trim_width_in']} × {LAYOUT['trim_height_in']} in"
 
@@ -39,6 +42,55 @@ CARD = """<article class="volume" data-collection="{collection}" data-part="{par
 KDP = [("ebook", "Kindle cover", "Front cover, 1792 x 2560 JPEG, for a Kindle eBook"),
        ("wrap", "Paperback cover", f"Back, spine and front with bleed, for a {PRINT_TRIM} paperback"),
        ("listing", "Description and keywords", "Title fields, description and keywords for the KDP form")]
+
+
+KDP_PAGE = Path(__file__).with_name("kdp-fields-template.html").read_text(encoding="utf-8")
+
+
+def kdp_field(uid: str, label: str, value: str, display: str = "", note: str = "", buttons=None) -> str:
+    """One row of kdp.html: a label, the value as shown, and copy buttons reading hidden sources."""
+    sources = f'<textarea class="source" id="{uid}" readonly aria-hidden="true" tabindex="-1">{html.escape(value)}</textarea>'
+    buttons = buttons or [f'<button type="button" data-source="{uid}">Copy</button>']
+    note = f'<span class="count">{note}</span>' if note else ""
+    return (f'<div class="field"><div class="label">{html.escape(label)}{note}</div>'
+            f'<div class="value">{display or html.escape(value)}</div><div class="copies">{"".join(buttons)}{sources}</div></div>')
+
+
+def kdp_section(volume: str) -> tuple:
+    """The fields of one volume for kdp.html, and its table-of-contents link."""
+    f = listing.fields(ROOT / volume)
+    n = f["number"]
+    uid = f"v{n}"
+    rows = [kdp_field(f"{uid}-title", "Book title", f["book_title"]),
+            kdp_field(f"{uid}-subtitle", "Subtitle", f["subtitle"]),
+            kdp_field(f"{uid}-series", "Series", f["series"]),
+            kdp_field(f"{uid}-number", "Series number", n),
+            kdp_field(f"{uid}-author", "Author", f["author"])]
+    desc = f["description"]
+    plain_id, html_id = f"{uid}-description-text", f"{uid}-description"
+    rows.append(
+        f'<div class="field"><div class="label">Description<span class="count">{len(desc)} of 4000 characters, tags included</span></div>'
+        f'<div class="value description">{desc}</div><div class="copies">'
+        f'<button type="button" data-source="{html_id}" data-plain="{plain_id}" data-mode="rich" title="Paste into KDP\'s normal editor">Copy formatted</button>'
+        f'<button type="button" data-source="{html_id}" title="Paste into KDP\'s Source (HTML) view">Copy HTML</button>'
+        f'<button type="button" data-source="{plain_id}" title="Paragraphs and bullets without formatting">Copy plain text</button>'
+        f'<textarea class="source" id="{html_id}" readonly aria-hidden="true" tabindex="-1">{html.escape(desc)}</textarea>'
+        f'<textarea class="source" id="{plain_id}" readonly aria-hidden="true" tabindex="-1">{html.escape(f["description_text"])}</textarea>'
+        '</div></div>')
+    for i, keyword in enumerate(f["keywords"], 1):
+        rows.append(kdp_field(f"{uid}-keyword{i}", f"Keyword {i}", keyword, note=f"{len(keyword)} of 50 characters"))
+    if f["isbn"]:
+        rows.append(kdp_field(f"{uid}-isbn", "Paperback ISBN", f["isbn"]))
+    heading = f'Volume {html.escape(n)}: {html.escape(f["title"])}'
+    section = f'<section class="book" id="volume-{html.escape(n)}" aria-labelledby="{uid}-heading"><h2 id="{uid}-heading">{heading}</h2>{"".join(rows)}</section>'
+    return section, f'<a href="#volume-{html.escape(n)}">{html.escape(n)}. {html.escape(f["title"])}</a>'
+
+
+def write_kdp_page(out_dir: Path, volumes: list, date: str, commit: str) -> None:
+    sections, toc = zip(*(kdp_section(v) for v in volumes)) if volumes else ((), ())
+    page = (KDP_PAGE.replace("{toc}", "".join(toc)).replace("{sections}", "\n".join(sections))
+            .replace("{date}", date).replace("{commit}", commit))
+    (out_dir / "kdp.html").write_text(page, encoding="utf-8")
 
 
 def write_reader_redirects(read_root: Path, new_stem: str) -> None:
@@ -105,6 +157,7 @@ def main(dist: str, out: str) -> None:
         if path.is_dir() and path.name not in current:
             shutil.rmtree(path)
     cards = []
+    kdp_volumes = []
     current_part = None
     for source in sorted(ROOT.glob("volume*/main.tex"), key=lambda p: volume_order(p.parent)):
         volume = source.parent.name
@@ -155,6 +208,9 @@ def main(dist: str, out: str) -> None:
                 name = src.name.replace(".md", ".txt")
                 shutil.copy(src, out_dir / name)
                 kdp.append(f'<a href="{quote(name)}" title="{tip}">{label}</a>')
+        if number and (ROOT / volume / "kdp.md").is_file():
+            kdp_volumes.append(volume)
+            kdp.append(f'<a href="kdp.html#volume-{number}" title="Each KDP field with its own copy button">Copy KDP fields</a>')
         kdp = f'<details class="kdp"><summary>Paperback &amp; publishing files</summary>{"".join(kdp)}</details>' if kdp else ""
         size = f"{pdf.stat().st_size / 1e6:.1f} MB"
         # Cover thumbnail, rendered from the cover page that build.sh made.
@@ -178,9 +234,11 @@ def main(dist: str, out: str) -> None:
                                  search=html.escape((volume + " " + title + " " + tagline + " " + label + " " + part["name"] + " " + about).lower(), quote=True)))
     sha = os.environ.get("GITHUB_SHA", "")
     commit = f" (commit {sha[:7]})" if sha else ""
+    today = datetime.date.today().isoformat()
+    write_kdp_page(out_dir, kdp_volumes, today, commit)
     repo = os.environ.get("GITHUB_REPOSITORY", "OussamaSegh/Order-and-Chance")
     (out_dir / "index.html").write_text(
-        PAGE.format(volumes="\n".join(cards), count=len(cards), trim=PRINT_TRIM, repo=html.escape(repo, quote=True), date=datetime.date.today().isoformat(), commit=commit),
+        PAGE.format(volumes="\n".join(cards), count=len(cards), trim=PRINT_TRIM, repo=html.escape(repo, quote=True), date=today, commit=commit),
         encoding="utf-8")
 
 
