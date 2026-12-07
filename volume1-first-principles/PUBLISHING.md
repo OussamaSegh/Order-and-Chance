@@ -8,11 +8,10 @@ source /workspace/order-chance-system/activate.sh
 ```
 
 The build also regenerates the wrap using the current even-rounded paperback page
-count. Never combine a new interior with an older wrap. The source ISBN
-**9798165526770** is preserved from the existing manuscript; its checksum is valid.
-That is not independent confirmation of its registration or title association.
-Verify the existing KDP account record before upload. Preserve the existing edition
-and series association when revising an already published title.
+count. Never combine a new interior with an older wrap. The book prints no ISBN, on the
+copyright page or the cover: KDP assigns the paperback ISBN for the new edition and
+adds its own barcode in the empty lower-right box of the back cover. In KDP, choose the
+free KDP ISBN and let KDP place the barcode.
 
 | Output | Upload/use |
 |---|---|
@@ -25,10 +24,10 @@ and series association when revising an already published title.
 | `dist/html/volume1-first-principles/` | Chapter-by-chapter web reader |
 
 Author: **Elias Sorel**. Use the title/subtitle and series fields in the generated
-listing; do not invent a new title association for the existing ISBN. Photographs
+listing; keep the series association. Photographs
 have per-image print height caps to retain at least 300 effective pixels per inch.
 Inspect actual output resolution, font embedding, colour diagrams, page margins,
-recto title/chapter starts, copyright and barcode in the final PDF. Photo sources,
+recto title/chapter starts, copyright page and the empty barcode area in the final PDF. Photo sources,
 hashes and licence exceptions are in `photos/CREDITS.md` and in the book credits.
 
 The local build and EPUBCheck do not replace Kindle Previewer, KDP Print Previewer,

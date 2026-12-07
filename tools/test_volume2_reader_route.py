@@ -135,7 +135,7 @@ class TestVolume2ReaderRoute(unittest.TestCase):
         self.assertIn(r"\chi_4(3)^2", last)
         self.assertIn(r"Volume~13", last)
 
-    def test_preface_back_cover_and_print_isbn_agree(self):
+    def test_preface_back_cover_and_blank_print_isbn_agree(self):
         preface = chapter_source("preface")
         blurb = (BOOK / "blurb.tex").read_text(encoding="utf-8")
         main = (BOOK / "main.tex").read_text(encoding="utf-8")
@@ -149,7 +149,7 @@ class TestVolume2ReaderRoute(unittest.TestCase):
         self.assertIn("all 185 exercises: 178 graded by stars and 7 longer Journeys", blurb)
         self.assertIn(r"Volume~3, \emph{Symmetry}", blurb)
         self.assertLessEqual(len(blurb.split()), 180)
-        self.assertIn(r"\renewcommand{\bookisbnprint}{9798167208650}", main)
+        self.assertIn(r"\renewcommand{\bookisbnprint}{}", main)
         self.assertIn('"subtitle": "Primes, Patterns and Proofs"', catalog)
 
 
