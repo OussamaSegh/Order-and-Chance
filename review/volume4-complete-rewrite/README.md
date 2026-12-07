@@ -44,3 +44,29 @@ earlier mathematical reviews. `refresh_pins.py` moved the hash pins to the
 rewritten files; phrase pins were moved to the new wording after checking that
 each justification is still in the text. These refreshes record the rewrite;
 they are not a new mathematical approval.
+
+## Clarity pass, 7 December 2026
+
+The December 6 series review scored Volume 4 at 74, the lowest in the series,
+because the measure-free foundations sat in the main line. This pass moves that
+machinery into a new Appendix B, *Foundations on the Unit Interval*, and leaves
+each chapter with the statement, the idea and a short plan of the proof.
+
+- Chapter 1: the proof of the lemma on dyadic outer content (the finite-subcover
+  argument) moved to B.1; the chapter keeps a proof plan and a new roof-tiles
+  figure (`figures/c01-tiles.tex`).
+- Chapter 6: the open-set argument behind Proposition `prop:modes`(a) is in
+  Section B.2; the continuity points and grid-sum limit behind `prop:cdf` are in
+  Section B.3; the proof of `prop:indepproduct` is in B.4; the finite-bit
+  clipping in Theorem `thm:slln4` is in B.5; two distribution-function steps of
+  `thm:inversion` are in B.6.
+- Chapter 12: the cube argument (old Stage 3), the quadrant argument (Stage 7)
+  and the bookkeeping after time 1 moved to B.7.
+- New three-star exercises: Chapter 1 (an uncountable null set), Chapter 7
+  (Shearer's shadow inequality), Chapter 8 (the biased walk), Chapter 12
+  (no monotone stretch, dense local maxima), Appendix A (Erdős–Szekeres and the
+  longest increasing subsequence); Appendix B has two exercises of its own.
+
+No numbered statement, section or existing exercise moved or changed number.
+Appendix A keeps its letter. Hash and inventory pins were refreshed with
+`refresh_pins.py`; that records the edit, not a new mathematical sign-off.

@@ -18,9 +18,9 @@ SCOPE = {
         # Numbered claim labels unchanged. Not an independent sign-off.
         # 2026-11-27 round 4: both tails of an either-or product are estimated, and the secretary maximum is read off the sign of g'.
 # Not a new sign-off.
-        "sha": "2184a97d7bae5b049cec4bf29a22f77063d37411",
+        "sha": "5b9da8e80abdefe2c8aa6a9cba5f8958f748626e",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
-        "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror".split(),
+        "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror c01:ex:nohhforever".split(),
     },
     "ch03-generating.tex": {
         # Reread 2026-11-11 for the undefined S_N and the O(log n) bridge (V4-09, V4-10).

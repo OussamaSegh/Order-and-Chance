@@ -74,17 +74,19 @@ class TestVolume4Route(unittest.TestCase):
         main, files = manuscript()
         chapter_names = re.findall(r"\\input\{chapters/([^{}]+)\}", main)
         self.assertEqual(
-            tuple(name for name in chapter_names if name not in ("preface", "extremal", "field-guide", "afterword", "bibliography", "index")),
+            tuple(name for name in chapter_names if name not in ("preface", "extremal", "foundations", "field-guide", "afterword", "bibliography", "index")),
             APPROVED_CHAPTERS,
         )
         self.assertEqual(len(re.findall(r"\\part\{", main)), 4)
-        self.assertEqual(sum(bool(re.search(r"\\chapter\{", text)) for _, text in files), 15)
-        # 2026-12-04 rewrite: the only appendix is lettered A (no counter skip),
-        # followed by the back matter (Field Guide to Chance, afterword).
+        self.assertEqual(sum(bool(re.search(r"\\chapter\{", text)) for _, text in files), 16)
+        # 2026-12-04 rewrite: Appendix A (extremal) is lettered A (no counter skip).
+        # 2026-12-07 clarity pass: Appendix B (foundations on the unit interval) follows it,
+        # then the back matter (Field Guide to Chance, afterword).
         appendix = main.index(r"\appendix")
         self.assertNotIn(r"\setcounter{chapter}", main)
         self.assertLess(appendix, main.index(r"\input{chapters/extremal}"))
-        self.assertLess(main.index(r"\input{chapters/extremal}"), main.index(r"\backmatter"))
+        self.assertLess(main.index(r"\input{chapters/extremal}"), main.index(r"\input{chapters/foundations}"))
+        self.assertLess(main.index(r"\input{chapters/foundations}"), main.index(r"\backmatter"))
         paths = {path.name for path, _ in files}
         self.assertIn("ch05-geometric.tex", paths)  # Included by Chapter 5.
         self.assertIn("extremal.tex", paths)
