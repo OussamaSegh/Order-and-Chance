@@ -25,3 +25,16 @@ The rest were fetched from Wikimedia Commons on 6 December 2026, unedited. The c
 | `dickman.jpg` | `volume15-order-and-chance/photos/` | Karl Dickman (1861–1947). Studio portrait, Svenskt Porträttarkiv ([source](https://portrattarkiv.se/details/_P7S9YzQCjAAAAAAAAAvvQ)). [File:Karl Dickman.jpg](https://commons.wikimedia.org/wiki/File:Karl_Dickman.jpg). CC BY-SA 4.0. JFIF density set from 1:1 aspect to 72 dpi; pixels unchanged. |
 
 No free image was found for Savage, Feller, Donsker, Skorokhod, Esseen, Khinchin, Stein, Chen, Ville, de Finetti or Goncharov, so the chapters carry no portrait of them.
+
+## Added 7 December 2026
+
+Copies of portraits already used in other volumes, byte for byte. The source volume's `photos/CREDITS.md` row is the provenance and is repeated here.
+
+- `borel.jpg`, copied from `volume4-chance/photos/borel.jpg` (SHA256 `d9aa87fe00c0bfab4774a3690f42ef60dfec237c9e4d9fac8c411c0093b6f5b3`). Source row:
+
+  | `borel.jpg` | `volume7-spaces/photos/` | Émile Borel (1871–1956). Autochrome by Auguste Léon, Boulogne, 6 January 1918. Public domain, via Wikimedia Commons. |
+
+- `chebyshev.jpg`, copied from `volume1-first-principles/photos/chebyshev.jpg` (SHA256 `512fb312b200978fb0d2c1a45484c31dda4e0401bc98991239d2f67ff2eb8d5c`). Source row:
+
+  | `chebyshev.jpg` | [Pafnuty Lvovich Chebyshev](https://commons.wikimedia.org/wiki/File:Pafnuty_Lvovich_Chebyshev.jpg) | Photographer unknown,late1880s or early1890s. Commons cites History of the USSR Academy of Sciences,Nauka1964,volume2,pp296–297. Original print/photographer not independently located. | (row from `volume2-integers`, same file)
+

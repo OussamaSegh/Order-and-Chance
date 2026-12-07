@@ -25,3 +25,20 @@ Original files, no pixels edited. Each caption in the text repeats the credit. P
 The share-alike terms apply to these photographs, not to the text of the book.
 
 No portrait is used for John Tate (the only free file is GFDL-1.2-only, which asks for the licence text to travel with printed copies), or Marc Krasner (no free image found on Commons, Wikidata, five Wikipedias, Oberwolfach, CNRS Images or Numdam). Taniyama appears only in the 1955 group photograph.
+
+## Added 7 December 2026
+
+Copies of portraits already used in other volumes, byte for byte. The source volume's `photos/CREDITS.md` row is the provenance and is repeated here.
+
+- `hilbert.jpg`, copied from `volume7-spaces/photos/hilbert.jpg` (SHA256 `e0510813434980c4f93329694b0816770d388aacb27f0d83b88588cbc119a930`). Source row:
+
+  | `hilbert.jpg` | David Hilbert (1862–1943). Photograph, artist unknown, before 1912. [File:Hilbert.jpg](https://commons.wikimedia.org/wiki/File:Hilbert.jpg). | `volume8-analysis/photos/` | Public domain | 437×592 | `e0510813434980c4f93329694b0816770d388aacb27f0d83b88588cbc119a930` |
+
+- `artin.jpg`, copied from `volume2-integers/photos/artin.jpg` (SHA256 `0b3b05037a362620437b7adc3f5b06eca532cb1b80cffa0bdec0764e42a8d3d5`). Source row:
+
+  | `artin.jpg` | Emil Artin (1898–1962). [File:EmilArtin.jpg](https://commons.wikimedia.org/wiki/File:EmilArtin.jpg); 283×400. | Photograph by Konrad Jacobs, Erlangen, Oberwolfach Photo Collection (MFO). CC BY-SA 2.0 DE (Commons permission ticket 2008042410024381). Chapter 5. |
+
+- `gauss.jpg`, copied from `volume1-first-principles/photos/gauss.jpg` (SHA256 `5c665924edf1f54c3fac2a987f0da27bbf3e7a834f8674f7317c18fc65116f18`). Source row:
+
+  | `gauss.jpg` | Carl Friedrich Gauss (1777–1855). Portrait by Christian Albrecht Jensen, 1840. 706×900. | Public domain | `5c665924edf1f54c3fac2a987f0da27bbf3e7a834f8674f7317c18fc65116f18` | (row from `volume5-calculation`, same file)
+

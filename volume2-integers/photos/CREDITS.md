@@ -32,3 +32,16 @@ book or its reader-facing credits. This replaces the obsolete four-portrait/
 Volume0 provenance statement. Original mathematical diagrams are maintained
 as TikZ sources in `../figures/`. This record documents source/attribution
 checks and does not claim independent publisher/legal approval.
+
+## Added 7 December 2026
+
+Copies of portraits already used in other volumes, byte for byte. The source volume's `photos/CREDITS.md` row is the provenance and is repeated here.
+
+- `bertrand.jpg`, copied from `volume4-chance/photos/bertrand.jpg` (SHA256 `9f7fe6e55f3eb929e2f11cd65593340f7121eb31d2fa4ca7a756e898249995e1`). Source row:
+
+  | `bertrand.jpg` | Joseph Bertrand (1822–1900). Portrait, artist unknown. [File:Bertrand.jpg](https://commons.wikimedia.org/wiki/File:Bertrand.jpg). | Public domain | 622×742 | `9f7fe6e55f3eb929e2f11cd65593340f7121eb31d2fa4ca7a756e898249995e1` |
+
+- `mordell.jpg`, copied from `volume13-arithmetic/photos/mordell.jpg` (SHA256 `65b94122757f4a1e1f8fb72da0aeec592835ec0016a0639099a02eb303c62628`). Source row:
+
+  | `mordell.jpg` | Louis Mordell (1888–1972), Nice, 1970, by Konrad Jacobs. [File:Louis Mordell.jpeg](https://commons.wikimedia.org/wiki/File:Louis_Mordell.jpeg) | Commons | CC BY-SA 2.0 DE | 285×400 | `65b94122757f4a1e1f8fb72da0aeec592835ec0016a0639099a02eb303c62628` |
+
