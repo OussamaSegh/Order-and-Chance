@@ -216,6 +216,9 @@ def main(src: str, dst: str, figdir: str) -> None:
         r"\\newcommand\{\\ocindexpage\}\[1\]\{, p\.~\\(?:pageref|csname pageref\\endcsname)\{#1\}\}\n?",
         "", text)
     text = re.sub(r"\\ocindexpage\{[^{}]*\}", "", text)
+    # In-text page references ("the example on page~\pageref{x}") have no page
+    # in an EPUB: link the noun before them instead.
+    text = re.sub(r"(\w+) on page~\\pageref\{([^{}]+)\}", r"\\hyperref[\2]{\1}", text)
     text = re.sub(r"\\qq(?![a-z])", r"\\qquad ", text)
     text = re.sub(r"\\eqbr(?![a-z])", "", text)
     # The EPUB cover is set by pandoc's --epub-cover-image instead.
