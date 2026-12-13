@@ -10,9 +10,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# Volumes 2 and 3 are fixed in a separate change, because their review
-# registers must be refreshed by hand first.
-PENDING = {"volume2-integers", "volume3-symmetry"}
 UNNUMBERED = r"(?:theoremx|propositionx|lemmax|corollaryx|definitionx|examplex)"
 LABEL = re.compile(r"\\begin\{" + UNNUMBERED + r"\}(?:\[[^\]]*\])?\s*\\label\{([^}]+)\}")
 REF = re.compile(r"(?<!page)\\(?:ref|eqref|autoref|cref)\{([^}]+)\}")
@@ -22,8 +19,6 @@ class UnnumberedReferenceTest(unittest.TestCase):
     def test_no_numbered_reference_to_unnumbered_statement(self):
         problems = []
         for volume in sorted(ROOT.glob("volume*")):
-            if volume.name in PENDING:
-                continue
             files = sorted(volume.glob("**/*.tex"))
             labels = set()
             for path in files:
