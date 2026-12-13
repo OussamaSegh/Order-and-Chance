@@ -460,5 +460,31 @@ class IndexPagePrep(unittest.TestCase):
             self.assertNotIn("pageref", text)
 
 
+
+class ReferencePrep(unittest.TestCase):
+    def prep(self, body):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "main.tex"
+            destination = Path(directory) / "epub.tex"
+            source.write_text(body)
+            epub_prep.main(str(source), str(destination), directory)
+            return destination.read_text()
+
+    def test_page_references_become_links(self):
+        text = self.prep("as in the example on page~\\pageref{a}, and $x$ on page~\\pageref{b}.\n")
+        self.assertIn("\\hyperref[a]{example}", text)
+        self.assertIn("(\\hyperref[b]{see it})", text)
+        self.assertNotIn("pageref", text)
+
+    def test_second_of_two_labels_is_folded_into_the_first(self):
+        text = self.prep("\\chapter{A}\\chaptermark{B}\\label{ch:a}\\label{ch:b} Chapter~\\ref{ch:b}.\n")
+        self.assertNotIn("chaptermark", text)
+        self.assertNotIn("\\label{ch:b}", text)
+        self.assertIn("\\ref{ch:a}", text)
+
+    def test_dotless_i_with_diaeresis_is_precomposed(self):
+        self.assertIn("Vorono\u00ef and A\u00efd", self.prep('Vorono\\"{\\i} and A\\"\\i d\n'))
+
+
 if __name__ == "__main__":
     unittest.main()

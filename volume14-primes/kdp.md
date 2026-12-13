@@ -1,7 +1,7 @@
 # Description
 
 <p><b>Is there always a prime between x and x + √x? Are there infinitely many pairs of primes at bounded distance? Do the primes contain arithmetic progressions of every length?</b></p>
-<p>For two thousand years such questions looked hopeless. In the last hundred years, and several times in the last fifteen, some of them were answered. This book proves the answers that are known, from the zeros of the zeta function to the research frontier, with every constant on the page.</p>
+<p>For a long time such questions looked hopeless. In the last hundred years, and several times in the last fifteen, some of them were answered. This book proves the answers that are known, from the zeros of the zeta function to the research frontier, with every constant on the page.</p>
 <p><b>Inside the book</b></p>
 <ul>
 <li><b>Zeros and sieves.</b> Zero-density estimates and primes in short intervals, Siegel's theorem and its ineffective constant, the parity problem that stops sieves from finding primes alone, the large sieve and the Bombieri–Vinogradov theorem, Linnik's theorem on non-residues, and Vinogradov's method for exponential sums over primes.</li>

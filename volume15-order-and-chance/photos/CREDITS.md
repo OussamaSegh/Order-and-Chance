@@ -16,8 +16,8 @@ Every file below is a byte-for-byte copy of a public-domain portrait already use
 | `kac.jpg` | Copy of `volume6-crossroads/photos/kac.jpg`, whose credit in `volume6-crossroads/photos/CREDITS.md` is the provenance. 286×400. | Public domain | `c797fd706a4b60066bf2dfb2a9f531736d322928082f368e4ff323420bf2317c` |
 | `ramanujan.jpg` | Copy of `volume5-calculation/photos/ramanujan.jpg`, whose credit in `volume5-calculation/photos/CREDITS.md` is the provenance. 960×1315. | Public domain | `04c8b2515745736d0a51db729658c7e3d06f32e51f1caec671b9cf0585e40fce` |
 | `riemann.jpg` | Copy of `volume1-first-principles/photos/riemann.jpg`, whose credit in `volume1-first-principles/photos/CREDITS.md` is the provenance. 824×900. | Public domain | `46a0dca7a7dd957b44d8843517f464ba1e19a3ffd4b395a1c7f20f8c9765835e` |
-| `selberg.jpg` | Copy of `volume6-crossroads/photos/selberg.jpg`, whose credit in `volume6-crossroads/photos/CREDITS.md` is the provenance. 273×400. | Public domain | `9a4ca4fb55762ae023c8f39a3275cf8aebfa457c3a7a10a52f8e725d2664e7c4` |
-| `weyl.jpg` | Copy of `volume6-crossroads/photos/weyl.jpg`, whose credit in `volume6-crossroads/photos/CREDITS.md` is the provenance. 462×479. | Public domain | `1a772c10fe0ce20aa72f70c9ccc58c886938c8d240c7812b7aa6d91dfdce078c` |
+| `selberg.jpg` | Copy of `volume6-crossroads/photos/selberg.jpg`, whose credit in `volume6-crossroads/photos/CREDITS.md` is the provenance. 273×400. | CC BY-SA 2.0 DE (Konrad Jacobs, Oberwolfach) | `9a4ca4fb55762ae023c8f39a3275cf8aebfa457c3a7a10a52f8e725d2664e7c4` |
+| `weyl.jpg` | Copy of `volume6-crossroads/photos/weyl.jpg`, whose credit in `volume6-crossroads/photos/CREDITS.md` is the provenance. 462×479. | CC BY-SA 3.0 (ETH-Bibliothek Zürich, Bildarchiv, Portr_00890) | `1a772c10fe0ce20aa72f70c9ccc58c886938c8d240c7812b7aa6d91dfdce078c` |
 
 
 The files below were fetched from Wikimedia Commons on 6 December 2026 (Commons thumbnails where the original was rate-limited) and re-encoded as JPEG; nothing else was edited except the stated crops. Oberwolfach photographs are credited as "Konrad Jacobs, Archives of the Mathematisches Forschungsinstitut Oberwolfach" under the MFO terms.

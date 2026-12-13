@@ -23,7 +23,7 @@ SOURCES = {
         # 2026-11-20: series review V4-002, V4-014, V4-022. Labels unchanged. Not a new sign-off.
         # Second review the same day: the sector formula covers a general angle. Not a new sign-off.
         # 2026-11-27: Gaussian boundary, opening-run ties, simplex integral, and the stick. Labels unchanged. Not a new sign-off.
-        "707381d7c050e42c07c3230cbcf02a5c39ef10fe",
+        "2fd97968ed1b243d820aab9e1cc580948025eaef",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
@@ -42,14 +42,14 @@ SOURCES = {
         # Second review the same day: the plane-tree count is an induction on the given drawing,
         # and R(k,k)>m does not assume the least integer already exists. Not a new sign-off.
         # 2026-11-27: a face of degree 0 occurs only when there is no edge. Labels unchanged. Not a new sign-off.
-        "18b07213841c83a1e0085099f36264cc923a97be",
+        "ad524b3cc166012c3444fdcbe1d6b9334ca35297",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
     "ch14-graphs.tex": (
         # 2026-11-20: series review V4-021. Labels unchanged. Not a new sign-off.
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
-        "81028426971adde5308722f13917aadcbf01b3f7",
+        "58716b3ba24abbd964211e968f9764a6b22d5392",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),

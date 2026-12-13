@@ -8,7 +8,7 @@
 <li><b>Arithmetic statistics.</b> Random multiplicative functions and Wintner's theorem. Primes in short intervals and Gallagher's Poisson law, under the Hardy–Littlewood conjecture named in its heading. Sieves read as probability, up to where they fail. Random groups: the Cohen–Lenstra measure for class groups, and the kernel of a random alternating matrix as a model for Selmer groups and ranks of elliptic curves.</li>
 <li><b>Spectra.</b> The zeros of zeta beside random matrices, the mean square of zeta with lower bounds for all its moments, the Bohr–Jessen theorem and Selberg's central limit theorem for the logarithm of zeta.</li>
 <li><b>Structure versus randomness.</b> Gowers's U² norm and three-term progressions, Chebyshev's bias in the prime race, and the bias of consecutive primes: places where order wins.</li>
-<li><b>The research workshop.</b> A ledger of what the whole series proved, a method for reading a research paper, and two projects that stop on open questions.</li>
+<li><b>The research workshop.</b> A ledger of the fourteen comparisons the book has made, a method for reading a research paper, and two projects that stop on open questions.</li>
 </ul>
 <p>With the Riemann hypothesis proved in 2026 by a computer-checked proof, every result that needed it now counts as proved, and the ledger says so. Every other result is proved on the page, quoted with its source, or labelled as a conjecture or conditional, and the label says which.</p>
 <p><b>What you get</b></p>

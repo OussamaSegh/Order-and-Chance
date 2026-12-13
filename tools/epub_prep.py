@@ -216,6 +216,25 @@ def main(src: str, dst: str, figdir: str) -> None:
         r"\\newcommand\{\\ocindexpage\}\[1\]\{, p\.~\\(?:pageref|csname pageref\\endcsname)\{#1\}\}\n?",
         "", text)
     text = re.sub(r"\\ocindexpage\{[^{}]*\}", "", text)
+    # In-text page references ("the example on page~\pageref{x}") have no page
+    # in an EPUB: link the noun before them instead.
+    text = re.sub(r"(\w+) on page~\\pageref\{([^{}]+)\}", r"\\hyperref[\2]{\1}", text)
+    # A running-head mark between \chapter and its \label detaches the label
+    # from the heading in Pandoc. The EPUB has no running heads.
+    text = re.sub(r"\\chaptermark\{[^{}]*\}", "", text)
+    # Any other page reference becomes a short link.
+    text = re.sub(r" on page~\\pageref\{([^{}]+)\}", r" (\\hyperref[\1]{see it})", text)
+    # Pandoc keeps one of two adjacent labels (the first on a heading, the last
+    # in a figure), and a reference to the other prints as [label]. Keep the
+    # first label and point every reference to the second at it.
+    pairs = re.findall(r"\\label\{([^{}]+)\}\s*\\label\{([^{}]+)\}", text)
+    text = re.sub(r"(\\label\{[^{}]+\})\s*\\label\{[^{}]+\}", r"\1", text)
+    for first, second in pairs:
+        text = re.sub(r"(\\(?:ref|eqref|pageref|hyperref)(?:\{|\[))" + re.escape(second) + r"(?=[}\]])",
+                      lambda m, first=first: m.group(1) + first, text)
+    # Dotless i with a diaeresis becomes the precomposed letter, which every
+    # e-reader font has: Vorono\"{\i} -> Voronoï.
+    text = re.sub(r'\\"\s*(?:\{\\i\}|\\i(?![A-Za-z])\s*)', "ï", text)
     text = re.sub(r"\\qq(?![a-z])", r"\\qquad ", text)
     text = re.sub(r"\\eqbr(?![a-z])", "", text)
     # The EPUB cover is set by pandoc's --epub-cover-image instead.

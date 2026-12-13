@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find \\ref to labels that sit inside unnumbered environments (examplex, think,
-theoremx, ...) in Volume 8. Such a \\ref prints the section number. Write "the worked example in
-Section~\\ref{...}" instead."""
+theoremx, ...) in Volume 8. Such a \\ref prints whatever counter was stepped last. Write
+"the worked example on page~\\pageref{...}" instead."""
 import re, sys
 from pathlib import Path
 UN = ("examplex", "theoremx", "propositionx", "lemmax", "corollaryx", "definitionx", "think")
