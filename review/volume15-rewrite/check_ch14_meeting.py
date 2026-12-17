@@ -137,6 +137,6 @@ check("mu_10 + 5", 0.5 + 1/3 + 0.2 + 1/7 + 5, 6.18, 0.005)
 _fig = open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "../../volume15-order-and-chance/figures/v15c14-status.tex")).read()
 _sets = [set(map(int, s.split(","))) for s in re.findall(r"foreach \\i in \{([\d,]+)\}", _fig)]
 _proved, _fail, _hyp, _open = _sets
-check("rows proved and open", len(_proved & _open), 10, 0)
+check("rows proved and open", len(_proved & _open), 11, 0)  # ch14 text: "Eleven of the fourteen rows"
 check("rows with proved failure", len(_fail), 5, 0)
 finish()
