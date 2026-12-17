@@ -19,7 +19,16 @@ for chapter in NAMES:
     s = (VOL / "chapters" / (chapter + ".tex")).read_text()
     if r"\begin{tikzpicture}" in s:
         raise SystemExit(chapter + ": inline TikZ is not delivered in EPUB/HTML")
-    labels = re.findall(r"\\label\{fig:(v12[^}]+)\}", s)
+    # Later review rounds redrew some plates under new file names and kept the
+    # v12 figure labels, so follow each v12 label to the plate its figure calls.
+    figures = re.findall(r"\\begin\{figure\}(.*?)\\end\{figure\}", s, re.S)
+    labels = []
+    for body in figures:
+        if re.search(r"\\label\{fig:v12[^}]+\}", body):
+            plates = re.findall(r"\\fig\{([^}]+)\}", body)
+            if len(plates) != 1:
+                raise SystemExit(chapter + ": v12 figure without exactly one external plate")
+            labels.append(plates[0])
     if len(labels) != 2:
         raise SystemExit(chapter + ": expected exactly 2 new labelled illustrations")
     for label in labels:
