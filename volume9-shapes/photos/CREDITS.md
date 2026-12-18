@@ -123,3 +123,10 @@ Added in the fourth review, 18 December 2026. Wikimedia Commons refused download
 | File | What it is | Licence | Pixels | SHA256 |
 | --- | --- | --- | --- | --- |
 | `kneser.jpg` | Adolf Kneser (1862–1930), right, in Prague, 20 September 1929. Photograph by Konrad Jacobs, Erlangen (as the collection records it). Mathematisches Forschungsinstitut Oberwolfach, [photo 2160](https://opc.mfo.de/detail?photo_id=2160); [File:Adolf Kneser.jpeg](https://commons.wikimedia.org/wiki/File:Adolf_Kneser.jpeg) (OTRS permission ticket 2008042410024381). Appendix on curvature, beside the four vertex theorem history. | [CC BY-SA 2.0 DE](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 289×400 | `74ada9cd387744b1ec330bb5e5c0e8b43e7d5ba61a5ff95866299f54d5c5b061` |
+
+
+Added in the tenth review loop, 18 December 2026, from Wikimedia Commons (downloaded as the Commons thumbnail named below; no pixels edited). Feuerbach's print height is capped at 1.01 in (304 pixels at 300 ppi).
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `feuerbach.jpg` | Karl Wilhelm Feuerbach (1800–1834). Pencil drawing, artist and date unknown (Feuerbach died in 1834). Commons source: X. Hubaut's history-of-mathematics pages (xavier.hubaut.info). [File:Karl Wilhelm Feuerbach.jpg](https://commons.wikimedia.org/wiki/File:Karl_Wilhelm_Feuerbach.jpg), 250-pixel thumbnail of the 268×326 original. Chapter on inversion, at the section on Feuerbach's theorem. | Public domain (PD-old) | 250×304 | `4fe5e46694f279d7890efd900b89a115df77bf191383469772c655bc88e51923` |
