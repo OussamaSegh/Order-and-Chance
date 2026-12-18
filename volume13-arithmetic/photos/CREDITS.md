@@ -50,3 +50,10 @@ Copies of portraits already used in other volumes, byte for byte. The source vol
 | `euler.jpg` | Leonhard Euler (1707–1783). Portrait by Jakob Emanuel Handmann, 1753, Kunstmuseum Basel. Chapter 3 (number fields), beside Euler's 1770 argument for $x^3+y^3=z^3$. | copied from volume6-crossroads/photos (see its CREDITS.md) | Public domain | 696×900 | `8cf8672f45157d315c862e5c15b23398db9c11277a2554355c7344da25fa6dec` |
 | `riemann.jpg` | Bernhard Riemann (1826–1866). Photograph, 1863. Chapter on Tate's thesis, beside the 1859 functional-equation history (John Tate's own photograph is GFDL-only, see above). | copied from volume6-crossroads/photos (see its CREDITS.md) | Public domain | 824×900 | `46a0dca7a7dd957b44d8843517f464ba1e19a3ffd4b395a1c7f20f8c9765835e` |
 | `maclaurin.jpg` | Colin Maclaurin (1698–1746). Stipple engraving by S. Freeman. [File:Maclaurin Colin engraving.jpg](https://commons.wikimedia.org/wiki/File:Maclaurin_Colin_engraving.jpg). Chapter on plane curves, beside the 1720 puzzle of nine points on two cubics. Added in the fourth review, 18 December 2026. | copied from volume5-calculation/photos (see its CREDITS.md) | Public domain | 456×569 | `796319af6fda83558d25840b6e6e15e1c9e75f6868940e5527b0daadfe06eb3d` |
+
+
+Added in the tenth review loop, 18 December 2026, from Wikimedia Commons (downloaded as the Commons thumbnail named below; no pixels edited). 
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `liouville.jpg` | Joseph Liouville (1809–1882), 1868. Photograph by his daughter Marie Liouville. [File:Photo of Joseph Liouville 1868.jpg](https://commons.wikimedia.org/wiki/File:Photo_of_Joseph_Liouville_1868.jpg) (Commons source: *La Jaune et la Rouge*, article on the Collège de France), 500-pixel thumbnail of the 815×1055 original. Chapter on ideals in quadratic fields, beside the Paris Academy session of 1 March 1847. | Public domain (PD-France, PD-US-unpublished) | 500×647 | `4ed2c6a83b09f3bfc475be431d1385aee6921ceb1c4d0c3a3c4213413c9e6f12` |

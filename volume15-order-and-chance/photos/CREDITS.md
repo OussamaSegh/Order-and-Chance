@@ -45,3 +45,10 @@ No free photograph was found for Klaus Roth, Aurel Wintner, Albert Ingham or Pat
 | --- | --- | --- | --- | --- | --- |
 | `furstenberg.jpg` | Hillel Furstenberg (born 1935). Photograph by Yosef Adest. Copied from `volume11-randomness/photos/furstenberg.jpg` (2830×3612, already 72 dpi) and scaled down to 1100 pixels tall with PIL (Lanczos, JPEG quality 90, 72 dpi) to keep the file under 1 MB; no other edits. Chapter 12, beside the Szemerédi–Furstenberg–Gowers history. | [File:Professor_Hillel_Furstenberg_Cropped.jpg](https://commons.wikimedia.org/wiki/File:Professor_Hillel_Furstenberg_Cropped.jpg) | CC BY-SA 4.0 | 862×1100 | `a5a9e5d85e739235826bd9d93544d7a3289d1ebbfd86e27b8d65a37dc7d1c290` |
 | `polya.jpg` | George Pólya (1887–1985). Photograph, before 1935. ETH-Bibliothek Zürich, Bildarchiv. [File:ETH-BIB-Polya, Georg (1887-1985)-Portrait-Portr 13887-19-AL.tif](https://commons.wikimedia.org/wiki/File:ETH-BIB-Polya,_Georg_(1887-1985)-Portrait-Portr_13887-19-AL.tif). Byte-for-byte copy; appendix on random multiplicative functions, beside Pólya's 1919 question. | copied from `volume4-chance/photos/` | Public domain | 965×1500 | `c6bfae90db7743574b0a5942f701f5c9ffec063082fb0eeb7a637ee95c7d4de3` |
+
+
+Added in the tenth review loop, 18 December 2026, from Wikimedia Commons (downloaded as the Commons thumbnail named below; no pixels edited). 
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `steinhaus.jpg` | Hugo Steinhaus (1887–1972). Photographer unknown. Printed in *Księga Pamiątkowa. Stulecie Gimnazjum i Liceum im. Króla Stanisława Leszczyńskiego w Jaśle 1868–1968* (1968). [File:Hugo Steinhaus.jpg](https://commons.wikimedia.org/wiki/File:Hugo_Steinhaus.jpg), 1280-pixel thumbnail of the 1659×2481 original. Appendix on random multiplicative functions, beside the Steinhaus model. | Public domain (PD-Polish: published in Poland before 1994 without a copyright notice) | 1280×1914 | `bedb423341e7e2a486f23bf8ad3efe2c358cd0bd12fd377fd1d7a7c19fbc0777` |

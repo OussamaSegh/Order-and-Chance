@@ -39,3 +39,17 @@ Copies of portraits already used in other volumes, byte for byte. The source vol
 
   | `chebyshev.jpg` | [Pafnuty Lvovich Chebyshev](https://commons.wikimedia.org/wiki/File:Pafnuty_Lvovich_Chebyshev.jpg) | Photographer unknown,late1880s or early1890s. Commons cites History of the USSR Academy of Sciences,Nauka1964,volume2,pp296–297. Original print/photographer not independently located. | (row from `volume2-integers`, same file)
 
+
+
+Added in the tenth review loop, 18 December 2026, from Wikimedia Commons (downloaded as the Commons thumbnail named below; no pixels edited). 
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `boltzmann.jpg` | Ludwig Boltzmann (1844–1906), 1902. Photographer unknown; a copy was held by the physics department of the University of Frankfurt. [File:Boltzmann2.jpg](https://commons.wikimedia.org/wiki/File:Boltzmann2.jpg), 1280-pixel thumbnail of the 1632×2048 original. Chapter on large deviations, beside Boltzmann's 1877 count of microstates. | Public domain (PD-US; photograph of 1902, author unknown) | 1280×1606 | `c40b57c34cc3bbff4f4409e663970621438d313b7cde07805206b03ffb3bef59` |
+
+
+Added in the tenth review loop, 18 December 2026, from Wikimedia Commons (downloaded as the Commons thumbnail named below; no pixels edited). 
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `pearson.jpg` | Karl Pearson (1857–1936) at his desk, 1910. Photogravure, author unknown; National Portrait Gallery, London (NPG, mw160883). [File:Karl Pearson, 1910.jpg](https://commons.wikimedia.org/wiki/File:Karl_Pearson,_1910.jpg), 960-pixel thumbnail of the 1177×856 original. Chapter on the central limit theorem, beside the 1900 χ² test on Weldon's dice. | Public domain (PD-UK-unknown, PD-US-expired) | 960×698 | `186828c5e88b58b3bfe703e25c940f2c56ebec91a3f66491c3b0a3a4e083179d` |
