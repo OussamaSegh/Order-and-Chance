@@ -117,3 +117,9 @@ Added in the fourth review, 18 December 2026. A byte-for-byte copy of a portrait
 | File | What it is | Licence | Pixels | SHA256 |
 | --- | --- | --- | --- | --- |
 | `maclaurin.jpg` | Colin Maclaurin (1698–1746). Stipple engraving by S. Freeman. Copied from `volume5-calculation/photos/`. Public domain, via Wikimedia Commons. [File:Maclaurin Colin engraving.jpg](https://commons.wikimedia.org/wiki/File:Maclaurin_Colin_engraving.jpg). Appendix on plane curves, beside Cramer's paradox. | Public domain | 456×569 | `796319af6fda83558d25840b6e6e15e1c9e75f6868940e5527b0daadfe06eb3d` |
+
+Added in the fourth review, 18 December 2026. Wikimedia Commons refused downloads from this machine (HTTP 429), so the file was taken from the Commons source itself, the Oberwolfach Photo Collection (same 289×400 pixels as the Commons file, SHA-1 of the Commons original `e0ded7751bdf72d0547d4bf1b8699570992b6c73`). Re-saved with PIL at 72 dpi (the download said 1 dpi); no pixels edited.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `kneser.jpg` | Adolf Kneser (1862–1930), right, in Prague, 20 September 1929. Photograph by Konrad Jacobs, Erlangen (as the collection records it). Mathematisches Forschungsinstitut Oberwolfach, [photo 2160](https://opc.mfo.de/detail?photo_id=2160); [File:Adolf Kneser.jpeg](https://commons.wikimedia.org/wiki/File:Adolf_Kneser.jpeg) (OTRS permission ticket 2008042410024381). Appendix on curvature, beside the four vertex theorem history. | [CC BY-SA 2.0 DE](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 289×400 | `74ada9cd387744b1ec330bb5e5c0e8b43e7d5ba61a5ff95866299f54d5c5b061` |
