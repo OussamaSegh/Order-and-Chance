@@ -48,3 +48,10 @@ Files added for the December 2026 rewrite. Each is a byte-for-byte copy of a por
 Banach's print height is capped at 1.55 in (467 pixels at 300 ppi). The Banach file is the one Volume 8 uses, with the published 1966 source above; the earlier note that no Banach portrait had a clear right predates that source.
 
 Tychonoff's print height is capped at 1.33 in (400 pixels at 300 ppi) and Hardy's at 1.23 in (368 pixels). The share-alike term applies to the photographs of Tychonoff and Ostrowski, not to the text of the book. Riesz's portrait is a detail of the 1932 Zürich congress photograph, in the public domain, used instead of the separate Commons portrait whose only basis is "we believe most of the images are in the public domain" from its source site. The detail is small, so it prints 0.5 in high.
+
+
+Added in the tenth review loop, 18 December 2026, from Wikimedia Commons (downloaded as the Commons thumbnail named below; no pixels edited). Veblen's print height is capped at 1.28 in (384 pixels at 300 ppi).
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `veblen.jpg` | Oswald Veblen (1880–1960), about 1915. Photographer unknown; Commons source: the R. L. Moore Legacy Collection photo pages (legacyrlmoore.org). [File:OswaldVeblen1915.jpg](https://commons.wikimedia.org/wiki/File:OswaldVeblen1915.jpg), 250-pixel thumbnail of the 260×399 original. Chapter on the Jordan curve theorem, at the start of the section on the theorem. | Public domain (PD-US, as tagged on Commons) | 250×384 | `a469f79d365dc5688124c0319c625b98a02777cddc158f9a31f374149f90b9b4` |

@@ -55,3 +55,10 @@ Added in the fourth review, 18 December 2026. A byte-for-byte copy of a portrait
 | File | What it is | Licence | Pixels | Source | SHA256 |
 | --- | --- | --- | --- | --- | --- |
 | `selberg.jpg` | Atle Selberg (1917–2007). Photograph by Konrad Jacobs, Mathematisches Forschungsinstitut Oberwolfach, photo 3792. [File:Atle Selberg.jpg](https://commons.wikimedia.org/wiki/File:Atle_Selberg.jpg). Chapter on the circular unitary ensemble, beside Selberg's 1946 theorem. | [CC BY-SA 2.0 DE](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 273×400 | copied from `volume6-crossroads/photos/` | `9a4ca4fb55762ae023c8f39a3275cf8aebfa457c3a7a10a52f8e725d2664e7c4` |
+
+
+Added in the tenth review loop, 18 December 2026, from Wikimedia Commons (downloaded as the Commons thumbnail named below; the 1280×1861 thumbnail was scaled to 1100 pixels tall with PIL (Lanczos, JPEG quality 90) to keep the file under 1 MB, no other edits). 
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `rayleigh.jpg` | John William Strutt, 3rd Baron Rayleigh (1842–1919). Photograph by Elliott & Fry, before 1905 (the same photograph is printed in *Popular Science Monthly* 67, 1905). Wellcome Collection, V0027060. [File:John William Strutt, Lord Rayleigh. Photograph by Elliott & F Wellcome V0027060.jpg](https://commons.wikimedia.org/wiki/File:John_William_Strutt,_Lord_Rayleigh._Photograph_by_Elliott_%26_F_Wellcome_V0027060.jpg). The Wellcome title line names Robert John Strutt, but the file name, the Commons category and the 1905 *Popular Science Monthly* printing identify the third Baron. Chapter on electric networks, beside Rayleigh's monotonicity law. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (Wellcome Collection) | 757×1100 | `8ca0c6446a5b884dc81316313888818187da7c00470a5924e7cfaf8c9f0de340` |

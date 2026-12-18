@@ -435,6 +435,10 @@ The Petersen graph has $(n,d,\lambda)=(10,3,2)$. Compute $\log n/\log(d/\lambda)
 h(C_n)\sim\frac4n,\qquad \mu_2(C_n)\sim\frac{4\pi^2}{n^2}.
 \]
 Their ratio tends to infinity, excluding any universal linear upper bound in $\mu_2$. In fact $h(C_n)/\sqrt{2d\mu_2}\to1/\pi$, so Cheeger's square-root scale has the correct order here.
+
+The count of boundary edges: each arc of $S$ has two ends, and the edge leaving each end crosses to $\bar S$. Arcs are separated by gaps, so no edge is counted twice when $S\ne C_n$. The eigenvalue comes from the cycle's adjacency eigenvalues $2\cos(2\pi k/n)$; the second largest, at $k=1$, gives $\mu_2=2-2\cos(2\pi/n)$.
+
+Check: brute force over all sets of size at most $n/2$ gives $h(C_8)=0.5$, $h(C_9)=0.5$ and $h(C_{20})=0.2$, equal to $2/\lfloor n/2\rfloor$. At $n=1000$ the ratio $h/\sqrt{2d\mu_2}$ is $0.318310$, against $1/\pi=0.318310$.
 \end{solution}
 \begin{solution}{spectral:ex:diameter}
 \idea The constant spectral contribution eventually exceeds the absolute error from every other direction.
@@ -456,10 +460,16 @@ p_{t+1}-u=(A/d)(p_t-u),\qquad
 Iteration gives the stronger bound with initial factor $\|p_0-u\|$. For any probability vector,
 $\|p_0-u\|^2=\sum_vp_0(v)^2-1/n\le1-1/n\le1$,
 which proves the stated estimate. In a bipartite graph $\lambda=d$, so this bound promises no decay; a point-started usual walk really does alternate between the two parts.
+
+The displayed recursion uses two facts. First, $p_{t+1}-u=Ap_t/d-u=(A/d)(p_t-u)$ because $Au/d=u$. Second, $p_t-u$ has coordinate sum $0$, so it lies in $\mathbf1^\perp$, where every eigenvalue of $A$ has modulus at most $\lambda$.
+
+Check: on the Petersen graph, $d=3$ and $\lambda=2$. Starting from one vertex, the computed distances after $1,2,3$ steps are $0.483$, $0.292$ and $0.189$, below $(2/3)^t\|p_0-u\|=0.632$, $0.422$ and $0.281$.
 \end{solution}
 \begin{solution}{spectral:ex:petersenalpha}
 \idea With no internal edges, an independent set's entire expected edge count must fit inside the mixing error.
 \writeup The spectrum $3,1,-2$ gives $\lambda=2$. For an independent set of size $s>0$, mixing gives $3s^2/10\le2s(1-s/10)$, Divide by $s$ and clear the tenths: $3s\le20-2s$, so $5s\le20$ and $s\le4$. At $s=5$ the two sides would be $7.5$ and $5$, so the inequality fails, as it should. Four pair vertices containing $1$ in the disjoint-pair model of Petersen have no edges between them, so the upper bound is attained: the pairs $\{1,2\}$, $\{1,3\}$, $\{1,4\}$ and $\{1,5\}$ all share the element $1$, and Petersen joins only disjoint pairs. At $s=4$ the mixing inequality reads $4.8\le4.8$, an equality.
+
+Check: a brute-force search for the largest clique in the complement of the Petersen graph, which is the largest independent set, returns size $4$.
 \end{solution}
 \begin{solution}{spectral:ex:fiedlerpath}
 \idea The cosine recurrence handles interior vertices; reflection at the endpoints supplies the missing neighbours.
@@ -485,17 +495,23 @@ Check two small cases. For $n=4$, a pair of vertices has $2\cdot2=4$ boundary ed
 \end{solution}
 \begin{solution}{ex:v8c06b}
 \idea Laziness replaces each adjacency eigenvalue by a number between zero and one.
-\writeup In cyclic order the initial mass decomposes exactly as
+\writeup \emph{Step 1: split the start.} In cyclic order the initial mass decomposes as
 \[
-(1,0,0,0)=\tfrac14(1,1,1,1)+\tfrac12(1,0,-1,0)
-+\tfrac14(1,-1,1,-1).
+(1,0,0,0)=\tfrac14(1,1,1,1)+\tfrac12(1,0,-1,0)+\tfrac14(1,-1,1,-1).
 \]
-The three vectors have adjacency eigenvalues $2,0,-2$, respectively. Their lazy eigenvalues are $1,1/2,0$. Thus for every $t\ge1$,
-\[
-p_t=\tfrac14(1,1,1,1)+2^{-t-1}(1,0,-1,0),\qquad
-\|p_t-u\|=\frac{2^{-t}}{\sqrt2}.
-\]
-For the usual transition $A/2$, the last component instead has eigenvalue $-1$ and changes sign forever. Its nonzero initial coefficient prevents convergence to uniform.
+Add the first coordinates to check: $\frac14+\frac12+\frac14=1$. The others give $\frac14+0-\frac14=0$, $\frac14-\frac12+\frac14=0$ and $\frac14+0-\frac14=0$.
+
+\emph{Step 2: eigenvalues.} Each vertex of $C_4$ has the two neighbours on either side. Applying $A$ to the three vectors gives $2(1,1,1,1)$, $0$, and $-2(1,-1,1,-1)$. For example, at vertex~$1$ the middle vector has neighbours with values $0$ and $0$. So the adjacency eigenvalues are $2$, $0$ and $-2$. The lazy matrix $P=(I+A/2)/2$ turns $\lambda$ into $(1+\lambda/2)/2$, which gives $1$, $\frac12$ and $0$.
+
+\emph{Step 3: the distribution.} After $t\ge1$ steps the third piece has been multiplied by $0$, so
+\[p_t=\tfrac14(1,1,1,1)+2^{-t-1}(1,0,-1,0).\]
+The distance from uniform $u$ is $2^{-t-1}\|(1,0,-1,0)\|=2^{-t-1}\sqrt2=2^{-t}/\sqrt2$.
+
+\emph{Step 4: the usual walk.} For $A/2$ the eigenvalues are $1$, $0$ and $-1$. The middle piece dies after one step, but the alternating piece is multiplied by $(-1)^t$ forever:
+\[q_t=\tfrac14(1,1,1,1)+\tfrac14(-1)^t(1,-1,1,-1),\qquad\|q_t-u\|=\tfrac14\cdot2=\tfrac12.\]
+The walk sits on the even vertices at even times and on the odd ones at odd times. Laziness moves the eigenvalue $-1$ to $0$ and removes that oscillation.
+
+Check: iterating $P$ from $(1,0,0,0)$ gives $(0.5,0.25,0,0.25)$ at $t=1$ and $(0.375,0.25,0.125,0.25)$ at $t=2$, at distances $0.35355$ and $0.17678$ from uniform, equal to $2^{-t}/\sqrt2$. Iterating $A/2$ gives distance $0.5$ at every step.
 \end{solution}
 \begin{solution}{ex:v8c06c}
 \idea The integral is a finite sum of interval lengths times constant counts.
@@ -511,11 +527,17 @@ Each nonempty listed set has one crossing path edge, giving integral $1+3+5=9$. 
 \writeup The row-sum bound gives $-d\le\lambda_i\le d$. Therefore the eigenvalues of $P$ are $\eta_i=(1+\lambda_i/d)/2\in[0,1]$. The constant eigenvalue is $1$, and the largest eigenvalue on $\mathbf1^\perp$ is $\eta_2=1-(d-\lambda_2)/(2d)<1$. Since $P$ fixes $u$ and $p_0-u\perp\mathbf1$, its spectral expansion gives
 $\|P^t(p_0-u)\|\le\eta_2^t\|p_0-u\|$,
 which is the requested bound. Connectedness is equivalent to $\lambda_2<d$ here. If the graph is bipartite, the eigenvalue $-d$ becomes zero rather than $-1$, so it causes no alternation and the estimate still gives convergence.
+
+The value of $\eta_2$ comes from putting $\lambda_2$ into $(1+\lambda/d)/2$: $(1+\lambda_2/d)/2=1-(d-\lambda_2)/(2d)$. Every other eigenvalue on $\mathbf1^\perp$ lies in $[0,\eta_2]$, because the map $\lambda\mapsto(1+\lambda/d)/2$ is increasing and $\lambda_i\ge-d$.
+
+Check: the $6$-cycle is bipartite, with $d=2$ and $\lambda_2=1$, so the factor is $1-\frac14=0.75$. Starting the lazy walk from one vertex, the computed distances after $1,2,3$ steps are $0.456$, $0.327$ and $0.244$, below $0.75^t\|p_0-u\|=0.685$, $0.513$ and $0.385$.
 \end{solution}
 
 \begin{solution}{spectral-expansion:ex:k33}
 \idea Mix the sides: a set that takes vertices from both parts keeps some of its edges inside.
-\writeup Let $S$ take $a$ vertices from one part and $b$ from the other, with $1\le a+b\le3$. Each vertex has $3$ neighbours, all on the other side, and $ab$ edges lie inside $S$. So $e(S,\bar S)=3(a+b)-2ab$. The ratios are: $3$ for one vertex; $3$ for two on one side; $(6-2)/2=2$ for one on each side; $3$ for three on one side; $(9-4)/3=5/3$ for two and one. So $h(K_{3,3})=5/3$, attained by any two vertices of one part with one vertex of the other. The adjacency spectrum is $3,0,0,0,0,-3$ (Exercise~\ref{ex:v8c05a} with $a=b=3$), so the Laplacian eigenvalues are $0,3,3,3,3,6$ and $\mu_2=3$. Cheeger's inequality reads $1.5\le5/3\le\sqrt{18}\approx4.24$. The lower bound is close.
+\writeup Let $S$ take $a$ vertices from one part and $b$ from the other, with $1\le a+b\le3$. Each vertex has $3$ neighbours, all on the other side, and $ab$ edges lie inside $S$. So $e(S,\bar S)=3(a+b)-2ab$. The ratios are: $3$ for one vertex; $3$ for two on one side; $(6-2)/2=2$ for one on each side; $3$ for three on one side; $(9-4)/3=5/3$ for two and one. So $h(K_{3,3})=5/3$, attained by any two vertices of one part with one vertex of the other. The adjacency spectrum is $3,0,0,0,0,-3$ (Exercise~\ref{ex:v8c05a} with $a=b=3$), so the Laplacian eigenvalues are $0,3,3,3,3,6$ and $\mu_2=3$. Cheeger's inequality reads $1.5\le5/3\le\sqrt{18}\approx4.24$. The lower bound is close. The value $\mu_2=3$ uses $\mu=d-\lambda$ with $d=3$: adjacency eigenvalues $3,0,-3$ become Laplacian eigenvalues $0,3,6$.
+
+Check: brute force over all $41$ sets of at most three vertices gives $h(K_{3,3})=1.6667$, and a numerical Laplacian has eigenvalues $0,3,3,3,3,6$.
 \end{solution}
 \begin{solution}{spectral-expansion:ex:petersencut}
 \idea The mixing lemma pays for both ends of the spectrum; a cut needs only the top end.

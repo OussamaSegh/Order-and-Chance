@@ -575,7 +575,9 @@ Finally, normality gives $A=WDW^*$. Write $D=\Theta|D|$ with $\Theta$ diagonal u
 \sigma_1^2\le\sum_{i=1}^r\sigma_i^2\le r\sigma_1^2.
 \]
 Square roots give the two norm comparisons. Write $b_j$ for the columns of $B$. The product has columns $Ab_j$, so
-$\|AB\|_F^2=\sum_j\|Ab_j\|^2\le\|A\|^2\sum_j\|b_j\|^2=\|A\|^2\|B\|_F^2$.
+$\|AB\|_F^2=\sum_j\|Ab_j\|^2\le\|A\|^2\sum_j\|b_j\|^2=\|A\|^2\|B\|_F^2$. The middle step uses $\|Ab_j\|\le\|A\|\,\|b_j\|$ for each column separately.
+
+Check: a random $4\times5$ matrix of rank $3$ has $\|A\|=5.331$, $\|A\|_F=5.776$ and $\sqrt3\,\|A\|=9.234$, in the right order. With a random $5\times2$ matrix $B$, $\|AB\|_F=10.65$ and $\|A\|\,\|B\|_F=21.78$.
 \end{solution}
 
 \begin{solution}{linear:ex:pinv}
@@ -595,18 +597,28 @@ If $Y$ is another solution, these descriptions give $AX=AY$ and $XA=YA$. Therefo
 \[
 X=XAX=X(AY)=(XA)Y=(YA)Y=YAY=Y.
 \]
-Since $A^+$ satisfies the equations, it is the only solution.
+Since $A^+$ satisfies the equations, it is the only solution. In the displayed chain, each step uses one equation: $X=XAX$, then $AX=AY$, then associativity, then $XA=YA$, then $Y=YAY$.
+
+Check: for a random $4\times3$ matrix of rank $2$, the numerical pseudoinverse satisfies all four equations to rounding, and $AA^+$ has eigenvalues $1,1,0,0$, as a projection onto a plane should.
 \end{solution}
 
 \begin{solution}{linear:ex:pcatoy}
 \idea Find a leading Gram eigenvector for PCA, and minimise a quadratic in one variable for regression.
 \writeup Both coordinate sums vanish, so the data are centred. Their Gram matrix is $G=\begin{pmatrix}10&6\\6&4\end{pmatrix}$, with trace $14$ and determinant $4$. Its eigenvalues are $7\pm3\sqrt5$. The vector $(6,3\sqrt5-3)$ belongs to the larger one, and its slope is $(\sqrt5-1)/2=1/\varphi$.
 The regression error is $\sum_i(y_i-bx_i)^2=4-12b+10b^2$, smallest at $b=3/5$. So the perpendicular fit has slope $1/\varphi\approx0.618$, and the vertical fit has slope $0.6$ (Figure~\ref{fig:linear-ch06-svd-pca}). The first principal component keeps the variance fraction $(7+3\sqrt5)/14\approx0.979$.
+
+The entries of $G$ are $\sum x_i^2=4+1+0+1+4=10$, $\sum x_iy_i=2+1+0+1+2=6$ and $\sum y_i^2=1+1+0+1+1=4$. The eigenvalues solve $\lambda^2-14\lambda+4=0$, so $\lambda=7\pm\sqrt{45}=7\pm3\sqrt5$. For the eigenvector, the first row of $G-\lambda I$ reads $(10-\lambda)a+6b=0$, so $b/a=(\lambda-10)/6=(3\sqrt5-3)/6=(\sqrt5-1)/2$.
+
+Check: a numerical eigensolver gives eigenvalues $0.29180$ and $13.70820$, top eigenvector $\pm(0.85065,0.52573)$ of slope $0.618034$, and variance fraction $0.97916$.
 \end{solution}
 
 \begin{solution}{linear:ex:nearestorth}
 \idea Transpose the fitted orthogonal matrix after applying Procrustes with target $I$.
 \writeup If $A=U\Sigma V^{\mathsf T}$, then $A^{\mathsf T}=V\Sigma U^{\mathsf T}$. Procrustes, with the clouds $A$ and $I$, chooses $Q=VU^{\mathsf T}$ to minimise $\|QA-I\|_F$. Orthogonal invariance gives $\|QA-I\|_F=\|A-Q^{\mathsf T}\|_F$, so $W=UV^{\mathsf T}$ is nearest to $A$. Moreover $A-W=U(\Sigma-I)V^{\mathsf T}$, whose squared Frobenius norm is $\sum_i(\sigma_i-1)^2$. Every polar unitary factor arises from an SVD with a suitable choice on the zero singular subspaces, so the conclusion holds for the chosen $W$ even when $A$ is singular.
+
+The squared norm is a sum because $U$ and $V$ do not change Frobenius norms, and $\Sigma-I$ is diagonal with entries $\sigma_i-1$.
+
+Check: for a random real $3\times3$ matrix, $\|A-UV^{\mathsf T}\|_F^2=4.01064=\sum_i(\sigma_i-1)^2$. Among $2000$ random orthogonal matrices the smallest squared distance found was $4.196$, larger as it should be.
 \end{solution}
 
 \begin{solution}{linear:ex:nuclear}
@@ -616,14 +628,18 @@ The regression error is $\sum_i(y_i-bx_i)^2=4-12b+10b^2$, smallest at $b=3/5$. S
 |\operatorname{tr}(AQ)|=|\operatorname{tr}(\Sigma V^*QU)|
 \le\sum_i\sigma_i |(V^*QU)_{ii}|\le\sum_i\sigma_i.
 \]
-The choice $Q=VU^*$ attains equality. For arbitrary $B$, put $C=V^*BU$. Each $|c_{ii}|=|\langle Ce_i,e_i\rangle|$ is at most $\|C\|=\|B\|$ by Cauchy--Schwarz. The same trace calculation gives $|\operatorname{tr}(AB)|\le\sum_i\sigma_i\|B\|$.
+The choice $Q=VU^*$ attains equality. For arbitrary $B$, put $C=V^*BU$. Each $|c_{ii}|=|\langle Ce_i,e_i\rangle|$ is at most $\|C\|=\|B\|$ by Cauchy--Schwarz. The same trace calculation gives $|\operatorname{tr}(AB)|\le\sum_i\sigma_i\|B\|$. The equality case works because $V^*(VU^*)U=I$, so every diagonal entry in the middle line is $1$.
+
+Check: for a random real $3\times3$ matrix, $\sum_i\sigma_i=4.49695$ and $\operatorname{tr}(AVU^{\mathsf T})=4.49695$. For a random $B$, $|\operatorname{tr}(AB)|=1.980$, below $\|A\|_*\|B\|=11.80$.
 \end{solution}
 
 \begin{solution}{linear:ex:svinterlace}
 \idea Deleting an input coordinate deletes a row and a column of the Gram matrix.
 \writeup If column $j$ is removed, $B^*B$ is $A^*A$ with row and column $j$ removed. Theorem~\ref{linear:thm:interlacing} gives
 $\lambda_k(A^*A)\ge\lambda_k(B^*B)\ge\lambda_{k+1}(A^*A)$.
-All these numbers are non-negative. Their square roots are the singular values, padded by zero Gram eigenvalues when a matrix is wider than it is tall. Taking square roots proves the interlacing at every index.
+All these numbers are non-negative. Their square roots are the singular values, padded by zero Gram eigenvalues when a matrix is wider than it is tall. Taking square roots proves the interlacing at every index, because $t\mapsto\sqrt t$ is increasing on $[0,\infty)$.
+
+Check: a random $5\times4$ matrix has singular values $3.315,1.789,0.878,0.284$. Deleting its second column leaves $2.568,1.710,0.689$, and $3.315\ge2.568\ge1.789\ge1.710\ge0.878\ge0.689\ge0.284$.
 \end{solution}
 
 \begin{solution}{linear:ex:svprod}
@@ -637,13 +653,17 @@ Apply Theorem~\ref{linear:thm:courantfischer} to these two Hermitian matrices. I
 \|AB\|\le\|A\|\|B\|,\qquad
 \|(AB)^{-1}\|=\|B^{-1}A^{-1}\|\le\|B^{-1}\|\|A^{-1}\|.
 \]
-Multiplying gives the condition-number bound. Applying the first part to $B^*A^*$ also gives $\sigma_i(AB)\le\sigma_i(A)\|B\|$.
+Multiplying gives the condition-number bound. Applying the first part to $B^*A^*$ also gives $\sigma_i(AB)\le\sigma_i(A)\|B\|$, because a matrix and its adjoint have the same singular values.
+
+Check: for random $3\times4$ and $4\times3$ matrices the singular values of $AB$ are $5.652,2.199,0.488$, and $\|A\|\sigma_i(B)$ gives $10.05,4.21,2.01$, larger at every index.
 \end{solution}
 
 \begin{solution}{linear:ex:normal2x2}
 \idea Both facts can be read from one Gram matrix.
 \writeup Independent columns give $n$ positive singular values. The matrix $A^*A=V(\Sigma^*\Sigma)V^*$ is positive definite with eigenvalues, and hence singular values, $\sigma_1^2,\ldots,\sigma_n^2$. Its condition number is $\sigma_1^2/\sigma_n^2=\kappa(A)^2$.
 For $A=QR$ with $Q^*Q=I$, compute $A^*A=R^*Q^*QR=R^*R$. The same Gram spectrum gives the same singular values, so $\kappa(R)=\kappa(A)$. For the matrix of the conditioning section, $\kappa(A)\approx4\times10^4$ and $\kappa(A^*A)\approx1.6\times10^9$: the normal equations throw away about four more digits.
+
+Check: a random $5\times3$ matrix has $\kappa(A)=4.378$. Numerically $\kappa(A^{\mathsf T}A)=19.165=4.378^2$, and the $R$ factor of its QR decomposition has $\kappa(R)=4.378$.
 \end{solution}
 
 \begin{solution}{linear:ex:matrixcompletion}
@@ -664,22 +684,30 @@ In general, a non-zero row $i$ and column $j$ determine every entry by $a_{kl}=a
 A^+=\begin{pmatrix}1/2&0\\0&1\\0&0\end{pmatrix},\quad
 AA^+=I_2,\quad A^+A=\operatorname{diag}(1,1,0).
 \]
-The equation $Ax=b$ reads $2x_1=4$, $x_2=3$. So all minimisers, with zero error, are $(2,3,t)$ for $t\in\mathbb K$. Their squared norms are $13+|t|^2$, and the unique shortest one is $A^+b=(2,3,0)$, of norm $\sqrt{13}$.
+The equation $Ax=b$ reads $2x_1=4$, $x_2=3$. So all minimisers, with zero error, are $(2,3,t)$ for $t\in\mathbb K$. Their squared norms are $13+|t|^2$, and the unique shortest one is $A^+b=(2,3,0)$, of norm $\sqrt{13}$. The projection $AA^+=I_2$ says every $b$ is in the range, which is why the error is zero. The projection $A^+A$ kills the third coordinate, the kernel direction that the free parameter $t$ moves along.
+
+Check: a numerical pseudoinverse of $A$ returns $\begin{psmallmatrix}0.5&0\\0&1\\0&0\end{psmallmatrix}$, and a least squares solver returns $(2,3,0)$.
 \end{solution}
 
 \begin{solution}{ex:v8c04b}
 \idea The relative Frobenius error is the square root of the fraction of $\sum\sigma_i^2$ thrown away.
-\writeup The total is $64+16+4+1=85$. At rank one the discarded sum is $21$, and $21>85/16$, so the relative error $\sqrt{21/85}$ exceeds $1/4$. At rank two it is $5$, and $5<85/16$, so $\sqrt{5/85}=1/\sqrt{17}<1/4$. The smallest rank is two. Each singular triple of a $100\times80$ matrix stores $100+80+1=181$ numbers. Two triples use $362$ numbers instead of $8000$.
+\writeup The total is $64+16+4+1=85$. At rank one the discarded sum is $21$, and $21>85/16$, so the relative error $\sqrt{21/85}$ exceeds $1/4$. At rank two it is $5$, and $5<85/16$, so $\sqrt{5/85}=1/\sqrt{17}<1/4$. The smallest rank is two. Each singular triple of a $100\times80$ matrix stores $100+80+1=181$ numbers. Two triples use $362$ numbers instead of $8000$, about $4.5\%$ of the storage.
+
+Check: $\sqrt{21/85}=0.497$ is above $0.25$, and $\sqrt{5/85}=0.2425$ is below it.
 \end{solution}
 
 \begin{solution}{ex:v8c04c}
 \idea Put the data and its perturbation along opposite extreme singular directions.
-\writeup We have $x=(1,0)$ and $\delta x=(0,\varepsilon)$. So $\|\delta x\|/\|x\|=|\varepsilon|$, while $\|\delta b\|/\|b\|=|\varepsilon|/4$. Their ratio is $4=\kappa(A)$. The perturbation $E=\operatorname{diag}(0,-1)$ makes $A+E=\operatorname{diag}(4,0)$ singular and has norm $1$. No smaller perturbation works, because the distance to the singular matrices is $\sigma_2(A)=1$.
+\writeup We have $x=(1,0)$ and $\delta x=(0,\varepsilon)$. So $\|\delta x\|/\|x\|=|\varepsilon|$, while $\|\delta b\|/\|b\|=|\varepsilon|/4$. Their ratio is $4=\kappa(A)$. The perturbation $E=\operatorname{diag}(0,-1)$ makes $A+E=\operatorname{diag}(4,0)$ singular and has norm $1$. No smaller perturbation works, because the distance to the singular matrices is $\sigma_2(A)=1$. The bound is attained because $b$ points along the direction $A$ stretches most and $\delta b$ along the direction it stretches least: dividing by $A$ shrinks $b$ by $4$ and $\delta b$ by only $1$.
+
+Check: with $\varepsilon=10^{-3}$, solving $Ax=(4,10^{-3})$ gives $(1,0.001)$, so the relative change in $x$ is $10^{-3}$ against $2.5\times10^{-4}$ in $b$, and a numerical condition number of $A$ is $4.0$.
 \end{solution}
 
 \begin{solution}{ex:v8c04d}
 \idea Maximise the total squared projection onto the line.
-\writeup The Gram matrix of the four rows is $\operatorname{diag}(8,2)$, and the total squared length is $10$. A unit direction $w=(\cos\theta,\sin\theta)$ captures $8\cos^2\theta+2\sin^2\theta=2+6\cos^2\theta$. Its maximum is $8$, reached exactly when $\sin\theta=0$. So the only best line is the $x$-axis. Its residual sum of squares is $10-8=2$, and it explains the fraction $8/10=4/5$ of the variance. The two unit vectors $e_1$ and $-e_1$ describe the same line.
+\writeup The Gram matrix of the four rows is $\operatorname{diag}(8,2)$, and the total squared length is $10$. A unit direction $w=(\cos\theta,\sin\theta)$ captures $8\cos^2\theta+2\sin^2\theta=2+6\cos^2\theta$. Its maximum is $8$, reached exactly when $\sin\theta=0$. So the only best line is the $x$-axis. Its residual sum of squares is $10-8=2$, and it explains the fraction $8/10=4/5$ of the variance. The two unit vectors $e_1$ and $-e_1$ describe the same line. You can also see the residual directly: projecting onto the $x$-axis misses only the $y$-coordinates, and $0^2+0^2+1^2+(-1)^2=2$.
+
+Check: a numerical singular value decomposition of the $4\times2$ data matrix gives squared singular values $8$ and $2$, with top right singular vector $\pm(1,0)$.
 \end{solution}
 
 \begin{solution}{linear-ch06-svd:ex:rankone}
