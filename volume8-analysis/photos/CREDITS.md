@@ -54,3 +54,9 @@ Fetched from Wikimedia Commons. Files taller than 900 pixels were scaled down to
 
 
 The portrait of Alfréd Haar was removed on 6 December 2026: its Commons page gives no photographer and no date, which does not meet the series rule for clear rights.
+
+Added in the fourth review, 18 December 2026. Downloaded from Wikimedia Commons and scaled down with PIL (Lanczos, JPEG quality 90, 72 dpi) to keep the file under 1 MB; no other edits. The original is 1936×2473 (SHA-1 `96aa463c6b15cd9f9aceac748a4129d786d20190`).
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `lindelof.jpg` | Ernst Lindelöf (1870–1946). Photograph by Daniel Nyblin (1856–1923), 1894. Finnish Heritage Agency (Museovirasto), Historian kuvakokoelma, HK19640520:340. [File:Ernst-Lindelof.jpg](https://commons.wikimedia.org/wiki/File:Ernst-Lindelof.jpg). Chapter on complex analysis, beside the Phragmén–Lindelöf history. | Public domain (PD-Finland50; photographer died 1923) | 861×1100 | `5e97fd2b169f0a47578db392f91b71234a27df348ac70c34c5fc145fda0500ff` |
