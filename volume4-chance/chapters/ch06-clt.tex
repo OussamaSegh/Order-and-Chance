@@ -490,23 +490,54 @@ For each $n$ let $X_{n,1},\ldots,X_{n,n}$ be independent, centred, and satisfy $
 Let $S_n=\sum_k X_{n,k}$ and let $Z$ be standard normal. Then $\mathbb E[f(S_n)]\to\mathbb E[f(Z)]$ whenever $f$, $f'$, $f''$ and $f'''$ exist, are continuous, and are bounded.
 \end{theorem}
 \begin{proof}
-\emph{The swaps.} Let $\sigma_{n,k}^2=\mathbb E[X_{n,k}^2]$, and let $\xi_{n,k}$ be independent normals of those variances, independent of the array. Lemma~\ref{lem:normalsum}, applied repeatedly, says that $\sum_k\xi_{n,k}$ is standard normal. Swap one coordinate at a time. Let $A_{n,k}$ be the sum of $\xi_{n,1},\ldots,\xi_{n,k-1}$ and $X_{n,k+1},\ldots,X_{n,n}$. The Taylor--Lagrange remainder bound of Volume~1, Chapter~8, gives
+The plan is Lindeberg's swap, carried out in seven steps. Step~1 replaces the summands of row $n$ by normals one at a time and writes the total change as a sum over the swaps. Step~2 expands $f$ by Taylor's formula. Step~3 checks that a summand and the rest of the sum separate under expectation, which is where most of the work goes. Step~4 deduces that each swap costs only a Taylor remainder. Steps~5 and~6 bound the remainders, and Step~7 lets the cut-off $\varepsilon$ go to $0$.
+
+\emph{Step 1: the chain of swaps.} Let $\sigma_{n,k}^2=\mathbb E[X_{n,k}^2]$, and let $\xi_{n,k}$ be independent normals of those variances, independent of the array. Lemma~\ref{lem:normalsum}, applied repeatedly, says that $\sum_k\xi_{n,k}$ is normal with variance $\sum_k\sigma_{n,k}^2=1$. So $\mathbb E[f(\sum_k\xi_{n,k})]=\mathbb E[f(Z)]$. Swap one coordinate at a time. Let $A_{n,k}$ be the sum of $\xi_{n,1},\ldots,\xi_{n,k-1}$ and $X_{n,k+1},\ldots,X_{n,n}$: the normals already swapped in, and the summands not yet touched. Figure~\ref{fig:lindeberg} draws these sums. Then $A_{n,1}+X_{n,1}=S_n$, and $A_{n,n}+\xi_{n,n}=\sum_k\xi_{n,k}$, and for $k<n$
 \[
-f(A+x)=f(A)+f'(A)x+\tfrac12 f''(A)x^2+R(x),
+ A_{n,k}+\xi_{n,k}=A_{n,k+1}+X_{n,k+1},
 \]
-where $|R(x)|\le M|x|^3/6$ if $|f'''|\le M$. If $|f''|\le B$, the expansion stopped one order earlier also yields $|R(x)|\le B x^2$. Thus $|R(x)|\le\min(M|x|^3/6,\,Bx^2)$.
-
-\emph{Separating the factors.} The linear terms have expectation $0$ and the quadratic terms have the same expectation, once the factors separate. Each summand in the row, and each comparison normal, is realised as a centred quantile of its own uniform: a normal coordinate is $\Phi^{-1}$ of a fresh uniform, which Chapter~5 constructs, and $\Phi^{-1}$ is continuous on $(0,1)$ by the argument above. Write one such summand as $Q(U)$, and write $H$ for $f'(A)$ or $f''(A)$, where $A$ is the sum of the other blocks. Since $f''$ and $f'''$ are bounded, the mean value theorem gives a Lipschitz constant $L$ for both $f'$ and $f''$. The hypothesis also gives a bound $B$ for $|H|$.
-
-Clip $Q$ at height $K\ge1$. On $\{|Q|>K\}$ one has $0\le Q^2-(Q^{(K)})^2=Q^2-K^2\le Q^2$ and $|Q-Q^{(K)}|\le Q^2/K$. Therefore
+because both sides are $\xi_{n,1}+\cdots+\xi_{n,k}+X_{n,k+1}+\cdots+X_{n,n}$. So the differences telescope:
 \[
- |\mathbb E[H(Q-Q^{(K)})]|\le B\mathbb E[Q^2]/K,
+ \mathbb E[f(S_n)]-\mathbb E[f(Z)]
+ =\sum_{k=1}^n\Bigl(\mathbb E[f(A_{n,k}+X_{n,k})]-\mathbb E[f(A_{n,k}+\xi_{n,k})]\Bigr).
+\]
+For $n=2$ the right side is $\mathbb E f(X_{n,2}+X_{n,1})-\mathbb E f(X_{n,2}+\xi_{n,1})+\mathbb E f(\xi_{n,1}+X_{n,2})-\mathbb E f(\xi_{n,1}+\xi_{n,2})$, and the middle terms cancel. It is enough to show that each bracket is small, and that the brackets stay small when added up.
+
+\emph{Step 2: Taylor's formula at one swap.} Let $B$ bound both $|f'|$ and $|f''|$, and let $M$ bound $|f'''|$. For real numbers $a$ and $x$, the Taylor--Lagrange remainder bound of Volume~1, Chapter~8, gives
+\[
+f(a+x)=f(a)+f'(a)x+\tfrac12 f''(a)x^2+R_a(x),\qquad |R_a(x)|\le\frac{M|x|^3}6.
+\]
+Stop the expansion one order earlier instead: $f(a+x)=f(a)+f'(a)x+\tfrac12f''(c)x^2$ for some $c$ between $a$ and $a+x$. Then $R_a(x)=\tfrac12\bigl(f''(c)-f''(a)\bigr)x^2$, and $|R_a(x)|\le Bx^2$. Thus
+\[
+ |R_a(x)|\le\min\Bigl(\frac{M|x|^3}6,\;Bx^2\Bigr).
+\]
+The first bound is the good one when $x$ is small, and the second when $x$ is large.
+
+\emph{Step 3: the factors separate.} Put $a=A$, the rest of the sum, and $x=X$, the summand being swapped, and take expectations. The term $f(A)$ is the same on both sides of a swap. The linear and quadratic terms would match if we knew that
+\[
+ \mathbb E[f'(A)X]=\mathbb E[f'(A)]\,\mathbb E[X],\qquad
+ \mathbb E[f''(A)X^2]=\mathbb E[f''(A)]\,\mathbb E[X^2].
+\]
+For independent variables with finitely many values this is the product rule. Here $A$ may depend on infinitely many binary digits, while the product proposition (Section~\ref{c06:sec:strong}) factors only against a function constant on finitely many cylinders. So we approximate, in four moves.
+
+First the setting. Each summand in the row, and each comparison normal, is realised as a centred quantile of its own uniform: a normal coordinate is $\Phi^{-1}$ of a fresh uniform, which Chapter~5 constructs, and $\Phi^{-1}$ is continuous on $(0,1)$ by the argument above. Write the summand being swapped as $Q(U)$, or simply $Q$, and the other blocks as $Q_j$, so that $A=\sum_jQ_j$. The row is fixed, so there are finitely many $Q_j$. Let $H$ stand for $f'$ or for $f''$; we need both. Then $|H|\le B$. Since $f''$ and $f'''$ are bounded, the mean value theorem gives a Lipschitz constant $L$ for both $f'$ and $f''$: $|H(a)-H(b)|\le L|a-b|$.
+
+For a height $K\ge1$, the clip $Q^{(K)}$ is $Q$ cut off at $-K$ and $K$. Off the set $\{|Q|>K\}$ the clip changes nothing. On that set
+\[
+ |Q-Q^{(K)}|=|Q|-K\le\frac{Q^2}K,\qquad
+ 0\le Q^2-(Q^{(K)})^2=Q^2-K^2\le Q^2 .
+\]
+We call $\mathbb E[Q^2\mathbf 1_{|Q|>K}]$ the \emph{tail} of $Q$ at height $K$. It tends to $0$ as $K\to\infty$, because $Q$ is monotone, so $\{|Q|>K\}$ is a union of at most two tails of $(0,1)$, and the integral of the integrable function $Q^2$ over those tails tends to $0$. The same holds for every $Q_j$.
+
+\emph{Move 1: clip $Q$.} By the two inequalities just displayed,
+\[
+ |\mathbb E[H(A)(Q-Q^{(K)})]|\le B\mathbb E[Q^2]/K,
  \qquad
- |\mathbb E[H(Q^2-(Q^{(K)})^2)]|\le B\mathbb E[Q^2\mathbf 1_{|Q|>K}].
+ |\mathbb E[H(A)(Q^2-(Q^{(K)})^2)]|\le B\mathbb E[Q^2\mathbf 1_{|Q|>K}].
 \]
-Both tend to $0$ as $K\to\infty$. The second does because $Q$ is monotone, so $\{|Q|>K\}$ is a union of at most two tails of $(0,1)$, and the integral of the integrable function $Q^2$ over those tails tends to $0$.
+Both tend to $0$ as $K\to\infty$.
 
-Clip every other block at the same height and write $A^{(K)}$ for the sum of those clips. The row stays fixed while $K$ grows, so only finitely many other blocks appear. On $\{|Q_j|>K\}$ one has $|Q_j-Q_j^{(K)}|\le Q_j^2/K$, and the two sides agree off that set. Therefore
+\emph{Move 2: clip the other blocks.} Clip every other block at the same height and write $A^{(K)}=\sum_jQ_j^{(K)}$. The two sides agree off $\{|Q_j|>K\}$, and on that set $|Q_j-Q_j^{(K)}|\le Q_j^2/K$. Therefore
 \[
  \mathbb E|A-A^{(K)}|\le\sum_j\frac1K\,\mathbb E\bigl[Q_j^2\mathbf 1_{|Q_j|>K}\bigr].
 \]
@@ -515,31 +546,65 @@ The Lipschitz bound gives $\mathbb E|H(A)-H(A^{(K)})|\le L\mathbb E|A-A^{(K)}|$.
  \bigl|\mathbb E\bigl[(H(A)-H(A^{(K)}))Q^{(K)}\bigr]\bigr|
  \le L\sum_j\mathbb E\bigl[Q_j^2\mathbf 1_{|Q_j|>K}\bigr].
 \]
-The factor $K$ has cancelled, and the bound is a sum of tails. Each $Q_j^2$ is integrable, so its integral over $\{|Q_j|>K\}$ tends to $0$, by the same tail comparison already used for $Q$. A finite sum of those tails tends to $0$.
+The factor $K$ has cancelled, and the bound is a finite sum of tails, which tends to $0$ as $K\to\infty$.
 
-Each clipped quantile is bounded and monotone, so the dyadic steps of the product proposition (Section~\ref{c06:sec:strong}) satisfy $\mathbb E|Q^{(K)}-L_m|\to0$. Let $A_m$ be $A^{(K)}$ rebuilt from those steps, and set $H_m=H(A_m)$. The value $A_m$ is constant on the cylinders formed by the first $m$ digits of the other blocks, and therefore so is $H_m$. Those cylinders do not use the bits of $U$, so $H_m$ is a finite-bit function of the kind the product proposition allows. Hence $\mathbb E[H_m Q^{(K)}]=\mathbb E[H_m]\,\mathbb E[Q^{(K)}]$, and the same identity holds for the square $(Q^{(K)})^2$. The Lipschitz bound again gives $\mathbb E|H(A^{(K)})-H_m|\le L\mathbb E|A^{(K)}-A_m|\to0$, and
+\emph{Move 3: read finitely many digits.} Each clipped quantile $Q_j^{(K)}$ is bounded and monotone, so the dyadic steps of the product proposition give functions $D_{j,m}$ of the first $m$ digits of the uniform of block $j$, with $\mathbb E|Q_j^{(K)}-D_{j,m}|\to0$ as $m\to\infty$. Let $A_m=\sum_jD_{j,m}$ be $A^{(K)}$ rebuilt from those steps, and set $H_m=H(A_m)$. The value $A_m$ is constant on the cylinders formed by the first $m$ digits of the other blocks, and therefore so is $H_m$. Those cylinders do not use the bits of $U$, so $H_m$ is a finite-bit function of the kind the product proposition allows:
 \[
- |\mathbb E[(H(A^{(K)})-H_m)Q^{(K)}]|\le K\mathbb E|H(A^{(K)})-H_m|\to0.
+ \mathbb E[H_mQ^{(K)}]=\mathbb E[H_m]\,\mathbb E[Q^{(K)}],\qquad
+ \mathbb E[H_m(Q^{(K)})^2]=\mathbb E[H_m]\,\mathbb E[(Q^{(K)})^2].
 \]
-The square needs the same tails, without a factor $K$ left in front. The difference $|Q_j-Q_j^{(K)}|$ equals $Q_j-K$ on $\{Q_j>K\}$, equals $-Q_j-K$ on $\{Q_j<-K\}$, and equals $0$ in between. Because $Q_j$ is monotone, each of those two pieces is monotone. Clip each piece at height $M$. The square $(Q^{(K)})^2$ is a sum of two bounded monotone functions of a different block, by the splitting in the proof of the product proposition (Section~\ref{c06:sec:strong}). Each clipped piece is bounded and monotone, so that proposition factors its product with $(Q^{(K)})^2$. On the set where the piece exceeds $M$ one has $|Q_j-Q_j^{(K)}|\le Q_j^2/K$, so the missing integral is at most $K$ times the integral of $Q_j^2$ over $\{Q_j^2>KM\}$. That integral tends to $0$ as $M\to\infty$, while $K$ is held fixed. Sending $M\to\infty$ therefore factors the expectations:
+The Lipschitz bound again gives $\mathbb E|H(A^{(K)})-H_m|\le L\mathbb E|A^{(K)}-A_m|\le L\sum_j\mathbb E|Q_j^{(K)}-D_{j,m}|$, which tends to $0$ as $m\to\infty$. Since $|Q^{(K)}|\le K$,
+\[
+ |\mathbb E[(H(A^{(K)})-H_m)Q^{(K)}]|\le K\mathbb E|H(A^{(K)})-H_m|\to0,
+\]
+and the same holds for $(Q^{(K)})^2$ with $K^2$ in place of $K$. Here $K$ is held fixed while $m$ grows.
+
+\emph{Move 4: collect.} Join the moves:
+\[
+ \mathbb E[H(A)Q]-\mathbb E[H(A)]\,\mathbb E[Q]
+\]
+is the clip error of Move~1, plus the Move~2 term, plus the Move~3 term, plus the difference between $\mathbb E[H_m]\,\mathbb E[Q^{(K)}]$ and $\mathbb E[H(A)]\,\mathbb E[Q]$. That last difference is at most $|\mathbb E[H_m]-\mathbb E[H(A)]|\,\mathbb E|Q|+B\,|\mathbb E[Q^{(K)}]-\mathbb E[Q]|$. Here $|\mathbb E[H_m]-\mathbb E[H(A)]|\le L\mathbb E|A_m-A^{(K)}|+L\mathbb E|A^{(K)}-A|$, and $|\mathbb E[Q^{(K)}]-\mathbb E[Q]|\le\mathbb E[Q^2]/K$. Now take the limits in order. With $K$ held fixed, let $m\to\infty$: the Move~3 term and $L\mathbb E|A_m-A^{(K)}|$ tend to $0$. Then send $K\to\infty$: the Move~1 term, the sum of tails in Move~2, $L\mathbb E|A^{(K)}-A|$ and $\mathbb E[Q^2]/K$ all tend to $0$. So $\mathbb E[H(A)Q]=\mathbb E[H(A)]\,\mathbb E[Q]$.
+
+\emph{The square needs one more idea.} Repeat Moves~1 to~4 with $Q^2$ and $(Q^{(K)})^2$ in place of $Q$ and $Q^{(K)}$. Moves~1, 3 and~4 go through with small changes. Move~1 uses its second bound. Move~3 has $K^2$ in place of $K$, which still tends to $0$ for each fixed $K$ as $m\to\infty$. Move~4 has $\mathbb E[Q^2]$ in place of $\mathbb E|Q|$, and the tail of $Q$ in place of $\mathbb E[Q^2]/K$. Move~2 does not. The crude bound $(Q^{(K)})^2\le K^2$ leaves $L\,K\sum_j\mathbb E[Q_j^2\mathbf 1_{|Q_j|>K}]$, and a tail times $K$ need not tend to $0$ when only second moments are finite. So factor instead. We show
 \[
  \mathbb E\bigl[|Q_j-Q_j^{(K)}|\,(Q^{(K)})^2\bigr]
- =\mathbb E|Q_j-Q_j^{(K)}|\,\mathbb E[(Q^{(K)})^2]
+ =\mathbb E|Q_j-Q_j^{(K)}|\,\mathbb E[(Q^{(K)})^2].
+\]
+The difference $|Q_j-Q_j^{(K)}|$ equals $Q_j-K$ on $\{Q_j>K\}$, equals $-Q_j-K$ on $\{Q_j<-K\}$, and equals $0$ in between. Because $Q_j$ is monotone, each of those two pieces is monotone. Clip each piece at a height $N$. The square $(Q^{(K)})^2$ is a sum of two bounded monotone functions of a different block, by the splitting in the proof of the product proposition (Section~\ref{c06:sec:strong}). Each clipped piece is bounded and monotone, so that proposition factors its product with $(Q^{(K)})^2$. On the set where a piece exceeds $N$ one has $|Q_j-Q_j^{(K)}|\le Q_j^2/K$, so $Q_j^2>KN$ there. Since $(Q^{(K)})^2\le K^2$, the part lost by clipping the piece is at most $K$ times the integral of $Q_j^2$ over $\{Q_j^2>KN\}$. That integral tends to $0$ as $N\to\infty$, while $K$ is held fixed. Sending $N\to\infty$ therefore gives the factored identity, and with Move~2's bound on $\mathbb E|Q_j-Q_j^{(K)}|$,
+\[
+ \mathbb E\bigl[|Q_j-Q_j^{(K)}|\,(Q^{(K)})^2\bigr]
  \le\frac1K\,\mathbb E\bigl[Q_j^2\mathbf 1_{|Q_j|>K}\bigr]\,\mathbb E[Q^2].
 \]
-Sum on $j$ and multiply by $L$. The row is finite and $\mathbb E[Q^2]$ is finite, so this error is at most a constant times $(1/K)$ times a sum of tails, and it tends to $0$ as $K\to\infty$.
+Sum on $j$ and multiply by $L$. The row is finite and $\mathbb E[Q^2]$ is finite, so this replaces the Move~2 term by a constant times $(1/K)$ times a sum of tails, which tends to $0$ as $K\to\infty$. So $\mathbb E[H(A)Q^2]=\mathbb E[H(A)]\,\mathbb E[Q^2]$.
 
-Collecting the three approximations,
-\[
- \bigl|\mathbb E[H(A)Q]-\mathbb E[H(A)]\,\mathbb E[Q]\bigr|
-\]
-is at most the clip error in $Q$, plus the sum of tails $\sum_j\mathbb E[Q_j^2\mathbf 1_{|Q_j|>K}]$, plus $K\mathbb E|H(A^{(K)})-H_m|$, plus the difference between $\mathbb E[H_m]\,\mathbb E[Q^{(K)}]$ and $\mathbb E[H(A)]\,\mathbb E[Q]$. The last difference tends to $0$ because $\mathbb E[H_m]\to\mathbb E[H(A^{(K)})]\to\mathbb E[H(A)]$ and $\mathbb E[Q^{(K)}]\to\mathbb E[Q]$, with $|H_m|\le B$. With $K$ held fixed, $K\mathbb E|H(A^{(K)})-H_m|\to0$ as $m\to\infty$. Then send $K\to\infty$: the clip error in $Q$ and the sum of tails both tend to $0$. The square identity uses the factored bound above in place of the sum of tails, and $K^2$ in place of $K$ on the dyadic step, which still tends to $0$ for each fixed $K$. Thus if $X$ is centred then $\mathbb E[f'(A)X]=0$, while $\mathbb E[f''(A)X^2]=\mathbb E[f''(A)]\,\mathbb E[X^2]$, and the Gaussian copy, realised as its own quantile, contributes the same quadratic expectation. The difference of the expectations of $f$ is at most the sum of the expected remainders. On $|x|\le\varepsilon$ the remainder is at most $(M\varepsilon/6)x^2$. On $|x|>\varepsilon$ it is at most $B x^2$. Summing on $k$, the pieces that carry a factor $\varepsilon$ contribute at most $M\varepsilon/3$, since both arrays have total variance $1$. The pieces that carry the indicator of $\{|X_{n,k}|>\varepsilon\}$ tend to $0$ by the stated Lindeberg hypothesis; values exactly equal to $\varepsilon$ were assigned to the small-increment part.
+Step~3 is done. In particular, if $X$ is centred then $\mathbb E[f'(A)X]=0$, while $\mathbb E[f''(A)X^2]=\mathbb E[f''(A)]\,\mathbb E[X^2]$. The Gaussian copy, realised as its own quantile, gives the same two answers.
 
-\emph{The Gaussian pieces.} First let the largest variance tend to $0$. For every $\eta>0$,
+\emph{Step 4: each swap costs only remainders.} Fix $k$, write $A=A_{n,k}$, and subtract the expansion of Step~2 at $x=\xi_{n,k}$ from the one at $x=X_{n,k}$. The terms $f(A)$ cancel. By Step~3 the linear terms both have expectation $0$, and the quadratic terms both have expectation $\tfrac12\mathbb E[f''(A)]\,\sigma_{n,k}^2$. What is left is
 \[
-\sigma_{n,k}^2=\mathbb E[X^2\mathbf 1_{|X|\le\eta}]+\mathbb E[X^2\mathbf 1_{|X|>\eta}]\le\eta^2+\mathbb E[X^2\mathbf 1_{|X|>\eta}],
+ \mathbb E[f(A+X_{n,k})]-\mathbb E[f(A+\xi_{n,k})]
+ =\mathbb E[R_A(X_{n,k})]-\mathbb E[R_A(\xi_{n,k})].
 \]
-so $\limsup_n\max_k\sigma_{n,k}^2\le\eta^2$, because the Lindeberg sum at height $\eta$ tends to $0$ and therefore so does its largest term. Since $\eta>0$ is arbitrary, $\max_k\sigma_{n,k}^2\to0$. A normal of variance $\sigma^2$ has fourth moment $\mathbb E[\xi^4]=3\sigma^4$, by two integrations by parts using $\phi'(x)=-x\phi(x)$. With the $\varepsilon>0$ of the remainder split held fixed,
+
+\emph{Step 5: split each remainder at $\varepsilon$.} Fix $\varepsilon>0$. On $|x|\le\varepsilon$, the first bound of Step~2 gives $|R_A(x)|\le M|x|^3/6\le(M\varepsilon/6)x^2$. On $|x|>\varepsilon$, the second gives $|R_A(x)|\le Bx^2$. Values exactly equal to $\varepsilon$ go to the small part. So
+\[
+ |\mathbb E[R_A(X_{n,k})]|\le\frac{M\varepsilon}6\,\sigma_{n,k}^2+B\,\mathbb E\bigl[X_{n,k}^2\mathbf 1_{|X_{n,k}|>\varepsilon}\bigr],
+\]
+and the same with $\xi_{n,k}$ in place of $X_{n,k}$. Add over $k$ and use Step~1. Both arrays have total variance $1$, so the pieces that carry a factor $\varepsilon$ contribute at most $M\varepsilon/6+M\varepsilon/6=M\varepsilon/3$:
+\[
+ \bigl|\mathbb E[f(S_n)]-\mathbb E[f(Z)]\bigr|
+ \le\frac{M\varepsilon}3
+ +B\sum_k\mathbb E\bigl[X_{n,k}^2\mathbf 1_{|X_{n,k}|>\varepsilon}\bigr]
+ +B\sum_k\mathbb E\bigl[\xi_{n,k}^2\mathbf 1_{|\xi_{n,k}|>\varepsilon}\bigr].
+\]
+The middle sum tends to $0$ by the stated Lindeberg hypothesis. Step~6 shows that the last sum does too.
+
+\emph{Step 6: the normals pass the same test.} First, the largest variance tends to $0$. For every $\eta>0$, split $X=X_{n,k}$ at height $\eta$:
+\[
+\sigma_{n,k}^2=\mathbb E[X^2\mathbf 1_{|X|\le\eta}]+\mathbb E[X^2\mathbf 1_{|X|>\eta}]\le\eta^2+\mathbb E[X^2\mathbf 1_{|X|>\eta}].
+\]
+The Lindeberg sum at height $\eta$ tends to $0$, and therefore so does its largest term. So $\limsup_n\max_k\sigma_{n,k}^2\le\eta^2$. Since $\eta>0$ is arbitrary, $\max_k\sigma_{n,k}^2\to0$.
+
+Next, a fourth moment. Two integrations by parts, each using $\phi'(x)=-x\phi(x)$, give $\int x^4\phi=3\int x^2\phi=3$. So a normal of variance $\sigma^2$ has $\mathbb E[\xi^4]=3\sigma^4$. On $\{|\xi|>\varepsilon\}$ one has $\xi^2\le\xi^4/\varepsilon^2$. With the $\varepsilon>0$ of Step~5 held fixed,
 \[
 \sum_k\mathbb E[\xi_{n,k}^2\mathbf 1_{|\xi_{n,k}|>\varepsilon}]
 \le\frac1{\varepsilon^2}\sum_k\mathbb E[\xi_{n,k}^4]
@@ -548,7 +613,11 @@ so $\limsup_n\max_k\sigma_{n,k}^2\le\eta^2$, because the Lindeberg sum at height
 \]
 where the last step uses $\max_k\sigma_{n,k}^2\to0$ and $\sum_k\sigma_{n,k}^2=1$.
 
-The limsup of the difference of expectations is therefore at most a constant times $\varepsilon$. Let $\varepsilon\downarrow0$.
+\emph{Step 7: finish.} By Steps~5 and~6,
+\[
+ \limsup_{n\to\infty}\bigl|\mathbb E[f(S_n)]-\mathbb E[f(Z)]\bigr|\le\frac{M\varepsilon}3 .
+\]
+The left side does not depend on $\varepsilon$. Let $\varepsilon\downarrow0$. So $\mathbb E[f(S_n)]\to\mathbb E[f(Z)]$ for every test function $f$ of the theorem, which is what was to be shown.
 \end{proof}
 
 For copies of one law, the Lindeberg condition holds as soon as the variance is finite. Dividing by $\sqrt n$ makes every summand small. Notice what is \emph{not} needed: no third moment, no fourth moment.
