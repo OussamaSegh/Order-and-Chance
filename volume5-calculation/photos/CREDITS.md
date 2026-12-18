@@ -53,3 +53,9 @@ Fetched from Wikimedia Commons. Files taller than 900 pixels were scaled down to
 | File | What it is | Licence | Pixels | SHA256 |
 | --- | --- | --- | --- | --- |
 | `macmahon.jpg` | Percy Alexander MacMahon (1854–1929). Photographer and date unknown. Public domain, via Wikimedia Commons. [File:Percy MacMahon.jpg](https://commons.wikimedia.org/wiki/File:Percy_MacMahon.jpg). | Public domain (PD-US) | 188×235 | `3378e4f40fb6ae11ee3f34b6b0e84b1be9cbe85cfbf4753f3a86ed8169e37cf2` |
+
+Added in the fourth review, 18 December 2026. A byte-for-byte copy of a portrait already credited in Volume 8; no pixels edited.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `hbohr.jpg` | Harald Bohr (1887–1951), left, with L. E. J. Brouwer, Zürich, 7 September 1932. Photograph by Johannes Meiner (died 1941), cropped on Commons from ETH-Bibliothek Portr_10680-FL; TIFF saved as JPEG. [File:Bohr Brouwer Zurich1932.tif](https://commons.wikimedia.org/wiki/File:Bohr_Brouwer_Zurich1932.tif). Copied from `volume8-analysis/photos/`. Chapter on the Gamma function, beside the Bohr–Mollerup theorem. | Public domain (PD-old) | 264×325 | `c54604d9a386e82c003fadcdf64ae684e0745016f9640dae5ed70875f842f4e5` |
