@@ -38,3 +38,9 @@ The files below were fetched from Wikimedia Commons on 6 December 2026 (Commons 
 | `dickman.jpg` | Karl Dickman (1861–1947). Studio portrait, Svenskt Porträttarkiv. | [File:Karl_Dickman.jpg](https://commons.wikimedia.org/wiki/File:Karl_Dickman.jpg) | CC BY-SA 4.0 | 500×656 | `8ddc5a86590bffeea03582b3b7216c24d373aa7fa0330b37e246f4634fb0080b` |
 
 No free photograph was found for Klaus Roth, Aurel Wintner, Albert Ingham or Patrick X. Gallagher.
+
+## Added in the fourth review, 18 December 2026
+
+| File | What it is | Source | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- | --- |
+| `furstenberg.jpg` | Hillel Furstenberg (born 1935). Photograph by Yosef Adest. Copied from `volume11-randomness/photos/furstenberg.jpg` (2830×3612, already 72 dpi) and scaled down to 1100 pixels tall with PIL (Lanczos, JPEG quality 90, 72 dpi) to keep the file under 1 MB; no other edits. Chapter 12, beside the Szemerédi–Furstenberg–Gowers history. | [File:Professor_Hillel_Furstenberg_Cropped.jpg](https://commons.wikimedia.org/wiki/File:Professor_Hillel_Furstenberg_Cropped.jpg) | CC BY-SA 4.0 | 862×1100 | `a5a9e5d85e739235826bd9d93544d7a3289d1ebbfd86e27b8d65a37dc7d1c290` |

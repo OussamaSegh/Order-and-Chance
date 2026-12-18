@@ -36,7 +36,7 @@ SCOPE = {
         # Reread 2026-11-11 for removal of the unused Shannon source line (V4R2-05). Labels unchanged.
         # 2026-11-11: ex:ballsbins appended. Earlier claim labels unchanged.
         # The new statement was checked in this preparation. Not an independent sign-off.
-        "sha": "e78c1ecc491c636c607fa656542ff312026b97d6",
+        "sha": "4d008fecd77a357b77f0e6a596a301b58de30b63",
         "claims": "lem:hoeffding thm:hoeffding thm:kolmogorov thm:bc thm:sllnbound thm:weierstrass".split(),
         "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins c04:ex:bernsteinV c04:ex:cosh c04:ex:blocks c04:ex:capset".split(),
     },

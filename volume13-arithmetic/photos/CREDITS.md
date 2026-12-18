@@ -42,3 +42,10 @@ Copies of portraits already used in other volumes, byte for byte. The source vol
 
   | `gauss.jpg` | Carl Friedrich Gauss (1777–1855). Portrait by Christian Albrecht Jensen, 1840. 706×900. | Public domain | `5c665924edf1f54c3fac2a987f0da27bbf3e7a834f8674f7317c18fc65116f18` | (row from `volume5-calculation`, same file)
 
+
+## Added in the fourth review, 18 December 2026
+
+| File | What it is | Source | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- | --- |
+| `euler.jpg` | Leonhard Euler (1707–1783). Portrait by Jakob Emanuel Handmann, 1753, Kunstmuseum Basel. Chapter 3 (number fields), beside Euler's 1770 argument for $x^3+y^3=z^3$. | copied from volume6-crossroads/photos (see its CREDITS.md) | Public domain | 696×900 | `8cf8672f45157d315c862e5c15b23398db9c11277a2554355c7344da25fa6dec` |
+| `riemann.jpg` | Bernhard Riemann (1826–1866). Photograph, 1863. Chapter on Tate's thesis, beside the 1859 functional-equation history (John Tate's own photograph is GFDL-only, see above). | copied from volume6-crossroads/photos (see its CREDITS.md) | Public domain | 824×900 | `46a0dca7a7dd957b44d8843517f464ba1e19a3ffd4b395a1c7f20f8c9765835e` |

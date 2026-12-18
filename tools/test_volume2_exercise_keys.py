@@ -122,7 +122,7 @@ class TestVolume2ExerciseKeys(unittest.TestCase):
         self.assertNotIn(r"\zeta'(2)", gcd_solution)
         self.assertNotIn("later characters chapter",
                          section(chapter5, "exercise", "pb:gcdmean"))
-        self.assertIn(r"Problem~\ref{pb:gcdmean}", fib_solution)
+        self.assertIn(r"Exercise~\ref{pb:gcdmean}", fib_solution)
 
         # A finite, independent sanity check is not a general proof.
         fib = [0, 1]
