@@ -111,3 +111,9 @@ Fetched from Wikimedia Commons. Files taller than 900 pixels were scaled down to
 
 
 The portrait of Alfréd Haar was removed on 6 December 2026: its Commons page gives no photographer and no date, which does not meet the series rule for clear rights.
+
+Added in the fourth review, 18 December 2026. A byte-for-byte copy of a portrait already credited in Volume 5; no pixels edited.
+
+| File | What it is | Licence | Pixels | SHA256 |
+| --- | --- | --- | --- | --- |
+| `maclaurin.jpg` | Colin Maclaurin (1698–1746). Stipple engraving by S. Freeman. Copied from `volume5-calculation/photos/`. Public domain, via Wikimedia Commons. [File:Maclaurin Colin engraving.jpg](https://commons.wikimedia.org/wiki/File:Maclaurin_Colin_engraving.jpg). Appendix on plane curves, beside Cramer's paradox. | Public domain | 456×569 | `796319af6fda83558d25840b6e6e15e1c9e75f6868940e5527b0daadfe06eb3d` |
