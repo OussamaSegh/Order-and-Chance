@@ -18,7 +18,7 @@ PINS = {
         # 2026-11-11: Goodman part (b) denominator corrected from 6 to 8. Not an independent sign-off.
         # 2026-11-20: series review V4-012 and V4-013. Labels unchanged. Not a new sign-off.
         # 2026-11-27: the geometric second moment is divided by 1-r. Labels unchanged. Not a new sign-off.
-        "sha": "a820bb7b99c075dc0f6b935000dcfc46cb3da5ef",
+        "sha": "035a4ffcdddf88d59a81691693e58f109a9eef78",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
         "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
