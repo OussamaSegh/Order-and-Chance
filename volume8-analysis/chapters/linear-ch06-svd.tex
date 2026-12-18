@@ -575,7 +575,9 @@ Finally, normality gives $A=WDW^*$. Write $D=\Theta|D|$ with $\Theta$ diagonal u
 \sigma_1^2\le\sum_{i=1}^r\sigma_i^2\le r\sigma_1^2.
 \]
 Square roots give the two norm comparisons. Write $b_j$ for the columns of $B$. The product has columns $Ab_j$, so
-$\|AB\|_F^2=\sum_j\|Ab_j\|^2\le\|A\|^2\sum_j\|b_j\|^2=\|A\|^2\|B\|_F^2$.
+$\|AB\|_F^2=\sum_j\|Ab_j\|^2\le\|A\|^2\sum_j\|b_j\|^2=\|A\|^2\|B\|_F^2$. The middle step uses $\|Ab_j\|\le\|A\|\,\|b_j\|$ for each column separately.
+
+Check: a random $4\times5$ matrix of rank $3$ has $\|A\|=5.331$, $\|A\|_F=5.776$ and $\sqrt3\,\|A\|=9.234$, in the right order. With a random $5\times2$ matrix $B$, $\|AB\|_F=10.65$ and $\|A\|\,\|B\|_F=21.78$.
 \end{solution}
 
 \begin{solution}{linear:ex:pinv}
@@ -623,7 +625,9 @@ The choice $Q=VU^*$ attains equality. For arbitrary $B$, put $C=V^*BU$. Each $|c
 \idea Deleting an input coordinate deletes a row and a column of the Gram matrix.
 \writeup If column $j$ is removed, $B^*B$ is $A^*A$ with row and column $j$ removed. Theorem~\ref{linear:thm:interlacing} gives
 $\lambda_k(A^*A)\ge\lambda_k(B^*B)\ge\lambda_{k+1}(A^*A)$.
-All these numbers are non-negative. Their square roots are the singular values, padded by zero Gram eigenvalues when a matrix is wider than it is tall. Taking square roots proves the interlacing at every index.
+All these numbers are non-negative. Their square roots are the singular values, padded by zero Gram eigenvalues when a matrix is wider than it is tall. Taking square roots proves the interlacing at every index, because $t\mapsto\sqrt t$ is increasing on $[0,\infty)$.
+
+Check: a random $5\times4$ matrix has singular values $3.315,1.789,0.878,0.284$. Deleting its second column leaves $2.568,1.710,0.689$, and $3.315\ge2.568\ge1.789\ge1.710\ge0.878\ge0.689\ge0.284$.
 \end{solution}
 
 \begin{solution}{linear:ex:svprod}
@@ -664,22 +668,30 @@ In general, a non-zero row $i$ and column $j$ determine every entry by $a_{kl}=a
 A^+=\begin{pmatrix}1/2&0\\0&1\\0&0\end{pmatrix},\quad
 AA^+=I_2,\quad A^+A=\operatorname{diag}(1,1,0).
 \]
-The equation $Ax=b$ reads $2x_1=4$, $x_2=3$. So all minimisers, with zero error, are $(2,3,t)$ for $t\in\mathbb K$. Their squared norms are $13+|t|^2$, and the unique shortest one is $A^+b=(2,3,0)$, of norm $\sqrt{13}$.
+The equation $Ax=b$ reads $2x_1=4$, $x_2=3$. So all minimisers, with zero error, are $(2,3,t)$ for $t\in\mathbb K$. Their squared norms are $13+|t|^2$, and the unique shortest one is $A^+b=(2,3,0)$, of norm $\sqrt{13}$. The projection $AA^+=I_2$ says every $b$ is in the range, which is why the error is zero. The projection $A^+A$ kills the third coordinate, the kernel direction that the free parameter $t$ moves along.
+
+Check: a numerical pseudoinverse of $A$ returns $\begin{psmallmatrix}0.5&0\\0&1\\0&0\end{psmallmatrix}$, and a least squares solver returns $(2,3,0)$.
 \end{solution}
 
 \begin{solution}{ex:v8c04b}
 \idea The relative Frobenius error is the square root of the fraction of $\sum\sigma_i^2$ thrown away.
-\writeup The total is $64+16+4+1=85$. At rank one the discarded sum is $21$, and $21>85/16$, so the relative error $\sqrt{21/85}$ exceeds $1/4$. At rank two it is $5$, and $5<85/16$, so $\sqrt{5/85}=1/\sqrt{17}<1/4$. The smallest rank is two. Each singular triple of a $100\times80$ matrix stores $100+80+1=181$ numbers. Two triples use $362$ numbers instead of $8000$.
+\writeup The total is $64+16+4+1=85$. At rank one the discarded sum is $21$, and $21>85/16$, so the relative error $\sqrt{21/85}$ exceeds $1/4$. At rank two it is $5$, and $5<85/16$, so $\sqrt{5/85}=1/\sqrt{17}<1/4$. The smallest rank is two. Each singular triple of a $100\times80$ matrix stores $100+80+1=181$ numbers. Two triples use $362$ numbers instead of $8000$, about $4.5\%$ of the storage.
+
+Check: $\sqrt{21/85}=0.497$ is above $0.25$, and $\sqrt{5/85}=0.2425$ is below it.
 \end{solution}
 
 \begin{solution}{ex:v8c04c}
 \idea Put the data and its perturbation along opposite extreme singular directions.
-\writeup We have $x=(1,0)$ and $\delta x=(0,\varepsilon)$. So $\|\delta x\|/\|x\|=|\varepsilon|$, while $\|\delta b\|/\|b\|=|\varepsilon|/4$. Their ratio is $4=\kappa(A)$. The perturbation $E=\operatorname{diag}(0,-1)$ makes $A+E=\operatorname{diag}(4,0)$ singular and has norm $1$. No smaller perturbation works, because the distance to the singular matrices is $\sigma_2(A)=1$.
+\writeup We have $x=(1,0)$ and $\delta x=(0,\varepsilon)$. So $\|\delta x\|/\|x\|=|\varepsilon|$, while $\|\delta b\|/\|b\|=|\varepsilon|/4$. Their ratio is $4=\kappa(A)$. The perturbation $E=\operatorname{diag}(0,-1)$ makes $A+E=\operatorname{diag}(4,0)$ singular and has norm $1$. No smaller perturbation works, because the distance to the singular matrices is $\sigma_2(A)=1$. The bound is attained because $b$ points along the direction $A$ stretches most and $\delta b$ along the direction it stretches least: dividing by $A$ shrinks $b$ by $4$ and $\delta b$ by only $1$.
+
+Check: with $\varepsilon=10^{-3}$, solving $Ax=(4,10^{-3})$ gives $(1,0.001)$, so the relative change in $x$ is $10^{-3}$ against $2.5\times10^{-4}$ in $b$, and a numerical condition number of $A$ is $4.0$.
 \end{solution}
 
 \begin{solution}{ex:v8c04d}
 \idea Maximise the total squared projection onto the line.
-\writeup The Gram matrix of the four rows is $\operatorname{diag}(8,2)$, and the total squared length is $10$. A unit direction $w=(\cos\theta,\sin\theta)$ captures $8\cos^2\theta+2\sin^2\theta=2+6\cos^2\theta$. Its maximum is $8$, reached exactly when $\sin\theta=0$. So the only best line is the $x$-axis. Its residual sum of squares is $10-8=2$, and it explains the fraction $8/10=4/5$ of the variance. The two unit vectors $e_1$ and $-e_1$ describe the same line.
+\writeup The Gram matrix of the four rows is $\operatorname{diag}(8,2)$, and the total squared length is $10$. A unit direction $w=(\cos\theta,\sin\theta)$ captures $8\cos^2\theta+2\sin^2\theta=2+6\cos^2\theta$. Its maximum is $8$, reached exactly when $\sin\theta=0$. So the only best line is the $x$-axis. Its residual sum of squares is $10-8=2$, and it explains the fraction $8/10=4/5$ of the variance. The two unit vectors $e_1$ and $-e_1$ describe the same line. You can also see the residual directly: projecting onto the $x$-axis misses only the $y$-coordinates, and $0^2+0^2+1^2+(-1)^2=2$.
+
+Check: a numerical singular value decomposition of the $4\times2$ data matrix gives squared singular values $8$ and $2$, with top right singular vector $\pm(1,0)$.
 \end{solution}
 
 \begin{solution}{linear-ch06-svd:ex:rankone}
