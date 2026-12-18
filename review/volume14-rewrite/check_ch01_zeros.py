@@ -26,7 +26,7 @@ from common import primes_upto
 # opening: primes in ]1e8, 1e8 + 1e8^0.76]
 x = 10**8; h = int(x ** 0.76)
 check("h = floor(x^0.76)", h, 1202264, 0)
-check("primes in ]x,x+h]", int(primepi(x + h) - primepi(x)), 65212, 0)
+check("primes in (x,x+h]", int(primepi(x + h) - primepi(x)), 65212, 0)
 check("h/log x", h / math.log(x), 65267, 0.5)
 # layer cake example
 xs = 1e4; bs = [0.5, 0.7, 0.9]
