@@ -23,7 +23,7 @@ SOURCES = {
         # 2026-11-20: series review V4-002, V4-014, V4-022. Labels unchanged. Not a new sign-off.
         # Second review the same day: the sector formula covers a general angle. Not a new sign-off.
         # 2026-11-27: Gaussian boundary, opening-run ties, simplex integral, and the stick. Labels unchanged. Not a new sign-off.
-        "4fea83e39ebb183d534ddeb50b5c07acbcc2083a",
+        "dd30045de25f60295fa11d2dab237b6eb69f35b0",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
