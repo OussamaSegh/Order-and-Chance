@@ -111,6 +111,7 @@ Fetched from Wikimedia Commons. Files taller than 900 pixels were scaled down to
 
 
 The portrait of Alfréd Haar was removed on 6 December 2026: its Commons page gives no photographer and no date, which does not meet the series rule for clear rights.
+
 Added in the fourth review, 18 December 2026. A byte-for-byte copy of a portrait already credited in Volume 5; no pixels edited.
 
 | File | What it is | Licence | Pixels | SHA256 |
