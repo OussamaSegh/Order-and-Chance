@@ -25,7 +25,8 @@ SOURCE = Path(__file__).resolve().parents[1] / "volume4-chance" / "chapters" / "
 # Labels unchanged. Not a new sign-off.
 # 2026-11-28 round 6: subadditivity bounds the union of the covering cubes by the sum of their masses.
 # Labels unchanged. Not a new sign-off.
-BLOB = "934077c391ac82466b2000911a6b164026dc15e7"
+# 2026-12-18 fifth review: Stages 5 and 8 of the existence proof split into short parts; the restart proof gets a plan and numbered steps. Labels unchanged. Not a new sign-off.
+BLOB = "2dbf467b8c9c6966bcc1ac57e62aca4b6e0c04af"
 PROOFS = """prop:bmgauss lem:levylevel thm:levy prop:scaling lem:squares
 thm:qv thm:dyadicito thm:pwz prop:bmmart prop:restart
 thm:reflection prop:bmsquare""".split()
