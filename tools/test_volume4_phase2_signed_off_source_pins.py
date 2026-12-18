@@ -37,7 +37,7 @@ PINS = {
         # The new statement was checked in this preparation. Not an independent sign-off.
         # 2026-11-20: series review V4-011. Labels unchanged. Not a new sign-off.
         # 2026-11-27: W(k,2) is an integer, so it jumps past floor(x). Labels unchanged. Not a new sign-off.
-        "sha": "26c97a75603e7d2e70b5b20843c23aaecdb777b0",
+        "sha": "a0964f9227fd3d6036f219a8293e24752c84bb15",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },

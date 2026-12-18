@@ -33,7 +33,9 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch06-clt
 # Not a new sign-off.
 # 2026-12-18 fifth review: the Gaussian-vector proof is split into seven labelled steps; the inversion proof gets a plan.
 # Labels unchanged. Not a new sign-off.
-SHA="1a795b7e3d4442a8b6a20c9cc7352752b507a91a"
+# 2026-12-18 fifth review: the Lindeberg proof is split into seven labelled steps.
+# Labels unchanged. Not a new sign-off.
+SHA="dc247f7f81f6f75b9c20a453e90306f4b5d6457c"
 PROOFS="prop:modes prop:cdf thm:slln4 thm:gc lem:diffint prop:cfexamples thm:cfconv thm:inversion lem:normalsum thm:lindeberg cor:clt thm:local prop:cyclebern thm:gaussvec".split()
 EX="ex:slutsky ex:confidence ex:delta ex:cauchyclt ex:poissonhalf ex:returns ex:thirdmoment ex:cyclesclt c06:ex:sixes c06:ex:uniformcf c06:ex:localp".split()
 
