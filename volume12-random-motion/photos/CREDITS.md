@@ -49,3 +49,9 @@ Still without a free photo: Girsanov, Hiroshi Tanaka, Marchenko, Nash-Williams, 
 
 
 The portrait of Alfréd Haar was removed on 6 December 2026: its Commons page gives no photographer and no date, which does not meet the series rule for clear rights.
+
+Added in the fourth review, 18 December 2026. A byte-for-byte copy of a portrait already credited in Volume 6; no pixels edited. The share-alike term applies to this photograph, not to the text of the book.
+
+| File | What it is | Licence | Pixels | Source | SHA256 |
+| --- | --- | --- | --- | --- | --- |
+| `selberg.jpg` | Atle Selberg (1917–2007). Photograph by Konrad Jacobs, Mathematisches Forschungsinstitut Oberwolfach, photo 3792. [File:Atle Selberg.jpg](https://commons.wikimedia.org/wiki/File:Atle_Selberg.jpg). Chapter on the circular unitary ensemble, beside Selberg's 1946 theorem. | [CC BY-SA 2.0 DE](https://creativecommons.org/licenses/by-sa/2.0/de/deed.en) | 273×400 | copied from `volume6-crossroads/photos/` | `9a4ca4fb55762ae023c8f39a3275cf8aebfa457c3a7a10a52f8e725d2664e7c4` |
