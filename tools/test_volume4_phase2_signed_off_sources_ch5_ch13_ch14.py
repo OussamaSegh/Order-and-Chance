@@ -30,7 +30,7 @@ SOURCES = {
     "ch05-geometric.tex": (
         # 2026-11-20: series review V4-015. Labels unchanged. Not a new sign-off.
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
-        "111085f099ba51f77777c2b39dc9a0737cbf8689",
+        "7f6b87e05c742e2ed4431427b043bdd174bc030f",
         "thm:bertrand thm:buffon",
         "",
     ),
