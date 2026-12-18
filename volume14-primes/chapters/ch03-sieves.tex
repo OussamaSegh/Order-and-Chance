@@ -92,11 +92,25 @@ Let $P'$ be squarefree, $g$ multiplicative with $0\le g(p)\le1$ for $p\mid P'$, 
 \]
 \end{lemma}
 \begin{proof}
-For $n\mid P'$ let $w(n)=\prod_{p\mid n}g(p)\prod_{p\mid P'/n}(1-g(p))\ge0$: the probability that the random set of primes, each $p\mid P'$ chosen independently with probability $g(p)$, has product $n$. For $d\mid P'$, $\sum_{d\mid n\mid P'}w(n)=g(d)$, since the primes outside $d$ contribute $\prod(g(p)+1-g(p))=1$. Hence
+The idea is to average Lemma~\ref{lem:bonf} over a random divisor of $P'$. Choose each prime $p\mid P'$ independently, with probability $g(p)$, and let $n$ be the product of the primes chosen. So $n$ is a random divisor of $P'$, and it equals a given $n\mid P'$ with probability
 \[
-\sum_{\substack{d\mid P'\\\omega(d)\le r}}\mu(d)g(d)-V'=\sum_{n\mid P'}w(n)E_r(n),
+w(n)=\prod_{p\mid n}g(p)\prod_{p\mid P'/n}\bigl(1-g(p)\bigr)\ge0.
 \]
-as $V'=w(1)$. By Lemma~\ref{lem:bonf} its absolute value is at most $\sum_nw(n)\#\{d\mid n:\omega(d)=r+1\}=\sum_{d\mid P',\,\omega(d)=r+1}g(d)$. Finally, expanding $G'^m$ produces each $g(d)$ with $d\mid P'$, $\omega(d)=m$, exactly $m!$ times, and other non-negative terms.
+Two values of $w$ are easy. No prime is chosen with probability $w(1)=V'$. And for $d\mid P'$, the chance that every prime of $d$ is chosen is $g(d)$, whatever happens to the other primes:
+\[
+\sum_{d\mid n\mid P'}w(n)=g(d).
+\]
+(In the sum, each prime $p$ outside $d$ contributes the factor $g(p)+(1-g(p))=1$.)
+
+Now average the error $E_r(n)$ of Lemma~\ref{lem:bonf}. By definition $E_r(n)=\sum_{d\mid n,\,\omega(d)\le r}\mu(d)-\mathbf 1_{n=1}$. Multiply by $w(n)$, sum over $n\mid P'$, and swap the order of summation in the first part:
+\[
+\sum_{n\mid P'}w(n)E_r(n)=\sum_{\substack{d\mid P'\\\omega(d)\le r}}\mu(d)\sum_{d\mid n\mid P'}w(n)-w(1)=\sum_{\substack{d\mid P'\\\omega(d)\le r}}\mu(d)g(d)-V'.
+\]
+So the left side of the lemma is an average of the errors $E_r(n)$. Lemma~\ref{lem:bonf} bounds each $|E_r(n)|$ by the number of $d\mid n$ with $\omega(d)=r+1$. Average that count in the same way:
+\[
+\Bigl|\sum_{n\mid P'}w(n)E_r(n)\Bigr|\le\sum_{n\mid P'}w(n)\,\#\{d\mid n:\omega(d)=r+1\}=\sum_{\substack{d\mid P'\\\omega(d)=r+1}}g(d).
+\]
+That is the first inequality. For the second, put $m=r+1$ and expand $G'^m=\bigl(\sum_{p\mid P'}g(p)\bigr)^m$ as a sum over ordered lists of $m$ primes. A list of $m$ different primes with product $d$ contributes $g(d)$, and each such $d$ comes from $m!$ orderings. The lists with a repeated prime add more non-negative terms. So $m!\sum_{\omega(d)=m}g(d)\le G'^m$, which is the second inequality.
 \end{proof}
 
 Now sift by all primes up to $z$ at once. When $g(p)\approx\frac\kappa p$, the sum $G'=\sum_{p\le z}g(p)$ is about $\kappa\log\log z$. The error $\frac{G'^{r+1}}{(r+1)!}$ beats the main term $V'\approx(\log z)^{-\kappa}$ only when $r$ is a large multiple of $\log\log z$. Then the divisors kept go up to $z^r=z^{C\log\log z}$, and each brings a remainder. This is Brun's \emph{pure sieve}. It works, but only for $z$ as small as $x^{1/(C\log\log x)}$.
@@ -156,59 +170,120 @@ with $|\theta|\le1$, $|\theta'|\le1$.
 So the sieve gives the expected answer, with a relative error decaying exponentially in $s=\frac{\log D}{\log z}$, as long as the remainders $r_d$ are small on average up to the level $D$.
 
 \begin{proof}
-\emph{Constants.} By Mertens (Volume~6, Theorem~1.5) there is an absolute $B\ge1$ with $\sum_{w<p\le w'}\frac1p\le\log\frac{\log w'}{\log w}+B$ for $2\le w\le w'$, and $\sum_{p\le4}\frac1p\le B$. For $0\le g\le1-\frac1K$ we have $\log\frac1{1-g}\le2g\log K$, because $\frac1g\log\frac1{1-g}$ increases with $g$ and equals $\frac{\log K}{1-1/K}\le2\log K$ at $g=1-\frac1K$. Let $G=2\kappa B$ and $v=K^{-2G}$.
+The plan is Brun's. Cut the primes up to $z$ into ranges, and truncate Legendre's sum separately in each range with Lemma~\ref{lem:bonf}. That gives an upper and a lower sieve, each a sum over divisors $d$. Then check three things: the divisors used are all below $D$; the main terms are close to $XV(z)$ when $s$ is large; and small $s$ follows from large $s$. The proof has six steps.
 
-\emph{Ranges.} Let $z_j=z^{2^{-j}}$ and $P_j=\prod p$ over the $p\mid P(z)$ with $z_{j+1}<p\le z_j$, for $j\ge0$. Only finitely many $P_j$ differ from $1$, and $P(z)=\prod_jP_j$. Then
+\emph{Step 1: two facts about the constants.} By Mertens (Volume~6, Theorem~1.5) there is an absolute constant $B\ge1$ such that
 \[
-G_j=\sum_{p\mid P_j}g(p)\le\kappa\sum_{z_{j+1}<p\le z_j}\frac1p\le G,\qquad V_j=\prod_{p\mid P_j}(1-g(p))\ge e^{-2G_j\log K}\ge v.
+\sum_{w<p\le w'}\frac1p\le\log\frac{\log w'}{\log w}+B\quad(2\le w\le w'),\qquad\sum_{p\le4}\frac1p\le B.
 \]
-The sum is over $z_{j+1}<p\le z_{j+1}^2$, which is at most $\log2+B\le2B$ when $z_{j+1}\ge2$, and at most $B$ otherwise. So $G_j\le2\kappa B=G$.
+The second fact turns a product $\prod(1-g(p))$ into a sum. If $0\le g\le1-\frac1K$, then
+\[
+\log\frac1{1-g}\le2g\log K.
+\]
+To see it, note that $\frac1g\log\frac1{1-g}=1+\frac g2+\frac{g^2}3+\cdots$ increases with $g$. At the largest allowed value $g=1-\frac1K$ it equals $\frac{\log K}{1-1/K}$, and that is at most $2\log K$ because $K\ge2$. For $K=2$ the two sides are equal. We fix two numbers that depend only on $\kappa$ and $K$:
+\[
+G=2\kappa B,\qquad v=K^{-2G}.
+\]
+Step~2 shows that $G$ bounds the sum of $g(p)$ over one range and that $v$ bounds the survival product of one range from below.
 
-\emph{The two inequalities.} Let $r_j$ be even integers, chosen below. For a positive integer $n$ let $a_j(n)=\mathbf 1_{(n,P_j)=1}$ and
+\emph{Step 2: the ranges.} Let $z_j=z^{2^{-j}}$, so $z_0=z$, $z_1=\sqrt z$, $z_2=z^{1/4}$, and so on. Let $P_j$ be the product of the primes $p\mid P(z)$ with $z_{j+1}<p\le z_j$. Since $z_j\to1$, only finitely many $P_j$ differ from $1$, and $P(z)=\prod_jP_j$. Put
+\[
+G_j=\sum_{p\mid P_j}g(p),\qquad V_j=\prod_{p\mid P_j}\bigl(1-g(p)\bigr),
+\]
+so that $V(z)=\prod_jV_j$. We claim $G_j\le G$ and $V_j\ge v$.
+
+For $G_j$, use $g(p)\le\frac\kappa p$. The primes of $P_j$ lie in $]z_{j+1},z_{j+1}^2]$, because $z_j=z_{j+1}^2$. If $z_{j+1}\ge2$, the first fact of Step~1 bounds $\sum1/p$ over this range by $\log2+B\le2B$. If $z_{j+1}<2$, the range lies inside $[2,4[$ and the sum is at most $B$. Either way $G_j\le2\kappa B=G$. For $V_j$, the second fact of Step~1 gives
+\[
+V_j=\exp\Bigl(-\sum_{p\mid P_j}\log\frac1{1-g(p)}\Bigr)\ge\exp(-2G_j\log K)\ge K^{-2G}=v.
+\]
+
+\emph{Step 3: the upper and lower sieves.} Let $r_0,r_1,r_2,\dots$ be even integers, chosen in Step~4. For a positive integer $n$ set $a_j(n)=\mathbf 1_{(n,P_j)=1}$, and truncate Legendre's sum for $(n,P_j)$ at $r_j$ and at $r_j-1$:
 \[
 u_j(n)=\sum_{\substack{d\mid(n,P_j)\\\omega(d)\le r_j}}\mu(d),\qquad\ell_j(n)=\sum_{\substack{d\mid(n,P_j)\\\omega(d)\le r_j-1}}\mu(d).
 \]
-By Lemma~\ref{lem:bonf}, applied to $(n,P_j)$ with $r_j$ even and with $r_j-1$ odd, $u_j\ge a_j\ge\ell_j$, and $u_j-\ell_j=\#\{d\mid(n,P_j):\omega(d)=r_j\}\ge0$. Since $\mathbf 1_{(n,P(z))=1}=\prod_ja_j(n)$, Lemma~\ref{lem:prodineq} gives
+Lemma~\ref{lem:bonf}, applied to $(n,P_j)$ with the even cut $r_j$ and the odd cut $r_j-1$, gives $u_j\ge a_j\ge\ell_j$. The difference $u_j-\ell_j$ is the top layer, the sum of $\mu(d)$ over $d\mid(n,P_j)$ with $\omega(d)=r_j$. As $r_j$ is even, each such $\mu(d)$ is $+1$, so $u_j-\ell_j\ge0$ counts those divisors.
+
+An integer $n$ has no prime factor in $P(z)$ exactly when it has none in any $P_j$, so $\mathbf 1_{(n,P(z))=1}=\prod_ja_j(n)$. Lemma~\ref{lem:prodineq}, with $a_j$, $u_j$, $\ell_j$ as above, gives
 \[
 \prod_ju_j(n)\ \ge\ \mathbf 1_{(n,P(z))=1}\ \ge\ \prod_ju_j(n)-\sum_i(u_i-\ell_i)(n)\prod_{j\ne i}u_j(n).
 \]
-For $d\mid P(z)$ write $d_j=(d,P_j)$, and let $\mathcal D$ be the set of $d\mid P(z)$ with $\omega(d_j)\le r_j$ for all $j$. Expanding, $\prod_ju_j(n)=\sum_{d\mid(n,P(z))}\lambda^+_d$ with $\lambda^+_d=\mu(d)\mathbf 1_{\mathcal D}(d)$. In the same way, since $\mu(d_i)=1$ when $\omega(d_i)=r_i$ is even, the right side is $\sum_{d\mid(n,P(z))}\lambda^-_d$ with
+Now write both sides as sums over divisors. For $d\mid P(z)$ let $d_j=(d,P_j)$, the part of $d$ in the $j$th range, and let $\mathcal D$ be the set of $d\mid P(z)$ with $\omega(d_j)\le r_j$ for every $j$. Multiplying out the product of the $u_j(n)$ gives
+\[
+\prod_ju_j(n)=\sum_{d\mid(n,P(z))}\lambda^+_d,\qquad\lambda^+_d=\mu(d)\mathbf 1_{\mathcal D}(d).
+\]
+In the subtracted sum, the $i$th term picks $d_i$ with exactly $r_i$ prime factors, where $\mu(d_i)=1$. So the right side is $\sum_{d\mid(n,P(z))}\lambda^-_d$ with
 \[
 \lambda^-_d=\mu(d)\mathbf 1_{\mathcal D}(d)\bigl(1-\#\{i:\omega(d_i)=r_i\}\bigr).
 \]
-Both are supported on $\mathcal D$, and $|\lambda^\pm_d|\le1+\omega(d)\le\tau(d)$. Summing over $a\in\mathcal A$ and using $|\mathcal A_d|=g(d)X+r_d$,
+Both weights vanish off $\mathcal D$. Each range $i$ with $\omega(d_i)=r_i\ge2$ contains a prime factor of $d$, so $\#\{i:\omega(d_i)=r_i\}\le\omega(d)$ and $|\lambda^\pm_d|\le1+\omega(d)\le2^{\omega(d)}=\tau(d)$.
+
+Put $n=a$ and sum over $a\in\mathcal A$. The number of $a$ with $d\mid a$ is $|\mathcal A_d|=g(d)X+r_d$, so
 \begin{equation}\label{eq:flsandwich}
 \begin{aligned}S(\mathcal A,\mathcal P,z)&\le X\sum_d\lambda^+_dg(d)+\sum_{d\in\mathcal D}\tau(d)|r_d|,\\S(\mathcal A,\mathcal P,z)&\ge X\sum_d\lambda^-_dg(d)-\sum_{d\in\mathcal D}\tau(d)|r_d|.\end{aligned}
 \end{equation}
+It remains to show that $\mathcal D$ lies below $D$, and that both sums $\sum_d\lambda^\pm_dg(d)$ are close to $V(z)$.
 
-\emph{The level.} Every $d\in\mathcal D$ satisfies $d=\prod_jd_j<\prod_jz_j^{r_j}=z^{\sum_jr_j2^{-j}}$. Take $r_j=2\lceil\frac s8\rceil+2j$. Then $r_j\le\frac s4+2+2j$, and
+\emph{Step 4: the divisors stay below $D$.} The part $d_j$ is a product of at most $r_j$ distinct primes, each at most $z_j$. So $d_j<z_j^{r_j}$, and every $d\in\mathcal D$ satisfies
 \[
-\sum_{j\ge0}r_j2^{-j}\le2\Bigl(\frac s4+2\Bigr)+2\sum_jj2^{-j}=\frac s2+8\le s\qquad\text{if }s\ge16.
+d=\prod_jd_j<\prod_jz_j^{r_j}=z^{\sum_jr_j2^{-j}}.
 \]
-So for $s\ge16$, $\mathcal D\subseteq[1,D[$.
+Take $r_j=2\lceil\frac s8\rceil+2j$. These are even, they satisfy $\frac s4+2j\le r_j\le\frac s4+2+2j$, and they grow by $2$ from one range to the next, as in Figure~\ref{c3:fig:ranges}. Using $\sum_j2^{-j}=2$ and $\sum_jj2^{-j}=2$,
+\[
+\sum_{j\ge0}r_j2^{-j}\le2\Bigl(\frac s4+2\Bigr)+2\cdot2=\frac s2+8.
+\]
+This is at most $s$ once $s\ge16$. So for $s\ge16$ every $d\in\mathcal D$ is less than $z^s=D$, and the remainders in \eqref{eq:flsandwich} are at most $\sum_{d\mid P(z),\,d<D}\tau(d)|r_d|$, as the theorem claims.
 
-\emph{Main terms.} By multiplicativity,
+\emph{Step 5: the main terms, for $s$ large.} Since $g$ is multiplicative and $d$ splits as $\prod_jd_j$, the upper main term factors over the ranges:
 \[
-\begin{aligned}
-\sum_d\lambda^+_dg(d)&=\prod_jU_j,\\
-U_j&=\sum_{\substack{d\mid P_j\\\omega(d)\le r_j}}\mu(d)g(d).
-\end{aligned}
+\sum_d\lambda^+_dg(d)=\prod_jU_j,\qquad U_j=\sum_{\substack{d\mid P_j\\\omega(d)\le r_j}}\mu(d)g(d).
 \]
-Also,
+The lower one has one correction per range:
 \[
-\sum_d\lambda^-_dg(d)=\prod_jU_j-\sum_i\Delta_i\prod_{j\ne i}U_j,\qquad\Delta_i=\sum_{\substack{d\mid P_i\\\omega(d)=r_i}}g(d).
+\sum_d\lambda^-_dg(d)=\prod_jU_j-\sum_i\Delta_i\prod_{j\ne i}U_j,\qquad\Delta_i=\sum_{\substack{d\mid P_i\\\omega(d)=r_i}}g(d)\ge0.
 \]
-Lemma~\ref{lem:bonfavg} gives $U_j=V_j(1+\varepsilon_j)$ with $|\varepsilon_j|\le\frac1v\frac{G^{r_j+1}}{(r_j+1)!}$, and $\Delta_i=V_i\delta_i$ with $0\le\delta_i\le\frac1v\frac{G^{r_i}}{r_i!}$. Since $m!\ge(\frac me)^m$, $\frac{G^m}{m!}\le(\frac{eG}m)^m\le e^{-4m}$ whenever $m\ge e^5G$. All the $m$ here are at least $r_j\ge\frac s4+2j$; so if $s\ge4e^5G$,
+Lemma~\ref{lem:bonfavg} with $P'=P_j$ says $|U_j-V_j|\le\frac{G_j^{r_j+1}}{(r_j+1)!}$, and its last step gives $\Delta_i\le\frac{G_i^{r_i}}{r_i!}$. Divide by $V_j\ge v$ and use $G_j\le G$:
 \[
-\sum_j\bigl(|\varepsilon_j|+\delta_j\bigr)\le\frac2v\sum_{j\ge0}e^{-s-8j}\le\frac3ve^{-s}=:\varepsilon.
+U_j=V_j(1+\varepsilon_j),\quad|\varepsilon_j|\le\frac1v\frac{G^{r_j+1}}{(r_j+1)!};\qquad\Delta_i=V_i\delta_i,\quad0\le\delta_i\le\frac1v\frac{G^{r_i}}{r_i!}.
 \]
-Suppose also $\varepsilon\le\frac12$. Then $|\prod_j(1+\varepsilon_j)-1|\le e^{\sum|\varepsilon_j|}-1\le2\varepsilon$, so $\prod_jU_j=V(z)(1+2\theta\varepsilon)$, as $V(z)=\prod_jV_j$. And $\sum_i\Delta_i\prod_{j\ne i}U_j\le V(z)\sum_i\delta_i\prod_{j\ne i}(1+|\varepsilon_j|)\le e^{1/2}V(z)\varepsilon\le2\varepsilon V(z)$. So both main terms in \eqref{eq:flsandwich} are $V(z)(1+4\theta\varepsilon)$. This proves the theorem for $s\ge s_0=\max(16,4e^5G,\log\frac6v)$, with $C=\frac{12}v$.
+Now we need $\frac{G^m}{m!}$ to be tiny. Since $m!\ge(\frac me)^m$,
+\[
+\frac{G^m}{m!}\le\Bigl(\frac{eG}m\Bigr)^m\le e^{-4m}\qquad\text{whenever }m\ge e^5G.
+\]
+Here $m$ is $r_j$ or $r_j+1$, so $m\ge r_j\ge\frac s4+2j$. If $s\ge4e^5G$, then $m\ge e^5G$, and $e^{-4m}\le e^{-s-8j}$. Adding over $j$,
+\[
+\sum_j\bigl(|\varepsilon_j|+\delta_j\bigr)\le\frac2v\sum_{j\ge0}e^{-s-8j}=\frac2v\cdot\frac{e^{-s}}{1-e^{-8}}\le\frac3ve^{-s}=:\varepsilon.
+\]
+Suppose also $\varepsilon\le\frac12$. Then two estimates finish the step.
+\begin{itemize}
+\item The product. $|\prod_j(1+\varepsilon_j)-1|\le e^{\sum_j|\varepsilon_j|}-1\le e^\varepsilon-1\le2\varepsilon$, since $e^t-1\le2t$ for $0\le t\le\frac12$. As $V(z)=\prod_jV_j$, this says $\prod_jU_j=V(z)(1+2\theta\varepsilon)$ with $|\theta|\le1$.
+\item The correction. Each $U_j$ is positive and at most $V_j(1+|\varepsilon_j|)$, so
+\[
+0\le\sum_i\Delta_i\prod_{j\ne i}U_j\le V(z)\sum_i\delta_i\prod_{j\ne i}(1+|\varepsilon_j|)\le V(z)\,\varepsilon\,e^{\varepsilon}\le e^{1/2}\varepsilon V(z)\le2\varepsilon V(z).
+\]
+\end{itemize}
+So both main terms in \eqref{eq:flsandwich} are $V(z)(1+4\theta\varepsilon)$, and $4\varepsilon=\frac{12}ve^{-s}$. Collect the three conditions on $s$ used so far: $s\ge16$ (Step~4), $s\ge4e^5G$, and $\varepsilon\le\frac12$, which means $s\ge\log\frac6v$. This proves the theorem with $C=\frac{12}v$ for
+\[
+s\ge s_0=\max\Bigl(16,\ 4e^5G,\ \log\frac6v\Bigr).
+\]
+The number $s_0$ is huge, since $4e^5G\ge8e^5\kappa\approx1187\kappa$. But it depends only on $\kappa$ and $K$, and that is all the theorem asks.
 
-\emph{Small $s$.} Let $1\le s<s_0$. The lower bound is trivial once $C\ge e^{s_0}$, since $S\ge0$. For the upper bound let $z'=D^{1/s_0}<z$. Removing fewer primes can only increase the count, so $S(\mathcal A,\mathcal P,z)\le S(\mathcal A,\mathcal P,z')$. If $z'\ge2$, the case already proved, at $(z',s_0)$, gives $S\le3XV(z')+\sum_{d\mid P(z'),\,d<D}\tau(d)|r_d|$. Indeed $s_0\ge\log\frac6v$ and $C=\frac{12}v$, so $Ce^{-s_0}\le2$ and $1+Ce^{-s_0}\le3$. The ratio of the products is
+\emph{Step 6: small $s$.} Let $1\le s<s_0$. For the lower bound there is nothing to prove once $C\ge e^{s_0}$: then $1-Ce^{-s}<0$, and $S\ge0$.
+
+For the upper bound, sift by fewer primes. Let $z'=D^{1/s_0}$, which is less than $z$. Removing fewer primes can only keep more elements, so $S(\mathcal A,\mathcal P,z)\le S(\mathcal A,\mathcal P,z')$. There are two cases.
+\begin{itemize}
+\item If $z'\ge2$, apply Step~5 at the pair $(z',s_0)$, whose level is again $z'^{s_0}=D$. As $s_0\ge\log\frac6v$, we have $\frac{12}ve^{-s_0}\le2$, so
 \[
-\frac{V(z')}{V(z)}=\prod_{\substack{p\mid P(z)\\z'<p\le z}}\frac1{1-g(p)}\le\exp\Bigl(2\kappa\log K\sum_{z'<p\le z}\frac1p\Bigr)\le\exp\bigl(2\kappa\log K(\log s_0+B)\bigr),
+S(\mathcal A,\mathcal P,z)\le3XV(z')+\sum_{\substack{d\mid P(z')\\d<D}}\tau(d)|r_d|.
 \]
-as $\frac{\log z}{\log z'}=\frac{s_0}s\le s_0$. If $z'<2$, then $S\le|\mathcal A|=X+r_1$, and $z<2^{s_0}$, so $V(z)\ge\exp(-2\kappa\log K\sum_{p<2^{s_0}}\frac1p)$ is bounded below. In both cases $S\le XV(z)(1+C'e^{-s})+\sum_{d\mid P(z),\,d<D}\tau(d)|r_d|$ with $C'$ depending only on $\kappa$ and $K$.
+The divisors of $P(z')$ are among those of $P(z)$. To compare $V(z')$ with $V(z)$, use Step~1 on the primes in $]z',z]$, and $\frac{\log z}{\log z'}=\frac{s_0}s\le s_0$:
+\[
+\frac{V(z')}{V(z)}=\prod_{\substack{p\mid P(z)\\z'<p\le z}}\frac1{1-g(p)}\le\exp\Bigl(2\kappa\log K\sum_{z'<p\le z}\frac1p\Bigr)\le\exp\bigl(2\kappa\log K(\log s_0+B)\bigr).
+\]
+\item If $z'<2$, then $D<2^{s_0}$, and $z\le D<2^{s_0}$. Use the trivial bound $S\le|\mathcal A|=X+r_1$; the term $r_1$ belongs to the remainder sum, since $d=1<D$. And $V(z)\ge\exp\bigl(-2\kappa\log K\sum_{p<2^{s_0}}\frac1p\bigr)$ by Step~1, a positive number that depends only on $\kappa$ and $K$. So $X\le XV(z)$ times a constant.
+\end{itemize}
+In both cases $S\le XV(z)\,C''+\sum_{d\mid P(z),\,d<D}\tau(d)|r_d|$ with $C''$ depending only on $\kappa$ and $K$. Since $e^{-s}>e^{-s_0}$, this is the upper bound of the theorem with the constant $C''e^{s_0}$.
+
+So the theorem holds for every $s\ge1$ with $C=\max\bigl(\frac{12}v,\ e^{s_0},\ C''e^{s_0}\bigr)$. Brun's ranges, a Bonferroni cut in each range, and the factorial decay of $\frac{G^m}{m!}$ give the expected count $XV(z)$, with a relative error $e^{-s}$.
 \end{proof}
 
 \begin{think}
@@ -577,45 +652,58 @@ N(x)=A\operatorname{li}(x)+O\Bigl(\frac{x\log\log x}{\log^2x}\Bigr).
 In particular $2$ is a primitive root modulo infinitely many primes.
 \end{theorem}
 \begin{proof}
-Call a prime $q$ \emph{bad} for $p$ if $q\mid p-1$ and $2^{(p-1)/q}\equiv1\pmod p$; by Lemma~\ref{lem:primroot}, $2$ is a primitive root modulo an odd $p$ exactly when no $q$ is bad for $p$. Let
-\[
-\xi_1=\tfrac16\log x,\qquad\xi_2=\frac{\sqrt x}{\log^2x},\qquad\xi_3=\sqrt x\log x,
-\]
-and $\mathcal N$ the number of primes $\xi_1<p\le x$ with no bad $q\le\xi_1$. Every bad $q$ is at most $p-1<x$, so
-\[
-\mathcal N-M_1-M_2-M_3\le N(x)\le\mathcal N+\xi_1,
-\]
-where $M_1$, $M_2$, $M_3$ count the $p\le x$ with a bad $q$ in $]\xi_1,\xi_2]$, $]\xi_2,\xi_3]$ and $]\xi_3,x[$.
+The proof follows Figure~\ref{c3:fig:hooley}. First we name the obstruction, a ``bad'' prime $q$, and split the possible bad $q$ into four ranges. Then each range gets its own step: the small $q$ give the main term, and the three other ranges give only errors.
 
-\emph{Small $q$: the main term.} Let $Q=\prod_{q\le\xi_1}q$. By inclusion--exclusion over the set of bad $q\le\xi_1$,
+\emph{Step 1: bad primes and the four ranges.} Call a prime $q$ \emph{bad} for $p$ if $q\mid p-1$ and $2^{(p-1)/q}\equiv1\pmod p$. By Lemma~\ref{lem:primroot}, $2$ is a primitive root modulo an odd prime $p$ exactly when no $q$ is bad for $p$. Cut the range of $q$ at
+\[
+\xi_1=\tfrac16\log x,\qquad\xi_2=\frac{\sqrt x}{\log^2x},\qquad\xi_3=\sqrt x\log x.
+\]
+Let $\mathcal N$ be the number of primes $\xi_1<p\le x$ with no bad $q\le\xi_1$. Let $M_1$, $M_2$, $M_3$ count the $p\le x$ that have a bad $q$ in $]\xi_1,\xi_2]$, in $]\xi_2,\xi_3]$ and in $]\xi_3,x[$. Every bad $q$ divides $p-1$, so it is less than $x$ and falls in one of the ranges. A prime counted by $\mathcal N$ and by none of the $M_i$ has no bad $q$ at all, and a prime $p\le\xi_1$ contributes at most $1$ to $N(x)$. Hence
+\[
+\mathcal N-M_1-M_2-M_3\le N(x)\le\mathcal N+\xi_1.
+\]
+We show that $\mathcal N=A\operatorname{li}(x)+O(\frac x{\log^2x})$, that $M_1$ and $M_3$ are $O(\frac x{\log^2x})$, and that $M_2=O(\frac{x\log\log x}{\log^2x})$.
+
+\emph{Step 2: small $q$ give the main term.} Let $Q=\prod_{q\le\xi_1}q$. Inclusion--exclusion over the set of bad $q\le\xi_1$, exactly as in Legendre's sieve, gives
 \[
 \mathcal N=\sum_{k\mid Q}\mu(k)\,\#\{\xi_1<p\le x:\text{every }q\mid k\text{ is bad for }p\}.
 \]
-By Lemmas~\ref{lem:primroot} and~\ref{lem:kummersplit}, and since $p>\xi_1$ does not divide $2k$, the condition means that $p$ splits completely in $K_k$; so the count is $\pi_k(x)+O(\xi_1)$. There are $2^{\pi(\xi_1)}\le2^{\xi_1}=x^{(\log2)/6}$ divisors $k\mid Q$, each at most $Q\le4^{\xi_1}\le x$. By Theorem~\ref{thm:effcheb},
+Take one $k$. A prime $p>\xi_1$ does not divide $2k$, so by Lemmas~\ref{lem:primroot} and~\ref{lem:kummersplit} the condition ``every $q\mid k$ is bad for $p$'' means that $p$ splits completely in $K_k$. The count is therefore $\pi_k(x)+O(\xi_1)$, the $O(\xi_1)$ for the primes up to $\xi_1$. Theorem~\ref{thm:effcheb} gives
 \[
-\mathcal N=\operatorname{li}(x)\sum_{k\mid Q}\frac{\mu(k)}{k\varphi(k)}+O\bigl(x^{(\log2)/6}\sqrt x\log x\bigr)=\operatorname{li}(x)\prod_{q\le\xi_1}\Bigl(1-\frac1{q(q-1)}\Bigr)+O(x^{0.62}).
+\pi_k(x)=\frac{\operatorname{li}(x)}{k\varphi(k)}+O\bigl(\sqrt x\log(kx)\bigr).
 \]
-The product is $A$ divided by $\prod_{q>\xi_1}(1-\frac1{q(q-1)})\ge1-\sum_{n>\xi_1}\frac1{n(n-1)}\ge1-\frac1{\xi_1-1}$, so it is $A+O(\frac1{\log x})$, and $\mathcal N=A\operatorname{li}(x)+O(\frac x{\log^2x})$.
+How many $k$ are there, and how large? There are $2^{\pi(\xi_1)}\le2^{\xi_1}=x^{(\log2)/6}$ divisors of $Q$, and each is at most $Q<4^{\xi_1}=x^{(\log4)/6}\le x$, so $\log(kx)\le2\log x$. The errors add up to $O(x^{(\log2)/6}\sqrt x\log x)$, and $\frac{\log2}6+\frac12=0.6155\ldots$, so
+\[
+\mathcal N=\operatorname{li}(x)\sum_{k\mid Q}\frac{\mu(k)}{k\varphi(k)}+O(x^{0.62})=\operatorname{li}(x)\prod_{q\le\xi_1}\Bigl(1-\frac1{q(q-1)}\Bigr)+O(x^{0.62}).
+\]
+The finite product is $A$ divided by the tail $\prod_{q>\xi_1}(1-\frac1{q(q-1)})$. The tail lies between $1-\sum_{n>\xi_1}\frac1{n(n-1)}\ge1-\frac1{\xi_1-1}$ and $1$, so the finite product is $A+O(\frac1{\log x})$. With $\operatorname{li}(x)\ll\frac x{\log x}$ this gives $\mathcal N=A\operatorname{li}(x)+O(\frac x{\log^2x})$.
 
-\emph{Medium $q$: GRH again.} If $q$ is bad for $p$, then $p$ splits completely in $K_q$. The sum is over primes $q$, and Theorem~\ref{thm:effcheb} contributes an error $O(\sqrt x\log(qx))$ from each of them. For $q\le\xi_2$ one has $\log(qx)\ll\log x$, and there are at most $\pi(\xi_2)$ such primes, so
+\emph{Step 3: medium $q$, by GRH again.} If $q$ is bad for $p$, then $p$ splits completely in $K_q$, so $M_1\le\sum_{\xi_1<q\le\xi_2}\pi_q(x)$. Apply Theorem~\ref{thm:effcheb} to each prime $q$ in the range. For $q\le\xi_2$ one has $\log(qx)\ll\log x$, so
 \[
-M_1\le\sum_{\xi_1<q\le\xi_2}\pi_q(x)\le\operatorname{li}(x)\sum_{q>\xi_1}\frac1{q(q-1)}+O\bigl(\pi(\xi_2)\sqrt x\log x\bigr).
+M_1\le\operatorname{li}(x)\sum_{q>\xi_1}\frac1{q(q-1)}+O\bigl(\pi(\xi_2)\sqrt x\log x\bigr).
 \]
-The tail is at most $\sum_{n>\xi_1}\frac1{n(n-1)}\le\frac1{\xi_1-1}\ll\frac1{\log x}$. Since $\operatorname{li}(x)\ll\frac x{\log x}$, the main term is $O\bigl(\frac x{\log^2x}\bigr)$. For the error, Volume~6, Proposition~1.2(b) gives $\pi(\xi_2)\ll\frac{\xi_2}{\log\xi_2}$. For $x$ large, $\log\xi_2=\frac12\log x-2\log\log x\ge\frac14\log x$, and $\xi_2=\frac{\sqrt x}{\log^2x}$, so
+The main term is small: the sum is at most $\sum_{n>\xi_1}\frac1{n(n-1)}\le\frac1{\xi_1-1}\ll\frac1{\log x}$, and $\operatorname{li}(x)\ll\frac x{\log x}$, so it is $O(\frac x{\log^2x})$. The error is small because $\xi_2$ was chosen for it. Volume~6, Proposition~1.2(b) gives $\pi(\xi_2)\ll\frac{\xi_2}{\log\xi_2}$. For $x$ large, $\log\xi_2=\frac12\log x-2\log\log x\ge\frac14\log x$, so
 \[
-\pi(\xi_2)\sqrt x\log x\ll\frac{\xi_2}{\frac14\log x}\sqrt x\log x=\frac{4x}{\log^2x}.
+\pi(\xi_2)\sqrt x\log x\ll\frac{\xi_2}{\frac14\log x}\sqrt x\log x=4\xi_2\sqrt x=\frac{4x}{\log^2x}.
 \]
-Thus $M_1=O\bigl(\frac x{\log^2x}\bigr)$.
+Thus $M_1=O(\frac x{\log^2x})$.
 
-\emph{Large $q$: the sieve.} Here we only use $q\mid p-1$. Since $\xi_3\le x^{3/4}$, Corollary~\ref{cor:btap} gives
+\emph{Step 4: large $q$, by the sieve.} In this range we forget the condition on $2$ and use only $q\mid p-1$, that is $p\equiv1\pmod q$. For $x$ large, $\xi_3\le x^{3/4}$, so Corollary~\ref{cor:btap} applies to each $q$, and $\varphi(q)=q-1\ge\frac q2$:
 \[
 M_2\le\sum_{\xi_2<q\le\xi_3}\pi(x;q,1)\le\frac{2C_7x}{\log x}\sum_{\xi_2<q\le\xi_3}\frac1q.
 \]
-By Mertens, the last sum is $\log\frac{\log\xi_3}{\log\xi_2}+O(\frac1{\log x})$, and $\frac{\log\xi_3}{\log\xi_2}=\frac{\frac12\log x+\log\log x}{\frac12\log x-2\log\log x}=1+O(\frac{\log\log x}{\log x})$. So $M_2=O(\frac{x\log\log x}{\log^2x})$.
+By Mertens, the last sum is $\log\frac{\log\xi_3}{\log\xi_2}+O(\frac1{\log x})$. The ratio of logarithms is close to $1$:
+\[
+\frac{\log\xi_3}{\log\xi_2}=\frac{\frac12\log x+\log\log x}{\frac12\log x-2\log\log x}=1+O\Bigl(\frac{\log\log x}{\log x}\Bigr).
+\]
+So the sum of $\frac1q$ is $O(\frac{\log\log x}{\log x})$, and $M_2=O(\frac{x\log\log x}{\log^2x})$. This is the only place where $\log\log x$ enters.
 
-\emph{Very large $q$: an elementary count.} If $q>\xi_3$ is bad for $p$, then $m=\frac{p-1}q<\frac x{\xi_3}=\frac{\sqrt x}{\log x}$ and $2^m\equiv1\pmod p$: $p$ divides $2^m-1$ for some $m<\frac{\sqrt x}{\log x}$. As $2^m-1$ has fewer than $m$ prime factors, $M_3\le\sum_{m<\sqrt x/\log x}m\le\frac x{2\log^2x}$.
+\emph{Step 5: very large $q$, by counting.} If $q>\xi_3$ is bad for $p$, put $m=\frac{p-1}q$. Then $m<\frac x{\xi_3}=\frac{\sqrt x}{\log x}$, and $2^m\equiv1\pmod p$. So $p$ divides $2^m-1$ for some $m<\frac{\sqrt x}{\log x}$. The number $2^m-1$ is less than $2^m$, so it has fewer than $m$ prime factors. Adding over $m$,
+\[
+M_3\le\sum_{m<\sqrt x/\log x}m\le\frac12\Bigl(\frac{\sqrt x}{\log x}\Bigr)^2=\frac x{2\log^2x}.
+\]
 
-Adding up, $N(x)=A\operatorname{li}(x)+O(\frac{x\log\log x}{\log^2x})$.
+\emph{Step 6: conclusion.} Put Steps 2--5 into the inequality of Step~1. The upper and lower bounds for $N(x)$ both equal $A\operatorname{li}(x)$ up to $O(\frac{x\log\log x}{\log^2x})$, and $\xi_1$ is far smaller than that. Since $A>0$ and $\operatorname{li}(x)\to\infty$, the count $N(x)$ is unbounded.
 \end{proof}
 
 Without GRH, Chebotarev's theorem is effective only for fields of tiny degree, and the range $\log x\ll q\ll\sqrt x$ is out of reach. The 2026 proof of the Riemann hypothesis does not help here. It covers $\zeta$ and the Dirichlet $L$-functions, which are the case $\Q(\zeta_q)$ of Chebotarev's theorem, and Hooley needs the hypothesis for the zeta functions of the fields $K_k$, which contain $\sqrt[k]2$. That case is still open.
