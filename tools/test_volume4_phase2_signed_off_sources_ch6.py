@@ -37,7 +37,7 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch06-clt
 # Labels unchanged. Not a new sign-off.
 # 2026-12-19 loop 22: lem:diffint proof written out (both parts, the derivative formula), ex:confidence
 # solution gets a defined delta and its own letter for the centred clip. Labels unchanged. Not a new sign-off.
-SHA="113549db7e454007f967f1761c2cabf7b25b9a2d"
+SHA="aba508dedd800f77548cd54f769f95a6c130afbb"
 PROOFS="prop:modes prop:cdf thm:slln4 thm:gc lem:diffint prop:cfexamples thm:cfconv thm:inversion lem:normalsum thm:lindeberg cor:clt thm:local prop:cyclebern thm:gaussvec".split()
 EX="ex:slutsky ex:confidence ex:delta ex:cauchyclt ex:poissonhalf ex:returns ex:thirdmoment ex:cyclesclt c06:ex:sixes c06:ex:uniformcf c06:ex:localp".split()
 
