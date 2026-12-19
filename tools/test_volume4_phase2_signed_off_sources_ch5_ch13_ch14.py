@@ -23,14 +23,14 @@ SOURCES = {
         # 2026-11-20: series review V4-002, V4-014, V4-022. Labels unchanged. Not a new sign-off.
         # Second review the same day: the sector formula covers a general angle. Not a new sign-off.
         # 2026-11-27: Gaussian boundary, opening-run ties, simplex integral, and the stick. Labels unchanged. Not a new sign-off.
-        "f6b9fb0b1e088fe6246e0bcfc6c0064bc38b7e74",
+        "ea3a24d12398de565665fff55f8e93e24e08e11d",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
     "ch05-geometric.tex": (
         # 2026-11-20: series review V4-015. Labels unchanged. Not a new sign-off.
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
-        "7f6b87e05c742e2ed4431427b043bdd174bc030f",
+        "6a911a8ef2c524e75c7201915e5b376bb3781cc6",
         "thm:bertrand thm:buffon",
         "",
     ),
@@ -42,14 +42,14 @@ SOURCES = {
         # Second review the same day: the plane-tree count is an induction on the given drawing,
         # and R(k,k)>m does not assume the least integer already exists. Not a new sign-off.
         # 2026-11-27: a face of degree 0 occurs only when there is no edge. Labels unchanged. Not a new sign-off.
-        "cdbed572b2448dea1c55c95ba207cb2d706cca5b",
+        "22dec84f59fb04ce948f574fb2f37a527bca7b99",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
     "ch14-graphs.tex": (
         # 2026-11-20: series review V4-021. Labels unchanged. Not a new sign-off.
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
-        "00f4305d304282eb245639c1f66c036306a00a57",
+        "b39a48ae5fec66fb531d88c00a2490a367f298d6",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
