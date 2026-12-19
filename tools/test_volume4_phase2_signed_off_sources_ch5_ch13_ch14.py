@@ -42,7 +42,7 @@ SOURCES = {
         # Second review the same day: the plane-tree count is an induction on the given drawing,
         # and R(k,k)>m does not assume the least integer already exists. Not a new sign-off.
         # 2026-11-27: a face of degree 0 occurs only when there is no edge. Labels unchanged. Not a new sign-off.
-        "d1fe546cc50c12f5bfc704c9778ed1f8ac55c4f1",
+        "4f7539d922141887b3598f5dbbe4b5c981445e06",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
