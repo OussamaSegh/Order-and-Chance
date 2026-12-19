@@ -52,7 +52,7 @@ Figure~\ref{fig:v15c02-coins} puts one sample of the coins beside the primes in 
 \label{fig:v15c02-coins}
 \end{figure}
 
-To say that the coins give a window its share, we need to know how far a sum of independent coins strays from its mean. The answer is exponentially small in the mean.
+Sixteen heads against an expected $13.75$ is a small miss. Could the coins miss by half? To say that they give a window its share, we need to know how far a sum of independent coins strays from its mean. The chance of a large miss is exponentially small in the mean.
 
 \begin{lemma}[Chernoff's bound for independent coins]\label{lem:chernoffcoins}
 Let $S$ be a finite sum of independent Bernoulli variables with $\mathbb ES=\mu>0$, and $0<\varepsilon\le1$. Then
@@ -68,6 +68,8 @@ P\bigl(|S-\mu|\ge\varepsilon\mu\bigr)\le2e^{-\varepsilon^2\mu/3}.
 \emph{The constants.} It remains to see that $h(\varepsilon)\ge\frac{\varepsilon^2}3$ and $h(-\varepsilon)\ge\frac{\varepsilon^2}2$ for $0<\varepsilon\le1$. Let $g(\varepsilon)=h(\varepsilon)-\frac{\varepsilon^2}3$. Then $g(0)=g'(0)=0$ with $g'(\varepsilon)=\log(1+\varepsilon)-\frac{2\varepsilon}3$, and $g''(\varepsilon)=\frac1{1+\varepsilon}-\frac23$ is positive on $[0,\frac12)$ and negative after. So $g'$ increases and then decreases on $[0,1]$. It is non-negative at both ends ($g'(1)=\log2-\frac23>0$), hence $g'\ge0$ and $g\ge0$. Likewise $k(\varepsilon)=h(-\varepsilon)-\frac{\varepsilon^2}2$ has $k(0)=0$ and $k'(\varepsilon)=-\log(1-\varepsilon)-\varepsilon\ge0$. Adding the two tails gives the lemma.
 \end{proof}
 
+In words: a sum of coins with mean $\mu$ misses its mean by a fixed fraction only with a chance like $e^{-c\mu}$. So everything depends on how large $\mu$ is.
+
 \begin{examplex}[two window lengths at one million]
 Take $x=10^6$, so $\log x=13.82$. For the window of length $(\log x)^3=2637$, the mean is $\mu=190.8$. The lemma with $\varepsilon=\frac12$ says that the coins miss this mean by half or more with probability at most
 \[
@@ -75,6 +77,8 @@ Take $x=10^6$, so $\log x=13.82$. For the window of length $(\log x)^3=2637$, th
 \]
 For the window of length $(\log x)^{1.5}=51$, the mean is only $\mu=3.69$, and the same bound is $2e^{-0.31}=1.47$, which says nothing. The bound is strong exactly when the mean $(\log x)^{\lambda-1}$ is much larger than $\log x$, that is, when $\lambda>2$. Then the bound $e^{-c(\log x)^{\lambda-1}}$ beats every power of $x$, and summing over all starting points $x$ costs nothing.
 \end{examplex}
+
+One height is not enough. Maier's theorem is about infinitely many windows, so we want a statement about all of them at once, for one sample of the coins. The Borel--Cantelli lemmas turn small probabilities into ``almost surely'', and they split the story at $\lambda=2$.
 
 \begin{proposition}[the coins in short intervals]\label{prop:cramershort}
 Let $\lambda>1$ and $y(x)=(\log x)^\lambda$.
@@ -89,7 +93,7 @@ Let $\lambda>1$ and $y(x)=(\log x)^\lambda$.
 
 (b) Fix $\varepsilon\in(0,1]$ and let $A_x$ be the event $|S-\mu|\ge\varepsilon\mu$ for the interval $(x,x+y(x)]$. By (a), $\mu\ge\frac12(\log x)^{\lambda-1}$ for $x$ large, so the lemma gives $P(A_x)\le2\exp(-\frac{\varepsilon^2}6(\log x)^{\lambda-1})$. Since $\lambda-1>1$, this is at most $2x^{-2}$ for $x$ large. So $\sum_xP(A_x)<\infty$, and by the first Borel--Cantelli lemma (Volume~4, Theorem~4.4) only finitely many $A_x$ occur. Almost surely, then, $|S-\mu|<\varepsilon\mu$ for all large $x$. Take $\varepsilon=\frac1k$ for every $k$ and use (a).
 
-(c) The idea is to use windows that do not overlap, so that the second Borel--Cantelli lemma applies, and to bound the chance of a surplus from below by one crude event: the first few coins of a window all land heads. Let $x_1$ be large and $x_{j+1}=x_j+\lceil y(x_j)\rceil$. The intervals $I_j=(x_j,x_j+y(x_j)]$ are disjoint, so the events $B_j=\{S(I_j)\ge2(\log x_j)^{\lambda-1}\}$ are independent. Let $k_j=\lceil2(\log x_j)^{\lambda-1}\rceil+1$, which is less than $y(x_j)$. The event that the first $k_j$ integers of $I_j$ are all heads is contained in $B_j$, so $P(B_j)\ge(\log(2x_j))^{-k_j}=\exp(-k_j\log\log(2x_j))$. Since $\lambda-1<1$, $k_j\log\log(2x_j)\le\frac12\log x_j$ for $j$ large, so $P(B_j)\ge x_j^{-1/2}$. There are at least $\frac{X}{2y(X)}$ indices $j$ with $X<x_j\le2X$, for $X$ large, so $\sum_{X<x_j\le2X}P(B_j)\ge\frac{\sqrt X}{4(\log X)^\lambda}$, and $\sum_jP(B_j)=\infty$. By the second Borel--Cantelli lemma (Volume~4, Theorem~4.4(b)), infinitely many $B_j$ occur.
+(c) We use windows that do not overlap, so that the second Borel--Cantelli lemma applies. To bound the chance of a surplus from below, one crude event is enough. The first few coins of a window all land heads. Let $x_1$ be large and $x_{j+1}=x_j+\lceil y(x_j)\rceil$. The intervals $I_j=(x_j,x_j+y(x_j)]$ are disjoint, so the events $B_j=\{S(I_j)\ge2(\log x_j)^{\lambda-1}\}$ are independent. Let $k_j=\lceil2(\log x_j)^{\lambda-1}\rceil+1$, which is less than $y(x_j)$. The event that the first $k_j$ integers of $I_j$ are all heads is contained in $B_j$, so $P(B_j)\ge(\log(2x_j))^{-k_j}=\exp(-k_j\log\log(2x_j))$. Since $\lambda-1<1$, $k_j\log\log(2x_j)\le\frac12\log x_j$ for $j$ large, so $P(B_j)\ge x_j^{-1/2}$. There are at least $\frac{X}{2y(X)}$ indices $j$ with $X<x_j\le2X$, for $X$ large, so $\sum_{X<x_j\le2X}P(B_j)\ge\frac{\sqrt X}{4(\log X)^\lambda}$, and $\sum_jP(B_j)=\infty$. By the second Borel--Cantelli lemma (Volume~4, Theorem~4.4(b)), infinitely many $B_j$ occur.
 \end{proof}
 
 So the model makes a sharp prediction only for $\lambda>2$: every window of length $(\log x)^\lambda$ gets its share. For $1<\lambda<2$ the coins themselves overshoot by a factor $2$ infinitely often. In that range a surplus by a constant factor would not, by itself, contradict them. Maier's theorem proves a surplus and a deficit for every $\lambda>1$. For $\lambda>2$ that is a contradiction with the coins.
@@ -112,7 +116,7 @@ The coins expect $\sum_{3\le n\le10^6}\frac1{\log n\log(n+1)}=6246$ such pairs. 
 
 Below $100$ the longest run of composite numbers is $90,91,\dots,96$, seven numbers between the primes $89$ and $97$. Near $N$ the average gap between primes is $\log N$, by the prime number theorem. Can we force a run longer than $\log N$ by a factor that grows?
 
-\emph{First attempt.} The numbers $n!+2,n!+3,\dots,n!+n$ are composite, because $k$ divides $n!+k$. That is a run of $n-1$. For $n=10$ the run is $3\,628\,802,\dots,3\,628\,810$, nine numbers. But $\log10!=15.1$, so the run is shorter than an average gap at that height. In general $\log n!\approx n\log n$, and the run $n-1$ loses by the factor $\log n$. The factorial is wasteful: it is divisible by every $k\le n$, many times over, when one prime factor per number would do.
+\emph{First attempt.} The numbers $n!+2,n!+3,\dots,n!+n$ are composite, because $k$ divides $n!+k$. That is a run of $n-1$. For $n=10$ the run is $3\,628\,802,\dots,3\,628\,810$, nine numbers. But $\log10!=15.1$, so the run is shorter than an average gap at that height. In general $\log n!\approx n\log n$, and the run $n-1$ loses by the factor $\log n$. The factorial is wasteful. It is divisible by every $k\le n$, many times over, and one prime factor per number would do.
 
 \emph{Second attempt.} Use the product of the primes up to $13$, $P=30030$. Each of $2,3,\dots,16$ has a prime factor at most $13$, and that prime divides $P$. So $30032,\dots,30046$ are fifteen composite numbers, at height $30030$, where $\log30030=10.3$. Better than the average gap, by a factor $1.5$. The product of the primes up to $p$ is about $e^p$, so this run, about $p$ long, is still about $\log N$. The factor does not grow.
 

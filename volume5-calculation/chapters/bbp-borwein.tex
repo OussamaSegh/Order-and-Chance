@@ -13,7 +13,7 @@ Multiplying by $16$ shifts every digit one place to the left. So $16^2\pi=804.24
 \label{fig:ch04-hexwindow}
 \end{figure}
 
-That is only useful if $\pi$ is a series whose terms carry a factor $16^{-k}$. Then $16^d$ times the term with $k\le d$ is a fraction with a whole-number numerator, and most of it can be thrown away too. In $1995$ Simon Plouffe, with David Bailey and Peter Borwein, found such a series by a computer search. The proof is an integral.
+That trick helps only if $\pi$ is a series whose terms carry a factor $16^{-k}$. Then $16^d$ times the term with $k\le d$ is a fraction with a whole-number numerator. Most of that fraction is a whole number, and it can be thrown away too. In $1995$ Simon Plouffe, with David Bailey and Peter Borwein, found such a series by a computer search. The proof is an integral.
 
 \begin{theorem}[Bailey, Borwein and Plouffe, 1995]\label{thm:bbp}
 For $j\ge1$, let $S_j=\sum_{k\ge0}\frac1{16^k(8k+j)}$. Then $\pi=4S_1-2S_4-S_5-S_6$.
@@ -82,13 +82,12 @@ For instance, $T_4$ has finite part $\frac0{4}+\frac4{12}+\frac1{20}=\frac{23}{6
 The fractional part is $0.247719$, and indeed $16^2\pi=804.247719\ldots$. Multiply by $16$: $0.247719\times16=3.96\ldots$, so the digit at position $3$ is $\mathtt3$. The next one comes from $0.96\ldots\times16=15.4\ldots$, the digit $\mathtt F$. Compare $\pi=3.\mathtt{243F}\ldots$. No digit before position $3$ was used.
 \end{examplex}
 
-In floating point, each $T_j(d)$ is a sum of about $d$ numbers in $[0,1)$, each computed with relative error about $10^{-16}$. The error in the final fractional part
-is then about $d\cdot10^{-16}$. For $d=10^6$ one still gets about eight correct hexadecimal digits. The count starts at the first digit after the point, so position $10^6$ is $d=999999$. Direct computation there gives
+How far does this go on a real computer? In floating point, each $T_j(d)$ is a sum of about $d$ numbers in $[0,1)$, and each is computed with relative error about $10^{-16}$. The errors can pile up, so the final fractional part is off by about $d\cdot10^{-16}$. For $d=10^6$ that is about $10^{-10}$, which still leaves about eight correct hexadecimal digits, since $16^{-8}\approx2\times10^{-10}$. The count starts at the first digit after the point, so position $10^6$ is $d=999999$. Direct computation there gives
 \texttt{26C65E52}\dots. That is the string Bailey, Borwein and Plouffe printed in 1997 for position $10^6$. A laptop does the computation in seconds.
 
 \section{The Borwein integrals}
 
-Dirichlet's integral is $\frac\pi2$. Multiply the integrand by a second factor of the same kind, then a third, and watch. Write
+Dirichlet's integral is $\frac\pi2$. Multiply the integrand by a second factor of the same kind, then a third, and watch what happens. Write
 $\operatorname{sinc}x=\frac{\sin x}x$, with $\operatorname{sinc}0=1$. In 2001 David and Jonathan Borwein published this list:
 \[
 \int_0^\infty\operatorname{sinc}x\dd x=\frac\pi2,\qquad\int_0^\infty\operatorname{sinc}x\operatorname{sinc}\frac x3\dd x=\frac\pi2,\qquad
@@ -105,7 +104,7 @@ It falls short of $\frac\pi2$ by about $2.31\times10^{-11}$. Computer algebra sy
 Guess $\int_0^\infty\operatorname{sinc}x\operatorname{sinc}2x\dd x$. Is it $\frac\pi2$, like the first factor alone? Before you compute anything, notice what changed: the second factor is $\operatorname{sinc}(a x)$ with $a=2$, and in the list above $a$ was $\frac13$.
 \end{think}
 
-The theorem below turns each integral into a probability about a sum of uniform random variables. The factor $\operatorname{sinc}(ax)$ is the average of $\cos(axU)$ over a uniform $U$, and a product of averages is the average of a product when the variables are independent.
+Why should a pattern hold seven times and then fail? The theorem below turns each integral into a probability about a sum of uniform random variables. The key is that $\operatorname{sinc}(ax)$ is the average of $\cos(axU)$ over a uniform $U$ on $[-1,1]$. A product of averages is the average of a product when the variables are independent, so the whole product of sincs becomes one average.
 
 \begin{theorem}\label{conjectures:thm:borwein}
 Let $a_1,\dots,a_n>0$, let $U_1,\dots,U_n$ be independent and uniform on $[-1,1]$, and let $S=a_1U_1+\dots+a_nU_n$. Then
@@ -159,8 +158,8 @@ Check it another way. The product is $\frac{\sin x\sin2x}{2x^2}$, and $2\sin x\s
 \end{examplex}
 
 For the Borwein integrals, $a_k=\frac1{2k+1}$. The sum $\frac13+\frac15+\dots+\frac1{13}=\frac{43\,024}{45\,045}=0.955\ldots$ is less than $1$. Adding $\frac1{15}$
-gives $1.0218\ldots$ (Figure~\ref{conjectures:fig:borwein}). The pattern breaks at the first sum that crosses $1$. The deficit is tiny because $S$ can exceed $1$ only
-when all seven of the $U_k$ lie very close to $1$, or all very close to $-1$.
+gives $1.0218\ldots$ (Figure~\ref{conjectures:fig:borwein}). So the pattern breaks exactly where the theorem says it should, at the first sum that crosses $1$. The deficit is tiny because $S$ can exceed $1$ only
+when all seven of the $U_k$ lie very close to $1$, or all very close to $-1$. A corner that small has a tiny volume, and the next corollary measures it.
 
 \begin{corollary}\label{conjectures:cor:borweindeficit}
 Let $\varepsilon=\sum_{k=1}^7\frac1{2k+1}-1=\frac{982}{45\,045}$. Then
@@ -189,4 +188,4 @@ can leave $[-1,1]$, with probability $7.4\times10^{-12}$ on each side for $n=7$.
 \label{conjectures:fig:borwein}
 \end{figure}
 
-The two showcases pull in opposite directions. The BBP formula is exact order: a closed form so rigid that one digit can be cut out of it. The Borwein integrals look like the same kind of order for seven steps, and then a probability of $7.4\times10^{-12}$ shows through. A pattern checked seven times is still a pattern, not a proof.
+The two showcases pull in opposite directions. The BBP formula is exact order, a closed form so rigid that one digit can be cut out of it. The Borwein integrals look like the same kind of order for seven steps. Then a probability of $7.4\times10^{-12}$ shows through, and the pattern is gone. Seven checks did not make a proof, and the theorem shows what was really going on underneath.
