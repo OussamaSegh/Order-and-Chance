@@ -26,7 +26,7 @@ PINS = {
         # Writer repair 2026-11-11: the deepest sibling is named a leaf (V4R2-17). Labels unchanged. Not an independent sign-off.
         # 2026-11-11: ex:mcmillan appended. Earlier claim labels unchanged.
         # 2026-11-20: series review V4-019. Labels unchanged. Not a new sign-off.
-        "sha": "01ea16cd6fa55b597e821b7b8ab979515207d414",
+        "sha": "2dfe3e667134cf2dbf13478b609ea923b538f29d",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
         "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound c07:ex:shearer".split(),
     },
