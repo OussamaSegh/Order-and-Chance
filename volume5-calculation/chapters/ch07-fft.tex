@@ -82,7 +82,7 @@ Multiply $F_n$ by its entrywise conjugate. The product has entries
 \[
 (\overline{F_n}F_n)_{lk}=\sum_j\omega^{jl}\omega^{-jk}=\sum_j\omega^{j(l-k)}.
 \]
-Lemma~\ref{lem:rootsum} says this sum is $n$ if $l=k$ and $0$ otherwise, since $|l-k|<n$. So $\overline{F_n}F_n=nI$, which is the inversion formula: $a=\frac1n\overline{F_n}\hat a$. The matrix $F_n$ is symmetric, so $\overline{F_n}=F_n^*$, the conjugate transpose. Hence $\bigl(\frac1{\sqrt n}F_n\bigr)^*\frac1{\sqrt n}F_n=I$. A unitary matrix preserves the Hermitian length $\sum|a_k|^2$, and that is Parseval's identity for the DFT.
+Lemma~\ref{lem:rootsum} says this sum is $n$ if $l=k$ and $0$ otherwise, since $|l-k|<n$. So $\overline{F_n}F_n=nI$. Apply both sides to $a$ and divide by $n$, and you get the inversion formula $a=\frac1n\overline{F_n}\hat a$. The matrix $F_n$ is symmetric, so $\overline{F_n}=F_n^*$, the conjugate transpose. Hence $\bigl(\frac1{\sqrt n}F_n\bigr)^*\frac1{\sqrt n}F_n=I$. A unitary matrix preserves the Hermitian length $\sum|a_k|^2$. So $\sum_j|\hat a_j|^2=|F_na|^2=n\,|a|^2$, which is Parseval's identity for the DFT once you divide by $n$.
 \end{proof}
 
 Check inversion on $a_0$ for $(1,2,3,4)$. Since $\omega^{j\cdot0}=1$, the formula is an average of the four bins:
@@ -118,7 +118,7 @@ So $\frac1n\hat a_j$ approximates $c_j(f)$ for $|j|<\frac n2$. The error is the 
 \[
 \frac{2C}{n^2}\sum_{l\ge1}\frac1{\bigl(l-\frac12\bigr)^2}=\frac{\pi^2 C}{n^2}.
 \]
-The sum is $\pi^2/2$. Indeed $\bigl(l-\frac12\bigr)^{-2}=4(2l-1)^{-2}$, and the reciprocals of the odd squares add to $\frac{\pi^2}8$, as Chapter~\ref{ch:fourier} found from the square wave. Doubling the number of samples divides the error by four.
+The sum is $\pi^2/2$. To see it, write $\bigl(l-\frac12\bigr)^{-2}=4(2l-1)^{-2}$. The reciprocals of the odd squares add to $\frac{\pi^2}8$, as Chapter~\ref{ch:fourier} found from the square wave. Doubling the number of samples divides the error by four.
 
 Figure~\ref{fig:denoise} shows the transform at work on data. Two tones are buried in noise. Their bins stand far above the rest, the noise spreads thinly over every bin, and keeping only the large bins rebuilds the clean signal.
 
@@ -179,7 +179,7 @@ The coefficients are $6,5,1,0$, and $6+5\cdot10+1\cdot100=156$. For digits this 
 The product $(1+2X+3X^2)(4+5X)$ has degree $3$. What does a cyclic convolution of length $3$ give instead of its four coefficients? Which coefficient goes where?
 \end{think}
 
-The product is $4+13X+22X^2+15X^3$. With length $3$, the rule $X^3=1$ sends $15X^3$ to $15$, so the convolution gives $(19,13,22)$, as in Figure~\ref{fig:ch07-wrap}. The top coefficient has wrapped around onto the constant term. Length $4$ leaves room for every coefficient. That is the whole content of the next statement.
+The product is $4+13X+22X^2+15X^3$. With length $3$, the rule $X^3=1$ sends $15X^3$ to $15$, so the convolution gives $(19,13,22)$, as in Figure~\ref{fig:ch07-wrap}. The top coefficient has wrapped around onto the constant term. Length $4$ leaves room for every coefficient, and the next corollary says that this is all you need.
 
 \begin{figure}[ht]
 \centering
@@ -314,7 +314,7 @@ The product has degree at most $2N-2$. Take $n$ the least power of $2$ with $n\g
 
 \section{Exact transforms modulo a prime}
 
-A floating-point FFT makes rounding errors. A signal can tolerate them. The digits of an integer cannot: a product off by one is wrong. So look again at what the proofs used. They needed an element $w$ of order exactly $n$, and the right to divide by $n$ and by $w^m-1$ whenever $n$ does not divide $m$. A finite field provides both.
+A floating-point FFT makes rounding errors. A signal can tolerate them. The digits of an integer cannot, because a product that is off by one is simply wrong. So look again at what the proofs used. They needed an element $w$ of order exactly $n$, and the right to divide by $n$ and by $w^m-1$ whenever $n$ does not divide $m$. A finite field provides both.
 
 \begin{theorem}[number-theoretic transform]\label{thm:ntt}
 Let $p$ be a prime with $p\equiv1\pmod n$. Then there is $w\in\Z/p\Z$ of order exactly $n$, and with $\hat a_j=\sum_ka_kw^{-jk}$ computed in $\Z/p\Z$,
@@ -462,7 +462,7 @@ The butterfly is the Chinese remainder theorem for the polynomial $X^n-1$. It fa
 
 On $n$ samples there are $n$ frequencies, and the matrix between the two lists is unitary up to the factor $\sqrt n$. Its real use is that it turns cyclic convolution into multiplication bin by bin. Multiplying polynomials is a convolution, so the plan of the opening think box works: evaluate at the roots of unity, multiply the values, and come back.
 
-What made the plan cheap was one small fact. Squaring folds the $n$th roots of unity onto the $\frac n2$th roots. So a transform of length $n$ is two transforms of half the length plus $\frac n2$ multiplications, and the bill comes to $\frac n2\log_2n$. The same algebra runs in $\Z/p\Z$ with no rounding at all, which is how very large integers are multiplied. Along the way, a reflected signal gave the cosine transform inside JPEG, the Legendre symbol turned out to have a flat spectrum, $|g|=\sqrt p$, and the workshop found each input of the FFT sitting at its index with the binary digits reversed.
+What made the plan cheap was one small fact. Squaring folds the $n$th roots of unity onto the $\frac n2$th roots. So a transform of length $n$ is two transforms of half the length plus $\frac n2$ multiplications, and the bill comes to $\frac n2\log_2n$. The same algebra runs in $\Z/p\Z$ with no rounding at all, which is how very large integers are multiplied. Reflecting a signal before transforming it gave the cosine transform that JPEG uses. The Legendre symbol has a flat spectrum, with every non-zero bin of modulus $\sqrt p$. And the workshop found each input of the FFT sitting at its own index with the binary digits reversed.
 
 Two threads stay loose. Sampling folds the Fourier coefficients of a periodic function modulo $n$, and the size of the error depends on how fast the coefficients decay. The sign of the Gauss sum, which cost Gauss four years, is not yet proved here. Chapter~\ref{ch:transform} ties both threads with one formula.
 
