@@ -148,7 +148,11 @@ for pp in primes_upto(int(math.isqrt(A9 + L9 + 200)) + 1):
     pp = int(pp); seg[(-(A9 + 1)) % pp::pp] = False
 QQ = A9 + 1 + np.nonzero(seg)[0]
 gg = np.diff(QQ)[:int(np.sum(QQ <= A9 + L9))]
-check("number of gaps in histogram", len(gg), 482449, 0)
+# one gap after each prime p in (10^9, 10^9+10^7]; the last gap, 1009999999 -> 1010000011, ends outside
+# (gaps with both ends inside the interval: 482448)
+check("number of gaps in histogram (one per prime in the interval)", len(gg), 482449, 0)
+check("gaps with both ends inside", len(gg) - 1, 482448, 0)
+check_true("last prime and its successor", int(QQ[len(gg)-1]) == 1009999999 and int(QQ[len(gg)]) == 1010000011)
 check("gap 6 / gap 2", np.mean(gg == 6)/np.mean(gg == 2), 1.79, 5e-3)
 # bridge to chapter 11: |sum e(sqrt2 n^2)|, n<=10^6
 S2 = int(mpmath.floor(mpmath.sqrt(2)*10**30)); k = np.arange(1, 10**6+1, dtype=object)
