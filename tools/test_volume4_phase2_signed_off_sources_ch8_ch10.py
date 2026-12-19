@@ -23,7 +23,7 @@ SPECS = {
    # 2026-11-20: series review V4-018. Labels unchanged. Not a new sign-off.
    # 2026-11-27: the 2-SAT mean is n^2, and the currents cancel. Labels unchanged. Not a new sign-off.
    # 2026-11-27 round 2: the current at a is positive along a shortest path. Not a new sign-off.
-   "sha": "d1089ad532765c28b059735043fe8929a6846ea7",
+   "sha": "cdb03325beddbeac1d46d989176d6a41380556d2",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat c08:ex:biased".split(),
  },
