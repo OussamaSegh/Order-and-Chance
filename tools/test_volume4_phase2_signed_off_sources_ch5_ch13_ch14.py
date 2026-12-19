@@ -49,7 +49,7 @@ SOURCES = {
     "ch14-graphs.tex": (
         # 2026-11-20: series review V4-021. Labels unchanged. Not a new sign-off.
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
-        "1346e29939570f2e5930526ad78cd5dbbbc077c4",
+        "01e2608ad1200d616a9c640360ad31842752687e",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
