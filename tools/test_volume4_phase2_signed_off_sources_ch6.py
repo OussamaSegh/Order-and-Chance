@@ -35,7 +35,7 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch06-clt
 # Labels unchanged. Not a new sign-off.
 # 2026-12-18 fifth review: the Lindeberg proof is split into seven labelled steps.
 # Labels unchanged. Not a new sign-off.
-SHA="39817ae4a6d3589321824c499b3df2a349a1c7fa"
+SHA="d8aa42574d7d24c10c7cf7845daa5cfceb5e5524"
 PROOFS="prop:modes prop:cdf thm:slln4 thm:gc lem:diffint prop:cfexamples thm:cfconv thm:inversion lem:normalsum thm:lindeberg cor:clt thm:local prop:cyclebern thm:gaussvec".split()
 EX="ex:slutsky ex:confidence ex:delta ex:cauchyclt ex:poissonhalf ex:returns ex:thirdmoment ex:cyclesclt c06:ex:sixes c06:ex:uniformcf c06:ex:localp".split()
 
