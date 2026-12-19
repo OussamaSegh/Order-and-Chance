@@ -35,7 +35,7 @@ SPECS = {
    # Second review the same day: the simplex integral is iterated one coordinate at a time. Not a new sign-off.
    # 2026-11-27: the emptiness time is a tail sum. Labels unchanged. Not a new sign-off.
    # 2026-11-27 round 2: the hitting time is at most geometric, and the position passes by L P(tau_L>n). Not a new sign-off.
-   "sha": "83d758ed64e1500c36743d054f6ca85174630edc",
+   "sha": "fa2b6dd8789f6e7512f4c48c230075ca2091c3b8",
    "proofs": "prop:memoryless lem:gamma thm:uniform lem:colouring thm:increments thm:thinning thm:superpose prop:residual prop:onesidedgap prop:race thm:lecam thm:mm1 prop:emptiness".split(),
    "ex": "ex:twoexp ex:minexp ex:bus ex:lecamnum ex:mm1mean ex:emptycheck ex:superpose ex:firstarrival c10:ex:shop c10:ex:browsers c10:ex:points c10:ex:erlangtail".split(),
  },
