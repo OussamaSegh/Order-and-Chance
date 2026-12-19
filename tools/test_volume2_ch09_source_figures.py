@@ -132,7 +132,7 @@ class ChapterNineSourceChecks(unittest.TestCase):
         self.assertNotIn('fundamental unit, or its square', text)
         self.assertIn(r'$9+4\sqrt5=\varphi^6$', text)
         self.assertIn(r'$q_0=q_1=1$', text)
-        self.assertLess(text.index(r'A \emph{unit} is an element'), text.index('associated unit'))
+        self.assertLess(text.index(r'A \emph{unit} is an element'), text.index(r'a power of $\varepsilon$ to bring it into'))
 
     def test_complete_fixed_decimal_and_negative_workshop(self):
         value, digits = Fraction(24219, 100000), []
