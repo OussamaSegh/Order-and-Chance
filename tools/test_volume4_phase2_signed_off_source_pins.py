@@ -37,7 +37,9 @@ PINS = {
         # The new statement was checked in this preparation. Not an independent sign-off.
         # 2026-11-20: series review V4-011. Labels unchanged. Not a new sign-off.
         # 2026-11-27: W(k,2) is an integer, so it jumps past floor(x). Labels unchanged. Not a new sign-off.
-        "sha": "7ad56ae94fb63dbbf0328f0b08e0eb530f3d108e",
+        # 2026-12-19: loop 20. Move 1 of Turan's proof now concludes d_C >= d_D (was <=); sunflower
+        # example gives the exact threshold 7 for s=2, k=3 (checked by script). Labels unchanged. Not a new sign-off.
+        "sha": "39c8292612a38529ffa0e319606ce1489d43ef5b",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },
