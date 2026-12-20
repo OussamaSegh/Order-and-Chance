@@ -19,7 +19,8 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch08-mar
 # 2026-12-20: loop 35, not a new sign-off. History notes (Ehrenfest 1907, Aldous-Diaconis 1986) and pointers to Volume 11 Ch 10, 13 and Volume 12 Ch 8; no maths change. Labels unchanged.
 # 2026-12-20: loop 37, not a new sign-off. Hints for ex:lazy, ex:pagerank, ex:metropolis, ex:period get a real first step; no maths change. Labels unchanged.
 # 2026-12-20: loop 37, not a new sign-off. One sentence of the opening reworded ('Making two copies meet'). Labels unchanged.
-SHA="b73a44eef456198e68d19b62337942711769c2f9"
+# 2026-12-20: loop 47 edition-1 proof, not a new sign-off. The ex:metropolis hint sets its identity as a display (the inline formula left a badly stretched printed line); no maths change. Labels unchanged.
+SHA="ae91ed5d167e26274c7bb2b323aafc5d2543640f"
 PROOFS="lem:period thm:stationary lem:coupling thm:ergodic prop:hit3 thm:top lem:tvcontract thm:bayerdiaconis prop:rifflecompose prop:untouched".split()
 EX="ex:lazy ex:twostate ex:ehrenfest ex:pagerank ex:metropolis ex:toptorandom ex:hitbefore ex:risingmean ex:period c09:ex:refresh c09:ex:knight c09:ex:cyclesmall c09:ex:threecards".split()
 

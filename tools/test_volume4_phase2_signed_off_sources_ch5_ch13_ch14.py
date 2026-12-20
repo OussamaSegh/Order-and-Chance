@@ -26,7 +26,8 @@ SOURCES = {
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 3 and 8; Volume 7 Chapters 7-9). Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation opens the limit-under-the-integral section; hints for ex:tail, ex:radius, c05:ex:memory, c05:ex:disk give a first step. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Reader test: common-refinement step in the Fubini proof, inner integral of the gap written out. Labels unchanged.
-        "a7c07e70e3b6e018cad5fb5148fcc5e16f823bc2",
+        # 2026-12-20: loop 47 edition-1 proof, not a new sign-off. Opening pointer corrected: Volume 1 proves a first fundamental theorem in Chapter 3 (not Chapter 8); Chapter 8 evaluates the Gaussian integral. Labels unchanged.
+        "78240beac48897bf62fbb0c245a395b419314e71",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
