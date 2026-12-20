@@ -20,7 +20,8 @@ PINS = {
         # 2026-11-27: the geometric second moment is divided by 1-r. Labels unchanged. Not a new sign-off.
         # 2026-12-19: loop 20. Workshop proves both halves of 'one swap per inversion'; exact birthday wait 24.6 added. Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 8-10, Volume 3 Chapter 4, Volume 11 Chapter 12) and Goncharov's 1942/1944 papers. Labels unchanged.
-        "sha": "49a13a0a71f50aef224bf0261c426db381b86461",
+        # 2026-12-20: loop 37, not a new sign-off. Voice: motivation for countable laws, template phrases cut, hints for ex:records, ex:factorial, c02:ex:poissonmode give a first step, key line added to two solutions. Labels unchanged.
+        "sha": "a5387727ed441ab104931dbc8c1e9f4ccb79e087",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
         "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
@@ -29,7 +30,8 @@ PINS = {
         # 2026-11-11: ex:mcmillan appended. Earlier claim labels unchanged.
         # 2026-11-20: series review V4-019. Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Kraft's 1949 thesis and McMillan 1956 told in two sentences; relative entropy linked to Chapter 4's Chernoff exponent and Volume 11 Chapter 7 (Sanov); Chebyshev from Volume 1 Chapter 10. Labels unchanged.
-        "sha": "c913b5a7ca07ccca84e3ed04d00db5025a3dd35a",
+        # 2026-12-20: loop 37, not a new sign-off. Voice pass ('In words' cut) and fuller hints for ex:entropymax, c07:ex:kldiv; no maths change. Labels unchanged.
+        "sha": "0396e5a689ffbb6c7b42a31fb1b37c716e074b1b",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
         "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound c07:ex:shearer".split(),
     },
@@ -46,7 +48,8 @@ PINS = {
         # triangle chance "at least one time in seven" (ch14 floor 1/7). Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 34. Opening of the van der Waerden proof reworded (no maths change). Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. History (Turan 1940-41, Ramsey 1930, Erdos-Turan 1936) and pointers to Volume 3 Ch 13, Volume 11 Ch 10, Volume 14 Ch 12-13; no maths change.
-        "sha": "66a4d751bef96bf0af721be5976830c9e0938992",
+        # 2026-12-20: loop 37, not a new sign-off. Hints for ex:r33, ex:turanedges and cA:ex:erdosszekeres(b) give a first step; one template sentence cut. No maths change. Labels unchanged.
+        "sha": "a19581bbb5e651141b308063936996b97989ed76",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },
