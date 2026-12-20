@@ -45,7 +45,8 @@ PINS = {
         # 2026-12-20: loop 33. Colour-focusing example (5,6 red, 1,4 blue, focus 7), plan before van der Waerden,
         # triangle chance "at least one time in seven" (ch14 floor 1/7). Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 34. Opening of the van der Waerden proof reworded (no maths change). Labels unchanged. Not a new sign-off.
-        "sha": "29e2f2ad05d4314f036dd84b6fd134c85687888f",
+        # 2026-12-20: loop 35, not a new sign-off. History (Turan 1940-41, Ramsey 1930, Erdos-Turan 1936) and pointers to Volume 3 Ch 13, Volume 11 Ch 10, Volume 14 Ch 12-13; no maths change.
+        "sha": "66a4d751bef96bf0af721be5976830c9e0938992",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },

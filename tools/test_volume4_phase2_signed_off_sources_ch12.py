@@ -21,13 +21,14 @@ SOURCE = Path(__file__).resolve().parents[1] / "volume4-chance" / "chapters" / "
 # Second review the same day: the cross term is the limit of the cutoff products. Not a new sign-off.
 # 2026-11-27 round 4: the hitting event is compared with the grid by a walk reflection, not by one strip.
 # Labels unchanged. Not a new sign-off.
+# 2026-12-20: loop 35, not a new sign-off. History (Ito 1944/1951, Paley-Wiener-Zygmund 1933, Cox-Ross-Rubinstein 1979) and pointers to Volume 7 Ch 5, 11 and Volume 12 Ch 4; no maths change.
 # 2026-11-28 round 5: the hitting shell is covered by cubes, not by subtracting outer contents.
 # Labels unchanged. Not a new sign-off.
 # 2026-11-28 round 6: subadditivity bounds the union of the covering cubes by the sum of their masses.
 # Labels unchanged. Not a new sign-off.
 # 2026-12-18 fifth review: Stages 5 and 8 of the existence proof split into short parts; the restart proof gets a plan and numbered steps. Labels unchanged. Not a new sign-off.
 # 2026-12-18 fourth review (fix list 7A): one word in an exercise solution ("second unit of time"). Labels unchanged. Not a new sign-off.
-BLOB = "83e19ed58ad143688ea0948629d0e22fc72916e0"
+BLOB = "6a4b761f2e46d0c967ccf833ce6eea66fbe26c4f"
 PROOFS = """prop:bmgauss lem:levylevel thm:levy prop:scaling lem:squares
 thm:qv thm:dyadicito thm:pwz prop:bmmart prop:restart
 thm:reflection prop:bmsquare""".split()
