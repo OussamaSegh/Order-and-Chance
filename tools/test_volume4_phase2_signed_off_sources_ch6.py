@@ -41,7 +41,8 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch06-clt
 # 2026-12-20: loop 37, not a new sign-off. Voice pass (Notice-that tics cut) and fuller hints for ex:slutsky, ex:poissonhalf, c06:ex:sixes; no maths change. Labels unchanged.
 # 2026-12-20: loop 38, not a new sign-off. Levy's continuity theorem pointed to Volume 11 Chapter 3 instead of 'a later volume'. Labels unchanged.
 # 2026-12-20: loop 39, not a new sign-off. Reader test: the parts step for the normal transform, the Laplace evenness step, and the -n factor in the local theorem written out. Labels unchanged.
-SHA="cca3550b067a70f89b057ad759012544cc9ecb6f"
+# 2026-12-20: loop 43, not a new sign-off. Notation: Erdos-Kac centre and spread written with ln, as in the rest of the volume. Labels unchanged.
+SHA="d9e6d5e10b0582449f905f6cf00b1d07e90a61ad"
 PROOFS="prop:modes prop:cdf thm:slln4 thm:gc lem:diffint prop:cfexamples thm:cfconv thm:inversion lem:normalsum thm:lindeberg cor:clt thm:local prop:cyclebern thm:gaussvec".split()
 EX="ex:slutsky ex:confidence ex:delta ex:cauchyclt ex:poissonhalf ex:returns ex:thirdmoment ex:cyclesclt c06:ex:sixes c06:ex:uniformcf c06:ex:localp".split()
 
