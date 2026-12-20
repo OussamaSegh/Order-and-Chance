@@ -25,7 +25,8 @@ SOURCES = {
         # 2026-11-27: Gaussian boundary, opening-run ties, simplex integral, and the stick. Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 3 and 8; Volume 7 Chapters 7-9). Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation opens the limit-under-the-integral section; hints for ex:tail, ex:radius, c05:ex:memory, c05:ex:disk give a first step. Labels unchanged.
-        "74b2ef301174e8fe054dc13338451b96d72210ab",
+        # 2026-12-20: loop 39, not a new sign-off. Reader test: common-refinement step in the Fubini proof, inner integral of the gap written out. Labels unchanged.
+        "a7c07e70e3b6e018cad5fb5148fcc5e16f823bc2",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
@@ -34,7 +35,8 @@ SOURCES = {
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
         # 2026-12-20: loop 33. Beauty box ends on the inscribed square, 4*sqrt(2)/pi ~ 1.80 (checked by script). Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Barbier's 1860 constant-width corollary of the crossing count, and Crofton's formula in Volume 9 Chapter 11. Labels unchanged.
-        "2e2f664ede31340fa5ebbce2acb9b72caffc7137",
+        # 2026-12-20: loop 39, not a new sign-off. Closing bridge: the bell curve is within about 6% for the hundred dice (was 'three decimal places'; checked by script). Labels unchanged.
+        "9b4b0d93810f99639b1f566438f4ee663381606b",
         "thm:bertrand thm:buffon",
         "",
     ),
