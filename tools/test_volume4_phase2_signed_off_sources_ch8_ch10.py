@@ -27,7 +27,8 @@ SPECS = {
    # 2026-12-20: loop 35 (second commit), not a new sign-off. One-paragraph plan opens the Polya proof. Labels unchanged.
    # 2026-12-20: loop 37, not a new sign-off. Walks: 'In words' cut; hints for ex:maxlaw and ex:unfair get a first step. No maths change. Labels unchanged.
    # 2026-12-20: loop 37, not a new sign-off. Walks: one tidy closer reworded (2-SAT example). Labels unchanged.
-   "sha": "441ba23be3281e0715649e969d841b22a90b7984",
+   # 2026-12-20: loop 38, not a new sign-off. Walks: closing bridge untangled (the first and second features named before the 2-SAT and circle remarks). Labels unchanged.
+   "sha": "787e235308e35a58c0f69948457908778a530398",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat c08:ex:biased".split(),
  },
@@ -41,7 +42,8 @@ SPECS = {
    # 2026-11-27 round 2: the hitting time is at most geometric, and the position passes by L P(tau_L>n). Not a new sign-off.
    # 2026-12-20: loop 35, not a new sign-off. History (Le Cam 1960, Kendall 1953, Gallagher 1976) and pointers to Volume 1 Ch 10, Volume 11 Ch 6, Volume 15 Ch 5; no maths change.
    # 2026-12-20: loop 37, not a new sign-off. Poisson: hints for ex:lecamnum and c10:ex:shop get a real first step; no maths change. Labels unchanged.
-   "sha": "478e49c1a6839d12a451d51bb253ec7623d1ffc9",
+   # 2026-12-20: loop 38, not a new sign-off. Poisson: the opening no longer repeats the epigraph sentence. Labels unchanged.
+   "sha": "f6bbd20c12343b7552637302573fe5214f7fa923",
    "proofs": "prop:memoryless lem:gamma thm:uniform lem:colouring thm:increments thm:thinning thm:superpose prop:residual prop:onesidedgap prop:race thm:lecam thm:mm1 prop:emptiness".split(),
    "ex": "ex:twoexp ex:minexp ex:bus ex:lecamnum ex:mm1mean ex:emptycheck ex:superpose ex:firstarrival c10:ex:shop c10:ex:browsers c10:ex:points c10:ex:erlangtail".split(),
  },
