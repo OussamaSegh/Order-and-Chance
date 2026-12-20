@@ -20,7 +20,8 @@ SCOPE = {
 # Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 1, 2, 10; Volume 2 Chapters 3-4; Volume 7 Chapter 7). Labels unchanged.
         # 2026-12-20: loop 35 (second commit), not a new sign-off. One-line plan opens the ballot proof. Labels unchanged.
-        "sha": "c9512d93ecc327a3525235ee282af25480d7549b",
+        # 2026-12-20: loop 37, not a new sign-off. Voice: section motivations, ballot-proof plan reworded, three hints made into first steps. Labels unchanged.
+        "sha": "061c9f17a4caa19578cdd748af557de1f3735698",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
         "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror c01:ex:nohhforever".split(),
     },
