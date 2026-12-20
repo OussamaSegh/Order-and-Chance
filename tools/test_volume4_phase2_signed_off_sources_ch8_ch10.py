@@ -25,7 +25,9 @@ SPECS = {
    # 2026-11-27 round 2: the current at a is positive along a shortest path. Not a new sign-off.
    # 2026-12-20: loop 35, not a new sign-off. Gambler's ruin history (Pascal 1656, Huygens 1657, de Moivre 1712); pointers to Volume 1 Chapter 10, Volume 5 Chapter 6, Volume 11 Chapter 4, Volume 12 Chapter 8. Labels unchanged.
    # 2026-12-20: loop 35 (second commit), not a new sign-off. One-paragraph plan opens the Polya proof. Labels unchanged.
-   "sha": "0628e821be64af5b31b0095b21ff1441d0cabd63",
+   # 2026-12-20: loop 37, not a new sign-off. Walks: 'In words' cut; hints for ex:maxlaw and ex:unfair get a first step. No maths change. Labels unchanged.
+   # 2026-12-20: loop 37, not a new sign-off. Walks: one tidy closer reworded (2-SAT example). Labels unchanged.
+   "sha": "441ba23be3281e0715649e969d841b22a90b7984",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat c08:ex:biased".split(),
  },
@@ -38,7 +40,8 @@ SPECS = {
    # 2026-11-27: the emptiness time is a tail sum. Labels unchanged. Not a new sign-off.
    # 2026-11-27 round 2: the hitting time is at most geometric, and the position passes by L P(tau_L>n). Not a new sign-off.
    # 2026-12-20: loop 35, not a new sign-off. History (Le Cam 1960, Kendall 1953, Gallagher 1976) and pointers to Volume 1 Ch 10, Volume 11 Ch 6, Volume 15 Ch 5; no maths change.
-   "sha": "cc03d4770e25b82ed4f62f1022b66ead135cb06b",
+   # 2026-12-20: loop 37, not a new sign-off. Poisson: hints for ex:lecamnum and c10:ex:shop get a real first step; no maths change. Labels unchanged.
+   "sha": "478e49c1a6839d12a451d51bb253ec7623d1ffc9",
    "proofs": "prop:memoryless lem:gamma thm:uniform lem:colouring thm:increments thm:thinning thm:superpose prop:residual prop:onesidedgap prop:race thm:lecam thm:mm1 prop:emptiness".split(),
    "ex": "ex:twoexp ex:minexp ex:bus ex:lecamnum ex:mm1mean ex:emptycheck ex:superpose ex:firstarrival c10:ex:shop c10:ex:browsers c10:ex:points c10:ex:erlangtail".split(),
  },
