@@ -47,7 +47,8 @@ SOURCES = {
         # and R(k,k)>m does not assume the least integer already exists. Not a new sign-off.
         # 2026-11-27: a face of degree 0 occurs only when there is no edge. Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. History (Erdos-Lovasz 1975, Spencer 1977, Ajtai-Chvatal-Newborn-Szemeredi 1982, Leighton) and a pointer to Volume 9 Ch 6; no maths change.
-        "15e34cca7d186098d1edc09f3396e9bbda4c5af0",
+        # 2026-12-20: loop 37, not a new sign-off. Voice pass (three template sentences cut); hints for c13:ex:r55 and ex:crossing now give a first step. No maths change. Labels unchanged.
+        "7f2762f6e022e1b1060991e0113ed7abfc714b06",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
@@ -55,7 +56,8 @@ SOURCES = {
         # 2026-11-20: series review V4-021. Labels unchanged. Not a new sign-off.
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. History (Borchardt 1860, Cayley 1889, Pruefer 1918, Krivelevich-Sudakov 2013, Friedman 2008) and pointers to Volume 1 Ch 10, Volume 8 Ch 7, Volume 12 appendix; no maths change.
-        "dd8b1ae9cf202c596038a998d697da8268aeffa2",
+        # 2026-12-20: loop 37, not a new sign-off. Voice pass; one sentence of motivation before the exploration; hints for c14:ex:small, c14:ex:dfs, ex:trianglesecond give a first step. No maths change. Labels unchanged.
+        "f3597b53f28be0add01cd3d65ed14ac8411c0e84",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
