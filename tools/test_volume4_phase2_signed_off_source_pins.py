@@ -19,7 +19,8 @@ PINS = {
         # 2026-11-20: series review V4-012 and V4-013. Labels unchanged. Not a new sign-off.
         # 2026-11-27: the geometric second moment is divided by 1-r. Labels unchanged. Not a new sign-off.
         # 2026-12-19: loop 20. Workshop proves both halves of 'one swap per inversion'; exact birthday wait 24.6 added. Labels unchanged. Not a new sign-off.
-        "sha": "37b4c7447a92cbc48c720892d897f4c8b35a32f3",
+        # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 8-10, Volume 3 Chapter 4, Volume 11 Chapter 12) and Goncharov's 1942/1944 papers. Labels unchanged.
+        "sha": "49a13a0a71f50aef224bf0261c426db381b86461",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
         "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
