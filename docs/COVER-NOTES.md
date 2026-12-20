@@ -67,7 +67,7 @@ Two exact rows are joined by three vertical maps. Their kernels sit above them a
 
 Cover illustration: simple random walks and their diffusive envelope; see About the Cover.
 
-Two hundred simple random walks of two hundred and forty steps, two of them drawn in a stronger line, the curves at height twice the square root of the number of steps, and a Gaussian profile standing at the right-hand end. George Pólya proved in 1921 that a walk on the line or the plane returns to its starting point with probability one, while a walk in space may leave forever. The envelope is the scale of the central limit theorem, which this volume sharpens, and the returns are taken up again in that chapter's account of recurrence. The drawing was computed by the book's own TikZ cover generator.
+Two hundred simple random walks of two hundred and forty steps, two of them drawn in a stronger line, the curves at height twice the square root of the number of steps, and a Gaussian profile standing at the right-hand end. George Pólya proved in 1921 that a walk on the line or the plane returns to its starting point with probability one, while a walk in space may leave forever. The envelope is the scale of the central limit theorem, which Chapter 4 of this volume sharpens, and the returns are taken up again in that chapter's account of recurrence. The drawing was computed by the book's own TikZ cover generator.
 
 ## Volume 12 — Random Motion
 
