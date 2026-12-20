@@ -25,7 +25,8 @@ SOURCES = {
         # 2026-11-27: Gaussian boundary, opening-run ties, simplex integral, and the stick. Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 3 and 8; Volume 7 Chapters 7-9). Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation opens the limit-under-the-integral section; hints for ex:tail, ex:radius, c05:ex:memory, c05:ex:disk give a first step. Labels unchanged.
-        "74b2ef301174e8fe054dc13338451b96d72210ab",
+        # 2026-12-20: loop 39, not a new sign-off. Reader test: common-refinement step in the Fubini proof, inner integral of the gap written out. Labels unchanged.
+        "a7c07e70e3b6e018cad5fb5148fcc5e16f823bc2",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
@@ -34,7 +35,8 @@ SOURCES = {
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
         # 2026-12-20: loop 33. Beauty box ends on the inscribed square, 4*sqrt(2)/pi ~ 1.80 (checked by script). Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Barbier's 1860 constant-width corollary of the crossing count, and Crofton's formula in Volume 9 Chapter 11. Labels unchanged.
-        "2e2f664ede31340fa5ebbce2acb9b72caffc7137",
+        # 2026-12-20: loop 39, not a new sign-off. Closing bridge: the bell curve is within about 6% for the hundred dice (was 'three decimal places'; checked by script). Labels unchanged.
+        "9b4b0d93810f99639b1f566438f4ee663381606b",
         "thm:bertrand thm:buffon",
         "",
     ),
@@ -48,7 +50,8 @@ SOURCES = {
         # 2026-11-27: a face of degree 0 occurs only when there is no edge. Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. History (Erdos-Lovasz 1975, Spencer 1977, Ajtai-Chvatal-Newborn-Szemeredi 1982, Leighton) and a pointer to Volume 9 Ch 6; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass (three template sentences cut); hints for c13:ex:r55 and ex:crossing now give a first step. No maths change. Labels unchanged.
-        "7f2762f6e022e1b1060991e0113ed7abfc714b06",
+        # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (q_k ratio, E[X^2] of fixed points, t=1/p parabola), P(B)>0 in the local lemma, dependency-graph sentence split. No maths change. Labels unchanged.
+        "198b515021eab9d2cd2c8298984674f7d08850bb",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
@@ -57,7 +60,8 @@ SOURCES = {
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. History (Borchardt 1860, Cayley 1889, Pruefer 1918, Krivelevich-Sudakov 2013, Friedman 2008) and pointers to Volume 1 Ch 10, Volume 8 Ch 7, Volume 12 appendix; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass; one sentence of motivation before the exploration; hints for c14:ex:small, c14:ex:dfs, ex:trianglesecond give a first step. No maths change. Labels unchanged.
-        "f3597b53f28be0add01cd3d65ed14ac8411c0e84",
+        # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (moment generating factor, e^a n^{1-aA}, k-th queue vertex seen by round k-1), union-bound sentence rewritten. No maths change. Labels unchanged.
+        "60a94e3def984a605bd2a5a25cf0de2d17aee024",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
