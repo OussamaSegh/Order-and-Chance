@@ -219,7 +219,7 @@ A direct computation of $\frac14\sum_xf(x)i^{-bx}$ gives the same four numbers. 
 If $|G|=p_1\cdots p_r$ is its prime factorisation with repetitions, the Fourier transform can be computed in at most $|G|\sum_{i=1}^r(p_i+2)$ operations once suitable character values are tabulated. An operation here allows one complex multiplication and one addition.
 \end{theorem}
 \begin{proof}
-The trivial group needs zero operations. Otherwise choose a subgroup $H$ of prime index $p_1$. The cyclic decomposition supplies one: replace one cyclic factor $\Z/n\Z$ by its subgroup $p\Z/n\Z$, for a prime $p$ dividing $n$. The splitting lemma uses $p_1$ transforms on $H$, then $|G|$ multiplications by the tabulated factors $p_1^{-1}\overline{\chi_\psi(t)}$, then $|H|$ direct transforms of length $p_1$, each costing $p_1^2$. Let $C(G)$ be the cost. By induction on $r$, $C(H)\le|H|\sum_{i=2}^r(p_i+2)$, and $|H|p_1=|G|$, so
+The idea is to peel off one prime at a time with the splitting lemma and add up what each peel costs. The trivial group needs zero operations. Otherwise choose a subgroup $H$ of prime index $p_1$. The cyclic decomposition supplies one: replace one cyclic factor $\Z/n\Z$ by its subgroup $p\Z/n\Z$, for a prime $p$ dividing $n$. The splitting lemma uses $p_1$ transforms on $H$, then $|G|$ multiplications by the tabulated factors $p_1^{-1}\overline{\chi_\psi(t)}$, then $|H|$ direct transforms of length $p_1$, each costing $p_1^2$. Let $C(G)$ be the cost. By induction on $r$, $C(H)\le|H|\sum_{i=2}^r(p_i+2)$, and $|H|p_1=|G|$, so
 \[
 \begin{aligned}
 C(G)&\le p_1C(H)+|G|+|H|p_1^2\\
@@ -234,7 +234,13 @@ For a group of order $2^k$ the bound is $4k2^k$. At $k=10$ that is $40{,}960$ op
 
 \portrait{hadamard}{Jacques Hadamard (1865--1963). Photograph. Public domain, via Wikimedia Commons.}
 
-A large prime factor makes this bound expensive, because a direct transform of length $p$ costs $p^2$. Rader's 1968 trick handles the prime cyclic case. Take a primitive root $g$ modulo $p$. Write the nonzero input indices as $g^u$ and the nonzero frequencies as $g^{-v}$. The phase $e(-g^{u}g^{-v}/p)$ depends only on $u-v$ modulo $p-1$, because $g^ug^{-v}=g^{u-v}$. For $p=5$ and $g=2$, the inputs $1,2,4,3$ are $g^0,g^1,g^2,g^3$, and the product of an input and a frequency is again a power of $2$ whose exponent is a difference of exponents. So the nonzero part of the transform is a cyclic convolution of length $p-1$. Compute it by zero-padding to a linear convolution of power-of-two length at least $2(p-1)-1$, apply the power-of-two FFT, and fold the result back cyclically. The padded length is less than $4(p-1)$, so the cost is $O(p\log p)$. Splitting along subgroups with these prime transforms gives $O(|G|\sum_i\log p_i)=O(|G|\log|G|)$ for every finite abelian group. The twiddle multiplications add $O(|G|)$ per prime stage, which is absorbed because $\log p_i\ge\log2$.
+A large prime factor makes this bound expensive, because a direct transform of length $p$ costs $p^2$. Rader's 1968 trick handles the prime cyclic case. It turns the transform into a convolution, and convolutions are what the power-of-two FFT does fast.
+
+Start with $p=5$. The powers $2^0,2^1,2^2,2^3$ are $1,2,4,3$ modulo $5$, so every nonzero residue is a power of $2$. In general, take a primitive root $g$ modulo $p$. Write the nonzero input indices as $g^u$ and the nonzero frequencies as $g^{-v}$. The phase $e(-g^{u}g^{-v}/p)$ depends only on $u-v$ modulo $p-1$, because $g^ug^{-v}=g^{u-v}$. So, apart from the input $0$ and the frequency $0$,
+\[
+p\hat f(g^{-v})-f(0)=\sum_{u=0}^{p-2}f(g^u)\,e(-g^{u-v}/p).
+\]
+The right side is a cyclic convolution of length $p-1$, in the variable $v$. The leftover pieces are cheap: $\hat f(0)$ is one sum of $p$ terms, and adding $f(0)$ to the other outputs costs $p-1$ additions. Compute the convolution by zero-padding to a linear convolution of power-of-two length at least $2(p-1)-1$, apply the power-of-two FFT, and fold the result back cyclically. The padded length is less than $4(p-1)$, so the cost is $O(p\log p)$. Splitting along subgroups with these prime transforms gives $O(|G|\sum_i\log p_i)=O(|G|\log|G|)$ for every finite abelian group. The twiddle multiplications add $O(|G|)$ per prime stage, which is absorbed because $\log p_i\ge\log2$.
 
 \section{Uncertainty: small supports on both sides}
 
@@ -262,11 +268,15 @@ Take a prime $p\ge7$. Could a nonzero function on $\Z/p\Z$ have both supports of
 
 No, it cannot. The subgroup examples cannot help, because a prime has no subgroups except the trivial ones. So the extremal functions above are only multiples of point masses and of single characters. At a prime the truth is a sum bound, $|\operatorname{supp}f|+|\operatorname{supp}\hat f|\ge p+1$. At $p=7$, two supports of size $3$ add up to $6<8$. The small primes are different: at $p=5$, Exercise~\ref{ex:v8c12b} builds supports of size three on both sides, and $3+3=6=p+1$.
 
-The sum bound rests on Chebotarev's lemma. Its proof uses the rectangular determinant identity of Cauchy and Binet, which we derive first. For $n\times m$ matrices $P,Q$, expand the columns of $PQ^{\mathsf T}$ by multilinearity of the determinant. Terms that choose a repeated column of $P$ vanish. For a fixed $n$-element set $S$ of columns, summing over the orderings of $S$ gives $\det(P_S)\det(Q_S)$ by the permutation formula. Thus
+The sum bound rests on Chebotarev's lemma. Its proof uses the rectangular determinant identity of Cauchy and Binet, which we derive first. Let $P,Q$ be $n\times m$ matrices, and write $P_k$ for the $k$th column of $P$. The $j$th column of $PQ^{\mathsf T}$ is $\sum_kQ_{jk}P_k$. The determinant is linear in each column, so expanding all $n$ columns gives
+\[
+\det(PQ^{\mathsf T})=\sum_{k_1,\dots,k_n}Q_{1k_1}\cdots Q_{nk_n}\det(P_{k_1},\dots,P_{k_n}).
+\]
+A term with a repeated index has two equal columns, so it vanishes. Group the other terms by the set $S=\{k_1,\dots,k_n\}$. Reordering the columns of $P_S$ costs the sign of the permutation, and the signed sum of the products $Q_{1k_1}\cdots Q_{nk_n}$ over the orderings of $S$ is the permutation formula for $\det(Q_S)$. Thus
 \[
 \det(PQ^{\mathsf T})=\sum_{|S|=n}\det(P_S)\det(Q_S).
 \]
-The formula uses the plain transpose, without complex conjugation.
+For $n=1$ the matrices are rows, each $S$ is a single column, and the formula is the dot product $\sum_kP_kQ_k$. The formula uses the plain transpose, without complex conjugation.
 
 \begin{examplex}[the $2\times2$ minors]\label{ch07-finite:exa:twobytwo}
 Rows $a_1,a_2$ and columns $b_1,b_2$ of $(\zeta^{jk})$, with $\zeta=e(1/n)$, give the minor
