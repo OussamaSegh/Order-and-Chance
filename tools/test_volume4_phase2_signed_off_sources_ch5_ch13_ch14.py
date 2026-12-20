@@ -30,7 +30,8 @@ SOURCES = {
     "ch05-geometric.tex": (
         # 2026-11-20: series review V4-015. Labels unchanged. Not a new sign-off.
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
-        "f9b4f632db5fd12456bc690dc5c023fb65a09820",
+        # 2026-12-20: loop 33. Beauty box ends on the inscribed square, 4*sqrt(2)/pi ~ 1.80 (checked by script). Not a new sign-off.
+        "39c6ee1eb7d9622f0ce669f281161c3145f07881",
         "thm:bertrand thm:buffon",
         "",
     ),
