@@ -23,13 +23,14 @@ SOURCE = Path(__file__).resolve().parents[1] / "volume4-chance" / "chapters" / "
 # Labels unchanged. Not a new sign-off.
 # 2026-12-20: loop 35, not a new sign-off. History (Ito 1944/1951, Paley-Wiener-Zygmund 1933, Cox-Ross-Rubinstein 1979) and pointers to Volume 7 Ch 5, 11 and Volume 12 Ch 4; no maths change.
 # 2026-12-20: loop 37, not a new sign-off. Voice pass (proof road maps trimmed, fair-game motivation); hints for ex:maxjoint, ex:bridge, ex:hittingdensity, ex:onestep; ex:hittingdensity solution computes the law directly. No maths change. Labels unchanged.
+# 2026-12-20: loop 39, not a new sign-off. Reader test: covariance expansion written term by term, triangle inequality in the nowhere-differentiable step, lambda recalled in the restart proof, one repeated sentence cut. No maths change. Labels unchanged.
 # 2026-11-28 round 5: the hitting shell is covered by cubes, not by subtracting outer contents.
 # Labels unchanged. Not a new sign-off.
 # 2026-11-28 round 6: subadditivity bounds the union of the covering cubes by the sum of their masses.
 # Labels unchanged. Not a new sign-off.
 # 2026-12-18 fifth review: Stages 5 and 8 of the existence proof split into short parts; the restart proof gets a plan and numbered steps. Labels unchanged. Not a new sign-off.
 # 2026-12-18 fourth review (fix list 7A): one word in an exercise solution ("second unit of time"). Labels unchanged. Not a new sign-off.
-BLOB = "577825478fcbf4b12e09790fe48488fcbcb12614"
+BLOB = "c91ceeb43a82c8f581040ffacf63a8593670f8f9"
 PROOFS = """prop:bmgauss lem:levylevel thm:levy prop:scaling lem:squares
 thm:qv thm:dyadicito thm:pwz prop:bmmart prop:restart
 thm:reflection prop:bmsquare""".split()
