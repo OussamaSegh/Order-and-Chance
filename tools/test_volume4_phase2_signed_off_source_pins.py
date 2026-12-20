@@ -28,7 +28,8 @@ PINS = {
         # Writer repair 2026-11-11: the deepest sibling is named a leaf (V4R2-17). Labels unchanged. Not an independent sign-off.
         # 2026-11-11: ex:mcmillan appended. Earlier claim labels unchanged.
         # 2026-11-20: series review V4-019. Labels unchanged. Not a new sign-off.
-        "sha": "c5223c1528bbf0abca806d34f6e4bdf7799d5e8a",
+        # 2026-12-20: loop 35, not a new sign-off. Kraft's 1949 thesis and McMillan 1956 told in two sentences; relative entropy linked to Chapter 4's Chernoff exponent and Volume 11 Chapter 7 (Sanov); Chebyshev from Volume 1 Chapter 10. Labels unchanged.
+        "sha": "c913b5a7ca07ccca84e3ed04d00db5025a3dd35a",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
         "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound c07:ex:shearer".split(),
     },
