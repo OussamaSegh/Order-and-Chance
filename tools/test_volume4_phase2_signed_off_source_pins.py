@@ -49,7 +49,8 @@ PINS = {
         # 2026-12-20: loop 34. Opening of the van der Waerden proof reworded (no maths change). Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. History (Turan 1940-41, Ramsey 1930, Erdos-Turan 1936) and pointers to Volume 3 Ch 13, Volume 11 Ch 10, Volume 14 Ch 12-13; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Hints for ex:r33, ex:turanedges and cA:ex:erdosszekeres(b) give a first step; one template sentence cut. No maths change. Labels unchanged.
-        "sha": "a19581bbb5e651141b308063936996b97989ed76",
+        # 2026-12-20: loop 39, not a new sign-off. Student reader pass: twin-class degree reminder, D=eN named, focus bound written as last term plus difference. No maths change. Labels unchanged.
+        "sha": "ceb2cbebbe0d3c1c00965bd8536239a14b60e16a",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },
