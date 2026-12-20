@@ -27,7 +27,8 @@ SCOPE = {
         # Reread 2026-11-11 for the undefined S_N and the O(log n) bridge (V4-09, V4-10).
         # 2026-11-11: pb:sicherman, pb:loaded and pb:subsetsum appended. Earlier claim labels unchanged.
         # The new statements were checked in this preparation. Not an independent sign-off.
-        "sha": "3f96707a794a1c61930dc01260964e67367f61b3",
+        # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 2, 10; Volume 5 Chapter 2) and the Sicherman/Gardner/Gallian-Rusin note in a solution. Labels unchanged.
+        "sha": "f90d0122484e271b57a25ae2e4f96cd1a9d3801d",
         "claims": "prop:pgfcoeff prop:pgfmean prop:pgfvar prop:pgfsum prop:randomsum prop:genmean thm:extinction".split(),
         "exercises": "ex:thinning ex:golden ex:lotka ex:randomsumvar ex:progeny ex:firstpassage ex:binseries ex:poissongw pb:sicherman pb:loaded pb:subsetsum c03:ex:threedice c03:ex:familysize c03:ex:geomsons c03:ex:hhh".split(),
     },
