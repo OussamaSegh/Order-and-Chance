@@ -42,7 +42,8 @@ SCOPE = {
         # 2026-11-11: ex:ballsbins appended. Earlier claim labels unchanged.
         # The new statement was checked in this preparation. Not an independent sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapter 10, Volume 3 Appendix B, Volume 7 Chapter 7, Volume 11 Chapters 2 and 7: Etemadi 1981, Cramer). Labels unchanged.
-        "sha": "35c303c69387b670aee0bb0d7a9aa924bee98a7c",
+        # 2026-12-20: loop 37, not a new sign-off. Voice: two 'In words' openers cut; hints for ex:gapfill, c04:ex:bernsteinV, c04:ex:blocks give a first step. Labels unchanged.
+        "sha": "472bd7c17a56ec46367339e35e0f9f5e110dc4d5",
         "claims": "lem:hoeffding thm:hoeffding thm:kolmogorov thm:bc thm:sllnbound thm:weierstrass".split(),
         "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins c04:ex:bernsteinV c04:ex:cosh c04:ex:blocks c04:ex:capset".split(),
     },
