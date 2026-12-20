@@ -42,7 +42,8 @@ PINS = {
         # example gives the exact threshold 7 for s=2, k=3 (checked by script). Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 33. Colour-focusing example (5,6 red, 1,4 blue, focus 7), plan before van der Waerden,
         # triangle chance "at least one time in seven" (ch14 floor 1/7). Labels unchanged. Not a new sign-off.
-        "sha": "5d0fb73d473aa7b533b03aa102d6e7ff00455b49",
+        # 2026-12-20: loop 34. Opening of the van der Waerden proof reworded (no maths change). Labels unchanged. Not a new sign-off.
+        "sha": "29e2f2ad05d4314f036dd84b6fd134c85687888f",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },
