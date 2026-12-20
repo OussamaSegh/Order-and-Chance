@@ -20,7 +20,8 @@ SCOPE = {
 # Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 1, 2, 10; Volume 2 Chapters 3-4; Volume 7 Chapter 7). Labels unchanged.
         # 2026-12-20: loop 35 (second commit), not a new sign-off. One-line plan opens the ballot proof. Labels unchanged.
-        "sha": "c9512d93ecc327a3525235ee282af25480d7549b",
+        # 2026-12-20: loop 37, not a new sign-off. Voice: section motivations, ballot-proof plan reworded, three hints made into first steps. Labels unchanged.
+        "sha": "061c9f17a4caa19578cdd748af557de1f3735698",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
         "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror c01:ex:nohhforever".split(),
     },
@@ -29,7 +30,8 @@ SCOPE = {
         # 2026-11-11: pb:sicherman, pb:loaded and pb:subsetsum appended. Earlier claim labels unchanged.
         # The new statements were checked in this preparation. Not an independent sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 2, 10; Volume 5 Chapter 2) and the Sicherman/Gardner/Gallian-Rusin note in a solution. Labels unchanged.
-        "sha": "f90d0122484e271b57a25ae2e4f96cd1a9d3801d",
+        # 2026-12-20: loop 37, not a new sign-off. Voice: colon reveal and 'Check:' cut; hints for ex:golden, ex:lotka, c03:ex:geomsons give a first step. Labels unchanged.
+        "sha": "6fd05bd47db90af0282e82fcbc511426cff293b1",
         "claims": "prop:pgfcoeff prop:pgfmean prop:pgfvar prop:pgfsum prop:randomsum prop:genmean thm:extinction".split(),
         "exercises": "ex:thinning ex:golden ex:lotka ex:randomsumvar ex:progeny ex:firstpassage ex:binseries ex:poissongw pb:sicherman pb:loaded pb:subsetsum c03:ex:threedice c03:ex:familysize c03:ex:geomsons c03:ex:hhh".split(),
     },
@@ -40,7 +42,8 @@ SCOPE = {
         # 2026-11-11: ex:ballsbins appended. Earlier claim labels unchanged.
         # The new statement was checked in this preparation. Not an independent sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapter 10, Volume 3 Appendix B, Volume 7 Chapter 7, Volume 11 Chapters 2 and 7: Etemadi 1981, Cramer). Labels unchanged.
-        "sha": "35c303c69387b670aee0bb0d7a9aa924bee98a7c",
+        # 2026-12-20: loop 37, not a new sign-off. Voice: two 'In words' openers cut; hints for ex:gapfill, c04:ex:bernsteinV, c04:ex:blocks give a first step. Labels unchanged.
+        "sha": "472bd7c17a56ec46367339e35e0f9f5e110dc4d5",
         "claims": "lem:hoeffding thm:hoeffding thm:kolmogorov thm:bc thm:sllnbound thm:weierstrass".split(),
         "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins c04:ex:bernsteinV c04:ex:cosh c04:ex:blocks c04:ex:capset".split(),
     },
