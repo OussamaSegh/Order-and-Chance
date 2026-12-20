@@ -18,7 +18,8 @@ SCOPE = {
         # Numbered claim labels unchanged. Not an independent sign-off.
         # 2026-11-27 round 4: both tails of an either-or product are estimated, and the secretary maximum is read off the sign of g'.
 # Not a new sign-off.
-        "sha": "5cb42e1b41d3a2613cf8d6d426abb882da03d5f1",
+        # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 1, 2, 10; Volume 2 Chapters 3-4; Volume 7 Chapter 7). Labels unchanged.
+        "sha": "3dcab11dc8929b4bb59078662a6bdb08cd9cf83c",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
         "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror c01:ex:nohhforever".split(),
     },
