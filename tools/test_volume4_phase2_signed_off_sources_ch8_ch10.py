@@ -23,7 +23,9 @@ SPECS = {
    # 2026-11-20: series review V4-018. Labels unchanged. Not a new sign-off.
    # 2026-11-27: the 2-SAT mean is n^2, and the currents cancel. Labels unchanged. Not a new sign-off.
    # 2026-11-27 round 2: the current at a is positive along a shortest path. Not a new sign-off.
-   "sha": "6840956d369eed94b5ea7d5cf06918ad9bf0b125",
+   # 2026-12-20: loop 35, not a new sign-off. Gambler's ruin history (Pascal 1656, Huygens 1657, de Moivre 1712); pointers to Volume 1 Chapter 10, Volume 5 Chapter 6, Volume 11 Chapter 4, Volume 12 Chapter 8. Labels unchanged.
+   # 2026-12-20: loop 35 (second commit), not a new sign-off. One-paragraph plan opens the Polya proof. Labels unchanged.
+   "sha": "0628e821be64af5b31b0095b21ff1441d0cabd63",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat c08:ex:biased".split(),
  },
@@ -35,7 +37,8 @@ SPECS = {
    # Second review the same day: the simplex integral is iterated one coordinate at a time. Not a new sign-off.
    # 2026-11-27: the emptiness time is a tail sum. Labels unchanged. Not a new sign-off.
    # 2026-11-27 round 2: the hitting time is at most geometric, and the position passes by L P(tau_L>n). Not a new sign-off.
-   "sha": "929925cbab70dc8a20c2118e2c14ff925f04d81a",
+   # 2026-12-20: loop 35, not a new sign-off. History (Le Cam 1960, Kendall 1953, Gallagher 1976) and pointers to Volume 1 Ch 10, Volume 11 Ch 6, Volume 15 Ch 5; no maths change.
+   "sha": "cc03d4770e25b82ed4f62f1022b66ead135cb06b",
    "proofs": "prop:memoryless lem:gamma thm:uniform lem:colouring thm:increments thm:thinning thm:superpose prop:residual prop:onesidedgap prop:race thm:lecam thm:mm1 prop:emptiness".split(),
    "ex": "ex:twoexp ex:minexp ex:bus ex:lecamnum ex:mm1mean ex:emptycheck ex:superpose ex:firstarrival c10:ex:shop c10:ex:browsers c10:ex:points c10:ex:erlangtail".split(),
  },

@@ -16,7 +16,8 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch08-mar
 # Reread 2026-11-11 for the derivative check of ln(1-x)+x+x^2 (V4-13).
 # 2026-11-20: series review V4-007 and V4-008. Labels unchanged. Not a new sign-off.
 # Second review the same day: the inverse of an a-shuffle is the stable sort by the same word. Not a new sign-off.
-SHA="b6dc85eabbe71d78f58fa8b6cc9ce42225ce2571"
+# 2026-12-20: loop 35, not a new sign-off. History notes (Ehrenfest 1907, Aldous-Diaconis 1986) and pointers to Volume 11 Ch 10, 13 and Volume 12 Ch 8; no maths change. Labels unchanged.
+SHA="207be77a300ea5c165fd00b33a10c76b5ce524e5"
 PROOFS="lem:period thm:stationary lem:coupling thm:ergodic prop:hit3 thm:top lem:tvcontract thm:bayerdiaconis prop:rifflecompose prop:untouched".split()
 EX="ex:lazy ex:twostate ex:ehrenfest ex:pagerank ex:metropolis ex:toptorandom ex:hitbefore ex:risingmean ex:period c09:ex:refresh c09:ex:knight c09:ex:cyclesmall c09:ex:threecards".split()
 
