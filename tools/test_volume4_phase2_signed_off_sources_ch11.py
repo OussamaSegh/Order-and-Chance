@@ -15,7 +15,8 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch10-mar
 # Reread 2026-11-11 for the Riemann-sum factor (V4R2-14). Labels unchanged.
 # Writer follow-up the same day: the omitted interval's contribution tends to 0. Not an independent sign-off.
 # 2026-12-20: loop 35, not a new sign-off. Azuma 1967 and pointers to Volume 11 Ch 8 and Ch 9; no maths change. Labels unchanged.
-SHA="a9a737b5025033da2f4527df510bdcb83c723428"
+# 2026-12-20: loop 37, not a new sign-off. Hints for ex:barrier and ex:azumacoin get a real first step; one 'The key is' cut; no maths change. Labels unchanged.
+SHA="578da6f751e817cd914a1bc0bc632f519e6f4d14"
 PROOFS="thm:os thm:os2 thm:upcross prop:orthinc prop:l2cauchy thm:doob thm:azuma thm:monkey thm:L2conv thm:polyaurn thm:asconv".split()
 EX="ex:tower ex:barrier ex:stopmean ex:azumacoin ex:pattern c11:ex:doubling c11:ex:coins c11:ex:abra c11:ex:urn c11:ex:cubic c11:ex:biased".split()
 
