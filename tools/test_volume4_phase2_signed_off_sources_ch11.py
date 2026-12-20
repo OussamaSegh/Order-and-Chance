@@ -18,7 +18,8 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch10-mar
 # 2026-12-20: loop 37, not a new sign-off. Hints for ex:barrier and ex:azumacoin get a real first step; one 'The key is' cut; no maths change. Labels unchanged.
 # 2026-12-20: loop 37, not a new sign-off. Upcrossing lead-in closer reworded. Labels unchanged.
 # 2026-12-20: loop 38, not a new sign-off. Two 'a later volume' pointers made exact (Volume 7 Chapter 11, Volume 11 Chapter 9). Labels unchanged.
-SHA="0ccee19ce44e22f563458303fce0d73372af62ea"
+# 2026-12-20: loop 39, not a new sign-off. Reader test: Cauchy-Schwarz named, the integral swap in Doob explained, Step 3 truncation paragraph split with a purpose sentence. No maths change. Labels unchanged.
+SHA="07bc78589dd2da8d08ba9dc837c40e02d451ebb0"
 PROOFS="thm:os thm:os2 thm:upcross prop:orthinc prop:l2cauchy thm:doob thm:azuma thm:monkey thm:L2conv thm:polyaurn thm:asconv".split()
 EX="ex:tower ex:barrier ex:stopmean ex:azumacoin ex:pattern c11:ex:doubling c11:ex:coins c11:ex:abra c11:ex:urn c11:ex:cubic c11:ex:biased".split()
 
