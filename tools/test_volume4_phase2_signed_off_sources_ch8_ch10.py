@@ -26,7 +26,8 @@ SPECS = {
    # 2026-12-20: loop 35, not a new sign-off. Gambler's ruin history (Pascal 1656, Huygens 1657, de Moivre 1712); pointers to Volume 1 Chapter 10, Volume 5 Chapter 6, Volume 11 Chapter 4, Volume 12 Chapter 8. Labels unchanged.
    # 2026-12-20: loop 35 (second commit), not a new sign-off. One-paragraph plan opens the Polya proof. Labels unchanged.
    # 2026-12-20: loop 37, not a new sign-off. Walks: 'In words' cut; hints for ex:maxlaw and ex:unfair get a first step. No maths change. Labels unchanged.
-   "sha": "20814ef03cd56572e6e93eea9b1866febd506b1f",
+   # 2026-12-20: loop 37, not a new sign-off. Walks: one tidy closer reworded (2-SAT example). Labels unchanged.
+   "sha": "441ba23be3281e0715649e969d841b22a90b7984",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat c08:ex:biased".split(),
  },

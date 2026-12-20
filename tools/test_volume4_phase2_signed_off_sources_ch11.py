@@ -16,7 +16,8 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch10-mar
 # Writer follow-up the same day: the omitted interval's contribution tends to 0. Not an independent sign-off.
 # 2026-12-20: loop 35, not a new sign-off. Azuma 1967 and pointers to Volume 11 Ch 8 and Ch 9; no maths change. Labels unchanged.
 # 2026-12-20: loop 37, not a new sign-off. Hints for ex:barrier and ex:azumacoin get a real first step; one 'The key is' cut; no maths change. Labels unchanged.
-SHA="578da6f751e817cd914a1bc0bc632f519e6f4d14"
+# 2026-12-20: loop 37, not a new sign-off. Upcrossing lead-in closer reworded. Labels unchanged.
+SHA="bad997fdaa1cb8471738bb4e39b88986071b1ec8"
 PROOFS="thm:os thm:os2 thm:upcross prop:orthinc prop:l2cauchy thm:doob thm:azuma thm:monkey thm:L2conv thm:polyaurn thm:asconv".split()
 EX="ex:tower ex:barrier ex:stopmean ex:azumacoin ex:pattern c11:ex:doubling c11:ex:coins c11:ex:abra c11:ex:urn c11:ex:cubic c11:ex:biased".split()
 
