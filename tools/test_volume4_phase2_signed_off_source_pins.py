@@ -21,7 +21,8 @@ PINS = {
         # 2026-12-19: loop 20. Workshop proves both halves of 'one swap per inversion'; exact birthday wait 24.6 added. Labels unchanged. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 8-10, Volume 3 Chapter 4, Volume 11 Chapter 12) and Goncharov's 1942/1944 papers. Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation for countable laws, template phrases cut, hints for ex:records, ex:factorial, c02:ex:poissonmode give a first step, key line added to two solutions. Labels unchanged.
-        "sha": "a5387727ed441ab104931dbc8c1e9f4ccb79e087",
+        # 2026-12-20: loop 39, not a new sign-off. Reader test: purpose of the base-r digits, the h=-x step, the integrand bound, the gap step, an H_n reminder and the ratio bound written out. Labels unchanged.
+        "sha": "0135c9a0a1ff52d4ade3ecb66031c4d1558fa6be",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
         "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
