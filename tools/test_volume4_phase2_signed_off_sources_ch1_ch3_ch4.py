@@ -18,7 +18,9 @@ SCOPE = {
         # Numbered claim labels unchanged. Not an independent sign-off.
         # 2026-11-27 round 4: both tails of an either-or product are estimated, and the secretary maximum is read off the sign of g'.
 # Not a new sign-off.
-        "sha": "5cb42e1b41d3a2613cf8d6d426abb882da03d5f1",
+        # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 1, 2, 10; Volume 2 Chapters 3-4; Volume 7 Chapter 7). Labels unchanged.
+        # 2026-12-20: loop 35 (second commit), not a new sign-off. One-line plan opens the ballot proof. Labels unchanged.
+        "sha": "c9512d93ecc327a3525235ee282af25480d7549b",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
         "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror c01:ex:nohhforever".split(),
     },
@@ -26,7 +28,8 @@ SCOPE = {
         # Reread 2026-11-11 for the undefined S_N and the O(log n) bridge (V4-09, V4-10).
         # 2026-11-11: pb:sicherman, pb:loaded and pb:subsetsum appended. Earlier claim labels unchanged.
         # The new statements were checked in this preparation. Not an independent sign-off.
-        "sha": "3f96707a794a1c61930dc01260964e67367f61b3",
+        # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 2, 10; Volume 5 Chapter 2) and the Sicherman/Gardner/Gallian-Rusin note in a solution. Labels unchanged.
+        "sha": "f90d0122484e271b57a25ae2e4f96cd1a9d3801d",
         "claims": "prop:pgfcoeff prop:pgfmean prop:pgfvar prop:pgfsum prop:randomsum prop:genmean thm:extinction".split(),
         "exercises": "ex:thinning ex:golden ex:lotka ex:randomsumvar ex:progeny ex:firstpassage ex:binseries ex:poissongw pb:sicherman pb:loaded pb:subsetsum c03:ex:threedice c03:ex:familysize c03:ex:geomsons c03:ex:hhh".split(),
     },
@@ -36,7 +39,8 @@ SCOPE = {
         # Reread 2026-11-11 for removal of the unused Shannon source line (V4R2-05). Labels unchanged.
         # 2026-11-11: ex:ballsbins appended. Earlier claim labels unchanged.
         # The new statement was checked in this preparation. Not an independent sign-off.
-        "sha": "85043c175c9ff601e55b02704f797347a69f890f",
+        # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapter 10, Volume 3 Appendix B, Volume 7 Chapter 7, Volume 11 Chapters 2 and 7: Etemadi 1981, Cramer). Labels unchanged.
+        "sha": "35c303c69387b670aee0bb0d7a9aa924bee98a7c",
         "claims": "lem:hoeffding thm:hoeffding thm:kolmogorov thm:bc thm:sllnbound thm:weierstrass".split(),
         "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins c04:ex:bernsteinV c04:ex:cosh c04:ex:blocks c04:ex:capset".split(),
     },

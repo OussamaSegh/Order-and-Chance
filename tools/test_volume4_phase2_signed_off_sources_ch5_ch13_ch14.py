@@ -23,7 +23,8 @@ SOURCES = {
         # 2026-11-20: series review V4-002, V4-014, V4-022. Labels unchanged. Not a new sign-off.
         # Second review the same day: the sector formula covers a general angle. Not a new sign-off.
         # 2026-11-27: Gaussian boundary, opening-run ties, simplex integral, and the stick. Labels unchanged. Not a new sign-off.
-        "0757d6746ac178059842fbc5333bf807ac5326a8",
+        # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 3 and 8; Volume 7 Chapters 7-9). Labels unchanged.
+        "4c678c7a26c675d416fdccebbffd823f362b7415",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
@@ -31,7 +32,8 @@ SOURCES = {
         # 2026-11-20: series review V4-015. Labels unchanged. Not a new sign-off.
         # Second review the same day: the axes of the four quarters have area zero. Not a new sign-off.
         # 2026-12-20: loop 33. Beauty box ends on the inscribed square, 4*sqrt(2)/pi ~ 1.80 (checked by script). Not a new sign-off.
-        "39c6ee1eb7d9622f0ce669f281161c3145f07881",
+        # 2026-12-20: loop 35, not a new sign-off. Barbier's 1860 constant-width corollary of the crossing count, and Crofton's formula in Volume 9 Chapter 11. Labels unchanged.
+        "2e2f664ede31340fa5ebbce2acb9b72caffc7137",
         "thm:bertrand thm:buffon",
         "",
     ),

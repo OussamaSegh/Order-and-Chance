@@ -37,7 +37,8 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch06-clt
 # Labels unchanged. Not a new sign-off.
 # 2026-12-19 loop 22: lem:diffint proof written out (both parts, the derivative formula), ex:confidence
 # solution gets a defined delta and its own letter for the centred clip. Labels unchanged. Not a new sign-off.
-SHA="aba508dedd800f77548cd54f769f95a6c130afbb"
+# 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapter 10, Volume 5 Chapter 6, Volume 6 Chapter 9 Erdos-Kac, Volume 11 Chapter 4 Berry-Esseen and Feller). Labels unchanged.
+SHA="df5294a91a340ee9c696d95e86c2ca4233e0afed"
 PROOFS="prop:modes prop:cdf thm:slln4 thm:gc lem:diffint prop:cfexamples thm:cfconv thm:inversion lem:normalsum thm:lindeberg cor:clt thm:local prop:cyclebern thm:gaussvec".split()
 EX="ex:slutsky ex:confidence ex:delta ex:cauchyclt ex:poissonhalf ex:returns ex:thirdmoment ex:cyclesclt c06:ex:sixes c06:ex:uniformcf c06:ex:localp".split()
 
