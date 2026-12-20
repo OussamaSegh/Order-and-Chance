@@ -58,7 +58,8 @@ SOURCES = {
         # Second review the same day: decoding an arbitrary word returns a tree. Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. History (Borchardt 1860, Cayley 1889, Pruefer 1918, Krivelevich-Sudakov 2013, Friedman 2008) and pointers to Volume 1 Ch 10, Volume 8 Ch 7, Volume 12 appendix; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass; one sentence of motivation before the exploration; hints for c14:ex:small, c14:ex:dfs, ex:trianglesecond give a first step. No maths change. Labels unchanged.
-        "f3597b53f28be0add01cd3d65ed14ac8411c0e84",
+        # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (moment generating factor, e^a n^{1-aA}, k-th queue vertex seen by round k-1), union-bound sentence rewritten. No maths change. Labels unchanged.
+        "60a94e3def984a605bd2a5a25cf0de2d17aee024",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
