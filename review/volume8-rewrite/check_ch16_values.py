@@ -35,9 +35,9 @@ val = np.mean((sig[1:]/np.arange(1, N + 1))**2)
 check("(1/N) sum (sigma(n)/n)^2 at N = 2e6", val, 3.00510, 5e-5)
 check("5/2 zeta(3)", 2.5*float(mp.zeta(3)), 3.00514, 1e-5)
 # Mellin-Plancherel
-check("log(2 pi) - gamma", log(2*pi) - float(mp.euler), 1.2606, 1e-4)
+check("log(2 pi) - gamma", log(2*pi) - float(mp.euler), 1.2607, 1e-4)
 I = mp.quad(lambda t: abs(mp.zeta(0.5 + 1j*t))**2/(0.25 + t*t), [0, 10, 50, 200, 1000])*2/(2*mp.pi)
-check_true(f"(1/2pi) int |zeta(1/2+it)|^2/(1/4+t^2) over |t| <= 1000 = {float(I):.4f}, below and close to 1.2606", 1.25 < I < 1.2606)
+check_true(f"(1/2pi) int |zeta(1/2+it)|^2/(1/4+t^2) over |t| <= 1000 = {float(I):.4f}, below and close to 1.2607", 1.25 < I < 1.26067)
 # van de Lune
 f = lambda s: sum(mp.asin(mp.mpf(p)**-s) - mp.mpf(p)**-s for p in primerange(2, 10**5)) + mp.primezeta(s) - mp.pi/2
 s0 = mp.findroot(f, 1.19)
