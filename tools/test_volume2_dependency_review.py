@@ -60,8 +60,10 @@ class DependencyReviewChecks(unittest.TestCase):
         # makes its in-text mention one more reviewed forward use: 243.
         # Round 2 points seven exercise notes at their sections (Bertrand twice,
         # lifting, chord, factoring, Vieta, the boundary series), all backward: 608.
-        self.assertEqual(result['references'], 608)
-        self.assertEqual(result['reviewed_forward_uses'], 243)
+        # The 2026-12-23 review names four mixed exercises in the last chapter's
+        # closing note, all forward, and adds one backward pointer: 613 and 247.
+        self.assertEqual(result['references'], 613)
+        self.assertEqual(result['reviewed_forward_uses'], 247)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):

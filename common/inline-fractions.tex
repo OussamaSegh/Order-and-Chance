@@ -420,9 +420,15 @@
     \bool_if:NT \l__oc_frac_force_bool
       { \bool_set_true:N \l__oc_frac_paren_bool \bool_set_false:N \l__oc_frac_force_bool }
     \bool_if:NTF \l__oc_frac_paren_bool
-      { \__oc_frac_e:nnn { ( #1 / \__oc_frac_break: #2 ) } }
-      { \__oc_frac_e:nnn { #1 / \__oc_frac_break: #2 } }
+      { \__oc_frac_f:nn { ( #1 / } { #2 ) } }
+      { \__oc_frac_f:nn { #1 / } { #2 } }
     {#3} {#4}
+  }
+\cs_new_protected:Npn \__oc_frac_f:nn #1#2#3#4
+  {
+    \int_compare:nNnTF { \tl_count:n {#3} + \tl_count:n {#4} } < 5
+      { \__oc_frac_e:nnn { #1 \__oc_frac_nobreak: #2 } {#3} {#4} }
+      { \__oc_frac_e:nnn { #1 \__oc_frac_break: #2 } {#3} {#4} }
   }
 \cs_new_protected:Npn \__oc_frac_e:nnn #1#2#3
   {
@@ -430,5 +436,7 @@
   }
 % A last-resort line break after the slash of a long fraction in running text (the
 % pieces stay at the outer level of the formula, so TeX may use it).
+% A short one such as 1/2 or x/2 is never broken.
 \cs_new_protected:Npn \__oc_frac_break: { \penalty 900 \scan_stop: }
+\cs_new_protected:Npn \__oc_frac_nobreak: { \penalty 10000 \scan_stop: }
 \ExplSyntaxOff
