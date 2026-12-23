@@ -3,8 +3,12 @@
 %   numerator with a top-level + or - (or \pm, \mp, a nested fraction)   (n+1)/2
 %   denominator that is not a single atom (a letter, number, symbol or command applied
 %   to one argument, with scripts, primes and factorials)                1/(2n)
-%   fraction followed directly by a letter, digit, "(", "^" or an
-%   ordinary symbol or command                                           (1/2)n
+%   fraction followed directly by a letter, digit, "(", "^", an ordinary
+%   symbol or command, or a large operator                               (1/2)n
+%   fraction directly after \log, \sin, ... (with or without scripts)    log(x/y)
+% A Greek letter is one symbol (2/\pi), and so is one function value (1/\Gamma(z)).
+% A denominator dx, dx^n, \partial x is left bare only when the numerator is a
+% differential too, so (d-2)/(d-1) and d(x,A)/(d(x,A)+d(x,B)) keep their brackets.
 % Displays (equation, align, \[ ... \], ...), \displaystyle, \dfrac, \tfrac, \cfrac,
 % \binom and all figures (tikzpicture) keep stacked fractions. The mathematics, the
 % source and the EPUB (MathML) are unchanged.
@@ -13,6 +17,9 @@
 \bool_new:N \l_oc_frac_stack_bool
 \bool_new:N \l__oc_frac_paren_bool
 \bool_new:N \l__oc_frac_done_bool
+\bool_new:N \l__oc_frac_force_bool
+\bool_new:N \l__oc_frac_diff_bool
+\tl_new:N \l__oc_frac_numerator_tl
 \int_new:N \l__oc_frac_depth_int
 \int_new:N \l__oc_frac_pos_int
 \int_new:N \l__oc_frac_last_int
@@ -53,7 +60,17 @@
     \cdot, \times, \le, \leqslant, \geqslant, \subset, \subseteq, \sim, \approx, \simeq, \equiv, \cong, \ll, \gg,
     \prec, \succ, \mid, \nmid, \circ, \setminus, \cup, \cap, \oplus, \otimes, \pm, \mp, \wedge, \vee, \land, \lor,
     \to, \gets, \leftarrow, \rightarrow, \uparrow, \downarrow, \dots, \vdots, \ddots, \bullet, \star, \ast, \div }
-\prg_new_protected_conditional:Npnn \__oc_frac_in_clist:NN #1#2 { TF }
+% Under unicode-math these are macros or character tokens, not \mathchardef tokens.
+\clist_const:Nn \c__oc_frac_symbol_clist
+  { \alpha, \beta, \gamma, \delta, \epsilon, \varepsilon, \eta, \theta, \vartheta, \iota, \kappa, \lambda,
+    \mu, \nu, \pi, \varpi, \rho, \varrho, \sigma, \tau, \upsilon, \chi, \omega, \Delta, \Theta, \Sigma,
+    \Omega, \Upsilon, \ell, \hbar, \infty }
+% Symbols whose value at a point, \Gamma(z), reads as one object.
+\clist_const:Nn \c__oc_frac_value_clist
+  { \Gamma, \varphi, \phi, \zeta, \xi, \psi, \Phi, \Psi, \Lambda, \Xi, \Pi }
+\clist_const:Nn \c__oc_frac_follow_clist
+  { \sum, \prod, \coprod, \int, \iint, \iiint, \oint, \bigcup, \bigcap, \bigoplus, \bigotimes, \Re, \Im }
+\prg_new_protected_conditional:Npnn \__oc_frac_in_clist:NN #1#2 { T, TF }
   {
     % No \clist_map_break: and no \cr in the lists: inside an alignment (a matrix in running
     % text) TeX would end the cell while the rest of the list is being skipped.
@@ -163,19 +180,35 @@
 % States: s start, d digits, a atom complete, p prefix awaiting its argument,
 % q two-argument prefix, f function awaiting its argument, x script awaiting its argument,
 % n not simple.
+% Does the list start with d, \partial, \dd or \mathrm d, with no sign, parenthesis or bar in it?
+\prg_new_protected_conditional:Npnn \__oc_frac_if_diff:n #1 { T }
+  {
+    \bool_set_false:N \l__oc_frac_diff_bool
+    \tl_set:Nx \l__oc_frac_first_tl { \tl_head:n {#1} }
+    \tl_if_eq:NnT \l__oc_frac_first_tl { d } { \bool_set_true:N \l__oc_frac_diff_bool }
+    \tl_if_eq:NnT \l__oc_frac_first_tl { \partial } { \bool_set_true:N \l__oc_frac_diff_bool }
+    \tl_if_eq:NnT \l__oc_frac_first_tl { \dd } { \bool_set_true:N \l__oc_frac_diff_bool }
+    \tl_if_eq:NnT \l__oc_frac_first_tl { \mathrm }
+      {
+        \tl_set:Nx \l__oc_frac_lastitem_tl { \tl_item:nn {#1} { 2 } }
+        \tl_if_eq:NnT \l__oc_frac_lastitem_tl { d } { \bool_set_true:N \l__oc_frac_diff_bool }
+      }
+    \tl_map_inline:nn { + - ( | }
+      { \tl_if_in:nnT {#1} {##1} { \bool_set_false:N \l__oc_frac_diff_bool } }
+    \bool_if:NTF \l__oc_frac_diff_bool { \prg_return_true: } { \prg_return_false: }
+  }
 \cs_new_protected:Npn \__oc_frac_den:n #1
   {
     \tl_set:Nn \l__oc_frac_state_tl { s }
     \tl_set:Nx \l__oc_frac_first_tl { \tl_head:n {#1} }
-    \tl_if_eq:NnT \l__oc_frac_first_tl { \dd } { \tl_set:Nn \l__oc_frac_state_tl { ok } }
-    \tl_if_eq:NnT \l__oc_frac_first_tl { \mathrm }
+    \__oc_frac_if_diff:nT {#1}
       {
-        \tl_set:Nx \l__oc_frac_lastitem_tl { \tl_item:nn {#1} { 2 } }
-        \tl_if_eq:NnT \l__oc_frac_lastitem_tl { d } { \tl_set:Nn \l__oc_frac_state_tl { ok } }
+        \exp_args:NV \__oc_frac_if_diff:nT \l__oc_frac_numerator_tl
+          { \tl_set:Nn \l__oc_frac_state_tl { ok } }
       }
     \tl_map_inline:nn {#1} { \__oc_frac_den_step:n {##1} }
     \bool_set_true:N \l__oc_frac_paren_bool
-    \str_case:VnT \l__oc_frac_state_tl { {d}{} {a}{} {ok}{} } { \bool_set_false:N \l__oc_frac_paren_bool }
+    \str_case:VnT \l__oc_frac_state_tl { {d}{} {a}{} {v}{} {ok}{} } { \bool_set_false:N \l__oc_frac_paren_bool }
     \__oc_frac_if_wrapped:nT {#1} { \bool_set_false:N \l__oc_frac_paren_bool }
   }
 \cs_new_protected:Npn \__oc_frac_den_step:n #1
@@ -193,6 +226,17 @@
              }
         {d}  { \tl_if_single_token:nTF {#1} { \__oc_frac_den_digits:N #1 } { \tl_set:Nn \l__oc_frac_state_tl { n } } }
         {a}  { \tl_if_single_token:nTF {#1} { \__oc_frac_den_after:N #1 } { \tl_set:Nn \l__oc_frac_state_tl { n } } }
+        % One value of a function: \Gamma(z).
+        {v}  {
+               \tl_set:Nn \l__oc_frac_state_tl { a }
+               \tl_if_single_token:nTF {#1}
+                 {
+                   \token_if_eq_charcode:NNTF #1 (
+                     { \int_set:Nn \l__oc_frac_depth_int { 1 } \tl_set:Nn \l__oc_frac_state_tl { g } }
+                     { \__oc_frac_den_after:N #1 }
+                 }
+                 { \tl_set:Nn \l__oc_frac_state_tl { n } }
+             }
         {p}  { \tl_set:Nn \l__oc_frac_state_tl { a } }
         {q}  { \tl_set:Nn \l__oc_frac_state_tl { p } }
         {f}  { \__oc_frac_den_first:n {#1} }
@@ -208,9 +252,15 @@
   }
 \cs_new_protected:Npn \__oc_frac_den_first:n #1
   {
-    \bool_lazy_and:nnT { \tl_if_single_token_p:n {#1} } { \str_if_eq_p:Vn \l__oc_frac_state_tl { s } }
-      { \token_if_eq_meaning:NNT #1 \partial { \tl_set:Nn \l__oc_frac_state_tl { ok } } }
-    \str_if_eq:VnF \l__oc_frac_state_tl { ok } { \__oc_frac_den_first_aux:n {#1} }
+    \tl_if_single_token:nTF {#1}
+      {
+        \__oc_frac_in_clist:NNTF #1 \c__oc_frac_symbol_clist { \tl_set:Nn \l__oc_frac_state_tl { a } }
+          {
+            \__oc_frac_in_clist:NNTF #1 \c__oc_frac_value_clist { \tl_set:Nn \l__oc_frac_state_tl { v } }
+              { \__oc_frac_den_first_aux:n {#1} }
+          }
+      }
+      { \__oc_frac_den_first_aux:n {#1} }
   }
 \cs_new_protected:Npn \__oc_frac_den_first_aux:n #1
   {
@@ -219,13 +269,7 @@
         \bool_lazy_or:nnTF { \token_if_letter_p:N #1 }
           { \bool_lazy_any_p:n { { \int_compare_p:nNn { \__oc_frac_meaning_class:N #1 } = 0 }
                                  { \int_compare_p:nNn { \__oc_frac_meaning_class:N #1 } = 7 } } }
-          {
-            % A leading differential (d or \partial) makes d/dx, \partial f/\partial x simple.
-            \bool_lazy_and:nnTF { \str_if_eq_p:Vn \l__oc_frac_state_tl { s } }
-              { \bool_lazy_or_p:nn { \token_if_eq_charcode_p:NN #1 d } { \token_if_eq_meaning_p:NN #1 \partial } }
-              { \tl_set:Nn \l__oc_frac_state_tl { ok } }
-              { \tl_set:Nn \l__oc_frac_state_tl { a } }
-          }
+          { \tl_set:Nn \l__oc_frac_state_tl { a } }
           {
             \__oc_frac_if_digit:NTF #1 { \tl_set:Nn \l__oc_frac_state_tl { d } }
               {
@@ -302,6 +346,42 @@
               }
           }
       }
+    \__oc_frac_in_clist:NNT \l_peek_token \c__oc_frac_follow_clist { \bool_set_true:N \l__oc_frac_paren_bool }
+  }
+% ---------------------------------------------------------------- after a function name
+% \log\frac{T}{2\pi} is set as log(T/(2\pi)): without the brackets it would read (log T)/(2\pi).
+% The scripts of \log_2 and \sin^2 are passed on first. Displays and figures skip the search.
+\cs_new_protected:Npn \__oc_frac_function:N #1
+  {
+    \cs_new_eq:cN { __oc_frac_plain_ \cs_to_str:N #1 : } #1
+    \cs_set_protected:Npx #1
+      {
+        \exp_not:c { __oc_frac_plain_ \cs_to_str:N #1 : }
+        \exp_not:N \bool_if:NF \exp_not:N \l_oc_frac_stack_bool { \exp_not:N \__oc_frac_search: }
+      }
+  }
+\cs_new_protected:Npn \__oc_frac_search:
+  {
+    \group_align_safe_begin:
+    \peek_remove_spaces:n { \peek_after:Nw \__oc_frac_found: }
+  }
+\cs_new_protected:Npn \__oc_frac_found:
+  {
+    \group_align_safe_end:
+    \token_if_eq_meaning:NNTF \l_peek_token \frac
+      { \bool_set_true:N \l__oc_frac_force_bool }
+      {
+        \bool_lazy_or:nnT { \token_if_math_superscript_p:N \l_peek_token } { \token_if_math_subscript_p:N \l_peek_token }
+          { \__oc_frac_script:nn }
+      }
+  }
+\cs_new_protected:Npn \__oc_frac_script:nn #1#2 { #1 {#2} \__oc_frac_search: }
+\AtBeginDocument
+  {
+    \clist_map_inline:nn
+      { \log, \ln, \exp, \sin, \cos, \tan, \cot, \sec, \csc, \sinh, \cosh, \tanh, \coth, \arg,
+        \arcsin, \arccos, \arctan, \lg }
+      { \__oc_frac_function:N #1 }
   }
 % ---------------------------------------------------------------- assembly
 \cs_new_protected:Npn \oc_frac:nn #1#2
@@ -310,6 +390,7 @@
       { \ocStackedFrac {#1} {#2} }
       {
         \__oc_frac_num:n {#1}
+        \tl_set:Nn \l__oc_frac_numerator_tl {#1}
         \bool_if:NTF \l__oc_frac_paren_bool
           { \__oc_frac_b:nnn { ( #1 ) } }
           { \__oc_frac_b:nnn { #1 } }
@@ -336,10 +417,18 @@
   {
     \__oc_frac_after:
     \group_align_safe_end:
+    \bool_if:NT \l__oc_frac_force_bool
+      { \bool_set_true:N \l__oc_frac_paren_bool \bool_set_false:N \l__oc_frac_force_bool }
     \bool_if:NTF \l__oc_frac_paren_bool
-      { \__oc_frac_e:nnn { ( #1 / \__oc_frac_break: #2 ) } }
-      { \__oc_frac_e:nnn { #1 / \__oc_frac_break: #2 } }
+      { \__oc_frac_f:nn { ( #1 / } { #2 ) } }
+      { \__oc_frac_f:nn { #1 / } { #2 } }
     {#3} {#4}
+  }
+\cs_new_protected:Npn \__oc_frac_f:nn #1#2#3#4
+  {
+    \int_compare:nNnTF { \tl_count:n {#3} + \tl_count:n {#4} } < 5
+      { \__oc_frac_e:nnn { #1 \__oc_frac_nobreak: #2 } {#3} {#4} }
+      { \__oc_frac_e:nnn { #1 \__oc_frac_break: #2 } {#3} {#4} }
   }
 \cs_new_protected:Npn \__oc_frac_e:nnn #1#2#3
   {
@@ -347,5 +436,7 @@
   }
 % A last-resort line break after the slash of a long fraction in running text (the
 % pieces stay at the outer level of the formula, so TeX may use it).
+% A short one such as 1/2 or x/2 is never broken.
 \cs_new_protected:Npn \__oc_frac_break: { \penalty 900 \scan_stop: }
+\cs_new_protected:Npn \__oc_frac_nobreak: { \penalty 10000 \scan_stop: }
 \ExplSyntaxOff

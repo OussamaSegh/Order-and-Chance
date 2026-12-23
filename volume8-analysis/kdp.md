@@ -1,6 +1,6 @@
 # Description
 
-<p><b>In finite dimension a bounded sequence has a convergent subsequence, every linear map is continuous, and every operator has an eigenvalue. In infinite dimension all three fail.</b></p>
+<p><b>In finite dimension a bounded sequence has a convergent subsequence, every linear map is continuous, and every operator on a complex space has an eigenvalue. In infinite dimension all three fail.</b></p>
 <p>The repairs, built between 1900 and 1935, are among the most useful ideas in mathematics. This book proves them and then puts them to work, on vibrating strings, signals, graphs and the prime numbers.</p>
 <p><b>Inside the book</b></p>
 <ul>

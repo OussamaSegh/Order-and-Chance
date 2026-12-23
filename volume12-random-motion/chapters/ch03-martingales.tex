@@ -35,13 +35,13 @@ This chapter shows where that ``for sure'' breaks down when the game runs in con
 \begin{figure}[ht]
 \centering
 \fig{c03-doubling}
-\caption{The doubling system. Each path is one way the game can end: the first win comes at round $1$, $2$, $3$, $4$ or $5$. Every path ends at $+1$ (dashed line). The dip before the win doubles each time; the rust path is down $15$ coins before its win.}
+\caption{The doubling system. Each path is one way the game can end: the first win comes at round $1$, $2$, $3$, $4$ or $5$. Every path ends at $+1$ (dashed line). The dip before the win is $0$, $1$, $3$, $7$ or $15$ coins; the rust path is down $15$ before its win.}
 \label{c3:fig:doubling}
 \end{figure}
 
 In the eighteenth century this system was called a \emph{martingale}.
 Where the word comes from is not settled.
-The historian Roger Mansuy collected the candidates in 2009.
+Roger Mansuy collected the candidates in 2009.
 One is the strap of a horse's harness that stops it from throwing its head.
 Another is a style of trousers fastened at the back.
 A third is the people of Martigues in Provence, who were reputed, unfairly no doubt, to be naive enough to play such a system.
@@ -78,6 +78,12 @@ And as a reward at the end, the exponentials $e^{\lambda B_t-\lambda^2t/2}$ hand
 \begin{reminder}[from Volumes 4 and 11]
 \begin{itemize}
 \item \emph{Doob's maximal inequality} (Volume~4, Theorem~11.9). If $X$ is a non-negative submartingale and $X^*_n=\max_{k\le n}X_k$, then $\lambda P(X^*_n\ge\lambda)\le\mathbb E X_n$ and $\mathbb E(X^*_n)^2\le4\,\mathbb EX_n^2$.
+Volume~4 states this on finite partitions, but the first-passage proof works for any filtration.
+Let $A_k$ be the event that $k$ is the first index with $X_k\ge\lambda$. It is known at time $k$, so $\lambda P(A_k)\le\mathbb E[X_k\mathbf 1_{A_k}]\le\mathbb E[X_n\mathbf 1_{A_k}]$. Add over $k\le n$:
+\[
+\lambda P(X^*_n\ge\lambda)\le\mathbb E\bigl[X_n\mathbf 1_{\{X^*_n\ge\lambda\}}\bigr].
+\]
+This stronger form gives the first bound. Multiply it by $2$ and integrate over $\lambda>0$: $\mathbb E(X^*_n)^2\le2\,\mathbb E[X_nX^*_n]$, and the Cauchy--Schwarz inequality gives the second bound when $\mathbb EX_n^2<\infty$, because then $\mathbb E(X^*_n)^2\le\sum_{k\le n}\mathbb EX_k^2$ is finite too.
 \item \emph{Convergence.} Volume~4, Theorem~11.12 proves $L^2$ martingale convergence only on refining partitions of the unit interval whose atoms are finite half-open interval unions.
 For general filtrations, Volume~11, Theorem~9.2 proves almost-sure convergence for uniformly integrable martingales.
 A uniform $L^2$ bound implies uniform integrability.
@@ -116,7 +122,7 @@ The first head is a time you can stop at; the last head is not.
 
 In continuous time the families of events are indexed by $t\ge0$.
 A \emph{filtration} is an increasing family $(\mathcal F_t)_{t\ge0}$ of sub-$\sigma$-algebras of $\mathcal F$: $\mathcal F_t$ is what is known at time $t$.
-A process $X$ is \emph{adapted} if each $X_t$ is $\mathcal F_t$-measurable.
+A process $X$ is \emph{adapted}\label{idx:v12-adapted} if each $X_t$ is $\mathcal F_t$-measurable.
 We write $\mathcal F_{t+}=\bigcap_{s>t}\mathcal F_s$ for what is known an instant after $t$, and $\mathcal F_\infty=\sigma\bigl(\bigcup_t\mathcal F_t\bigr)$ for everything ever known.
 
 \begin{definition}\label{def:usual}
@@ -304,7 +310,7 @@ A \emph{martingale} is an adapted process $M$ with $\mathbb E|M_t|<\infty$ for e
 \[
 \mathbb E[M_t\mid\mathcal F_s]=M_s\qquad(s<t).
 \]
-A \emph{submartingale} has $\ge M_s$ in place of $=M_s$: it tends to go up.
+A \emph{submartingale}\label{idx:v12-submart} has $\ge M_s$ in place of $=M_s$: it tends to go up.
 
 Brownian motion is a martingale.
 Write $B_t=B_s+(B_t-B_s)$; the increment has mean $0$ and is independent of $\mathcal F_s$.
@@ -336,7 +342,7 @@ In particular, for a continuous martingale $M$, $\mathbb E\bigl[\sup_{s\le t}M_s
 \begin{proof}
 \emph{The grid.} Let $D_n=\{kt2^{-n}:0\le k\le2^n\}$.
 Along $D_n$, $X$ is a discrete non-negative submartingale ending at $X_t$.
-So Volume~4, Theorem~11.9 gives, for every $\lambda'>0$,
+So Doob's maximal inequality, as recalled at the start of the chapter, gives, for every $\lambda'>0$,
 \[
 \lambda'P\Bigl(\max_{D_n}X\ge\lambda'\Bigr)\le\mathbb EX_t,\qquad\mathbb E\max_{D_n}X^2\le4\,\mathbb EX_t^2.
 \]
@@ -885,16 +891,18 @@ Figure~\ref{fig:expmart}.)
 \centering
 \fig{ch03-expmart}
 \caption{Forty paths of the exponential martingale $e^{B_t-t/2}$ on $[0,8]$ (clipped at height $4$), its median $e^{-t/2}$ (dashed), and the empirical mean of $2000$ paths (thick). The true mean is $1$
-at all times, carried by paths too rare to be sampled: at $t=8$ the median is $0.018$.}
+at all times, carried by very rare paths: at $t=8$ the median is $0.018$.}
 \label{fig:expmart}
 \end{figure}
 
 The median of $B_t$ is $0$, so the median of $\mathcal E^1_t$ is $e^{-t/2}$.
 At $t=8$ it is $e^{-4}\approx0.018$.
 Only $P(B_8\ge4)=P(Z\ge\sqrt2)\approx0.079$ of the paths are at or above $1$ at that time.
-The mean $1$ is carried by a few paths that are very high, and a simulation of $2000$ paths rarely sees them.
-The doubling system is back.
-Most players drift to ruin, a few win big, and the books balance.
+The mean $1$ is carried by a few paths that are very high.
+At $t=8$ half of it comes from the paths with $B_8\ge8$, about one path in $430$, so a simulation of $2000$ paths sees only a handful of them.
+This is the doubling system with the signs reversed.
+There most players win one coin and a rare one loses a fortune; here most players drift to ruin and a rare one wins big.
+In both games the mean stays fair.
 
 The same martingale also controls how high the path ever goes.
 
