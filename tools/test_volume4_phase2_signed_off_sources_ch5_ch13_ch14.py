@@ -27,7 +27,7 @@ SOURCES = {
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation opens the limit-under-the-integral section; hints for ex:tail, ex:radius, c05:ex:memory, c05:ex:disk give a first step. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Reader test: common-refinement step in the Fubini proof, inner integral of the gap written out. Labels unchanged.
         # 2026-12-20: loop 47 edition-1 proof, not a new sign-off. Opening pointer corrected: Volume 1 proves a first fundamental theorem in Chapter 3 (not Chapter 8); Chapter 8 evaluates the Gaussian integral. Labels unchanged.
-        "78240beac48897bf62fbb0c245a395b419314e71",
+        "0cacf90786ea286e06c5c8ee8a9365f19abafcf6",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
@@ -52,7 +52,7 @@ SOURCES = {
         # 2026-12-20: loop 35, not a new sign-off. History (Erdos-Lovasz 1975, Spencer 1977, Ajtai-Chvatal-Newborn-Szemeredi 1982, Leighton) and a pointer to Volume 9 Ch 6; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass (three template sentences cut); hints for c13:ex:r55 and ex:crossing now give a first step. No maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (q_k ratio, E[X^2] of fixed points, t=1/p parabola), P(B)>0 in the local lemma, dependency-graph sentence split. No maths change. Labels unchanged.
-        "198b515021eab9d2cd2c8298984674f7d08850bb",
+        "ee8ef04e7dae887ede3f9dec5336bc06ee21720b",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
@@ -62,7 +62,7 @@ SOURCES = {
         # 2026-12-20: loop 35, not a new sign-off. History (Borchardt 1860, Cayley 1889, Pruefer 1918, Krivelevich-Sudakov 2013, Friedman 2008) and pointers to Volume 1 Ch 10, Volume 8 Ch 7, Volume 12 appendix; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass; one sentence of motivation before the exploration; hints for c14:ex:small, c14:ex:dfs, ex:trianglesecond give a first step. No maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (moment generating factor, e^a n^{1-aA}, k-th queue vertex seen by round k-1), union-bound sentence rewritten. No maths change. Labels unchanged.
-        "60a94e3def984a605bd2a5a25cf0de2d17aee024",
+        "c5b7ec3081193351984a4b83ed46b017640371f6",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
