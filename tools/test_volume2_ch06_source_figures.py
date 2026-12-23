@@ -36,7 +36,7 @@ class ChapterSixSourceChecks(unittest.TestCase):
         source = (ROOT/'figures/ch06-residues.tex').read_text()
         data = dict((int(n), int(square)) for n, square in re.findall(r'(\d+)/(\d+)', source.split('\\ifnum')[0]))
         self.assertEqual(data, {n: int(n in {x*x % 11 for x in range(11)}) for n in range(11)})
-        self.assertIn('shaded: quadratic residues', source)
+        self.assertIn('shaded: the squares modulo $11$, including $0$', source)
         self.assertNotIn('teal:', source)
 
     def test_every_reciprocity_table_sign_and_shaded_exception(self):
