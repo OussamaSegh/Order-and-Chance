@@ -83,7 +83,7 @@ Each file below is a byte-identical copy of the file in the named folder; its fu
 
 ## New portraits (December 2026 rewrite)
 
-- `lie.jpg`: from [File:Lie-2.jpg](https://commons.wikimedia.org/wiki/File:Lie-2.jpg), public domain, artist field: Lie, Sophus; date field: 1888. Commons licence: Public domain. Downscaled from 2917x4385. Retrieved 2026-12-04; the API record is in `lie-source-evidence.json`.
+- `lie.jpg`: Sophus Lie (1842–1899), photograph by Ludwik Szaciński (1844–1894), number 43 in the album given to Karl Weierstrass in 1885. From [File:Das Fotoalbum für Weierstraß 043 (Sophus Lie).jpg](https://commons.wikimedia.org/wiki/File:Das_Fotoalbum_f%C3%BCr_Weierstra%C3%9F_043_(Sophus_Lie).jpg). Commons licence: PD-old-auto-expired. Downscaled from 772x1242 to 559x900 pixels. Retrieved 2026-12-23; the record is in `lie-source-evidence.json`. SHA256 `cf0253eeef319d54230fc79ab178da3732d50d974cb2ca3d138c2a20437266ee`. It replaces File:Lie-2.jpg, which was a photograph of a book title page.
 - `poincare.jpg`: from [File:Henri Poincaré, PA03199.jpg](https://commons.wikimedia.org/wiki/File:Henri_Poincar%C3%A9,_PA03199.jpg), public domain, artist field: Manuel (artist) (designer); date field: {Unknown}. Commons licence: Public domain. Downscaled from 2057x3005. Retrieved 2026-12-04; the API record is in `poincare-source-evidence.json`.
 
 ## Portraits added on 6 December 2026
