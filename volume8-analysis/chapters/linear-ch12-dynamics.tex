@@ -7,30 +7,32 @@ expressed as the sum of several component motions. These components may be of fo
 \end{center}
 \noindent\emph{This appendix uses Volume~1, the triangular form and matrix exponential of Appendix~\ref{linear:ch:eigen}, the positive matrices of Appendix~\ref{linear:ch:inequalities}, and Volume~3's Perron--Frobenius theorem. Chapter~\ref{ch:operators} proves its Gelfand formula for operators, and Chapter~\ref{ch:cheeger} applies its powers to random walks.}
 
-Watt's centrifugal governor used spinning weighted arms to close a steam valve when an engine ran too fast. It worked, mostly. Some engines instead \emph{hunted}: their speed rose and fell in growing oscillations. Tuning by trial and error did not explain why a device built to remove a disturbance could amplify it.
+Watt's centrifugal governor used spinning weighted arms to close a steam valve when an engine ran too fast. Most engines ran steadily with it, but some \emph{hunted}: their speed rose and fell in growing oscillations. Tuning by trial and error did not explain why a device built to remove a disturbance could amplify it.
 
 Maxwell's 1868 paper \emph{On Governors} linearised the motion near the steady state. Each component of the disturbance had the form $e^{\lambda t}$, so the disturbance dies out when every $\lambda$ has negative real part. For his cubic model he found the exact condition, and he asked for a general criterion. Routh answered in 1877. Hurwitz found the criterion independently in 1895, prompted by a question about turbine regulators.
 
 \portrait{maxwell}{James Clerk Maxwell (1831--1879), about 1870. Photographer unknown. Public domain, via Wikimedia Commons.}
 
-The eigenvalues are not the whole story. Take a matrix whose eigenvalues are both $0.9$:
+The eigenvalues decide what happens in the long run, but they do not show what happens before that. Take a matrix whose eigenvalues are both $0.9$:
 \[
 A=\begin{pmatrix}0.9&10\\0&0.9\end{pmatrix},\qquad A^2=\begin{pmatrix}0.81&18\\0&0.81\end{pmatrix},\qquad A^3=\begin{pmatrix}0.729&24.3\\0&0.729\end{pmatrix}.
 \]
-The diagonal shrinks. The corner grows.
+The diagonal shrinks while the corner grows.
 
-This appendix is about a matrix that acts over and over again, as a governor acts on an engine or an iterative method acts on its error. The eigenvalues decide where the powers end up, but not how far they wander on the way. They also have to be found before they can be used, and that is often the hard part. So we will look for other tools as well. A quadratic energy can prove decay without a single eigenvalue. A well-chosen polynomial makes an iteration converge faster. And when we may push the system from outside, a rank test says which states the push can reach.
+This appendix is about a matrix that acts over and over again, as a governor acts on an engine or an iterative method acts on its error. We first compare the size of $A^k$ and of $e^{tA}$ with the eigenvalues of $A$. Then we prove decay by a quadratic energy, which needs no eigenvalues, and use polynomials to speed up iterative methods. The last sections ask which states can be reached when we push the system from outside, and prove Maxwell's condition for cubics.
+
+If you came here from Chapter~\ref{ch:operators}, the first section is enough.
 
 \section{Powers of a matrix and Gelfand's formula}
 
-Write $\rho(A)=\max|\lambda|$ for the spectral radius, the largest modulus of an eigenvalue. Chapter~\ref{ch:operators} writes the same number $r(a)$. An induced matrix norm is submultiplicative, and $\rho(A)\le\|A\|$: on an eigenvector, $\|Ax\|=|\lambda|\|x\|$. The inequality can be far from equality, as the corner above shows. The fix is to measure lengths with a ruler adapted to $A$.
+Write $\rho(A)=\max|\lambda|$ for the spectral radius, the largest modulus of an eigenvalue. Chapter~\ref{ch:operators} writes the same number $r(a)$. An induced matrix norm is submultiplicative, and $\rho(A)\le\|A\|$: on an eigenvector, $\|Ax\|=|\lambda|\|x\|$. The two sides can be far apart, as the corner above shows. We can bring them close by choosing a norm adapted to $A$.
 
 \begin{examplex}[squeezing out the corner]\label{linear-ch12-dynamics:ex:adapted}
 Take $A=\begin{pmatrix}\frac12&1\\0&\frac12\end{pmatrix}$, so $\rho(A)=\frac12$. Its Euclidean norm is $\|A\|_2=(1+\sqrt2)/2\approx1.207$, more than one: one step can lengthen a vector (Figure~\ref{fig:linear-ch12-dynamics-adapted}, left). Now rescale the second coordinate. With $D=\operatorname{diag}(1,\delta)$,
 \[
 D^{-1}AD=\begin{pmatrix}\frac12&\delta\\0&\frac12\end{pmatrix}.
 \]
-The corner has shrunk by the factor $\delta$, and the diagonal is untouched. At $\delta=0.1$ the norm is about $0.552$, and at $\delta=0.01$ about $0.505$. In the coordinates $y=D^{-1}x$ with $\delta=0.1$, every step multiplies lengths by at most $0.552$ (Figure~\ref{fig:linear-ch12-dynamics-adapted}, right). The price is a distorted ruler: lengths in the new coordinates and the old differ by up to the factor $1/\delta$.
+The corner is multiplied by $\delta$, and the diagonal does not change. At $\delta=0.1$ the norm is about $0.552$, and at $\delta=0.01$ about $0.505$. In the coordinates $y=D^{-1}x$ with $\delta=0.1$, every step multiplies lengths by at most $0.552$ (Figure~\ref{fig:linear-ch12-dynamics-adapted}, right). But lengths in the new coordinates and the old differ by up to the factor $1/\delta$.
 \end{examplex}
 
 \begin{figure}[ht]
@@ -39,7 +41,7 @@ The corner has shrunk by the factor $\delta$, and the diagonal is untouched. At 
 \label{fig:linear-ch12-dynamics-adapted}
 \end{figure}
 
-The same trick works for every matrix, once Schur's theorem has made it triangular.
+The same rescaling works for every matrix, once Schur's theorem has made it triangular.
 
 \begin{lemma}[a norm adapted to $A$]\label{linear:lem:adaptednorm}
 For every complex square $A$ and $\varepsilon>0$, some invertible $S$ satisfies $\|S^{-1}AS\|_2\le\rho(A)+\varepsilon$. The vector norm $\|x\|_S=\|S^{-1}x\|_2$ therefore has induced bound $\|A\|_S\le\rho(A)+\varepsilon$.
@@ -55,7 +57,7 @@ Powers $A^k$ tend to zero exactly when $\rho(A)<1$. For every $\varepsilon>0$ an
 With $S$ from the lemma, $A^k=S(S^{-1}AS)^kS^{-1}$, so $\|A^k\|_2\le\|S\|_2\|S^{-1}\|_2(\rho+\varepsilon)^k$. All norms on a finite-dimensional space are equivalent, which gives the bound in any matrix norm. If $\rho<1$, choose $\varepsilon$ with $\rho+\varepsilon<1$. If some eigenvalue has $|\lambda|\ge1$, its eigenvector satisfies $A^kv=\lambda^kv$, which does not tend to zero. This proves the converse.
 \end{proof}
 
-So the powers shrink, or grow, at a rate of about $\rho(A)$ per step, give or take an $\varepsilon$. Taking $k$th roots squeezes the $\varepsilon$ out.
+So the powers shrink, or grow, by a factor of about $\rho(A)$ per step, up to an error $\varepsilon$. Taking $k$th roots gives an exact statement.
 
 \begin{theorem}[Gelfand's formula, 1941]\label{linear:thm:gelfand}
 For any norm on the matrix space, $\rho(A)=\lim_{k\to\infty}\|A^k\|^{1/k}$.
@@ -68,7 +70,7 @@ For the Euclidean operator norm, an eigenvector gives $\rho(A)^k\le\|A^k\|_2$. T
 For $A=\begin{pmatrix}0.9&10\\0&0.9\end{pmatrix}$, both eigenvalues lie inside the unit circle. Compute its first few powers and find the upper-right entry in $A^k$. How can that entry become much larger than one while all powers eventually tend to zero?
 \end{think}
 
-Gelfand's formula speaks about $k$th roots, and a $k$th root hides any polynomial factor. That is the answer to the box. If $N=E_{12}$, then $N^2=0$, and for $k\ge1$ the binomial theorem gives
+Gelfand's formula is about $k$th roots, and these do not show a polynomial factor in $\|A^k\|$. The matrix in the box has such a factor. If $N=E_{12}$, then $N^2=0$, and for $k\ge1$ the binomial theorem gives
 \[(\lambda I+cN)^k=\lambda^kI+kc\lambda^{k-1}N.\]
 At $\lambda=9/10$ and $c=10$, the corner entry is $10k(9/10)^{k-1}$: $10$, $18$, $24.3$, \ldots. Consecutive terms have ratio $9(k+1)/(10k)$, which exceeds one until $k=9$ and equals one there. So the corner peaks at $k=9$ and $k=10$, at about $38.7$, before the factor $0.9^k$ wins. Figure~\ref{linear:fig:transient} shows the whole run. The rate $0.9$ is the same as for the normal matrix $0.9I$; the non-normal matrix also carries the factor $k$. For a normal matrix, $\|A^k\|_2=\rho(A)^k$ exactly. Transient growth of this kind matters in practice, for example in fluid flows, where it can carry a small disturbance into the range where nonlinear terms take over.
 
@@ -83,7 +85,7 @@ $40$.}
 
 \section{Differential equations and stability}
 
-Continuous time works the same way, with the exponential in place of powers. The unique solution of $x'=Ax$, $x(0)=x_0$, is $x(t)=e^{tA}x_0$. Differentiating the series verifies it, and differentiating $e^{-tA}x(t)$ shows that any solution has this form. On an eigenvector the solution is $e^{\lambda t}v$. Put $\alpha(A)=\max\operatorname{Re}\lambda$, and call $A$ \emph{stable}, or \emph{Hurwitz}, when $\alpha(A)<0$.
+In continuous time the exponential takes the place of the powers. The unique solution of $x'=Ax$, $x(0)=x_0$, is $x(t)=e^{tA}x_0$. Differentiating the series verifies it, and differentiating $e^{-tA}x(t)$ shows that any solution has this form. On an eigenvector the solution is $e^{\lambda t}v$. Put $\alpha(A)=\max\operatorname{Re}\lambda$, and call $A$ \emph{stable}, or \emph{Hurwitz}, when $\alpha(A)<0$.
 
 \begin{think}
 The matrix $A=\begin{pmatrix}-1&4\\0&-1\end{pmatrix}$ has the double eigenvalue $-1$. Does some solution of $x'=Ax$ ever get longer than it started?
@@ -94,7 +96,7 @@ Write $A=-I+4N$ with $N=E_{12}$. The two parts commute and $N^2=0$, so
 \[
 e^{tA}=e^{-t}e^{4tN}=e^{-t}\begin{pmatrix}1&4t\\0&1\end{pmatrix}.
 \]
-Start at $x_0=(0,1)$. Then $x(t)=e^{-t}(4t,1)$ and $\|x(t)\|=e^{-t}\sqrt{16t^2+1}$. At $t=\frac12$ this is $e^{-1/2}\sqrt5\approx1.36$, longer than at the start. So yes. The operator norm is $\|e^{tA}\|_2=e^{-t}(\sqrt{1+4t^2}+2t)$, which peaks at about $1.57$ near $t=0.87$ and then decays like $te^{-t}$. Every solution tends to zero, but some go out before they come back. Figure~\ref{fig:linear-ch12-dynamics-hump} compares several corner sizes.
+Start at $x_0=(0,1)$. Then $x(t)=e^{-t}(4t,1)$ and $\|x(t)\|=e^{-t}\sqrt{16t^2+1}$. At $t=\frac12$ this is $e^{-1/2}\sqrt5\approx1.36$, longer than at the start. The operator norm is $\|e^{tA}\|_2=e^{-t}(\sqrt{1+4t^2}+2t)$, which peaks at about $1.57$ near $t=0.87$ and then decays like $te^{-t}$. Every solution tends to zero, but some grow first. Figure~\ref{fig:linear-ch12-dynamics-hump} compares several corner sizes.
 \end{examplex}
 
 The rate of the eventual decay is still decided by the eigenvalues.
@@ -107,6 +109,7 @@ Use the triangular scaling from the adapted-norm lemma to write $S^{-1}AS=\Lambd
 \[\frac{\dd}{\dd t}\|y\|^2=2\operatorname{Re}\,y^*(\Lambda+N_\delta)y\le2(\alpha+\varepsilon)\|y\|^2.
 \]
 The bound uses two facts. The diagonal part gives $\operatorname{Re}\,y^*\Lambda y=\sum_i\operatorname{Re}\lambda_i|y_i|^2\le\alpha\|y\|^2$, and Cauchy--Schwarz gives $|y^*N_\delta y|\le\varepsilon\|y\|^2$.
+
 So $e^{-2(\alpha+\varepsilon)t}\|y(t)\|^2$ is non-increasing. Return through $S$ and use norm equivalence to get the estimate. When $\alpha<0$, choose $\varepsilon<-\alpha$ to get a negative exponent. Conversely, an eigenvector whose eigenvalue has $\operatorname{Re}\lambda\ge0$ gives a solution that does not tend to zero.
 \end{proof}
 
@@ -123,7 +126,7 @@ eigenvector and leave along the unstable one (rust).}
 
 \section{Lyapunov's method}
 
-Lyapunov's 1892 thesis looked for an energy that decreases along solutions, instead of the solutions themselves. A ball does not need to know its trajectory to roll to the bottom of a bowl. For linear systems a quadratic energy $x^*Px$ is enough, and the matrix $P$ solves a linear equation.
+Lyapunov's 1892 thesis looked for an energy that decreases along solutions, instead of the solutions themselves. A ball in a bowl comes to rest at the bottom because friction takes away its energy, and we can say so without computing its path. For linear systems a quadratic energy $x^*Px$ is enough, and the matrix $P$ solves a linear equation.
 
 \portrait{lyapunov}{Aleksandr Lyapunov (1857--1918). Photographer unknown, published by 1908. Public domain, via Wikimedia Commons.}
 
@@ -136,7 +139,7 @@ Setting this equal to $-I$ gives $p=\frac12$, then $r=p=\frac12$, then $s=2r+\fr
 \[
 \frac{\dd}{\dd t}x^{\mathsf T}Px=x^{\mathsf T}(A^{\mathsf T}P+PA)x=-\|x\|^2<0
 \]
-for $x\ne0$. The level sets of the energy are tilted ellipses, and every trajectory crosses them inwards (Figure~\ref{fig:v8appFenergy}). We proved decay without computing an eigenvalue or an exponential.
+for $x\ne0$. The level sets of the energy are tilted ellipses, and every trajectory crosses them inwards (Figure~\ref{fig:v8appFenergy}). This proves decay, and we did not need an eigenvalue or an exponential.
 \end{examplex}
 
 \begin{figure}[ht]
@@ -164,7 +167,7 @@ When stable, the equation has the unique solution $P=\int_0^\infty e^{tA^*}Qe^{t
 So $V$ decays exponentially, and $V\ge\lambda_{\min}(P)\|x\|^2$ makes every state decay. The stability theorem then gives (i).
 \end{proof}
 
-Trajectories enter smaller and smaller energy ellipsoids, because the energy strictly decreases away from zero. Solving for $P$ gives a certificate of stability without locating eigenvalues. The certificate also survives small errors. Exercise~\ref{ex:v8cFc} shows that the same $P$ still works after a small change of $A$. For a nonlinear system whose linearisation is stable, the nonlinear terms are smaller than the strict quadratic decrease near the equilibrium; this is Lyapunov's principle of linearisation. The discrete counterpart is the Stein equation $P-A^*PA=Q$, in Exercise~\ref{linear:ex:stein}.
+So we can prove stability by solving a linear system for $P$. The same $P$ still works after a small change of $A$, as Exercise~\ref{ex:v8cFc} shows. For a nonlinear system whose linearisation is stable, the nonlinear terms are smaller than the strict quadratic decrease near the equilibrium; this is Lyapunov's principle of linearisation. The discrete counterpart is the Stein equation $P-A^*PA=Q$, in Exercise~\ref{linear:ex:stein}.
 
 \section{The speed of iterative methods}
 
@@ -173,7 +176,7 @@ Let real symmetric $A\succ0$ have spectrum in $[m,L]$, with $0<m\le L$. Solving 
 Gradient descent $x_{k+1}=x_k-\eta(Ax_k-b)$ gives $e_{k+1}=(I-\eta A)e_k$. The matrix $I-\eta A$ is symmetric, so its norm is $\max_{\lambda\in\operatorname{spec}A}|1-\eta\lambda|$. The best bound uniform over the interval uses $\eta=2/(m+L)$ and gives the factor $(\kappa-1)/(\kappa+1)$ per step (Exercise~\ref{linear:ex:gdstep}).
 
 \begin{examplex}[how many steps at $\kappa=100$?]\label{linear-ch12-dynamics:ex:steps}
-Take $m=1$ and $L=100$. The best fixed step shrinks the error by $99/101\approx0.980$ per step. To shrink it by a factor $10^6$ we need $k$ with $(101/99)^k\ge10^6$, that is $k\ge\log(10^6)/\log(101/99)\approx691$ steps. The cautious step $1/L$ gives the factor $0.99$ and needs about $1375$ steps. The Chebyshev bound proved below is $2\bigl(\frac{\sqrt{100}-1}{\sqrt{100}+1}\bigr)^k=2(9/11)^k$, and $2(9/11)^k\le10^{-6}$ needs only $73$ steps. The difference is $\kappa$ against $\sqrt\kappa$: a hundred against ten.
+Take $m=1$ and $L=100$. The best fixed step shrinks the error by $99/101\approx0.980$ per step. To shrink it by a factor $10^6$ we need $k$ with $(101/99)^k\ge10^6$, that is $k\ge\log(10^6)/\log(101/99)\approx691$ steps. The cautious step $1/L$ gives the factor $0.99$ and needs about $1375$ steps. The Chebyshev bound proved below is $2\bigl(\frac{\sqrt{100}-1}{\sqrt{100}+1}\bigr)^k=2(9/11)^k$, and $2(9/11)^k\le10^{-6}$ needs only $73$ steps. The first two counts are proportional to $\kappa=100$, the last one to $\sqrt\kappa=10$.
 \end{examplex}
 
 More generally, suppose $x_k\in x_0+\operatorname{span}(r_0,Ar_0,\ldots,A^{k-1}r_0)$, where $r_0=Ax_0-b=Ae_0$. Then $e_k=p_k(A)e_0$ for a polynomial $p_k$ of degree at most $k$ with $p_k(0)=1$. Methods of this kind are called Krylov methods. The spectral theorem gives
@@ -185,7 +188,7 @@ So the question becomes: which polynomial, equal to $1$ at $0$, is smallest on $
 Suppose the spectrum of $A$ is just the two points $1$ and $100$. Which polynomial of degree two with $p(0)=1$ vanishes at both? What does that say about the error after two Krylov steps?
 \end{think}
 
-The polynomial $p(\lambda)=(1-\lambda)(1-\lambda/100)$ has $p(0)=1$ and vanishes at both eigenvalues, so $p(A)=0$ and the best Krylov method has no error after two steps. A matrix with few distinct eigenvalues is easy, whatever its condition number (Exercise~\ref{linear-ch12-dynamics:ex:distinct}). For a spectrum spread over an interval, the best polynomial has to be small on the whole interval. Chebyshev's cosine polynomials do this: they wave between $\pm1$ as evenly as possible (Figure~\ref{fig:linear-ch12-dynamics-cheb}).
+The polynomial $p(\lambda)=(1-\lambda)(1-\lambda/100)$ has $p(0)=1$ and vanishes at both eigenvalues, so $p(A)=0$ and the best Krylov method has no error after two steps. A matrix with few distinct eigenvalues is easy, whatever its condition number (Exercise~\ref{linear-ch12-dynamics:ex:distinct}). For a spectrum spread over an interval, the best polynomial has to be small on the whole interval. Chebyshev's cosine polynomials do this, because they oscillate evenly between $-1$ and $1$ (Figure~\ref{fig:linear-ch12-dynamics-cheb}).
 
 \begin{figure}[ht]
 \centering\fig{linear-ch12-dynamics-cheb}
@@ -200,9 +203,9 @@ For $0<m<L$, put $\ell(\lambda)=(L+m-2\lambda)/(L-m)$, $\xi_0=\ell(0)=(\kappa+1)
 No polynomial of degree at most $k$ that equals one at zero has a smaller maximum. If $m=L$, the spectral set is one point: the optimum is one for $k=0$, and zero for every $k\ge1$, attained by $1-\lambda/m$.
 \end{theorem}
 \begin{proof}
-Take $m<L$. The map $\ell$ sends $[m,L]$ onto $[-1,1]$. The identity $T_k(\cos\theta)=\cos k\theta$ (Exercise~\ref{linear:ex:chebyshevrec}) gives $|T_k|\le1$ on $[-1,1]$, with the value $\pm1$ at the endpoints. For $x=\cosh u>1$, the identity $T_k(\cosh u)=\cosh(ku)$ gives $T_k(x)\ge e^{ku}/2$, and $e^u=x+\sqrt{x^2-1}$. Since $\xi_0+\sqrt{\xi_0^2-1}=(\sqrt\kappa+1)/(\sqrt\kappa-1)$, the bound follows.
+\emph{The bound.} Take $m<L$. The map $\ell$ sends $[m,L]$ onto $[-1,1]$. The identity $T_k(\cos\theta)=\cos k\theta$ (Exercise~\ref{linear:ex:chebyshevrec}) gives $|T_k|\le1$ on $[-1,1]$, with the value $\pm1$ at the endpoints. For $x=\cosh u>1$, the identity $T_k(\cosh u)=\cosh(ku)$ gives $T_k(x)\ge e^{ku}/2$, and $e^u=x+\sqrt{x^2-1}$. Since $\xi_0+\sqrt{\xi_0^2-1}=(\sqrt\kappa+1)/(\sqrt\kappa-1)$, the bound follows.
 
-For optimality take $k\ge1$. The polynomial $p_k$ takes its extreme values $\pm1/T_k(\xi_0)$, with alternating signs, at the $k+1$ points of $[m,L]$ that $\ell$ sends to $\cos(j\pi/k)$, $0\le j\le k$. Suppose a competitor $q$ with $q(0)=1$ and degree at most $k$ had a strictly smaller maximum. Then $p_k-q$ alternates in sign at those $k+1$ points, so it has a root between each consecutive pair: $k$ roots in $(m,L)$. It also vanishes at $0$. A nonzero polynomial of degree at most $k$ cannot have $k+1$ roots, and $p_k-q\ne0$ because the maxima differ; contradiction. At $k=0$ the only admissible constant is one. When $m=L$, the linear polynomial $1-\lambda/m$ vanishes at the one eigenvalue and equals one at zero.
+\emph{Optimality.} Take $k\ge1$. The polynomial $p_k$ takes its extreme values $\pm1/T_k(\xi_0)$, with alternating signs, at the $k+1$ points of $[m,L]$ that $\ell$ sends to $\cos(j\pi/k)$, $0\le j\le k$. Suppose a competitor $q$ with $q(0)=1$ and degree at most $k$ had a strictly smaller maximum. Then $p_k-q$ alternates in sign at those $k+1$ points, so it has a root between each consecutive pair: $k$ roots in $(m,L)$. It also vanishes at $0$. A nonzero polynomial of degree at most $k$ cannot have $k+1$ roots, and $p_k-q\ne0$ because the maxima differ; contradiction. At $k=0$ the only admissible constant is one. When $m=L$, the linear polynomial $1-\lambda/m$ vanishes at the one eigenvalue and equals one at zero.
 \end{proof}
 
 For $\kappa=10$ and $k=3$, the theorem gives the maximum $1/T_3(11/9)\approx0.275$, below the bound $2((\sqrt{10}-1)/(\sqrt{10}+1))^3\approx0.280$, as in Figure~\ref{fig:linear-ch12-dynamics-cheb}. A fixed reduction needs order $\sqrt\kappa$ steps instead of order $\kappa$. The three-term recurrence of the $T_k$ turns $p_k$ into an iteration with one matrix-vector product per step. Conjugate gradients, found by Hestenes and Stiefel in 1952, go further. In exact arithmetic they choose the best error polynomial for the actual spectrum and initial error, in the $A$-norm, without being told $m$ and $L$.
@@ -231,7 +234,7 @@ heavy ball (rate $\frac9{11}$, with an initial hump), and the Chebyshev bound $2
 
 \section{Controllability}
 
-An input changes the question from where a system goes to where we can send it. Write $x'=Ax+Bu$, with $B\in\C^{n\times p}$ and a continuous input $u:[0,T]\to\C^p$. From $x(0)=0$, variation of constants gives
+Now we may act on the system through an input $u$, and we ask which states we can reach. Write $x'=Ax+Bu$, with $B\in\C^{n\times p}$ and a continuous input $u:[0,T]\to\C^p$. From $x(0)=0$, variation of constants gives
 \[x(T)=\int_0^T e^{(T-s)A}Bu(s)\dd s.
 \]
 To check it, differentiate $e^{-tA}x(t)$, which gives $e^{-tA}Bu(t)$, and integrate. The system is \label{idx:v8-controllable-system}\emph{controllable} if every target can be reached. Kalman's 1960 criterion reduces this to a rank. His filtering paper of the same year later helped navigate the Apollo missions.
@@ -243,7 +246,9 @@ For each $T>0$, the states reachable from zero with continuous inputs form the c
 Consequently controllability is equivalent to $\operatorname{rank}K=n$.
 \end{theorem}
 \begin{proof}
-The reachable set $R_T$ is a linear subspace. By Cayley--Hamilton, every $A^jB$ has its columns in $\operatorname{col}K$. That subspace is closed, so the exponential series, and then the integral, stay in it: $R_T\subseteq\operatorname{col}K$.
+We show that the reachable set $R_T$, a linear subspace, lies in $\operatorname{col}K$, and that no nonzero vector of $\operatorname{col}K$ is orthogonal to $R_T$.
+
+By Cayley--Hamilton, every $A^jB$ has its columns in $\operatorname{col}K$. That subspace is closed, so the exponential series, and then the integral, stay in it: $R_T\subseteq\operatorname{col}K$.
 
 Take $v\perp R_T$ and use the continuous input $u(s)=B^*e^{(T-s)A^*}v$. Its endpoint gives
 \[0=v^*x(T)=\int_0^T\|B^*e^{(T-s)A^*}v\|^2\dd s.
@@ -254,14 +259,14 @@ The integrand is continuous and nonnegative, hence zero. So $v^*e^{\tau A}B=0$ f
 The proof suggests an explicit input. Define the \emph{controllability Gramian}
 \[W_T=\int_0^T e^{\tau A}BB^*e^{\tau A^*}\dd\tau.
 \]
-Full rank makes it positive definite. Then $u(s)=B^*e^{(T-s)A^*}W_T^{-1}x_T$ reaches $x_T$ with the least energy $\int\|u\|^2=x_T^*W_T^{-1}x_T$; Exercise~\ref{linear:ex:mininput} proves both claims. Which states are reachable does not depend on the time allowed. What they cost does: $W_T$ increases with $T$ in the Loewner order, so its inverse, and the cost, decrease.
+Full rank makes it positive definite. Then $u(s)=B^*e^{(T-s)A^*}W_T^{-1}x_T$ reaches $x_T$ with the least energy $\int\|u\|^2=x_T^*W_T^{-1}x_T$; Exercise~\ref{linear:ex:mininput} proves both claims. Which states are reachable does not depend on the time allowed, but the cost does: $W_T$ increases with $T$ in the Loewner order, so its inverse, and the cost, decrease.
 
 \begin{examplex}[the price of a deadline]\label{linear-ch12-dynamics:ex:cost}
 Take the scalar system $x'=-x+u$, a quantity that leaks away at rate one while we pump it with $u$. Here $A=-1$, $B=1$, and
 \[
 W_T=\int_0^Te^{-2\tau}\dd\tau=\frac{1-e^{-2T}}2.
 \]
-To reach $x_T=1$ from $0$, the least energy is $1/W_T=2/(1-e^{-2T})$. For $T=1$ it is about $2.31$; for $T=2$, about $2.04$; for $T=5$, it is $2.0001$. The optimal input is $u(s)=e^{-(T-s)}/W_T$: it pushes hardest at the end, when less of the push has time to leak away. However long we wait, the cost stays above $2$ (Figure~\ref{fig:linear-ch12-dynamics-cost}), because the leak never stops.
+To reach $x_T=1$ from $0$, the least energy is $1/W_T=2/(1-e^{-2T})$. For $T=1$ it is about $2.31$; for $T=2$, about $2.04$; for $T=5$, it is $2.0001$. The optimal input is $u(s)=e^{-(T-s)}/W_T$: it pushes hardest at the end, when less of the push has time to leak away. The cost stays above $2$ for every $T$ (Figure~\ref{fig:linear-ch12-dynamics-cost}).
 \end{examplex}
 
 \begin{figure}[ht]
@@ -309,14 +314,14 @@ If the cubic is stable, then $r<0$ and $p,q>0$, which makes $a$, $b$, $c$ and $a
 For a monic real polynomial of any degree, the Routh--Hurwitz criterion asks for the leading principal minors of its Hurwitz matrix to be positive. For the cubic they are $a$, $ab-c$ and $c(ab-c)$, which is Maxwell's test again. We quote the general criterion; its proof needs more than this factorisation.
 
 \begin{beauty}
-Both eigenvalues of the opening matrix are $0.9$, and they promise decay. The promise is kept, but late. First the corner climbs to about $39$, at step $9$. Eigenvalues speak only about the long run. A quadratic energy watches every step, so it can certify decay without asking for eigenvalues at all. And when we are allowed to act, by choosing an error polynomial for an algorithm or a force for a cart, the matrix tells us which changes are possible and what they cost.
+Finding the roots of a cubic takes a formula with cube roots, or a numerical method. To know whether they all lie in the left half-plane, Maxwell needed only $a$, $b$, $c$ and the product $ab$. In the same way, Lyapunov's equation decides the stability of a matrix without finding its eigenvalues.
 \end{beauty}
 
 \section{Workshop: how far can a stable system wander?}
 
 The example on page~\pageref{linear-ch12-dynamics:ex:hump} found a stable matrix whose solutions grow by a factor of about $1.57$ before they decay. How large can that factor be? The family $A_c=\begin{pmatrix}-1&c\\0&-1\end{pmatrix}$ is a good laboratory: the eigenvalues never move, and only the corner $c$ changes.
 
-Start with small cases. At $c=0$, $e^{tA_0}=e^{-t}I$ and nothing grows. At $c=4$ the peak is about $1.57$. What about $c=2$? Exercise~\ref{ex:v8cFb} gives a clue: the symmetric part of $A_c$ has largest eigenvalue $-1+|c|/2$, and Exercise~\ref{linear:ex:lognorm} shows $\|e^{tA}\|_2\le e^{t\mu(A)}$ with $\mu(A)$ that eigenvalue. At $c=2$ it is $0$, so the norm never exceeds $1$. Growth starts only for $|c|>2$ (Figure~\ref{fig:linear-ch12-dynamics-hump}).
+At $c=0$, $e^{tA_0}=e^{-t}I$ and nothing grows. At $c=4$ the peak is about $1.57$. For $c=2$ we can use Exercise~\ref{ex:v8cFb}: the symmetric part of $A_c$ has largest eigenvalue $-1+|c|/2$, and Exercise~\ref{linear:ex:lognorm} shows $\|e^{tA}\|_2\le e^{t\mu(A)}$ with $\mu(A)$ that eigenvalue. At $c=2$ it is $0$, so the norm never exceeds $1$. Growth starts only for $|c|>2$ (Figure~\ref{fig:linear-ch12-dynamics-hump}).
 
 \begin{figure}[ht]
 \centering\fig{linear-ch12-dynamics-hump}
@@ -324,9 +329,7 @@ Start with small cases. At $c=0$, $e^{tA_0}=e^{-t}I$ and nothing grows. At $c=4$
 \label{fig:linear-ch12-dynamics-hump}
 \end{figure}
 
-A first attempt at the size of the peak uses the eigenvalues. They say $e^{-t}$, so the answer would be $1$. That is wrong for every $|c|>2$, so the eigenvalues cannot see the peak. The symmetric part gives an upper bound $e^{t(|c|/2-1)}$, which is good for small $t$ but grows forever, so it cannot see the peak either.
-
-Change the view and look at the matrix itself. As with the stable matrix that pushes first, on page~\pageref{linear-ch12-dynamics:ex:hump},
+How high is the peak? The eigenvalues suggest $e^{-t}$, with maximum $1$, and this is wrong for every $|c|>2$. The symmetric part gives the upper bound $e^{t(|c|/2-1)}$, which is good for small $t$ but tends to infinity, so it does not bound the peak. We need the matrix itself. As with the stable matrix that pushes first, on page~\pageref{linear-ch12-dynamics:ex:hump},
 \[
 e^{tA_c}=e^{-t}\begin{pmatrix}1&ct\\0&1\end{pmatrix}.
 \]
@@ -338,7 +341,7 @@ The function $te^{-t}$ has its maximum $1/e$ at $t=1$, and $(1+|c|t)e^{-t}\le1+|
 \[
 \frac{|c|}e\le\sup_{t\ge0}\|e^{tA_c}\|_2\le1+\frac{|c|}e.
 \]
-The peak grows linearly with the corner, about $|c|/e$, and it happens near $t=1$, the natural time scale of the eigenvalue $-1$. For $c=10$ the bounds are $3.68$ and $4.68$, and the true peak is $3.72$. For $c=100$ it is $36.79$, against the lower bound $36.79$ to two decimals. A stable system can wander as far as you like, provided its eigenvectors are nearly parallel.
+The peak grows linearly with the corner, about $|c|/e$, and it happens near $t=1$, the natural time scale of the eigenvalue $-1$. For $c=10$ the bounds are $3.68$ and $4.68$, and the true peak is $3.72$. For $c=100$ it is $36.79$, against the lower bound $36.79$ to two decimals. So a stable matrix can multiply lengths by as large a factor as you like before the decay begins.
 
 \subsection*{Try it, then take a hint}
 \textbf{Mission.} Do the same for powers. For $A=\begin{pmatrix}r&c\\0&r\end{pmatrix}$ with $0<r<1$, show that $\max_k\|A^k\|_2\ge|c|\max_kkr^{k-1}$, and find the $k$ that maximises $kr^{k-1}$. Check the answer against the matrix of the opening, with $r=0.9$ and $c=10$.
@@ -349,9 +352,9 @@ The peak grows linearly with the corner, about $|c|/e$, and it happens near $t=1
 
 \section*{What this appendix prepares}
 
-Maxwell asked when a disturbance dies out, and the eigenvalues answer that. For a matrix that acts again and again, the spectral radius decides the eventual rate, and Gelfand's formula $\rho(A)=\lim\|A^k\|^{1/k}$ recovers it from norms alone. The opening matrix added a warning. Before that rate takes over, a non-normal matrix can amplify by a factor as large as its corner allows, about $|c|/e$ for the family $A_c$ of the workshop. A Lyapunov energy certifies decay without eigenvalues, and Chebyshev polynomials show that a good iterative method needs about $\sqrt\kappa$ steps, not $\kappa$.
+Remember that the spectral radius gives the eventual rate of the powers, $\rho(A)=\lim\|A^k\|^{1/k}$, and that a non-normal matrix can still lengthen vectors a great deal before this rate takes over. For differential equations the largest real part of an eigenvalue plays the same role, and Lyapunov's equation $A^*P+PA=-Q$ tests stability directly.
 
-Two chapters use these facts in larger settings. Chapter~\ref{ch:operators} proves Gelfand's formula $r(a)=\lim\|a^n\|^{1/n}$ for any element of a Banach algebra. There the spectrum is no longer a list of eigenvalues, and the proof above, built on Schur's triangular form, is not available. Chapter~\ref{ch:expanders} studies the powers of a random-walk matrix on a graph. The second largest eigenvalue modulus plays the part of $\rho$ here, and it decides how fast a walk forgets where it started.
+Chapter~\ref{ch:operators} proves Gelfand's formula $r(a)=\lim\|a^n\|^{1/n}$ for any element of a Banach algebra. There the spectrum is no longer a list of eigenvalues, and the proof above, built on Schur's triangular form, is not available. Chapter~\ref{ch:expanders} studies the powers of a random-walk matrix on a graph. There the second largest modulus of an eigenvalue plays the part of $\rho$, and it gives the rate at which the distribution of the walk becomes uniform.
 
 \section{Exercises}
 
@@ -486,14 +489,12 @@ Write $P=\left(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\right)$ and compare 
 \begin{solution}{linear:ex:gelfandex}
 \idea A polynomial factor in $k$ disappears under the $k$th root.
 \writeup Write $A=I+N$ with $N=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$. Then $N^2=0$, and $I$ commutes with $N$, so the binomial theorem stops after two terms: $A^k=I+kN$, that is, $A^k=\left(\begin{smallmatrix}1&k\\0&1\end{smallmatrix}\right)$. Its row-sum norm is $k+1$, whose $k$th root tends to $1=\rho(A)$. These powers are unbounded, whereas the identity has the same radius and bounded powers. If $A=SDS^{-1}$ and $D$ is diagonal with entries of modulus at most one, then $\|A^k\|_2\le\|S\|_2\|S^{-1}\|_2$ for every $k$; norm equivalence gives boundedness in any fixed norm.
-
-Check the slow convergence: $11^{1/10}\approx1.271$, $101^{1/100}\approx1.047$ and $1001^{1/1000}\approx1.007$. The $k$th root does tend to $1$, but the polynomial factor $k+1$ keeps it above $1$ for every finite $k$.
 \end{solution}
 \begin{solution}{linear:ex:hurwitz2}
 \idea Trace and determinant are the two coefficients of the characteristic polynomial.
 \writeup For $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$, expand $\det(sI-A)=(s-a)(s-d)-bc=s^2-(a+d)s+(ad-bc)$. So the characteristic polynomial is $s^2-(\operatorname{tr}A)s+\det A$, and its roots are the eigenvalues of $A$. Hurwitz stability means both roots have negative real part. The real quadratic test proved above says this happens exactly when the linear and constant coefficients are positive. These coefficients are $-\operatorname{tr}A$ and $\det A$, so the test reads $\operatorname{tr}A<0$ and $\det A>0$.
 
-Check that neither condition can be dropped. The matrix $\operatorname{diag}(1,-3)$ has trace $-2<0$ but determinant $-3$, and its eigenvalue $1$ is unstable. The matrix $\begin{pmatrix}-1&3\\-1&1\end{pmatrix}$ has determinant $2>0$ but trace $0$, and its eigenvalues $\pm i\sqrt2$ sit on the imaginary axis, so it is not Hurwitz stable either.
+Neither condition can be dropped. The matrix $\operatorname{diag}(1,-3)$ has trace $-2<0$ but determinant $-3$, and its eigenvalue $1$ is unstable. The matrix $\begin{pmatrix}-1&3\\-1&1\end{pmatrix}$ has determinant $2>0$ but trace $0$, and its eigenvalues $\pm i\sqrt2$ sit on the imaginary axis, so it is not Hurwitz stable either.
 \end{solution}
 \begin{solution}{linear:ex:stein}
 \idea The energy lost in one step supplies the series for the total energy.
@@ -518,8 +519,6 @@ Its first diagonal entry is positive and its determinant is $1/4+1/(4\zeta^2)>0$
 \begin{solution}{linear:ex:gdstep}
 \idea Equalise the two endpoint errors.
 \writeup Convexity gives the maximum as $\max(|1-\eta m|,|1-\eta L|)$. For $m<L$, on $[1/L,1/m]$ the first term decreases and the second increases, so their maximum is minimised where $1-\eta m=\eta L-1$. Outside this interval moving towards it decreases the maximum. The optimum is therefore $\eta=2/(m+L)$ with value $(L-m)/(L+m)$. At $m=L$ the unique optimal step is $1/m$, giving zero as the same formulas say. The choice $1/L$ has endpoint maximum $1-m/L=1-1/\kappa$.
-
-Check with $m=1$ and $L=9$, so $\kappa=9$. The step $\frac15$ gives $1-\frac15=0.8$ at $\lambda=1$ and $1-\frac95=-0.8$ at $\lambda=9$, equal in size and opposite in sign, and $(\kappa-1)/(\kappa+1)=0.8$. The step $\frac19$ gives $1-\frac19\approx0.889$. Halving the error takes about $3.1$ steps with the first factor and $5.9$ with the second.
 \end{solution}
 \begin{solution}{linear:ex:chebyshevrec}
 \idea The recurrence copies the addition identities.
@@ -527,8 +526,6 @@ Check with $m=1$ and $L=9$, so $\kappa=9$. The step $\frac15$ gives $1-\frac15=0
 \[T_{k+1}(\cos\theta)=2\cos\theta\cos(k\theta)-\cos((k-1)\theta)=\cos((k+1)\theta).
 \]
 The hyperbolic addition identity gives the identical induction for $\cosh$. The leading term of $2xT_k$ cannot cancel against $T_{k-1}$, because $T_{k-1}$ has smaller degree. Starting at $T_1=x$, the leading coefficient doubles at each step, so it is $2^{k-1}$ for $k\ge1$.
-
-Check the first few. The recurrence gives $T_2=2x^2-1$, $T_3=4x^3-3x$ and $T_4=8x^4-8x^2+1$, with leading coefficients $2$, $4$, $8$. At $x=\cos\frac\pi3=\frac12$, $T_3(\frac12)=\frac12-\frac32=-1=\cos\pi$, as the cosine identity says.
 \end{solution}
 \begin{solution}{linear:ex:heavyjordan}
 \idea A nontrivial Jordan block adds a factor of $k$ only when its eigenvalue is nonzero.
@@ -551,8 +548,6 @@ Expanding the squared norm gives $\int\|u\|^2=\int\|u_\star\|^2+\int\|d\|^2$. Th
 \begin{solution}{linear:ex:routh}
 \idea The strict product inequality detects the instability.
 \writeup For $s^3+as^2+bs+c$ the conditions are $a,b,c>0$ and $ab>c$. For the first cubic $ab=1\cdot2=2<8=c$, so it is not stable. In fact its unique real root lies below $-1$: its derivative $3s^2+2s+2$ is positive everywhere, and its value at $-1$ is six. The other two roots are conjugate and their sum $-1-r$ is positive, so both have positive real part. The second cubic is $(s+1)^3$ and is stable. The parameter family requires $k>0$ and $k<2$, hence exactly $0<k<2$. At $k=2$ it factors as $(s+2)(s^2+1)$ and has an undamped oscillatory pair; at $k=0$ it has a zero root.
-
-Check: the first cubic factors as $(s+2)(s^2-s+4)$. The quadratic has roots $\frac12\pm\frac{\sqrt{15}}2i$, with real part $\frac12>0$, as the argument predicted.
 \end{solution}
 \begin{solution}{linear:ex:lognorm}
 \idea The symmetric part measures instantaneous norm change.
@@ -560,11 +555,7 @@ Check: the first cubic factors as $(s+2)(s^2-s+4)$. The quadratic has roots $\fr
 \end{solution}
 \begin{solution}{linear:ex:leontief}
 \idea A Perron eigenvector tests the sign of $1-\rho(A)$.
-\writeup If $\rho(A)<1$, the power estimate makes $M=\sum_{k\ge0}A^k$ converge. Telescoping gives $(I-A)M=M(I-A)=I$, and each entry of $M$ is nonnegative. Conversely suppose $M=(I-A)^{-1}\ge0$. Perron--Frobenius in Volume~3 gives $y\ge0$, $y\ne0$ with $A^{\mathsf T}y=\rho y$, where $\rho=\rho(A)$. Invertibility excludes $\rho=1$, and the eigenvector equation gives $y=(1-\rho)M^{\mathsf T}y$. The vector $M^{\mathsf T}y$ is nonnegative and nonzero, since $M^{\mathsf T}$ is invertible. A negative coefficient would contradict $y\ge0$, $y\ne0$. Thus $1-\rho>0$.
-
-The last step in words: if $1-\rho$ were negative, $y=(1-\rho)M^{\mathsf T}y$ would be a negative number times a nonnegative nonzero vector. That vector has a positive entry, so $y$ would have a negative entry.
-
-Check: $A=\begin{psmallmatrix}0.2&0.3\\0.4&0.1\end{psmallmatrix}$ has $\rho=0.5$. Its $(I-A)^{-1}=\begin{psmallmatrix}1.5&0.5\\0.667&1.333\end{psmallmatrix}$ is nonnegative and equals $\sum_{k<200}A^k$ to machine precision. For $B=\begin{psmallmatrix}0.5&0.6\\0.7&0.4\end{psmallmatrix}$, $\rho=1.1$, and $(I-B)^{-1}$ has all four entries negative.
+\writeup If $\rho(A)<1$, the power estimate makes $M=\sum_{k\ge0}A^k$ converge. Telescoping gives $(I-A)M=M(I-A)=I$, and each entry of $M$ is nonnegative. Conversely suppose $M=(I-A)^{-1}\ge0$. Perron--Frobenius in Volume~3 gives $y\ge0$, $y\ne0$ with $A^{\mathsf T}y=\rho y$, where $\rho=\rho(A)$. Invertibility excludes $\rho=1$, and the eigenvector equation gives $y=(1-\rho)M^{\mathsf T}y$. The vector $M^{\mathsf T}y$ is nonnegative and nonzero, since $M^{\mathsf T}$ is invertible. If $1-\rho$ were negative, $y$ would have a negative entry, which contradicts $y\ge0$. Thus $1-\rho>0$.
 \end{solution}
 
 \begin{solution}{ex:v8cFa}
@@ -577,8 +568,7 @@ Check: $A=\begin{psmallmatrix}0.2&0.3\\0.4&0.1\end{psmallmatrix}$ has $\rho=0.5$
 \[P=\begin{pmatrix}1/2&c/4\\c/4&1/2+c^2/4\end{pmatrix},\qquad \det P=\frac14+\frac{c^2}{16}>0.
 \]
 Its positive first entry proves $P\succ0$. The equation gives $(x^{\mathsf T}Px)'=-\|x\|_2^2$, strictly negative for a nonzero trajectory. The symmetric part of $A_c$ has largest eigenvalue $-1+|c|/2>0$ when $|c|>2$. A unit eigenvector for it has positive initial norm derivative, despite the decreasing quadratic energy.
-
-Check at $c=4$. Then $\det P=\frac14+1=\frac54$. Start at $x=(1,1)/\sqrt2$, a unit eigenvector of the symmetric part for its eigenvalue $1$. The velocity is $A_cx=(3,-1)/\sqrt2$, so $\frac{\dd}{\dd t}\|x\|_2^2=2x\cdot A_cx=2$: the round norm grows. The energy changes at rate $-\|x\|_2^2=-1$: it falls.
+For example, take $c=4$ and start at $x=(1,1)/\sqrt2$, a unit eigenvector of the symmetric part for its eigenvalue $1$. The velocity is $A_cx=(3,-1)/\sqrt2$, so $\|x\|_2^2$ increases at rate $2x\cdot A_cx=2$, while the energy decreases at rate $\|x\|_2^2=1$.
 \end{solution}
 \begin{solution}{ex:v8cFc}
 \idea Keep the strict negative quadratic bound after adding the perturbation.
@@ -589,29 +579,27 @@ The old part gives $x^*(-Q)x\le-\lambda_{\min}(Q)\|x\|_2^2$. For the new part, $
 \]
 The parenthesis is positive under the stated condition. So the perturbed Lyapunov inequality is strictly negative definite, and Theorem~\ref{linear:thm:lyapunov} proves stability.
 
-Check in dimension one. Take $A=-1$, $P=\frac12$ and $Q=1$, so $A^*P+PA=-1=-Q$. The condition reads $|E|<\frac1{2\cdot\frac12}=1$. The perturbed number $-1+E$ is negative exactly when $E<1$, so here the bound cannot be improved.
+The constant cannot be improved in general. In dimension one with $A=-1$, $P=\frac12$ and $Q=1$, the condition reads $|E|<1$, and $-1+E$ is negative exactly when $E<1$.
 \end{solution}
 \begin{solution}{ex:v8cFd}
 \idea The Gramian determines the affine force and its exact cost.
 \writeup Since $e^{\tau A}B=(\tau,1)^{\mathsf T}$, integration gives
 \[W_T=\begin{pmatrix}T^3/3&T^2/2\\T^2/2&T\end{pmatrix},\qquad W_T^{-1}=\begin{pmatrix}12/T^3&-6/T^2\\-6/T^2&4/T\end{pmatrix}.
 \]
-For target $(1,0)^{\mathsf T}$, the least-energy formula yields $u_\star(s)=6/T^2-12s/T^3$. Twice integrating from zero gives $q(s)=3(s/T)^2-2(s/T)^3$, which has the required terminal position and velocity. The minimum cost is the first diagonal entry of $W_T^{-1}$, namely $12/T^3$. These are the normalised curves drawn in the figure. In the variable $s/T$, the force is a straight line from $6/T^2$ down to $-6/T^2$. It pushes for the first half and brakes for the second. The position is the S-shaped cubic.
-
-The force comes from $u_\star(s)=B^{\mathsf T}e^{(T-s)A^{\mathsf T}}W_T^{-1}(1,0)^{\mathsf T}$. Here $W_T^{-1}(1,0)^{\mathsf T}=(12/T^3,-6/T^2)^{\mathsf T}$, and pairing it with $(T-s,1)$ gives $12(T-s)/T^3-6/T^2=6/T^2-12s/T^3$.
-
-Check: symbolic integration of $u_\star$ twice from zero gives $q(T)=1$ and $q'(T)=0$, and $\int_0^Tu_\star^2\dd s=12/T^3$.
+For target $(1,0)^{\mathsf T}$ we have $W_T^{-1}(1,0)^{\mathsf T}=(12/T^3,-6/T^2)^{\mathsf T}$. Pairing this with $(T-s,1)$, the least-energy formula gives
+\[u_\star(s)=\frac{12(T-s)}{T^3}-\frac6{T^2}=\frac6{T^2}-\frac{12s}{T^3}.\]
+Twice integrating from zero gives $q(s)=3(s/T)^2-2(s/T)^3$, which has the required terminal position and velocity. The minimum cost is the first diagonal entry of $W_T^{-1}$, namely $12/T^3$. In the figure, the force is the straight line from $6/T^2$ down to $-6/T^2$, which pushes for the first half and brakes for the second, and the position is the S-shaped cubic.
 \end{solution}
 \begin{solution}{linear-ch12-dynamics:ex:unstablecost}
 \idea The Gramian now grows exponentially, so the cost collapses.
-\writeup With $A=B=1$, $W_T=\int_0^Te^{2\tau}\dd\tau=(e^{2T}-1)/2$. The least energy to reach $1$ is $1/W_T=2/(e^{2T}-1)$, and the optimal input is $u(s)=B^*e^{(T-s)A^*}W_T^{-1}=e^{T-s}/W_T$. At $T=1$ the energy is $2/(e^2-1)\approx0.313$, and it tends to $0$ as $T\to\infty$. A push at time $s$ is multiplied by $e^{T-s}$ before the deadline, so early pushes are the cheapest: the instability does most of the work. In the price-of-a-deadline example on page~\pageref{linear-ch12-dynamics:ex:cost} the factor was $e^{-(T-s)}$, which favoured late pushes and kept the cost above $2$.
+\writeup With $A=B=1$, $W_T=\int_0^Te^{2\tau}\dd\tau=(e^{2T}-1)/2$. The least energy to reach $1$ is $1/W_T=2/(e^{2T}-1)$, and the optimal input is $u(s)=B^*e^{(T-s)A^*}W_T^{-1}=e^{T-s}/W_T$. At $T=1$ the energy is $2/(e^2-1)\approx0.313$, and it tends to $0$ as $T\to\infty$. A push at time $s$ is multiplied by $e^{T-s}$ before the deadline, so early pushes are the cheapest. In the price-of-a-deadline example on page~\pageref{linear-ch12-dynamics:ex:cost} the factor was $e^{-(T-s)}$, which favoured late pushes and kept the cost above $2$.
 \end{solution}
 \begin{solution}{linear-ch12-dynamics:ex:distinct}
 \idea A polynomial that vanishes on the spectrum kills the matrix.
 \writeup Each factor equals $1$ at $0$, so $p(0)=1$. Write $A=Q\Lambda Q^{\mathsf T}$ with $Q$ orthogonal. Then $p(A)=Qp(\Lambda)Q^{\mathsf T}$, and $p(\Lambda)$ is diagonal with entries $p(\lambda_i)=0$. So $p(A)=0$. The polynomial $p$ has degree $d$, so the Krylov error $e_d$ of the method that minimises $\|e_d\|$ over admissible polynomials is at most $\|p(A)e_0\|=0$. Conversely, if $q(A)=0$ then $q(\lambda_i)=0$ for each $i$, since $q(A)v=q(\lambda_i)v$ on an eigenvector. A polynomial with $d$ distinct roots and degree less than $d$ is zero, which contradicts $q(0)=1$. For $A=\operatorname{diag}(1,2,4)$,
 \[p(\lambda)=(1-\lambda)(1-\tfrac\lambda2)(1-\tfrac\lambda4)=1-\tfrac74\lambda+\tfrac78\lambda^2-\tfrac18\lambda^3.
 \]
-At $\lambda=2$: $1-\frac72+\frac72-1=0$. At $\lambda=4$: $1-7+14-8=0$. At $\lambda=1$: $1-\frac74+\frac78-\frac18=0$. So $p(A)=0$.
+The expanded form gives $1-\frac74+\frac78-\frac18=0$ at $\lambda=1$, $1-\frac72+\frac72-1=0$ at $\lambda=2$ and $1-7+14-8=0$ at $\lambda=4$. So $p(A)=0$.
 \end{solution}
 \begin{solution}{linear-ch12-dynamics:ex:stein2}
 \idea Solve three linear equations, then compare the energy with the Euclidean norm.
