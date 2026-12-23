@@ -1,7 +1,7 @@
 # Description
 
 <p><b>There are 78,498 primes below a million. Gauss guessed, counting by hand as a boy, that near x about one integer in log x is prime. This book proves why he was right, and much more.</b></p>
-<p>Primes of the form 4n + 3 lead those of the form 4n + 1 at every count until 26,861. A random integer below a million usually has two or three distinct prime factors. Here the number theory, algebra, analysis and probability of the earlier volumes work together to prove the laws behind such numbers.</p>
+<p>Primes of the form 4n + 3 never fall behind those of the form 4n + 1 until 26,861. A random integer below a million usually has two or three distinct prime factors. Here the number theory, algebra, analysis and probability of the earlier volumes work together to prove the laws behind such numbers.</p>
 <p><b>Inside the book</b></p>
 <ul>
 <li><b>Counting primes.</b> Mertens's theorems and Euler's constant inside a product over the primes, averages of arithmetic functions and the divisor problem, Dirichlet characters and L-functions, primes in every arithmetic progression, and the prime number theorem by Newman's short argument.</li>
