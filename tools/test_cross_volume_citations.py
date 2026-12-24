@@ -345,7 +345,7 @@ class CrossVolumeCitations(unittest.TestCase):
         self.assertNotIn("canonical cycle notation, each cycle starting", cycles)
         analysis = (root / "volume12-random-motion/chapters/ch05-analysis.tex").read_text(encoding="utf-8")
         self.assertIn("Volume~4, Proposition~8.7", analysis)
-        self.assertIn("The cone condition is proved in this chapter.", analysis)
+        self.assertIn("and we prove it here in that case.", analysis)
         self.assertNotIn("cone condition (the finite-graph", analysis)
         self.assertNotIn("promise of Volume~4, Chapter~8", analysis)
         index = (root / "volume4-chance/chapters/index.tex").read_text(encoding="utf-8")

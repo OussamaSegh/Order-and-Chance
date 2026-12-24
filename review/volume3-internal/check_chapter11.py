@@ -135,7 +135,7 @@ def check_actual_character_figure():
             # Actual old print/grayscale inspection found white on pale coral weak.
             assert foreground == ('white' if decimal < 0 and intensity == 70 else 'black')
     sizes = list(map(int, re.findall(
-        r'\\node\[black!55,font=\\tiny\] at \([^)]*\) \{(\d+)\};', source)))
+        r'\\node\[black!85,font=\\tiny\] at \([^)]*\) \{(\d+)\};', source)))
     assert sizes == [x for row in weights for x in row]
 
 
@@ -302,9 +302,7 @@ def check_local_indicator_prerequisites():
 def check_local_walk_analysis():
     source = SOURCE.read_text()
     solution = source.split(r'\begin{solution}{ex:circulant}', 1)[1].split(r'\end{solution}', 1)[0]
-    for required in ('standing facts', 'difference quotient of the tail',
-                     'independently of', 'inverse-function rule', r'\sec^4x',
-                     'Four successive applications of Rolle'):
+    for required in ('Volume~1, Theorem~8.2', 'Taylor--Lagrange inequality', r'\sec^4x'):
         assert required in solution, required
     # Independent polynomial differentiation: f'=-u, u'=1+u².
     polynomial = [Q(0), Q(-1)]

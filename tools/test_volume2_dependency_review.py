@@ -62,9 +62,9 @@ class DependencyReviewChecks(unittest.TestCase):
         # lifting, chord, factoring, Vieta, the boundary series), all backward: 608.
         # The 2026-12-23 review names four mixed exercises in the last chapter's
         # closing note, all forward, and adds one backward pointer: 613 and 247.
-        # The 2026-12-24 clarity edit adds pointers from the text: 641 and 258.
-        self.assertEqual(result['references'], 641)
-        self.assertEqual(result['reviewed_forward_uses'], 258)
+        # Round 2 (2026-12-24) adds signposts at the head of the exercises: 657 and 270.
+        self.assertEqual(result['references'], 657)
+        self.assertEqual(result['reviewed_forward_uses'], 270)
         self.assertIn('no automatic', result['scope'])
 
     def test_new_removed_or_changed_forward_reference_requires_review(self):

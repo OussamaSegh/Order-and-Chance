@@ -37,7 +37,7 @@ class SharedMasterTest(unittest.TestCase):
             words=len(row['about'].split())
             self.assertGreaterEqual(words, 80)
             self.assertLessEqual(words, 150)
-            self.assertIn('TikZ cover generator', row['about'])
+            self.assertNotIn('TikZ cover generator', row['about'])
         lettering=(ROOT/'volume1-first-principles/cover-lettering.tex').read_text()
         self.assertIn('lower-rule y=2.9500in', lettering)
         self.assertIn('fontsize{42}{46}', lettering)
