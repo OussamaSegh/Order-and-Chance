@@ -408,7 +408,13 @@ The part with $-1$ vanishes: exchanging $m$ and $n$ changes the sign of each ter
 
 \emph{Hilbert's piece.} The first piece contributes $\frac1i\sum_{m\ne n}\frac{n^{iT}\overline{m^{iT}}}{n-m}$. By Theorem~\ref{thm:hilbert} with $x_n=n^{iT}$, it is at most $\pi N$.
 
-\emph{The correction.} The function $k$ is odd. For $u>0$ we have $0\le k(u)\le\frac1u$, as $2\sinh\frac u2\ge u$, and for $0<u\le1$ even $k(u)\le\frac u{20}$, by $\sinh y-y\le\frac{y^3}6\cosh y$. The second piece is at most $2\sum_{m<n}(mn)^{-1/2}k(\log\frac nm)$.
+\emph{The size of $k$.} The function $k$ is odd. For $u>0$ we have $2\sinh\frac u2\ge u$, so $0\le k(u)\le\frac1u$. For $0<u\le1$ more is true. By $\sinh y-y\le\frac{y^3}6\cosh y$ with $y=\frac u2\le\frac12$,
+\[
+k(u)=\frac{2\sinh\frac u2-u}{u\cdot2\sinh\frac u2}\le\frac{\frac{u^3}{24}\cosh\frac12}{u^2}\le\frac u{20},
+\]
+because $\cosh\frac12<1.13$.
+
+\emph{The correction.} The second piece is at most $2\sum_{m<n}(mn)^{-1/2}k(\log\frac nm)$, and we split the pairs $m<n$ at $n=2m$.
 \begin{itemize}
 \item When $m<n\le2m$, $\log\frac nm\le\frac{n-m}m\le1$ and $(mn)^{-1/2}\le\frac1m$, so the term is at most $\frac1m\cdot\frac{n-m}{20m}=\frac{n-m}{20m^2}$. Summing over $n=m+r$, $r\le m$, gives at most $\frac1{20}$ for each $m$.
 \item When $n>2m$, $k\le\frac1{\log2}$, and these terms add up to at most $\frac1{\log2}(\sum_{m\le N}m^{-1/2})^2\le\frac{4N}{\log2}$.
@@ -481,11 +487,19 @@ Figure~\ref{c14:fig:gram} shows the one-term approximation $2\cos\vartheta(t)$ a
 \begin{figure}[ht]
 \centering
 \fig{c14-gram}
-\caption{Hardy's $Z(t)$ (solid) against the one-term approximation $2\cos\vartheta(t)$ (dashed), for $8\le t\le25$. The dotted lines are the Gram points $g_{-1}=9.67$, $g_0=17.85$, $g_1=23.17$, where $\vartheta$ is a multiple of $\pi$. One cosine already puts the zeros $14.13$, $21.02$ and $25.01$ in the right places, roughly; the correction term of Riemann's formula moves them home.}
+\caption{Hardy's $Z(t)$ (solid) against the one-term approximation $2\cos\vartheta(t)$ (dashed), for $8\le t\le26$. The dotted lines are the Gram points $g_{-1}=9.67$, $g_0=17.85$, $g_1=23.17$, where $\vartheta$ is a multiple of $\pi$. The cosine vanishes at $14.52$, $20.65$ and $25.49$, not far from the zeros of $Z$ (dots) at $14.13$, $21.02$ and $25.01$. With the correction term of Riemann's formula the three values become $14.14$, $21.02$ and $25.02$.}
 \label{c14:fig:gram}
 \end{figure}
 
 This is how zeros are computed: $\sqrt{t/2\pi}$ cosines instead of the $t$ terms of Lemma~\ref{lem:zetalengtht}. Andrew Odlyzko and Arnold Schönhage showed in 1988 how to evaluate the main sum at many points $t$ at once with the fast Fourier transform, at an average cost of $t^{\varepsilon}$ operations per value. This is what made the computation of billions of zeros possible. Run directly on an ordinary computer, Riemann's formula locates all $10\,142$ zeros with $0<\gamma\le10^4$ by their sign changes.
+
+\paragraph{Check yourself.} A calculator helps with the logarithms.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item How many cosines does the main sum of Riemann's formula have at $t=1000$? How many terms does Lemma~\ref{lem:zetalengtht} need there?
+\item Let $S(t)=\sum_{n\le100}n^{-1/2-it}$ and $T=10^5$. What are the main term and the error bound in Proposition~\ref{prop:meansqpoly}? Use $\sum_{n\le100}\frac1n=5.187$.
+\item What mean square of $\zeta(\frac12+it)$ on $[0,10^4]$ do Ingham's two terms predict?
+\end{enumerate}
+\emph{Answers.} (a) $\sqrt{1000/2\pi}=12.6$, so $12$ cosines, against $1003$ terms. (b) The main term is $518\,700$ and the error at most $1600$. (c) $\log\frac{10^4}{2\pi}+2\gamma-1=7.372+0.154=7.53$.
 
 \section{Montgomery's pair correlation}\label{c14:sec:paircorr}
 
@@ -701,7 +715,20 @@ Outside $[0,T]$ the same counting gives $|L_0(t)|=O(\frac{\log(|t|+2)}{1+|t|})$ 
 \[
 F(\alpha)\,T\log T=\int_0^T|L(t)|^2\dd t+O(\log^3T).
 \]
-From now on write $L=U+V+E$ as after Lemma~\ref{lem:montexplicit}.
+From now on write $L=U+V+E$ as after Lemma~\ref{lem:montexplicit}. The next two steps compute these mean squares.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lll}
+\hline
+Piece & What it is & Mean square $\int_0^T$\\
+\hline
+$U(t)$ & the prime powers, $-x^{it-1/2}D(t)$ & $T\log x+O(T+x\log^32x)$\\
+$V(t)$ & the spike, $x^{-1+it}\log(t+2)$ & $x^{-2}T\log^2T+O(x^{-2}T\log T)$\\
+$E(t)$ & the error, $O(x^{1/2}\tau^{-2}+x^{-1})$ & $O(x+Tx^{-2})$\\
+\hline
+\end{tabular}
+\end{center}
+With $x=T^\alpha$, the first main term is $\alpha\,T\log T$ and the second is $T^{-2\alpha}\log T\cdot T\log T$.
 
 \emph{Step 3: the Dirichlet series.} Here the primes enter. The coefficients satisfy $\sum|a_n|<\infty$, so $|D|^2$ can be expanded and integrated term by term:
 \[
@@ -818,6 +845,14 @@ since $2\int_0^\beta(1-\frac\alpha\beta)\alpha\dd\alpha=\frac{\beta^2}3$ and $2\
 \emph{Finish.} The right side of the pair identity is at least $\beta\sum_{0<\gamma\le T}m_\rho$, and the left side is $(1+\frac{\beta^2}3+o(1))\frac{T\log T}{2\pi}$. Divide by $\beta$ and use $N(T)\sim\frac T{2\pi}\log T$: $\sum m_\rho\le(\frac1\beta+\frac\beta3+o(1))N(T)$ for every $\beta<1$, and letting $\beta\to1$ gives $\frac43$. If $N_s$ zeros are simple, the others have $m_\rho\ge2$, so $\sum m_\rho\ge N_s+2(N(T)-N_s)$, and $N_s\ge2N(T)-\sum m_\rho\ge(\frac23-o(1))N(T)$.
 \end{proof}
 
+\paragraph{Check yourself.} The statements are enough for these; the proofs are not needed.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item What is the mean spacing of the zeros near height $10^6$?
+\item Let $T=e^{20}$. What do the two main terms of Theorem~\ref{thm:montgomerypc} give for $F(0)$ and for $F(\frac12)$?
+\item Below some height there are $90$ simple zeros and $5$ double ones. Find $N(T)$ and $\sum m_\rho$, and compare their ratio with $\frac43$.
+\end{enumerate}
+\emph{Answers.} (a) $\frac{2\pi}{\log(10^6/2\pi)}\approx0.52$. (b) $F(0)\approx20$, all of it from the spike. At $\alpha=\frac12$ the spike is $20e^{-20}\approx4\cdot10^{-8}$, so $F(\frac12)\approx\frac12$. (c) $N(T)=90+10=100$ and $\sum m_\rho=90\cdot1+10\cdot2=110$. The ratio is $1.1$, below $\frac43$.
+
 It is conjectured that all zeros are simple. Under the Riemann hypothesis the proportion $\frac23$ has been pushed a little further, to about $0.70$, by other methods. If Montgomery's conjecture holds on longer ranges of $\alpha$, the same proof gives almost all zeros simple (Exercise~\ref{c14:ex:almostsimple}). For fifty years the unconditional bounds came from the mollifier method behind Theorem~\ref{thm:proportion}, and they crept up: a third, two fifths, five twelfths. In August 2026 Levent Alpöge and Ralph Furman posted a proof that at least two thirds of the zeros are simple and on the line, with no hypothesis at all. The proof was found and written by an internal research version of Claude, Anthropic's AI model, and checked by them. Two thirds is exactly the constant of Corollary~\ref{cor:simplezeros}. With Montgomery and Taylor's better weight in place of our triangle, the new argument gives $0.6725$, which is again the constant that Montgomery and Taylor had under the Riemann hypothesis. The new proof keeps the pair-correlation sums, in a form proved without the hypothesis, and replaces the step that threw away the off-diagonal pairs, which needed every zero on the line, with a rank inequality for a finite matrix that survives zeros off it.
 
 \label{idx:v14-rh}Three months later the whole question changed. In November 2026 Levent Alpöge announced a proof of the Riemann hypothesis itself, found working with Claude and written entirely in the Lean proof assistant. The Lean FRO and the Mathlib Initiative certified that the code proves the hypothesis exactly as Mathlib states it, and Andrew Sutherland, Michael Rubinstein and others rechecked the formal proof on their own machines. At the time of writing there is no complete proof in ordinary language, and mathematicians are still working out how it goes. By that proof every non-trivial zero is on the line, so the results of this book that assume the Riemann hypothesis, Montgomery's theorem among them, now hold outright. What the formal proof does not yet give is an explanation.
@@ -861,15 +896,13 @@ Backlund ran this argument in 1914 for the $79$ zeros below height $200$. Alan T
 
 \textbf{Solution.} From the table, $Z(14)<0<Z(15)$, $Z(21)>0>Z(22)$ and $Z(25)<0<Z(26)$. This gives $Z$ zeros of odd order in $(14,15)$, $(21,22)$ and $(25,26)$, three distinct zeros of $\zeta$ on the line. Next, $\frac{\vartheta(28)}\pi+1=\frac{6.5286}{3.1416}+1=3.078$. Since $\operatorname{Re}\zeta>0$ on the segment from $2+28i$ to $\frac12+28i$, and on the line $\operatorname{Re}s=2$, we have $|S(28)|<\frac12$. Then $N(28)=3.078+S(28)$ is an integer in $(2.578,3.578)$, so $N(28)=3$. Three distinct zeros with multiplicities adding to $3$ are simple, and there are no others.
 
-\section*{What this chapter prepares}
+\section*{How far can a model be trusted?}
 
-The opening found a zero on the line with two numbers, $Z(14)=-0.106$ and $Z(15)=0.720$, and a change of sign between them. Hardy's theorem gives infinitely many without computing any: theta near the point $i$ makes the moments of $\Xi$ against $t^{2n}\cosh\frac{\pi t}4$ too small for a function of one sign. On average $|\zeta(\frac12+it)|^2$ is about $\log t$, by Hilbert's inequality and a sum of length $t$. Under the Riemann hypothesis, Montgomery's theorem computes the pair correlation of the zeros for $\alpha<1$. It agrees with the eigenvalues of large random unitary matrices, and it makes at least two thirds of the zeros simple. All through the book the primes were compared with a random model, and each new idea proved one more of its predictions.
-
-How far can such a model be trusted? Chapter~\ref{ch:zeros} opened with the gap of $282$ after the prime $436\,273\,009$. Harald Cramér's random model of the primes predicts record gaps of size about $(\log p)^2$, which is $396$ there. No theorem comes anywhere near, and the model itself must be corrected for divisibility by small primes. Random matrices predict the gap histogram of Figure~\ref{c14:fig:gaps} and Montgomery's $F(\alpha)=1$ beyond $\alpha=1$, yet only $\alpha<1$ is a theorem. Its proof assumes the Riemann hypothesis, which since 2026 holds. Volume~15, \emph{Order and Chance: The Meeting of Structure and Randomness}, sorts these regularities into three kinds: those a random model predicts, those a theorem guarantees, and those that are only believed.
+Again and again this book has set the primes beside a random model. Chapter~\ref{ch:zeros} opened with the gap of $282$ after the prime $436\,273\,009$. Harald Cramér's random model of the primes predicts record gaps of size about $(\log p)^2$, which is $396$ there. No theorem comes anywhere near, and the model itself must be corrected for divisibility by small primes. Random matrices predict the gap histogram of Figure~\ref{c14:fig:gaps} and Montgomery's $F(\alpha)=1$ beyond $\alpha=1$, yet only $\alpha<1$ is a theorem. Volume~15, \emph{Order and Chance: The Meeting of Structure and Randomness}, sorts these regularities into three kinds: those a random model predicts, those a theorem guarantees, and those that are only believed.
 
 \section{Exercises}
 
-\paragraph{Warm-up.} One minute each.
+\paragraph{Warm-up.} Four numbers to find with a calculator.
 \begin{enumerate}[label=(\alph*),itemsep=1pt]
 \item Estimate $N(1000)$ from $\frac T{2\pi}\log\frac T{2\pi e}$.
 \item What is the average distance between neighbouring zeros near height $1000$?
@@ -998,31 +1031,56 @@ Repeat the proof of Corollary~\ref{cor:simplezeros} with $r(\alpha)=(1-\frac{|\a
 \section{Solutions}
 
 \begin{solution}{ex:zreal}
-\idea All the factors in $\xi(\frac12+it)$ except $\zeta$ are explicit, and only the argument of the Gamma factor is not real: that argument is exactly what $\vartheta$ removes.
-\writeup With $s=\frac12+it$, $\frac12s(s-1)=-\frac12(t^2+\frac14)$ and $\pi^{-s/2}\Gamma(\frac s2)=\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|e^{i\vartheta(t)}$, since $|\pi^{-it/2}|=1$. So $\Xi(t)=-\frac12(t^2+\frac14)\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|e^{i\vartheta(t)}\zeta(s)$, which is the formula. The factor $c(t)=-\frac12(t^2+\frac14)\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|$ is real, smooth and negative, and $\Xi$ is real, so $Z=\Xi/c$ is real, and $|Z|=|\zeta(s)|$. A zero of order $m$ of $t\mapsto\zeta(\frac12+it)$ at $t_0$ is a zero of order $m$ of $\Xi$ and of $Z$, which are real analytic; such a function changes sign at $t_0$ if and only if $m$ is odd.
+All the factors in $\xi(\frac12+it)$ except $\zeta$ are explicit, and only the argument of the Gamma factor is not real: that argument is exactly what $\vartheta$ removes.
+
+With $s=\frac12+it$, $\frac12s(s-1)=-\frac12(t^2+\frac14)$ and $\pi^{-s/2}\Gamma(\frac s2)=\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|e^{i\vartheta(t)}$, since $|\pi^{-it/2}|=1$. Multiply these with $\zeta(s)$:
+\[
+\Xi(t)=-\frac12\Bigl(t^2+\frac14\Bigr)\pi^{-1/4}\Bigl|\Gamma\Bigl(\frac14+\frac{it}2\Bigr)\Bigr|e^{i\vartheta(t)}\zeta(s),
+\]
+which is the formula. The factor $c(t)=-\frac12(t^2+\frac14)\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|$ is real, smooth and negative, and $\Xi$ is real, so $Z=\Xi/c$ is real. Also $|Z|=|\zeta(s)|$, because $|e^{i\vartheta}|=1$.
+
+A zero of order $m$ of $t\mapsto\zeta(\frac12+it)$ at $t_0$ is a zero of order $m$ of $\Xi$ and of $Z$, which are real analytic. Such a function changes sign at $t_0$ if and only if $m$ is odd.
 \end{solution}
 
 \begin{solution}{ex:sumgamma}
-\idea With $x=1$ the oscillating factor $x^{i\gamma}$ disappears and the lemma counts zeros near $t$.
-\writeup (a) For $x=1$ the sum over $n\le x$ reduces to $n=1$, where $\Lambda(1)=0$, and $|\sum_{n>1}\Lambda(n)n^{-3/2-it}|\le\sum_n\Lambda(n)n^{-3/2}=-\frac{\zeta'}\zeta(\frac32)$. The remaining terms are $\log\tau+O(1)$, so $2\sum_\gamma\frac1{1+(t-\gamma)^2}=\log\tau+O(1)$.
+With $x=1$ the oscillating factor $x^{i\gamma}$ disappears and the lemma counts zeros near $t$.
+
+(a) For $x=1$ the sum over $n\le x$ reduces to $n=1$, where $\Lambda(1)=0$, and $|\sum_{n>1}\Lambda(n)n^{-3/2-it}|\le\sum_n\Lambda(n)n^{-3/2}=-\frac{\zeta'}\zeta(\frac32)$. The remaining terms are $\log\tau+O(1)$, so $2\sum_\gamma\frac1{1+(t-\gamma)^2}=\log\tau+O(1)$.
+
 (b) Each ordinate with $|\gamma-t|\le1$ contributes at least $\frac12$ to the sum in (a), and the others contribute positive amounts. So the number of such ordinates is at most $2(\frac12\log\tau+O(1))=\log\tau+O(1)$. The average number in an interval of length $2$ at height $t$ is $2\cdot\frac1{2\pi}\log\frac t{2\pi}$ (Volume~6, Theorem~6.9), so the bound is $\pi$ times the average: no interval of length $2$ contains more than about $\pi$ times its share.
 \end{solution}
 
 \begin{solution}{ex:fejervalue}
-\idea A triangle is the convolution of two rectangles, so its transform is the square of the transform of a rectangle.
-\writeup The imaginary part of the integrand is odd in $\alpha$, so the integral is $2\int_0^\beta(1-\frac\alpha\beta)\cos(\alpha v)\dd\alpha$. Integrating by parts, $\int_0^\beta(1-\frac\alpha\beta)\cos(\alpha v)\dd\alpha=\bigl[(1-\frac\alpha\beta)\frac{\sin\alpha v}v\bigr]_0^\beta+\frac1\beta\int_0^\beta\frac{\sin\alpha v}v\dd\alpha=\frac{1-\cos\beta v}{\beta v^2}$. So the integral is $\frac{2(1-\cos\beta v)}{\beta v^2}=\frac{4\sin^2(\beta v/2)}{\beta v^2}=\beta\bigl(\frac{\sin(\beta v/2)}{\beta v/2}\bigr)^2$. Finally $2\int_0^\beta(\alpha-\frac{\alpha^2}\beta)\dd\alpha=2(\frac{\beta^2}2-\frac{\beta^2}3)=\frac{\beta^2}3$.
+A triangle is the convolution of two rectangles, so its transform is the square of the transform of a rectangle.
+
+The imaginary part of the integrand is odd in $\alpha$, so the integral is $2\int_0^\beta(1-\frac\alpha\beta)\cos(\alpha v)\dd\alpha$. Integrate by parts. The boundary term vanishes at both ends, so
+\[
+\int_0^\beta\Bigl(1-\frac\alpha\beta\Bigr)\cos(\alpha v)\dd\alpha=\frac1\beta\int_0^\beta\frac{\sin\alpha v}v\dd\alpha=\frac{1-\cos\beta v}{\beta v^2}.
+\]
+With $1-\cos y=2\sin^2\frac y2$, the integral of the exercise is
+\[
+\frac{2(1-\cos\beta v)}{\beta v^2}=\frac{4\sin^2(\beta v/2)}{\beta v^2}=\beta\Bigl(\frac{\sin(\beta v/2)}{\beta v/2}\Bigr)^2.
+\]
+For the second integral, $2\int_0^\beta(\alpha-\frac{\alpha^2}\beta)\dd\alpha=2(\frac{\beta^2}2-\frac{\beta^2}3)=\frac{\beta^2}3$.
 \end{solution}
 
 \begin{solution}{ex:meansqsigma}
 \idea To the right of the critical line the diagonal $\sum n^{-2\sigma}$ converges, and the off-diagonal is a power of $N$ smaller than $T$, so the same proof gives an asymptotic with a constant instead of a logarithm.
-\writeup Let $x=T+3$, $N=\lfloor x\rfloor$ and $S_\sigma(t)=\sum_{n\le N}n^{-\sigma-it}$. As in Proposition~\ref{prop:meansqpoly}, $\int_0^T|S_\sigma|^2=T\sum_{n\le N}n^{-2\sigma}+R$, where $R$ is $\frac1i\sum_{m\ne n}(mn)^{-\sigma}\frac{(n/m)^{iT}}{\log(n/m)}$, the part with $-1$ cancelling by symmetry. Split $\frac1{\log(n/m)}=\frac{\sqrt{mn}}{n-m}+k(\log\frac nm)$. The first piece is $\frac1i\sum_{m\ne n}\frac{x_n\overline{x_m}}{n-m}$ with $x_n=n^{1/2-\sigma+iT}$, at most $\pi\sum_{n\le N}n^{1-2\sigma}=O(N^{2-2\sigma})$ by Hilbert's inequality. In the second, the terms with $m<n\le2m$ are at most $\frac{n-m}{20m^{1+2\sigma}}$, adding up to $O(\sum_mm^{1-2\sigma})=O(N^{2-2\sigma})$, and those with $n>2m$ add up to at most $\frac2{\log2}(\sum_{m\le N}m^{-\sigma})^2=O(N^{2-2\sigma})$. Since $\sigma>\frac12$, $R=o(T)$.
-By Lemma~\ref{lem:zetalengtht}, $\zeta(\sigma+it)=S_\sigma(t)+r(t)$ with $|r(t)|\le\frac{x^{1-\sigma}}{\max(1-\sigma,t)}+4x^{-\sigma}$, since $|s-1|\ge\max(1-\sigma,t)$. So $\int_0^T|r|^2=O_\sigma(x^{2-2\sigma}+Tx^{-2\sigma})=o(T)$. By Cauchy--Schwarz, $\int_0^T|\zeta(\sigma+it)|^2=T\sum_{n\le N}n^{-2\sigma}+o(T)$, and $\sum_{n\le N}n^{-2\sigma}\to\zeta(2\sigma)$.
-At $\sigma=1$ the statement is false: near $t=0$, $|\zeta(1+it)|^2$ is about $\frac1{t^2}$, which is not integrable.
+\writeup \emph{The polynomial.} Let $x=T+3$, $N=\lfloor x\rfloor$ and $S_\sigma(t)=\sum_{n\le N}n^{-\sigma-it}$. As in Proposition~\ref{prop:meansqpoly}, $\int_0^T|S_\sigma|^2=T\sum_{n\le N}n^{-2\sigma}+R$, where $R$ is $\frac1i\sum_{m\ne n}(mn)^{-\sigma}\frac{(n/m)^{iT}}{\log(n/m)}$, the part with $-1$ cancelling by symmetry. As there, split $\frac1{\log(n/m)}=\frac{\sqrt{mn}}{n-m}+k(\log\frac nm)$.
+
+\emph{Hilbert's piece.} The first piece is $\frac1i\sum_{m\ne n}\frac{x_n\overline{x_m}}{n-m}$ with $x_n=n^{1/2-\sigma+iT}$, at most $\pi\sum_{n\le N}n^{1-2\sigma}=O(N^{2-2\sigma})$ by Hilbert's inequality.
+
+\emph{The correction.} In the second piece, the terms with $m<n\le2m$ are at most $\frac{n-m}{20m^{1+2\sigma}}$, adding up to $O(\sum_mm^{1-2\sigma})=O(N^{2-2\sigma})$, and those with $n>2m$ add up to at most $\frac2{\log2}(\sum_{m\le N}m^{-\sigma})^2=O(N^{2-2\sigma})$. Since $\sigma>\frac12$, the exponent $2-2\sigma$ is less than $1$, and $R=o(T)$.
+
+\emph{From the polynomial to $\zeta$.} By Lemma~\ref{lem:zetalengtht}, $\zeta(\sigma+it)=S_\sigma(t)+r(t)$ with $|r(t)|\le\frac{x^{1-\sigma}}{\max(1-\sigma,t)}+4x^{-\sigma}$, since $|s-1|\ge\max(1-\sigma,t)$. So $\int_0^T|r|^2=O_\sigma(x^{2-2\sigma}+Tx^{-2\sigma})=o(T)$. By Cauchy--Schwarz, $\int_0^T|\zeta(\sigma+it)|^2=T\sum_{n\le N}n^{-2\sigma}+o(T)$, and $\sum_{n\le N}n^{-2\sigma}\to\zeta(2\sigma)$.
+
+\emph{The case $\sigma=1$.} At $\sigma=1$ the statement is false: near $t=0$, $|\zeta(1+it)|^2$ is about $\frac1{t^2}$, which is not integrable.
 \end{solution}
 
 \begin{solution}{ex:distinctzeros}
-\idea Corollary~\ref{cor:simplezeros} bounds the second moment of the multiplicities; few distinct zeros would force a large second moment.
-\writeup Let the distinct zeros with $0<\gamma\le T$ have multiplicities $m_1,\dots,m_D$. The count $N(T)$ counts each zero with multiplicity, so $\sum_jm_j=N(T)$. In the sum $\sum_{0<\gamma\le T}m_\rho$ of Corollary~\ref{cor:simplezeros}, the $j$-th distinct zero appears $m_j$ times and each time contributes $m_j$. So that sum is $\sum_jm_j^2$, and the corollary says $\sum_jm_j^2\le(\frac43+o(1))N(T)$.
+Corollary~\ref{cor:simplezeros} bounds the second moment of the multiplicities; few distinct zeros would force a large second moment.
+
+Let the distinct zeros with $0<\gamma\le T$ have multiplicities $m_1,\dots,m_D$. The count $N(T)$ counts each zero with multiplicity, so $\sum_jm_j=N(T)$. In the sum $\sum_{0<\gamma\le T}m_\rho$ of Corollary~\ref{cor:simplezeros}, the $j$-th distinct zero appears $m_j$ times and each time contributes $m_j$. So that sum is $\sum_jm_j^2$, and the corollary says $\sum_jm_j^2\le(\frac43+o(1))N(T)$.
 
 Now apply the Cauchy--Schwarz inequality to the vectors $(1,\dots,1)$ and $(m_1,\dots,m_D)$:
 \[
@@ -1039,8 +1097,9 @@ Check: if every zero is simple, $\sum_jm_j^2=N(T)$ and Cauchy--Schwarz gives $D\
 \end{solution}
 
 \begin{solution}{ex:v14-extra-14-1}
-\idea The error does not depend on $T$, so for a fixed polynomial it soon becomes negligible. When $N$ grows with $T$, only the logarithm is left to beat the constant $16$.
-\writeup (a) Over the common denominator $2520$, $\sum_{n\le10}\frac1n=\frac{7381}{2520}=2.929$. The error is at most $160$, and $160<0.01\cdot2.929\,T$ when $T>\frac{160}{0.02929}\approx5463$.
+The error does not depend on $T$, so for a fixed polynomial it soon becomes negligible. When $N$ grows with $T$, only the logarithm is left to beat the constant $16$.
+
+(a) Over the common denominator $2520$, $\sum_{n\le10}\frac1n=\frac{7381}{2520}=2.929$. The error is at most $160$, and $160<0.01\cdot2.929\,T$ when $T>\frac{160}{0.02929}\approx5463$.
 
 (b) Let $N=\lfloor T\rfloor$. The main term is at least $T\log(N+1)>T\log T$, since $N+1>T$. The error is at most $16N\le16T$. Their ratio is less than $\frac{16}{\log T}$, which is below $\frac12$ when $\log T>32$, that is, for $T>7.9\cdot10^{13}$. The proposition is strong enough for an asymptotic formula, but at heights where one can compute it says very little; the true error is much smaller.
 \end{solution}
@@ -1087,16 +1146,19 @@ Here $H_N=\log T+O(1)$ and $16N=O(T)$, so the integral is $T\log T+O(T)$. This i
 \end{solution}
 
 \begin{solution}{c14:ex:backlund}
-\idea On the line $\operatorname{Re}s=2$ the term $1$ of the Dirichlet series outweighs all the others together, so $\zeta$ stays in the right half-plane there.
-\writeup (a) $\operatorname{Re}\zeta(2+it)=1+\sum_{n\ge2}\frac{\cos(t\log n)}{n^2}\ge1-\sum_{n\ge2}\frac1{n^2}=2-\frac{\pi^2}6=0.355\ldots>0$.
+On the line $\operatorname{Re}s=2$ the term $1$ of the Dirichlet series outweighs all the others together, so $\zeta$ stays in the right half-plane there.
+
+(a) $\operatorname{Re}\zeta(2+it)=1+\sum_{n\ge2}\frac{\cos(t\log n)}{n^2}\ge1-\sum_{n\ge2}\frac1{n^2}=2-\frac{\pi^2}6=0.355\ldots>0$.
+
 (b) The argument in $S(T)$ is followed along the path from $2$ to $2+iT$ and then to $\frac12+iT$, starting from $\arg\zeta(2)=0$. By (a) and the hypothesis, $\operatorname{Re}\zeta>0$ at every point of the path. A continuous choice of the argument that starts at $0$ and reaches $\frac\pi2$ or $-\frac\pi2$ would pass through a point where $\zeta$ is purely imaginary or zero, so $\operatorname{Re}\zeta=0$ there, which does not happen. Hence $|\arg\zeta(\frac12+iT)|<\frac\pi2$ and $|S(T)|<\frac12$. Then $N(T)$ is an integer at distance less than $\frac12$ from $\frac{\vartheta(T)}\pi+1$, and only one integer is that close.
 \end{solution}
 
 \begin{solution}{c14:ex:hilbertthree}
-\idea The form is a quadratic form of the Hermitian matrix $iA$, so its largest value on the unit sphere is the largest absolute eigenvalue.
-\writeup Here $A_{12}=-1$, $A_{13}=-\frac12$, $A_{23}=-1$, and $A$ is antisymmetric. Expanding the determinant, $\det(\lambda I-A)=\lambda^3+(A_{12}^2+A_{13}^2+A_{23}^2)\lambda=\lambda^3+\frac94\lambda$. The eigenvalues of $A$ are $0$ and $\pm\frac32i$. The matrix $H=iA$ is Hermitian, since $\overline{(iA)}^{\,T}=-iA^T=iA$, with eigenvalues $0$ and $\pm\frac32$.
+The form is a quadratic form of the Hermitian matrix $iA$, so its largest value on the unit sphere is the largest absolute eigenvalue.
 
-With $\langle u,v\rangle=\sum_nu_n\overline{v_n}$, the form is $\sum_{m,n}A_{mn}x_m\overline{x_n}=\langle A^Tx,x\rangle=-\langle Ax,x\rangle=i\langle Hx,x\rangle$. For a Hermitian matrix, $|\langle Hx,x\rangle|\le\frac32\langle x,x\rangle$, the largest absolute eigenvalue, with equality at an eigenvector for $\frac32$, so the best constant for $N=3$ is $\frac32$, the second point of Figure~\ref{c14:fig:hilbert}.
+Here $A_{12}=-1$, $A_{13}=-\frac12$, $A_{23}=-1$, and $A$ is antisymmetric. Expanding the determinant, $\det(\lambda I-A)=\lambda^3+(A_{12}^2+A_{13}^2+A_{23}^2)\lambda=\lambda^3+\frac94\lambda$. The eigenvalues of $A$ are $0$ and $\pm\frac32i$. The matrix $H=iA$ is Hermitian, since $\overline{(iA)}^{\,T}=-iA^T=iA$, with eigenvalues $0$ and $\pm\frac32$.
+
+With $\langle u,v\rangle=\sum_nu_n\overline{v_n}$, the form is $\sum_{m,n}A_{mn}x_m\overline{x_n}=\langle A^Tx,x\rangle=-\langle Ax,x\rangle=i\langle Hx,x\rangle$. For a Hermitian matrix, $|\langle Hx,x\rangle|\le\frac32\langle x,x\rangle$, the largest absolute eigenvalue, with equality at an eigenvector for $\frac32$. So the best constant for $N=3$ is $\frac32$, the second point of Figure~\ref{c14:fig:hilbert}.
 \end{solution}
 
 \begin{solution}{c14:ex:almostsimple}
