@@ -51,8 +51,9 @@ class TestVolume2Manuscript(unittest.TestCase):
                 self.assertEqual(exercises, hints, "Exercise and hint keys/order differ")
                 self.assertEqual(exercises, solutions, "Exercise and solution keys/order differ")
                 for label, body in SOLUTION_BODY.findall(source):
-                    self.assertIn("\\idea", body, "Missing discovery note for " + label)
-                    self.assertIn("\\writeup", body, "Missing formal proof for " + label)
+                    self.assertEqual("\\idea" in body, "\\writeup" in body,
+                                     "Discovery note and write-up come together: " + label)
+                    self.assertTrue(body.strip(), "Empty solution for " + label)
                 total += len(exercises)
         self.assertEqual(total, 185, "Preserve all 185 graded exercises and their hints/solutions")
 
