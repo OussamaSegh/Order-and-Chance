@@ -227,7 +227,7 @@ For $0\le j<m$,
 In polynomial language, $A(X)=A^{\mathrm{even}}(X^2)+XA^{\mathrm{odd}}(X^2)$: the even powers go into the first polynomial and the odd powers, after taking out one $X$, into the second. At $X=\omega^{-j}$, the square $X^2=(\omega^2)^{-j}$ is an $m$th root of unity, so $A^{\mathrm{even}}(X^2)=E_j$ and $A^{\mathrm{odd}}(X^2)=O_j$. That is the first formula. Replacing $j$ by $j+m$ sends $X$ to $-X$, because $\omega^{-m}=-1$, and it leaves $X^2$ unchanged. So $E$ and $O$ are read at the same index, and the odd half changes sign.
 \end{proof}
 
-Figure~\ref{fig:rw07-butterfly} is one of these steps, for $n=8$ and $j=1$. The \emph{twiddle factor}\label{ch07:term:twiddle} is $w=\omega^{-1}=e^{-2\pi i/8}$. The upper output is $E_1+wO_1$ and the lower output is $E_1-wO_1$: one multiplication, two outputs. The $n$ values of $A$ need only $m$ values of each half.
+Figure~\ref{fig:rw07-butterfly} is one of these steps, for $n=8$ and $j=1$. The \emph{twiddle factor}\label{ch07:term:twiddle} is $w=\omega^{-1}=e^{-2\pi i/8}$. The upper output is $E_1+wO_1$ and the lower output is $E_1-wO_1$, so one multiplication serves two outputs. The $n$ values of $A$ need only $m$ values of each half.
 
 \begin{figure}[ht]
 \centering
@@ -249,7 +249,16 @@ Now split each half again, and keep going until the pieces have length $1$. The 
 \end{minipage}
 \end{center}
 
-How many multiplications does it use? Each level of the recursion costs $\frac n2$ of them, and there are $\log_2n$ levels.
+\medskip\noindent\textbf{Practice.} Run the algorithm by hand on $a=(5,6,7,8)$, where $\omega=i$ and $\omega^{-1}=-i$.
+\begin{enumerate}[label=(\arabic*),beginpenalty=10000]
+\item Which two vectors of length $2$ come out of the split?
+\item The transform of $(u,v)$ is $(u+v,u-v)$. Find $E$ and $O$.
+\item Combine them with the twiddles $1$ and $-i$ to get $\hat a$.
+\item Which bin can you check at sight, and how?
+\end{enumerate}
+\emph{Answers.} (1) $(5,7)$ and $(6,8)$. (2) $E=(12,-2)$ and $O=(14,-2)$. (3) $\hat a_0=12+14=26$ and $\hat a_2=12-14=-2$, while $\hat a_1=-2+2i$ and $\hat a_3=-2-2i$. (4) Bin $0$ is the sum $5+6+7+8=26$. Bin $2$ is the alternating sum $5-6+7-8=-2$.
+
+How many multiplications does the algorithm use? Each level of the recursion costs $\frac n2$ of them, and there are $\log_2n$ levels.
 
 \begin{theorem}[Cooley--Tukey]\label{thm:fft}
 For $n=2^r$, the FFT computes the DFT with at most $\frac n2\log_2n$ complex multiplications and $n\log_2n$ complex additions,
@@ -359,7 +368,7 @@ The DFT treats a list of samples as one period of a periodic signal. Take the sa
 \begin{figure}[ht]
 \centering
 \fig{ch07-seam}
-\caption{Top: the samples $1,\dots,8$ repeated with period $8$ jump by $7$ at each seam (dashed). Bottom: the even extension, the list followed by its reverse (rust), joins smoothly at both seams. Its transform is the discrete cosine transform.}
+\caption{Top: the samples $1,\dots,8$ repeated with period $8$ jump by $7$ at each seam (dashed). Bottom: the even extension, the list followed by its reverse (rust), has no jump at either seam. Its transform is the discrete cosine transform.}
 \label{fig:ch07-seam}
 \end{figure}
 
@@ -720,13 +729,15 @@ $(a*b)_k=a_0b_k+a_1b_{k-1}+a_2b_{k-2}$ with indices modulo $3$. Bin $0$ of a DFT
 \section{Solutions}
 
 \begin{solution}{ex:dftorder}
-\idea Transforming twice sums the characters twice. Orthogonality keeps only the frequency $-j$.
-\writeup The entries are $(F_n^2)_{jl}=\sum_k\omega^{-jk}\omega^{-kl}=\sum_k\omega^{-k(j+l)}$, which is $n$ if $l\equiv -j$ and $0$ otherwise, by Lemma~\ref{lem:rootsum}. So $F_n^2=nR$. Since $R^2=I$, we have $F_n^4=n^2I$. For $U=\frac1{\sqrt n}F_n$ this says $U^4=I$, so every eigenvalue satisfies $\lambda^4=1$. The possible eigenvalues are $1$, $-1$, $i$, and $-i$. For $n\ge5$ all four do occur, with multiplicities close to $\frac n4$, but this needs a separate argument. For $n=4$ the eigenvalues are $1$, $1$, $-1$, $-i$. Chapter~\ref{ch:transform} meets the eigenvectors of the continuous transform, the Hermite functions, of which the Gaussian is the first.
+Transforming twice sums the characters twice. Orthogonality keeps only the frequency $-j$.
+
+The entries are $(F_n^2)_{jl}=\sum_k\omega^{-jk}\omega^{-kl}=\sum_k\omega^{-k(j+l)}$, which is $n$ if $l\equiv -j$ and $0$ otherwise, by Lemma~\ref{lem:rootsum}. So $F_n^2=nR$. Since $R^2=I$, we have $F_n^4=n^2I$. For $U=\frac1{\sqrt n}F_n$ this says $U^4=I$, so every eigenvalue satisfies $\lambda^4=1$. The possible eigenvalues are $1$, $-1$, $i$, and $-i$. For $n\ge5$ all four do occur, with multiplicities close to $\frac n4$, but this needs a separate argument. For $n=4$ the eigenvalues are $1$, $1$, $-1$, $-i$. Chapter~\ref{ch:transform} meets the eigenvectors of the continuous transform, the Hermite functions, of which the Gaussian is the first.
 \end{solution}
 
 \begin{solution}{ex:circulantfft}
-\idea A circulant matrix is convolution with its first column. Convolution is diagonal in the Fourier basis.
-\writeup \emph{Diagonalisation.} The product is $(Cx)_k=\sum_l c_{k-l}x_l=(c*x)_k$, so $F_nCx=\hat c\cdot\hat x=\operatorname{diag}(\hat c)F_nx$ for every $x$. That is $C=F_n^{-1}\operatorname{diag}(\hat c)F_n$. Taking determinants, $\det C=\prod_j\hat c_j$. And $\hat c_j=P(\omega^{-j})$ with $P(X)=\sum_k c_kX^k$, which is the formula of Volume~1, Chapter~5.
+A circulant matrix is convolution with its first column. Convolution is diagonal in the Fourier basis.
+
+\emph{Diagonalisation.} The product is $(Cx)_k=\sum_l c_{k-l}x_l=(c*x)_k$, so $F_nCx=\hat c\cdot\hat x=\operatorname{diag}(\hat c)F_nx$ for every $x$. That is $C=F_n^{-1}\operatorname{diag}(\hat c)F_n$. Taking determinants, $\det C=\prod_j\hat c_j$. And $\hat c_j=P(\omega^{-j})$ with $P(X)=\sum_k c_kX^k$, which is the formula of Volume~1, Chapter~5.
 
 \emph{Solving $Cx=y$.} The equation says $\hat c_j\hat x_j=\hat y_j$ for every $j$. Compute $\hat c$ and $\hat y$ by two FFTs, set $\hat x_j=\frac{\hat y_j}{\hat c_j}$, and come back with an inverse FFT. The division is possible precisely when no $\hat c_j$ vanishes, which is when $C$ is invertible. The cost is three FFTs and $n$ divisions, so $O(n\log n)$, where Gaussian elimination costs $O(n^3)$.
 \end{solution}
@@ -754,8 +765,9 @@ Karatsuba uses fewer multiplications up to $n=256$, and for $n\ge512$ the FFT us
 \end{solution}
 
 \begin{solution}{ex:bluestein}
-\idea The product $jk$ couples the input index to the output index. Writing it with squares turns the coupling into a function of $j-k$, which is a convolution.
-\writeup Since $\zeta^2=\omega$, we have $\omega^{-jk}=\zeta^{-2jk}=\zeta^{-j^2}\zeta^{-k^2}\zeta^{(j-k)^2}$. Therefore
+The product $jk$ couples the input index to the output index. Writing it with squares turns the coupling into a function of $j-k$, which is a convolution.
+
+Since $\zeta^2=\omega$, we have $\omega^{-jk}=\zeta^{-2jk}=\zeta^{-j^2}\zeta^{-k^2}\zeta^{(j-k)^2}$. Therefore
 \[
 \hat a_j=\zeta^{-j^2}\sum_{k=0}^{n-1}u_kv_{j-k},
 \]
@@ -763,8 +775,9 @@ with $u_k=a_k\zeta^{-k^2}$ and $v_m=\zeta^{m^2}$, for $-(n-1)\le m\le n-1$. This
 \end{solution}
 
 \begin{solution}{ex:nttsmall}
-\idea Run the same three steps as with complex numbers, with $9$ in the role of $e^{2\pi i/8}$.
-\writeup \emph{The root.} The powers of $3$ modulo $17$ begin $3$, $9$, $10$, $13$, $5$, $15$, $11$, $16$. So $3$ has order $16$, and $w=9$ has order $8$. We use $w^{-1}=2$, because $9\cdot2=18\equiv1$.
+Run the same three steps as with complex numbers, with $9$ in the role of $e^{2\pi i/8}$.
+
+\emph{The root.} The powers of $3$ modulo $17$ begin $3$, $9$, $10$, $13$, $5$, $15$, $11$, $16$. So $3$ has order $16$, and $w=9$ has order $8$. We use $w^{-1}=2$, because $9\cdot2=18\equiv1$.
 
 \emph{The transforms.} The transform $\hat a_j=\sum_k a_k 2^{jk}$ evaluates at the powers of $2$: $1$, $2$, $4$, $8$, $16$, $15$, $13$, $9$. For $a=(1,2,3)$ the values $A(2^j)$ are $6$, $0$, $6$, $5$, $2$, $9$, $7$, $7$. For $b=(4,5)$ the values $B(2^j)$ are $9$, $14$, $7$, $10$, $16$, $11$, $1$, $15$. The products modulo $17$ are $3$, $0$, $8$, $16$, $15$, $14$, $7$, $3$.
 
@@ -798,7 +811,8 @@ p_k=\hat z_0+(1+\omega)\hat z_1\,\omega^k,
 an equilateral triangle centred at $\hat z_0$, the centroid of $ABC$. For the triangles pointing inwards, $\omega$ becomes $\omega^2$. Then $p'_k=\frac{z_k-\omega^2 z_{k+1}}{1-\omega^2}$ kills the mode $j=1$, and $p'_k=\hat z_0+c\,\hat z_2\omega^{2k}$ with $c=1+\omega^2$. The inner triangle is equilateral, with the same centre. This proves (a) and the first half of (b).
 
 \emph{The areas.} The signed area of a polygon is $\frac12\operatorname{Im}\sum_k\bar z_k z_{k+1}$. With $z_k=\sum_j\hat z_j\omega^{jk}$ and $\sum_k\omega^{(l-j)k}=3\cdot\mathbf 1_{j=l}$, we get $\sum_k\bar z_k z_{k+1}=3\sum_j|\hat z_j|^2\omega^j$. The signed area is $\frac{3\sqrt3}4\bigl(|\hat z_1|^2-|\hat z_2|^2\bigr)$, which for the counterclockwise triangle $ABC$ is its area. The outer triangle has only mode $1$, and $|1+\omega|=1$, so its area is $\frac{3\sqrt3}4|\hat z_1|^2$. The inner triangle has only mode $2$, and $|1+\omega^2|=1$, so its signed area is $-\frac{3\sqrt3}4|\hat z_2|^2$: it is traversed clockwise, and has area $\frac{3\sqrt3}4|\hat z_2|^2$. The difference of the areas is the area of $ABC$.
-\leads The theorem is attributed to Napoleon Bonaparte, who was a good amateur geometer, though there is no evidence that he found it. It was printed by W.~Rutherford in 1825. The inner Napoleon triangle reduces to a point exactly when $\hat z_2=0$, that is, when $ABC$ is itself equilateral and counterclockwise.
+
+One consequence is worth noting. The inner triangle reduces to a point exactly when $\hat z_2=0$, that is, when $ABC$ is itself equilateral and counterclockwise.
 \end{solution}
 
 \begin{solution}{pb:pdn}
@@ -813,7 +827,7 @@ The eigenvalue is $\mu_j(\theta)=\frac{1-e^{i\theta}\omega^j}{1-e^{i\theta}}$. I
 (b) The map $A_{2\pi k/n}$ kills the mode $j=n-k$. All the maps $A_\theta$ are diagonal in the Fourier basis, so they commute. The product of $A_{2\pi k/n}$ over $k=1,\ldots,n-2$, in any order, multiplies mode $j$ by $\prod_k\mu_j\bigl(\frac{2\pi k}n\bigr)$. That product is $0$ for $j=2,\ldots,n-1$, it is $1$ for $j=0$, and it is some constant $c$ for $j=1$. The result is $w_k=\hat z_0+c\,\hat z_1\omega^k$, a regular $n$-gon, or a point if $c\hat z_1=0$, centred at the centroid of $z$.
 
 (c) For $n=3$ there is one step, with $\theta=120^\circ$. That is Napoleon's theorem, Exercise~\ref{pb:napoleon}. For $n=4$, the angle $\theta=90^\circ$ erects squares on the sides and takes their centres, and $\theta=180^\circ$ takes midpoints. The centres of the squares erected on the sides of a quadrilateral form a quadrilateral whose midpoint polygon is a square. By Varignon's theorem, Exercise~\ref{pb:midpoint}, the order can be reversed: the centres of the squares on the sides of the Varignon parallelogram form a square.
-\leads Petr (1908), Douglas (1940) and Neumann (1941) found this independently. For $n=4$ the statement contains van Aubel's theorem. The segments joining the centres of opposite squares are equal and perpendicular.
+\leads Petr (1908), Douglas (1940) and Neumann (1941) found the theorem independently.
 \end{solution}
 
 \begin{solution}{pb:cdg}
@@ -825,12 +839,14 @@ The eigenvalue is $\mu_j(\theta)=\frac{1-e^{i\theta}\omega^j}{1-e^{i\theta}}$. I
 
 (c) Let $\theta_j\in(-\frac12,\frac12]$ be the representative of $2^jt/p$ modulo $1$. Since $t\not\equiv0$, the number $\theta_j$ is a non-zero multiple of $\frac1p$, so $|\theta_j|\ge\frac1p$. If $|\theta_j|<\frac14$, then $2\theta_j$ still lies in $(-\frac12,\frac12)$ and $\theta_{j+1}=2\theta_j$. If $|\theta_j|<\frac14$ for every $j$ in a window of length $L$, then $|\theta_{j_0+L-1}|=2^{L-1}|\theta_{j_0}|\ge\frac{2^{L-1}}p\ge1$, which is impossible. Some $j$ in the window has $|\theta_j|\ge\frac14$, so $\cos(2\pi\theta_j)\le0$.
 
-(d) When the cosine is at most $0$, the factor $\bigl|\frac{1+2\cos}3\bigr|$ is at most $\frac13$. Every factor has modulus at most $1$. Among $j<n$ there are $\lfloor n/L\rfloor$ disjoint windows of length $L$, so $|\hat P(t)|\le3^{-\lfloor n/L\rfloor}$ for $t\ne0$. Cauchy--Schwarz and Parseval on $\Z/p\Z$, Theorem~\ref{thm:dftinversion}, give
+(d) When the cosine is at most $0$, the factor $\bigl|\frac{1+2\cos}3\bigr|$ is at most $\frac13$. Every factor has modulus at most $1$. Among $j<n$ there are $\lfloor n/L\rfloor$ disjoint windows of length $L$, so the transform in (b), call it $\hat P(t)$, satisfies $|\hat P(t)|\le3^{-\lfloor n/L\rfloor}$ for $t\ne0$.
+
+It remains to pass from the transform to the distance. Let $u_x=P(X_n=x)-\frac1p$. There are $p$ values of $x$, so Cauchy--Schwarz gives
 \[
-\begin{aligned}d_n=\frac12\sum_x\Bigl|P(X_n=x)-\frac1p\Bigr|&\le\frac12\sqrt p\Bigl(\sum_x\Bigl|P(X_n=x)-\frac1p\Bigr|^2\Bigr)^{1/2}\\&=\frac12\Bigl(\sum_{t\ne0}|\hat P(t)|^2\Bigr)^{1/2}\le\frac12\sqrt p\,3^{-\lfloor n/L\rfloor}.\end{aligned}
+d_n=\frac12\sum_x|u_x|\le\frac12\sqrt p\Bigl(\sum_x|u_x|^2\Bigr)^{1/2}.
 \]
-The last step holds because the sum has $p-1$ terms, each at most $3^{-2\lfloor n/L\rfloor}$. So $d_n\le\varepsilon$ once $\lfloor n/L\rfloor\ge\log_3\frac{\sqrt p}{2\varepsilon}$, which is $n=O(\log^2 p)$ for fixed $\varepsilon$.
-\leads Chung, Diaconis and Graham proved that $O(\log p\log\log p)$ steps always suffice, and that about $1.02\log_2 p$ steps suffice for almost all primes $p$. For odd moduli $p$ of the form $2^k-1$, the order $\log p\log\log p$ is needed. The walk $X_{n+1}=X_n+\varepsilon_n$ needs about $p^2$ steps. Multiplying by $2$ spreads the position out. Hildebrand, and Eberhard and Varj\'u, have since sharpened the picture.
+Subtracting the uniform law removes the frequency $t=0$ and leaves the others alone. So Parseval on $\Z/p\Z$, Theorem~\ref{thm:dftinversion}, reads $\sum_x|u_x|^2=\frac1p\sum_{t\ne0}|\hat P(t)|^2$. This sum has $p-1$ terms, each at most $3^{-2\lfloor n/L\rfloor}$, so $\sum_x|u_x|^2\le3^{-2\lfloor n/L\rfloor}$, and the bound on $d_n$ follows. So $d_n\le\varepsilon$ once $\lfloor n/L\rfloor\ge\log_3\frac{\sqrt p}{2\varepsilon}$, which is $n=O(\log^2 p)$ for fixed $\varepsilon$.
+\leads Chung, Diaconis and Graham sharpened (d): $O(\log p\log\log p)$ steps always suffice. Without the doubling, the walk $X_{n+1}=X_n+\varepsilon_n$ needs about $p^2$ steps.
 \end{solution}
 
 \begin{solution}{pb:newman}
@@ -847,7 +863,7 @@ The map from $n<2^k$ to its $k$ bits is a bijection onto $\{0,1\}^k$, and $\omeg
 \sum_{\substack{n<2^K\\3\mid n}}(-1)^{s(n)}=\frac13\sum_{t=0}^2\prod_{i=0}^{K-1}\bigl(1-\omega^{t\,2^i}\bigr).
 \]
 The term $t=0$ vanishes. Since $2^i\equiv1$ or $2\pmod3$ according to the parity of $i$, the factors for $t=1$ alternate between $1-\omega$ and $1-\omega^2$, and $(1-\omega)(1-\omega^2)=3$. For $K=2k$ the terms $t=1$ and $t=2$ are both $3^k$, and the sum is $\frac23\cdot3^k=2\cdot3^{k-1}$. For $K=2k+1$ they are $3^k(1-\omega)$ and $3^k(1-\omega^2)$, and the sum is $3^k$. With $N=4^k$, the sum below $N$ is $\frac23\cdot3^k=\frac23N^{\log3/\log4}$, because $3^k=(4^k)^{\log3/\log4}$. For a check, take $k=1$ and $N=4$. The multiples of $3$ below $4$ are $0$ and $3$, both with even digit sum, so the sum is $2=\frac23\cdot3$.
-\leads D.~J.~Newman (1969) proved that $\sum_{n<N,\,3\mid n}(-1)^{s(n)}$ is positive for every $N\ge1$, and of exact order $N^{\log3/\log4}$. J.~Coquet (1983) found the exact formula. The sum is $N^{\log3/\log4}F(\log_4 N)$ plus a bounded error, with $F$ continuous, periodic, and nowhere differentiable. Mauduit and Rivat (2010) proved that $s(p)$ is equidistributed modulo $2$ along the primes (Exercise~\ref{pb:digitsclt}).
+\leads D.~J.~Newman (1969) proved that $\sum_{n<N,\,3\mid n}(-1)^{s(n)}$ is positive for every $N\ge1$, not only for powers of $2$, and that its order is exactly $N^{\log3/\log4}$. Exercise~\ref{pb:digitsclt} returns to binary digit sums.
 \end{solution}
 
 \begin{solution}{pb:bent}
@@ -860,7 +876,7 @@ The term $t=0$ vanishes. Since $2^i\equiv1$ or $2\pmod3$ according to the parity
 (c) For $g=\pm(-1)^{a\cdot x}$, the number of disagreements is $\frac12\sum_x\bigl(1-f(x)g(x)\bigr)=2^{n-1}(1\mp\hat f(a))$. Minimising over $a$ and the sign gives $2^{n-1}\bigl(1-\max_a|\hat f(a)|\bigr)$, which is at most $2^{n-1}(1-2^{-n/2})$ by (a). Equality means $\max_a|\hat f(a)|=2^{-n/2}$. The squares average $2^{-n}$, so they are then all equal to $2^{-n}$, and $f$ is bent.
 
 (d) We have $\hat f(0)=2^{-n}\sum_x f(x)=\pm2^{-n/2}$, so $\sum_x f(x)=\pm2^{n/2}$. The number of $x$ with $f(x)=-1$ is $\frac12\bigl(2^n\mp2^{n/2}\bigr)=2^{n-1}\mp2^{n/2-1}$.
-\leads Bent functions were defined and named by Oscar Rothaus in the 1960s, in research published in 1976. A cipher whose components are close to linear functions is vulnerable to linear cryptanalysis (Matsui, 1993), so high nonlinearity is a design goal. By (d) a bent function is unbalanced, and cryptographers trade a little nonlinearity for balance. The set $\{x:f(x)=-1\}$ of a bent function is a Hadamard difference set, and the matrix $\bigl(f(x+y)\bigr)_{x,y}$ is a Hadamard matrix (Exercise~\ref{pb:hadamard}).
+\leads Oscar Rothaus defined and named bent functions in the 1960s, in research published in 1976. Ciphers want functions far from every linear one. By (d) a bent function takes one value more often than the other, so designers give up a little nonlinearity for balance.
 \end{solution}
 
 \begin{solution}{ex:uncertainty}
@@ -877,7 +893,7 @@ The matrix $(x_r^i)$ is a Vandermonde matrix, with determinant $\prod_{r<r'}(x_{
 (c) Here $a_k=1$ for $k=dm$ with $0\le m<\frac nd$, and $a_k=0$ otherwise. So $\hat a_j=\sum_{m<n/d}\omega^{-jdm}$. The root $\omega^d$ has order $\frac nd$. Lemma~\ref{lem:rootsum}, with $\frac nd$ in place of $n$, says $\hat a_j=\frac nd$ if $\frac nd$ divides $j$, and $\hat a_j=0$ otherwise. The support of $a$ has $\frac nd$ elements and the support of $\hat a$ has $d$. The product is $n$. For example, with $n=6$ and $d=2$ the vector $a=(1,0,1,0,1,0)$ has $3$ non-zero entries, its transform is $(3,0,0,3,0,0)$, and $3\cdot2=6$.
 
 (d) Let $a$ and $a'$ each have at most $s$ non-zero entries, with $\hat a_j=\hat a'_j$ on $2s$ consecutive indices. Then $b=a-a'$ has support of size $s'\le2s$, and $\hat b$ vanishes on $2s\ge s'$ consecutive indices. If $b\ne0$ this contradicts (a). So $a=a'$.
-\leads Part (d) is the principle behind Reed--Solomon codes: with $2s$ redundant values in a message, any $s$ errors can be located and repaired. It is also an early theorem of compressed sensing, where a short signal is recovered from few Fourier coefficients. For $n=p$ prime the truth is stronger. Tao (2005) showed $|\operatorname{supp}a|+|\operatorname{supp}\hat a|\ge p+1$, from a theorem of Chebotarev that every minor of $F_p$ is non-zero.
+\leads Part (d) is the principle behind Reed--Solomon codes: with $2s$ redundant values in a message, any $s$ errors can be located and repaired. For $n=p$ prime the truth in (b) is stronger, and Tao (2005) proved that $|\operatorname{supp}a|+|\operatorname{supp}\hat a|\ge p+1$.
 \end{solution}
 
 \begin{solution}{ex:rw07a}
@@ -893,8 +909,6 @@ So $\hat a=(0,2,0,2)$. The left side of Parseval is $1^2+0+(-1)^2+0=2$. The righ
 \end{solution}
 
 \begin{solution}{ex:rw07b}
-One butterfly is two linear combinations, $E\pm wO$. The parallelogram law cancels the cross term, and $|w|=1$ makes the two inputs contribute the same energy.
-
 (a) Lemma~\ref{lem:butterfly} with $n=8$, $m=4$ and $j=1$ gives $\hat a_1=2+2w$ and $\hat a_5=2-2w$, where $w=\omega^{-1}=e^{-2\pi i/8}=e^{-i\pi/4}$.
 
 (b) Set $u=2$ and $v=2w$. Then $|u+v|^2+|u-v|^2=2|u|^2+2|v|^2=2\cdot4+2\cdot4=16$, because $|w|=1$. Writing $w=\frac{\sqrt2}2(1-i)$ gives $2w=\sqrt2(1-i)$, so
@@ -905,8 +919,9 @@ Numerically these are about $13.6569$ and $2.3431$, and their sum is $16$.
 \end{solution}
 
 \begin{solution}{ex:rw07c}
-\idea The convolution at index $k$ uses only $a_0$ and $a_1$. Bin $0$ of any DFT is the sum of the entries, so the product of the two bin-$0$ values is the sum of the convolution.
-\writeup (a) With indices modulo $4$, $(a*b)_k=a_0b_k+a_1b_{k-1}=b_k+2b_{k-1}$. The four values are
+The convolution at index $k$ uses only $a_0$ and $a_1$. Bin $0$ of any DFT is the sum of the entries, so the product of the two bin-$0$ values is the sum of the convolution.
+
+(a) With indices modulo $4$, $(a*b)_k=a_0b_k+a_1b_{k-1}=b_k+2b_{k-1}$. The four values are
 \[
 \begin{aligned}
 (a*b)_0&=1+2\cdot0=1,\\
@@ -925,8 +940,9 @@ The entrywise product is $(12,\ -2+4i,\ -4,\ -2-4i)$. The DFT of $(1,2,3,6)$ has
 \end{solution}
 
 \begin{solution}{ex:rw07d}
-\idea In a butterfly pass, only the twiddles at $j=0$ and $j=\frac n4$ are free. The polynomial product is a convolution that does not wrap, because the degrees add to $3$ and the length is $4$. The samples of $\cos t$ repeat every four steps, and frequency $-1$ lands in bin $3$.
-\writeup (a) For $n=2$ the only twiddle is $1$. For $n\ge4$ the last stage multiplies by $\omega^{-j}$ for $0\le j<\frac n2$, and $\omega^{-j}$ is a fourth root of unity only when $\frac n4$ divides $j$, that is for $j=0$ and $j=\frac n4$. So the last stage has $\frac n2-2$ multiplications that count, and $T(n)=2T(\frac n2)+\frac n2-2$. Then
+In a butterfly pass, only the twiddles at $j=0$ and $j=\frac n4$ are free. The polynomial product is a convolution that does not wrap, because the degrees add to $3$ and the length is $4$. The samples of $\cos t$ repeat every four steps, and frequency $-1$ lands in bin $3$.
+
+(a) For $n=2$ the only twiddle is $1$. For $n\ge4$ the last stage multiplies by $\omega^{-j}$ for $0\le j<\frac n2$, and $\omega^{-j}$ is a fourth root of unity only when $\frac n4$ divides $j$, that is for $j=0$ and $j=\frac n4$. So the last stage has $\frac n2-2$ multiplications that count, and $T(n)=2T(\frac n2)+\frac n2-2$. Then
 \[
 T(4)=0,\quad T(8)=0+4-2=2,\quad T(16)=2\cdot2+8-2=10,\quad T(32)=2\cdot10+16-2=34.
 \]
@@ -950,8 +966,9 @@ These are the four coefficients of the schoolbook product $(1+X)(1+X+X^2)=1+2X+2
 \end{solution}
 
 \begin{solution}{ch07:ex:fft8}
-\idea The two halves are equal, so one transform of length four serves both, and stage three multiplies it by $1\pm w^j$.
-\writeup The even entries are $(1,1,0,0)$ and so are the odd entries. Their transform of length four is $(2,\,1-i,\,0,\,1+i)$: bin $0$ is the sum, bin $1$ is $1+(-i)$, bin $2$ is $1-1$, bin $3$ is $1+i$. So $E=O=(2,1-i,0,1+i)$, and Lemma~\ref{lem:butterfly} gives $\hat a_j=E_j(1+w^j)$ and $\hat a_{j+4}=E_j(1-w^j)$, with $w=\frac{\sqrt2}2(1-i)$. Then
+The two halves are equal, so one transform of length four serves both, and stage three multiplies it by $1\pm w^j$.
+
+The even entries are $(1,1,0,0)$ and so are the odd entries. Their transform of length four is $(2,\,1-i,\,0,\,1+i)$: bin $0$ is the sum, bin $1$ is $1+(-i)$, bin $2$ is $1-1$, bin $3$ is $1+i$. So $E=O=(2,1-i,0,1+i)$, and Lemma~\ref{lem:butterfly} gives $\hat a_j=E_j(1+w^j)$ and $\hat a_{j+4}=E_j(1-w^j)$, with $w=\frac{\sqrt2}2(1-i)$. Then
 \[
 \begin{aligned}
 \hat a_0&=4, &\hat a_4&=0,\\
@@ -967,8 +984,9 @@ using $(1-i)w=\frac{\sqrt2}2(1-i)^2=-\sqrt2\,i$ and $(1+i)w^3=\frac{\sqrt2}2(1+i
 \end{solution}
 
 \begin{solution}{ch07:ex:wrap}
-\idea A cyclic convolution of length $3$ is the product with $X^3$ replaced by $1$.
-\writeup (a) With indices modulo $3$,
+A cyclic convolution of length $3$ is the product with $X^3$ replaced by $1$.
+
+(a) With indices modulo $3$,
 \[
 (a*b)_0=a_0b_0+a_1b_2+a_2b_1=2+0+12=14,\quad(a*b)_1=a_0b_1+a_1b_0+a_2b_2=8+1+0=9,
 \]
@@ -980,8 +998,9 @@ and $(a*b)_2=a_0b_2+a_1b_1+a_2b_0=0+4+3=7$. So $a*b=(14,9,7)$.
 \end{solution}
 
 \begin{solution}{ch07:ex:bitrev}
-\idea Reversing a list of digits twice gives the list back. An index that reversal fixes is a palindrome, and half of its digits decide it.
-\writeup (a) Position $p$ holds $a_{\operatorname{rev}_4(p)}$, so the order is
+Reversing a list of digits twice gives the list back. An index that reversal fixes is a palindrome, and half of its digits decide it.
+
+(a) Position $p$ holds $a_{\operatorname{rev}_4(p)}$, so the order is
 \[
 a_0,a_8,a_4,a_{12},a_2,a_{10},a_6,a_{14},a_1,a_9,a_5,a_{13},a_3,a_{11},a_7,a_{15}.
 \]
