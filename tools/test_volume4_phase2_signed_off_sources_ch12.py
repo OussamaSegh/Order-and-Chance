@@ -30,7 +30,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "volume4-chance" / "chapters" / "
 # Labels unchanged. Not a new sign-off.
 # 2026-12-18 fifth review: Stages 5 and 8 of the existence proof split into short parts; the restart proof gets a plan and numbered steps. Labels unchanged. Not a new sign-off.
 # 2026-12-18 fourth review (fix list 7A): one word in an exercise solution ("second unit of time"). Labels unchanged. Not a new sign-off.
-BLOB = "5b3af40c7efd9216ec5903870b50eab883fa6f69"
+BLOB = "40c7741f3d6dd477788fabd4c15fae5e28d4a42c"
 PROOFS = """prop:bmgauss lem:levylevel thm:levy prop:scaling lem:squares
 thm:qv thm:dyadicito thm:pwz prop:bmmart prop:restart
 thm:reflection prop:bmsquare""".split()
