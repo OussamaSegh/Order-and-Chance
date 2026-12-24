@@ -135,7 +135,7 @@ def check_actual_character_figure():
             # Actual old print/grayscale inspection found white on pale coral weak.
             assert foreground == ('white' if decimal < 0 and intensity == 70 else 'black')
     sizes = list(map(int, re.findall(
-        r'\\node\[black!55,font=\\tiny\] at \([^)]*\) \{(\d+)\};', source)))
+        r'\\node\[black!85,font=\\tiny\] at \([^)]*\) \{(\d+)\};', source)))
     assert sizes == [x for row in weights for x in row]
 
 
