@@ -269,6 +269,26 @@ and in the same way $S(2^r)=2\cdot2^{r-1}(r-1)+2^r=2^r r$. You can check the rec
 
 The counts include multiplications by $1$, $-1$, $i$ and $-i$, which cost nothing in practice. Exercise~\ref{ex:rw07d} counts the others.
 
+Unrolling the recursion gives an iterative algorithm that works in place (Figure~\ref{fig:butterfly}). The leaves of the recursion are the inputs in a scrambled order, and $\log_2 n$ passes of butterflies produce the transform. The workshop explains the order. The inverse transform is the same algorithm with $\omega$ replaced by $\overline\omega$, followed by division by $n$. For $n$ not a power of $2$, one can split along any factorisation $n=n_1n_2$, or use Bluestein's trick (Exercise~\ref{ex:bluestein}).
+
+\begin{figure}[ht]
+\centering
+\fig{ch07-butterfly}
+\caption{The data flow of the FFT for $n=8$: three stages of butterflies. On the left the inputs, in bit-reversed order
+($a_k$ sits at the position whose binary digits are those of $k$ reversed); on the right the outputs $\hat a_j$ in natural
+order. Each butterfly combines two numbers $u$, $v$ into $u+wv$ and $u-wv$, with $w$ a root of unity.}
+\label{fig:butterfly}
+\end{figure}
+
+With a fast transform, the multiplication of polynomials by evaluation and interpolation becomes fast as well.
+
+\begin{corollary}\label{cor:fastmul}
+Two polynomials of degree less than $N$ can be multiplied with $O(N\log N)$ arithmetic operations on complex numbers.
+\end{corollary}
+\begin{proof}
+The product has degree at most $2N-2$. Take $n$ the least power of $2$ with $n\ge2N$, so $n<4N$ and $n>2N-2$. By Corollary~\ref{cor:polymul} the product costs three FFTs of length $n$, $n$ pointwise multiplications and $n$ divisions by $n$. By Theorem~\ref{thm:fft} that is $O(n\log n)=O(N\log N)$.
+\end{proof}
+
 \begin{examplex}[an FFT of length eight by hand]
 Transform $a=(1,2,3,4,0,0,0,0)$, the vector of the first example padded with four zeros. Write $w=\omega^{-1}=e^{-i\pi/4}=\frac{\sqrt2}2(1-i)$, so that $w^2=-i$ and $w^3=\frac{\sqrt2}2(-1-i)$.
 
@@ -295,24 +315,6 @@ Add them to $E_j$ for bins $0$ to $3$, and subtract them for bins $4$ to $7$:
 \]
 Three checks. The even bins $10,-2+2i,-2,-2-2i$ are the transform of length four of $(1,2,3,4)$, because $\omega^{-2j}$ is a fourth root of unity and the padding adds nothing. The bins $7$ and $5$ are the conjugates of $1$ and $3$, because $a$ is real. And Parseval: $|\hat a_1|^2=|\hat a_7|^2=30+16\sqrt2$ and $|\hat a_3|^2=|\hat a_5|^2=30-16\sqrt2$, so $\sum|\hat a_j|^2=100+4+8+8+4\cdot30=240=8\cdot30$. The whole computation used $12$ multiplications, as Theorem~\ref{thm:fft} counts, and only two of them, by $w$ and $w^3$, were not trivial. The definition needs $64$.
 \end{examplex}
-
-\begin{figure}[ht]
-\centering
-\fig{ch07-butterfly}
-\caption{The data flow of the FFT for $n=8$: three stages of butterflies. On the left the inputs, in bit-reversed order
-($a_k$ sits at the position whose binary digits are those of $k$ reversed); on the right the outputs $\hat a_j$ in natural
-order. Each butterfly combines two numbers $u$, $v$ into $u+wv$ and $u-wv$, with $w$ a root of unity.}
-\label{fig:butterfly}
-\end{figure}
-
-Unrolling the recursion gives an iterative algorithm that works in place (Figure~\ref{fig:butterfly}). The leaves of the recursion are the inputs in a scrambled order, and $\log_2 n$ passes of butterflies produce the transform. The workshop explains the order. The inverse transform is the same algorithm with $\omega$ replaced by $\overline\omega$, followed by division by $n$. For $n$ not a power of $2$, one can split along any factorisation $n=n_1n_2$, or use Bluestein's trick (Exercise~\ref{ex:bluestein}).
-
-\begin{corollary}\label{cor:fastmul}
-Two polynomials of degree less than $N$ can be multiplied with $O(N\log N)$ arithmetic operations on complex numbers.
-\end{corollary}
-\begin{proof}
-The product has degree at most $2N-2$. Take $n$ the least power of $2$ with $n\ge2N$, so $n<4N$ and $n>2N-2$. By Corollary~\ref{cor:polymul} the product costs three FFTs of length $n$, $n$ pointwise multiplications and $n$ divisions by $n$. By Theorem~\ref{thm:fft} that is $O(n\log n)=O(N\log N)$.
-\end{proof}
 
 \section{Exact transforms modulo a prime}
 
@@ -430,7 +432,7 @@ This recovers an exercise of Volume~1, Chapter~5. In general the Legendre symbol
 
 The recursive FFT keeps splitting its input into even and odd positions. The in-place version of Figure~\ref{fig:butterfly} does all the splitting first, so it needs to know where each input lands at the bottom of the recursion. Where does $a_k$ end up?
 
-\emph{Lengths $2$, $4$ and $8$.} For $n=2$ nothing moves: $(a_0,a_1)$. For $n=4$ the split gives $(a_0,a_2)$ and $(a_1,a_3)$, and splitting those pieces of length $2$ moves nothing. The order is $a_0,a_2,a_1,a_3$. For $n=8$, Figure~\ref{fig:ch07-splittree} carries out the three splits. The bottom row reads
+\emph{Lengths $2$, $4$ and $8$.} For $n=2$ nothing moves, and the order is $a_0,a_1$. For $n=4$ the split gives $(a_0,a_2)$ and $(a_1,a_3)$. Splitting those pieces of length $2$ moves nothing more, so the order is $a_0,a_2,a_1,a_3$. For $n=8$, Figure~\ref{fig:ch07-splittree} carries out the three splits. The bottom row reads
 \[
 a_0,\ a_4,\ a_2,\ a_6,\ a_1,\ a_5,\ a_3,\ a_7.
 \]
@@ -469,6 +471,15 @@ Two questions are still open. Sampling folds the Fourier coefficients of a perio
 A function on the whole line has a frequency for every real number, not for every integer. What replaces the Fourier coefficients there, and what does the folding of samples become when you sample such a function at every integer?
 
 \section{Exercises}
+\noindent\textbf{Warm-up.} All of these can be done by hand in a minute.
+\begin{enumerate}[label=(\arabic*),beginpenalty=10000]
+\item Find the DFT of $(1,1,1,1)$ and that of $(1,0,0,0)$.
+\item Compute the cyclic convolution $(1,2)*(3,4)$ of length $2$.
+\item For $n=8$, where does bit reversal send the index $3$?
+\item What is $\frac n2\log_2n$ for $n=1024$? Compare it with $n^2$.
+\item What is the order of $2$ modulo $17$? What length of transform does it allow with root $2$?
+\end{enumerate}
+\emph{Answers.} (1) $(4,0,0,0)$ and $(1,1,1,1)$. (2) $(1\cdot3+2\cdot4,\,1\cdot4+2\cdot3)=(11,10)$. (3) $3=011_2$ becomes $110_2=6$. (4) $5120$ against $1\,048\,576$. (5) $2^4\equiv-1$, so the order is $8$, and $2$ serves as the root for length $8$.
 
 \begin{exercise}[$\star$]\label{ex:dftorder}
 Prove $F_n^2=nR$, where $R$ is the permutation matrix of $k\mapsto-k$ on $\Z/n\Z$, and deduce $F_n^4=n^2I$. Which numbers can occur as eigenvalues of the unitary matrix $\frac1{\sqrt n}F_n$?
@@ -760,7 +771,7 @@ with $u_k=a_k\zeta^{-k^2}$ and $v_m=\zeta^{m^2}$, for $-(n-1)\le m\le n-1$. This
 \[
 (Mu)_k=\frac12(1+\omega^j)\omega^{jk},\qquad\lambda_j=\frac{1+\omega^j}2=e^{i\pi j/n}\cos\frac{\pi j}n.
 \]
-So $(M^tz)_k=\sum_j\lambda_j^t\hat z_j\omega^{jk}$. Now $\lambda_1=\cos\frac\pi n\,e^{i\pi/n}$ and $\lambda_{n-1}=\cos\frac\pi n\,e^{-i\pi/n}$. For $2\le j\le n-2$, we have $|\lambda_j|=\bigl|\cos\frac{\pi j}n\bigr|<\cos\frac\pi n$. Dividing by $\cos^t\frac\pi n$, those modes tend to $0$. What remains is $a e^{i\pi t/n}\omega^k+b e^{-i\pi t/n}\omega^{-k}$, with $a=\hat z_1$ and $b=\hat z_{n-1}$.
+So $(M^tz)_k=\sum_j\lambda_j^t\hat z_j\omega^{jk}$. Now $\lambda_1=\cos\frac\pi n\,e^{i\pi/n}$ and $\lambda_{n-1}=\cos\frac\pi n\,e^{-i\pi/n}$. For $2\le j\le n-2$, we have $|\lambda_j|=\bigl|\cos\frac{\pi j}n\bigr|<\cos\frac\pi n$. After division by $\cos^t\frac\pi n$ those modes tend to $0$, and what remains is $a e^{i\pi t/n}\omega^k+b e^{-i\pi t/n}\omega^{-k}$, with $a=\hat z_1$ and $b=\hat z_{n-1}$.
 
 (b) The map $L(u)=au+b\bar u$ is linear over $\R$ on $\C=\R^2$, and $L(\omega^k)=a\omega^k+b\omega^{-k}$. On the basis $1,i$, with $a=a_1+ia_2$ and $b=b_1+ib_2$, we have $L(1)=(a_1+b_1,a_2+b_2)$ and $L(i)=(b_2-a_2,a_1-b_1)$, so $\det L=|a|^2-|b|^2$. The rescaled polygons approach the image of the regular polygon, rotated by $\frac{\pi t}n$, under an invertible linear map when $|a|\ne|b|$. The image is a polygon inscribed in an ellipse, at equally spaced parameters.
 
@@ -870,8 +881,8 @@ The matrix $(x_r^i)$ is a Vandermonde matrix, with determinant $\prod_{r<r'}(x_{
 \end{solution}
 
 \begin{solution}{ex:rw07a}
-\idea Two of the four inputs vanish, and $\omega=i$, so each bin is $1$ plus $(-1)$ times a power of $i$.
-\writeup With $\omega=i$,
+Two of the four inputs vanish, and $\omega=i$, so each bin is $1$ plus $(-1)$ times a power of $i$.
+With $\omega=i$,
 \begin{align*}
 \hat a_0&=1+0+(-1)+0=0,\\
 \hat a_1&=1+(-1)\cdot i^{-2}=1+(-1)\cdot(-1)=2,\\
@@ -882,8 +893,9 @@ So $\hat a=(0,2,0,2)$. The left side of Parseval is $1^2+0+(-1)^2+0=2$. The righ
 \end{solution}
 
 \begin{solution}{ex:rw07b}
-\idea One butterfly is two linear combinations, $E\pm wO$. The parallelogram law cancels the cross term, and $|w|=1$ makes the two inputs contribute the same energy.
-\writeup (a) Lemma~\ref{lem:butterfly} with $n=8$, $m=4$ and $j=1$ gives $\hat a_1=2+2w$ and $\hat a_5=2-2w$, where $w=\omega^{-1}=e^{-2\pi i/8}=e^{-i\pi/4}$.
+One butterfly is two linear combinations, $E\pm wO$. The parallelogram law cancels the cross term, and $|w|=1$ makes the two inputs contribute the same energy.
+
+(a) Lemma~\ref{lem:butterfly} with $n=8$, $m=4$ and $j=1$ gives $\hat a_1=2+2w$ and $\hat a_5=2-2w$, where $w=\omega^{-1}=e^{-2\pi i/8}=e^{-i\pi/4}$.
 
 (b) Set $u=2$ and $v=2w$. Then $|u+v|^2+|u-v|^2=2|u|^2+2|v|^2=2\cdot4+2\cdot4=16$, because $|w|=1$. Writing $w=\frac{\sqrt2}2(1-i)$ gives $2w=\sqrt2(1-i)$, so
 \[
@@ -932,7 +944,7 @@ T(2^r)=2\bigl(2^{r-2}(r-4)+2\bigr)+2^{r-1}-2=2^{r-1}(r-4+1)+2=2^{r-1}(r-3)+2.
 (a*b)_3&=1.
 \end{aligned}
 \]
-The schoolbook product is $(1+X)(1+X+X^2)=1+2X+2X^2+X^3$. The four coefficients agree. Their sum is $6$, and $\hat a_0\hat b_0=(1+1)(1+1+1)=6$.
+These are the four coefficients of the schoolbook product $(1+X)(1+X+X^2)=1+2X+2X^2+X^3$. Their sum is $6$, and $\hat a_0\hat b_0=(1+1)(1+1+1)=6$ too.
 
 (c) The samples are $\cos0=1$, $\cos\frac\pi2=0$, $\cos\pi=-1$, $\cos\frac{3\pi}2=0$, so $a=(1,0,-1,0)$. Exercise~\ref{ex:rw07a} computed $\hat a=(0,2,0,2)$, and $\frac14\hat a=\bigl(0,\frac12,0,\frac12\bigr)$. Since $\cos t=\frac12 e^{it}+\frac12 e^{-it}$, we have $c_1(f)=c_{-1}(f)=\frac12$ and every other coefficient is $0$. Proposition~\ref{prop:aliasing} puts $c_1$ in bin $1$ and $c_{-1}$ in bin $3$, because $-1\equiv3\pmod4$. Both contributions equal $\frac12$.
 \end{solution}
