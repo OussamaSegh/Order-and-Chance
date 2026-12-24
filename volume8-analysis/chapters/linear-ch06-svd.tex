@@ -5,11 +5,11 @@ A photograph of a million pixels is a million numbers.\\
 How many of them does it really need?
 \end{center}
 
-The last chapter ended with the matrix $A=\bigl(\begin{smallmatrix}3&0\\4&5\end{smallmatrix}\bigr)$. It is lower triangular, so its eigenvalues are its diagonal entries, $3$ and $5$. You might guess that $A$ stretches no vector by more than $5$. Try the unit vector $(1,1)/\sqrt2$. Its image is $(3,9)/\sqrt2$, of length $\sqrt{90/2}=\sqrt{45}\approx6.71$. Try $(-1,1)/\sqrt2$. Its image is $(-3,1)/\sqrt2$, of length $\sqrt5\approx2.24$, less than the smaller eigenvalue. The eigenvalues do not see these stretches. The eigenvectors $(1,-2)$ and $(0,1)$ are not perpendicular, and the spectral theorem of Chapter~\ref{linear:ch:spectral} does not apply.
+The last chapter ended with the matrix $A=\bigl(\begin{smallmatrix}3&0\\4&5\end{smallmatrix}\bigr)$. It is lower triangular, so its eigenvalues are its diagonal entries, $3$ and $5$. You might guess that $A$ stretches no vector by more than $5$. But the unit vector $(1,1)/\sqrt2$ goes to $(3,9)/\sqrt2$, of length $\sqrt{90/2}=\sqrt{45}\approx6.71$. And $(-1,1)/\sqrt2$ goes to $(-3,1)/\sqrt2$, of length $\sqrt5\approx2.24$, less than the smaller eigenvalue. The eigenvalues do not see these stretches, because the eigenvectors $(1,-2)$ and $(0,1)$ are not perpendicular and the spectral theorem of Chapter~\ref{linear:ch:spectral} does not apply.
 
-The two numbers $\sqrt{45}=3\sqrt5$ and $\sqrt5$ are the largest and smallest stretches of $A$. They are its \emph{singular values}. One trick finds them. Let the input and the output use different perpendicular axes. Then every matrix, square or not, becomes a list of stretches along perpendicular directions.
+The two numbers $\sqrt{45}=3\sqrt5$ and $\sqrt5$ are the largest and smallest stretches of $A$. They are its \emph{singular values}. To find them, let the input and the output use different perpendicular axes. With that freedom every matrix, square or not, becomes a list of stretches along perpendicular directions.
 
-The same trick answers a practical question. A grey-scale photograph is a matrix of brightness values. Nearby pixels repeat one another, so most of those numbers carry little new information. The singular values say how many numbers a picture needs for a given error, and which numbers to keep.
+The same idea answers a practical question. A grey-scale photograph is a matrix of brightness values. Nearby pixels repeat one another, so most of those numbers carry little new information. The singular values say how many numbers a picture needs for a given error, and which numbers to keep.
 
 \begin{think}
 You have a $1000\times1000$ grey-scale picture and room for $50{,}000$ numbers, one twentieth of it. Would you keep every twentieth pixel? What else could you keep?
@@ -24,7 +24,7 @@ Eugenio Beltrami found the decomposition in 1873, for a bilinear form $x^{\maths
 
 Computers made the old theorem a daily tool. Golub and Kahan published a stable way to compute it in 1965. In October 2006 Netflix offered a million dollars for a better way to predict film ratings. Its table had about $480{,}000$ users and $17{,}770$ films, with about $100$ million ratings, so only about one entry in a hundred was filled. A low-rank model gave each user and each film a short vector and predicted a rating by an inner product. Simon Funk's public account of this idea spread it during the competition, and matrix factorisation was one of the main ingredients of the team that won in 2009. Predicting missing entries needs an assumption beyond the decomposition, and Exercise~\ref{linear:ex:matrixcompletion} shows what one assumption buys.
 
-The chapter builds the decomposition from the spectral theorem applied to $A^*A$. The result has three factors, a turn, a stretch and another turn. Each later section asks one practical question of them.
+The chapter builds the decomposition from the spectral theorem applied to $A^*A$. The result has three factors: a turn, a stretch and another turn. With it we can measure a matrix, approximate it by a simpler one, solve a system that has no solution as well as it can be solved, and say how far a matrix is from being singular. The linear algebra it needs is the list at the start of Chapter~\ref{linear:ch:spectral}.
 
 \section{The decomposition}
 
@@ -36,8 +36,8 @@ Let $A=\bigl(\begin{smallmatrix}3&2&2\\2&3&-2\end{smallmatrix}\bigr)$. The small
 with eigenvalues $25$ and $9$. So the singular values are $\sigma_1=5$ and $\sigma_2=3$. The large Gram matrix $A^{\mathsf T}A$ is $3\times3$ with eigenvalues $25$, $9$ and $0$, and unit eigenvectors
 \[v_1=\frac{(1,1,0)}{\sqrt2},\qquad v_2=\frac{(1,-1,4)}{\sqrt{18}},\qquad v_3=\frac{(2,-2,-1)}3.\]
 Now compute images. $Av_1=(5,5)/\sqrt2=5\,u_1$ with $u_1=(1,1)/\sqrt2$. $Av_2=(9,-9)/\sqrt{18}=3\,u_2$ with $u_2=(1,-1)/\sqrt2$. And $Av_3=(6-4-2,\,4-6+2)/3=0$. The input directions $v_1,v_2,v_3$ are perpendicular, and so are the output directions $u_1,u_2$. The matrix sends $v_1$ to $5u_1$, sends $v_2$ to $3u_2$, and kills $v_3$. Hence
-\[A=5\,u_1v_1^{\mathsf T}+3\,u_2v_2^{\mathsf T}.\]
-Check one entry: the $(1,3)$ entry is $5\cdot\frac1{\sqrt2}\cdot0+3\cdot\frac1{\sqrt2}\cdot\frac4{\sqrt{18}}=\frac{12}{6}=2$.
+\[A=5\,u_1v_1^{\mathsf T}+3\,u_2v_2^{\mathsf T},\]
+because both sides do the same to $v_1$, $v_2$ and $v_3$. As a check, the $(1,3)$ entry is $5\cdot\frac1{\sqrt2}\cdot0+3\cdot\frac1{\sqrt2}\cdot\frac4{\sqrt{18}}=\frac{12}{6}=2$.
 \end{examplex}
 
 \begin{theorem}[singular value decomposition]\label{linear:thm:svd}
@@ -52,6 +52,8 @@ A=U\Sigma V^*=\sum_{i=1}^r\sigma_iu_iv_i^*,
 where $U,V$ are unitary and the rectangular matrix $\Sigma$ has entries $\Sigma_{ii}=\sigma_i$ for $i\le r$ and zero elsewhere. The numbers $\sigma_i$, called the \emph{singular values}, are unique. Their squares are precisely the non-zero eigenvalues of each of $A^*A$ and $AA^*$, counted with multiplicity.
 \end{theorem}
 \begin{proof}
+The proof repeats the example in general. The eigenvectors of $A^*A$ are the input directions, and their images, scaled to length $1$, are the output directions. The one thing to verify is that these images are perpendicular.
+
 \emph{Input directions.} The square matrix $A^*A$ is Hermitian, and $x^*A^*Ax=\|Ax\|^2\ge0$. Theorem~\ref{linear:thm:spectral} gives an orthonormal eigenbasis $v_1,\ldots,v_n$ with eigenvalues $s_1\ge\cdots\ge s_n\ge0$.
 
 \emph{Output directions.} The identity $\|Ax\|^2=x^*A^*Ax$ shows $\ker(A^*A)=\ker A$: either condition forces $Ax=0$. By rank--nullity exactly $r$ eigenvalues are positive. For $i\le r$ set $\sigma_i=\sqrt{s_i}$ and $u_i=Av_i/\sigma_i$. Their inner products are
@@ -65,11 +67,11 @@ Complete these vectors to an orthonormal basis of the output space. For $i>r$, $
 \emph{Uniqueness.} The factorisation gives $A^*A=V\Sigma^*\Sigma V^*$ and $AA^*=U\Sigma\Sigma^*U^*$. Both middle factors are diagonal, with positive entries $\sigma_1^2,\ldots,\sigma_r^2$ and zeros elsewhere. So the $\sigma_i$ are determined by the spectra of $A^*A$ and $AA^*$, whatever vectors were chosen.
 \end{proof}
 
-Call $v_i$ a right singular vector and $u_i$ a left singular vector. Changing their paired signs, or their paired complex phases, leaves $A$ unchanged. A repeated singular value allows any orthonormal change inside the corresponding space. The numbers survive all these choices.
+Call $v_i$ a right singular vector and $u_i$ a left singular vector. Changing their paired signs, or their paired complex phases, leaves $A$ unchanged. A repeated singular value allows any orthonormal change inside the corresponding space. None of these choices changes the numbers $\sigma_i$.
 
 The same bases describe four subspaces. The first $r$ left vectors span $\operatorname{Im}A$, and the remaining left vectors span $\ker A^*$. On the input side, the first $r$ right vectors span $\operatorname{Im}A^*$, and the rest span $\ker A$. In the $2\times3$ example, $\ker A$ is the line through $(2,-2,-1)$ and $\operatorname{Im}A$ is the whole plane. These bases give the orthogonal-complement identities of Proposition~\ref{linear:prop:adjoint} at a glance.
 
-\paragraph{Geometry.} Read $A=U\Sigma V^*$ from right to left. The factor $V^*$ turns the input so that the right singular vectors become the coordinate axes. The factor $\Sigma$ stretches the coordinate axes by $\sigma_1,\sigma_2,\dots$. The factor $U$ turns the result into place in the output space. Over $\R$ the orthogonal factors may reflect as well as rotate; over $\C$ they are unitary changes of coordinates. Figure~\ref{fig:linear-ch06-svd-threesteps} shows the three steps for the opening matrix.
+\paragraph{Geometry.} The matrix form $A=U\Sigma V^*$ describes $A$ as three moves. Read it from right to left. The factor $V^*$ turns the input so that the right singular vectors become the coordinate axes. The factor $\Sigma$ stretches the coordinate axes by $\sigma_1,\sigma_2,\dots$. The factor $U$ turns the result into place in the output space. Over $\R$ the orthogonal factors may reflect as well as rotate; over $\C$ they are unitary changes of coordinates. Figure~\ref{fig:linear-ch06-svd-threesteps} shows the three steps for the opening matrix.
 
 \begin{figure}[ht]
 \centering
@@ -95,7 +97,7 @@ the orthogonal axes $\sigma_1u_1,\sigma_2u_2$. No other pair of orthogonal direc
 
 For a normal matrix the singular values are the moduli of the eigenvalues. Write $A=WDW^*$ and $\lambda_i=|\lambda_i|e^{i\theta_i}$, and move the phases $e^{i\theta_i}$ into one unitary factor. Without normality this fails, as the opening matrix showed. A nilpotent Jordan block is the extreme case: its eigenvalues are all zero, while its singular values are $1,\ldots,1,0$. Exercise~\ref{linear:ex:normsvd} gives another $2\times2$ example.
 
-A rectangular matrix can also be placed inside a Hermitian one, and then Chapter~\ref{linear:ch:spectral} applies directly. Start with the smallest case.
+A rectangular matrix can also be placed inside a Hermitian one, so that the inequalities of Chapter~\ref{linear:ch:spectral} apply to it directly. The smallest case shows how.
 
 \begin{examplex}[a row inside a symmetric matrix]\label{linear-ch06-svd:exm:dilation}
 The $1\times2$ matrix $A=(3\ \ 4)$ has one singular value, $\sigma_1=\|(3,4)\|=5$, with $v_1=(3,4)/5$ and $u_1=1$. Put it in the corner of a $3\times3$ symmetric matrix:
@@ -107,7 +109,7 @@ In general, define the \emph{Hermitian dilation} of $A$ by
 \[
 \mathcal H(A)=\begin{pmatrix}0&A\\A^*&0\end{pmatrix}\in M_{m+n}(\mathbb K).
 \]
-So $A$ goes in the top right corner, its adjoint in the bottom left, and zeros fill the rest. The result is Hermitian even when $A$ is not square. That is the point: every Hermitian tool from Chapter~\ref{linear:ch:spectral} now applies.
+The result is Hermitian even when $A$ is not square, and its spectrum is what the example suggests.
 
 \begin{proposition}\label{linear:prop:dilation}
 Put $p=\min(m,n)$ and append zeros to the singular-value list so that $\sigma_i=0$ for $r<i\le p$. The spectrum of $\mathcal H(A)$ consists of $\sigma_1,-\sigma_1,\ldots,\sigma_p,-\sigma_p$, together with $|m-n|$ additional zeros. In decreasing order its $k$th eigenvalue is $\sigma_k(A)$ for every $k\le p$.
@@ -116,7 +118,7 @@ Put $p=\min(m,n)$ and append zeros to the singular-value list so that $\sigma_i=
 The action is $\mathcal H(A)(u,v)=(Av,A^*u)$. For each $i\le p$, the vectors $(u_i,v_i)$ and $(u_i,-v_i)$ are eigenvectors with eigenvalues $\sigma_i$ and $-\sigma_i$. This includes $i>r$, because then $Av_i=0$ and $A^*u_i=0$. Each remaining $(u_j,0)$ or $(0,v_j)$ lies in the kernel. That makes $m+n$ non-zero, mutually orthogonal vectors, so the list is complete. Its first $p$ entries in decreasing order are the non-negative singular values, including the appended zeros.
 \end{proof}
 
-The dilation carries Hermitian eigenvalue inequalities over to rectangular matrices. Since $\mathcal H(A+B)=\mathcal H(A)+\mathcal H(B)$, Weyl's inequality (Theorem~\ref{linear:thm:weyl}) gives
+What to remember is the last sentence: $\sigma_k(A)=\lambda_k(\mathcal H(A))$. It carries Hermitian eigenvalue inequalities over to rectangular matrices. For example, since $\mathcal H(A+B)=\mathcal H(A)+\mathcal H(B)$, Weyl's inequality (Theorem~\ref{linear:thm:weyl}) gives
 \begin{equation}\label{linear:eq:weylsv}
 \sigma_{i+j-1}(A+B)\le\sigma_i(A)+\sigma_j(B),\qquad i+j-1\le p.
 \end{equation}
@@ -126,20 +128,22 @@ The dilation carries Hermitian eigenvalue inequalities over to rectangular matri
 A complex number splits as $z=e^{i\theta}|z|$: a stretch by $|z|$, then a turn by $\theta$. Matrices have the same split, with the stretch along perpendicular axes.
 
 \begin{examplex}[a stretch, then a quarter turn]\label{linear-ch06-svd:exm:polar}
-Let $A=\bigl(\begin{smallmatrix}0&-2\\1&0\end{smallmatrix}\bigr)$. Then $A^{\mathsf T}A=\operatorname{diag}(1,4)$, whose positive square root is $P=\operatorname{diag}(1,2)$. Now $W=AP^{-1}=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$, the quarter turn. So $A=WP$: first stretch $e_2$ by $2$, then turn by a right angle. The eigenvalues of $A$ are $\pm i\sqrt2$, both of modulus $\sqrt2$, while its singular values are $2$ and $1$. Their product is $2=|\det A|$ in both cases. The eigenvalues sit at the geometric mean $\sqrt2$ of the two stretches. They do not show the stretches themselves.
+Let $A=\bigl(\begin{smallmatrix}0&-2\\1&0\end{smallmatrix}\bigr)$. Then $A^{\mathsf T}A=\operatorname{diag}(1,4)$, whose positive square root is $P=\operatorname{diag}(1,2)$. Now $W=AP^{-1}=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$, the quarter turn. So $A=WP$: first stretch $e_2$ by $2$, then turn by a right angle. The eigenvalues of $A$ are $\pm i\sqrt2$, both of modulus $\sqrt2$, while its singular values are $2$ and $1$. Their product is $2=|\det A|$ in both cases. Both eigenvalues have the geometric mean $\sqrt2$ of the two stretches as their modulus, and the stretches themselves cannot be read from them.
 \end{examplex}
 
 \begin{theorem}[polar decomposition]\label{linear:thm:polar}
 Each $A\in M_n(\mathbb K)$ has a factorisation $A=WP$, where $W$ is unitary and $P$ is positive semidefinite. There is only one possible positive factor: $P=\sqrt{A^*A}$. If $A$ is invertible, its unitary factor is unique as well.
 \end{theorem}
 \begin{proof}
-An SVD gives
+\emph{Existence.} Insert $V^*V=I$ into an SVD:
 \[
-A=(UV^*)(V\Sigma V^*).
+A=U\Sigma V^*=(UV^*)(V\Sigma V^*).
 \]
-The first factor is unitary, and the second is positive semidefinite. Any factorisation $A=WP$ of the stated kind satisfies $A^*A=PW^*WP=P^2$.
+The first factor is unitary, and the second is positive semidefinite.
 
-A positive semidefinite square root is unique. If $P^2=S$, then $P$ commutes with $S$, because $PS=P^3=SP$. So it preserves each eigenspace of $S$. On the eigenspace for $s\ge0$, diagonalise the Hermitian restriction of $P$. Its eigenvalues are non-negative numbers whose squares equal $s$, so that restriction is $\sqrt{s}\,I$. This fixes $P$ on every eigenspace of $S$. When $A$ is invertible, $P$ is invertible too, and $W=AP^{-1}$ is determined.
+\emph{The positive factor is forced.} Any factorisation $A=WP$ of the stated kind satisfies $A^*A=PW^*WP=P^2$. So $P$ is a positive semidefinite square root of $S=A^*A$, and we show that there is only one. If $P^2=S$, then $P$ commutes with $S$, because $PS=P^3=SP$. So it preserves each eigenspace of $S$. On the eigenspace for $s\ge0$, diagonalise the Hermitian restriction of $P$. Its eigenvalues are non-negative numbers whose squares equal $s$, so that restriction is $\sqrt{s}\,I$. This fixes $P$ on every eigenspace of $S$.
+
+\emph{The unitary factor.} When $A$ is invertible, $P$ is invertible too, and $W=AP^{-1}$ is determined.
 \end{proof}
 
 \begin{think}
@@ -148,7 +152,7 @@ The theorem promises a unique turn only when $A$ is invertible. Find two differe
 
 The stretch is forced: $P=\sqrt{A^*A}=\operatorname{diag}(1,0)$. Both $W=I$ and $W=\operatorname{diag}(1,-1)$ then work, because the second axis is crushed to zero before it is turned, and a turn of the zero vector is invisible. Any $W$ that fixes $e_1$ will do.
 
-The polar form also says something about the shape of the set of invertible real matrices with $\det A>0$. Take such an $A=WP$. Then $\det W=1$. Exercise~\ref{linear:ex:realnormal} gives orthogonal coordinates in which $W$ is made of rotation blocks and scalar blocks $1$ and $-1$. There is an even number of $-1$ blocks; pair them as rotations by $\pi$. Turn every angle gradually from zero to its final value to get a path $W_t$ from $I$ to $W$. The matrices $P_t=(1-t)I+tP$ are positive definite, because $P$ is. So $W_tP_t$ joins $I$ to $A$ through invertible matrices of positive determinant. This set is therefore path connected.
+The polar form also shows that the invertible real matrices with $\det A>0$ form a connected set: each of them can be joined to $I$ by a path that never leaves the set. Take such an $A=WP$. Since $\det P>0$, the orthogonal factor has $\det W=1$. Exercise~\ref{linear:ex:realnormal} gives orthogonal coordinates in which $W$ is made of rotation blocks and scalar blocks $1$ and $-1$. The number of $-1$ blocks is even, because $\det W=1$, so they can be paired as rotations by $\pi$. Turn every angle gradually from zero to its final value to get a path $W_t$ from $I$ to $W$. The matrices $P_t=(1-t)I+tP$ are positive definite, because $P$ is. So $W_tP_t$ joins $I$ to $A$ through invertible matrices of positive determinant.
 
 \section{Norms of matrices}
 
@@ -190,6 +194,8 @@ Let $0\le k\le p=\min(m,n)$, and read $\sigma_{p+1}$ as zero. Every matrix $B$ o
 Thus truncation gives a best approximation of rank at most $k$ in each of these two norms.
 \end{theorem}
 \begin{proof}
+A matrix $B$ of rank $k$ must kill a large space of vectors, and that space meets the span of the $k+1$ most stretched directions. On a common vector $B$ gives $0$ while $A$ still stretches by at least $\sigma_{k+1}$. For the Frobenius norm we use this at every index at once, through Weyl's inequality.
+
 \emph{The truncation error.} The omitted singular terms form an SVD of $A-A_k$, which gives both equalities. If $k=p$, that difference is zero and both lower bounds are automatic. Assume $k<p$.
 
 \emph{Operator norm.} The kernel of $B$ has dimension at least $n-k$, while $\operatorname{span}(v_1,\ldots,v_{k+1})$ has dimension $k+1$. Their dimensions add to more than $n$, so they share a unit vector $x=\sum_{i\le k+1}c_iv_i$. Since $Bx=0$,
@@ -241,7 +247,7 @@ For a square invertible matrix, take $k=n-1$. The theorem says that $\sigma_n$ i
 
 \section{The pseudo-inverse and least squares}
 
-An inverse undoes every stretch. If some stretches are zero, undo the positive ones and send the rest to zero. Before the definition, watch what that does to the simplest tall matrix.
+An inverse undoes every stretch. If some stretches are zero, we can still undo the positive ones and send the rest to zero. On the simplest tall matrix this gives a familiar number.
 
 \begin{examplex}[the pseudo-inverse of a column of ones]\label{linear-ch06-svd:exm:mean}
 Let $A=(1,1,1)^{\mathsf T}$, a $3\times1$ matrix. Its SVD has $\sigma_1=\sqrt3$, $u_1=(1,1,1)/\sqrt3$ and $v_1=1$. Undoing the stretch gives the $1\times3$ matrix
@@ -282,7 +288,7 @@ If the columns of $A$ are independent, singular coordinates give $A^+=(A^*A)^{-1
 
 \section{Principal component analysis}
 
-Suppose the rows of $X\in M_{N,n}(\R)$ are data points $x_1,\ldots,x_N$ with $\sum_ix_i=0$. We look for a $k$-dimensional subspace $W$ for which the total squared perpendicular distance $\sum_id(x_i,W)^2$ is smallest. Centring matters. Without it we would also have to choose where to put an affine plane. Pearson asked for lines and planes of closest fit in 1901, and Hotelling developed principal components in 1933. The question is Eckart--Young in disguise, because projecting the points onto $W$ gives a matrix of rank at most $k$.
+Suppose the rows of $X\in M_{N,n}(\R)$ are data points $x_1,\ldots,x_N$ with $\sum_ix_i=0$. We look for a $k$-dimensional subspace $W$ for which the total squared perpendicular distance $\sum_id(x_i,W)^2$ is smallest. The condition $\sum_ix_i=0$ says that the data are centred; without it we would also have to choose where to put an affine plane. Pearson asked for lines and planes of closest fit in 1901, and Hotelling developed principal components in 1933. The Eckart--Young theorem answers it, because projecting the points onto $W$ gives a matrix of rank at most $k$.
 
 \begin{theorem}[principal components]\label{linear:thm:pca}
 Write an SVD of $X$ as $X=\sum_i\sigma_iu_iv_i^{\mathsf T}$, with a complete right singular basis. For $0\le k\le n$, the space $W_k=\operatorname{span}(v_1,\ldots,v_k)$ attains the minimum of $\sum_id(x_i,W)^2$ over all $k$-dimensional subspaces $W$. The minimum is $\sum_{j>k}\sigma_j^2$, with zero singular values appended when needed.
@@ -312,7 +318,7 @@ Least squares regression asks a different question. It singles out one coordinat
 
 \section{Conditioning}
 
-Some linear systems are delicate. Try one before the theory.
+In some linear systems a tiny change in the data causes a large change in the solution. Here is one to try.
 
 \begin{think}
 The system $x_1+x_2=2$, $x_1+1.0001\,x_2=2.0001$ has the solution $(1,1)$. Change the second right-hand side to $2.0002$. Guess how far the solution moves.
@@ -320,11 +326,11 @@ The system $x_1+x_2=2$, $x_1+1.0001\,x_2=2.0001$ has the solution $(1,1)$. Chang
 
 It moves to $(0,2)$. Subtracting the equations gives $0.0001\,x_2=b_2-2$, so a change of $0.0001$ in $b_2$ changes $x_2$ by $1$. The matrix $A=\bigl(\begin{smallmatrix}1&1\\1&1.0001\end{smallmatrix}\bigr)$ is symmetric and positive, with singular values about $2.00005$ and $0.0000500$. The data moved by a relative amount of about $3.5\times10^{-5}$, and the solution by a relative amount of $1$, about $28{,}000$ times more. The ratio of the two singular values, about $40{,}002$, is the worst case.
 
-The same thing happens for any invertible square matrix $A$. Perturb the right-hand side of $Ax=b$ and ask how much the solution can change. The answer is governed by the \label{idx:v8-condition-number}\emph{condition number}
+The same thing happens for any invertible square matrix $A$. Perturb the right-hand side of $Ax=b$ and ask how much the solution can change. The answer depends on the \label{idx:v8-condition-number}\emph{condition number}
 \[
 \kappa(A)=\|A\|\|A^{-1}\|=\frac{\sigma_1}{\sigma_n}.
 \]
-In words, $\kappa$ is the largest stretch of $A$ divided by its smallest. A matrix that squashes one direction almost flat has a huge $\kappa$, because undoing it means stretching that direction back out.
+So $\kappa$ is the largest stretch of $A$ divided by its smallest, and it is at least $1$. A matrix that squashes one direction almost flat has a huge $\kappa$, because undoing it means stretching that direction back out.
 
 \begin{proposition}\label{linear:prop:condition}
 Suppose $Ax=b\ne0$ and $A(x+\delta x)=b+\delta b$. Then
@@ -337,7 +343,9 @@ Suitable choices of $b$ and $\delta b$ attain equality. Furthermore,
 \]
 \end{proposition}
 \begin{proof}
-Subtract the two equations to get $\delta x=A^{-1}\delta b$. So $\|\delta x\|\le\sigma_n^{-1}\|\delta b\|$, while $\|b\|\le\sigma_1\|x\|$. Multiply the two bounds. For equality, choose $x=v_1$, so that $b=\sigma_1u_1$, and take $\delta b$ along $u_n$, so that $\delta x$ lies along $v_n$. Finally, Theorem~\ref{linear:thm:eckartyoung} with $k=n-1$ gives the distance $\sigma_n$ to the singular matrices. Divide by $\|A\|=\sigma_1$.
+Subtract the two equations to get $\delta x=A^{-1}\delta b$. So $\|\delta x\|\le\sigma_n^{-1}\|\delta b\|$, while $\|b\|\le\sigma_1\|x\|$. Multiply the two bounds:
+\[\|\delta x\|\,\|b\|\le\frac{\sigma_1}{\sigma_n}\,\|x\|\,\|\delta b\|.\]
+Dividing by $\|x\|\,\|b\|$ gives the first claim. For equality, choose $x=v_1$, so that $b=\sigma_1u_1$, and take $\delta b$ along $u_n$, so that $\delta x$ lies along $v_n$. Finally, Theorem~\ref{linear:thm:eckartyoung} with $k=n-1$ gives the distance $\sigma_n$ to the singular matrices. Divide by $\|A\|=\sigma_1$.
 \end{proof}
 
 The equality case is easy to see on $A=\operatorname{diag}(4,1)$. Take $x=e_1$, so $b=4e_1$, and $\delta b=\varepsilon e_2$. Then $\delta x=\varepsilon e_2$. The data error is $\varepsilon/4$ in relative terms and the solution error is $\varepsilon$, four times more, and $\kappa(A)=4$ (Figure~\ref{fig:v8c04conditioning}).
@@ -384,11 +392,11 @@ Each singular triple is one of the layers from the opening: a column $u_i$, a ro
 
 A matrix is singular when it crushes some direction to zero. How far must we move a matrix to make it singular, measured in operator norm?
 
-Start with $\operatorname{diag}(3,1)$. Changing the entry $1$ to $0$ costs a perturbation of norm $1$. That seems best, since the matrix stretches every vector by at least $1$.
+For $\operatorname{diag}(3,1)$, changing the entry $1$ to $0$ costs a perturbation of norm $1$. That seems best, since the matrix stretches every vector by at least $1$.
 
-Now take the shear $S=\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$. Its determinant is $1$, the same as the identity's. A first attempt changes one entry. Changing $s_{ij}$ by $t$ changes the determinant by $t$ times the cofactor of that entry. The cofactors of $s_{11}$ and $s_{22}$ are $1$, that of $s_{21}$ is $-1$, and that of $s_{12}$ is $0$. To reach determinant $0$ we need $t=-1$, $-1$ or $1$, or nothing works at all. Every single-entry change costs $1$. Is $1$ the answer?
+Now take the shear $S=\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$. Its determinant is $1$, the same as the identity's. A first attempt changes one entry. Changing $s_{ij}$ by $t$ changes the determinant by $t$ times the cofactor of that entry. The cofactors of $s_{11}$ and $s_{22}$ are $1$, that of $s_{21}$ is $-1$, and that of $s_{12}$ is $0$. To reach determinant $0$ we need $t=-1$ for $s_{11}$ or $s_{22}$ and $t=1$ for $s_{21}$, while no change of $s_{12}$ works at all. Every single-entry change costs $1$. Is $1$ the answer?
 
-Look at the matrix that fails. If $S+E$ is singular, some unit vector $x$ has $(S+E)x=0$, so $Ex=-Sx$. Then
+It is not, and a lower bound shows where to look. If $S+E$ is singular, some unit vector $x$ has $(S+E)x=0$, so $Ex=-Sx$. Then
 \[\|E\|\ge\|Ex\|=\|Sx\|\ge\sigma_2(S).\]
 The smallest stretch is a lower bound for every perturbation, and Theorem~\ref{linear:thm:eckartyoung} with $k=1$ says it is reached, by $E=-\sigma_2u_2v_2^{\mathsf T}$. That perturbation kills $v_2$ and changes nothing on $v_1$. For the shear, $S^{\mathsf T}S=\bigl(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\bigr)$ has eigenvalues $(3\pm\sqrt5)/2$, so
 \[\sigma_1=\frac{1+\sqrt5}2=\varphi\approx1.618,\qquad\sigma_2=\frac{\sqrt5-1}2=\frac1\varphi\approx0.618.\]
@@ -403,7 +411,7 @@ whose determinant is $\bigl((5+\sqrt5)^2-2\sqrt5(5+3\sqrt5)\bigr)/100=(30+10\sqr
 \label{fig:linear-ch06-svd-shear}
 \end{figure}
 
-The determinant did not see this. The shear has determinant $1$ and sits $0.618$ from a singular matrix. The matrix $0.1\,I$ of size $10$ has determinant $10^{-10}$ and sits $0.1$ away. Being close to singular is about the smallest stretch $\sigma_n$, and the determinant, which is the product of all the stretches, can hide it in either direction.
+The determinant is no guide here. The shear has determinant $1$ and lies $0.618$ from a singular matrix, while the matrix $0.1\,I$ of size $10$ has determinant $10^{-10}$ and lies $0.1$ away. The distance is the smallest stretch $\sigma_n$, and the determinant, being the product of all the stretches, does not determine it.
 
 \subsection*{Try it, then take a hint}
 \textbf{Mission.} Find a nearest singular matrix to $A=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$ in operator norm, and its distance.
@@ -414,9 +422,9 @@ The determinant did not see this. The shear has determinant $1$ and sits $0.618$
 
 \section*{What this chapter prepares}
 
-So how many numbers does the photograph need? Ask its singular values. Keep the largest ones, and Eckart and Young promise that no other choice of the same size does better, in operator or in Frobenius norm. The same factorisation, a turn, a stretch along perpendicular axes and another turn, also gave the shortest least squares solution. And its smallest stretch showed that the shear, with determinant $1$, sits only $0.618$ from a singular matrix.
+So how many numbers does the photograph need? Its singular values decide: $k$ layers leave the relative error $\bigl(\sum_{i>k}\sigma_i^2/\sum_i\sigma_i^2\bigr)^{1/2}$, and no other picture of rank $k$ leaves less. Two facts return later in the book. The operator norm is $\sigma_1$, and the distance to the nearest matrix of rank $k$ is $\sigma_{k+1}$. Chapter~\ref{ch:operators} uses the second idea in infinite dimension, where the operators that finite-rank ones approximate are the compact ones.
 
-So far a matrix has been a map, or a table of numbers. A graph gives a square matrix with a very different origin: its entries record which vertices are joined. How much of a graph can its eigenvalues see? Start with a party. At this one, every two guests have exactly one common friend. Must one guest know everybody? Seven guests arranged as three triangles sharing a centre satisfy the rule, and the centre knows all six others. Chapter~\ref{linear:ch:graphs} proves that every example looks like this, by turning the rule into an identity for the adjacency matrix and then computing a trace.
+So far a matrix has been a map, or a table of numbers. A graph gives a square matrix whose entries record which vertices are joined. How much of a graph can its eigenvalues see? Suppose that at a party every two guests have exactly one common friend. Must one guest know everybody? Seven guests arranged as three triangles sharing a centre satisfy the rule, and the centre knows all six others. Chapter~\ref{linear:ch:graphs} proves that every example looks like this, by turning the rule into an identity for the adjacency matrix and then computing a trace.
 
 \section{Exercises}
 
@@ -556,6 +564,7 @@ u_1=\frac{Av_1}{3\sqrt5}=\frac{(1,3)}{\sqrt{10}},\qquad
 u_2=\frac{Av_2}{\sqrt5}=\frac{(-3,1)}{\sqrt{10}}.
 \]
 Taking these as the columns of $U$ and $V$ gives the SVD. The checks read $\sigma_1\sigma_2=15=|\det A|$ and $\sigma_1^2+\sigma_2^2=50=\|A\|_F^2$.
+
 For the polar factors, direct multiplication gives
 \[
 P=V\begin{pmatrix}3\sqrt5&0\\0&\sqrt5\end{pmatrix}V^{\mathsf T}
@@ -568,7 +577,9 @@ The factor $W$ rotates by $\arctan(1/2)$, and $WP=\begin{pmatrix}3&0\\4&5\end{pm
 \begin{solution}{linear:ex:normsvd}
 \idea The Gram eigenvalues give the determinant, and a single eigenvector gives the eigenvalue bound.
 \writeup Taking determinants gives $|\det A|^2=\det(A^*A)=\prod_i\sigma_i^2$. Both sides are non-negative, so take square roots. If $Ax=\lambda x$ and $\|x\|=1$, then $|\lambda|=\|Ax\|\le\|A\|=\sigma_1$.
+
 For $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ both eigenvalues are $1$, but the Gram eigenvalues are $(3\pm\sqrt5)/2$. Its singular values are $(\sqrt5+1)/2$ and $(\sqrt5-1)/2$, and neither is $1$. Check: their product is $(5-1)/4=1=|\det A|$, and the larger one, $1.618\ldots$, is at least the eigenvalue $1$.
+
 Finally, normality gives $A=WDW^*$. Write $D=\Theta|D|$ with $\Theta$ diagonal unitary, choosing phase $1$ at zero entries. Then $A=(W\Theta)|D|W^*$ is an SVD after reordering, so the singular values are the $|\lambda_i|$.
 \end{solution}
 
@@ -580,8 +591,6 @@ Finally, normality gives $A=WDW^*$. Write $D=\Theta|D|$ with $\Theta$ diagonal u
 \]
 Square roots give the two norm comparisons. Write $b_j$ for the columns of $B$. The product has columns $Ab_j$, so
 $\|AB\|_F^2=\sum_j\|Ab_j\|^2\le\|A\|^2\sum_j\|b_j\|^2=\|A\|^2\|B\|_F^2$. The middle step uses $\|Ab_j\|\le\|A\|\,\|b_j\|$ for each column separately.
-
-Check: a random $4\times5$ matrix of rank $3$ has $\|A\|=5.331$, $\|A\|_F=5.776$ and $\sqrt3\,\|A\|=9.234$, in the right order. With a random $5\times2$ matrix $B$, $\|AB\|_F=10.65$ and $\|A\|\,\|B\|_F=21.78$.
 \end{solution}
 
 \begin{solution}{linear:ex:pinv}
@@ -591,38 +600,35 @@ Check: a random $4\times5$ matrix of rank $3$ has $\|A\|=5.331$, $\|A\|_F=5.776$
 AA^+=\sum_{i\le r}u_iu_i^*,\qquad A^+A=\sum_{i\le r}v_iv_i^*.
 \]
 These are the projections onto $\operatorname{Im}A$ and $\operatorname{Im}A^*$, so they are Hermitian. The first projection fixes every column of $A$, giving $AA^+A=A$; the second fixes every column of $A^+$, giving $A^+AA^+=A^+$. These are the other two equations.
+
 For the matrix of ones, $A=2uu^{\mathsf T}$ with $u=(1,1)/\sqrt2$. Its single positive singular value is $2$, so $A^+=\tfrac12uu^{\mathsf T}=\tfrac14\begin{pmatrix}1&1\\1&1\end{pmatrix}$. Check: $AA^+=\tfrac14\begin{pmatrix}2&2\\2&2\end{pmatrix}=\tfrac12\begin{pmatrix}1&1\\1&1\end{pmatrix}$, which is symmetric and squares to itself, and $AA^+A=\tfrac12\begin{pmatrix}2&2\\2&2\end{pmatrix}=A$.
 \end{solution}
 
 \begin{solution}{linear:ex:penroseunique}
 \idea An orthogonal projection is determined by its image, or by its kernel.
-\writeup Suppose $X$ satisfies the four equations. Then $AX$ is Hermitian and $(AX)^2=AXAX=AX$. Its image lies in $\operatorname{Im}A$, and $AX$ fixes that whole image because $AXA=A$. So $AX$ is the orthogonal projection onto $\operatorname{Im}A$. Also $XA$ is Hermitian and idempotent. Its kernel is $\ker A$: one inclusion is clear, and $XAz=0$ implies $Az=AXAz=0$. So $XA$ is the projection onto $(\ker A)^\perp$.
+\writeup Suppose $X$ satisfies the four equations. Then $AX$ is Hermitian and $(AX)^2=AXAX=AX$. Its image lies in $\operatorname{Im}A$, and $AX$ fixes that whole image because $AXA=A$. So $AX$ is the orthogonal projection onto $\operatorname{Im}A$.
+
+Also $XA$ is Hermitian and idempotent. Its kernel is $\ker A$: one inclusion is clear, and $XAz=0$ implies $Az=AXAz=0$. So $XA$ is the projection onto $(\ker A)^\perp$.
+
 If $Y$ is another solution, these descriptions give $AX=AY$ and $XA=YA$. Therefore
 \[
 X=XAX=X(AY)=(XA)Y=(YA)Y=YAY=Y.
 \]
 Since $A^+$ satisfies the equations, it is the only solution. In the displayed chain, each step uses one equation: $X=XAX$, then $AX=AY$, then associativity, then $XA=YA$, then $Y=YAY$.
-
-Check: for a random $4\times3$ matrix of rank $2$, the numerical pseudoinverse satisfies all four equations to rounding, and $AA^+$ has eigenvalues $1,1,0,0$, as a projection onto a plane should.
 \end{solution}
 
 \begin{solution}{linear:ex:pcatoy}
 \idea Find a leading Gram eigenvector for PCA, and minimise a quadratic in one variable for regression.
-\writeup Both coordinate sums vanish, so the data are centred. Their Gram matrix is $G=\begin{pmatrix}10&6\\6&4\end{pmatrix}$, with trace $14$ and determinant $4$. Its eigenvalues are $7\pm3\sqrt5$. The vector $(6,3\sqrt5-3)$ belongs to the larger one, and its slope is $(\sqrt5-1)/2=1/\varphi$.
+\writeup Both coordinate sums vanish, so the data are centred. The entries of the Gram matrix $G=X^{\mathsf T}X$ are $\sum x_i^2=4+1+0+1+4=10$, $\sum x_iy_i=2+1+0+1+2=6$ and $\sum y_i^2=1+1+0+1+1=4$, so
+\[G=\begin{pmatrix}10&6\\6&4\end{pmatrix},\qquad\lambda^2-14\lambda+4=0,\qquad\lambda=7\pm3\sqrt5.\]
+For an eigenvector $(a,b)$ with the larger eigenvalue, the first row of $G-\lambda I$ reads $(10-\lambda)a+6b=0$, so the slope is $b/a=(\lambda-10)/6=(3\sqrt5-3)/6=(\sqrt5-1)/2=1/\varphi$.
+
 The regression error is $\sum_i(y_i-bx_i)^2=4-12b+10b^2$, smallest at $b=3/5$. So the perpendicular fit has slope $1/\varphi\approx0.618$, and the vertical fit has slope $0.6$ (Figure~\ref{fig:linear-ch06-svd-pca}). The first principal component keeps the variance fraction $(7+3\sqrt5)/14\approx0.979$.
-
-The entries of $G$ are $\sum x_i^2=4+1+0+1+4=10$, $\sum x_iy_i=2+1+0+1+2=6$ and $\sum y_i^2=1+1+0+1+1=4$. The eigenvalues solve $\lambda^2-14\lambda+4=0$, so $\lambda=7\pm\sqrt{45}=7\pm3\sqrt5$. For the eigenvector, the first row of $G-\lambda I$ reads $(10-\lambda)a+6b=0$, so $b/a=(\lambda-10)/6=(3\sqrt5-3)/6=(\sqrt5-1)/2$.
-
-Check: a numerical eigensolver gives eigenvalues $0.29180$ and $13.70820$, top eigenvector $\pm(0.85065,0.52573)$ of slope $0.618034$, and variance fraction $0.97916$.
 \end{solution}
 
 \begin{solution}{linear:ex:nearestorth}
 \idea Transpose the fitted orthogonal matrix after applying Procrustes with target $I$.
 \writeup If $A=U\Sigma V^{\mathsf T}$, then $A^{\mathsf T}=V\Sigma U^{\mathsf T}$. Procrustes, with the clouds $A$ and $I$, chooses $Q=VU^{\mathsf T}$ to minimise $\|QA-I\|_F$. Orthogonal invariance gives $\|QA-I\|_F=\|A-Q^{\mathsf T}\|_F$, so $W=UV^{\mathsf T}$ is nearest to $A$. Moreover $A-W=U(\Sigma-I)V^{\mathsf T}$, whose squared Frobenius norm is $\sum_i(\sigma_i-1)^2$. Every polar unitary factor arises from an SVD with a suitable choice on the zero singular subspaces, so the conclusion holds for the chosen $W$ even when $A$ is singular.
-
-The squared norm is a sum because $U$ and $V$ do not change Frobenius norms, and $\Sigma-I$ is diagonal with entries $\sigma_i-1$.
-
-Check: for a random real $3\times3$ matrix, $\|A-UV^{\mathsf T}\|_F^2=4.01064=\sum_i(\sigma_i-1)^2$. Among $2000$ random orthogonal matrices the smallest squared distance found was $4.196$, larger as it should be.
 \end{solution}
 
 \begin{solution}{linear:ex:nuclear}
@@ -633,17 +639,14 @@ Check: for a random real $3\times3$ matrix, $\|A-UV^{\mathsf T}\|_F^2=4.01064=\s
 \le\sum_i\sigma_i |(V^*QU)_{ii}|\le\sum_i\sigma_i.
 \]
 The choice $Q=VU^*$ attains equality. For arbitrary $B$, put $C=V^*BU$. Each $|c_{ii}|=|\langle Ce_i,e_i\rangle|$ is at most $\|C\|=\|B\|$ by Cauchy--Schwarz. The same trace calculation gives $|\operatorname{tr}(AB)|\le\sum_i\sigma_i\|B\|$. The equality case works because $V^*(VU^*)U=I$, so every diagonal entry in the middle line is $1$.
-
-Check: for a random real $3\times3$ matrix, $\sum_i\sigma_i=4.49695$ and $\operatorname{tr}(AVU^{\mathsf T})=4.49695$. For a random $B$, $|\operatorname{tr}(AB)|=1.980$, below $\|A\|_*\|B\|=11.80$.
 \end{solution}
 
 \begin{solution}{linear:ex:svinterlace}
 \idea Deleting an input coordinate deletes a row and a column of the Gram matrix.
 \writeup If column $j$ is removed, $B^*B$ is $A^*A$ with row and column $j$ removed. Theorem~\ref{linear:thm:interlacing} gives
 $\lambda_k(A^*A)\ge\lambda_k(B^*B)\ge\lambda_{k+1}(A^*A)$.
-All these numbers are non-negative. Their square roots are the singular values, padded by zero Gram eigenvalues when a matrix is wider than it is tall. Taking square roots proves the interlacing at every index, because $t\mapsto\sqrt t$ is increasing on $[0,\infty)$.
 
-Check: a random $5\times4$ matrix has singular values $3.315,1.789,0.878,0.284$. Deleting its second column leaves $2.568,1.710,0.689$, and $3.315\ge2.568\ge1.789\ge1.710\ge0.878\ge0.689\ge0.284$.
+All these numbers are non-negative. Their square roots are the singular values, padded by zero Gram eigenvalues when a matrix is wider than it is tall. Taking square roots proves the interlacing at every index, because $t\mapsto\sqrt t$ is increasing on $[0,\infty)$.
 \end{solution}
 
 \begin{solution}{linear:ex:svprod}
@@ -658,16 +661,13 @@ Apply Theorem~\ref{linear:thm:courantfischer} to these two Hermitian matrices. I
 \|(AB)^{-1}\|=\|B^{-1}A^{-1}\|\le\|B^{-1}\|\|A^{-1}\|.
 \]
 Multiplying gives the condition-number bound. Applying the first part to $B^*A^*$ also gives $\sigma_i(AB)\le\sigma_i(A)\|B\|$, because a matrix and its adjoint have the same singular values.
-
-Check: for random $3\times4$ and $4\times3$ matrices the singular values of $AB$ are $5.652,2.199,0.488$, and $\|A\|\sigma_i(B)$ gives $10.05,4.21,2.01$, larger at every index.
 \end{solution}
 
 \begin{solution}{linear:ex:normal2x2}
 \idea Both facts can be read from one Gram matrix.
 \writeup Independent columns give $n$ positive singular values. The matrix $A^*A=V(\Sigma^*\Sigma)V^*$ is positive definite with eigenvalues, and hence singular values, $\sigma_1^2,\ldots,\sigma_n^2$. Its condition number is $\sigma_1^2/\sigma_n^2=\kappa(A)^2$.
-For $A=QR$ with $Q^*Q=I$, compute $A^*A=R^*Q^*QR=R^*R$. The same Gram spectrum gives the same singular values, so $\kappa(R)=\kappa(A)$. For the matrix of the conditioning section, $\kappa(A)\approx4\times10^4$ and $\kappa(A^*A)\approx1.6\times10^9$: the normal equations throw away about four more digits.
 
-Check: a random $5\times3$ matrix has $\kappa(A)=4.378$. Numerically $\kappa(A^{\mathsf T}A)=19.165=4.378^2$, and the $R$ factor of its QR decomposition has $\kappa(R)=4.378$.
+For $A=QR$ with $Q^*Q=I$, compute $A^*A=R^*Q^*QR=R^*R$. So $A$ and $R$ have the same Gram matrix, and the same Gram spectrum gives the same singular values, so $\kappa(R)=\kappa(A)$. For the matrix of the conditioning section, $\kappa(A)\approx4\times10^4$ and $\kappa(A^*A)\approx1.6\times10^9$: the normal equations throw away about four more digits.
 \end{solution}
 
 \begin{solution}{linear:ex:matrixcompletion}
@@ -678,7 +678,12 @@ A=\begin{pmatrix}2&4&20/3\\3&6&10\\3/2&3&5\end{pmatrix}
 =\begin{pmatrix}1\\3/2\\3/4\end{pmatrix}\begin{pmatrix}2&4&20/3\end{pmatrix}.
 \]
 The displayed factorisation proves existence as well as uniqueness.
-In general, a non-zero row $i$ and column $j$ determine every entry by $a_{kl}=a_{kj}a_{il}/a_{ij}$. For the lower bound, make a bipartite graph with one vertex for each row and each column, and join them at observed positions. Suppose this graph is disconnected. Choose a connected component that contains a row and misses some column, or contains a column and misses some row; one exists because both kinds of vertices occur. Multiply its row factors by $t\ne0$ and its column factors by $t^{-1}$. Every observed product stays fixed, while a product joining the component to the missing vertex changes when $t\ne1$. So uniqueness needs a connected graph, and a connected graph on $m+n$ vertices has at least $m+n-1$ edges. Completion of higher rank from random samples needs further assumptions; Cand\`es and Recht in the sources prove a theorem of that kind.
+
+\emph{A row and a column suffice.} In general, a non-zero row $i$ and column $j$ determine every entry by $a_{kl}=a_{kj}a_{il}/a_{ij}$.
+
+\emph{Fewer than $m+n-1$ observations do not.} Make a bipartite graph with one vertex for each row and each column, and join them at observed positions. Suppose this graph is disconnected. Choose a connected component that contains a row and misses some column, or contains a column and misses some row; one exists because both kinds of vertices occur. Multiply its row factors by $t\ne0$ and its column factors by $t^{-1}$. Every observed product stays fixed, while a product joining the component to the missing vertex changes when $t\ne1$. So uniqueness needs a connected graph, and a connected graph on $m+n$ vertices has at least $m+n-1$ edges.
+
+Completion of higher rank from random samples needs further assumptions; Cand\`es and Recht in the sources prove a theorem of that kind.
 \end{solution}
 
 \begin{solution}{ex:v8c04a}
@@ -689,29 +694,22 @@ A^+=\begin{pmatrix}1/2&0\\0&1\\0&0\end{pmatrix},\quad
 AA^+=I_2,\quad A^+A=\operatorname{diag}(1,1,0).
 \]
 The equation $Ax=b$ reads $2x_1=4$, $x_2=3$. So all minimisers, with zero error, are $(2,3,t)$ for $t\in\mathbb K$. Their squared norms are $13+|t|^2$, and the unique shortest one is $A^+b=(2,3,0)$, of norm $\sqrt{13}$. The projection $AA^+=I_2$ says every $b$ is in the range, which is why the error is zero. The projection $A^+A$ kills the third coordinate, the kernel direction that the free parameter $t$ moves along.
-
-Check: a numerical pseudoinverse of $A$ returns $\begin{psmallmatrix}0.5&0\\0&1\\0&0\end{psmallmatrix}$, and a least squares solver returns $(2,3,0)$.
 \end{solution}
 
 \begin{solution}{ex:v8c04b}
 \idea The relative Frobenius error is the square root of the fraction of $\sum\sigma_i^2$ thrown away.
 \writeup The total is $64+16+4+1=85$. At rank one the discarded sum is $21$, and $21>85/16$, so the relative error $\sqrt{21/85}$ exceeds $1/4$. At rank two it is $5$, and $5<85/16$, so $\sqrt{5/85}=1/\sqrt{17}<1/4$. The smallest rank is two. Each singular triple of a $100\times80$ matrix stores $100+80+1=181$ numbers. Two triples use $362$ numbers instead of $8000$, about $4.5\%$ of the storage.
-
-Check: $\sqrt{21/85}=0.497$ is above $0.25$, and $\sqrt{5/85}=0.2425$ is below it.
 \end{solution}
 
 \begin{solution}{ex:v8c04c}
 \idea Put the data and its perturbation along opposite extreme singular directions.
-\writeup We have $x=(1,0)$ and $\delta x=(0,\varepsilon)$. So $\|\delta x\|/\|x\|=|\varepsilon|$, while $\|\delta b\|/\|b\|=|\varepsilon|/4$. Their ratio is $4=\kappa(A)$. The perturbation $E=\operatorname{diag}(0,-1)$ makes $A+E=\operatorname{diag}(4,0)$ singular and has norm $1$. No smaller perturbation works, because the distance to the singular matrices is $\sigma_2(A)=1$. Why is the bound attained? The vector $b$ points along the direction $A$ stretches most, and $\delta b$ along the direction it stretches least. Solving with $A$ divides $b$ by $4$ but $\delta b$ only by $1$.
-
-Check: with $\varepsilon=10^{-3}$, solving $Ax=(4,10^{-3})$ gives $(1,0.001)$, so the relative change in $x$ is $10^{-3}$ against $2.5\times10^{-4}$ in $b$, and a numerical condition number of $A$ is $4.0$.
+\writeup We have $x=(1,0)$ and $\delta x=(0,\varepsilon)$. So $\|\delta x\|/\|x\|=|\varepsilon|$, while $\|\delta b\|/\|b\|=|\varepsilon|/4$. Their ratio is $4=\kappa(A)$. The perturbation $E=\operatorname{diag}(0,-1)$ makes $A+E=\operatorname{diag}(4,0)$ singular and has norm $1$. No smaller perturbation works, because the distance to the singular matrices is $\sigma_2(A)=1$. 
+The bound is attained because $b$ points along the direction $A$ stretches most, and $\delta b$ along the direction it stretches least. Solving with $A$ divides the first by $4$ and the second only by $1$.
 \end{solution}
 
 \begin{solution}{ex:v8c04d}
 \idea Maximise the total squared projection onto the line.
 \writeup The Gram matrix of the four rows is $\operatorname{diag}(8,2)$, and the total squared length is $10$. A unit direction $w=(\cos\theta,\sin\theta)$ captures $8\cos^2\theta+2\sin^2\theta=2+6\cos^2\theta$. Its maximum is $8$, reached exactly when $\sin\theta=0$. So the only best line is the $x$-axis. Its residual sum of squares is $10-8=2$, and it explains the fraction $8/10=4/5$ of the variance. The two unit vectors $e_1$ and $-e_1$ describe the same line. You can also see the residual directly: projecting onto the $x$-axis misses only the $y$-coordinates, and $0^2+0^2+1^2+(-1)^2=2$.
-
-Check: a numerical singular value decomposition of the $4\times2$ data matrix gives squared singular values $8$ and $2$, with top right singular vector $\pm(1,0)$.
 \end{solution}
 
 \begin{solution}{linear-ch06-svd:ex:rankone}
@@ -720,7 +718,7 @@ Check: a numerical singular value decomposition of the $4\times2$ data matrix gi
 \[A^+=\frac1{\|x\|\|y\|}v_1u_1^*=\frac{yx^*}{\|x\|^2\|y\|^2}.\]
 For $x=(1,2,2)$ and $y=(3,4)$, $\|x\|=3$ and $\|y\|=5$, so $\sigma_1=15$ and
 \[A^+=\frac1{225}\begin{pmatrix}3&6&6\\4&8&8\end{pmatrix}.\]
-Check: $AA^+=xx^*/\|x\|^2$, the projection onto the line through $x$, as Exercise~\ref{linear:ex:pinv} predicts.
+Multiplying gives $AA^+=xx^*/\|x\|^2$, the projection onto the line through $x$, as Exercise~\ref{linear:ex:pinv} predicts.
 \end{solution}
 
 \begin{solution}{linear-ch06-svd:ex:shear}

@@ -69,11 +69,12 @@ class TestVolume2ArithmeticSanity(unittest.TestCase):
             r"\end{solution}", 1
         )[0]
         self.assertIn(r"\emph{all}", exercise)
-        roots = [x for x in range(125) if (x * x + 1) % 125 == 0]
-        self.assertEqual(roots, [57, 68])
-        self.assertIn(r"\{57,68\}", solution)
-        for root_mod5 in (2, 3):
-            lifts = [x for x in roots if x % 5 == root_mod5]
+        self.assertIn(r"x^2\equiv2\pmod{343}", exercise)
+        roots = [x for x in range(343) if (x * x - 2) % 343 == 0]
+        self.assertEqual(roots, [108, 235])
+        self.assertIn(r"\{108,235\}", solution)
+        for root_mod7 in (3, 4):
+            lifts = [x for x in roots if x % 7 == root_mod7]
             self.assertEqual(len(lifts), 1)
 
     def test_two_square_criterion_and_jacobi_counts(self):

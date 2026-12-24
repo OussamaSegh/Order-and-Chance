@@ -5,13 +5,15 @@ How many ways can every guest receive the wrong hat?\\
 The difficulty is to count overlapping restrictions exactly once.
 \end{center}
 
-Chapter~\ref{ch:sums} counted by adding, and it ended by asking for a count that its sums do not give. The binomial coefficient counts the subsets of an $n$-element set. A hat check asks for something thinner: the permutations in which nobody receives their own hat. List the arrangements in which guest~$1$ gets their own hat, then those in which guest~$2$ gets theirs. Some arrangements appear on both lists. Count each arrangement in the union once, then subtract the size of the union from the total.
+Guests $1,2,\dots,n$ leave their hats at the door, and at the end of the evening each is handed one of the $n$ hats. A way of handing them back is called a \emph{permutation} of $1,\dots,n$. It is a \emph{derangement} when nobody receives their own hat, and we want to count the derangements.
 
-Three guests are enough to see the problem. Write a permutation as the word whose $i$th letter is the hat received by guest~$i$. There are $3!=6$ words.
+Three guests are enough to see the difficulty. Write a permutation as the word whose $i$th letter is the hat received by guest~$i$. There are $3!=6$ words.
 \[
 123,\quad 132,\quad 213,\quad 321,\quad 231,\quad 312.
 \]
-In $123$ every guest is fixed. In $132$ guest~$1$ is fixed, in $213$ guest~$3$ is fixed, and in $321$ guest~$2$ is fixed. The words $231$ and $312$ fix nobody. So exactly two of the six arrangements are derangements. Figure~\ref{fig:hats} is that list. Six arrangements are not a formula. The rest of the chapter builds the rules that still work for $n$ guests.
+In $123$ everyone gets their own hat. In $132$ guest~$1$ does, in $213$ guest~$3$, and in $321$ guest~$2$. The words $231$ and $312$ are the only derangements, as Figure~\ref{fig:hats} shows.
+
+For larger $n$ we cannot list everything. It is easy to count the words in which guest~$1$ gets the right hat, and equally easy for guest~$2$, or for any other guest. But we cannot simply add these numbers and subtract from $n!$, because a word such as $123$ is on several of the lists and would be counted several times. Counting overlapping lists correctly is the main new skill of this chapter.
 
 \begin{figure}[ht]
 \centering
@@ -20,42 +22,45 @@ In $123$ every guest is fixed. In $132$ guest~$1$ is fixed, in $213$ guest~$3$ i
 \label{fig:hats}
 \end{figure}
 
-The same question is old, and it was asked about cards before it was asked about hats. In the \emph{Essay d'analyse sur les jeux de hazard} (1708), Pierre R\'emond de Montmort has a dealer turn thirteen cards while calling ``one'', ``two'', and so on up to ``thirteen''. The dealer wins if some card meets the number being called. The count of the shuffles in which no card meets its call is the \emph{probl\`eme des rencontres}. The second edition, of $1713$, prints the letters he exchanged with Nicolaus Bernoulli on that problem. Bernoulli is Nicolaus~I, the nephew of Jacob Bernoulli, not Daniel.
+The question was asked about cards before it was asked about hats. In the \emph{Essay d'analyse sur les jeux de hazard} (1708), Pierre R\'emond de Montmort has a dealer turn thirteen cards while calling ``one'', ``two'', and so on up to ``thirteen''. The dealer wins if some card meets the number being called. The count of the shuffles in which no card meets its call is the \emph{probl\`eme des rencontres}. The second edition, of $1713$, prints the letters he exchanged with Nicolaus Bernoulli on that problem. Bernoulli is Nicolaus~I, the nephew of Jacob Bernoulli, not Daniel.
 
-Euler took up the same game without knowing their solution. In a memoir printed in $1753$ he supposes two players, A and B, each holding a pack of numbered cards. A wins if both draw the same number on the same turn. B wins if the whole pack is drawn and no number meets itself. For a pack of four cards he lists all $24$ orders. In $15$ of them A wins. The other $9$ are the derangements. The same memoir already reaches that split from the finite alternating sum $1-\frac1{2!}+\frac1{3!}-\frac1{4!}=\frac{15}{24}$, so the complementary count is $\frac9{24}$. The formula below is that count for every $n$, and it recovers $D_4=9$. Figure~\ref{fig:hats} is the same game with three hats instead of a pack of four cards: $2$ derangements out of $6$.
+Euler took up the same game without knowing their solution. In a memoir printed in $1753$ he supposes two players, A and B, each holding a pack of numbered cards. A wins if at some turn both draw the same number. B wins if the whole pack is drawn and this never happens. For a pack of four cards he lists all $24$ orders. In $15$ of them A wins, and the other $9$ are the derangements. We shall find the same $9$, and a formula for every $n$.
 
 \portraits{montmort}{Pierre R\'emond de Montmort (1678--1719). Portrait by Alexis-Simon Belle, about 1715. Public domain, via Wikimedia Commons.}{euler}{Leonhard Euler (1707--1783). Portrait by Jakob Emanuel Handmann, 1753, Kunstmuseum Basel. Public domain, via Wikimedia Commons.}
 
-Counting two derangements out of six, and later $D_n$ out of $n!$, is the order in this problem. Give every arrangement the same weight, and the ratio $D_n/n!$ is a chance. The words \emph{probability} and \emph{sequence} arrive later in this volume. The count comes first.
-
 \section{Counting, from scratch}
 
-A counting argument has to name its objects, and it has to say why each object is counted once. Most of that work happens before any factorial is written.
+Three rules do almost all the work. You have used them since primary school, but it helps to say exactly when each one applies.
 
 \begin{definitionx}[the three rules of counting]
-For a finite set $A$, write $|A|$ for the number of elements of $A$. The same bars meant absolute value in the previous chapters. Here the thing inside the bars is a set. For finite sets, $|A\cup B|=|A|+|B|$ when $A\cap B=\emptyset$. This is the \emph{sum rule}\label{idx:sum-rule-and-product-rule}.
-$|A\times B|=|A|\,|B|$. This is the \emph{product rule}. It extends to a choice made in $k$ stages, with $n_1,\dots,n_k$ options at the stages, even when the list of options depends on earlier choices, provided the \emph{number} of options does not. Finally $|A|=|B|$ whenever there is a bijection $A\to B$. This is the \emph{bijection rule}.
-Almost every count in this chapter is one of these three. The usual mistake is to count an object twice. The cure is to check that the stages of a product-rule count determine the object, and are determined by it.
+For a finite set $A$, write $|A|$ for the number of elements of $A$. (Around a number, the same bars mean absolute value.) Let $A$ and $B$ be finite sets.
+\begin{itemize}
+\item \emph{Sum rule}\label{idx:sum-rule-and-product-rule}: if $A\cap B=\varnothing$, then $|A\cup B|=|A|+|B|$.
+\item \emph{Product rule}: $|A\times B|=|A|\,|B|$. More generally, if an object is built in $k$ stages, with $n_1$ options at the first stage, $n_2$ at the second, and so on, then there are $n_1n_2\cdots n_k$ objects. The options at a stage may depend on the earlier choices, but their \emph{number} may not.
+\item \emph{Bijection rule}: if there is a bijection $A\to B$, then $|A|=|B|$.
+\end{itemize}
 \end{definitionx}
 
-Each rule is a small bijection in disguise. For the sum rule, list the elements of the disjoint sets one list after the other. No element is repeated, and none is omitted, because an element of the union lies in exactly one of the sets. For the product rule, group the pairs in $A\times B$ by their first coordinate. There are $|A|$ groups, they are disjoint, and each group has $|B|$ pairs, so the product rule is the sum rule applied $|A|$ times. Repeating the same grouping gives the stage-by-stage form. A bijection carries a list of one set onto a list of the other, so the lengths agree.
+The product rule is the sum rule used several times. Group the pairs in $A\times B$ by their first coordinate, and you have $|A|$ separate groups of $|B|$ pairs each. The usual mistake with it is to count an object twice. So check that every object can be built in the chosen stages in exactly one way.
 
-Here is the complement, on a set small enough to say what was avoided. How many five-letter words on a $26$-letter alphabet contain at least one vowel? A direct count splits into words with one vowel, two vowels, and so on. The complement does not. There are $26^5$ words in all, and $21^5$ words that use only the $21$ consonants. The difference is the count we want. The powers are short to recompute: $26^2=676$ and $676^2=456{,}976$, so $26^5=456{,}976\cdot 26=11{,}881{,}376$. Likewise $21^2=441$ and $441^2=194{,}481$, so $21^5=194{,}481\cdot 21=4{,}084{,}101$. Therefore
+Often it is easier to count what you do not want. How many five-letter words on a $26$-letter alphabet contain at least one vowel, if the vowels are $a,e,i,o,u$? A direct count splits into words with one vowel, with two vowels, and so on. But there are $26^5$ words in all, and $21^5$ of them use only the $21$ consonants. The difference is
 \[
 26^5-21^5=11{,}881{,}376-4{,}084{,}101=7{,}797{,}275.
 \]
 
-Subtraction handled the vowels. The next two counts match the objects with a set whose size is already known. How many ways are there to seat $n$ people at a round table, if two seatings are the same whenever one is a rotation of the other? For $n=3$, label the people $A,B,C$. The clockwise orders are $ABC$ and $ACB$. A rotation of $ABC$ is still $ABC$, so there are $2$ seatings. The same count is $3!/3=2$, or $(3-1)!=2$. For $n=8$ the same reasoning gives $8!/8=7!=5040$. One proof of the division: the $8!$ linear seatings fall into groups of $8$ rotations, and the groups are the round seatings. Another proof: fix one person's place, which kills the rotational symmetry, and arrange the other $7$ people in the remaining seats in $7!$ ways. The two answers agree. A seating and its mirror image count as two seatings.
+Dividing is useful too, when every object has been counted the same number of times. In how many ways can $8$ people sit at a round table, if two seatings are the same whenever one is a rotation of the other? If the chairs were numbered there would be $8!$ seatings. Each round seating comes from $8$ of these, one for each rotation, so the answer is $8!/8=7!=5040$. You can also see the $7!$ directly: let one person sit down anywhere, and arrange the other seven in the chairs that remain. In the same way, $n$ people can sit in $(n-1)!$ ways. (A seating and its mirror image count as different.)
 
-How many diagonals has a convex $n$-gon? A diagonal joins two vertices and is not a side. There are $\binom n2$ pairs of vertices and $n$ sides, so the count is $\binom n2-n$. For a square, $n=4$ and $\binom42-4=2$, the two diagonals you can draw. In general
+How many diagonals has a convex $n$-gon? A diagonal joins two vertices and is not a side. There are $\binom n2$ pairs of vertices and $n$ sides, so the count is $\binom n2-n$. In factored form,
 \[
 \binom n2-n=\frac{n(n-1)}{2}-n=\frac{n(n-3)}{2}.
 \]
-A pentagon has $5\cdot 2/2=5$ diagonals.
+A square has $4\cdot1/2=2$ diagonals and a pentagon has $5\cdot 2/2=5$, as you can check by drawing.
 
-One more split into cases. The workshop uses it again. Let $f_n$ be the number of subsets of $\{1,\dots,n\}$ that contain no two consecutive integers. The empty subset is allowed. It is one subset, and the condition does not reject it. For $n=1$ the subsets are $\emptyset$ and $\{1\}$, so $f_1=2$. For $n=2$ they are $\emptyset$, $\{1\}$ and $\{2\}$, so $f_2=3$. The pair $\{1,2\}$ is forbidden.
+Finally, a count by cases, which leads to a famous sequence. Let $f_n$ be the number of subsets of $\{1,\dots,n\}$ that contain no two consecutive integers. The empty subset is allowed. For $n=1$ the subsets are $\emptyset$ and $\{1\}$, so $f_1=2$. For $n=2$ they are $\emptyset$, $\{1\}$ and $\{2\}$, so $f_2=3$. The pair $\{1,2\}$ is forbidden.
 
-Now take $n\ge 3$. A good subset either avoids $n$, or it contains $n$. If it avoids $n$, it is a good subset of $\{1,\dots,n-1\}$, and there are $f_{n-1}$ of those. If it contains $n$, it cannot contain $n-1$, so the rest is a good subset of $\{1,\dots,n-2\}$, and there are $f_{n-2}$ of those. The two cases are disjoint, and every good subset falls into one of them. Thus $f_n=f_{n-1}+f_{n-2}$. The next value is $f_3=3+2=5$. The five subsets of $\{1,2,3\}$ are $\emptyset$, $\{1\}$, $\{2\}$, $\{3\}$ and $\{1,3\}$. The Fibonacci numbers of Exercise~\ref{ex:fibgcd} obey the same recurrence, with $F_0=0$, $F_1=1$, $F_2=1$, $F_3=2$ and $F_4=3$. The workshop matches the two sequences and finds a closed form.
+Now take $n\ge 3$. A good subset either avoids $n$, or it contains $n$. If it avoids $n$, it is a good subset of $\{1,\dots,n-1\}$, and there are $f_{n-1}$ of those. If it contains $n$, it cannot contain $n-1$, so the rest is a good subset of $\{1,\dots,n-2\}$, and there are $f_{n-2}$ of those. The two cases are disjoint, and every good subset falls into one of them. Thus $f_n=f_{n-1}+f_{n-2}$. The next value is $f_3=3+2=5$, for the subsets $\varnothing$, $\{1\}$, $\{2\}$, $\{3\}$ and $\{1,3\}$. This is the recurrence of the Fibonacci numbers in Exercise~\ref{ex:fibgcd}, and the workshop at the end of the chapter follows it up.
+
+Most of the counting in this book uses a handful of standard answers, which the next proposition collects. A \emph{permutation} of a set $E$ is a bijection $E\to E$, and a \emph{multiset} is a selection in which an element may be taken several times and the order does not matter, like three scoops of ice cream chosen from five flavours.
 
 \begin{proposition}[basic counts]\label{prop:counts}
 Let $|E|=n\ge1$ and $|F|=k\ge0$.
@@ -66,18 +71,26 @@ Let $|E|=n\ge1$ and $|F|=k\ge0$.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-\emph{Maps, injections and permutations.} Enumerate $F=\{f_1,\dots,f_k\}$. A map chooses an image in $E$ for each $f_i$, and the choices are independent, so there are $n$ options at each of the $k$ stages. The product rule gives $n^k$. For $k=0$ the product of no factors is $1$: there is one map from the empty set to $E$, the empty function. An injection must choose distinct images. There are $n$ choices for the image of $f_1$, then $n-1$ remaining choices for $f_2$, and so on, down to $n-k+1$ choices for $f_k$, provided $k\le n$. The product is
+\emph{Maps.} To build a map $F\to E$, choose an image for each of the $k$ elements of $F$ in turn. There are $n$ options each time, so the product rule gives $n^k$. (For $k=0$ there is one map, the empty one, and $n^0=1$.)
+
+\emph{Injections.} Now the images must be different. There are $n$ options for the first element, $n-1$ for the second, and so on, down to $n-k+1$ for the last. If $k\le n$ the product is
 \[
 n(n-1)\cdots(n-k+1)=\frac{n!}{(n-k)!}.
 \]
-Chapter~\ref{ch:sums} records $0!=1$, so the case $k=0$ is $n!/n!=1$, the one empty injection. If $k>n$, the choices run out: after $n$ distinct images have been chosen, the next element has nowhere left to go, so there are no injections. A permutation of $E$ is a bijection $E\to E$. For $k=n$ the injection count is the product $n(n-1)\cdots 1=n!$. Every such injection uses every element of $E$, so it is surjective, and therefore a bijection. There are $n!$ permutations.
+If $k>n$, we run out of images after $n$ steps, and there is no injection.
 
-\emph{Subsets and multisets.} The subset count is Proposition~\ref{prop:binom} in Chapter~\ref{ch:sums}. For multisets, let $E=\{e_1,\dots,e_n\}$. A multiset of size $k$ is a choice of multiplicities $m_1+\dots+m_n=k$ with each $m_i\in\N$. Encode it as a word of $k$ stars and $n-1$ bars: $m_1$ stars, a bar, $m_2$ stars, a bar, and so on, ending with $m_n$ stars. A bar may stand next to another bar, and that encodes a zero multiplicity. This is a bijection between the multisets and the words of length $n+k-1$ with exactly $k$ stars. Such a word is determined by the set of positions of its stars, a $k$-element subset of $\{1,\dots,n+k-1\}$. There are $\binom{n+k-1}k$ of them.
+\emph{Permutations.} Take $F=E$ and $k=n$. An injection $E\to E$ takes $n$ different values, so it takes every value and is a bijection. Hence the permutations are the injections, and there are $n!/0!=n!$ of them.
 
-\emph{Pigeonhole.} Let $c=\lceil m/n\rceil$. Then $c-1<m/n$. Indeed $c$ is an integer, $c\ge m/n$, and $c-1$ is a strictly smaller integer, so $c-1$ cannot be $\ge m/n$: otherwise $c$ would not be the least integer with that property. If every box held at most $c-1$ objects, the total number of objects would be at most $n(c-1)$. Since $c-1<m/n$ and $n>0$, that total is strictly less than $m$. So the supposition is false, and some box holds at least $c$ objects.
+\emph{Subsets and multisets.} The number of $k$-element subsets is $\binom nk$ by definition. For multisets, number the elements of $E$ from $1$ to $n$, and let $m_i$ be the number of times element $i$ is taken, so that $m_1+\dots+m_n=k$. Draw $m_1$ stars, then a bar, then $m_2$ stars, then a bar, and so on, ending with $m_n$ stars. This is a row of $k$ stars and $n-1$ bars. For three scoops from five flavours, the row
+\[
+\star\star\,|\,|\,\star\,|\,|
+\]
+means two scoops of the first flavour and one of the third. Every row can be read back as a multiset, so this is a bijection. A row has $n+k-1$ places, and it is fixed when we choose which $k$ of them hold stars. There are $\binom{n+k-1}k$ ways to do so.
+
+\emph{Pigeonhole.} Let $c=\lceil m/n\rceil$. Since $c$ is the least integer that is at least $m/n$, we have $c-1<m/n$. If every box held at most $c-1$ objects, there would be at most $n(c-1)<m$ objects, which is false. So some box holds at least $c$ objects.
 \end{proof}
 
-Check the three parts on sets you can list. Take $n=2$ and $k=2$. There are $2^2=4$ maps from a $2$-element set to a $2$-element set, $2!/(2-2)! = 2$ injections, and $2!=2$ permutations. The $2$-element subsets of a $4$-element set number $\binom42=6$. The multisets of size $2$ on $\{a,b\}$ are $\{a,a\}$, $\{a,b\}$ and $\{b,b\}$, three of them, and $\binom{2+2-1}{2}=3$. The three words are two stars then a bar, a star then a bar then a star, and a bar then two stars. For the pigeonhole principle, put $5$ books on $3$ shelves. Then $\lceil 5/3\rceil=2$, so some shelf holds at least two books. If every shelf held at most one, there would be at most $3$ books. Figure~\ref{fig:pigeon} is one such placement: the shelf counts are $2$, $2$ and $1$. Give every book its own shelf and the principle falls silent. It speaks only when there is a shortage of shelves.
+For the ice cream, $n=5$ and $k=3$, and there are $\binom73=35$ orders. For the pigeonhole principle, put $5$ books on $3$ shelves. Then $\lceil 5/3\rceil=2$, so some shelf holds at least two books, as in Figure~\ref{fig:pigeon}. If you have as many shelves as books, the principle tells you nothing.
 
 \begin{figure}[ht]
 \centering
@@ -86,25 +99,25 @@ Check the three parts on sets you can list. Take $n=2$ and $k=2$. There are $2^2
 \label{fig:pigeon}
 \end{figure}
 
-The same shortage, with nothing but integers, gives a complete argument you can check by hand. Take $n+1$ integers and $n$ possible remainders on division by $n$, namely $0,1,\dots,n-1$. Those remainders are the boxes. By the pigeonhole principle, two of the integers have the same remainder. Their difference is divisible by $n$. For a check, take $n=4$ and the five integers $3,6,8,11,14$. The remainders are $3,2,0,3,2$. The pair $3$ and $11$ shares the remainder $3$, and $11-3=8$, which is divisible by $4$. The principle did not say which pair. It said that some pair exists.
+The skill lies in choosing the boxes. For instance, \emph{among any $n+1$ integers there are two whose difference is divisible by $n$}. Take as boxes the $n$ possible remainders $0,1,\dots,n-1$ on division by $n$. Two of the $n+1$ integers fall in the same box, so they have the same remainder, and their difference is a multiple of $n$. Try it with $n=4$ and $3,6,8,11,14$. The remainders are $3,2,0,3,2$, and indeed $11-3=8$. The principle does not tell you which pair will work. It only promises that there is one.
 
 \portrait{dirichlet}{Peter Gustav Lejeune Dirichlet (1805--1859). Anonymous portrait, before 1859. Public domain, via Wikimedia Commons.}
 
-In $1842$ Dirichlet used this kind of shortage to prove a theorem about real numbers: if $\alpha$ is irrational, then infinitely many rationals $p/q$, with $q>0$, satisfy $\bigl|\alpha-p/q\bigr|<1/q^2$. The argument puts the fractional parts of $0,\alpha,2\alpha,\dots,N\alpha$, which are $N+1$ real numbers, into $N$ equal intervals. A fractional part is a real number minus its floor. The floor of a general real number is defined only in Chapter~\ref{ch:sequences}, so this chapter keeps to the integer form above. The $1842$ paper does not give the principle a name. The integer argument above uses the division algorithm of Chapter~\ref{ch:sums}. Exercises~\ref{ex:pigeon} and~\ref{ex:erdos} turn on the choice of boxes.
+In $1842$ Dirichlet used this kind of shortage to prove a theorem about real numbers: if $\alpha$ is irrational, then infinitely many rationals $p/q$, with $q>0$, satisfy $\bigl|\alpha-p/q\bigr|<1/q^2$. The $N+1$ objects are the parts after the decimal point of $0,\alpha,2\alpha,\dots,N\alpha$, and the $N$ boxes are $N$ equal pieces of the interval from $0$ to $1$. Two of the numbers fall in the same piece, and their difference gives the fraction. Exercises~\ref{ex:pigeon} and~\ref{ex:erdos} also turn on a good choice of boxes.
 
-The counts in the proposition are exact when each object meets the condition in one way. The hat check is the opposite situation. Several guests can receive their own hats in the same arrangement. Adding the sizes of the lists counts that arrangement several times.
+None of these rules counts the hats yet. The sum rule needs lists that do not overlap, and ours do.
 
 \section{Inclusion--exclusion}
 
-Begin with a union of two sets, and write every element down. Among the integers $1,\dots,10$, let $A$ be the multiples of $2$ and $B$ the multiples of $3$. Then
+Begin with two overlapping sets. Among the integers $1,\dots,10$, let $A$ be the multiples of $2$ and $B$ the multiples of $3$. Then
 \[
 A=\{2,4,6,8,10\},\qquad B=\{3,6,9\},\qquad A\cap B=\{6\}.
 \]
-So $|A|=5$, $|B|=3$ and $|A\cap B|=1$. The union is $\{2,3,4,6,8,9,10\}$, which has $7$ elements. The sum $|A|+|B|=8$ is one too large, because $6$ was listed in both sets. Subtracting the overlap once repairs it:
+The union is $\{2,3,4,6,8,9,10\}$, which has $7$ elements. The sum $|A|+|B|=8$ is one too large, because $6$ was counted in both sets. Subtracting the overlap once repairs it:
 \[
 |A\cup B|=|A|+|B|-|A\cap B|=5+3-1=7.
 \]
-Figure~\ref{fig:twosets} is the same arithmetic as a picture. Four numbers lie in the circle of $2$ only, two lie in the circle of $3$ only, and $6$ lies in both. The number $6$ is the whole difficulty. A bill that charges once for each circle charges $6$ twice.
+Figure~\ref{fig:twosets} draws the two sets. With three sets, one correction is not enough.
 
 \begin{figure}[ht]
 \centering
@@ -113,56 +126,43 @@ Figure~\ref{fig:twosets} is the same arithmetic as a picture. Four numbers lie i
 \label{fig:twosets}
 \end{figure}
 
-Try the same correction on the multiples of $2$, $3$ and $5$ up to $100$. The signs are what the theorem has to explain.
 
 \begin{think}
 How many integers in $\{1,\dots,100\}$ are divisible by $2$, $3$ or $5$? Adding $50+33+20$ counts some numbers twice or three times. Correct the count step by step, and watch the pattern of signs appear.
 \end{think}
 
-Here is the correction, before the general proof. There are $\lfloor 100/2\rfloor=50$ multiples of $2$, $\lfloor 100/3\rfloor=33$ multiples of $3$, and $\lfloor 100/5\rfloor=20$ multiples of $5$. Their sum is $103$. A number divisible by two of the three primes was counted twice. There are $\lfloor 100/6\rfloor=16$ multiples of $6$, $\lfloor 100/10\rfloor=10$ multiples of $10$, and $\lfloor 100/15\rfloor=6$ multiples of $15$. Subtract those:
+There are $\lfloor 100/2\rfloor=50$ multiples of $2$, $\lfloor 100/3\rfloor=33$ multiples of $3$, and $\lfloor 100/5\rfloor=20$ multiples of $5$. Their sum is $103$. A number divisible by two of the three primes was counted at least twice, so we subtract the overlaps. There are $\lfloor 100/6\rfloor=16$ multiples of $6$, $\lfloor 100/10\rfloor=10$ multiples of $10$, and $\lfloor 100/15\rfloor=6$ multiples of $15$, and
 \[
 103-16-10-6=71.
 \]
-A multiple of $30$ was counted three times in the first sum, and then subtracted three times, once for each pair. It has disappeared from the running total. There are $\lfloor 100/30\rfloor=3$ such numbers, namely $30$, $60$ and $90$. Add them back:
-\[
-71+3=74.
-\]
-The signed sum is $50+33+20-16-10-6+3=74$. The signs are $+$, $+$, $+$, then $-$, $-$, $-$, then $+$. Watch one integer through those signs, before the general statement. The number $6$ is divisible by $2$ and by $3$, and not by $5$. It is counted in the $50$ and in the $33$, and subtracted in the $16$ multiples of $6$. It is not among the multiples of $10$, of $15$, or of $30$. Its contribution is $+1+1-1=1$. The number $30$ is divisible by all three primes. It is counted three times, subtracted three times, and added once: $+3-3+1=1$. An integer divisible by none of them, such as $7$, is counted $0$ times. The signed sum is trying to count each integer in the union once, and to count the others not at all. The theorem says that the signs which do this for $2$, $3$ and $5$ do it for any finite list of sets.
+A multiple of $30$ was counted three times in the first sum, and then subtracted three times, once for each pair, so it has disappeared from the running total. There are $\lfloor 100/30\rfloor=3$ such numbers, namely $30$, $60$ and $90$, and we add them back. The answer is $71+3=74$.
+
+The complete sum is $50+33+20-16-10-6+3$: add the single sets, subtract the pairs, add the triple. To see why this is right, follow one integer through it. The number $6$ is counted among the $50$ and among the $33$, and it is subtracted once, with the multiples of $6$. In total it counts $1+1-1=1$. The number $30$ is counted three times, subtracted three times and added once, which makes $3-3+1=1$. The number $4$ is simply counted once. Every integer in the union contributes exactly $1$, however many of the sets it belongs to. The next theorem says that this always happens.
 
 \begin{theorem}[inclusion--exclusion]\label{thm:incexc}
-For finite sets $A_1,\dots,A_n$, writing $A_I=\bigcap_{i\in I}A_i$,
+Let $A_1,\dots,A_n$ be finite sets. For a nonempty set $I\subseteq\{1,\dots,n\}$ of indices, write $A_I=\bigcap_{i\in I}A_i$ for the set of elements that lie in every $A_i$ with $i\in I$. Then
 \[
 \left|A_1\cup\dots\cup A_n\right|=\sum_{k=1}^n(-1)^{k+1}\sum_{|I|=k}|A_I|.
 \]
 \end{theorem}
 \begin{proof}
-The proof counts one element at a time, then adds. The binomial theorem of Chapter~\ref{ch:sums} supplies the cancellation.
+We follow one element at a time, as we did with $6$ and $30$, and show that the right side counts it exactly once.
 
-\emph{One element.} Let $U=A_1\cup\dots\cup A_n$, and fix $x\in U$. Let $r$ be the number of sets $A_i$ that contain $x$. Then $r\ge 1$. On the right-hand side of the formula, $x$ is counted once for every nonempty index set $I$ such that $x\in A_I$. That happens precisely when every index in $I$ is one of the $r$ sets that contain $x$. For each $k$ with $1\le k\le r$, the number of such $I$ of size $k$ is $\binom rk$. For $k>r$ there are none. The sign in front of the terms of size $k$ is $(-1)^{k+1}$. So $x$ contributes
+\emph{How often is $x$ counted?} Let $x$ be an element of the union, and let $r\ge1$ be the number of sets $A_i$ that contain $x$. On the right side, $x$ is counted in $|A_I|$ exactly when every index in $I$ belongs to one of those $r$ sets. There are $\binom rk$ such sets $I$ of size $k$, and each comes with the sign $(-1)^{k+1}$. So $x$ contributes
 \[
-\sum_{k=1}^r(-1)^{k+1}\binom rk.
+\binom r1-\binom r2+\binom r3-\dots+(-1)^{r+1}\binom rr.
 \]
 
-\emph{The cancellation.} Chapter~\ref{ch:sums} records that $\sum_{k=0}^r(-1)^k\binom rk=0$ when $r\ge 1$. Proposition~\ref{prop:binom} expands $(x+y)^r=\sum_k\binom rk x^k y^{r-k}$, so the sum here is $\bigl((-1)+1\bigr)^r=(1-1)^r=0$. The same value is $(1+(-1))^r$. The $k=0$ term is $1$. Therefore
+\emph{The contribution is $1$.} By the binomial theorem,
 \[
-\sum_{k=1}^r(-1)^k\binom rk=-1,
+0=(1-1)^r=\sum_{k=0}^r(-1)^k\binom rk=1-\binom r1+\binom r2-\dots+(-1)^r\binom rr.
 \]
-and multiplying by $-1$ gives
-\[
-\sum_{k=1}^r(-1)^{k+1}\binom rk=1.
-\]
-Check the first three values, which are the contributions already computed for a single set, for the number $6$, and for the number $30$. For $r=1$ the sum is $1$. For $r=2$ it is $\binom21-\binom22=2-1=1$. For $r=3$ it is $\binom31-\binom32+\binom33=3-3+1=1$.
+Move everything except the first $1$ to the other side. The result is that the contribution of $x$ equals $1$.
 
-\emph{The sum.} Every $x\in U$ contributes $1$. An element outside $U$ lies in no intersection $A_I$, so it contributes nothing. Adding over $x\in U$ makes the right-hand side equal to $|U|$.
-
-\emph{The same count as a function.} Write $\mathbf 1_A(x)=1$ if $x\in A$ and $\mathbf 1_A(x)=0$ otherwise. For $x\in U$ at least one factor $1-\mathbf 1_{A_i}(x)$ is zero, so
-\[
-1-\prod_{i=1}^n\bigl(1-\mathbf 1_{A_i}(x)\bigr)=1.
-\]
-The product expands as $\sum_I(-1)^{|I|}\mathbf 1_{A_I}(x)$, where the empty term is $1$. Subtracting from $1$ leaves $\sum_{\emptyset\neq I}(-1)^{|I|+1}\mathbf 1_{A_I}(x)$. Adding the values over $x\in U$ is the count already made. Chapter~\ref{ch:probability} will put weights on those values. The unweighted sum is the theorem.
+\emph{The total.} An element outside the union lies in no $A_I$ and contributes $0$. So the right side is the sum of a $1$ for each element of the union, which is $|A_1\cup\dots\cup A_n|$.
 \end{proof}
 
-For $n=2$ the theorem is the count in Figure~\ref{fig:twosets}: the $k=1$ terms are $|A|+|B|$, and the $k=2$ term is $-|A\cap B|$. For $n=1$ the formula says $|A_1|=|A_1|$. For the multiples of $2$, $3$ and $5$ up to $100$, it is the signed sum $74$.
+Figure~\ref{fig:venn} shows the $74$ integers of our example, region by region.
 
 \begin{figure}[ht]
 \centering
@@ -171,11 +171,11 @@ For $n=2$ the theorem is the count in Figure~\ref{fig:twosets}: the $k=1$ terms 
 \label{fig:venn}
 \end{figure}
 
-Cut the signed sum off after the single sets, or after the pairs, and the partial sum bounds the size of the union. That comparison is Exercise~\ref{ex:bonferroni} in Chapter~\ref{ch:probability}. The union in front of us is the hat check: the permutations that fix at least one point.
+What if you stop early, after the single sets or after the pairs? Then you get a bound, first too large, then too small, and so on in turn; Exercise~\ref{ex:bonferroni} in Chapter~\ref{ch:probability} proves it. For the hats we need the whole sum.
 
 \section{Derangements}
 
-A \emph{fixed point} of a permutation $\sigma$ is an element $i$ with $\sigma(i)=i$. A permutation with no fixed point is a \emph{derangement}. Write $D_n$ for the number of derangements of $\{1,\dots,n\}$. The opening list gave $D_3=2$. The empty set has one permutation, the empty function. There is no element that could be a fixed point, so $D_0=1$.
+A \emph{fixed point} of a permutation $\sigma$ is an element $i$ with $\sigma(i)=i$, a guest who gets the right hat. A derangement is a permutation with no fixed point. Write $D_n$ for the number of derangements of $\{1,\dots,n\}$. The opening list gave $D_3=2$. With no guests at all there is one way to hand back the hats, and nobody gets their own, so $D_0=1$.
 
 \begin{proposition}[derangements]\label{prop:derang}
 For every integer $n\ge0$,
@@ -184,111 +184,106 @@ D_n=n!\sum_{k=0}^n\frac{(-1)^k}{k!}.
 \]
 \end{proposition}
 \begin{proof}
-\emph{The sets.} For $n=0$ the sum is the single term $1$, and $0!\cdot 1=1=D_0$. Now take $n\ge 1$. Let $S$ be the set of all permutations of $\{1,\dots,n\}$, so $|S|=n!$ by Proposition~\ref{prop:counts}. Let $A_i$ be the set of permutations that fix $i$. A permutation lies in the union $A_1\cup\dots\cup A_n$ precisely when it has at least one fixed point. The derangements are the permutations in none of the sets $A_i$, so
+\emph{The sets.} For $n=0$ the sum is the single term $1$, and $0!\cdot 1=1=D_0$. Now take $n\ge 1$, and let $A_i$ be the set of permutations that fix $i$. The derangements are the permutations that lie in none of the sets $A_i$. There are $n!$ permutations in all, so
 \[
 D_n=n!-\bigl|A_1\cup\dots\cup A_n\bigr|.
 \]
 
-\emph{The intersections.} Let $I\subseteq\{1,\dots,n\}$ with $|I|=k\ge 1$. A permutation in $A_I$ fixes every point of $I$, and the remaining $n-k$ points may be sent anywhere among themselves. There are $(n-k)!$ such permutations. There are $\binom nk$ sets $I$ of size $k$. Theorem~\ref{thm:incexc} therefore gives
-\begin{align*}
-\bigl|A_1\cup\dots\cup A_n\bigr|
-&=\sum_{k=1}^n(-1)^{k+1}\binom nk(n-k)!\\
-&=\sum_{k=1}^n(-1)^{k+1}\frac{n!}{k!},
-\end{align*}
-where the second line uses $\binom nk(n-k)!=n!/k!$.
+\emph{The intersections.} Let $I\subseteq\{1,\dots,n\}$ with $|I|=k\ge 1$. A permutation in $A_I$ fixes every point of $I$ and permutes the remaining $n-k$ points among themselves in any way. So $|A_I|=(n-k)!$, whichever $k$ guests are in $I$. There are $\binom nk$ sets $I$ of size $k$.
 
-\emph{Subtract.} Factor $n!$ out of the sum:
+\emph{The sum.} Theorem~\ref{thm:incexc} gives
 \[
-D_n=n!-\,n!\sum_{k=1}^n\frac{(-1)^{k+1}}{k!}
-=n!\Biggl(1-\sum_{k=1}^n\frac{(-1)^{k+1}}{k!}\Biggr).
+\bigl|A_1\cup\dots\cup A_n\bigr|
+=\sum_{k=1}^n(-1)^{k+1}\binom nk(n-k)!
+=\sum_{k=1}^n(-1)^{k+1}\frac{n!}{k!},
 \]
-The expression in parentheses is the full sum from $k=0$. The $k=0$ term is $1$. For $k\ge 1$, the sign in front of $1/k!$ is $-(-1)^{k+1}$. And $-(-1)^{k+1}=(-1)^{k+2}=(-1)^k$. Thus
+because $\binom nk(n-k)!=n!/k!$. Subtracting from $n!$ changes every sign, and $n!$ itself is the missing term $k=0$. Thus
 \[
-D_n=n!\sum_{k=0}^n\frac{(-1)^k}{k!}.
+D_n=n!+\sum_{k=1}^n(-1)^{k}\frac{n!}{k!}=n!\sum_{k=0}^n\frac{(-1)^k}{k!}.
 \]
 \end{proof}
 
-Check $n=3$ against Figure~\ref{fig:hats}, using the count of the union rather than only the final number. The formula for the union is
-\[
-3!\Biggl(\frac{1}{1!}-\frac{1}{2!}+\frac{1}{3!}\Biggr)=6\Biggl(1-\frac12+\frac16\Biggr)=6\cdot\frac23=4.
-\]
-Four permutations of three hats have a fixed point, and the figure shows those four words. Then $D_3=6-4=2$, which matches $231$ and $312$. The same arithmetic for $n=4$ gives
+For $n=3$ this gives $6(1-1+\frac12-\frac16)=2$, as in Figure~\ref{fig:hats}. For $n=4$,
 \[
 D_4=24\Biggl(1-1+\frac12-\frac16+\frac1{24}\Biggr)=24\cdot\frac{9}{24}=9.
 \]
-The first values are $D_0=1$, $D_1=0$, $D_2=1$, $D_3=2$ and $D_4=9$. For $n=1$ the only permutation is the identity, so $D_1=0$, and the sum is $1-1=0$. The nine derangements of four hats can be written out, and you should count them rather than trust the arithmetic alone:
+The first values are $D_0=1$, $D_1=0$, $D_2=1$, $D_3=2$ and $D_4=9$. The nine derangements of four hats are
 \[
 2143,\ 2341,\ 2413,\ 3142,\ 3412,\ 3421,\ 4123,\ 4312,\ 4321.
 \]
-There are nine words, and none has a digit in its home place. Euler's list of the $24$ orders of a pack of four cards left these same nine for the player who wins only when nothing meets.
+and none has a digit in its home place.
 
-The nine split into two shapes, and the split is the recurrence. In $2143$, guest $4$ receives hat $3$, and guest $3$ receives hat $4$. In $2341$, guest $4$ receives hat $1$, and guest $1$ does not receive hat $4$: the map continues $1\mapsto 2\mapsto 3\mapsto 4\mapsto 1$. Figure~\ref{fig:splice} draws both. Guest $4$ receives some hat $k\neq 4$, and there are $3$ choices for $k$. If guest $k$ receives hat $4$, those two exchange, and the other two guests form a derangement: $D_2=1$ way for each $k$. If guest $k$ does not receive hat $4$, the rest matches a derangement of three guests: $D_3=2$ ways for each $k$. The total is $3(D_3+D_2)=3(2+1)=9$, which matches the list and the inclusion--exclusion value. Exercise~\ref{ex:derangrec} asks for the bijection that makes this split work for every $n$, and for the second form $D_n=nD_{n-1}+(-1)^n$. Euler gave both forms in a memoir he presented on $18$ October $1779$, printed in $1811$. The $1753$ card memoir already has a recurrence and the finite alternating formula. The $1779$ memoir is where this bijection is written.
+The nine words are of two kinds. In $2143$, guest $4$ receives hat $3$ and guest $3$ receives hat $4$, so these two guests simply exchange. In $2341$, guest $4$ receives hat $1$, but guest $1$ does not receive hat $4$. Figure~\ref{fig:splice} draws both. This leads to a recurrence. Guest $4$ receives some hat $k\neq 4$, and there are $3$ choices for $k$. If guest $k$ receives hat $4$ in return, the other two guests must be deranged among themselves, in $D_2=1$ way. If not, it turns out that the possibilities match the derangements of three guests, so there are $D_3=2$ of them. The total is $3(D_3+D_2)=3(2+1)=9$. Exercise~\ref{ex:derangrec} asks you to prove $D_n=(n-1)(D_{n-1}+D_{n-2})$ in this way for every $n$, and to deduce $D_n=nD_{n-1}+(-1)^n$. Euler gave both formulas, with the bijection, in a memoir presented on $18$ October $1779$ and printed in $1811$.
 
 \begin{figure}[ht]
 \centering
 \fig{ch02-splice}
-\caption{Two of the nine derangements of four hats. On the left, $2143$ is two swaps: guests $1$ and $2$ exchange, and guests $3$ and $4$ exchange. On the right, $2341$ is the cycle $1\mapsto 2\mapsto 3\mapsto 4\mapsto 1$. Guest $4$ receives hat $1$, and guest $1$ does not receive hat $4$. These are the two shapes in $D_4=3(D_3+D_2)=3(2+1)=9$. The bijection for every $n$ is Exercise~\ref{ex:derangrec}.}
+\caption{Two of the nine derangements of four hats. On the left, $2143$ is two swaps: guests $1$ and $2$ exchange, and guests $3$ and $4$ exchange. On the right, $2341$ is the cycle $1\mapsto 2\mapsto 3\mapsto 4\mapsto 1$. Guest $4$ receives hat $1$, and guest $1$ does not receive hat $4$. These are the two kinds in $D_4=3(D_3+D_2)=3(2+1)=9$.}
 \label{fig:splice}
 \end{figure}
 
-The proportion of derangements is the finite sum $D_n/n!=\sum_{k=0}^n(-1)^k/k!$. Each larger $n$ adds one term. In the $1753$ memoir that sum is already the share of the player who wins only when nothing meets. For an endless pack Euler identifies the share with $1/e$, where $e=\exp(1)\approx 2.718$ is the number from the preface, so $1/e\approx 0.368$. In the same memoir he computed the two players' shares of the stake as decimals, for packs of one card up through fifteen. He writes that if one neglects the figures past the ninth decimal place, then once the pack has more than twelve cards those shares no longer vary. The step from the finite sum to $1/e$, and from that settled table to a limit, waits for Chapter~\ref{ch:sequences}. Chapter~\ref{ch:probability} returns to the proportion once the definition exists.
+What share of all permutations are derangements? Divide by $n!$:
+\[
+\frac{D_n}{n!}=1-1+\frac1{2!}-\frac1{3!}+\frac1{4!}-\dots+\frac{(-1)^n}{n!}.
+\]
+Each new guest adds one more term, and the terms shrink very fast. For $n=4,5,6$ the share is $0.3750$, $0.3667$, $0.3681$. In his $1753$ memoir Euler computed it for packs of up to fifteen cards, and observed that beyond twelve cards the first nine decimals no longer change. He identified the value for an endless pack as $1/e\approx0.367879441$. So whether there are twelve guests or twelve million, the chance that nobody gets the right hat is practically the same, a little over a third. To prove this we need to know what a limit is, and what the exponential function has to do with factorials. Chapters~\ref{ch:sequences} and~\ref{ch:calculus} deal with these two points, and Chapter~\ref{ch:probability} returns to the hats.
 
 \subsection*{Following a permutation around its cycles}
-A permutation $\sigma$ of a finite set is a bijection from the set to itself. Starting at an element $a$, follow the list $a,\sigma(a),\sigma(\sigma(a)),\dots$. The set is finite, so some value repeats. The first repeated value must be $a$ itself. Suppose $\sigma^i(a)=\sigma^j(a)$ with $0\le i<j$, and suppose $i\ge 1$. Injectivity of $\sigma$ gives $\sigma^{i-1}(a)=\sigma^{j-1}(a)$, which is an earlier repetition. So the first repetition cannot have $i\ge 1$. It has $i=0$, and the repeated value is $a$. The distinct elements $a,\sigma(a),\dots$ up to that return form a \emph{cycle}\label{idx:cycle-of-a-permutation}.
+The arrows in Figure~\ref{fig:splice} formed closed loops. This is true for every permutation $\sigma$ of a finite set. Start at an element $a$ and follow the list $a,\sigma(a),\sigma(\sigma(a)),\dots$; write $\sigma^i(a)$ for the element reached after $i$ steps. The set is finite, so sooner or later the list comes to an element it has visited before.
 
-Start again at an element that has not been visited, and you get another cycle. Two cycles that share an element share the successor of that element, and the predecessor, so they contain exactly the same elements. The cycles are therefore disjoint, and every element lies on the cycle that starts there. They partition the set. A fixed point is a cycle of length one.
+\emph{The first repeated element is $a$ itself.} Suppose the first repetition is $\sigma^j(a)=\sigma^i(a)$ with $i<j$. If $i\ge1$, then, because $\sigma$ is injective, $\sigma^{j-1}(a)=\sigma^{i-1}(a)$, and this would be an earlier repetition. So $i=0$, and we have come back to $a$. The elements visited form a \emph{cycle}\label{idx:cycle-of-a-permutation}.
 
-The permutation with $1\mapsto 3\mapsto 2\mapsto 1$ and $4\mapsto 5\mapsto 4$ has cycles $(1\ 3\ 2)$ and $(4\ 5)$. It has five elements and two cycles, and no cycle of length one, so it is a derangement. Figure~\ref{fig:cycles} draws it. A $2$-cycle can be lifted off, and a longer cycle can be cut: that is the splice in Exercise~\ref{ex:derangrec}. Chapter~\ref{ch:probability} asks for the expected number of cycles of a random permutation. That count uses expectation, which this chapter does not have yet.
+If some element has not been visited, start again there and you get another cycle. Two different cycles never meet, because from a common element they would continue in the same way. So the cycles partition the set. A fixed point is a cycle of length one, and a derangement is a permutation with no such cycle.
+
+We write the permutation with $1\mapsto 3\mapsto 2\mapsto 1$ and $4\mapsto 5\mapsto 4$ as $(1\ 3\ 2)(4\ 5)$. Figure~\ref{fig:cycles} draws it. How many cycles does a permutation of $n$ elements have on average? Chapter~\ref{ch:probability} will answer that.
 
 \begin{figure}[ht]
 \centering
 \fig{ch02-cycles}
-\caption{One derangement of $\{1,2,3,4,5\}$, drawn as its cycles. The arrows follow $1\mapsto 3\mapsto 2\mapsto 1$ and $4\mapsto 5\mapsto 4$. There are two cycles and five elements. Neither cycle has length one, so no point is fixed.}
+\caption{One derangement of $\{1,2,3,4,5\}$, drawn as its cycles. Neither cycle has length one, so no point is fixed.}
 \label{fig:cycles}
 \end{figure}
 
 \section{Lattice paths}
 
-The binomial coefficient has a second description. Let $a,b\in\N$. A \emph{lattice path}\label{idx:lattice-path} from $(0,0)$ to $(a,b)$ is a walk by unit steps east and north:
+Imagine a city whose streets form a square grid. You want to walk four blocks east and three blocks north without ever turning back. How many routes are there? Let $a,b\in\N$. A \emph{lattice path}\label{idx:lattice-path} from $(0,0)$ to $(a,b)$ is a walk by unit steps east and north:
 \[
 \mathsf E\colon (x,y)\to(x+1,y),\qquad \mathsf N\colon (x,y)\to(x,y+1).
 \]
-Figure~\ref{fig:paths} draws one path to $(4,3)$. The picture on the right is the reflection used in Exercise~\ref{ex:catalan}.
+The left half of Figure~\ref{fig:paths} draws one path to $(4,3)$.
 
 \begin{proposition}[counting paths]\label{prop:paths}
 The number of lattice paths from $(0,0)$ to $(a,b)$ is $\binom{a+b}{a}$.
 \end{proposition}
 \begin{proof}
-\emph{The word.} A path from $(0,0)$ to $(a,b)$ takes $a$ steps $\mathsf E$ and $b$ steps $\mathsf N$, in some order. It has $a+b$ steps in all. Reading the steps in order is a word of length $a+b$ on the alphabet $\{\mathsf E,\mathsf N\}$ with exactly $a$ letters $\mathsf E$. The path determines the word, and the word determines the path.
-
-\emph{The positions.} The word is determined by the set of positions of the letter $\mathsf E$. That set is an $a$-element subset of $\{1,\dots,a+b\}$. Chapter~\ref{ch:sums} counts those subsets by $\binom{a+b}{a}$. Paths, words and $a$-element subsets are in bijection.
-
-\emph{Check.} A path to $(4,3)$ has $4$ letters $\mathsf E$ and $3$ letters $\mathsf N$. The number is $\binom74=35$. Choosing the three positions of $\mathsf N$ instead gives $\binom73=35$, the same number. The word $\mathsf{ENEENEN}$ in Figure~\ref{fig:paths} is one of those $35$ paths.
+Write down the steps of the path in order. This gives a word of length $a+b$ in the letters $\mathsf E$ and $\mathsf N$, with exactly $a$ letters $\mathsf E$, and the word determines the path. To fix such a word, choose which $a$ of the $a+b$ positions hold an $\mathsf E$. There are $\binom{a+b}a$ ways to do so.
 \end{proof}
 
-Three identities from Chapter~\ref{ch:sums} are counts of these paths.
+So the walker in the city has $\binom74=35$ routes, and $\mathsf{ENEENEN}$ in the figure is one of them.
 
-Pascal's rule is the last step. A path to $(a,b)$, with $a\ge 1$ and $b\ge 1$, takes its last step either east, from $(a-1,b)$, or north, from $(a,b-1)$. The two sets of paths are disjoint. Proposition~\ref{prop:paths} turns the split into
+Three identities of Chapter~\ref{ch:sums} now become statements about paths. Each comes from sorting the same set of paths in a new way.
+
+\emph{Pascal's rule: sort by the last step.} A path to $(a,b)$, with $a\ge 1$ and $b\ge 1$, arrives either from $(a-1,b)$ by a step east, or from $(a,b-1)$ by a step north. Counting the two kinds gives
 \[
 \binom{a+b}{a}=\binom{a+b-1}{a-1}+\binom{a+b-1}{a},
 \]
-which is Proposition~\ref{prop:binom}(a). If $a=0$ and $b\ge1$, the only path to $(0,b)$ is a run of north steps, and there is one such path. Pascal's rule still holds numerically, because $\binom b0=\binom{b-1}{-1}+\binom{b-1}{0}$ and Chapter~\ref{ch:sums} sets $\binom{b-1}{-1}=0$. If $b=0$ and $a\ge1$, exchange the roles. At $(0,0)$ there is one empty path and no last step.
+which is Proposition~\ref{prop:binom}(a).
 
-Vandermonde's identity is a stop after $m$ steps. Take integers $m,n\ge0$. If $r>m+n$, both sides of the identity are zero. For $0\le r\le m+n$, consider the paths from $(0,0)$ to $(r,\,m+n-r)$. There are $\binom{m+n}{r}$ of them. After $m$ steps the path is at some point $(k,\,m-k)$, where $k$ is the number of east steps so far. The first $m$ steps are a path to $(k,\,m-k)$, and there are $\binom mk$ of those. The remaining $n$ steps run from $(k,\,m-k)$ to $(r,\,m+n-r)$, so they contain $r-k$ east steps, and there are $\binom n{r-k}$ of them. Sum over $k$:
+\emph{Vandermonde's identity: sort by the position after $m$ steps.} Take a path of $m+n$ steps with $r$ of them east, and look at it after $m$ steps. If $k$ of the first $m$ steps went east, there were $\binom mk$ ways to walk them. The remaining $n$ steps contain $r-k$ steps east, and there are $\binom n{r-k}$ ways to walk those. Adding over all $k$,
 \[
 \binom{m+n}{r}=\sum_{k=0}^m\binom mk\binom n{r-k}.
 \]
-Any term with $k>m$, or $k>r$, or $r-k>n$, is zero by the convention on binomial coefficients. For a check, take $m=n=r=2$. The sum is
+For $m=n=r=2$ the sum is
 \[
 \binom20\binom22+\binom21\binom21+\binom22\binom20=1+4+1=6,
 \]
 and $\binom42=6$.
 
-The hockey-stick identity sorts paths by their last east step. Take integers $0\le r\le n$ and count the paths to $(r+1,\,n-r)$. There are $\binom{n+1}{r+1}$ of them, since the total number of steps is $(r+1)+(n-r)=n+1$. Let the last east step run from $(r,h)$ to $(r+1,h)$. Then every later step is north. The height $h$ satisfies $0\le h\le n-r$, because the path still has to climb from height $h$ to height $n-r$. Before that east step the walk is a path to $(r,h)$, and there are $\binom{r+h}{r}$ of those. After it, the climb is forced. Therefore
+\emph{The hockey stick: sort by the last step east.} Let $0\le r\le n$, and count the paths to $(r+1,\,n-r)$. They have $n+1$ steps, so there are $\binom{n+1}{r+1}$ of them. Suppose the last step east is taken at height $h$, from $(r,h)$ to $(r+1,h)$. Here $h$ can be any of $0,1,\dots,n-r$. Before that step the walk is any path to $(r,h)$, and there are $\binom{r+h}{r}$ of those. After it, only steps north remain. Therefore
 \[
 \binom{n+1}{r+1}=\sum_{h=0}^{n-r}\binom{r+h}{r}.
 \]
-For $r=1$ and $n=3$ the right side is $\binom11+\binom21+\binom31=1+2+3=6$, and the left side is $\binom42=6$. The change of index $k=r+h$ rewrites the sum as $\sum_{k=r}^{n}\binom kr=\binom{n+1}{r+1}$. That is the hockey-stick identity of Exercise~\ref{ex:hockey}. Chapter~\ref{ch:sums} proves it by induction. The path count is a second proof.
+With $k=r+h$ the sum is $\sum_{k=r}^{n}\binom kr$, the hockey-stick identity of Exercise~\ref{ex:hockey}.
 
 \begin{figure}[ht]
 \centering
@@ -297,16 +292,20 @@ For $r=1$ and $n=3$ the right side is $\binom11+\binom21+\binom31=1+2+3=6$, and 
 \label{fig:paths}
 \end{figure}
 
-Exercise~\ref{ex:catalan} uses the right-hand picture to count the paths from $(0,0)$ to $(n,n)$ that never rise above the diagonal $y=x$. Those numbers are the \emph{Catalan numbers}\label{idx:catalan-numbers} $1,1,2,5,14,42,\dots$. The case drawn in the figure is $n=4$: there are $\binom84=70$ paths to $(4,4)$ in all, and $\binom83=56$ paths to $(3,5)$, so $70-56=14$ paths stay on or below the diagonal. Stanley lists more than two hundred other families counted by the same numbers. Chapter~\ref{ch:sums} already met them as Euler's count of triangulations of a polygon.
+A harder question: how many paths from $(0,0)$ to $(n,n)$ never rise above the diagonal $y=x$? The answers, for $n=0,1,2,\dots$, are the \emph{Catalan numbers}\label{idx:catalan-numbers} $1,1,2,5,14,42,\dots$. The right half of Figure~\ref{fig:paths} shows the beautiful trick that counts them, and Exercise~\ref{ex:catalan} leads you through it. The same numbers count the ways to cut a convex polygon into triangles by diagonals, which is how Euler met them in $1751$, and Stanley's book lists more than two hundred other families.
 
 \section{Generating functions: keeping every count at once}
-A recurrence explains the next term from the previous ones. A generating function stores the whole list. Nothing in this section converges or diverges. Each coefficient is a finite sum, and equality means that corresponding coefficients are equal.
+So far each count has been one number at a time. The idea of this section is to hang all the numbers of a sequence on the powers of a letter $t$, like washing on a line, and then to calculate with the whole line at once. We never give $t$ a value, so no question of convergence arises.
 
 \begin{think}
 A strip of $n$ unit squares is tiled by tiles of lengths $1$ and $2$. What can the last tile be? Work out the counts for $n=0,1,2,3,4$ before writing a formula. Why must the empty strip have one tiling?
 \end{think}
 
-Let $u_n$ be the number of tilings. The empty strip has one tiling, the tiling that uses no tiles. That count has to be $1$. If it were $0$, the relation $u_2=u_1+u_0$ would give $u_2=1$, and the tiling made of one tile of length $2$ would be missing. So $u_0=1$. A strip of length $1$ has one tiling, a single tile of length $1$, and $u_1=1$. For length $2$ there are two tilings: two short tiles, or one long tile. For length $3$ the last tile is short, leaving a tiling of length $2$, or long, leaving a tiling of length $1$. That gives the three tilings short-short-short, short then long, and long then short. For length $4$ the same split gives $u_3+u_2=3+2=5$. Figure~\ref{fig:tiles} draws those five tilings, and no sixth one fits. The list begins $1,1,2,3,5$.
+Let $u_n$ be the number of tilings. A strip of length $1$ has one tiling, and a strip of length $2$ has two: two short tiles, or one long tile. For $n\ge2$, look at the last tile. If it has length $1$, removing it leaves a tiling of length $n-1$. If it has length $2$, removing it leaves a tiling of length $n-2$. Every tiling is obtained exactly once by putting the last tile back, so
+\[
+u_n=u_{n-1}+u_{n-2}\qquad(n\ge2).
+\]
+For $n=2$, a long tile leaves the empty strip, and this has to count as one tiling, the one with no tiles. So $u_0=1$, and the list begins $1,1,2,3,5$. Figure~\ref{fig:tiles} draws the five tilings of length $4$.
 
 \begin{figure}[ht]
 \centering
@@ -315,60 +314,65 @@ Let $u_n$ be the number of tilings. The empty strip has one tiling, the tiling t
 \label{fig:tiles}
 \end{figure}
 
-The two cases are the recurrence. For $n\ge 2$, remove the last tile. A last tile of length $1$ leaves a tiling of length $n-1$. A last tile of length $2$ leaves a tiling of length $n-2$. Every tiling arises once this way, and the two constructions can be undone by putting the tile back. Therefore $u_n=u_{n-1}+u_{n-2}$.
-
 \begin{examplex}[a recurrence becomes an equation]
-Let $U(t)=\sum_{n\ge 0}u_nt^n$. This is a \emph{formal power series}\label{idx:formal-power-series}: $t$ is a marker for the length, and $[t^n]U(t)$ means the coefficient $u_n$. Multiplying by $t$ shifts the list one place to the right and inserts a zero at the start. Compare coefficients in $(1-t-t^2)U(t)$.
-
-\emph{Degree $0$.} The constant term is $u_0=1$.
-
-\emph{Degree $1$.} The coefficient is $u_1-u_0=1-1=0$.
-
-\emph{Degree $4$, as a check.} The coefficient of $t^4$ in $U$ is $5$, in $tU$ it is $u_3=3$, and in $t^2U$ it is $u_2=2$. So the coefficient in $(1-t-t^2)U(t)$ is $5-3-2=0$. The five tilings of Figure~\ref{fig:tiles} are what cancelled.
-
-\emph{Degree $n\ge 2$.} The coefficient is $u_n-u_{n-1}-u_{n-2}=0$, by the recurrence.
-
-So $(1-t-t^2)U(t)=1$. We write $U(t)=1/(1-t-t^2)$ for this formal inverse: the equation $(1-t-t^2)U(t)=1$ determines every coefficient, and it determines them uniquely. The first coefficients are $1,1,2,3,5,8$. Exercise~\ref{ex:fibgcd} defines the Fibonacci sequence by $F_0=0$, $F_1=1$ and $F_{n+2}=F_{n+1}+F_n$. Then $u_n=F_{n+1}$, because $F_1=1$, $F_2=1$, and both sequences obey the same recurrence. The series records the split. The reason the recurrence is true is still the case split on the last tile.
+Let $U(t)=u_0+u_1t+u_2t^2+\cdots=\sum_{n\ge 0}u_nt^n$. Such an expression is called a \emph{formal power series}\label{idx:formal-power-series}. It is a way of writing the whole list $u_0,u_1,u_2,\dots$, and two of them are equal when all their coefficients agree. We write $[t^n]U(t)$ for the coefficient of $t^n$, which here is $u_n$. Multiplying by $t$ shifts the list one place to the right:
+\begin{align*}
+U(t)&=1+t+2t^2+3t^3+5t^4+\cdots\\
+t\,U(t)&=\phantom{1+{}}t+\phantom{2}t^2+2t^3+3t^4+\cdots\\
+t^2U(t)&=\phantom{1+t+{}2}t^2+\phantom{2}t^3+2t^4+\cdots
+\end{align*}
+Subtract the second and third lines from the first. The constant term is $1$. The coefficient of $t$ is $u_1-u_0=0$. For $n\ge2$ the coefficient of $t^n$ is $u_n-u_{n-1}-u_{n-2}$, which is $0$ by the recurrence. So everything cancels except the first term:
+\[
+(1-t-t^2)\,U(t)=1,\qquad\text{which we write}\qquad U(t)=\frac1{1-t-t^2}.
+\]
 \end{examplex}
 
-The same bookkeeping multiplies two series. If $A(t)=\sum_{n\ge 0}a_nt^n$ and $B(t)=\sum_{n\ge 0}b_nt^n$, the product is defined by collecting degree $n$:
+One short fraction now contains every $u_n$. Conversely, the equation $(1-t-t^2)U(t)=1$ gives back $u_0=1$, $u_1=1$ and the recurrence, so it determines the list. These numbers are the Fibonacci numbers of Exercise~\ref{ex:fibgcd}, shifted by one place: $u_n=F_{n+1}$, because both lists begin $1,1$ and obey the same recurrence.
+
+Series can also be multiplied with each other. If $A(t)=\sum_{n\ge 0}a_nt^n$ and $B(t)=\sum_{n\ge 0}b_nt^n$, the product is defined by collecting degree $n$:
 \[
 [t^n]\bigl(A(t)B(t)\bigr)=\sum_{j=0}^n a_jb_{n-j}.
 \]
-For each fixed $n$ the sum is finite. If $a_j$ counts objects of size $j$ and $b_\ell$ counts objects of a second kind of size $\ell$, then $a_jb_{n-j}$ counts ordered pairs of total size $n$ whose first object has size $j$. The sum over $j$ counts every such pair once. Multiplication is the product rule, together with a split by size. A product of any fixed finite number of series is the same idea, one factor at a time. A coefficient in a product of three series is a finite sum over triples, and grouping the triples in either order gives the same sum, so the product is associative.
+This is how you multiply polynomials, and each coefficient is a finite sum. It has a meaning for counting. Suppose $a_j$ counts objects of size $j$, and $b_\ell$ counts objects of a second kind of size $\ell$. Then $a_jb_{n-j}$ counts the pairs of total size $n$ whose first object has size $j$, and the sum over $j$ counts \emph{all} pairs of total size $n$. A product of three or more series counts triples, quadruples and so on in the same way.
 
-One series comes up often enough to name. Let $G(t)=1+t+t^2+\cdots=\sum_{n\ge 0}t^n$. Then
+The simplest series has every coefficient equal to $1$. Let $G(t)=1+t+t^2+\cdots=\sum_{n\ge 0}t^n$. Then
 \[
 (1-t)G(t)=1,
 \]
-because the constant term is $1$, and at every positive degree the coefficient is $1-1=0$. We write $G(t)=1/(1-t)$. For an integer $r\ge 1$, the power $1/(1-t)^r$ is the product of $r$ copies of $G$. Its coefficient of $t^n$ counts the $r$-tuples of nonnegative integers with sum $n$, by the multiplication rule just given. Proposition~\ref{prop:counts}(b) counts those tuples by stars and bars, with $n$ stars and $r-1$ bars, so
+because at every positive degree the coefficient is $1-1=0$. We write $G(t)=1/(1-t)$. Now multiply $r$ copies of $G$. The coefficient of $t^n$ counts the lists $(x_1,\dots,x_r)$ of nonnegative integers with sum $n$. By stars and bars, with $n$ stars and $r-1$ bars,
 \[
 [t^n]\frac1{(1-t)^r}=\binom{n+r-1}{r-1}\qquad(r\ge 1).
 \]
-For $r=2$ the right side is $\binom{n+1}{1}=n+1$. The pairs $(x,y)\in\N^2$ with $x+y=n$ are $(0,n),(1,n-1),\dots,(n,0)$, and there are $n+1$ of them. The fraction denotes a formal inverse. It does not ask for a numerical value of $t$.
+For $r=2$ this is $n+1$, and indeed the pairs with sum $n$ are $(0,n),(1,n-1),\dots,(n,0)$.
 
-For a finite set, an ordinary polynomial is enough. If each element of $\{1,\dots,m\}$ is either omitted or selected, and selecting $j$ contributes degree $j$, then
+A finite product can carry a restriction. How many subsets of $\{1,\dots,m\}$ have sum $n$? The answer is the coefficient of $t^n$ in
 \[
-\prod_{j=1}^m(1+t^j)
+\prod_{j=1}^m(1+t^j).
 \]
-has $[t^n]$ equal to the number of subsets with element sum $n$. The factor $1$ omits $j$. The factor $t^j$ selects it. For $m=3$ the polynomial is $(1+t)(1+t^2)(1+t^3)$. The subsets of $\{1,2,3\}$ with sum $3$ are $\{3\}$ and $\{1,2\}$, two subsets, and the coefficient of $t^3$ is $2$. It is the same bookkeeping as the binomial theorem, with $t^j$ in place of a repeated factor $t$. The exponent records the sum of the selected numbers, not the count of selected factors.
+When you expand the product, you choose from each factor either $1$, which leaves $j$ out, or $t^j$, which puts $j$ in and adds $j$ to the exponent. For $m=3$,
+\[
+(1+t)(1+t^2)(1+t^3)=1+t+t^2+2t^3+t^4+t^5+t^6,
+\]
+and the $2$ in front of $t^3$ counts the subsets $\{3\}$ and $\{1,2\}$.
 
 \section{Workshop: remove the restriction by changing the objects}
-How many $k$-element subsets of $\{1,\dots,n\}$ contain no consecutive integers? The answer is a binomial coefficient. The reason is a change of the objects being counted.
+A theatre row has $n$ seats, and $k$ people want to sit so that no two are neighbours. Which sets of seats can they take? In other words, how many $k$-element subsets of $\{1,\dots,n\}$ contain no two consecutive integers?
 
 \subsection*{Experiment and diagnosis}
 Take $n=5$ and $k=2$. The admissible pairs are
 \[
 \{1,3\},\ \{1,4\},\ \{1,5\},\ \{2,4\},\ \{2,5\},\ \{3,5\}.
 \]
-There are six. The pair $\{1,2\}$ is missing because its entries differ by $1$, and so are $\{2,3\}$, $\{3,4\}$ and $\{4,5\}$. A product ``choose the first element, then choose the second'' does not have a fixed number of choices at the second stage: after $1$ there are three legal partners in this list, and after $3$ there is one. The product rule, in the form that needs a constant number of options, does not apply to that order of choosing. List a selected set in increasing order instead,
+There are six. The product rule does not help. If we choose the smaller element first, then after $1$ there are three possible partners, but after $3$ there is only one, so the number of options changes with the first choice. It is suspicious, though, that $6=\binom42$ is itself a number of pairs. Perhaps these pairs match all the pairs in $\{1,2,3,4\}$.
+
+Write a selected set in increasing order,
 \[
 1\le a_1<a_2<\cdots<a_k\le n,\qquad a_{i+1}\ge a_i+2.
 \]
-The extra space is compulsory. After every selected element except the last, at least one place stays unused. Take that compulsory space out, and what is left is an ordinary subset.
+After every selected element except the last, at least one place must stay empty. What happens if we take those compulsory empty places out?
 
 \subsection*{Mission and hints}
-Find a bijection from admissible selections to ordinary $k$-subsets of a shorter interval. Treat the empty selection separately, and determine when there are no admissible selections at all.
+Find a bijection from the admissible selections to all $k$-element subsets of a shorter interval. Also decide when there is no admissible selection at all.
 
 \textbf{Hint 1.} The second selected element has one compulsory gap before it, the third has two. \textbf{Hint 2.} Subtract $i-1$ from the $i$th selected element. Check that this map is invertible before counting its target.
 
@@ -377,7 +381,7 @@ We want to replace a gap of at least two by a gap of at least one. If $b_i=a_i-(
 \[
 b_{i+1}-b_i=(a_{i+1}-a_i)-1.
 \]
-The hypothesis $a_{i+1}-a_i\ge 2$ becomes $b_{i+1}-b_i\ge 1$. The simplest correction that removes one compulsory gap before the $i$th selected element is to subtract $i-1$. The upper endpoint decreases from $n$ to $n-k+1$. Figure~\ref{fig:gaps} shows one example: the selected positions $1,3,5$ in $\{1,\dots,7\}$ become $1,2,3$ in a shorter interval.
+The hypothesis $a_{i+1}-a_i\ge 2$ becomes $b_{i+1}-b_i\ge 1$, which only says that the $b_i$ increase. The last element moves down by $k-1$, so the interval shrinks to $\{1,\dots,n-k+1\}$. Figure~\ref{fig:gaps} shows one example.
 
 \begin{figure}[ht]
 \centering
@@ -387,21 +391,18 @@ The hypothesis $a_{i+1}-a_i\ge 2$ becomes $b_{i+1}-b_i\ge 1$. The simplest corre
 \end{figure}
 
 \subsection*{Write-up}
-For $k\ge 1$, an admissible set has $a_k\ge a_1+2(k-1)\ge 1+2k-2=2k-1$. Therefore none exists when $n<2k-1$. Now suppose $n\ge 2k-1$, and define $b_i=a_i-(i-1)$. Then $b_1=a_1\ge 1$, the gaps give $b_{i+1}\ge b_i+1$, and
+Let $k\ge1$. From an admissible set $a_1<\dots<a_k$ define $b_i=a_i-(i-1)$. Then $b_1=a_1\ge 1$, the gaps give $b_{i+1}\ge b_i+1$, and
 \[
 b_k=a_k-(k-1)\le n-k+1.
 \]
-So $1\le b_1<b_2<\cdots<b_k\le n-k+1$. Conversely, every strictly increasing list in this interval produces an admissible list by $a_i=b_i+(i-1)$. The two constructions undo each other: subtracting $i-1$ and then adding $i-1$ returns the original value. The desired count is therefore
+So $1\le b_1<b_2<\cdots<b_k\le n-k+1$. Conversely, every strictly increasing list in this interval produces an admissible list by $a_i=b_i+(i-1)$. The two constructions undo each other, so the number of admissible sets is
 \[
-\binom{n-k+1}{k}\qquad(n\ge 2k-1).
+\binom{n-k+1}{k}.
 \]
-The upper index $n-k+1$ is at least $k$ in this range, so the binomial coefficient is the ordinary one from Chapter~\ref{ch:sums}. For the six pairs with $n=5$ and $k=2$, the formula gives $\binom{5-2+1}{2}=\binom42=6$.
+When $2k-1>n$ there are none, and the formula agrees, because then $0\le n-k+1<k$ as long as $k\le n+1$. For $k=0$ it gives $1$, the empty selection. For $n=5$ and $k=2$ it gives $\binom42=6$, as we found.
 
-For $k=0$ there is exactly one selection, the empty set. That value is needed when the counts for every $k$ are added.
-
-Let $f_n$ be the number of all subsets of $\{1,\dots,n\}$ with no two consecutive elements, including the empty set. The case split in the first section gave $f_n=f_{n-1}+f_{n-2}$ for $n\ge 3$. Set $f_0=1$, counting the empty subset of the empty set. The same split at $n=2$ reads $f_2=f_1+f_0=3$, which matches the list, so the recurrence holds for every $n\ge 2$. Then $f_0=1=F_2$ and $f_1=2=F_3$, with the Fibonacci numbering of Exercise~\ref{ex:fibgcd}. Both sequences satisfy the same recurrence and the same two initial values, so $f_n=F_{n+2}$ for every $n\ge 0$. This is induction with two base cases, as in Chapter~\ref{ch:sums}.
-
-Count the same subsets by size. The largest admissible $k$ is the largest integer with $2k-1\le n$, namely $k\le (n+1)/2$. Therefore
+\subsection*{A bonus: Fibonacci numbers in Pascal's triangle}
+The first section counted all subsets of $\{1,\dots,n\}$ without two consecutive elements, whatever their size. Their number $f_n$ satisfies $f_n=f_{n-1}+f_{n-2}$ with $f_1=2$ and $f_2=3$. The Fibonacci numbers satisfy the same recurrence, and $F_3=2$, $F_4=3$. So $f_n=F_{n+2}$ for every $n\ge1$. Sorting the same subsets by their size $k$, which can be at most $(n+1)/2$, we obtain
 \[
 F_{n+2}=\sum_{k=0}^{\lfloor(n+1)/2\rfloor}\binom{n-k+1}{k}.
 \]
@@ -409,26 +410,24 @@ For $n=5$ the right side is
 \[
 \binom60+\binom51+\binom42+\binom33=1+5+6+1=13,
 \]
-and $F_7=13$. The bijection, the recurrence and the sum describe the same objects in three languages. Exercise~\ref{ex:count-circle} asks what changes on a circle, where the two endpoints can meet.
+and $F_7=13$. The entries $1,5,6,1$ lie on a shallow diagonal of Pascal's triangle, and every such diagonal adds up to a Fibonacci number. Exercise~\ref{ex:count-circle} asks what changes when the seats stand in a circle.
 
 \begin{reminder}[choosing a counting method]
-Removing the last tile gives a recurrence. If the objects you want are the ones that break a rule, count every object and subtract the ones that obey it. Overlapping restrictions call for inclusion--exclusion. Compulsory gaps can be subtracted off by a bijection. In every method, check the empty object, the first nonempty object, and a size at which no object exists. A formula that misses one of these is counting the wrong things.
+If the objects can be built up one piece at a time, remove the last piece and look for a recurrence. If the unwanted objects are easier to count, count them and subtract. If several conditions overlap, use inclusion--exclusion. If the answer looks like a known number, look for a bijection that explains it. Whatever the method, test the formula on the smallest sizes, including $0$.
 \end{reminder}
 
 \section*{What this chapter prepares}
-The hat check now has a formula, $D_n=n!\sum_{k=0}^n(-1)^k/k!$. Listing, for each guest, the permutations that return that guest's hat counts some permutations more than once. Theorem~\ref{thm:incexc} counts their union exactly. Subtract that count to get $D_n$. The round table, the diagonals of a polygon, the lattice paths and the removed gaps match the objects with a set whose size you already know. The series $U(t)$ stores the tiling counts as coefficients. Two series are equal when those coefficients agree. Every sum that appears is finite.
+The hats are counted: $D_n=n!\sum_{k=0}^n(-1)^k/k!$. On the way you met four methods that will serve in every later chapter on finite sets: inclusion--exclusion, bijections, recurrences and generating functions.
 
-The proportion $D_n/n!$ is that same finite sum. From $n=12$ on, $D_n/n!$ begins $0.367879441$ and its first nine decimals no longer change. A table is not a limit. The next chapter, Sequences, Series and Limits, says what a limit is. It opens with a sum you can reorder: $1-\frac12+\frac13-\frac14+\cdots$ equals $\ln 2$, and the same terms written $1-\frac12-\frac14+\frac13-\frac16-\frac18+\cdots$ sum to $\frac12\ln 2$. The next chapter starts from sequences of real numbers, and only then adds those numbers up. Whether $D_n/n!$ converges is then a precise question. Naming the limit $1/e$ uses the exponential series, justified when the exponential is compared with its Taylor polynomial in Chapter~\ref{ch:calculus}. Chapter~\ref{ch:probability} reads the same count as a probability. Until then the answer is the exact count $D_n$. The floor of a general real number, which Dirichlet's approximation argument needs, is defined in the next chapter as well.
+One question stays open. The share $D_n/n!$ is a sum with more and more terms, and its decimals settle down. We are tempted to say that it ``tends to'' a number, and even to add up infinitely many terms at once. Is that allowed? A warning: the sum $1-\frac12+\frac13-\frac14+\cdots$ comes to $\ln2$, and if you add the \emph{same} numbers in the order $1-\frac12-\frac14+\frac13-\frac16-\frac18+\cdots$, it comes to half as much. The next chapter says what such sums mean, and when they can be trusted.
 
 \section{Exercises}
-Before the reflection argument in Exercise~\ref{ex:catalan}, count the first few
-paths in Exercise~\ref{ex:count-paths-first}. The smaller exercise asks you to
-find exactly where a path goes wrong. The three-star problem then turns that
-first wrong step into a bijection. Exercise~\ref{ex:erdos} has three short
-stages: a small example, a useful label, and a pigeonhole count.
+Do Exercise~\ref{ex:count-paths-first} before Exercise~\ref{ex:catalan}. It asks you
+to find the exact step at which a path goes wrong, and the harder problem turns that
+step into a bijection.
 
 \begin{exercise}[$\star$]\label{ex:stars}
-Let $n\ge0$ and $k\ge1$ be integers. How many solutions in $\N^k$ does $x_1+\dots+x_k=n$ have? And in $(\N^*)^k$?
+Let $n\ge0$ and $k\ge1$ be integers. How many solutions does $x_1+\dots+x_k=n$ have in natural numbers $x_i\ge0$? How many in positive integers? And how many solutions in natural numbers has the \emph{inequality} $x_1+\dots+x_k\le n$?
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:pigeon}
@@ -524,14 +523,12 @@ Treat $k=0$ and $k>\lfloor n/2\rfloor$ separately. The labels are fixed: rotatio
 \end{exercise}
 
 \begin{beauty}
-A compulsory gap can be removed by a bijection, as in the workshop. A last tile gives a recurrence, and the recurrence gives the series $U(t)$. Inclusion--exclusion turns the integers coprime to $n$ into the product of Exercise~\ref{ex:phi}. The surjection count of Exercise~\ref{ex:surj} is a finite difference, the same kind of difference Chapter~\ref{ch:sums} used for polynomials.
-
-The list $D_n/n!$ is a sequence of real numbers. After Chapter~\ref{ch:sequences} defines a limit, Chapter~\ref{ch:probability} places a probability on a finite set of permutations.
+Look again at the reflection in Figure~\ref{fig:paths}. The good paths are hard to count, because the condition must hold at every step. The bad paths, each reflected after its first mistake, become \emph{all} the paths to a different corner, with no condition left at all, and one binomial coefficient counts them. Volume~11 uses the same reflection to follow the highest point reached by a random walk.
 \end{beauty}
 
 \section{Hints}
 \begin{hint}{ex:stars}
-Stars and bars. For positive solutions, set $y_i=x_i-1$.
+Stars and bars. For positive solutions, set $y_i=x_i-1$. For the inequality, give a name to the amount that is left over.
 \end{hint}
 
 \begin{hint}{ex:pigeon}
@@ -579,9 +576,11 @@ Split according to whether label $n$ is selected. In the second case, remove $n$
 
 \section{Solutions}
 \begin{solution}{ex:stars}
-\idea A solution of $x_1+\dots+x_k=n$ in $\N^k$ is a multiset of size $n$ on $k$ labels ($x_i$ = how many times label $i$ is used): this is stars and bars. For positive solutions, shift each variable by $1$ to fall back on the first case.
+\idea A solution of $x_1+\dots+x_k=n$ in $\N^k$ is a multiset of size $n$ on $k$ labels ($x_i$ = how many times label $i$ is used): this is stars and bars. For positive solutions, shift each variable by $1$ to fall back on the first case. For the inequality, add one more variable that takes up the slack.
 \writeup A solution is a row of $n$ stars split by $k-1$ bars into $k$ groups (possibly empty), so by Proposition~\ref{prop:counts}(b) there are $\binom{n+k-1}{n}=\binom{n+k-1}{k-1}$. For positive solutions, put $y_i=x_i-1$:
-$y_1+\dots+y_k=n-k$ in $\N^k$. There are no solutions if $n<k$; for $n\ge k$ the count is $\binom{n-1}{k-1}$.
+$y_1+\dots+y_k=n-k$ in $\N^k$. There are no solutions if $n<k$; for $n\ge k$ the first count, with $n-k$ in place of $n$, gives $\binom{n-1}{k-1}$.
+
+For the inequality, put $x_{k+1}=n-(x_1+\dots+x_k)\ge0$. The solutions of the inequality correspond exactly to the solutions of $x_1+\dots+x_k+x_{k+1}=n$ in natural numbers, and there are $\binom{n+k}{k}$ of those. For $n=2$ and $k=2$ this gives $6$: the pairs $(0,0),(1,0),(0,1),(2,0),(1,1),(0,2)$. Adding the answers of the first question for the totals $0,1,\dots,n$ gives the same number, which is the hockey-stick identity again.
 \end{solution}
 
 \begin{solution}{ex:pigeon}
@@ -593,11 +592,15 @@ the one with the smaller power of $2$ divides the other.
 
 \begin{solution}{ex:phi}
 \idea Counting elements that avoid several properties is the complement of a union, which inclusion--exclusion computes from the sizes of intersections. Here the intersections are easy: being divisible by several distinct primes means being divisible by their product. Finally, recognise the alternating sum as an expanded product.
-\writeup If $n=1$, the empty product gives $1$, as it should: $\gcd(1,1)=1$. For $n>1$, let $A_i$ be the set of multiples of $p_i$ in $\{1,\dots,n\}$. For $I\subset\{1,\dots,r\}$, $A_I$ is the set of multiples of $P_I=\prod_{i\in I}p_i$. Distinct primes all divide $x$ if and only if their product does. If $P_I$ divides $x$, then each $p_i$ divides $x$, because divisibility is transitive. Conversely, if each $p_i$ divides $x$, the valuation test after unique factorisation in Chapter~\ref{ch:sums} applies: $v_{p_i}(P_I)=1\le v_{p_i}(x)$ for $i\in I$, and $v_q(P_I)=0$ for every other prime $q$, so $P_I$ divides $x$. Each exponent in the factorisation of $n$ is at least $1$, so the same test gives $P_I\mid n$. The multiples of $P_I$ in $\{1,\ldots,n\}$ are then $P_I,2P_I,\ldots,(n/P_I)P_I$, exactly $n/P_I$ of them. Thus $|A_I|=n/\prod_{i\in I}p_i$.
+\writeup If $n=1$, the empty product gives $1$, as it should: $\gcd(1,1)=1$. For $n>1$, let $A_i$ be the set of multiples of $p_i$ in $\{1,\dots,n\}$. For a nonempty $I\subseteq\{1,\dots,r\}$ put $P_I=\prod_{i\in I}p_i$.
+
+An integer $x$ is divisible by all the primes $p_i$ with $i\in I$ exactly when it is divisible by their product $P_I$, by the test $v_p(d)\le v_p(x)$ of Section~\ref{sec:divisibility}. So $A_I$ is the set of multiples of $P_I$ in $\{1,\dots,n\}$. Since $P_I$ divides $n$, these are $P_I,2P_I,\dots,(n/P_I)P_I$, and $|A_I|=n/P_I$.
+
 An integer is coprime to $n$ if and only if it lies in no $A_i$, so by inclusion--exclusion
 \[
 \begin{aligned}\varphi(n)&=n-\sum_{\emptyset\ne I}(-1)^{|I|+1}\frac n{\prod_{i\in I}p_i}\eqbr=n\sum_{I}\prod_{i\in I}\left(-\frac1{p_i}\right)\eqbr=n\prod_{i=1}^r\left(1-\frac1{p_i}\right).\end{aligned}
 \]
+In the second line the empty set $I$ supplies the term $1$. The last step is the expansion of the product: from each factor choose either $1$ or $-1/p_i$, and let $I$ be the set of factors where you chose $-1/p_i$. For $n=12$ the formula gives $12\cdot\frac12\cdot\frac23=4$, and the integers coprime to $12$ are $1,5,7,11$.
 \end{solution}
 
 \begin{solution}{ex:derangrec}
@@ -606,11 +609,17 @@ An integer is coprime to $n$ if and only if it lies in no $A_i$, so by inclusion
 
 \emph{Case 1:} $\sigma(k)=n$. Then $\sigma$ swaps $k$ and $n$. On the other $n-2$ elements it is a derangement. Every derangement of those elements extends in this way. For each $k$ there are $D_{n-2}$ such permutations.
 
-\emph{Case 2:} $\sigma(k)\ne n$. Let $i$ be the number with $\sigma(i)=n$. Then $i\ne k$ and $i\ne n$. Define a map $\tau$ on $\{1,\dots,n-1\}$ by $\tau(i)=k$, and by $\tau(j)=\sigma(j)$ for every other $j$ in that set. Those values $\sigma(j)$ are not $n$, because $j\ne i$, and they are not $k$, because $k=\sigma(n)$ and $j\ne n$. So $\tau$ lands in $\{1,\dots,n-1\}$. It has no fixed point. For $j\ne i$ one has $\tau(j)=\sigma(j)\ne j$. And $\tau(i)=k\ne i$. The values are distinct: $\tau(i)=k$, and the other values are $\sigma(j)$ for $j\ne i$, which are distinct from each other and from $k$, because $\sigma$ is a bijection and $k=\sigma(n)$. A map from a finite set to itself that is injective is bijective. So $\tau$ is a derangement.
+\emph{Case 2:} $\sigma(k)\ne n$. Let $i$ be the guest with $\sigma(i)=n$. The chain of arrows reads $i\mapsto n\mapsto k$, with $i\ne k$. Send guest $n$ home and let $i$ take hat $k$ directly. That is, define $\tau$ on $\{1,\dots,n-1\}$ by $\tau(i)=k$ and $\tau(j)=\sigma(j)$ for every other $j$.
 
-The other way is the same splicing read backwards. Given $k$ and a derangement $\tau$ of $\{1,\dots,n-1\}$, let $i$ be the number with $\tau(i)=k$. Set $\sigma(n)=k$, $\sigma(i)=n$, and $\sigma(j)=\tau(j)$ elsewhere. This $\sigma$ is a derangement, and $\sigma(k)=\tau(k)\ne n$. The two constructions undo each other. Case 2 therefore contributes $D_{n-1}$ permutations for each $k$. Adding the cases gives $D_n=(n-1)(D_{n-1}+D_{n-2})$.
+Is $\tau$ a derangement? The values $\sigma(j)$ with $j\ne i,n$ are all the numbers except $n$ and $k$, each once. Together with $\tau(i)=k$ they are $1,\dots,n-1$, each once. So $\tau$ is a permutation. It has no fixed point, because $\tau(j)=\sigma(j)\ne j$ for $j\ne i$, and $\tau(i)=k\ne i$.
 
-For the second form, valid for $n\ge1$, first check $D_1=1\cdot D_0-1=0$. For $n\ge2$, put $E_n=D_n-nD_{n-1}$. Then $E_n=(n-1)D_{n-1}+(n-1)D_{n-2}-nD_{n-1}=-(D_{n-1}-(n-1)D_{n-2})=-E_{n-1}$, and $E_2=D_2-2D_1=1$, so $E_n=(-1)^n$. Check: $D_4=3(2+1)=9=4\cdot2+1$, $D_5=4(9+2)=44=5\cdot9-1$.
+The step can be undone. Given $k$ and a derangement $\tau$ of $\{1,\dots,n-1\}$, let $i$ be the number with $\tau(i)=k$. Set $\sigma(n)=k$, $\sigma(i)=n$, and $\sigma(j)=\tau(j)$ elsewhere. This $\sigma$ is a derangement. Since $\tau(k)\ne k$, we have $i\ne k$, so $\sigma(k)=\tau(k)\ne n$ and $\sigma$ belongs to Case~2. The two constructions undo each other. Case 2 therefore contributes $D_{n-1}$ permutations for each $k$. Adding the cases gives $D_n=(n-1)(D_{n-1}+D_{n-2})$.
+
+For the second form, valid for $n\ge1$, first check $D_1=1\cdot D_0-1=0$. For $n\ge2$, put $E_n=D_n-nD_{n-1}$, so that we want $E_n=(-1)^n$. For $n\ge3$ the first recurrence gives
+\[
+E_n=(n-1)D_{n-1}+(n-1)D_{n-2}-nD_{n-1}=-\bigl(D_{n-1}-(n-1)D_{n-2}\bigr)=-E_{n-1}.
+\]
+Since $E_2=D_2-2D_1=1$, the signs alternate from there and $E_n=(-1)^n$. Check: $D_4=3(2+1)=9=4\cdot2+1$, $D_5=4(9+2)=44=5\cdot9-1$.
 \end{solution}
 
 \begin{solution}{ex:surj}
@@ -619,9 +628,9 @@ For the second form, valid for $n\ge1$, first check $D_1=1\cdot D_0-1=0$. For $n
 \[
 S(k,n)=n^k-\sum_{j=1}^n(-1)^{j+1}\binom nj(n-j)^k=\sum_{j=0}^n(-1)^j\binom nj(n-j)^k .
 \]
-For $k<n$ there is no surjection (the image has at most $k<n$ elements), so the sum is $0$. For $k=n$, a surjection from an $n$-element set to itself is a bijection. If two domain elements shared an image, the image would have at most $n-1$ elements, and the map would miss something in the codomain. Proposition~\ref{prop:counts} counts the bijections by $n!$, so the sum is $n!$.
+For $k<n$ there is no surjection (the image has at most $k<n$ elements), so the sum is $0$. For $k=n$, a surjection takes $n$ different values on $n$ elements, so it is a bijection, and there are $n!$ of those. From $5$ elements onto $3$ the count is $3^5-3\cdot2^5+3\cdot1^5=243-96+3=150$. That answers the exercise.
 
-\emph{The same sum as a difference.} To connect the sum to Chapter~\ref{ch:sums}, let $\Delta f(x)=f(x+1)-f(x)$. The formula
+\emph{The comparison with differences.} The sum also appears in Chapter~\ref{ch:sums}. Let $\Delta f(x)=f(x+1)-f(x)$. The formula
 \[
 \Delta^n f(x)=\sum_{j=0}^n(-1)^j\binom nj f(x+n-j)
 \]
@@ -639,7 +648,7 @@ In the second sum, the summand of index $j$ is the value at $x+(n+1)-(j+1)$. Set
 \end{itemize}
 The formula therefore holds for $n+1$.
 
-\emph{Back to surjections.} At $x=0$ with $f(t)=t^k$, the sum $S(k,n)$ is $\Delta^n f(0)$. So we need the $n$th difference of a polynomial $P$ of degree at most $n$. In the proof of Theorem~\ref{thm:newton}, $P=\sum_ic_i\binom Xi$ and $\Delta^j P=\sum_{i\ge j}c_i\binom X{i-j}$. If the degree is less than $n$, that sum is empty for $j=n$, so the difference is $0$. If the degree is $n$ and the leading coefficient is $a$, the definition $\binom Xn=X(X-1)\cdots(X-n+1)/n!$ has leading term $X^n/n!$. Matching leading coefficients gives $c_n=an!$, hence $\Delta^n f(0)=an!$. For $f(t)=t^n$ one has $a=1$. Proposition~\ref{prop:counts} counts the same $n!$ bijections. From $5$ elements onto $3$: $3^5-3\cdot2^5+3\cdot1^5=243-96+3=150$.
+\emph{Back to surjections.} At $x=0$ with $f(t)=t^k$, the sum $S(k,n)$ is $\Delta^n f(0)$. Each difference lowers the degree of a polynomial by one. If $k<n$, the $n$th difference of $t^k$ is therefore $0$. If $k=n$, the leading coefficient is multiplied by $n$, then by $n-1$, and so on, so that $\Delta^nt^n$ is the constant $n!$. We have found the two special values a second time, by algebra instead of counting.
 \end{solution}
 
 \begin{solution}{ex:count-paths-first}
@@ -656,7 +665,7 @@ For $n=3$ they are
 \mathsf{ENENEN}.
 \]
 There are respectively $1,1,2,5$ good paths for these four values
-of $n$. These are checks, not yet a general counting formula.
+of $n$.
 
 (b) If the first step were $\mathsf N$, the path would
 reach $(0,1)$, above the diagonal. If the last step were
@@ -677,14 +686,19 @@ does it by reflecting the tail after the first bad point.
 \end{solution}
 
 \begin{solution}{ex:catalan}
-\idea The reflection trick converts a hard count, paths that avoid a region, into two easy counts: all paths, minus the bad ones. The bad paths match the paths to a shifted endpoint. A bad path has a first bad moment. Reflection in the line $y=x+1$ swaps the two kinds of steps, so it sends lattice paths to lattice paths, and it moves the endpoint. Every path to the shifted endpoint crosses the line, so the same recipe runs backwards. For (c), read $\mathsf E$ as ``('' and $\mathsf N$ as ``)''; the recurrence comes from splitting a path at its first return to the diagonal, where the first step is $\mathsf E$ and the matching step is $\mathsf N$.
-\writeup The empty path gives $C_0=1$, consistent with the formula in (b). For the reflection argument take $n\ge1$. (a) Let $\gamma$ be a path to $(n,n)$ that rises above the diagonal: at some moment its height exceeds its $x$-coordinate, and since the coordinates change by $1$ at a time, there is a first point $Q$ of $\gamma$ on the line $y=x+1$. The reflection $\rho:(x,y)\mapsto(y-1,x+1)$ in this line maps an $\mathsf E$ step to an $\mathsf N$ step and conversely. Replace the part of $\gamma$ after $Q$ by its image under $\rho$: the result $\gamma'$ is a lattice path from $(0,0)$ to $\rho(n,n)=(n-1,n+1)$, whose first point on the line $y=x+1$ is still $Q$ (the part before $Q$ is unchanged). Conversely, any path $\delta$ to $(n-1,n+1)$ ends above the line, so it has a first point $Q$ on it; reflecting the part after $Q$ gives a path to $(n,n)$ which touches the line at $Q$, hence is bad, and whose first point on the line is $Q$. The two constructions undo each other, so they are inverse bijections.
+\idea Count all paths and subtract the bad ones. Every bad path has a first bad point, on the line $y=x+1$. Reflecting in that line swaps $\mathsf E$ and $\mathsf N$ steps, so it turns a lattice path into a lattice path. If we reflect only the part after the first bad point, the path ends at a new corner, and every path to that corner has to cross the line somewhere, so the reflection can be undone. For (c), read $\mathsf E$ as ``('' and $\mathsf N$ as ``)''; the recurrence comes from splitting a path at its first return to the diagonal, where the first step is $\mathsf E$ and the matching step is $\mathsf N$.
+\writeup The empty path gives $C_0=1$, consistent with the formula in (b). For the reflection argument take $n\ge1$.
+
+(a) Let $\gamma$ be a path to $(n,n)$ that rises above the diagonal: at some moment its height exceeds its $x$-coordinate, and since the coordinates change by $1$ at a time, there is a first point $Q$ of $\gamma$ on the line $y=x+1$. The reflection $\rho:(x,y)\mapsto(y-1,x+1)$ in this line maps an $\mathsf E$ step to an $\mathsf N$ step and conversely. Replace the part of $\gamma$ after $Q$ by its image under $\rho$: the result $\gamma'$ is a lattice path from $(0,0)$ to $\rho(n,n)=(n-1,n+1)$, whose first point on the line $y=x+1$ is still $Q$ (the part before $Q$ is unchanged).
+
+Conversely, any path $\delta$ to $(n-1,n+1)$ ends above the line, so it has a first point $Q$ on it; reflecting the part after $Q$ gives a path to $(n,n)$ which touches the line at $Q$, hence is bad, and whose first point on the line is $Q$. The two constructions undo each other, so they are inverse bijections.
 
 (b) By (a) and Proposition~\ref{prop:paths}, the bad paths number $\binom{2n}{n-1}$, so $C_n=\binom{2n}n-\binom{2n}{n-1}$. Now
 $\binom{2n}{n-1}=\binom{2n}n\cdot\frac{n}{n+1}$ (write both with factorials), so $C_n=\binom{2n}n\left(1-\frac n{n+1}\right)=\frac1{n+1}\binom{2n}n$.
 Values: $C_1=1$, $C_2=2$, $C_3=5$, $C_4=14$, $C_5=42$, $C_6=132$.
 
-(c) Read $\mathsf E$ as an opening parenthesis and $\mathsf N$ as a closing one. A word of $n$ pairs is correctly parenthesised exactly when every prefix has at least as many opening as closing parentheses, i.e.\ the path never rises above the diagonal. For the recurrence, a non-empty good path to $(n+1,n+1)$ starts with $\mathsf E$ and ends with $\mathsf N$, by part~(b) of the solution of Exercise~\ref{ex:count-paths-first}. It returns to the diagonal for the first time at some point $(k+1,k+1)$, with $0\le k\le n$. Before that return the path stays in $y<x$. The step onto $(k+1,k+1)$ cannot be east: it would start at $(k,k+1)$, where $y=x+1$, and a good path never goes there. So the return step is north, from $(k+1,k)$ to $(k+1,k+1)$. Each step changes one coordinate by $1$, and the path starts at $(0,0)$, so the coordinates are integers. Thus $y<x$ means $y\le x-1$. The shift $(x,y)\mapsto(x-1,y)$ sends $(1,0)$ to $(0,0)$ and $(k+1,k)$ to $(k,k)$, and it sends those lattice points into $y\le x$. The image is a good path of length $k$. After the return lies a good path of length $n-k$. Conversely any such pair gives a good path. So $C_{n+1}=\sum_{k=0}^nC_kC_{n-k}$, with $C_0=1$: $C_4=C_0C_3+C_1C_2+C_2C_1+C_3C_0=5+2+2+5=14$.
+(c) Read $\mathsf E$ as an opening parenthesis and $\mathsf N$ as a closing one. A word of $n$ pairs is correctly parenthesised exactly when every prefix has at least as many opening as closing parentheses, i.e.\ the path never rises above the diagonal. 
+For the recurrence, follow a good path to $(n+1,n+1)$ until it first returns to the diagonal, at $(k+1,k+1)$ with $0\le k\le n$. The first step is $\mathsf E$, and the step that returns is $\mathsf N$, because a good path can reach the diagonal only from below. Between these two steps the path goes from $(1,0)$ to $(k+1,k)$ without touching the diagonal, so it stays on or below the line $y=x-1$. Shift it one unit to the left, and it becomes a good path from $(0,0)$ to $(k,k)$. There are $C_k$ of those. After the return, the path continues as a good path of size $n-k$, in $C_{n-k}$ ways. Every such pair of good paths can be put together again, so $C_{n+1}=\sum_{k=0}^nC_kC_{n-k}$. For example $C_4=C_0C_3+C_1C_2+C_2C_1+C_3C_0=5+2+2+5=14$.
 \end{solution}
 
 \begin{solution}{ex:erdos}
@@ -709,11 +723,11 @@ Chapter~\ref{ch:orders} proves the same bound as a case of Dilworth's theorem, a
 
 \begin{solution}{ex:count-derang-gf}
 \idea The coefficient in the finite derangement formula is a partial sum. Multiplication by $1+t+t^2+\cdots$ turns coefficients into partial sums, and multiplication back by $1-t$ takes their consecutive differences.
-\writeup The coefficient of $t^n$ on the proposed right side is $\sum_{j=0}^n(-1)^j/j!=D_n/n!$, proving equality of every coefficient. Multiplication by $1-t$ gives
+\writeup Multiplying a series by $1/(1-t)=1+t+t^2+\cdots$ replaces each coefficient by the sum of all coefficients up to it. So the coefficient of $t^n$ on the right side is $\sum_{j=0}^n(-1)^j/j!$, which is $D_n/n!$ by Proposition~\ref{prop:derang}. All coefficients agree. Multiplication by $1-t$ gives
 \[
 (1-t)E(t)=\sum_{j\ge0}\frac{(-1)^jt^j}{j!}.
 \]
-For $n\ge1$ its $t^n$ coefficient is $D_n/n!-D_{n-1}/(n-1)!=(-1)^n/n!$. Multiplying by $n!$ gives the claimed recurrence. At degree zero the identity says $D_0=1$. Only finite coefficient sums were used; no convergence or interchange of numerical infinite sums is involved. The bijection of Exercise~\ref{ex:derangrec} explains the underlying objects; this calculation explains the alternating correction term.
+For $n\ge1$ its $t^n$ coefficient is $D_n/n!-D_{n-1}/(n-1)!=(-1)^n/n!$. Multiplying by $n!$ gives the claimed recurrence. The calculation is quicker than the proof in Exercise~\ref{ex:derangrec}, and it shows where the term $(-1)^n$ comes from. The bijection, in return, explains the recurrence without knowing a formula for $D_n$.
 \end{solution}
 
 \begin{solution}{ex:count-circle}
@@ -722,7 +736,7 @@ For $n\ge1$ its $t^n$ coefficient is $D_n/n!-D_{n-1}/(n-1)!=(-1)^n/n!$. Multiply
 \[
 \binom{n-k-1}{k-1}=\frac{k}{n-k}\binom{n-k}{k},
 \]
-the sum has the required form. For $k=0$ there is one empty subset. If $k>\lfloor n/2\rfloor$, map each selected label to its clockwise neighbour. These neighbours are distinct and unselected, so $k\le n-k$ would be necessary; no such subset exists. This final argument also checks the feasibility boundary independently of the formula.
+the sum has the required form. For $k=0$ there is one empty subset. If $k>\lfloor n/2\rfloor$ there is no such subset, because the clockwise neighbours of the selected labels are $k$ different unselected labels, and this needs $k\le n-k$. For $n=4$ and $k=2$ the formula gives $\frac42\binom22=2$: the two pairs of opposite labels.
 \end{solution}
 
 \section*{Sources and further reading}

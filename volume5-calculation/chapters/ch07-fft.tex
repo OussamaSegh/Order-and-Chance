@@ -5,7 +5,7 @@ For $n=2^{20}$ samples, the plain rule uses about $10^{12}$ multiplications.\\
 The fast transform uses about $10^{7}$.
 \end{center}
 
-Take $n=2^{20}=1\,048\,576$, a little over a million. The square of that number is about $1.10\times10^{12}$. Half of $n$ times $\log_2 n$ is $2^{19}\cdot20=10\,485\,760$, about $10^{7}$. A computer that does a billion multiplications a second needs about $18$ minutes for the first count and a hundredth of a second for the second. Figure~\ref{fig:ch07-cost} draws the two counts for every power of $2$ up to $2^{20}$. That gap is the subject of this chapter.
+Take $n=2^{20}=1\,048\,576$, a little over a million. Its square is about $1.10\times10^{12}$, while $\frac n2\log_2n$ is $2^{19}\cdot20=10\,485\,760$, about $10^{7}$. A computer that does a billion multiplications a second needs about $18$ minutes for the first count and a hundredth of a second for the second. Figure~\ref{fig:ch07-cost} draws the two counts for every power of $2$ up to $2^{20}$. This chapter explains how the second count is possible.
 
 \begin{figure}[ht]
 \centering
@@ -14,9 +14,9 @@ Take $n=2^{20}=1\,048\,576$, a little over a million. The square of that number 
 \label{fig:ch07-cost}
 \end{figure}
 
-Chapter~\ref{ch:fourier} took a function on the circle apart into infinitely many frequencies. A computer only ever holds finitely many samples. On $n$ samples there are exactly $n$ frequencies, the characters of the cyclic group $\Z/n\Z$ that Volume~3, Chapter~11, studied. Passing from the samples to the frequencies is multiplication by an $n\times n$ matrix, and that costs $n^2$ multiplications if you do it by the definition. The fast Fourier transform, or FFT, does it in about $\frac n2\log_2n$. That speed is what made digital audio, medical scanners and radar practical. Volume~1, Chapter~5, said that this volume would turn the roots-of-unity filter into a fast way to multiply polynomials. This chapter keeps that promise.
+Chapter~\ref{ch:fourier} took a function on the circle apart into infinitely many frequencies. A computer holds only finitely many samples, and on $n$ samples there are exactly $n$ frequencies, the characters of the cyclic group $\Z/n\Z$ that Volume~3, Chapter~11, studied. Passing from the samples to the frequencies is multiplication by an $n\times n$ matrix, and that costs $n^2$ multiplications if you do it by the definition. The fast Fourier transform, or FFT, does it in about $\frac n2\log_2n$. Digital audio, medical scanners and radar depend on that speed. So does fast multiplication: the roots-of-unity filter of Volume~1, Chapter~5, will become a way to multiply two polynomials of degree $n$ in about $n\log n$ operations.
 
-The idea is older than computers. Around 1805 Gauss was fitting a trigonometric sum to observations of the asteroids Pallas and Juno. In an unpublished Latin manuscript he split a sum over $12$ points into smaller sums over $3$ and $4$ points to save work. That is the FFT. The manuscript appeared in his collected works in 1866, and historians noticed what it contained only around 1980. In 1963, at a meeting of President Kennedy's Science Advisory Committee about detecting nuclear tests from seismometer readings, John Tukey sketched the same idea. Richard Garwin saw what it meant and asked James Cooley at IBM to make it run. Their paper appeared in 1965. In 1994 Gilbert Strang called it the most important numerical algorithm of our lifetime.
+The idea is older than computers. Around 1805 Gauss was fitting a trigonometric sum to observations of the asteroids Pallas and Juno. In an unpublished Latin manuscript he split a sum over $12$ points into smaller sums over $3$ and $4$ points to save work, which is the idea of the FFT. The manuscript appeared in his collected works in 1866, and historians noticed what it contained only around 1980. In 1963, at a meeting of President Kennedy's Science Advisory Committee about detecting nuclear tests from seismometer readings, John Tukey sketched the same idea. Richard Garwin saw what it meant and asked James Cooley at IBM to make it run. Their paper appeared in 1965. In 1994 Gilbert Strang called it the most important numerical algorithm of our lifetime.
 
 \portrait{gauss-biermann}{Carl Friedrich Gauss (1777--1855). Portrait by Gottlieb Biermann, after Jensen's of 1840. Public domain, via Wikimedia Commons.}
 
@@ -24,7 +24,7 @@ The idea is older than computers. Around 1805 Gauss was fitting a trigonometric 
 To multiply two polynomials of degree $n-1$, the schoolbook method computes $n^2$ products of coefficients. A polynomial of degree $2n-2$ is determined by its values at $2n-1$ points, and values multiply pointwise. What is the catch, and which points would you choose?
 \end{think}
 
-The catch is the cost of evaluating and of interpolating. Evaluating a polynomial of degree $n-1$ at one point already costs about $n$ multiplications, so $2n-1$ points cost about $2n^2$, and interpolation is no cheaper. The fix is in the choice of points. Take roots of unity of some order at least $2n-1$. Their symmetry lets one evaluation be shared among many points, and the FFT evaluates a polynomial at all the roots of one order at once.
+The catch is the cost of evaluating and of interpolating. Evaluating a polynomial of degree $n-1$ at one point already costs about $n$ multiplications, so $2n-1$ points cost about $2n^2$, and interpolation is no cheaper. But we may choose the points. If we take the roots of unity of some order at least $2n-1$, their symmetry lets many points share one computation, and the FFT evaluates the polynomial at all of them together.
 
 \section{The discrete Fourier transform}
 
@@ -38,10 +38,10 @@ The \emph{discrete Fourier transform} (DFT) of $a=(a_0,\dots,a_{n-1})\in\C^n$ is
 In matrix form $\hat a=F_na$, where $F_n=(\omega^{-jk})_{0\le j,k<n}$.
 \end{definition}
 
-This sign and this scaling are the ones most software uses. Volume~3, Chapter~11, divided by $n$. Read in polynomial language, the DFT evaluates $A(X)=\sum_ka_kX^k$ at the $n$th roots of unity: $\hat a_j=A(\omega^{-j})$.
+This sign and this scaling are the ones most software uses, whereas Volume~3, Chapter~11, divided by $n$. The entry $\hat a_j$ is often called \emph{bin} $j$. Read in polynomial language, the DFT evaluates $A(X)=\sum_ka_kX^k$ at the $n$th roots of unity: $\hat a_j=A(\omega^{-j})$.
 
 \begin{examplex}[a transform of length four]
-Take $n=4$, so $\omega=i$ and $\omega^{-1}=-i$, and take $a=(1,2,3,4)$. Bin $0$ uses the powers of $1$, so it is the sum of the entries: $\hat a_0=10$. Bin $1$ uses the powers $1,-i,-1,i$ of $-i$:
+Take $n=4$, so $\omega=i$ and $\omega^{-1}=-i$, and take $a=(1,2,3,4)$. In bin $0$ every power is $1$, so $\hat a_0=10$, the sum of the entries. Bin $1$ uses the powers $1,-i,-1,i$ of $-i$:
 \[
 \hat a_1=1+2(-i)+3(-1)+4i=-2+2i.
 \]
@@ -78,11 +78,13 @@ For $a\in\C^n$,
 Equivalently, $\frac1{\sqrt n}F_n$ is a unitary matrix, and $F_n^{-1}=\frac1n\overline{F_n}$.
 \end{theorem}
 \begin{proof}
-Multiply $F_n$ by its entrywise conjugate. The product has entries
+\emph{Inversion.} Multiply $F_n$ by its entrywise conjugate. The product has entries
 \[
 (\overline{F_n}F_n)_{lk}=\sum_j\omega^{jl}\omega^{-jk}=\sum_j\omega^{j(l-k)}.
 \]
-Lemma~\ref{lem:rootsum} says this sum is $n$ if $l=k$ and $0$ otherwise, since $|l-k|<n$. So $\overline{F_n}F_n=nI$. Apply both sides to $a$ and divide by $n$, and you get the inversion formula $a=\frac1n\overline{F_n}\hat a$. The matrix $F_n$ is symmetric, so $\overline{F_n}=F_n^*$, the conjugate transpose. Hence $\bigl(\frac1{\sqrt n}F_n\bigr)^*\frac1{\sqrt n}F_n=I$. A unitary matrix preserves the Hermitian length $\sum|a_k|^2$. So $\sum_j|\hat a_j|^2=|F_na|^2=n\,|a|^2$, which is Parseval's identity for the DFT once you divide by $n$.
+Lemma~\ref{lem:rootsum} says this sum is $n$ if $l=k$ and $0$ otherwise, since $|l-k|<n$. So $\overline{F_n}F_n=nI$. Apply both sides to $a$ and divide by $n$, and you get the inversion formula $a=\frac1n\overline{F_n}\hat a$.
+
+\emph{Parseval.} The matrix $F_n$ is symmetric, so $\overline{F_n}=F_n^*$, the conjugate transpose. Hence $\bigl(\frac1{\sqrt n}F_n\bigr)^*\frac1{\sqrt n}F_n=I$. A unitary matrix preserves the Hermitian length $\sum|a_k|^2$. So $\sum_j|\hat a_j|^2=|F_na|^2=n\,|a|^2$, which is Parseval's identity for the DFT once you divide by $n$.
 \end{proof}
 
 Check inversion on $a_0$ for $(1,2,3,4)$. Since $\omega^{j\cdot0}=1$, the formula is an average of the four bins:
@@ -91,7 +93,7 @@ a_0=\frac14\bigl(10+(-2+2i)+(-2)+(-2-2i)\bigr)=\frac14\cdot4=1,
 \]
 which is the entry we started from. Inversion is the same computation as the transform, with $\omega$ in place of $\omega^{-1}$ and a division by $n$. So a fast method for one is a fast method for the other.
 
-The DFT is the Fourier series of Chapter~\ref{ch:fourier}, read through samples. But samples cannot see everything. Figure~\ref{fig:ch07-alias} samples $\sin t$ and $\sin9t$ at the eight points $t=\frac{2\pi k}8$. The two functions are very different, and their samples are identical, because $9t$ and $t$ differ by $2\pi k$ at those points. In general $e^{i(j+n)t}=e^{ijt}$ at $t=\frac{2\pi k}n$, so $n$ samples cannot tell the frequency $j$ from $j+n$. They add those frequencies together.
+The DFT is the Fourier series of Chapter~\ref{ch:fourier}, read through samples, and samples cannot see everything. In Figure~\ref{fig:ch07-alias} the two very different functions $\sin t$ and $\sin9t$ have identical samples at the eight points $t=\frac{2\pi k}8$, because $9t$ and $t$ differ by $2\pi k$ at those points. In general $e^{i(j+n)t}=e^{ijt}$ at $t=\frac{2\pi k}n$, so $n$ samples cannot tell the frequency $j$ from $j+n$. The next proposition says that the DFT adds up all the frequencies it cannot tell apart.
 
 \begin{figure}[ht]
 \centering
@@ -101,13 +103,13 @@ The DFT is the Fourier series of Chapter~\ref{ch:fourier}, read through samples.
 \end{figure}
 
 \begin{proposition}[aliasing]\label{prop:aliasing}
-Let $f$ be continuous and $2\pi$-periodic with $\sum_m|c_m(f)|<\infty$, so that $f=\sum_mc_m(f)e_m$ everywhere (the series converges uniformly to a continuous function with the same coefficients, which is $f$ by Corollary~\ref{cor:fejer}), and let $a_k=f\bigl(\frac{2\pi k}n\bigr)$. Then
+Let $f$ be continuous and $2\pi$-periodic with $\sum_m|c_m(f)|<\infty$, and let $a_k=f\bigl(\frac{2\pi k}n\bigr)$. Then
 \[
 \frac1n\hat a_j=\sum_{l\in\Z}c_{j+ln}(f).
 \]
 \end{proposition}
 \begin{proof}
-At $t=\frac{2\pi k}n$, the wave $e_m$ takes the value $\omega^{mk}$. Expand $f$ and the transform:
+First, $f=\sum_mc_m(f)e_m$ everywhere: the series converges uniformly to a continuous function with the same coefficients as $f$, and that function is $f$ by Corollary~\ref{cor:fejer}(b). At $t=\frac{2\pi k}n$, the wave $e_m$ takes the value $\omega^{mk}$. Expand $f$ and the transform:
 \[
 \hat a_j=\sum_{k=0}^{n-1}\sum_{m\in\Z}c_m(f)\,\omega^{mk}\omega^{-jk}.
 \]
@@ -120,7 +122,7 @@ So $\frac1n\hat a_j$ approximates $c_j(f)$ for $|j|<\frac n2$. The error is the 
 \]
 The sum is $\pi^2/2$. To see it, write $\bigl(l-\frac12\bigr)^{-2}=4(2l-1)^{-2}$. The reciprocals of the odd squares add to $\frac{\pi^2}8$, as Chapter~\ref{ch:fourier} found from the square wave. Doubling the number of samples divides the error by four.
 
-Figure~\ref{fig:denoise} shows the transform at work on data. Two tones are buried in noise. Their bins stand far above the rest, the noise spreads thinly over every bin, and keeping only the large bins rebuilds the clean signal.
+Figure~\ref{fig:denoise} shows the transform at work on data. The noise spreads thinly over every bin, while each of the two tones puts all its weight in one bin and its mirror image. Keeping only the large bins therefore rebuilds a signal close to the clean one.
 
 \begin{figure}[ht]
 \centering
@@ -133,13 +135,13 @@ threshold (charcoal), against the clean signal (grey).}
 
 \section{Convolution}
 
-Multiply $12$ by $13$. Write each number by its digits, lowest first: $12$ is $2+1\cdot10$ and $13$ is $3+1\cdot10$. The product of the polynomials $2+X$ and $3+X$ is $6+5X+X^2$, and at $X=10$ it gives $6+50+100=156$. The coefficient of $X^k$ in a product collects every pair of indices that add to $k$. That collecting has a name.
+Multiply $12$ by $13$. Write each number by its digits, lowest first: $12$ is $2+1\cdot10$ and $13$ is $3+1\cdot10$. The product of the polynomials $2+X$ and $3+X$ is $6+5X+X^2$, and at $X=10$ it gives $6+50+100=156$. The coefficient of $X^k$ in a product collects every pair of indices that add to $k$. The next definition does the same, with indices added modulo $n$.
 
 \begin{definition}\label{ch07:def:convolution}
 The \emph{cyclic convolution} of $a,b\in\C^n$ is $(a*b)_k=\sum_{l=0}^{n-1}a_lb_{k-l}$, indices modulo $n$.
 \end{definition}
 
-The word ``cyclic'' matters. An index $k-l$ that falls below $0$ wraps around to $k-l+n$. Transforming turns this sum into something much simpler.
+An index $k-l$ that falls below $0$ wraps around to $k-l+n$. That is the meaning of ``cyclic''. On the side of the transforms this sum becomes a plain product.
 
 \begin{theorem}[convolution theorem]\label{thm:convolution}
 $\widehat{a*b}_j=\hat a_j\hat b_j$ for every $j$. Hence $a*b=F_n^{-1}\bigl(F_na\cdot F_nb\bigr)$, with $\cdot$ the entrywise product.
@@ -196,7 +198,7 @@ are $F_n^{-1}(F_na\cdot F_nb)$.
 We show that no term wraps around. The entry $(a*b)_k=\sum_l a_l b_{k-l}$ reads the second index in $\{0,\dots,n-1\}$. A padded coefficient $a_l$ vanishes for $l>d$, and $b_m$ vanishes for $m>e$. A non-zero term therefore has $0\le l\le d$. If $k-l\ge0$, the condition $b_{k-l}\ne0$ forces $k-l\le e$, hence $k\le d+e<n$, and the index has not wrapped. If $k-l<0$, the stored index is $k-l+n\ge n-d>e$, so that coefficient is zero. Thus $(a*b)_k$ is the coefficient of $X^k$ in $AB$. Apply Theorem~\ref{thm:convolution}.
 \end{proof}
 
-This is the plan of the opening think box. Evaluate at the $n$th roots of unity, multiply the values, and interpolate back. Two transforms by the definition still cost $n^2$ each. The next section removes that cost.
+This is the plan from the start of the chapter: evaluate at the $n$th roots of unity, multiply the values, and interpolate back. So far each transform still costs $n^2$ multiplications.
 
 \section{The fast Fourier transform}
 
@@ -204,7 +206,7 @@ This is the plan of the opening think box. Evaluate at the $n$th roots of unity,
 Square each of the eight eighth roots of unity. How many different values do you get? Which pairs of roots give the same square?
 \end{think}
 
-You get four values, the fourth roots of unity, and each is hit twice: $z$ and $-z$ have the same square. Figure~\ref{fig:ch07-fold} draws the fold. So a question about eight points becomes a question about four, and the four points are again roots of unity. That is the whole trick, applied again and again.
+You get four values, the fourth roots of unity, and each is hit twice: $z$ and $-z$ have the same square. Figure~\ref{fig:ch07-fold} draws the fold. So a question about eight points becomes a question about four. The four points are again roots of unity, so we can fold again, down to one point.
 
 \begin{figure}[ht]
 \centering
@@ -234,7 +236,7 @@ Figure~\ref{fig:rw07-butterfly} is one of these steps, for $n=8$ and $j=1$. The 
 \label{fig:rw07-butterfly}
 \end{figure}
 
-Now split each half again, and keep going until the pieces have length $1$. The transform of a single number is that number. The recursive algorithm is three lines.
+Now split each half again, and keep going until the pieces have length $1$. The transform of a single number is that number. The recursive algorithm fits in three lines.
 
 \begin{center}
 \begin{minipage}{0.9\linewidth}
@@ -247,7 +249,7 @@ Now split each half again, and keep going until the pieces have length $1$. The 
 \end{minipage}
 \end{center}
 
-Three lines, and they save almost all the work. Count it.
+How many multiplications does it use? Each level of the recursion costs $\frac n2$ of them, and there are $\log_2n$ levels.
 
 \begin{theorem}[Cooley--Tukey]\label{thm:fft}
 For $n=2^r$, the FFT computes the DFT with at most $\frac n2\log_2n$ complex multiplications and $n\log_2n$ complex additions,
@@ -265,7 +267,7 @@ M(2^r)=2\cdot\frac{2^{r-1}}2(r-1)+2^{r-1}=2^{r-1}(r-1+1)=\frac{2^r}2\,r,
 and in the same way $S(2^r)=2\cdot2^{r-1}(r-1)+2^r=2^r r$. You can check the recurrence by hand: $M(2)=1$, $M(4)=4$, $M(8)=12$, $M(16)=32$.
 \end{proof}
 
-The counts include multiplications by $1$, $-1$, $i$ and $-i$, which cost nothing in practice. They are an upper bound, and they are enough for the comparison with $n^2$.
+The counts include multiplications by $1$, $-1$, $i$ and $-i$, which cost nothing in practice. Exercise~\ref{ex:rw07d} counts the others.
 
 \begin{examplex}[an FFT of length eight by hand]
 Transform $a=(1,2,3,4,0,0,0,0)$, the vector of the first example padded with four zeros. Write $w=\omega^{-1}=e^{-i\pi/4}=\frac{\sqrt2}2(1-i)$, so that $w^2=-i$ and $w^3=\frac{\sqrt2}2(-1-i)$.
@@ -314,7 +316,7 @@ The product has degree at most $2N-2$. Take $n$ the least power of $2$ with $n\g
 
 \section{Exact transforms modulo a prime}
 
-A floating-point FFT makes rounding errors. A signal can tolerate them. The digits of an integer cannot, because a product that is off by one is simply wrong. So look again at what the proofs used. They needed an element $w$ of order exactly $n$, and the right to divide by $n$ and by $w^m-1$ whenever $n$ does not divide $m$. A finite field provides both.
+A floating-point FFT makes rounding errors. A signal can tolerate them, but an integer cannot: a product that is off by one is wrong. So look again at what the proofs used. They needed an element $w$ of order exactly $n$, and the right to divide by $n$ and by $w^m-1$ whenever $n$ does not divide $m$. A finite field provides both.
 
 \begin{theorem}[number-theoretic transform]\label{thm:ntt}
 Let $p$ be a prime with $p\equiv1\pmod n$. Then there is $w\in\Z/p\Z$ of order exactly $n$, and with $\hat a_j=\sum_ka_kw^{-jk}$ computed in $\Z/p\Z$,
@@ -350,7 +352,7 @@ Iterating this idea, Sch\"onhage and Strassen (1971) multiplied $N$-bit integers
 
 \section{The discrete cosine transform}
 
-The DFT treats a list of samples as one period of a periodic signal. Take the samples $1,2,\dots,8$ of a ramp. Repeated with period $8$, the ramp falls from $8$ back to $1$ at every seam, as in the top row of Figure~\ref{fig:ch07-seam}. By Chapter~\ref{ch:fourier}, a jump means coefficients that decay only like $\frac1n$, so many bins are needed to describe a plain ramp. The cure is to reflect the signal before transforming it. The mirrored list $1,\dots,8,8,\dots,1$ has no jump at either seam.
+The DFT treats a list of samples as one period of a periodic signal. Take the samples $1,2,\dots,8$ of a ramp. Repeated with period $8$, the ramp falls from $8$ back to $1$ at every seam, as in the top row of Figure~\ref{fig:ch07-seam}. By Chapter~\ref{ch:fourier}, a jump means coefficients that decay only like $\frac1n$, so many bins are needed to describe a plain ramp. If we reflect the signal before transforming it, the seams disappear: the mirrored list $1,\dots,8,8,\dots,1$ has no jump at either end.
 
 \begin{figure}[ht]
 \centering
@@ -389,11 +391,11 @@ Take $x=(1,2)$, so $y=(1,2,2,1)$. The transform of length four, with $\omega^{-1
 The cosine transform is $X_0=1+2=3$ and $X_1=\cos\frac\pi4+2\cos\frac{3\pi}4=-\frac{\sqrt2}2$. The proposition predicts $\hat y_0=2X_0=6$ and $\hat y_1=2e^{i\pi/4}X_1=2\cdot\frac{\sqrt2}2(1+i)\cdot\bigl(-\frac{\sqrt2}2\bigr)=-1-i$. Both agree. The bin $\hat y_2$ vanishes because $X_2=\cos\frac\pi2+2\cos\frac{3\pi}2=0$.
 \end{examplex}
 
-The DCT costs one FFT of length $2N$, and inverting the FFT inverts the cosine transform. For samples of a smooth function, the even extension has no jump at the seam, so its coefficients decay much faster than those of $x$ wrapped around a circle. A few of them carry most of the energy. That is why the JPEG image format cuts an image into $8\times8$ blocks, applies a two-dimensional DCT to each block, and keeps the large coefficients.
+The DCT costs one FFT of length $2N$, and inverting the FFT inverts the cosine transform. For samples of a smooth function, the even extension has no jump at the seam, so its coefficients decay much faster than those of $x$ wrapped around a circle. A few of them carry most of the energy. For this reason the JPEG image format cuts an image into $8\times8$ blocks, applies a two-dimensional DCT to each block, and keeps the large coefficients.
 
 \section{Gauss sums as Fourier coefficients}
 
-Volume~1, Chapter~5, proved $\cos\frac{2\pi}5=\frac{\sqrt5-1}4$. That number now plays a new role. Let $p$ be an odd prime, $\omega=e^{2\pi i/p}$, and $\chi(k)=\bigl(\frac kp\bigr)$ the Legendre symbol: $1$ if $k$ is a non-zero square modulo $p$, $-1$ if it is not a square, and $\chi(0)=0$. This is a function on $\Z/p\Z$, a list of $p$ numbers. Its \emph{Gauss sum} is
+Volume~1, Chapter~5, proved $\cos\frac{2\pi}5=\frac{\sqrt5-1}4$. Why should $\sqrt5$ come out of the regular pentagon? The DFT gives an answer that works for every odd prime. Let $p$ be an odd prime, $\omega=e^{2\pi i/p}$, and $\chi(k)=\bigl(\frac kp\bigr)$ the Legendre symbol: $1$ if $k$ is a non-zero square modulo $p$, $-1$ if it is not a square, and $\chi(0)=0$. This is a function on $\Z/p\Z$, a list of $p$ numbers. Its \emph{Gauss sum} is
 \[
 g=\sum_{k=0}^{p-1}\chi(k)\omega^k.
 \]
@@ -422,7 +424,7 @@ g=\omega-\omega^2-\omega^3+\omega^4=2\cos\frac{2\pi}5-2\cos\frac{4\pi}5.
 Now $\cos\frac{2\pi}5=\frac{\sqrt5-1}4$, and $\cos\frac{4\pi}5=2\cos^2\frac{2\pi}5-1=-\frac{\sqrt5+1}4$. So $g=\frac{\sqrt5-1}2+\frac{\sqrt5+1}2=\sqrt5$. The modulus is $\sqrt5$, as the proposition says. The squares $a^2$ for $a=0,\dots,4$ are $0,1,4,4,1$, so $\sum\omega^{a^2}=1+2\omega+2\omega^4=1+4\cos\frac{2\pi}5=\sqrt5$ as well.
 \end{examplex}
 
-This recovers an exercise of Volume~1, Chapter~5. The Legendre symbol has a flat spectrum: every non-zero bin has the same modulus $\sqrt p$. The exact value of $g$ is $\sqrt p$ when $p\equiv1\pmod4$ and $i\sqrt p$ when $p\equiv3\pmod4$. That is Gauss's theorem. For $p=7$ a computation gives $g\approx2.6458\,i$, and $\sqrt7\approx2.6458$. Chapter~\ref{ch:transform} proves the sign in general with Poisson summation.
+This recovers an exercise of Volume~1, Chapter~5. In general the Legendre symbol has a flat spectrum: every non-zero bin has the same modulus $\sqrt p$. Gauss proved more, that $g$ is exactly $\sqrt p$ when $p\equiv1\pmod4$ and $i\sqrt p$ when $p\equiv3\pmod4$. For $p=7$ a computation gives $g\approx2.6458\,i$, and $\sqrt7\approx2.6458$. Chapter~\ref{ch:transform} proves the sign in general with Poisson summation.
 
 \section{Workshop: the last bit goes first}
 
@@ -440,7 +442,7 @@ a_0,\ a_4,\ a_2,\ a_6,\ a_1,\ a_5,\ a_3,\ a_7.
 \label{fig:ch07-splittree}
 \end{figure}
 
-\emph{A guess.} For $n=4$, the entry $a_k$ with $k<3$ sits at position $2k\bmod3$: $a_1$ at $2$, $a_2$ at $4\bmod3=1$. The last entry $a_3$ stays put. The natural extension to $n=8$ is position $4k\bmod7$. It gives $a_1$ at position $4$, which is right. It gives $a_2$ at position $8\bmod7=1$, but $a_2$ sits at position $2$. The guess fails at the second entry it is asked about.
+\emph{A guess.} For $n=4$, the entry $a_k$ with $k<3$ sits at position $2k\bmod3$: $a_1$ at $2$, $a_2$ at $4\bmod3=1$. The last entry $a_3$ stays put. The natural extension to $n=8$ is position $4k\bmod7$. It gives $a_1$ at position $4$, which is right, but it puts $a_2$ at position $8\bmod7=1$, while $a_2$ sits at position $2$. So the guess is wrong.
 
 \emph{Binary digits.} Write the indices in binary. One split looks only at the last binary digit of the index: even indices end in $0$ and go left, odd ones end in $1$ and go right. So the last digit of $k$ decides the first digit of the position. Inside each half, the entry $a_k$ sits at index $\lfloor k/2\rfloor$, which is $k$ with its last digit removed, and the same rule applies again. Read off Figure~\ref{fig:ch07-splittree}: $a_6$, with $k=110$, sits at position $011=3$.
 
@@ -448,11 +450,11 @@ a_0,\ a_4,\ a_2,\ a_6,\ a_1,\ a_5,\ a_3,\ a_7.
 \[
 b_0\,2^{r-1}+\operatorname{rev}_{r-1}(k')=b_0\,2^{r-1}+\sum_{i=1}^{r-1}b_i2^{r-1-i}=\operatorname{rev}_r(k).
 \]
-The last bit of $k$ went first.
+This is the claim for $r$.
 
-The guess also has an explanation. Multiplying by $2$ modulo $2^r-1$ moves every binary digit up one place and brings the top digit round to the bottom: it rotates the digits. With two digits, rotating and reversing are the same thing. With three digits they are not, and $4k\bmod7$ is a rotation by two places.
+We can also see why the guess worked for $n=4$ only. Multiplying by $2$ modulo $2^r-1$ moves every binary digit up one place and brings the top digit round to the bottom: it rotates the digits. With two digits, rotating and reversing are the same thing. With three digits they are not, and $4k\bmod7$ is a rotation by two places.
 
-Reversal undone is the identity, $\operatorname{rev}_r(\operatorname{rev}_r(k))=k$. So the in-place algorithm reorders its input by swapping pairs $a_k\leftrightarrow a_{\operatorname{rev}_r(k)}$, with no extra memory. For $n=8$ the swaps are $a_1\leftrightarrow a_4$ and $a_3\leftrightarrow a_6$, and the four entries $a_0,a_2,a_5,a_7$ stay where they are. Exercise~\ref{ch07:ex:bitrev} counts the entries that stay put in general.
+Reversing twice restores the index: $\operatorname{rev}_r(\operatorname{rev}_r(k))=k$. So the in-place algorithm reorders its input by swapping pairs $a_k\leftrightarrow a_{\operatorname{rev}_r(k)}$, with no extra memory. For $n=8$ the swaps are $a_1\leftrightarrow a_4$ and $a_3\leftrightarrow a_6$, and the four entries $a_0,a_2,a_5,a_7$ stay where they are. Exercise~\ref{ch07:ex:bitrev} counts the entries that stay put in general.
 
 \begin{beauty}
 The butterfly is the Chinese remainder theorem for the polynomial $X^n-1$. It factors as $(X^{n/2}-1)(X^{n/2}+1)$, and reducing modulo the two factors is one butterfly. After $\log_2 n$ steps, $X^n-1$ has split into the linear factors $X-\omega^j$. For $n=4$ the two steps are $X^4-1=(X^2-1)(X^2+1)$, then $X^2-1=(X-1)(X+1)$ and $X^2+1=(X-i)(X+i)$.
@@ -460,11 +462,9 @@ The butterfly is the Chinese remainder theorem for the polynomial $X^n-1$. It fa
 
 \section*{What this chapter prepares}
 
-On $n$ samples there are $n$ frequencies, and the matrix between the two lists is unitary up to the factor $\sqrt n$. Its real use is that it turns cyclic convolution into multiplication bin by bin. Multiplying polynomials is a convolution, so the plan of the opening think box works: evaluate at the roots of unity, multiply the values, and come back.
+Two facts carried this chapter. The transform turns cyclic convolution into multiplication bin by bin, and squaring folds the $n$th roots of unity two to one, so that a long transform costs little more than two of half the length. The rest of the book uses the first fact on infinite lists and on functions; the second is what a computer needs.
 
-What made the plan cheap was one small fact. Squaring folds the $n$th roots of unity onto the $\frac n2$th roots. So a transform of length $n$ is two transforms of half the length plus $\frac n2$ multiplications, and the bill comes to $\frac n2\log_2n$. The same algebra runs in $\Z/p\Z$ with no rounding at all, which is how very large integers are multiplied. Reflecting a signal before transforming it gave the cosine transform that JPEG uses. The Legendre symbol has a flat spectrum, with every non-zero bin of modulus $\sqrt p$. And the workshop found each input of the FFT sitting at its own index with the binary digits reversed.
-
-Two threads stay loose. Sampling folds the Fourier coefficients of a periodic function modulo $n$, and the size of the error depends on how fast the coefficients decay. The sign of the Gauss sum, which cost Gauss four years, is not yet proved here. Chapter~\ref{ch:transform} ties both threads with one formula.
+Two questions are still open. Sampling folds the Fourier coefficients of a periodic function modulo $n$, and the sign of the Gauss sum, which took Gauss four years, is not yet proved. Chapter~\ref{ch:transform} answers both with one formula, Poisson summation.
 
 A function on the whole line has a frequency for every real number, not for every integer. What replaces the Fourier coefficients there, and what does the folding of samples become when you sample such a function at every integer?
 
@@ -581,7 +581,7 @@ one Fourier mode, and after three steps only a regular pentagon is left.}
 \end{exercise}
 
 \begin{exercise}[$\star$]\label{ex:rw07a}
-Compute the DFT of $a=(1,0,-1,0)$. Check Parseval's identity on this vector: both sides equal $2$.
+Compute the DFT of $a=(1,0,-1,0)$, and check Parseval's identity on this vector.
 \end{exercise}
 
 \begin{exercise}[$\star\star$]\label{ex:rw07b}
@@ -600,9 +600,9 @@ Let $a=(1,2,0,0)$ and $b=(1,0,3,0)$ in $\C^4$.
 \end{enumerate}
 \end{exercise}
 
-\begin{exercise}[$\star\star\star$]\label{ex:rw07d}
+\begin{exercise}[$\star\star$]\label{ex:rw07d}
 \begin{enumerate}[label=(\alph*)]
-\item From $M(n)=2M(n/2)+n/2$ and $S(n)=2S(n/2)+n$, with $M(1)=S(1)=0$, compute $M(32)$ and $S(32)$, and check them against Theorem~\ref{thm:fft}.
+\item Multiplying by $\pm1$ or $\pm i$ costs nothing. Let $T(n)$ be the number of other multiplications in the FFT of length $n=2^r$. Show that $T(1)=T(2)=0$ and $T(n)=2T(n/2)+\frac n2-2$ for $n\ge4$. Compute $T(8)$ and $T(32)$, and prove that $T(2^r)=2^{r-1}(r-3)+2$ for $r\ge1$.
 \item Multiply $(1+X)(1+X+X^2)$ by a cyclic convolution of length $4$, after padding with zeros. Check the coefficients against the schoolbook product.
 \item Let $f(t)=\cos t$. Sample $a_k=f(2\pi k/4)$. Show that $a=(1,0,-1,0)$, and use Proposition~\ref{prop:aliasing} to name the two non-zero bins of $\frac14\hat a$.
 \end{enumerate}
@@ -687,7 +687,7 @@ The identity $|u+v|^2+|u-v|^2=2|u|^2+2|v|^2$ with $u=2$ and $v=2w$. Then $w=\fra
 The sum at index $k$ is $a_0b_k+a_1b_{k-1}$. Bin $0$ of a DFT is the sum of the entries.
 \end{hint}
 \begin{hint}{ex:rw07d}
-(a) Double the size five times: $M(2)$, $M(4)$, $M(8)$, $M(16)$, then $M(32)$. (b) Pad to $(1,1,0,0)$ and $(1,1,1,0)$. (c) $\cos t=\frac12 e^{it}+\frac12 e^{-it}$, and $-1\equiv3\pmod4$.
+(a) For which $j$ with $0\le j<\frac n2$ is $\omega^{-j}$ one of $\pm1$, $\pm i$? (b) Pad to $(1,1,0,0)$ and $(1,1,1,0)$. (c) $\cos t=\frac12 e^{it}+\frac12 e^{-it}$, and $-1\equiv3\pmod4$.
 \end{hint}
 \begin{hint}{ch07:ex:fft8}
 The even and the odd halves are both $(1,1,0,0)$, whose transform is $(2,1-i,0,1+i)$. So $\hat a_j=E_j(1+w^j)$ and $\hat a_{j+4}=E_j(1-w^j)$.
@@ -703,17 +703,36 @@ $(a*b)_k=a_0b_k+a_1b_{k-1}+a_2b_{k-2}$ with indices modulo $3$. Bin $0$ of a DFT
 
 \begin{solution}{ex:dftorder}
 \idea Transforming twice sums the characters twice. Orthogonality keeps only the frequency $-j$.
-\writeup The entries are $(F_n^2)_{jl}=\sum_k\omega^{-jk}\omega^{-kl}=\sum_k\omega^{-k(j+l)}$, which is $n$ if $l\equiv -j$ and $0$ otherwise, by Lemma~\ref{lem:rootsum}. So $F_n^2=nR$. Since $R^2=I$, we have $F_n^4=n^2I$. For $U=\frac1{\sqrt n}F_n$ this says $U^4=I$, so every eigenvalue satisfies $\lambda^4=1$. The possible eigenvalues are $1$, $-1$, $i$, and $-i$. For $n\ge5$ all four occur, with multiplicities close to $\frac n4$. For $n=4$ the eigenvalues are $1$, $1$, $-1$, $-i$. Chapter~\ref{ch:transform} meets the eigenvectors of the continuous transform, the Hermite functions, of which the Gaussian is the first.
+\writeup The entries are $(F_n^2)_{jl}=\sum_k\omega^{-jk}\omega^{-kl}=\sum_k\omega^{-k(j+l)}$, which is $n$ if $l\equiv -j$ and $0$ otherwise, by Lemma~\ref{lem:rootsum}. So $F_n^2=nR$. Since $R^2=I$, we have $F_n^4=n^2I$. For $U=\frac1{\sqrt n}F_n$ this says $U^4=I$, so every eigenvalue satisfies $\lambda^4=1$. The possible eigenvalues are $1$, $-1$, $i$, and $-i$. For $n\ge5$ all four do occur, with multiplicities close to $\frac n4$, but this needs a separate argument. For $n=4$ the eigenvalues are $1$, $1$, $-1$, $-i$. Chapter~\ref{ch:transform} meets the eigenvectors of the continuous transform, the Hermite functions, of which the Gaussian is the first.
 \end{solution}
 
 \begin{solution}{ex:circulantfft}
 \idea A circulant matrix is convolution with its first column. Convolution is diagonal in the Fourier basis.
-\writeup The product is $(Cx)_k=\sum_l c_{k-l}x_l=(c*x)_k$, so $F_nCx=\hat c\cdot\hat x=\operatorname{diag}(\hat c)F_nx$ for every $x$. That is $C=F_n^{-1}\operatorname{diag}(\hat c)F_n$. Taking determinants, $\det C=\prod_j\hat c_j$. And $\hat c_j=P(\omega^{-j})$ with $P(X)=\sum_k c_kX^k$, which is the formula of Volume~1, Chapter~5. To solve $Cx=y$, compute $\hat y$ by an FFT, set $\hat x_j=\frac{\hat y_j}{\hat c_j}$, and invert the FFT. Division is possible precisely when no $\hat c_j$ vanishes, which is when $C$ is invertible. The cost is three FFTs and $n$ divisions. Gaussian elimination costs $O(n^3)$.
+\writeup \emph{Diagonalisation.} The product is $(Cx)_k=\sum_l c_{k-l}x_l=(c*x)_k$, so $F_nCx=\hat c\cdot\hat x=\operatorname{diag}(\hat c)F_nx$ for every $x$. That is $C=F_n^{-1}\operatorname{diag}(\hat c)F_n$. Taking determinants, $\det C=\prod_j\hat c_j$. And $\hat c_j=P(\omega^{-j})$ with $P(X)=\sum_k c_kX^k$, which is the formula of Volume~1, Chapter~5.
+
+\emph{Solving $Cx=y$.} The equation says $\hat c_j\hat x_j=\hat y_j$ for every $j$. Compute $\hat c$ and $\hat y$ by two FFTs, set $\hat x_j=\frac{\hat y_j}{\hat c_j}$, and come back with an inverse FFT. The division is possible precisely when no $\hat c_j$ vanishes, which is when $C$ is invertible. The cost is three FFTs and $n$ divisions, so $O(n\log n)$, where Gaussian elimination costs $O(n^3)$.
 \end{solution}
 
 \begin{solution}{ex:karatsuba}
 \idea Trade one multiplication for a few additions, then repeat the trade at every level of a recursion.
-\writeup Compute $a_0b_0$, $a_1b_1$, and $(a_0+a_1)(b_0+b_1)$. The middle coefficient is $(a_0+a_1)(b_0+b_1)-a_0b_0-a_1b_1$. Write $A=A_0+X^{n/2}A_1$ and $B=B_0+X^{n/2}B_1$, with halves of degree less than $\frac n2$. The same identity gives $AB$ from the three products $A_0B_0$, $A_1B_1$, and $(A_0+A_1)(B_0+B_1)$, plus additions. The number of coefficient multiplications satisfies $K(n)=3K(\frac n2)$ and $K(1)=1$, so $K(2^r)=3^r=n^{\log_2 3}\approx n^{1.585}$. Compare $3^r$ with $3\cdot2^r(r+1)+2^{r+1}$, the count in the proof of Corollary~\ref{cor:fastmul}. For $r=1,\ldots,9$ the Karatsuba counts are $3$, $9$, $27$, $81$, $243$, $729$, $2187$, $6561$, $19683$, and the FFT counts are $16$, $44$, $112$, $272$, $640$, $1472$, $3328$, $7424$, $16384$. Karatsuba uses fewer multiplications up through $n=256$. From $n=512$ on, the FFT is smaller. The ratio then grows like $\frac{n^{0.585}}{3\log_2 n}$. In practice additions and memory traffic count too. Libraries switch from the schoolbook method to Karatsuba around a few dozen machine words, and to FFT methods at thousands of words.
+\writeup \emph{Three products.} Compute $a_0b_0$, $a_1b_1$, and $(a_0+a_1)(b_0+b_1)$. The first two are the outer coefficients, and the middle one is
+\[
+a_0b_1+a_1b_0=(a_0+a_1)(b_0+b_1)-a_0b_0-a_1b_1.
+\]
+
+\emph{The recursion.} Write $A=A_0+X^{n/2}A_1$ and $B=B_0+X^{n/2}B_1$, with halves of degree less than $\frac n2$. The same identity gives $AB$ from the three products $A_0B_0$, $A_1B_1$, and $(A_0+A_1)(B_0+B_1)$, plus additions. The number of coefficient multiplications satisfies $K(n)=3K(\frac n2)$ and $K(1)=1$, so $K(2^r)=3^r=n^{\log_2 3}\approx n^{1.585}$.
+
+\emph{The comparison.} Here are the two counts, $3^r$ and $3\cdot2^r(r+1)+2^{r+1}$.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\hline
+$r$&$5$&$6$&$7$&$8$&$9$\\
+$n=2^r$&$32$&$64$&$128$&$256$&$512$\\\hline
+Karatsuba&$243$&$729$&$2187$&$6561$&$19\,683$\\
+three FFTs&$640$&$1472$&$3328$&$7424$&$16\,384$\\\hline
+\end{tabular}
+\end{center}
+Karatsuba uses fewer multiplications up to $n=256$, and for $n\ge512$ the FFT uses fewer, because one more doubling multiplies the first count by $3$ and the second by less than $2.3$. The ratio grows like $\frac{n^{0.585}}{3\log_2 n}$. In practice additions and memory traffic count too. Libraries switch from the schoolbook method to Karatsuba around a few dozen machine words, and to FFT methods at thousands of words.
 \end{solution}
 
 \begin{solution}{ex:bluestein}
@@ -727,7 +746,11 @@ with $u_k=a_k\zeta^{-k^2}$ and $v_m=\zeta^{m^2}$, for $-(n-1)\le m\le n-1$. This
 
 \begin{solution}{ex:nttsmall}
 \idea Run the same three steps as with complex numbers, with $9$ in the role of $e^{2\pi i/8}$.
-\writeup The powers of $3$ modulo $17$ begin $3$, $9$, $10$, $13$, $5$, $15$, $11$, $16$. So $3$ has order $16$, and $w=9$ has order $8$. We use $w^{-1}=2$, because $9\cdot2=18\equiv1$. The transform $\hat a_j=\sum_k a_k 2^{jk}$ evaluates at the powers of $2$: $1$, $2$, $4$, $8$, $16$, $15$, $13$, $9$. For $a=(1,2,3)$ the values $A(2^j)$ are $6$, $0$, $6$, $5$, $2$, $9$, $7$, $7$. For $b=(4,5)$ the values $B(2^j)$ are $9$, $14$, $7$, $10$, $16$, $11$, $1$, $15$. The products modulo $17$ are $3$, $0$, $8$, $16$, $15$, $14$, $7$, $3$. Inverting, $c_k=15\sum_j\hat c_j 9^{jk}$ modulo $17$, gives $c_0=4$, $c_1=13$, $c_2=5$, $c_3=15$, and $c_k=0$ for $k\ge4$. The true product has a coefficient $22$ where the transform found $5$, and $22\equiv5\pmod{17}$. Indeed $(1+2X+3X^2)(4+5X)=4+13X+22X^2+15X^3$. The coefficient $22$ exceeds $p=17$, so this prime is too small for an exact product. Theorem~\ref{thm:ntt} asks for $p>N(B-1)^2$.
+\writeup \emph{The root.} The powers of $3$ modulo $17$ begin $3$, $9$, $10$, $13$, $5$, $15$, $11$, $16$. So $3$ has order $16$, and $w=9$ has order $8$. We use $w^{-1}=2$, because $9\cdot2=18\equiv1$.
+
+\emph{The transforms.} The transform $\hat a_j=\sum_k a_k 2^{jk}$ evaluates at the powers of $2$: $1$, $2$, $4$, $8$, $16$, $15$, $13$, $9$. For $a=(1,2,3)$ the values $A(2^j)$ are $6$, $0$, $6$, $5$, $2$, $9$, $7$, $7$. For $b=(4,5)$ the values $B(2^j)$ are $9$, $14$, $7$, $10$, $16$, $11$, $1$, $15$. The products modulo $17$ are $3$, $0$, $8$, $16$, $15$, $14$, $7$, $3$.
+
+\emph{The inverse, and a check.} Inverting, $c_k=15\sum_j\hat c_j 9^{jk}$ modulo $17$, gives $c_0=4$, $c_1=13$, $c_2=5$, $c_3=15$, and $c_k=0$ for $k\ge4$. The true product is $(1+2X+3X^2)(4+5X)=4+13X+22X^2+15X^3$. It agrees modulo $17$, but the transform found $5$ where the true coefficient is $22$. That coefficient exceeds $p=17$, so this prime is too small for an exact product. Theorem~\ref{thm:ntt} asks for $p>N(B-1)^2$.
 \end{solution}
 
 \begin{solution}{pb:midpoint}
@@ -749,13 +772,15 @@ So $(M^tz)_k=\sum_j\lambda_j^t\hat z_j\omega^{jk}$. Now $\lambda_1=\cos\frac\pi 
 \begin{solution}{pb:napoleon}
 \idea This is the case $n=3$ of Exercise~\ref{pb:pdn}, and it is worth doing by hand. The centres are apexes of isosceles triangles with apex angle $120^\circ$, a circulant operation on the triangle. It kills one of the two non-trivial Fourier modes of $\Z/3\Z$. One mode alone is an equilateral triangle. The signed area of a polygon is a sum of contributions $\pm|\hat z_j|^2$ of its modes.
 
-\writeup Let $\omega=e^{2i\pi/3}$, and let $z_0,z_1,z_2$ be $A$, $B$, $C$, labelled counterclockwise. The point $p$ with $z_k-p=\omega(z_{k+1}-p)$ is the centre of the rotation by $120^\circ$ that sends $z_{k+1}$ to $z_k$. So it is the centre of the equilateral triangle on the side $z_kz_{k+1}$. For $z_k=0$ and $z_{k+1}=1$ one finds $p=\frac{-\omega}{1-\omega}=\frac12-\frac i{2\sqrt3}$, below the side, outside the counterclockwise triangle. So $p_k=\frac{z_k-\omega z_{k+1}}{1-\omega}$. Write $z_k=\hat z_0+\hat z_1\omega^k+\hat z_2\omega^{2k}$. The mode $\omega^{jk}$ is multiplied by $\frac{1-\omega^{j+1}}{1-\omega}$: the factor is $1$ for $j=0$, it is $\frac{1-\omega^2}{1-\omega}=1+\omega$ for $j=1$, and it is $0$ for $j=2$. So
+\writeup \emph{The centres.} Let $\omega=e^{2i\pi/3}$, and let $z_0,z_1,z_2$ be $A$, $B$, $C$, labelled counterclockwise. The point $p$ with $z_k-p=\omega(z_{k+1}-p)$ is the centre of the rotation by $120^\circ$ that sends $z_{k+1}$ to $z_k$. So it is the centre of the equilateral triangle on the side $z_kz_{k+1}$. For $z_k=0$ and $z_{k+1}=1$ one finds $p=\frac{-\omega}{1-\omega}=\frac12-\frac i{2\sqrt3}$, below the side, outside the counterclockwise triangle. So $p_k=\frac{z_k-\omega z_{k+1}}{1-\omega}$.
+
+\emph{In the Fourier basis.} Write $z_k=\hat z_0+\hat z_1\omega^k+\hat z_2\omega^{2k}$. The mode $\omega^{jk}$ is multiplied by $\frac{1-\omega^{j+1}}{1-\omega}$: the factor is $1$ for $j=0$, it is $\frac{1-\omega^2}{1-\omega}=1+\omega$ for $j=1$, and it is $0$ for $j=2$. So
 \[
 p_k=\hat z_0+(1+\omega)\hat z_1\,\omega^k,
 \]
-an equilateral triangle centred at $\hat z_0$, the centroid of $ABC$. Inwards, $\omega$ becomes $\omega^2$. Then $p'_k=\frac{z_k-\omega^2 z_{k+1}}{1-\omega^2}$ kills the mode $j=1$, and $p'_k=\hat z_0+c\,\hat z_2\omega^{2k}$ with $c=1+\omega^2$. The inner triangle is equilateral, with the same centre. This proves (a) and the first half of (b).
+an equilateral triangle centred at $\hat z_0$, the centroid of $ABC$. For the triangles pointing inwards, $\omega$ becomes $\omega^2$. Then $p'_k=\frac{z_k-\omega^2 z_{k+1}}{1-\omega^2}$ kills the mode $j=1$, and $p'_k=\hat z_0+c\,\hat z_2\omega^{2k}$ with $c=1+\omega^2$. The inner triangle is equilateral, with the same centre. This proves (a) and the first half of (b).
 
-The signed area of a polygon is $\frac12\operatorname{Im}\sum_k\bar z_k z_{k+1}$. With $z_k=\sum_j\hat z_j\omega^{jk}$ and $\sum_k\omega^{(l-j)k}=3\cdot\mathbf 1_{j=l}$, we get $\sum_k\bar z_k z_{k+1}=3\sum_j|\hat z_j|^2\omega^j$. The signed area is $\frac{3\sqrt3}4\bigl(|\hat z_1|^2-|\hat z_2|^2\bigr)$. For $ABC$ this is the area. The outer triangle has only mode $1$, and $|1+\omega|=1$, so its area is $\frac{3\sqrt3}4|\hat z_1|^2$. The inner triangle has only mode $2$, and $|1+\omega^2|=1$, so its signed area is $-\frac{3\sqrt3}4|\hat z_2|^2$. It is clockwise, of area $\frac{3\sqrt3}4|\hat z_2|^2$. The difference of the areas is the area of $ABC$.
+\emph{The areas.} The signed area of a polygon is $\frac12\operatorname{Im}\sum_k\bar z_k z_{k+1}$. With $z_k=\sum_j\hat z_j\omega^{jk}$ and $\sum_k\omega^{(l-j)k}=3\cdot\mathbf 1_{j=l}$, we get $\sum_k\bar z_k z_{k+1}=3\sum_j|\hat z_j|^2\omega^j$. The signed area is $\frac{3\sqrt3}4\bigl(|\hat z_1|^2-|\hat z_2|^2\bigr)$, which for the counterclockwise triangle $ABC$ is its area. The outer triangle has only mode $1$, and $|1+\omega|=1$, so its area is $\frac{3\sqrt3}4|\hat z_1|^2$. The inner triangle has only mode $2$, and $|1+\omega^2|=1$, so its signed area is $-\frac{3\sqrt3}4|\hat z_2|^2$: it is traversed clockwise, and has area $\frac{3\sqrt3}4|\hat z_2|^2$. The difference of the areas is the area of $ABC$.
 \tools{Volume~1, Chapter~5 (complex numbers and rotations); this chapter (discrete Fourier inversion).}
 \leads The theorem is attributed to Napoleon Bonaparte, who was a good amateur geometer, though there is no evidence that he found it. It was printed by W.~Rutherford in 1825. The inner Napoleon triangle reduces to a point exactly when $\hat z_2=0$, that is, when $ABC$ is itself equilateral and counterclockwise.
 \end{solution}
@@ -829,7 +854,7 @@ The term $t=0$ vanishes. Since $2^i\equiv1$ or $2\pmod3$ according to the parity
 \begin{solution}{ex:uncertainty}
 \idea The transform evaluates a polynomial at roots of unity. A polynomial with $s$ terms is pinned down by $s$ consecutive evaluations, because the matrix is a Vandermonde matrix at $s$ distinct points. So $\hat a$ has no run of $s$ zeros. A circle of $n$ places with no run of $s$ zeros needs at least $\frac ns$ non-zero places.
 
-\writeup (a) Let $\operatorname{supp}a=\{k_1,\ldots,k_s\}$, and set $x_r=\omega^{-k_r}$, so the $x_r$ are distinct and non-zero. Suppose $\hat a_j=0$ for $j=j_0+i$ and $0\le i<s$. Then
+\writeup (a) We turn the $s$ vanishing bins into a linear system for the $s$ non-zero entries. Let $\operatorname{supp}a=\{k_1,\ldots,k_s\}$, and set $x_r=\omega^{-k_r}$, so the $x_r$ are distinct and non-zero. Suppose $\hat a_j=0$ for $j=j_0+i$ and $0\le i<s$. Then
 \[
 0=\hat a_{j_0+i}=\sum_{r=1}^s a_{k_r}x_r^{j_0+i}=\sum_{r=1}^s\bigl(a_{k_r}x_r^{j_0}\bigr)x_r^i.
 \]
@@ -837,11 +862,11 @@ The matrix $(x_r^i)$ is a Vandermonde matrix, with determinant $\prod_{r<r'}(x_{
 
 (b) Let $s=|\operatorname{supp}a|$ and let $J=\operatorname{supp}\hat a$. The set $J$ is not empty, because $\hat a\ne0$ by inversion. Give each index of $\Z/n\Z$ to the nearest element of $J$ at or before it, going round the circle. By (a), an element of $J$ is followed by at most $s-1$ indices outside $J$, so it receives at most $s$ indices. Every index is given to someone, so $n\le s\,|J|$.
 
-(c) Here $a_k=1$ for $k=dm$ with $0\le m<\frac nd$, and $a_k=0$ otherwise. So $\hat a_j=\sum_{m<n/d}\omega^{-jdm}$. The root $\omega^d$ has order $\frac nd$. Lemma~\ref{lem:rootsum}, with $\frac nd$ in place of $n$, says $\hat a_j=\frac nd$ if $\frac nd$ divides $j$, and $\hat a_j=0$ otherwise. The support of $a$ has $\frac nd$ elements and the support of $\hat a$ has $d$. The product is $n$. For a check, take $n=6$ and $d=2$. Then $a=(1,0,1,0,1,0)$, the support has $3$ elements, and $\hat a$ is non-zero at the multiples of $3$, two of them. The product is $6$.
+(c) Here $a_k=1$ for $k=dm$ with $0\le m<\frac nd$, and $a_k=0$ otherwise. So $\hat a_j=\sum_{m<n/d}\omega^{-jdm}$. The root $\omega^d$ has order $\frac nd$. Lemma~\ref{lem:rootsum}, with $\frac nd$ in place of $n$, says $\hat a_j=\frac nd$ if $\frac nd$ divides $j$, and $\hat a_j=0$ otherwise. The support of $a$ has $\frac nd$ elements and the support of $\hat a$ has $d$. The product is $n$. For example, with $n=6$ and $d=2$ the vector $a=(1,0,1,0,1,0)$ has $3$ non-zero entries, its transform is $(3,0,0,3,0,0)$, and $3\cdot2=6$.
 
 (d) Let $a$ and $a'$ each have at most $s$ non-zero entries, with $\hat a_j=\hat a'_j$ on $2s$ consecutive indices. Then $b=a-a'$ has support of size $s'\le2s$, and $\hat b$ vanishes on $2s\ge s'$ consecutive indices. If $b\ne0$ this contradicts (a). So $a=a'$.
 \tools{This chapter (definition of the transform, inversion, Lemma~\ref{lem:rootsum}); Volume~1, Chapter~7 (Vandermonde determinant).}
-\leads Part (d) is the principle behind Reed--Solomon codes. Send $2s$ extra evaluations, and any $s$ errors can be located. It is also an early theorem of compressed sensing, where a short signal is recovered from few Fourier coefficients. For $n=p$ prime the truth is stronger. Tao (2005) showed $|\operatorname{supp}a|+|\operatorname{supp}\hat a|\ge p+1$, from a theorem of Chebotarev that every minor of $F_p$ is non-zero.
+\leads Part (d) is the principle behind Reed--Solomon codes: with $2s$ redundant values in a message, any $s$ errors can be located and repaired. It is also an early theorem of compressed sensing, where a short signal is recovered from few Fourier coefficients. For $n=p$ prime the truth is stronger. Tao (2005) showed $|\operatorname{supp}a|+|\operatorname{supp}\hat a|\ge p+1$, from a theorem of Chebotarev that every minor of $F_p$ is non-zero.
 \end{solution}
 
 \begin{solution}{ex:rw07a}
@@ -859,6 +884,7 @@ So $\hat a=(0,2,0,2)$. The left side of Parseval is $1^2+0+(-1)^2+0=2$. The righ
 \begin{solution}{ex:rw07b}
 \idea One butterfly is two linear combinations, $E\pm wO$. The parallelogram law cancels the cross term, and $|w|=1$ makes the two inputs contribute the same energy.
 \writeup (a) Lemma~\ref{lem:butterfly} with $n=8$, $m=4$ and $j=1$ gives $\hat a_1=2+2w$ and $\hat a_5=2-2w$, where $w=\omega^{-1}=e^{-2\pi i/8}=e^{-i\pi/4}$.
+
 (b) Set $u=2$ and $v=2w$. Then $|u+v|^2+|u-v|^2=2|u|^2+2|v|^2=2\cdot4+2\cdot4=16$, because $|w|=1$. Writing $w=\frac{\sqrt2}2(1-i)$ gives $2w=\sqrt2(1-i)$, so
 \[
 |2+2w|^2=(2+\sqrt2)^2+(\sqrt2)^2=8+4\sqrt2,\qquad|2-2w|^2=8-4\sqrt2.
@@ -878,16 +904,25 @@ Numerically these are about $13.6569$ and $2.3431$, and their sum is $16$.
 \end{aligned}
 \]
 So $a*b=(1,2,3,6)$. The entries add to $12$.
+
 (b) With $\omega=i$,
 \[
 \hat a=(3,\ 1-2i,\ -1,\ 1+2i),\qquad\hat b=(4,\ -2,\ 4,\ -2).
 \]
-The entrywise product is $(12,\ -2+4i,\ -4,\ -2-4i)$. The DFT of $(1,2,3,6)$ has the same four values. At bin $0$ both sides equal $12$, the product of the two sums of entries. As a second check, $1^2+2^2+0+0=5$ and $\frac14\bigl(9+|1-2i|^2+1+|1+2i|^2\bigr)=\frac14(9+5+1+5)=5$.
+The entrywise product is $(12,\ -2+4i,\ -4,\ -2-4i)$. The DFT of $(1,2,3,6)$ has the same four values: bin $0$ is $1+2+3+6=12$, bin $1$ is $1-2i-3+6i=-2+4i$, bin $2$ is $1-2+3-6=-4$, and bin $3$ is the conjugate of bin $1$.
 \end{solution}
 
 \begin{solution}{ex:rw07d}
-\idea The recurrence unfolds into five lines of arithmetic. The polynomial product is a convolution that does not wrap, because the degrees add to $3$ and the length is $4$. The samples of $\cos t$ repeat every four steps, and frequency $-1$ lands in bin $3$.
-\writeup (a) We have $M(2)=1$, $M(4)=2\cdot1+2=4$, $M(8)=2\cdot4+4=12$, $M(16)=2\cdot12+8=32$, and $M(32)=2\cdot32+16=80$. Likewise $S(2)=2$, $S(4)=8$, $S(8)=24$, $S(16)=64$, and $S(32)=2\cdot64+32=160$. These are $\frac{32}2\log_2 32=80$ and $32\log_2 32=160$.
+\idea In a butterfly pass, only the twiddles at $j=0$ and $j=\frac n4$ are free. The polynomial product is a convolution that does not wrap, because the degrees add to $3$ and the length is $4$. The samples of $\cos t$ repeat every four steps, and frequency $-1$ lands in bin $3$.
+\writeup (a) For $n=2$ the only twiddle is $1$. For $n\ge4$ the last stage multiplies by $\omega^{-j}$ for $0\le j<\frac n2$, and $\omega^{-j}$ is a fourth root of unity only when $\frac n4$ divides $j$, that is for $j=0$ and $j=\frac n4$. So the last stage has $\frac n2-2$ multiplications that count, and $T(n)=2T(\frac n2)+\frac n2-2$. Then
+\[
+T(4)=0,\quad T(8)=0+4-2=2,\quad T(16)=2\cdot2+8-2=10,\quad T(32)=2\cdot10+16-2=34.
+\]
+The two for $n=8$ are the ones by $w$ and $w^3$ in the worked example, and $34$ compares with the full count $\frac{32}2\cdot5=80$. For the formula, $2^0(1-3)+2=0=T(2)$, and if it holds for $r-1$, then
+\[
+T(2^r)=2\bigl(2^{r-2}(r-4)+2\bigr)+2^{r-1}-2=2^{r-1}(r-4+1)+2=2^{r-1}(r-3)+2.
+\]
+
 (b) Pad to $a=(1,1,0,0)$ and $b=(1,1,1,0)$. Then
 \[
 \begin{aligned}
@@ -898,6 +933,7 @@ The entrywise product is $(12,\ -2+4i,\ -4,\ -2-4i)$. The DFT of $(1,2,3,6)$ has
 \end{aligned}
 \]
 The schoolbook product is $(1+X)(1+X+X^2)=1+2X+2X^2+X^3$. The four coefficients agree. Their sum is $6$, and $\hat a_0\hat b_0=(1+1)(1+1+1)=6$.
+
 (c) The samples are $\cos0=1$, $\cos\frac\pi2=0$, $\cos\pi=-1$, $\cos\frac{3\pi}2=0$, so $a=(1,0,-1,0)$. Exercise~\ref{ex:rw07a} computed $\hat a=(0,2,0,2)$, and $\frac14\hat a=\bigl(0,\frac12,0,\frac12\bigr)$. Since $\cos t=\frac12 e^{it}+\frac12 e^{-it}$, we have $c_1(f)=c_{-1}(f)=\frac12$ and every other coefficient is $0$. Proposition~\ref{prop:aliasing} puts $c_1$ in bin $1$ and $c_{-1}$ in bin $3$, because $-1\equiv3\pmod4$. Both contributions equal $\frac12$.
 \end{solution}
 
@@ -925,7 +961,9 @@ using $(1-i)w=\frac{\sqrt2}2(1-i)^2=-\sqrt2\,i$ and $(1+i)w^3=\frac{\sqrt2}2(1+i
 (a*b)_0=a_0b_0+a_1b_2+a_2b_1=2+0+12=14,\quad(a*b)_1=a_0b_1+a_1b_0+a_2b_2=8+1+0=9,
 \]
 and $(a*b)_2=a_0b_2+a_1b_1+a_2b_0=0+4+3=7$. So $a*b=(14,9,7)$.
+
 (b) The product is $2+9X+7X^2+12X^3$. Replacing $X^3$ by $1$ gives $(2+12)+9X+7X^2$, which is the convolution. The top coefficient wrapped onto the constant term, the way $15$ does in Figure~\ref{fig:ch07-wrap}.
+
 (c) The product has degree $3$, so Corollary~\ref{cor:polymul} needs $n>3$, and $n=4$ is the smallest length. For length $3$, bin $0$ of $a$ is $2+1+3=6$ and bin $0$ of $b$ is $1+4=5$. Their product $30$ equals $14+9+7$, the sum of the entries of $a*b$, as the convolution theorem says.
 \end{solution}
 
@@ -935,7 +973,9 @@ and $(a*b)_2=a_0b_2+a_1b_1+a_2b_0=0+4+3=7$. So $a*b=(14,9,7)$.
 \[
 a_0,a_8,a_4,a_{12},a_2,a_{10},a_6,a_{14},a_1,a_9,a_5,a_{13},a_3,a_{11},a_7,a_{15}.
 \]
+
 (b) If $k$ has digits $b_0,\dots,b_{r-1}$, then $\operatorname{rev}_r(k)$ has digit $b_{r-1-i}$ in place $i$, and reversing again puts $b_{r-1-(r-1-i)}=b_i$ back in place $i$. So $\operatorname{rev}_r\circ\operatorname{rev}_r$ is the identity, which makes $\operatorname{rev}_r$ a bijection and its own inverse.
+
 (c) The equation $\operatorname{rev}_r(k)=k$ says $b_i=b_{r-1-i}$ for every $i$. The digits $b_i$ with $i<\lceil r/2\rceil$ can be chosen freely, and they determine the others. If $r$ is odd, the middle digit pairs with itself and is also free; it is counted among the first $\lceil r/2\rceil$. So there are $2^{\lceil r/2\rceil}$ fixed indices. For $r=4$ they are $0000,0110,1001,1111$, that is $0,6,9,15$. The other $12$ indices fall into pairs, so the reordering needs $6$ swaps.
 \end{solution}
 

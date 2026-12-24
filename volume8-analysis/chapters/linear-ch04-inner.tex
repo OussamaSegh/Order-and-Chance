@@ -9,15 +9,17 @@ to apply than the one we have used in this work: it consists of making the sum o
 
 On 1 January 1801 Giuseppe Piazzi, in Palermo, found a faint moving point of light. He named it Ceres and followed it for about six weeks. Then it moved too close to the Sun to be seen. The astronomers of Europe had a short arc of noisy positions and one question: where would Ceres reappear? Gauss, then twenty-four, sent a prediction that differed markedly from the others. On 31 December 1801 Franz von Zach found Ceres close to the place Gauss had named.
 
-The method behind the prediction was published by someone else first. In 1805 Legendre printed the rule in the epigraph: choose the parameters that make the sum of the squared errors smallest. Gauss published his own account in 1809 and said he had used the rule since 1795. The quarrel over who came first has never quite ended; Stigler's article in the sources tells it well. The rule itself is easy to state.
+Legendre published the method first. In 1805 he printed the rule in the epigraph: choose the parameters that make the sum of the squared errors smallest. Gauss published his own account in 1809 and said he had used the rule since 1795. The two quarrelled over who came first; Stigler's article in the sources tells the story.
 
-Take the smallest case. Three measurements say that at times $0,1,2$ a quantity was $0,1,1$. No line passes through all three points. Each candidate line $y=a+bx$ makes three vertical errors, and we choose $a$ and $b$ to make the sum of their squares smallest. Stack the three measured values into one vector $y=(0,1,1)$ of $\R^3$. As $a$ and $b$ vary, the fitted values $(a,a+b,a+2b)$ fill a plane through the origin. The best line is the point of that plane closest to $y$. Its error vector is perpendicular to the plane.
+Here is the smallest case. Three measurements say that at times $0,1,2$ a quantity was $0,1,1$. No line passes through all three points. Each candidate line $y=a+bx$ makes three vertical errors, and we choose $a$ and $b$ to make the sum of their squares smallest. Stack the three measured values into one vector $y=(0,1,1)$ of $\R^3$. As $a$ and $b$ vary, the fitted values $(a,a+b,a+2b)$ fill a plane through the origin. The best line is the point of that plane closest to $y$. Its error vector is perpendicular to the plane.
 
-So least squares is a question about right angles in $\R^3$, and right angles need an inner product. Once we have one, most of this appendix is a single move, dropping a perpendicular, made again and again. Done once, it finds the closest point. Done one vector at a time, it is the Gram--Schmidt process, and the heights it leaves behind multiply to a squared volume. Done on the powers $1,t,t^2,\dots$, it produces orthogonal polynomials, and their zeros tell you where to sample a function when you want its integral.
+So least squares is a question about right angles in $\R^3$, and right angles need an inner product. The first four sections define it and construct orthonormal bases, projections and least-squares fits. The middle sections use the same construction on volumes and on polynomials, which leads to a good way of computing integrals. The last section treats adjoints and unitary operators.
+
+If you came here from Chapter~\ref{ch:hilbert}, read the first three sections: Cauchy--Schwarz, Gram--Schmidt and orthogonal projection. For Chapter~\ref{linear:ch:spectral} you also need Section~\ref{linear:sec:adjoint}. The rest can wait.
 
 \section{Inner products and the Cauchy--Schwarz inequality}
 
-The dot product $x_1y_1+\dots+x_ny_n$ of Volume~1 measures lengths and angles in $\R^n$. Three of its properties do all the work, and many other pairings share them. Work over $\mathbb K=\R$ or $\C$. Write the complex conjugate $\bar z$ also over $\R$, where it does nothing.
+The dot product $x_1y_1+\dots+x_ny_n$ of Volume~1 measures lengths and angles in $\R^n$. We need only three of its properties, and many other pairings have them too. Work over $\mathbb K=\R$ or $\C$. Write the complex conjugate $\bar z$ also over $\R$, where it does nothing.
 
 \begin{definition}\label{linear:def:inner}
 An \emph{inner product} is a map $\langle\cdot,\cdot\rangle:V\times V\to\mathbb K$ linear in its first argument, conjugate symmetric, and positive definite: $\langle x,x\rangle>0$ for nonzero $x$. Its norm is $\|x\|=\sqrt{\langle x,x\rangle}$. Vectors with pairing zero are \emph{orthogonal}, written $x\perp y$.
@@ -38,7 +40,7 @@ When $x\perp y$ the middle term vanishes, and this is Pythagoras: $\|x+y\|^2=\|x
 Take $x=(1,2,2)$ and $y=(3,0,4)$. Then $\|x\|=3$, $\|y\|=5$ and $\langle x,y\rangle=3+0+8=11$. Slide along the line of $y$ to the point nearest $x$. That point is $p=cy$ with $x-p\perp y$, which says $11-25c=0$. So $c=11/25$ and $p=\frac{11}{25}(3,0,4)$, of length $\frac{11}5=2.2$. The leftover $x-p$ is perpendicular to $p$, so Pythagoras gives $\|x\|^2=\|p\|^2+\|x-p\|^2$, that is $9=4.84+4.16$. The shadow is shorter than the vector: $2.2\le3$. Multiply by $\|y\|=5$ and this says $11\le15$, or $|\langle x,y\rangle|\le\|x\|\|y\|$.
 \end{examplex}
 
-Nothing in the example used the particular numbers. Figure~\ref{fig:linear-ch04-inner-cs} is the general picture: a vector is the hypotenuse of a right triangle whose base is its shadow.
+The same computation works for any two vectors. In Figure~\ref{fig:linear-ch04-inner-cs}, a vector is the hypotenuse of a right triangle whose base is its shadow.
 
 \begin{figure}[ht]
 \centering
@@ -65,7 +67,7 @@ The triangle inequality $\|x+y\|\le\|x\|+\|y\|$ holds, so $d(x,y)=\|x-y\|$ is a 
 By the norm expansion and Cauchy--Schwarz, $\|x+y\|^2\le\|x\|^2+2\|x\|\|y\|+\|y\|^2=(\|x\|+\|y\|)^2$. Take square roots. Apply this to $x-y$ and $y-z$ to get $d(x,z)\le d(x,y)+d(y,z)$. The distance is symmetric because $\|-x\|=\|x\|$, and positive for $x\ne y$ because the inner product is positive definite. In the real case Cauchy--Schwarz puts the quotient in $[-1,1]$, and cosine is a bijection from $[0,\pi]$ onto $[-1,1]$.
 \end{proof}
 
-For the vectors of the shadow example, $\cos\theta=11/15$ and $\theta\approx42.8^\circ$. In coordinates the theorem reads $|\sum x_iy_i|^2\le\sum x_i^2\sum y_i^2$, and for functions $|\int fg|^2\le\int f^2\int g^2$. Complex versions put in conjugates and absolute squares. One proof covers all of them.
+For the vectors of the shadow example, $\cos\theta=11/15$ and $\theta\approx42.8^\circ$. In coordinates the theorem reads $|\sum x_iy_i|^2\le\sum x_i^2\sum y_i^2$, and for functions $|\int fg|^2\le\int f^2\int g^2$. Complex versions have conjugates and absolute squares.
 
 Does every norm come from an inner product? Expanding $\|x+y\|^2$ and $\|x-y\|^2$ and adding cancels the cross terms:
 \begin{equation*}
@@ -80,7 +82,7 @@ On $\R^2$ put $\|x\|_1=|x_1|+|x_2|$. It is a norm: it is positive, homogeneous, 
 \begin{figure}[ht]
 \centering
 \fig{linear-ch04-inner-unitballs}
-\caption{The parallelogram law at $e_1,e_2$. For the Euclidean norm (left) both diagonals have squared length $2$, and $2+2=2\cdot1+2\cdot1$. For $|x_1|+|x_2|$ (right) the unit ball is a square on its corner, both diagonals have norm $2$, and $4+4\ne2+2$. Corners on the unit ball are the visible sign of a norm with no inner product.}
+\caption{The parallelogram law at $e_1,e_2$. For the Euclidean norm (left) both diagonals have squared length $2$, and $2+2=2\cdot1+2\cdot1$. For $|x_1|+|x_2|$ (right) the unit ball is a square on its corner, both diagonals have norm $2$, and $4+4\ne2+2$. The unit ball of a norm with an inner product has no corners.}
 \label{fig:linear-ch04-inner-unitballs}
 \end{figure}
 
@@ -90,7 +92,7 @@ Jordan and von Neumann proved in 1935 that the parallelogram law is also suffici
 
 \section{Orthonormal bases and Gram--Schmidt}
 
-In the basis $e_1,e_2$ of the plane, the coordinates of $x=(4,7)$ are read off at a glance. In the basis $(1,1),(1,-1)$ they are found by solving two equations, $a+b=4$, $a-b=7$. Perpendicular unit vectors make the solving unnecessary. An \emph{orthonormal family} satisfies $\langle e_i,e_j\rangle=\delta_{ij}$, which is $1$ when $i=j$ and $0$ otherwise.
+In the basis $e_1,e_2$ of the plane, the coordinates of $x=(4,7)$ are read off at a glance. In the basis $(1,1),(1,-1)$ they are found by solving two equations, $a+b=4$, $a-b=7$. With perpendicular unit vectors there is no system to solve. An \emph{orthonormal family} satisfies $\langle e_i,e_j\rangle=\delta_{ij}$, which is $1$ when $i=j$ and $0$ otherwise.
 
 \begin{proposition}\label{linear:prop:orthfamily}
 Such a family is independent. In its span, $x=\sum_ix_ie_i$ has coordinates $x_i=\langle x,e_i\rangle$ and norm squared $\sum_i|x_i|^2$.
@@ -99,14 +101,14 @@ Such a family is independent. In its span, $x=\sum_ix_ie_i$ has coordinates $x_i
 Pair $x=\sum_jx_je_j$ with $e_i$. Every term with $j\ne i$ gives zero, and the term $j=i$ gives $x_i$. So $x_i=\langle x,e_i\rangle$. If $x=0$, every coefficient is therefore zero, which is independence. Pairing the expansion with itself, the cross terms $x_i\bar x_j\langle e_i,e_j\rangle$ with $i\ne j$ vanish, and what remains is $\sum_i|x_i|^2$.
 \end{proof}
 
-With $e_1=(1,1)/\sqrt2$ and $e_2=(1,-1)/\sqrt2$, the coordinates of $(4,7)$ are $11/\sqrt2$ and $-3/\sqrt2$: two inner products, no system. As a check, $\frac{121}2+\frac92=65=4^2+7^2$.
+With $e_1=(1,1)/\sqrt2$ and $e_2=(1,-1)/\sqrt2$, the coordinates of $(4,7)$ are $11/\sqrt2$ and $-3/\sqrt2$, and the squares add up correctly: $\frac{121}2+\frac92=65=4^2+7^2$.
 
-Orthonormal bases are worth building. Start from any basis and straighten it one vector at a time.
+We can make an orthonormal basis from any basis, one vector at a time.
 
 \begin{examplex}[straightening two vectors]\label{linear-ch04-inner:exa:gs2}
 In $\R^2$ take $v_1=(3,1)$ and $v_2=(1,2)$. Keep the direction of $v_1$ and set $e_1=v_1/\sqrt{10}$. The shadow of $v_2$ on that line is $\langle v_2,e_1\rangle e_1=\frac5{10}(3,1)=(\frac32,\frac12)$. Remove it:
 \[u_2=v_2-\bigl(\tfrac32,\tfrac12\bigr)=\bigl(-\tfrac12,\tfrac32\bigr).\]
-Check: $\langle u_2,v_1\rangle=-\frac32+\frac32=0$. Normalise, $e_2=u_2/\|u_2\|=(-1,3)/\sqrt{10}$. Figure~\ref{fig:linear-ch04-inner-gramschmidt} shows the step. The span of $e_1$ is the span of $v_1$, and the span of $e_1,e_2$ is the span of $v_1,v_2$. Nothing was lost; only the angle changed.
+Then $\langle u_2,v_1\rangle=-\frac32+\frac32=0$. Normalise, $e_2=u_2/\|u_2\|=(-1,3)/\sqrt{10}$. Figure~\ref{fig:linear-ch04-inner-gramschmidt} shows the step. The span of $e_1$ is the span of $v_1$, and the span of $e_1,e_2$ is the span of $v_1,v_2$.
 \end{examplex}
 
 \begin{figure}[ht]
@@ -137,7 +139,7 @@ The process carries two names. J{\o}rgen Pedersen Gram, a Danish actuary, used i
 
 Every finite-dimensional inner-product space therefore has an orthonormal basis: run the process on any basis. Every orthonormal family also extends to one. Complete it to a basis and run the process; the first vectors are already orthonormal and stay as they are.
 
-Read the process as a matrix identity. Each $v_j$ is a combination of $e_1,\dots,e_j$ only, so the coefficients form a triangle.
+The process can be written as a matrix identity. Each $v_j$ is a combination of $e_1,\dots,e_j$ only, so the coefficients form a triangle.
 
 \begin{corollary}[$QR$ factorisation]\label{linear:cor:qr}
 A rectangular matrix with independent columns has a unique factorisation $A=QR$, where $Q^*Q=I$ and $R$ is square upper triangular with positive diagonal.
@@ -146,11 +148,11 @@ A rectangular matrix with independent columns has a unique factorisation $A=QR$,
 Apply Gram--Schmidt to the columns $a_j$. Each $a_j=\sum_{i\le j}\langle a_j,e_i\rangle e_i$. Put the $e_i$ as the columns of $Q$ and $r_{ij}=\langle a_j,e_i\rangle$ for $i\le j$, zero below the diagonal. Then $A=QR$ and $r_{jj}=\|u_j\|>0$. Conversely, in any such factorisation the columns of $Q$ are orthonormal. They have the same successive spans as the columns of $A$, because $R$ is triangular with nonzero diagonal, so $R^{-1}$ is triangular too. They also have positive pairings $r_{jj}$ with them. Uniqueness in Gram--Schmidt fixes $Q$, and then $R=Q^*A$.
 \end{proof}
 
-For the two vectors of the straightening example, $R=\begin{pmatrix}\sqrt{10}&5/\sqrt{10}\\0&\sqrt{5/2}\end{pmatrix}$. Its diagonal product is $5$, the area $|\det A|=|3\cdot2-1\cdot1|$ of the parallelogram on $v_1,v_2$. That is base times height, and it returns in Section~\ref{linear-ch04-inner:sec:gram}.
+For the two vectors of the straightening example, $R=\begin{pmatrix}\sqrt{10}&5/\sqrt{10}\\0&\sqrt{5/2}\end{pmatrix}$. Its diagonal product is $5$, the area $|\det A|=|3\cdot2-1\cdot1|$ of the parallelogram on $v_1,v_2$. Section~\ref{linear-ch04-inner:sec:gram} explains why.
 
 \section{Orthogonal projections}
 
-The shadow example dropped a perpendicular onto a line. The same move works onto a plane, or onto any subspace that has a finite orthonormal basis. For any subset $S$, let $S^\perp$ be the vectors orthogonal to every element of $S$.
+In the shadow example we dropped a perpendicular onto a line. We can do the same with a plane, or with any subspace that has a finite orthonormal basis. For any subset $S$, let $S^\perp$ be the vectors orthogonal to every element of $S$.
 
 \begin{examplex}[onto a plane in $\R^3$]\label{linear-ch04-inner:exa:plane}
 Let $W$ be the plane $x_1+x_2+x_3=0$ and $x=(1,2,3)$. The line $W^\perp$ is spanned by $(1,1,1)$. Subtract from $x$ its component along that line, $\frac{6}{3}(1,1,1)=(2,2,2)$: what is left is $(-1,0,1)$, which lies in $W$. So $x=(-1,0,1)+(2,2,2)$, one piece in $W$ and one perpendicular to it. Lengths: $14=2+12$. Every other point $w\in W$ is farther from $x$. For instance $w=(1,-1,0)$ is at squared distance $\|(0,3,3)\|^2=18$, which is $12$ plus the squared distance $\|(-2,1,1)\|^2=6$ between $w$ and $(-1,0,1)$. The distance from $x$ to the plane is $\sqrt{12}=2\sqrt3$.
@@ -190,7 +192,7 @@ In finite dimension, $\dim W^\perp=\dim V-\dim W$ and $W^{\perp\perp}=W$. These 
 
 \section{Least squares}
 
-Back to Ceres, or to its three-point model. A rectangular system $Ax=b$ with more equations than unknowns usually has no solution. Least squares asks for the $x$ that makes $\|Ax-b\|$ smallest. As $x$ varies, $Ax$ runs over the column space $\operatorname{Im}A$, so the answer is the projection of $b$ onto that subspace. Nothing in the argument needs more rows than columns.
+A rectangular system $Ax=b$ with more equations than unknowns usually has no solution. Least squares asks for the $x$ that makes $\|Ax-b\|$ smallest. As $x$ varies, $Ax$ runs over the column space $\operatorname{Im}A$, so the answer is the projection of $b$ onto that subspace. Nothing in the argument needs more rows than columns.
 
 \begin{theorem}[least squares]\label{linear:thm:lsq}
 A vector $x$ minimises $\|Ax-b\|$ exactly when it satisfies $A^*Ax=A^*b$. Minimisers always exist and are unique exactly when $A$ has independent columns. In that case
@@ -231,7 +233,7 @@ Set $D=C-C_0$. Then $DA=CA-C_0A=I-I=0$, so $DC_0^{\mathsf T}=DA(A^{\mathsf T}A)^
 The difference $DD^{\mathsf T}$ has quadratic form $u^{\mathsf T}DD^{\mathsf T}u=\|D^{\mathsf T}u\|^2\ge0$. The variance of $u^{\mathsf T}Cb$ is $\sigma^2u^{\mathsf T}CC^{\mathsf T}u$, which proves the comparison.
 \end{proof}
 
-Any other unbiased estimator is the least-squares one plus a piece $D$ that is orthogonal to it, and that piece only adds variance. It is the closest-point theorem again, this time in a space of estimators.
+Any other unbiased estimator is the least-squares one plus a piece $D$ that is orthogonal to it, and that piece only adds variance.
 
 When the errors do not have equal variances, the least-squares rule changes. If the middle measurement of the opening data is twice as reliable, give its squared error weight $2$. The weighted line is $y=\frac14+\frac x2$, drawn in Figure~\ref{fig:v8appDweights}. It moves up toward the heavy point. Its residuals no longer add to zero; their weighted sum does. Exercise~\ref{ex:v8cDa} derives it.
 
@@ -268,9 +270,9 @@ Put $W_{j-1}=\operatorname{span}(v_1,\ldots,v_{j-1})$ and $u_j=v_j-P_{W_{j-1}}v_
 (c) This is the real Cauchy--Binet formula of Corollary~\ref{linear:cor:pythagoras}, applied to $\det(A^{\mathsf T}A)$.
 \end{proof}
 
-So the Gram determinant is a squared volume: base, then height, then height above that, multiplied. Two vectors give $\|v_1\|^2\|v_2\|^2-|\langle v_1,v_2\rangle|^2\ge0$, which is Cauchy--Schwarz once more. Part (b) computes a distance with determinants alone. In the example, $x=(0,0,1)$ has $\operatorname{Gram}(v_1,v_2,x)=1$, the square of $\det\begin{psmallmatrix}1&1&0\\1&0&0\\0&1&1\end{psmallmatrix}=-1$, so its distance from the plane of $v_1,v_2$ is $1/\sqrt3$. The plane has normal $(1,-1,-1)$, and $|\langle x,(1,-1,-1)\rangle|/\sqrt3=1/\sqrt3$ agrees.
+So the Gram determinant is a squared volume, the product of the squared heights $\|u_j\|^2$. Two vectors give $\|v_1\|^2\|v_2\|^2-|\langle v_1,v_2\rangle|^2\ge0$, which is Cauchy--Schwarz once more. Part (b) computes a distance with determinants alone. In the example, $x=(0,0,1)$ has $\operatorname{Gram}(v_1,v_2,x)=1$, the square of $\det\begin{psmallmatrix}1&1&0\\1&0&0\\0&1&1\end{psmallmatrix}=-1$, so its distance from the plane of $v_1,v_2$ is $1/\sqrt3$. The plane has normal $(1,-1,-1)$, and $|\langle x,(1,-1,-1)\rangle|/\sqrt3=1/\sqrt3$ agrees.
 
-Part (a) also contains a bound worth naming now. Each remainder is no longer than its vector, $\|u_j\|\le\|v_j\|$. So the Gram determinant is at most $\prod_j\|v_j\|^2$, with equality when the vectors are perpendicular. That is Hadamard's inequality, the starting point of Appendix~\ref{linear:ch:inequalities}.
+Part (a) also contains a bound. Each remainder is no longer than its vector, $\|u_j\|\le\|v_j\|$. So the Gram determinant is at most $\prod_j\|v_j\|^2$, with equality when the vectors are perpendicular. That is Hadamard's inequality, the starting point of Appendix~\ref{linear:ch:inequalities}.
 
 \section{The Cauchy determinant and the Hilbert matrix}
 
@@ -341,15 +343,15 @@ Hilbert's own question was about polynomials with integer coefficients. On any i
 
 \section{Orthogonal polynomials}
 
-The bad conditioning of the powers suggests a cure: run Gram--Schmidt on them and work with the result. Let $I$ be an interval with nonempty interior and let $w$ be positive and continuous on it, with $\int_I|t|^kw(t)\dd t<\infty$ for every integer $k\ge0$. Then $\langle f,g\rangle=\int_Ifgw$ is an inner product on real polynomials, since a nonzero polynomial cannot vanish on a whole interval. Run Gram--Schmidt on $1,t,t^2,\dots$ and rescale each result to have leading coefficient one. This gives unique monic polynomials $p_n$ of degree $n$, each orthogonal to all polynomials of lower degree, starting with $p_0=1$.
+The powers of $t$ are nearly dependent, so in computations it is better to use an orthogonal basis of the polynomials instead. We run Gram--Schmidt on the powers. Let $I$ be an interval with nonempty interior and let $w$ be positive and continuous on it, with $\int_I|t|^kw(t)\dd t<\infty$ for every integer $k\ge0$. Then $\langle f,g\rangle=\int_Ifgw$ is an inner product on real polynomials, since a nonzero polynomial cannot vanish on a whole interval. Run Gram--Schmidt on $1,t,t^2,\dots$ and rescale each result to have leading coefficient one. This gives unique monic polynomials $p_n$ of degree $n$, each orthogonal to all polynomials of lower degree, starting with $p_0=1$.
 
 \begin{examplex}[the first three on {$[-1,1]$}]\label{linear-ch04-inner:exa:firstthree}
 Take $I=[-1,1]$ and $w=1$. Then $p_0=1$. The power $t$ is already orthogonal to $1$, because $\int_{-1}^1t\dd t=0$, so $p_1=t$. For $t^2$, the pairing with $t$ is $\int t^3=0$ and the pairing with $1$ is $\int t^2=\frac23$, while $\|1\|^2=2$. So
 \[p_2=t^2-\frac{2/3}{2}\cdot1=t^2-\frac13.\]
-Check: $\int_{-1}^1(t^2-\frac13)\dd t=\frac23-\frac23=0$. Its squared norm is $\int(t^4-\frac23t^2+\frac19)=\frac25-\frac49+\frac29=\frac8{45}$. Odd and even powers never mix here, because the interval is symmetric.
+Its squared norm is $\int(t^4-\frac23t^2+\frac19)=\frac25-\frac49+\frac29=\frac8{45}$. Odd and even powers never mix here, because the interval is symmetric.
 \end{examplex}
 
-The zeros of $p_2$ are $\pm1/\sqrt3\approx\pm0.577$. They come back in the section on quadrature.
+The zeros of $p_2$ are $\pm1/\sqrt3\approx\pm0.577$. We will use them for quadrature.
 
 \begin{example}[Legendre polynomials]\label{linear:exa:legendre}
 For $I=[-1,1]$ and $w=1$, Rodrigues's 1816 formula is
@@ -403,7 +405,7 @@ For the Legendre case with $n=2$, the Jacobi matrix is $\begin{psmallmatrix}0&1/
 
 \section{Gauss quadrature}
 
-To estimate $\int_{-1}^1f$, sample $f$ at a few nodes and add the values with weights. With $n$ fixed nodes you can always choose the weights so that every polynomial of degree below $n$ is integrated exactly: integrate the interpolating polynomial. The weights are then $\lambda_i=\int_I\ell_iw$, where $\ell_i$ is the Lagrange polynomial that is $1$ at the $i$th node and $0$ at the others. Gauss saw in 1814 that choosing the nodes too buys much more.
+To estimate $\int_{-1}^1f$, sample $f$ at a few nodes and add the values with weights. With $n$ fixed nodes you can always choose the weights so that every polynomial of degree below $n$ is integrated exactly: integrate the interpolating polynomial. The weights are then $\lambda_i=\int_I\ell_iw$, where $\ell_i$ is the Lagrange polynomial that is $1$ at the $i$th node and $0$ at the others. In 1814 Gauss found that a good choice of the nodes nearly doubles the degree.
 
 \begin{think}
 A two-node rule $\lambda_1f(t_1)+\lambda_2f(t_2)$ has four free numbers. Each requirement ``exact for $t^k$'' is one equation. How high a degree can you hope to integrate exactly on $[-1,1]$?
@@ -450,7 +452,7 @@ Proposition~\ref{linear:prop:jacobi} also gives an algorithm. The nodes are the 
 
 \section{Adjoints and isometries}\label{linear:sec:adjoint}
 
-Appendix~\ref{linear:ch:duality} paired a space with its dual, the space of linear forms. An inner product makes that pairing concrete. Each vector $y$ gives a linear form $x\mapsto\langle x,y\rangle$. In finite dimension every form arises this way. Assume finite dimension for the rest of this section.
+Appendix~\ref{linear:ch:duality} studied linear forms, the elements of the dual space. With an inner product, linear forms can be written as vectors. Each vector $y$ gives a linear form $x\mapsto\langle x,y\rangle$. In finite dimension every form arises this way. Assume finite dimension for the rest of this section.
 
 \begin{theorem}[Riesz representation]\label{linear:thm:riesz}
 Every linear form $\varphi$ is represented uniquely by a vector $y$ with $\varphi(x)=\langle x,y\rangle$ for all $x$.
@@ -499,7 +501,7 @@ So every rigid motion of Euclidean space is an orthogonal map followed by a tran
 Every inner product on $\mathbb K^n$ has the form $\langle x,y\rangle_G=y^*Gx$ for a positive definite Hermitian matrix $G$, namely the Gram matrix of the standard basis. The adjoint example used $G=\operatorname{diag}(2,1)$. Running Gram--Schmidt for such an inner product factors $G$.
 
 \begin{examplex}[a Cholesky factor by hand]\label{linear-ch04-inner:exa:cholesky}
-Take $G=\begin{psmallmatrix}4&2\\2&5\end{psmallmatrix}$, positive definite because $4>0$ and $\det G=16>0$. Look for $R=\begin{psmallmatrix}a&b\\0&c\end{psmallmatrix}$ with positive $a,c$ and $R^{\mathsf T}R=G$. Then $a^2=4$, $ab=2$ and $b^2+c^2=5$, so $a=2$, $b=1$, $c=2$. Check: $\begin{psmallmatrix}2&0\\1&2\end{psmallmatrix}\begin{psmallmatrix}2&1\\0&2\end{psmallmatrix}=\begin{psmallmatrix}4&2\\2&5\end{psmallmatrix}$. Each unknown came from one equation, row by row. That is why the factorisation is cheap.
+Take $G=\begin{psmallmatrix}4&2\\2&5\end{psmallmatrix}$, positive definite because $4>0$ and $\det G=16>0$. Look for $R=\begin{psmallmatrix}a&b\\0&c\end{psmallmatrix}$ with positive $a,c$ and $R^{\mathsf T}R=G$. Then $a^2=4$, $ab=2$ and $b^2+c^2=5$, so $a=2$, $b=1$, $c=2$. Each unknown comes from one equation, row by row, so the factorisation is cheap to compute.
 \end{examplex}
 
 \begin{corollary}[Cholesky factorisation]\label{linear:cor:cholesky}
@@ -512,22 +514,22 @@ Run Gram--Schmidt on the standard basis for the inner product $\langle x,y\rangl
 Andr\'e-Louis Cholesky, a French army geodesist, used the method to solve the normal equations of survey networks. He was killed in 1918, and his method was published after the war by a fellow officer. Appendix~\ref{linear:ch:inequalities} uses the factorisation to compare positive matrices.
 
 \begin{beauty}
-Take the powers $1,t,t^2,\dots$ and remove from each its shadow on the ones before. The lengths left over give the Hilbert determinants. The polynomials left over have their zeros at the eigenvalues of a tridiagonal matrix, and those zeros are the best places to sample a function. The same subtraction fitted a line to three points at the start of the appendix.
+Three questions in this appendix have the same answer: where the $n$th orthogonal polynomial vanishes, what the eigenvalues of its Jacobi matrix are, and where to sample a function so that $n$ values give the integral of every polynomial of degree $2n-1$.
 \end{beauty}
 
 \section{Workshop: which line is closest to three points?}
 
 The opening fit measured errors vertically. That choice treats $x$ as exact and $y$ as noisy. Suppose both coordinates are measured with error. Which line is closest to $(0,0)$, $(1,1)$ and $(2,1)$ now?
 
-Start with the two easy answers. Vertical errors gave $y=\frac16+\frac x2$, slope $0.5$. Horizontal errors mean fitting $x=c+dy$ by least squares. The same normal equations, with the roles swapped, give $d=\frac32$ and $c=0$, so the line is $y=\frac23x$, slope $0.667$. Both lines pass through the centroid $(1,\frac23)$ of the three points, because each model contains a constant and the residuals add to zero. Yet the slopes differ.
+We know two answers already. Vertical errors gave $y=\frac16+\frac x2$, slope $0.5$. Horizontal errors mean fitting $x=c+dy$ by least squares. The same normal equations, with the roles swapped, give $d=\frac32$ and $c=0$, so the line is $y=\frac23x$, slope $0.667$. Both lines pass through the centroid $(1,\frac23)$ of the three points, because each model contains a constant and the residuals add to zero. Yet the slopes differ.
 
-A first attempt: split the difference. The average of the two slopes is $0.583$. The average of the two angles, $26.6^\circ$ and $33.7^\circ$, gives slope $0.580$. Two reasonable compromises give two different lines, and neither comes from a reason. We need a rule that does not depend on which coordinate is called $x$.
+We could take an average. The average of the two slopes is $0.583$. The average of the two angles, $26.6^\circ$ and $33.7^\circ$, gives slope $0.580$. These are two different lines, and we have no reason to prefer one of them.
 
-Measure each point's error by its perpendicular distance to the line instead. That distance does not care which axis is which. Take a line through a point $c$ with unit direction $u$, and a point $c+d$. Its squared distance to the line is $\|d\|^2-\langle d,u\rangle^2$: the squared length of $d$ minus the squared length of its shadow on the line. This is Theorem~\ref{linear:thm:projection} in the plane.
+It is better to choose a rule that does not depend on which coordinate is called $x$: measure each point's error by its perpendicular distance to the line. Take a line through a point $c$ with unit direction $u$, and a point $c+d$. Its squared distance to the line is $\|d\|^2-\langle d,u\rangle^2$: the squared length of $d$ minus the squared length of its shadow on the line. This is Theorem~\ref{linear:thm:projection} in the plane.
 
 First fix $c$. Moving the line parallel to itself changes each signed perpendicular error $e_i$ by the same amount $s$. The sum $\sum_i(e_i+s)^2$ is a quadratic in $s$, smallest when $s$ is minus the mean of the $e_i$, that is, when the new errors add to zero. That happens when the line passes through the centroid. So take $c=(1,\frac23)$. The offsets of the three points from the centroid are $d_1=(-1,-\frac23)$, $d_2=(0,\frac13)$, $d_3=(1,\frac13)$. The total squared distance is
 \[\sum_i\|d_i\|^2-\sum_i\langle d_i,u\rangle^2=\sum_i\|d_i\|^2-u^{\mathsf T}Su,\qquad S=\sum_id_id_i^{\mathsf T}=\begin{pmatrix}2&1\\1&\frac23\end{pmatrix}.\]
-The first sum is fixed. We want the unit vector $u$ that makes $u^{\mathsf T}Su$ largest. That is not a projection problem any more. It is an eigenvalue problem: by Chapter~\ref{linear:ch:spectral}, the maximum of $u^{\mathsf T}Su$ over unit vectors is the top eigenvalue of the symmetric matrix $S$, reached at its eigenvector.
+The first sum is fixed. We want the unit vector $u$ that makes $u^{\mathsf T}Su$ largest, and this is an eigenvalue problem: by Chapter~\ref{linear:ch:spectral}, the maximum of $u^{\mathsf T}Su$ over unit vectors is the top eigenvalue of the symmetric matrix $S$, reached at its eigenvector.
 
 The characteristic polynomial of $S$ is $\lambda^2-\frac83\lambda+\frac13$, with roots $\lambda=\frac{4\pm\sqrt{13}}3$, about $2.535$ and $0.131$. An eigenvector for the top root is $(1,\lambda-2)$, so the slope is
 \[\lambda_{\max}-2=\frac{\sqrt{13}-2}3\approx0.535.\]
@@ -540,18 +542,18 @@ The minimum total squared distance is $\sum\|d_i\|^2-\lambda_{\max}=\frac83-\lam
 \label{fig:linear-ch04-inner-fits}
 \end{figure}
 
-So the line of closest perpendicular fit passes through the centroid along the top eigenvector of the scatter matrix $S$. Karl Pearson found it in 1901, in a paper titled \emph{On lines and planes of closest fit to systems of points in space}. The same eigenvector is the first principal component of Chapter~\ref{linear:ch:svd}. Projection answered the vertical question; the symmetric question needed the spectral theorem.
+So the line of closest perpendicular fit passes through the centroid along the top eigenvector of the scatter matrix $S$. Karl Pearson found it in 1901, in a paper titled \emph{On lines and planes of closest fit to systems of points in space}. The same eigenvector is the first principal component of Chapter~\ref{linear:ch:svd}.
 
 \subsection*{Try it, then take a hint}
 \textbf{Mission.} For the three points, check that the perpendicular slope $0.535$ lies between the two regression slopes $0.5$ and $0.667$. Then prove it for any data whose scatter matrix $S=\begin{psmallmatrix}s_{xx}&s_{xy}\\s_{xy}&s_{yy}\end{psmallmatrix}$ has $s_{xy}>0$.
 
 \textbf{Hint 1.} The two regression slopes are $s_{xy}/s_{xx}$ and $s_{yy}/s_{xy}$. \textbf{Hint 2.} The eigenvector $(1,m)$ satisfies $s_{xx}+s_{xy}m=\lambda$ and $s_{xy}+s_{yy}m=\lambda m$. Eliminate $\lambda$ to get a quadratic equation for $m$, and evaluate it at the two regression slopes.
 
-\textbf{Solution.} The numbers: $0.5<0.535<0.667$. In general, the eigenvector equation gives $s_{xy}m^2+(s_{xx}-s_{yy})m-s_{xy}=0$. Call the left side $g(m)$; it is an upward parabola. At $m=s_{xy}/s_{xx}$, multiply $g$ by $s_{xx}^2/s_{xy}$ to get $s_{xy}^2-s_{xx}s_{yy}$. This is at most zero by Cauchy--Schwarz in $\R^N$, applied to the centred $x$ and $y$ data vectors of the $N$ points. At $m=s_{yy}/s_{xy}$, multiply $g$ by $s_{xy}$ to get $s_{yy}s_{xx}-s_{xy}^2\ge0$. So $g$ changes sign between the two regression slopes, and its positive root, the perpendicular slope, lies between them. All three coincide only when Cauchy--Schwarz is an equality, that is, when the points already lie on a line.
+\textbf{Solution.} For the three points, $0.5<0.535<0.667$. In general, the eigenvector equation gives $s_{xy}m^2+(s_{xx}-s_{yy})m-s_{xy}=0$. Call the left side $g(m)$; it is an upward parabola. At $m=s_{xy}/s_{xx}$, multiply $g$ by $s_{xx}^2/s_{xy}$ to get $s_{xy}^2-s_{xx}s_{yy}$. This is at most zero by Cauchy--Schwarz in $\R^N$, applied to the centred $x$ and $y$ data vectors of the $N$ points. At $m=s_{yy}/s_{xy}$, multiply $g$ by $s_{xy}$ to get $s_{yy}s_{xx}-s_{xy}^2\ge0$. So $g$ changes sign between the two regression slopes, and its positive root, the perpendicular slope, lies between them. All three coincide only when Cauchy--Schwarz is an equality, that is, when the points already lie on a line.
 
 \section*{What this appendix prepares}
 
-The three measurements $0,1,1$ of the opening asked for the point of a plane closest to a vector, and the answer was the foot of a perpendicular. That one move ran through the whole appendix. It proved Cauchy--Schwarz and Bessel's inequality. Repeated, as Gram--Schmidt, it built orthonormal bases and wrote the Gram determinant as a product of squared heights. Run on the powers of $t$, it produced the orthogonal polynomials, whose zeros are the nodes of Gauss quadrature.
+Remember the projection formula $P_Wx=\sum_i\langle x,e_i\rangle e_i$ and its two properties: $x-P_Wx$ is perpendicular to $W$, and $P_Wx$ is the point of $W$ closest to $x$. Remember also that $\langle Ax,y\rangle=\langle x,A^*y\rangle$ defines the adjoint, and that $A^*$ is the conjugate transpose in an orthonormal basis.
 
 Chapter~\ref{ch:hilbert} asks the closest-point question in infinite dimension. There a subspace must be closed and the space complete before a nearest point is guaranteed, and Bessel's inequality becomes Parseval's identity for a complete orthonormal family. Chapter~\ref{linear:ch:svd} returns to least squares when the columns are dependent. The three-point fit had the unique answer $y=\frac16+\frac x2$; with a repeated column the minimisers form a line, and the singular value decomposition picks the shortest one. Chapter~\ref{linear:ch:spectral} uses the adjoint of this appendix to define normal matrices. The Gram determinant also gives Hadamard's bound on a determinant by the lengths of its columns, which opens Appendix~\ref{linear:ch:inequalities}.
 
@@ -692,10 +694,6 @@ Write $\langle Ax,y\rangle_G=y^{\mathsf T}GAx$ and look for $B$ with $(By)^{\mat
 \begin{solution}{linear:ex:polar}
 \idea Norm expansions keep or cancel the inner-product cross terms.
 \writeup (a) Add $\|x+y\|^2$ and $\|x-y\|^2$; the cross terms $\pm2\operatorname{Re}\langle x,y\rangle$ cancel. In a parallelogram with sides $x$ and $y$, the diagonals are $x+y$ and $x-y$, and the four sides have squared lengths adding to $2\|x\|^2+2\|y\|^2$. (b) Expansion gives $\|x+i^ky\|^2=\|x\|^2+\|y\|^2+i^{-k}\langle x,y\rangle+i^k\langle y,x\rangle$. Multiply by $i^k$ and sum over $k=0,1,2,3$. The terms $i^k(\|x\|^2+\|y\|^2)$ and $i^{2k}\langle y,x\rangle$ sum to zero, and $\langle x,y\rangle$ appears four times. Divide by four.
-
-In detail: $\sum_{k=0}^3i^k=0$ and $\sum_{k=0}^3i^{2k}=1-1+1-1=0$, while $i^k\cdot i^{-k}=1$ for every $k$.
-
-Check: with the inner product linear in the first slot, take $x=(1+2i,\,0.5-i)$ and $y=(-i,\,2+0.3i)$. Then $\langle x,y\rangle=-1.30-1.15i$, and $\frac14\sum_{k=0}^3i^k\|x+i^ky\|^2$ also gives $-1.30-1.15i$.
 \end{solution}
 \begin{solution}{linear:ex:jvn}
 \idea The parallelogram law forces the polarisation formula to be additive; continuity supplies real homogeneity.
@@ -725,8 +723,6 @@ The value vectors of $1,x,x^2-2$ at the five points are mutually orthogonal, wit
 \[\int_{-1/2}^{1/2}\Bigl(s^2-\frac1{12}\Bigr)^2\dd s=\frac1{80}-\frac1{144}=\frac1{180}.
 \]
 This equals $(\binom42\sqrt5)^{-2}=\frac1{36\cdot5}$, as Corollary~\ref{linear:cor:hilbert} predicts at $n=2$.
-
-Check: the residual takes the values $\frac16$, $-\frac1{12}$ and $\frac16$ at $t=0,\frac12,1$. It is positive near the ends and negative in the middle, as an error perpendicular to every line must be, and its integrals against $1$ and $t$ are both zero.
 \end{solution}
 \begin{solution}{linear:ex:hilbertint}
 \idea Each reciprocal ratio is already an integer.
@@ -734,7 +730,6 @@ Check: the residual takes the values $\frac16$, $-\frac1{12}$ and $\frac16$ at $
 \[
 1,\qquad 3\cdot2^2=12,\qquad 12\cdot5\cdot6^2=2160,\qquad 2160\cdot7\cdot20^2=6048000.
 \]
-Check $n=2$ directly: $\det\begin{pmatrix}1&\frac12\\\frac12&\frac13\end{pmatrix}=\frac13-\frac14=\frac1{12}$. A computer algebra system gives $\det H_3=\frac1{2160}$ and $\det H_4=\frac1{6048000}$ as well.
 \end{solution}
 \begin{solution}{linear:ex:obtuse}
 \idea A centred simplex gives the construction; projection keeps the pairings negative for the upper bound.
@@ -750,8 +745,6 @@ because the subtracted fraction is positive. In particular no projected vector i
 \int_{-\pi}^\pi t\sin(kt)\dd t=\Bigl[-\frac{t\cos(kt)}k\Bigr]_{-\pi}^\pi+\frac1k\int_{-\pi}^\pi\cos(kt)\dd t=-\frac{2\pi\cos(k\pi)}k+0=\frac{2\pi(-1)^{k+1}}k.
 \]
 Divide by $\sqrt\pi$: the coefficient of $t$ on the $k$th function is $2\sqrt\pi(-1)^{k+1}/k$, and its square is $4\pi/k^2$. Bessel's inequality says the sum of the squared coefficients is at most $\|t\|^2=\int_{-\pi}^\pi t^2\dd t=2\pi^3/3$. So $4\pi\sum_{k\ge1}k^{-2}\le2\pi^3/3$. Divide by $4\pi$: $\sum k^{-2}\le\pi^2/6$.
-
-Check: the first ten terms give $\sum_{k\le10}k^{-2}=1.5498$, below $\pi^2/6=1.6449$, and the gap shrinks as more terms are added.
 \end{solution}
 \begin{solution}{linear:ex:legendrenorm}
 \idea Vanishing at the endpoints simplifies Leibniz, and orthogonality reduces the norm to one integral.
@@ -798,8 +791,7 @@ where $k_0$ is the first index with $a_k\ge m+1$ and $C$ collects the finitely m
 \begin{solution}{ex:v8cDb}
 \idea The feasible polynomials form a line, and the minimum is perpendicular to its direction.
 \writeup A quadratic with $p(0)=p(1)=1$ is $1+ct(1-t)$, since $p-1$ vanishes at $0$ and $1$. Expand the square and use $\int_0^1t(1-t)\dd t=\frac16$ and $\int_0^1t^2(1-t)^2\dd t=\frac1{30}$. The squared norm is $1+\frac c3+\frac{c^2}{30}=\frac16+\frac{(c+5)^2}{30}$. So $c=-5$ uniquely, giving $p=1-5t+5t^2$ and minimum $\frac16$. The polynomials of degree at most two vanishing at both ends are the multiples of $t(1-t)$, and $\langle p,t(1-t)\rangle=\frac16+\frac c{30}$. Setting it to zero is the same equation $c=-5$.
-
-Check: $p=1-5t+5t^2$ equals $1$ at both ends and dips to $-\frac14$ at $t=\frac12$. A direct integration gives $\int_0^1p^2=\frac16$, smaller than the value $1$ of the obvious candidate $p=1$.
+For comparison, the constant $p=1$ satisfies the conditions and has $\int_0^1p^2=1$.
 \end{solution}
 \begin{solution}{ex:v8cDc}
 \idea Symmetry and two moments fix the weights; the squared monic cubic measures the first missed degree.
