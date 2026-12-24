@@ -53,7 +53,7 @@ class ChapterEightSourceChecks(unittest.TestCase):
             self.assertLessEqual(abs(point[1]-y), Fraction(1, 20000))
 
     def test_every_markov_node_edge_and_complete_first_four_levels(self):
-        source = (ROOT/'figures/ch09-chord-markov.tex').read_text().split(r'\end{scope}')[1]
+        source = (ROOT/'figures/c09-markov-tree.tex').read_text()
         nodes = {key: tuple(map(int, (a, b, c))) for key, a, b, c in re.findall(
             r'\\node \((\w+)\) at \([^)]*\) \{\$\((\d+),(\d+),(\d+)\)\$\}', source)}
         self.assertEqual(len(nodes), 9)
