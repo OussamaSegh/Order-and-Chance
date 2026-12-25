@@ -92,11 +92,15 @@
       \parindent=0pt
       \centering
       \itshape\fontsize{10.5}{14.7}\selectfont\color{ocBlack}%
+      \lineskiplimit=1.5pt \lineskip=4pt
       \expandafter\oc@epi@split\expandafter{\oc@ch@epi}%
     \endgroup
   \fi}
 \ExplSyntaxOn
 \seq_new:N \l__oc_epi_seq
+\seq_new:N \l__oc_epi_part_seq
+\seq_new:N \l__oc_epi_italic_seq
+\tl_new:N \l__oc_epi_part_tl
 \seq_new:N \l__oc_epi_words_seq
 \seq_new:N \l__oc_epi_lines_seq
 \seq_new:N \l__oc_epi_prev_seq
@@ -186,7 +190,23 @@
     \seq_map_inline:Nn \l__oc_epi_lines_seq
       { \par \noindent ##1 \par }
   }
+% The name under a quotation (\upshape ...) and an italic line after it (\itshape ...) each
+% start on their own line, also when the quotation is packed as one paragraph.
 \cs_new_protected:Npn \oc@epi@split #1
+  {
+    \seq_set_split:Nnn \l__oc_epi_part_seq { \upshape } { #1 }
+    \seq_pop_left:NN \l__oc_epi_part_seq \l__oc_epi_part_tl
+    \exp_args:NV \__oc_epi_part:n \l__oc_epi_part_tl
+    \seq_map_inline:Nn \l__oc_epi_part_seq { \upshape \__oc_epi_italic:n { ##1 } }
+  }
+\cs_new_protected:Npn \__oc_epi_italic:n #1
+  {
+    \seq_set_split:Nnn \l__oc_epi_italic_seq { \itshape } { #1 }
+    \seq_pop_left:NN \l__oc_epi_italic_seq \l__oc_epi_part_tl
+    \exp_args:NV \__oc_epi_part:n \l__oc_epi_part_tl
+    \seq_map_inline:Nn \l__oc_epi_italic_seq { \itshape \__oc_epi_part:n { ##1 } }
+  }
+\cs_new_protected:Npn \__oc_epi_part:n #1
   {
     \seq_set_split:Nnn \l__oc_epi_seq { \\ } { #1 }
     \bool_set_true:N \l__oc_epi_fit_bool

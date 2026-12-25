@@ -1,7 +1,7 @@
 # Description
 
 <p><b>In the numbers a + b√−5, the number 6 factors in two different ways: 2 · 3 and (1 + √−5)(1 − √−5). Unique factorisation, the foundation of ordinary arithmetic, is lost.</b></p>
-<p>In the 1840s Kummer, chasing Fermat's Last Theorem, found the same failure and repaired it with ideal numbers. Dedekind turned them into ideals, and a whole world opened. This book explores that world: number fields, the p-adic numbers, elliptic curves and the modular forms that tie them together.</p>
+<p>In the 1840s Kummer, working with numbers built from roots of unity, found the same failure and repaired it with ideal numbers. Dedekind turned them into ideals, and a whole world opened. This book explores that world: number fields, the p-adic numbers, elliptic curves and the modular forms that tie them together.</p>
 <p><b>Inside the book</b></p>
 <ul>
 <li><b>Number fields.</b> Quadratic fields and their integers, ideals and class groups, rings of integers and discriminants, how primes split, Minkowski's geometry of numbers, Dirichlet's unit theorem, and cyclotomic fields with Kummer's attack on Fermat's Last Theorem. Mason's theorem proves Fermat for polynomials in a few lines.</li>

@@ -35,7 +35,7 @@ class TestDownstreamSourceTruth(unittest.TestCase):
         dependent = source("volume6-crossroads/chapters/ch09-erdoskac.tex")
         self.assertIn(r"\begin{theorem}[Berry--Esseen]\label{thm:berryesseen}", origin)
         self.assertNotIn("Berry--Esseen theorem (stated in Volume~4)", dependent)
-        self.assertIn("Berry--Esseen theorem (proved in Volume~11, Chapter~4)", dependent)
+        self.assertIn("(Volume~11, Chapter~4, proves the case of equal laws)", dependent)
 
     def test_bounded_difference_derived_from_real_azuma(self):
         parent = source("volume4-chance/chapters/ch10-martingales.tex")

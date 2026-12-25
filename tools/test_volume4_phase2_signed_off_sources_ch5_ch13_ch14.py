@@ -37,7 +37,7 @@ SOURCES = {
         # 2026-12-20: loop 33. Beauty box ends on the inscribed square, 4*sqrt(2)/pi ~ 1.80 (checked by script). Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Barbier's 1860 constant-width corollary of the crossing count, and Crofton's formula in Volume 9 Chapter 11. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Closing bridge: the bell curve is within about 6% for the hundred dice (was 'three decimal places'; checked by script). Labels unchanged.
-        "0e2c06857b64525ed07328add9a1618a59f72311",
+        "07542cb2442cfcfe2b7074444dcb1143ab092a5a",
         "thm:bertrand thm:buffon",
         "",
     ),
@@ -62,7 +62,7 @@ SOURCES = {
         # 2026-12-20: loop 35, not a new sign-off. History (Borchardt 1860, Cayley 1889, Pruefer 1918, Krivelevich-Sudakov 2013, Friedman 2008) and pointers to Volume 1 Ch 10, Volume 8 Ch 7, Volume 12 appendix; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass; one sentence of motivation before the exploration; hints for c14:ex:small, c14:ex:dfs, ex:trianglesecond give a first step. No maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (moment generating factor, e^a n^{1-aA}, k-th queue vertex seen by round k-1), union-bound sentence rewritten. No maths change. Labels unchanged.
-        "851bb6e166c423c0a2f823467f60c7efc6c6f3ae",
+        "8119de0794b9e44abe6a0d83275618967c74fdb7",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),
