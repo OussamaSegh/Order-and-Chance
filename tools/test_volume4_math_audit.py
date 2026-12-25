@@ -217,7 +217,7 @@ class TestVolume4MathAudit(unittest.TestCase):
         """Disjoint increments inside the same unit copy must be justified."""
         source = (CHAPTERS / "ch11-brownian.tex").read_text(encoding="utf-8")
         construction = source.split("For later times, glue independent copies", 1)[1].split(
-            r"\section{Scaling, roughness, reflection}", 1
+            r"\section{Scaling}", 1
         )[0]
         self.assertIn("Disjoint time intervals can lie in the same copy", construction)
         self.assertIn("Inside one copy, the pieces are independent", construction)
