@@ -29,7 +29,7 @@ SPECS = {
    # 2026-12-20: loop 37, not a new sign-off. Walks: one tidy closer reworded (2-SAT example). Labels unchanged.
    # 2026-12-20: loop 38, not a new sign-off. Walks: closing bridge untangled (the first and second features named before the 2-SAT and circle remarks). Labels unchanged.
    # 2026-12-20: loop 39, not a new sign-off. Walks: ruin constant delta_1 solved explicitly, inner product recalled, two pronoun references fixed. No maths change. Labels unchanged.
-   "sha": "de90e3bca863cdd5965ccf2dc4875dca0d752448",
+   "sha": "807aa3ebb1dfdd71deedffbffce781ed8e0246a9",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat c08:ex:biased".split(),
  },

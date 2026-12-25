@@ -22,7 +22,7 @@ PINS = {
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 8-10, Volume 3 Chapter 4, Volume 11 Chapter 12) and Goncharov's 1942/1944 papers. Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation for countable laws, template phrases cut, hints for ex:records, ex:factorial, c02:ex:poissonmode give a first step, key line added to two solutions. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Reader test: purpose of the base-r digits, the h=-x step, the integrand bound, the gap step, an H_n reminder and the ratio bound written out. Labels unchanged.
-        "sha": "566d49b47d6fa1b01c298a80829d5aa094c89835",
+        "sha": "0593b0015274c88d19434a5dca50e1b8ade227e0",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
         "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
@@ -52,7 +52,7 @@ PINS = {
         # 2026-12-20: loop 35, not a new sign-off. History (Turan 1940-41, Ramsey 1930, Erdos-Turan 1936) and pointers to Volume 3 Ch 13, Volume 11 Ch 10, Volume 14 Ch 12-13; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Hints for ex:r33, ex:turanedges and cA:ex:erdosszekeres(b) give a first step; one template sentence cut. No maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Student reader pass: twin-class degree reminder, D=eN named, focus bound written as last term plus difference. No maths change. Labels unchanged.
-        "sha": "c7dc05d24a90a0d4abffe0612d3549c4fff5c961",
+        "sha": "1aa9d706b6b9adbc5deec0821f6bf24b753d0bc6",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },
