@@ -84,7 +84,7 @@ class TestDownstreamSourceTruth(unittest.TestCase):
         # The solution rests on Volume 11 alone; it no longer leans on Volume 4, Theorem 11.12.
         self.assertNotIn("Volume~4, Theorem~11.12", euler)
         self.assertIn("Volume~11, Theorem~9.2", logcorr)
-        self.assertIn("restricted finite-interval-partition case", logcorr)
+        self.assertNotIn("Volume~4, Theorem~11.12", logcorr)
 
 
     def test_general_independent_series_has_real_maximal_inequality_proof(self):
