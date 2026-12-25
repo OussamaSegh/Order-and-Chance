@@ -10,7 +10,7 @@ from pathlib import Path
 import unittest
 
 
-SOURCE = Path(__file__).resolve().parents[1] / "volume4-chance/chapters/ch06-clt.tex"
+SOURCE = Path(__file__).resolve().parents[1] / "volume4-chance/chapters/foundations.tex"
 
 
 def cutoff_lower(x, a, b, h):
@@ -53,7 +53,7 @@ def exact_integral(cutoff, a, b, h):
 class TestFourierInversionIntervalSandwich(unittest.TestCase):
     def test_manuscript_supplies_two_cutoffs_and_density_nonnegativity(self):
         src = SOURCE.read_text(encoding="utf-8")
-        proof = src.split(r"\label{thm:inversion}",1)[1].split(
+        proof = src.split(r"\label{appB:proofinversion}",1)[1].split(
             r"\end{proof}",1)[0]
         self.assertIn(r"f\ge0", proof)
         self.assertIn(r"g^-_\varepsilon", proof)
