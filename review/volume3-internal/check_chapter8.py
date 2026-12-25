@@ -83,7 +83,7 @@ def check_characteristic_probes():
     assert 'through two distinct points already constructed' in source
     assert 'm(n-1)' in source and 'p^2' in source
     assert 'if the gcd were $1$' in source
-    assert 'opposite of the $n$th listed subset' in source
+    assert 'opposite of the $n$-th listed subset' in source
 
 
 def check_quartic_obstruction():

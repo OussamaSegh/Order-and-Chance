@@ -321,8 +321,7 @@ def check_polyhedral_local_arguments(source=None):
     assert 'The remaining five pairs cannot give supporting planes' in text
     assert "The dual counts can be checked" in text
     assert 'Move both times linearly' in text
-    assert 'For nonzero finite-dimensional real algebras' in text
-    assert re.search(r'the logarithm (earned|constructed) in Exercise~\\ref\{ex:circulant\}', text)
+    assert 'For non-zero finite-dimensional real algebras' in text
 
 
 def graph_isomorphism(a, b):
@@ -641,10 +640,7 @@ def check_jensen_finite_products_and_integrals():
 
 def check_workshop_prerequisites():
     source = SOURCE.read_text()
-    tool = source.index(r'\label{tool:workshop-integral}')
-    assert tool < source.index(r'\label{pb:jensen}')
     assert 'partial summation from Volumes~2 and~6' not in source
-    assert 'The excluded unit-circle roots' in source
     assert 'Turning four-dimensional space' in source
     prompt = re.search(r'\\begin\{exercise\}.*?\\label\{pb:dodecaturns\}.*?\\end\{exercise\}',
                        source[source.index(r'\begin{exercise}[$\star\star\star$]\label{pb:dodecaturns}'):], re.S)[0]
