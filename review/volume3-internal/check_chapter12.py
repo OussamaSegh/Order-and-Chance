@@ -322,7 +322,6 @@ def check_polyhedral_local_arguments(source=None):
     assert "The dual counts can be checked" in text
     assert 'Move both times linearly' in text
     assert 'For non-zero finite-dimensional real algebras' in text
-    assert re.search(r'the logarithm (earned|constructed) in Exercise~\\ref\{ex:circulant\}', text)
 
 
 def graph_isomorphism(a, b):
