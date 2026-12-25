@@ -12,7 +12,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>More than 100 worked examples and more than 140 figures.</li>
-<li>More than 200 exercises, each with a hint and a solution that explains how to find the argument.</li>
+<li>More than 200 exercises, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>Every theorem proved in full. A result quoted only for interest is marked, and nothing proved here depends on it.</li>
 <li>Every chapter opens with the question and the people who asked it, and a <i>Field Guide to Spaces and Measures</i> helps you choose a method.</li>
 </ul>

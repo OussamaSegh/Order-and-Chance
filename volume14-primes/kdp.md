@@ -13,7 +13,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>More than 90 worked examples and more than 130 figures.</li>
-<li>About 180 graded exercises, each with a hint and a complete solution that first explains how to find the idea.</li>
+<li>About 180 graded exercises, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>Every result proved in full, except a short list of deep theorems that are quoted and clearly marked where they appear.</li>
 <li>A <i>Field Guide to the Primes</i> that helps you choose a method.</li>
 </ul>

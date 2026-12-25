@@ -14,7 +14,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>About 100 worked examples and more than 140 figures.</li>
-<li>About 200 graded exercises, each with a hint and a complete solution that first explains how to find the idea.</li>
+<li>About 200 graded exercises, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>A <i>Field Guide to Order and Chance</i> that helps you choose a method.</li>
 </ul>
 <p><b>Who it is for</b></p>

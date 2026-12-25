@@ -12,7 +12,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>More than 160 worked examples and about 200 figures.</li>
-<li>More than 350 exercises, each with a hint and a solution that shows how the argument is found.</li>
+<li>More than 350 exercises, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>The theorems on the main path are proved, and every quotation is marked.</li>
 <li>A <i>Field Guide to Analysis</i> that helps you choose a method, and a closing chapter of problems on the values of the zeta function.</li>
 </ul>

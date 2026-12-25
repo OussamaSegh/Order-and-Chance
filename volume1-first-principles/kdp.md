@@ -11,8 +11,8 @@
 </ul>
 <p><b>What you get</b></p>
 <ul>
-<li>63 worked examples and 119 figures.</li>
-<li>160 exercises graded from one to three stars, each with a hint and a complete solution that first shows how to find the idea, then writes it up.</li>
+<li>66 worked examples and 119 figures.</li>
+<li>160 exercises graded from one to three stars, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>Proof workshops that show how an argument is found, not only how it ends.</li>
 <li>Short portraits of the mathematicians behind the ideas.</li>
 <li>A field guide at the back that helps you choose a method when a new problem has no chapter heading.</li>

@@ -85,10 +85,10 @@ class TestVolume2ExerciseKeys(unittest.TestCase):
                     self.assertTrue(section(source, "exercise", key).strip())
                     self.assertTrue(section(source, "hint", key).strip())
                     solution = section(source, "solution", key)
-                    self.assertIn(r"\idea", solution)
-                    self.assertIn(r"\writeup", solution)
-                    # The 100+ shorter "ex:" keys have full discovery and
-                    # write-up sections. The extended "pb:" keys also
+                    self.assertEqual(r"\idea" in solution, r"\writeup" in solution)
+                    self.assertGreater(len(solution.split()), 15)
+                    # A solution shows its search and its write-up together,
+                    # or it is a short unframed argument. The extended "pb:" keys also
                     # include separate prerequisites and further-reading
                     # blocks; those are not mandatory in short exercises.
                     if key.startswith("pb:"):
