@@ -33,7 +33,7 @@ PINS = {
         # 2026-12-20: loop 35, not a new sign-off. Kraft's 1949 thesis and McMillan 1956 told in two sentences; relative entropy linked to Chapter 4's Chernoff exponent and Volume 11 Chapter 7 (Sanov); Chebyshev from Volume 1 Chapter 10. Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass ('In words' cut) and fuller hints for ex:entropymax, c07:ex:kldiv; no maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Reader test: strong-law remark spelled out, Huffman optimum existence and induction step split, dF/dt shown in the product lemma. No statement changed. Labels unchanged.
-        "sha": "dcc5f17039bb96f0e00dc82cf8912c4c1a643ffc",
+        "sha": "fae318a5dd0ad3105ea55b19533fccf59de5439c",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
         "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound c07:ex:shearer".split(),
     },

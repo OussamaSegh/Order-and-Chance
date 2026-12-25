@@ -24,6 +24,8 @@ CASES = [
     (r'\frac{a}{\Gamma(z)}=h', 'a/Γ(z)=h'),
     (r'\frac{a}{b}\sum x', '(a/b)∑x'),
     (r'\frac{a}{b}x', '(a/b)x'),
+    (r'\frac{a}{b}[x]', '(a/b)[x]'),
+    (r'h[\frac{a}{b}]', 'h[a/b]'),
 ]
 
 

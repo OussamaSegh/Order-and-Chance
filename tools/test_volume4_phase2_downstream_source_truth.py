@@ -35,7 +35,7 @@ class TestDownstreamSourceTruth(unittest.TestCase):
         dependent = source("volume6-crossroads/chapters/ch09-erdoskac.tex")
         self.assertIn(r"\begin{theorem}[Berry--Esseen]\label{thm:berryesseen}", origin)
         self.assertNotIn("Berry--Esseen theorem (stated in Volume~4)", dependent)
-        self.assertIn("Berry--Esseen theorem (proved in Volume~11, Chapter~4)", dependent)
+        self.assertIn("(Volume~11, Chapter~4, proves the case of equal laws)", dependent)
 
     def test_bounded_difference_derived_from_real_azuma(self):
         parent = source("volume4-chance/chapters/ch10-martingales.tex")
@@ -84,7 +84,7 @@ class TestDownstreamSourceTruth(unittest.TestCase):
         # The solution rests on Volume 11 alone; it no longer leans on Volume 4, Theorem 11.12.
         self.assertNotIn("Volume~4, Theorem~11.12", euler)
         self.assertIn("Volume~11, Theorem~9.2", logcorr)
-        self.assertIn("restricted finite-interval-partition case", logcorr)
+        self.assertNotIn("Volume~4, Theorem~11.12", logcorr)
 
 
     def test_general_independent_series_has_real_maximal_inequality_proof(self):

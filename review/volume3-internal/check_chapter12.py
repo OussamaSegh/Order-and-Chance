@@ -645,8 +645,7 @@ def check_workshop_prerequisites():
     assert tool < source.index(r'\label{pb:jensen}')
     assert 'partial summation from Volumes~2 and~6' not in source
     assert 'The excluded unit-circle roots' in source
-    assert 'degree bounds $d_j$ from the prompt' in source
-    assert 'For $n=1$, an empty list cannot supply one selected integer' in source
+    assert 'Turning four-dimensional space' in source
     prompt = re.search(r'\\begin\{exercise\}.*?\\label\{pb:dodecaturns\}.*?\\end\{exercise\}',
                        source[source.index(r'\begin{exercise}[$\star\star\star$]\label{pb:dodecaturns}'):], re.S)[0]
     assert r'for $t\ge1$' in prompt

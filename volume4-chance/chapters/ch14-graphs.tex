@@ -58,7 +58,7 @@ The questions of this chapter are about the sizes of components, so we need a wa
 
 This works because each answer is a fresh coin. The pair asked about depends on the earlier answers, but it is a pair nobody has asked about before. The next lemma makes that precise. In it, the procedure may also toss extra coins of its own. That helps when we want every round of questions to have the same length.
 
-\begin{lemmax}[fresh questions]
+\begin{lemmax}[fresh questions]\label{lem:freshquestions}
 Let $L\ge1$. Run a procedure on $G(n,p)$ for exactly $L$ steps. At each step it either asks whether some pair is an edge, never asking about the same pair twice, or it tosses a new independent coin that shows $1$ with probability $p$. Which of the two it does, and which pair it asks about, depends only on the answers already received. Between steps it may do any bookkeeping that depends on those answers. Let $A_1,\ldots,A_L$ be the answers, with $1$ for an edge or a head. Then $A_1,\ldots,A_L$ are independent, each equal to $1$ with probability $p$.
 \end{lemmax}
 \begin{proof}
@@ -81,7 +81,7 @@ If $p=c/n$ with $0<c<1$, then with high probability every component of $G(n,p)$ 
 \begin{proof}
 A component with $k$ vertices needs $k-1$ successes among the roughly $kn$ coins tossed while exploring it, where only about $ck$ are expected. The Chernoff method of Chapter~4 makes this exponentially unlikely in $k$, and for $k$ of order $\ln n$ the chance is small enough to add over all $n$ vertices.
 
-\emph{The exploration.} Fix a vertex $v$ and an integer $k\ge2$. Explore $C(v)$ breadth first. Keep a queue, which starts as $v$ alone, and a set of seen vertices, which starts as $\{v\}$. In round $i$, take the $i$th vertex that entered the queue, if there is one. Ask about every pair from it to an unseen vertex; each ``yes'' marks that vertex seen and puts it at the end of the queue. If $m$ pairs were asked, toss $n-m$ extra coins, so that the round has exactly $n$ steps. If there is no $i$th vertex, toss $n$ coins. Run $k-1$ rounds. By the lemma the $n(k-1)$ answers are independent coins with probability $c/n$.
+\emph{The exploration.} Fix a vertex $v$ and an integer $k\ge2$. Explore $C(v)$ breadth first. Keep a queue, which starts as $v$ alone, and a set of seen vertices, which starts as $\{v\}$. In round $i$, take the $i$th vertex that entered the queue, if there is one. Ask about every pair from it to an unseen vertex; each ``yes'' marks that vertex seen and puts it at the end of the queue. If $m$ pairs were asked, toss $n-m$ extra coins, so that the round has exactly $n$ steps. If there is no $i$th vertex, toss $n$ coins. Run $k-1$ rounds. By the fresh-questions lemma the $n(k-1)$ answers are independent coins with probability $c/n$.
 
 Let $x_i$ be the number of new vertices found in round $i$, and $Z_i$ the number of ones among all $n$ answers of round $i$. Then $x_i\le Z_i$, and $Z_1+\cdots+Z_{k-1}$, a count of heads in $n(k-1)$ independent coins, is binomial with parameters $n(k-1)$ and $c/n$.
 
@@ -270,7 +270,7 @@ Let $c>1$ and put $\varepsilon=\min(c-1,\tfrac1{10})$. With high probability, $G
 \begin{proof}
 \emph{Reduction to $p=(1+\varepsilon)/n$.} Take $G=G(n,c/n)$ and keep each of its edges by an independent coin of probability $q=(1+\varepsilon)/c\le1$. Each pair is in the kept graph $G'$ with probability $\frac cn\cdot q=\frac{1+\varepsilon}n$, and the pairs use disjoint sets of independent coins, so $G'$ is $G(n,(1+\varepsilon)/n)$. A path in $G'$ is a path in $G$, so it is enough to prove the theorem for $p=(1+\varepsilon)/n$, with $0<\varepsilon\le\frac1{10}$.
 
-\emph{The count of answers.} Let $N_0=\lceil\varepsilon n^2/2\rceil$; for $n\ge3$ this is at most $\binom n2$. Run the depth-first search on $G(n,p)$. It never asks about a pair twice. To see this, note that it asks about $uw$ only while $u$ is the top of the stack and $w$ is in $T$. Afterwards either $w$ has left $T$ for good, or $u$ never asks about $w$ again. And $w$ can ask about $u$ only from the stack, when $u$ is no longer in $T$. After it stops, toss fresh coins of probability $p$ until $\binom n2$ answers are on the list. By the lemma on fresh questions (Section~\ref{idx:v4-sec-ch14-1}) the answers $A_1,A_2,\ldots$ are independent coins. Let $X=A_1+\cdots+A_{N_0}$. It is binomial with mean $\mu=N_0p$, and $\varepsilon(1+\varepsilon)n/2\le\mu\le\varepsilon(1+\varepsilon)n/2+1$. Put $\eta=\varepsilon^2/200$, and let $E$ be the event
+\emph{The count of answers.} Let $N_0=\lceil\varepsilon n^2/2\rceil$; for $n\ge3$ this is at most $\binom n2$. Run the depth-first search on $G(n,p)$. It never asks about a pair twice. To see this, note that it asks about $uw$ only while $u$ is the top of the stack and $w$ is in $T$. Afterwards either $w$ has left $T$ for good, or $u$ never asks about $w$ again. And $w$ can ask about $u$ only from the stack, when $u$ is no longer in $T$. After it stops, toss fresh coins of probability $p$ until $\binom n2$ answers are on the list. By the fresh-questions lemma (page~\pageref{lem:freshquestions}) the answers $A_1,A_2,\ldots$ are independent coins. Let $X=A_1+\cdots+A_{N_0}$. It is binomial with mean $\mu=N_0p$, and $\varepsilon(1+\varepsilon)n/2\le\mu\le\varepsilon(1+\varepsilon)n/2+1$. Put $\eta=\varepsilon^2/200$, and let $E$ be the event
 \[
  \Bigl|X-\frac{\varepsilon(1+\varepsilon)n}2\Bigr|\le\eta n.
 \]
@@ -329,6 +329,7 @@ Look back at the path. Part~I gave chance a language: outcomes, laws, generating
 
 One theme ran through every part. One toss can land either way, but a thousand tosses land near five hundred heads, and Chapter~4 said how near. The law of large numbers, the central limit theorem, the concentration bounds and the giant component all rest on this: when many independent pieces add up, the total is close to predictable. This is what the subtitle means by the logic of uncertainty.
 
+\needspace{8\baselineskip}
 \section{Exercises}
 
 \subsection*{Warm-up}
@@ -338,8 +339,13 @@ One theme ran through every part. One toss can land either way, but a thousand t
 \item How many labelled trees have the vertices $1,2,3,4,5$?
 \item Which tree on five vertices has the Pr\"ufer word $(4,4,4)$?
 \item Does $G(n,c/n)$ have a component holding a fixed share of the vertices when $c=\frac12$? When $c=2$?
+\item What is the expected number of triangles in $G(10,\frac15)$?
+\item In $G(12,\frac12)$, how likely are two given vertices to have no common neighbour?
+\item Which tree on $\{1,2,3,4\}$ has the Pr\"ufer word $(2,3)$?
+\item About how many isolated vertices does $G(n,3/n)$ have when $n=100{,}000$?
+\item Check that $s=0.203$ nearly solves $s=e^{2(s-1)}$. What do $s$ and $1-s$ stand for in $G(n,2/n)$?
 \end{enumerate}
-\emph{Answers.}\ \textbf{1.}~$45\cdot\frac13=15$ and $9\cdot\frac13=3$. \quad \textbf{2.}~$0.9^9\approx0.387$. \quad \textbf{3.}~$5^3=125$. \quad \textbf{4.}~The star with centre $4$. \quad \textbf{5.}~No; yes, with probability tending to $1$.
+\emph{Answers.}\ \textbf{1.}~$45\cdot\frac13=15$ and $9\cdot\frac13=3$. \quad \textbf{2.}~$0.9^9\approx0.387$. \quad \textbf{3.}~$5^3=125$. \quad \textbf{4.}~The star with centre $4$. \quad \textbf{5.}~No; yes, with probability tending to $1$. \quad \textbf{6.}~$\binom{10}3\cdot\frac1{125}=\frac{120}{125}=0.96$. \quad \textbf{7.}~Each of the other ten misses at least one of the two with probability $\frac34$, so $(\frac34)^{10}\approx0.056$. \quad \textbf{8.}~The path $1$--$2$--$3$--$4$. \quad \textbf{9.}~About $100{,}000\,e^{-3}\approx4979$. \quad \textbf{10.}~$e^{-1.594}\approx0.2031$. In the pictures of this chapter, $1-s\approx0.797$ is the share of the giant and $s$ the share of everything else.
 
 \begin{exercise}[$\star\star$]\label{ex:connectivity}
 Let $p=(\ln n+\omega(n))/n$ and assume $0\le p\le1$ for all large $n$, so that $G(n,p)$ is defined. If $\omega\to+\infty$, show that $G(n,p)$ has no isolated vertex with high probability. If $\omega\to-\infty$ while $p>0$, show that an isolated vertex exists with high probability. Say separately what happens when $p=0$.
@@ -473,7 +479,7 @@ Hence $\operatorname{Var}(I)/\mathbb E[I]^2=\frac{1-1/n}{1-p}-1+\frac1{\mathbb E
 \idea While the explored set is still a small part of the graph, breadth-first search grows at least as fast as a branching process with mean above $1$.
 \writeup Choose $\delta>0$ with $\mu=c(1-\delta)>1$, put $\mu'=(1+\mu)/2$, and let $m=\lfloor n(1-\delta)\rfloor$. For large $n$, $mc/n\ge\mu-c/n\ge\mu'$.
 
-Explore $C(v)$ breadth first, as in the proof of Theorem~\ref{thm:subcrit}. In round $i$, while fewer than $\delta n$ vertices are seen, at least $m$ vertices are unseen. Count as $R_i$ the yes answers among the first $m$ questions of the round, and let $x_i\ge R_i$ be all the yes answers. If the round has fewer than $m$ questions, or no vertex to process, use fresh coins to complete a block of $m$. By the lemma on fresh questions (Section~\ref{idx:v4-sec-ch14-1}), $R_1,R_2,\ldots$ are independent binomial counts with parameters $m$ and $c/n$. Use them as the offspring numbers, in order, of a branching process.
+Explore $C(v)$ breadth first, as in the proof of Theorem~\ref{thm:subcrit}. In round $i$, while fewer than $\delta n$ vertices are seen, at least $m$ vertices are unseen. Count as $R_i$ the yes answers among the first $m$ questions of the round, and let $x_i\ge R_i$ be all the yes answers. If the round has fewer than $m$ questions, or no vertex to process, use fresh coins to complete a block of $m$. By the fresh-questions lemma (page~\pageref{lem:freshquestions}), $R_1,R_2,\ldots$ are independent binomial counts with parameters $m$ and $c/n$. Use them as the offspring numbers, in order, of a branching process.
 
 If $|C(v)|<\delta n$, the exploration ends after $|C(v)|$ rounds, and in every round $x_i\ge R_i$. Hence the branching process, which grows no faster, also runs out of individuals within $|C(v)|$ rounds, and its total size is below $\delta n$. In other words, $P(|C(v)|\ge\delta n)$ is at least the probability that the branching process has at least $\delta n$ individuals. That happens if generation $\lceil\delta n\rceil$ is not empty, since each generation before it then has at least one individual.
 

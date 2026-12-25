@@ -14,7 +14,7 @@ The reason is in the spectrum. The adjacency eigenvalues of the Petersen graph a
 \begin{figure}[ht]
 \centering
 \fig{ch09-expanders-petersen}
-\caption{The Petersen graph seen from the top vertex $v$. Its three neighbours (rust) are at distance $1$. The other six vertices are at distance $2$. The labels are the probabilities after two steps of the walk from $v$: $\frac13$ at $v$, $0$ at each neighbour, $\frac19$ at each far vertex. The thick edges form a tree. Up to distance $2$ the graph looks exactly like the infinite tree in which every vertex has three neighbours. The dashed edges close up cycles of length $5$.}
+\caption{The Petersen graph seen from the top vertex $v$. Its three neighbours (rust) are at distance $1$. The other six vertices are at distance $2$. The labels are the probabilities after two steps of the walk from $v$: $\frac13$ at $v$, $0$ at each neighbour, $\frac19$ at each far vertex. The thick edges form a tree. The layers hold $1$, $3$ and $6$ vertices, the same numbers as in the infinite tree in which every vertex has three neighbours. The dashed edges join vertices of the last layer and close up cycles of length $5$, which the tree does not have.}
 \label{fig:ch09-expanders-petersen}
 \end{figure}
 
@@ -319,21 +319,39 @@ This growth rate of returns is one meaning of the phrase ``spectral radius of th
 \label{fig:ch09-expanders-kmdensities}
 \end{figure}
 
-Large finite graphs inherit this law when they look like the tree near most vertices. The Petersen graph of Figure~\ref{fig:ch09-expanders-petersen} looks like $T_3$ up to distance $2$ from every vertex. McKay's theorem asks for the same thing at every fixed radius, for most vertices.
+Large finite graphs inherit this law when they look like the tree near most vertices. The eigenvalues enter through closed walks: $\sum_i\lambda_i^k=\operatorname{tr}A^k$ counts the closed walks of length $k$ from all vertices together. Try this on the Petersen graph of Figure~\ref{fig:ch09-expanders-petersen}, whose eigenvalues are $3$, five times $1$ and four times $-2$. Per vertex there are $(3^k+5+4(-2)^k)/10$ closed walks of length $k$. Compare them with the returns on $T_3$:
+\begin{center}
+\begin{tabular}{rccccccc}
+$k$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$\\\hline
+Petersen graph, per vertex & $1$ & $0$ & $3$ & $0$ & $15$ & $12$ & $99$\\
+$a_k$ on the tree $T_3$ & $1$ & $0$ & $3$ & $0$ & $15$ & $0$ & $87$
+\end{tabular}
+\end{center}
+The two rows agree up to $k=4$, because the shortest cycles have length $5$ and a shorter closed walk cannot go round one. At $k=5$ the cycles show. The graph has twelve $5$-cycles, so each vertex lies on $12\cdot5/10=6$ of them, and it can go round each in two directions: that makes $12$ walks. To keep the rows equal for longer and longer walks, the cycles must move away from most vertices. McKay's theorem therefore asks that the ball of every fixed radius be free of cycles around most vertices. In the Petersen graph only the balls of radius at most $1$ are.
 
 \begin{theorem}[McKay, 1981]\label{thm:mckay}
 Fix $d\ge3$. Suppose $G_N$ is a sequence of $d$-regular graphs on $N\to\infty$ vertices such that, for every fixed radius $r$, the fraction of vertices whose radius-$r$ ball contains a cycle tends to zero. Then the empirical spectral measures
 $N^{-1}\sum_i\delta_{\lambda_i(A(G_N))}$ converge weakly to $\nu_d$.
 \end{theorem}
 \begin{proof}
-Fix a non-negative integer $k$ and choose $r\ge k$. At a vertex whose radius-$r$ ball has no cycle, that ball agrees with the tree up to depth $r$: every vertex inside the boundary has all $d$ neighbours inside the ball. A closed walk of length $k$ stays within distance $k/2$ of its start. So the number of closed walks of length $k$ from that vertex is $a_k$.
+We compare closed walks, as in the table, and then pass from powers of $x$ to continuous functions. Write $\mu_N=N^{-1}\sum_i\delta_{\lambda_i(A(G_N))}$.
 
-At any other vertex the count is between zero and $d^k$, and also $a_k\le d^k$. Taking the trace gives
+\emph{Step 1: most vertices count as the tree does.} Fix $k\ge1$ and call a vertex $x$ of $G_N$ \emph{good} if its ball $B(x,k)$ of radius $k$ contains no cycle. The ball is connected, so around a good vertex it is a tree. Every vertex at distance less than $k$ from $x$ has all its $d$ neighbours in the ball: $x$ has $d$ children, and each later vertex has $d-1$. So $B(x,k)$ is a copy of the ball of radius $k$ in $T_d$. A closed walk of length $k$ from $x$ has to return, so it never goes further than $k/2$ from $x$, and it stays in this copy. The number of closed walks of length $k$ from a good vertex is therefore exactly $a_k$.
+
+\emph{Step 2: the other vertices do not matter.} From a vertex that is not good, the number of closed walks of length $k$ lies between $0$ and $d^k$, since a walk has $d$ choices at each step. The number $a_k$ lies there too, so the two differ by at most $d^k$. The trace adds the counts over all vertices, and only the vertices that are not good contribute to the difference:
 \[
-\left|\frac1N\sum_i\lambda_i^k-a_k\right|
-\le2d^k\frac{\#\{x:B(x,r)\text{ contains a cycle}\}}N\longrightarrow0.
+\left|\int x^k\dd\mu_N-a_k\right|
+=\left|\frac1N\operatorname{tr}A(G_N)^k-a_k\right|
+\le d^k\,\frac{\#\{x:x\text{ is not good}\}}N\longrightarrow0,
 \]
-All eigenvalues lie in $[-d,d]$ by the row-sum bound, and $\nu_d$ lives there too. So integrals of polynomials converge. Weierstrass's theorem approximates every continuous function on $[-d,d]$ uniformly by polynomials, and that gives convergence of the integral of every continuous function. All the measures live on one compact interval, so this is weak convergence.
+by the hypothesis for the radius $r=k$. Theorem~\ref{thm:kestenmeasure} says $a_k=\int x^k\dd\nu_d$. For $k=0$ both sides are $1$. By linearity, $\int p\dd\mu_N\to\int p\dd\nu_d$ for every polynomial $p$.
+
+\emph{Step 3: from polynomials to continuous functions.} All eigenvalues lie in $[-d,d]$ by the row-sum bound, and $\nu_d$ lives there too. Let $g$ be continuous on $[-d,d]$ and $\varepsilon>0$. Weierstrass's theorem gives a polynomial $p$ with $|g-p|\le\varepsilon$ on the whole interval. Replacing $g$ by $p$ costs at most $\varepsilon$ in each integral, because $\mu_N$ and $\nu_d$ have mass one. So
+\[
+\left|\int g\dd\mu_N-\int g\dd\nu_d\right|
+\le2\varepsilon+\left|\int p\dd\mu_N-\int p\dd\nu_d\right|.
+\]
+By Step~2 the last term tends to zero, so the upper limit of the left side is at most $2\varepsilon$. Since $\varepsilon$ was arbitrary, the integrals of $g$ converge, and this is weak convergence.
 \end{proof}
 
 For uniformly random $d$-regular graphs, the number of cycles of each fixed length $\ell$ stays bounded in probability. More precisely, Bollob\'as proved that it converges to a Poisson law of mean $(d-1)^\ell/(2\ell)$. A ball of fixed radius that contains a cycle lies within bounded distance of a cycle of bounded length. So the fraction of such balls tends to zero in probability, and random regular graphs obey the Kesten--McKay law. The left panel of Figure~\ref{fig:kestenmckay} compares the two for one random graph.

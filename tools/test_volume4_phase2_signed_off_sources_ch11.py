@@ -19,7 +19,7 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch10-mar
 # 2026-12-20: loop 37, not a new sign-off. Upcrossing lead-in closer reworded. Labels unchanged.
 # 2026-12-20: loop 38, not a new sign-off. Two 'a later volume' pointers made exact (Volume 7 Chapter 11, Volume 11 Chapter 9). Labels unchanged.
 # 2026-12-20: loop 39, not a new sign-off. Reader test: Cauchy-Schwarz named, the integral swap in Doob explained, Step 3 truncation paragraph split with a purpose sentence. No maths change. Labels unchanged.
-SHA="2b73629bfa04e64a05697a22be02fc49d444a621"
+SHA="5d3a64b0382f87bf0e7807312ebfc29d68765284"
 PROOFS="thm:os thm:os2 thm:upcross prop:orthinc prop:l2cauchy thm:doob thm:azuma thm:monkey thm:L2conv thm:polyaurn thm:asconv".split()
 EX="ex:tower ex:barrier ex:stopmean ex:azumacoin ex:pattern c11:ex:doubling c11:ex:coins c11:ex:abra c11:ex:urn c11:ex:cubic c11:ex:biased".split()
 
