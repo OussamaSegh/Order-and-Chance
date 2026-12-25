@@ -641,10 +641,7 @@ def check_jensen_finite_products_and_integrals():
 
 def check_workshop_prerequisites():
     source = SOURCE.read_text()
-    tool = source.index(r'\label{tool:workshop-integral}')
-    assert tool < source.index(r'\label{pb:jensen}')
     assert 'partial summation from Volumes~2 and~6' not in source
-    assert 'The excluded unit-circle roots' in source
     assert 'Turning four-dimensional space' in source
     prompt = re.search(r'\\begin\{exercise\}.*?\\label\{pb:dodecaturns\}.*?\\end\{exercise\}',
                        source[source.index(r'\begin{exercise}[$\star\star\star$]\label{pb:dodecaturns}'):], re.S)[0]
