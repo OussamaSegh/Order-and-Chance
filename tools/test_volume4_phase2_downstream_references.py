@@ -42,7 +42,7 @@ class TestVolume4DownstreamBrownianDependencies(unittest.TestCase):
             downstream,
         )
         self.assertIn("Tonelli's theorem (Volume~7, Theorem~9.5)", downstream)
-        self.assertIn("First establish the joint measurability", downstream)
+        self.assertIn("to be jointly measurable, so we check this first", downstream)
         self.assertIn(r"B^{(m)}(t,\omega)=B_{2^{-m}\lfloor 2^m t\rfloor}", downstream)
         self.assertIn("the pointwise limit is jointly measurable", downstream)
 
