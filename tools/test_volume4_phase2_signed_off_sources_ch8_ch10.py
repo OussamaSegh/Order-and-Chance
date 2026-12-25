@@ -45,7 +45,7 @@ SPECS = {
    # 2026-12-20: loop 37, not a new sign-off. Poisson: hints for ex:lecamnum and c10:ex:shop get a real first step; no maths change. Labels unchanged.
    # 2026-12-20: loop 38, not a new sign-off. Poisson: the opening no longer repeats the epigraph sentence. Labels unchanged.
    # 2026-12-20: loop 39, not a new sign-off. Poisson: thin-shell step gets its purpose and the mean-value line; area ratio and the whole-line gap integral written out. No maths change. Labels unchanged.
-   "sha": "01902f4207f9a1433a592bf69ba26fa25f58679c",
+   "sha": "5ffa9d6abdc40da05cabb45a6485a9a9886d309e",
    "proofs": "prop:memoryless lem:gamma thm:uniform lem:colouring thm:increments thm:thinning thm:superpose prop:residual prop:onesidedgap prop:race thm:lecam thm:mm1 prop:emptiness".split(),
    "ex": "ex:twoexp ex:minexp ex:bus ex:lecamnum ex:mm1mean ex:emptycheck ex:superpose ex:firstarrival c10:ex:shop c10:ex:browsers c10:ex:points c10:ex:erlangtail".split(),
  },
