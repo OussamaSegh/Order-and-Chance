@@ -43,9 +43,10 @@ def riffle_tv_exact(n, k, descents):
 
 class TestVolume4MathAudit(unittest.TestCase):
     def test_fourier_cutoff_controls_both_growing_tails(self):
-        source = (CHAPTERS / "ch06-clt.tex").read_text(encoding="utf-8")
-        proof = source.split(r"\label{thm:inversion}", 1)[1].split(
-            r"\section{Lindeberg", 1
+        # The technical half of the inversion theorem is in Appendix B.
+        source = (CHAPTERS / "foundations.tex").read_text(encoding="utf-8")
+        proof = source.split(r"\label{appB:proofinversion}", 1)[1].split(
+            r"\end{proof}", 1
         )[0]
         self.assertIn(r"P(|W|>A/2)+P(|\sigma Z|>A/2)", proof)
         self.assertNotIn(r"P(|\sigma Z|>1)", proof)
@@ -216,7 +217,7 @@ class TestVolume4MathAudit(unittest.TestCase):
         """Disjoint increments inside the same unit copy must be justified."""
         source = (CHAPTERS / "ch11-brownian.tex").read_text(encoding="utf-8")
         construction = source.split("For later times, glue independent copies", 1)[1].split(
-            r"\section{Scaling, roughness, reflection}", 1
+            r"\section{Scaling}", 1
         )[0]
         self.assertIn("Disjoint time intervals can lie in the same copy", construction)
         self.assertIn("Inside one copy, the pieces are independent", construction)

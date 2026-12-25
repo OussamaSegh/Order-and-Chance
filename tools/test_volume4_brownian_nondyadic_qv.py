@@ -19,7 +19,9 @@ class TestNonDyadicBrownianQVProof(unittest.TestCase):
         self.assertIn(r"\operatorname{Var}(V_n)=2t_n2^{-n}",qv)
         self.assertIn("(omitted when $t$ is dyadic)",qv)
         self.assertIn("Separate the final interval, which may not be dyadic",qv)
-        self.assertIn("pull each rectangle back to a rectangle in the uniforms",qv)
+        self.assertIn(r"\pageref{appB:openevents}",qv)
+        appendix=(SOURCE.parent/"foundations.tex").read_text(encoding="utf-8")
+        self.assertIn("pull each rectangle back to a rectangle in the uniforms",appendix)
         self.assertNotIn("These preimages cover the deviation event",qv)
 
     def test_prefix_and_residual_exact_partition_variance(self):

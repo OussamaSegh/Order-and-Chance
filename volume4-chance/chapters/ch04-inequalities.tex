@@ -430,13 +430,11 @@ A friend tosses a coin $1000$ times and gets $560$ heads. Is the coin biased, or
 A biased coin would also be suspected after $440$ heads or fewer, so count both tails. The chance that a fair coin lands at least $60$ away from $500$ is at most $2e^{-7.2}\approx1.5\times10^{-3}$. Either something with odds below two in a thousand happened, or the coin is not fair. The exact one-sided tail is about $8.3\times10^{-5}$, nine times smaller than Hoeffding's one-sided bound, but the bound already settles the matter.
 
 \subsection*{How many people to poll?}
-\textbf{Mission.} A pollster asks $n$ people a yes-or-no question, each chosen independently, and reports the proportion of yes answers. How large must $n$ be so that, with probability at least $0.95$, the reported proportion is within $0.03$ of the true one? Answer with Chebyshev and with Hoeffding.
+A pollster asks $n$ people a yes-or-no question, each chosen independently, and reports the proportion of yes answers. How large must $n$ be so that, with probability at least $0.95$, the reported proportion is within $0.03$ of the true one? The true proportion $p$ is unknown, but each answer is $0$ or $1$, so its variance is at most $\frac14$ whatever $p$ is. The error can go either way, which costs Hoeffding a factor $2$.
 
-\textbf{Hint 1.} Each answer is $0$ or $1$, with unknown mean $p$, so its variance is at most $\frac14$. \textbf{Hint 2.} The error is two-sided. Hoeffding bounds each side by $e^{-2n\varepsilon^2}$.
+Let $\varepsilon=0.03$. Chebyshev gives $P(|S/n-p|\ge\varepsilon)\le1/(4n\varepsilon^2)$, and this is at most $0.05$ when $n\ge1/(4\cdot0.0009\cdot0.05)\approx5556$. Hoeffding gives the bound $2e^{-2n\varepsilon^2}$, which is at most $0.05$ when $2n\varepsilon^2\ge\ln40$, that is, $n\ge\ln40/0.0018\approx2049.4$, so $2050$ people suffice, fewer than half of Chebyshev's $5556$. Neither answer depends on the size of the population, because the people are chosen independently.
 
-\textbf{Solution.} Let $\varepsilon=0.03$. Chebyshev gives $P(|S/n-p|\ge\varepsilon)\le1/(4n\varepsilon^2)$, and this is at most $0.05$ when $n\ge1/(4\cdot0.0009\cdot0.05)\approx5556$. Hoeffding gives the bound $2e^{-2n\varepsilon^2}$, which is at most $0.05$ when $2n\varepsilon^2\ge\ln40$, that is, $n\ge\ln40/0.0018\approx2049.4$, so $2050$ people suffice, fewer than half of Chebyshev's $5556$. Neither answer depends on the size of the population, because the people are chosen independently.
-
-\section*{What this chapter prepares}
+\section*{A point on a stick}
 
 One idea brought the bound for the thousand tosses close to the truth: put the sum in an exponent before using Markov's inequality. The strong law and Bernstein's polynomials needed less. Plain Chebyshev was enough for them, used at the square sample sizes or on the right coin.
 
@@ -564,8 +562,7 @@ For $0<x<1$, $S\le 2n/3$ is the same event as $x^S\ge x^{2n/3}$. Apply Markov's 
 \section{Solutions}
 
 \begin{solution}{ex:markovsharp}
-\idea Markov compares $X$ with $a$ times an indicator. Equality holds when $X$ equals that multiple.
-\writeup If $P(X\ge a)=p$ and $X\ge0$ with $\mathbb E X=a$, Markov says $p\le1$, so $p>1$ is impossible. For a feasible prescribed $p\in(0,1]$, let $X=0$ with probability $1-p$ and $X=a/p$ with probability $p$. Then $\mathbb E X=a$ and $P(X\ge a)=p$. Hence the answer to the first question is: exactly for $0<p\le1$.
+Markov compares $X$ with $a$ times an indicator. Equality holds when $X$ equals that multiple. If $P(X\ge a)=p$ and $X\ge0$ with $\mathbb E X=a$, Markov says $p\le1$, so $p>1$ is impossible. For a feasible prescribed $p\in(0,1]$, let $X=0$ with probability $1-p$ and $X=a/p$ with probability $p$. Then $\mathbb E X=a$ and $P(X\ge a)=p$. Hence the answer to the first question is: exactly for $0<p\le1$.
 
 For the second, choose any $q\in(0,1)$ and let $Y=a$ with probability $q$ and $Y=0$ otherwise. Then $Y=a\mathbf 1_{Y\ge a}$ at every outcome, so $P(Y\ge a)=q=\mathbb EY/a$, an equality.
 
@@ -573,8 +570,7 @@ The two requests differ because Markov's bound at threshold $a$ is $\mathbb EX/a
 \end{solution}
 
 \begin{solution}{ex:chernoffbin}
-\idea The Bernoulli moment is elementary. The best $\lambda$ tilts the mean from $p$ up to $a$.
-\writeup Write $q=1-p$. Then $\mathbb E[e^{\lambda S}]=(q+pe^{\lambda})^n$, so
+The Bernoulli moment is elementary. The best $\lambda$ tilts the mean from $p$ up to $a$. Write $q=1-p$. Then $\mathbb E[e^{\lambda S}]=(q+pe^{\lambda})^n$, so
 \[
  P(S\ge an)\le\exp\Bigl(-n\bigl(\lambda a-\ln(q+pe^{\lambda})\bigr)\Bigr).
 \]
@@ -591,15 +587,15 @@ Thus $P(S\ge an)\le\exp(-n D(a\|p))$. If $p=1/2$, then $D(a\|\tfrac12)=a\ln(2a)+
 \end{solution}
 
 \begin{solution}{ex:bcfinite}
-\idea The harmonic series diverges and the square series converges. Independence is required only for the divergent half.
-\writeup \emph{Probabilities $1/n$.} At stage $n\ge2$ split each interval from stage $n-1$ into $n$ equal half-open subintervals, and let $d_n\in\{0,\ldots,n-1\}$ record which subinterval contains the uniform point. Every prescribed string of digits up to stage $m$ determines an interval of length $1/m!$, so the $d_n$ are independent and $P(d_n=0)=1/n$. The event $A_n=\{d_n=0\}$ is a finite union of intervals. Since $\sum_{n\ge1}1/n$ diverges, Borel--Cantelli (b) shows that almost every point lies in infinitely many $A_n$.
+The harmonic series diverges and the square series converges. Independence is required only for the divergent half.
+
+\emph{Probabilities $1/n$.} At stage $n\ge2$ split each interval from stage $n-1$ into $n$ equal half-open subintervals, and let $d_n\in\{0,\ldots,n-1\}$ record which subinterval contains the uniform point. Every prescribed string of digits up to stage $m$ determines an interval of length $1/m!$, so the $d_n$ are independent and $P(d_n=0)=1/n$. The event $A_n=\{d_n=0\}$ is a finite union of intervals. Since $\sum_{n\ge1}1/n$ diverges, Borel--Cantelli (b) shows that almost every point lies in infinitely many $A_n$.
 
 \emph{Probabilities $1/n^2$.} Let $B_1$ be the whole space, and split each interval at stage $n\ge2$ into $n^2$ equal parts instead. The event $B_n$ that the point falls in the first part at stage $n$ has probability $1/n^2$, for the same reason. Since $\sum_{n\ge1}1/n^2$ converges, Borel--Cantelli (a) shows that almost every point lies in only finitely many $B_n$.
 \end{solution}
 
 \begin{solution}{ex:bernstein2}
-\idea The second moment of a binomial random variable is $np(1-p)+(np)^2$.
-\writeup With $x$ as the success probability, $\mathbb E[S]=nx$ and $\operatorname{Var}(S)=nx(1-x)$. A second moment is the variance plus the square of the mean, so $\mathbb E[S^2]=nx(1-x)+n^2x^2$. Divide by $n^2$:
+With $x$ as the success probability, $\mathbb E[S]=nx$ and $\operatorname{Var}(S)=nx(1-x)$. A second moment is the variance plus the square of the mean, so $\mathbb E[S^2]=nx(1-x)+n^2x^2$. Divide by $n^2$:
 \[
  B_n(f)(x)=\mathbb E[(S/n)^2]=x^2+\frac{x(1-x)}{n}.
 \]
@@ -611,8 +607,7 @@ which is the same polynomial. At $x=\frac12$ both give $\frac38$. The difference
 \end{solution}
 
 \begin{solution}{ex:gapfill}
-\idea Chebyshev contributes one factor of $1/n_k$. The exponent of $k$ has to be strictly larger than $1$.
-\writeup If $n_k=k$, the Chebyshev bound is $\sigma^2/(k\varepsilon^2)$, and $\sum 1/k$ diverges, so this particular estimate does not feed Theorem~\ref{thm:bc}(a). The bound may still go to zero; the series of bounds does not converge. If $n_k=\lceil k^{1+\delta}\rceil$, then $1/n_k\le k^{-1-\delta}$, and $\sum k^{-1-\delta}$ converges by comparison with the integral of $x^{-1-\delta}$.
+If $n_k=k$, the Chebyshev bound is $\sigma^2/(k\varepsilon^2)$, and $\sum 1/k$ diverges, so this particular estimate does not feed Theorem~\ref{thm:bc}(a). The bound may still go to zero; the series of bounds does not converge. If $n_k=\lceil k^{1+\delta}\rceil$, then $1/n_k\le k^{-1-\delta}$, and $\sum k^{-1-\delta}$ converges by comparison with the integral of $x^{-1-\delta}$.
 \end{solution}
 
 \begin{solution}{ex:runs}
@@ -655,8 +650,7 @@ Hence $\kappa(\ln\kappa-1)\ge(3\ln n/\ln\ln n)\cdot(2/3)\ln\ln n=2\ln n$. The ma
 \end{solution}
 
 \begin{solution}{c04:ex:bernsteinV}
-\idea Three sample points, and the middle one contributes nothing.
-\writeup $B_2(f)(x)=\frac12(1-x)^2+0\cdot2x(1-x)+\frac12x^2=\frac12\bigl((1-x)^2+x^2\bigr)=\frac12-x+x^2$. For $0\le x\le\frac12$, $f(x)=\frac12-x$, so the error is $x^2$, largest at $x=\frac12$, where it is $\frac14$. By the symmetry $x\mapsto1-x$, the same holds on $[\frac12,1]$. The largest error is $\frac14$, at the corner. With $n=4$ it drops to $\frac3{16}$.
+$B_2(f)(x)=\frac12(1-x)^2+0\cdot2x(1-x)+\frac12x^2=\frac12\bigl((1-x)^2+x^2\bigr)=\frac12-x+x^2$. For $0\le x\le\frac12$, $f(x)=\frac12-x$, so the error is $x^2$, largest at $x=\frac12$, where it is $\frac14$. By the symmetry $x\mapsto1-x$, the same holds on $[\frac12,1]$. The largest error is $\frac14$, at the corner. With $n=4$ it drops to $\frac3{16}$.
 \end{solution}
 
 \begin{solution}{c04:ex:cosh}
@@ -667,8 +661,7 @@ Hence $\kappa(\ln\kappa-1)\ge(3\ln n/\ln\ln n)\cdot(2/3)\ln\ln n=2\ln n$. The ma
 \end{solution}
 
 \begin{solution}{c04:ex:blocks}
-\idea Disjoint blocks give independent events, and Borel--Cantelli compares the two series.
-\writeup Each event depends on finitely many tosses, so it is a finite-bit event, and events about different blocks are mutually independent, because the blocks use different binary digits (Chapter~1).
+Each event depends on finitely many tosses, so it is a finite-bit event, and events about different blocks are mutually independent, because the blocks use different binary digits (Chapter~1).
 
 (a) $P(A_k)=2^{-k}$, and $\sum_k2^{-k}=1<\infty$. Theorem~\ref{thm:bc}(a) gives $P^*(A_k\text{ i.o.})=0$: almost surely only finitely many blocks are all heads.
 
@@ -676,8 +669,7 @@ Hence $\kappa(\ln\kappa-1)\ge(3\ln n/\ln\ln n)\cdot(2/3)\ln\ln n=2\ln n$. The ma
 \end{solution}
 
 \begin{solution}{c04:ex:capset}
-\idea Markov's inequality on $x^S$ with $x<1$ bounds a lower tail, and the generating function of a sum is a power.
-\writeup Since $0<x<1$, the map $y\mapsto x^y$ is decreasing, so $S\le2n/3$ exactly when $x^S\ge x^{2n/3}$. Markov's inequality gives
+Markov's inequality on $x^S$ with $x<1$ bounds a lower tail, and the generating function of a sum is a power. Since $0<x<1$, the map $y\mapsto x^y$ is decreasing, so $S\le2n/3$ exactly when $x^S\ge x^{2n/3}$. Markov's inequality gives
 \[
  P(S\le2n/3)\le\frac{\mathbb E[x^S]}{x^{2n/3}} .
 \]

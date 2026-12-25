@@ -12,7 +12,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>More than 110 worked examples and more than 130 figures.</li>
-<li>About 180 exercises graded from one to three stars, each with a hint and a complete solution that shows the search before the write-up.</li>
+<li>About 180 exercises graded from one to three stars, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>A small experiment worked by hand at the start of each chapter, and a workshop that shows how a result is found, such as how many voters make a reliable poll.</li>
 <li>A <i>Field Guide to Chance</i> that starts from the question you face and points to the tool.</li>
 </ul>

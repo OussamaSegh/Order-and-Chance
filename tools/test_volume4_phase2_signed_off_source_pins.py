@@ -22,7 +22,7 @@ PINS = {
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 8-10, Volume 3 Chapter 4, Volume 11 Chapter 12) and Goncharov's 1942/1944 papers. Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation for countable laws, template phrases cut, hints for ex:records, ex:factorial, c02:ex:poissonmode give a first step, key line added to two solutions. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Reader test: purpose of the base-r digits, the h=-x step, the integrand bound, the gap step, an H_n reminder and the ratio bound written out. Labels unchanged.
-        "sha": "bb97e822f6bb58b7af22647b2304d32e8281bb60",
+        "sha": "8019704eaf1c008408523a155d60f0c122a6f85f",
         "claims": "thm:poissonlimit prop:fixedpoisson prop:cycles thm:coupon lem:geovar prop:couponvar prop:empty".split(),
         "exercises": "ex:records ex:fixedvar ex:quicksort ex:factorial ex:reservoir ex:prisoners ex:birthdaywait ex:twopoisson pb:goodman pb:samecycle c02:ex:sixfaces c02:ex:poissonmode c02:ex:runs c02:ex:half".split(),
     },
@@ -33,7 +33,7 @@ PINS = {
         # 2026-12-20: loop 35, not a new sign-off. Kraft's 1949 thesis and McMillan 1956 told in two sentences; relative entropy linked to Chapter 4's Chernoff exponent and Volume 11 Chapter 7 (Sanov); Chebyshev from Volume 1 Chapter 10. Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass ('In words' cut) and fuller hints for ex:entropymax, c07:ex:kldiv; no maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Reader test: strong-law remark spelled out, Huffman optimum existence and induction step split, dF/dt shown in the product lemma. No statement changed. Labels unchanged.
-        "sha": "fae318a5dd0ad3105ea55b19533fccf59de5439c",
+        "sha": "8e5dacb29a016c83faa006401dbc40c5a6e49601",
         "claims": "prop:gibbs thm:aep thm:kraft thm:shannon prop:chain thm:kl thm:mutual thm:huffman".split(),
         "exercises": "ex:entropymax ex:prefixoptimal ex:entropychain ex:entropyproduct ex:ambiguouscode ex:typicalcount ex:mcmillan c07:ex:typicalheads c07:ex:huffman5 c07:ex:kldiv c07:ex:binombound c07:ex:shearer".split(),
     },
@@ -52,7 +52,7 @@ PINS = {
         # 2026-12-20: loop 35, not a new sign-off. History (Turan 1940-41, Ramsey 1930, Erdos-Turan 1936) and pointers to Volume 3 Ch 13, Volume 11 Ch 10, Volume 14 Ch 12-13; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Hints for ex:r33, ex:turanedges and cA:ex:erdosszekeres(b) give a first step; one template sentence cut. No maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Student reader pass: twin-class degree reminder, D=eN named, focus bound written as last term plus difference. No maths change. Labels unchanged.
-        "sha": "d897faf23864a5741a35681f1301f3c60afbf56f",
+        "sha": "2dc7b8f4145f9a4ec75eab55bd4f3204b60ef149",
         "claims": "thm:turan thm:ramsey thm:schur thm:sunflower thm:ekr thm:vdw3 thm:vdw".split(),
         "exercises": "ex:r33 ex:turanedges ex:ekrsharp ex:schurtwo ex:ekrcomplement ex:wlower cA:ex:r34 cA:ex:binom cA:ex:erdosszekeres".split(),
     },

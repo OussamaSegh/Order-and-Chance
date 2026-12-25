@@ -73,8 +73,9 @@ def check_labels_and_figures() -> tuple[int, int, int]:
                 f"Some solutions are unclosed or malformed in {path}")
             for solution in re.finditer(
                     r"\\begin\{solution\}\{([^}]+)\}([\s\S]*?)\\end\{solution\}", source):
-                assert r"\idea" in solution[2] and r"\writeup" in solution[2], (
-                    f"Solution without finding idea and write-up: {solution[1]} in {path}")
+                # A short solution may be written straight on, without the two labels.
+                assert (r"\idea" in solution[2]) == (r"\writeup" in solution[2]), (
+                    f"Finding idea without write-up, or the reverse: {solution[1]} in {path}")
 
     for ref, path in refs:
         assert ref in labels, f"Undefined reference {ref} in {path}"
