@@ -228,7 +228,7 @@ def check_lp_empty_code_contract(source=None):
     answer = source.split(r'\begin{solution}{linear:ex:lpthree}', 1)[1].split(r'\end{solution}', 1)[0]
     before_distribution = answer.split('Write $a_i$', 1)[0]
     assert re.search(r'empty code.*?16', before_distribution, re.S), 'Handle the empty code before averaging'
-    assert 'nonempty' in before_distribution, 'A distance distribution divides by the code size'
+    assert 'non-empty' in before_distribution, 'A distance distribution divides by the code size'
 
 
 def check_distance_zero_length_contract(source=None):
@@ -253,7 +253,7 @@ def check_local_contract(source=None):
     source = SOURCE.read_text() if source is None else source
     assert 'not all equal' in source
     assert 'The argument needs only the real spectral theorem' in source
-    assert 'For every nonempty code' in source
+    assert 'For every non-empty code' in source
     assert 'The maximum exists' in source
     assert 'when values' in source and 'multiplicities add' in source
     assert 'For $n=0$' in source and 'If $n\\ge1$' in source

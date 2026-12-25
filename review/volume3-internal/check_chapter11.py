@@ -294,7 +294,7 @@ def check_local_indicator_prerequisites():
     solution = re.search(r'\\begin\{solution\}\{pb:frobschur\}(.*?)\\end\{solution\}', source, re.S)[1]
     assert 'Specht-module' not in solution
     for needed in ('dual space', 'antilinear', 'commuting with $g$', 'cyclic order',
-                   'two shifts must sum to $1$', 'nonnegative integers'):
+                   'two shifts must sum to $1$', 'non-negative integers'):
         assert needed in solution, needed
     assert r'\bar\phi' not in source  # Algebraic conjugate is not complex conjugation.
 

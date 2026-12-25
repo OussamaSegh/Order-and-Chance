@@ -306,7 +306,7 @@ def check_actual_figures():
 
 def check_local_contract(source=None):
     source = SOURCE.read_text() if source is None else source
-    assert 'have nonnegative degree bounds' in source
+    assert 'have non-negative degree bounds' in source
     assert 'Let $p$ be a prime and $n\\ge1$' in source
     assert 'This calculation makes no stronger divisibility claim' in source
     assert 'Let $q$ be a prime power and $n\\ge1$' in source
