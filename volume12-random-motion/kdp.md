@@ -13,7 +13,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>More than 90 worked examples and more than 120 figures.</li>
-<li>About 180 graded exercises, each with a hint and a complete solution that first explains how to find the idea.</li>
+<li>About 180 graded exercises, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>Every theorem proved, with one clearly marked exception at the research frontier.</li>
 <li>A <i>Field Guide to Random Motion</i> that helps you choose a method.</li>
 </ul>

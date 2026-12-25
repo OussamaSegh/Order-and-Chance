@@ -12,7 +12,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>About 160 worked examples and more than 170 figures.</li>
-<li>More than 250 exercises graded from warm-ups to small gems, each with a hint and a complete solution that first explains how to find the idea.</li>
+<li>More than 250 exercises graded from warm-ups to small gems, each with a hint and a complete solution; where the search is the hard part, the solution first shows how to find the idea.</li>
 <li>Every theorem proved, except Artin reciprocity, the existence theorem and the Hilbert class field, which are clearly marked as admitted; deeper results are quoted in remarks and never used as hidden premises.</li>
 <li><i>A Field Guide to Arithmetic</i> that helps you choose a method.</li>
 </ul>

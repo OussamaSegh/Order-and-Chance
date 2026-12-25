@@ -13,7 +13,7 @@ The cover draws the Collatz tree. Take each integer from 2 up to 8,000. An even 
 
 Cover illustration: prime circles for the sums of two squares, through 53; see About the Cover.
 
-A circle is drawn for every prime up to 53, with radius the square root of that prime. A coral dot marks integer coordinates whose squares add to the prime. Each prime one more than a multiple of four carries eight dots. The prime 2 has four dots, one for each sign in both coordinates. A prime three more than a multiple of four has no dot, and its circle is pale. The pale centre is the origin. Sums of Squares proves that a prime is a sum of two squares exactly in the dotted cases. In Gaussian and Eisenstein Integers the pale circles remain prime, while the coral dots split or ramify.
+A circle is drawn for every prime up to 53, with radius the square root of that prime. A coral dot marks integer coordinates whose squares add to the prime. Each prime one more than a multiple of four carries eight dots. The prime 2 has four dots, one for each sign in both coordinates. A prime three more than a multiple of four has no dot, and its circle is pale. The pale centre is the origin. Sums of Squares proves that a prime is a sum of two squares exactly in the dotted cases. In Gaussian and Eisenstein Integers the primes on pale circles remain prime, while the primes on dotted circles split, or ramify in the case of 2.
 
 ## Volume 3 — Symmetry
 
