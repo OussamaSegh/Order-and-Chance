@@ -27,7 +27,7 @@ SOURCES = {
         # 2026-12-20: loop 37, not a new sign-off. Voice: motivation opens the limit-under-the-integral section; hints for ex:tail, ex:radius, c05:ex:memory, c05:ex:disk give a first step. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Reader test: common-refinement step in the Fubini proof, inner integral of the gap written out. Labels unchanged.
         # 2026-12-20: loop 47 edition-1 proof, not a new sign-off. Opening pointer corrected: Volume 1 proves a first fundamental theorem in Chapter 3 (not Chapter 8); Chapter 8 evaluates the Gaussian integral. Labels unchanged.
-        "945441a26e86478e141f5f9689ff5e10e1d0bdb3",
+        "d7523afbea4d337eb67b88fbd36a8af430ca9f03",
         "prop:densitymean prop:gausstail prop:fubini prop:polar prop:manyuniforms prop:orderpair prop:inverse thm:dct thm:boxmuller",
         "ex:counter ex:densityunique ex:tail ex:cauchy ex:gamma ex:order ex:cantor ex:usquare ex:radius pb:passone pb:stick c05:ex:memory c05:ex:disk c05:ex:bent",
     ),
@@ -37,7 +37,7 @@ SOURCES = {
         # 2026-12-20: loop 33. Beauty box ends on the inscribed square, 4*sqrt(2)/pi ~ 1.80 (checked by script). Not a new sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Barbier's 1860 constant-width corollary of the crossing count, and Crofton's formula in Volume 9 Chapter 11. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Closing bridge: the bell curve is within about 6% for the hundred dice (was 'three decimal places'; checked by script). Labels unchanged.
-        "07542cb2442cfcfe2b7074444dcb1143ab092a5a",
+        "dbd2ef7212a44937039e827f99ce4d79146e1eec",
         "thm:bertrand thm:buffon",
         "",
     ),
@@ -52,7 +52,7 @@ SOURCES = {
         # 2026-12-20: loop 35, not a new sign-off. History (Erdos-Lovasz 1975, Spencer 1977, Ajtai-Chvatal-Newborn-Szemeredi 1982, Leighton) and a pointer to Volume 9 Ch 6; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass (three template sentences cut); hints for c13:ex:r55 and ex:crossing now give a first step. No maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (q_k ratio, E[X^2] of fixed points, t=1/p parabola), P(B)>0 in the local lemma, dependency-graph sentence split. No maths change. Labels unchanged.
-        "01b42639bd2965b6c6b692f3cb32907babae0792",
+        "0c7ac4ecded18ad84c5932484386dfe1e6f53931",
         "thm:erdos thm:alter thm:lll prop:second prop:euler prop:crossing",
         "ex:carowei ex:tournament ex:sumfree ex:crossing ex:propertyb ex:localcolour pb:hashing c13:ex:maxcut c13:ex:r55 c13:ex:fixed c13:ex:deletion",
     ),
@@ -62,7 +62,7 @@ SOURCES = {
         # 2026-12-20: loop 35, not a new sign-off. History (Borchardt 1860, Cayley 1889, Pruefer 1918, Krivelevich-Sudakov 2013, Friedman 2008) and pointers to Volume 1 Ch 10, Volume 8 Ch 7, Volume 12 appendix; no maths change.
         # 2026-12-20: loop 37, not a new sign-off. Voice pass; one sentence of motivation before the exploration; hints for c14:ex:small, c14:ex:dfs, ex:trianglesecond give a first step. No maths change. Labels unchanged.
         # 2026-12-20: loop 39, not a new sign-off. Student reader pass: written steps (moment generating factor, e^a n^{1-aA}, k-th queue vertex seen by round k-1), union-bound sentence rewritten. No maths change. Labels unchanged.
-        "8119de0794b9e44abe6a0d83275618967c74fdb7",
+        "38c834d752a1f7dea499517d689198ba777c7aff",
         "thm:subcrit thm:triangles",
         "ex:connectivity ex:giant ex:trianglecount ex:susceptibility ex:criticalisolated ex:trianglesecond c14:ex:small c14:ex:monotone c14:ex:cycles c14:ex:dfs",
     ),

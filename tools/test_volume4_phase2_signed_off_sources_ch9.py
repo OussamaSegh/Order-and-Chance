@@ -20,7 +20,7 @@ SOURCE=Path(__file__).resolve().parents[1]/"volume4-chance"/"chapters"/"ch08-mar
 # 2026-12-20: loop 37, not a new sign-off. Hints for ex:lazy, ex:pagerank, ex:metropolis, ex:period get a real first step; no maths change. Labels unchanged.
 # 2026-12-20: loop 37, not a new sign-off. One sentence of the opening reworded ('Making two copies meet'). Labels unchanged.
 # 2026-12-20: loop 47 edition-1 proof, not a new sign-off. The ex:metropolis hint sets its identity as a display (the inline formula left a badly stretched printed line); no maths change. Labels unchanged.
-SHA="62096fe8624f57a0591505d06a1eb663aa478c31"
+SHA="6234b0323f51e6ccc908f5fc1d0e03ba9c486e2a"
 PROOFS="lem:period thm:stationary lem:coupling thm:ergodic prop:hit3 thm:top lem:tvcontract thm:bayerdiaconis prop:rifflecompose prop:untouched".split()
 EX="ex:lazy ex:twostate ex:ehrenfest ex:pagerank ex:metropolis ex:toptorandom ex:hitbefore ex:risingmean ex:period c09:ex:refresh c09:ex:knight c09:ex:cyclesmall c09:ex:threecards".split()
 
