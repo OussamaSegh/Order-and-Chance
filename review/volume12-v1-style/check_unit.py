@@ -31,7 +31,7 @@ PINS = {
         "outer length zero by the covering argument of Volume~4, Exercise~12.3",
         r"Volume~4, Exercise~12.3 injects the infinite binary sequences into the zero set on $[0,1]$",
         "Tonelli's theorem (Volume~7, Theorem~9.5)",
-        "First establish the joint measurability",
+        "to be jointly measurable, so we check this first",
         r"B^{(m)}(t,\omega)=B_{2^{-m}\lfloor 2^m t\rfloor}",
         "the pointwise limit is jointly measurable",
     ],

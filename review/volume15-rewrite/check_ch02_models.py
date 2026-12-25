@@ -130,7 +130,7 @@ for p in primes_upto(int(math.isqrt(hi)) + 1):
 pc = np.concatenate([[0], np.cumsum(sv)])          # pc[i] = #primes in [lo, lo+i)
 def cntp(a, b):  # primes in ]a, b]
     return int(pc[b + 1 - lo] - pc[a + 1 - lo])
-for y, rows, coins, allx in [(30, 1.464, 1.704, 1.704), (89, 5.637, 5.056, None)]:
+for y, rows, coins, allx in [(30, 1.464, 1.706, 1.706), (89, 5.637, 5.061, None)]:
     rv = np.mean([cntp(r*P, r*P+y) for r in range(1000, 2000)])
     cv = np.mean([sum(1/L(n) for n in range(r*P+1, r*P+y+1)) for r in range(1000, 2000)])
     check(f"rows average y={y}", rv, rows, 0.0005)

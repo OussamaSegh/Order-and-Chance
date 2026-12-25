@@ -60,6 +60,7 @@ def check_pentagon_plate():
     assert abs(1.174-1.9*(math.sqrt(5)-1)/2)<.0006
     assert abs(.587-1.9*(math.sqrt(5)-1)/4)<.0006
     # Three distinct quadratic nodes and six quadratic inclusion labels.
+    source=(ROOT/'volume3-symmetry/figures/ch08-biquadratic.tex').read_text()
     for label in (r'\Q(\sqrt2)',r'\Q(\sqrt3)',r'\Q(\sqrt6)'):assert label in source
     assert len(re.findall(r'\{\$2\$\}',source))==6
 

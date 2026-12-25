@@ -87,7 +87,7 @@ A few part names were adjusted so the part matches the chapters that actually si
 | 12 | Networks and Random Matrices | Walks on graphs, resistance, and the matrix-tree theorem; the semicircle and the sine kernel (moved from Volume 8); then the branching random walk and the largest values of a characteristic polynomial, and the Laplacian appendix. Expanders are in Volume 8. |
 | 13 Arithmetic | Number Fields | Number fields through cyclotomic fields |
 | 13 | Local and Global | Local fields, the Hasse principle, zeta functions of number fields |
-| 13 | Adeles and Tate's Thesis | Tate’s thesis and class field theory |
+| 13 | Adèles and Tate's Thesis | Tate’s thesis and class field theory |
 | 13 | Elliptic Curves and Modular Forms | Curves through modular forms |
 | 14 The Primes | Zeros and Sieves | Zeros through exponential sums. The requested name was “Sieves”; the book opens with zeros. |
 | 14 | Additive Problems and Bounded Gaps | Waring (Chapter 6), three primes and bounded gaps, with the explicit bound 4580 proved. Partitions are in Volume 5, Chapter 12. |
