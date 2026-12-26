@@ -1,7 +1,7 @@
 # Description
 
 <p><b>Toss a fair coin until the first head. The chance that the head never comes is 0, yet an endless run of tails breaks no rule of the game. What does probability zero mean, for an outcome that can still happen?</b></p>
-<p>This book builds one model that holds an infinite sequence of tosses, then asks what that model lets us prove. The answers come with numbers. In a thousand fair tosses, six hundred heads has a chance below 2.1 in a billion. Collecting all six faces of a die takes 14.7 throws on average. A fair coin needs six tosses on average to show two heads in a row, but only four to show a head followed by a tail. A random walker on the line always comes home, and in three dimensions may wander off forever. Four riffle shuffles leave a deck of 52 cards almost as far from random as it started; seven bring the distance down to a third.</p>
+<p>This book builds one model that holds an infinite sequence of tosses, then asks what that model lets us prove. The answers come with numbers. In a thousand fair tosses, six hundred heads has a chance below 2.1 in a billion. Collecting all six faces of a die takes 14.7 throws on average. A fair coin needs six tosses on average to show two heads in a row, but only four to show a head followed by a tail. A random walker on the line always comes home, and in three dimensions may wander off for ever. Four riffle shuffles leave a deck of 52 cards almost as far from random as it started; seven bring the distance down to a third.</p>
 <p><b>Inside the book</b></p>
 <ul>
 <li><b>The language of chance.</b> Outcomes and conditioning, the ballot theorem, discrete laws, the Poisson limit, the coupon collector, and generating functions, which decide whether a family name survives.</li>

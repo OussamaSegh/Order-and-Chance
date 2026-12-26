@@ -60,7 +60,7 @@ class TestFourierInversionIntervalSandwich(unittest.TestCase):
         self.assertIn(r"g^+_\varepsilon", proof)
         self.assertIn(r"\mathbf1_{\{a<x\le b\}}", proof)
         self.assertIn("Squeezing proves the required identity", proof)
-        self.assertIn("does not conceal atoms at its endpoints", proof)
+        self.assertIn("no single point carries positive probability", proof)
 
     def test_two_sided_pointwise_cutoff_bounds(self):
         for a,b in ((Q(1,4),Q(3,4)),(Q(0),Q(1)),
