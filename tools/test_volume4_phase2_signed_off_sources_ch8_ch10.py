@@ -29,7 +29,7 @@ SPECS = {
    # 2026-12-20: loop 37, not a new sign-off. Walks: one tidy closer reworded (2-SAT example). Labels unchanged.
    # 2026-12-20: loop 38, not a new sign-off. Walks: closing bridge untangled (the first and second features named before the 2-SAT and circle remarks). Labels unchanged.
    # 2026-12-20: loop 39, not a new sign-off. Walks: ruin constant delta_1 solved explicitly, inner product recalled, two pronoun references fixed. No maths change. Labels unchanged.
-   "sha": "90374f1ddfba039a267adfd7d501e9385139fe09",
+   "sha": "402a55b90ddd4cd52cf677f6d0e183d0c5657af5",
    "proofs": "thm:rwreflect thm:ruin prop:duration prop:visits thm:polya thm:arcsine prop:harmonic thm:arcsinelimit lem:centralbin thm:twosat".split(),
    "ex": "ex:ballotwalk ex:maxlaw ex:timepositive ex:unfair ex:meet ex:escape ex:exittime ex:electric c08:ex:ruinunfair c08:ex:planefour c08:ex:maxsix c08:ex:threesat c08:ex:biased".split(),
  },
@@ -45,7 +45,7 @@ SPECS = {
    # 2026-12-20: loop 37, not a new sign-off. Poisson: hints for ex:lecamnum and c10:ex:shop get a real first step; no maths change. Labels unchanged.
    # 2026-12-20: loop 38, not a new sign-off. Poisson: the opening no longer repeats the epigraph sentence. Labels unchanged.
    # 2026-12-20: loop 39, not a new sign-off. Poisson: thin-shell step gets its purpose and the mean-value line; area ratio and the whole-line gap integral written out. No maths change. Labels unchanged.
-   "sha": "8d6688f539727237048e94421ad81de623087cca",
+   "sha": "e3e1ffaf7e32f2d68134c14364d7f6a87efb6e13",
    "proofs": "prop:memoryless lem:gamma thm:uniform lem:colouring thm:increments thm:thinning thm:superpose prop:residual prop:onesidedgap prop:race thm:lecam thm:mm1 prop:emptiness".split(),
    "ex": "ex:twoexp ex:minexp ex:bus ex:lecamnum ex:mm1mean ex:emptycheck ex:superpose ex:firstarrival c10:ex:shop c10:ex:browsers c10:ex:points c10:ex:erlangtail".split(),
  },
