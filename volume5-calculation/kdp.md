@@ -11,7 +11,7 @@
 <p><b>What you get</b></p>
 <ul>
 <li>About 100 worked examples and more than 130 figures.</li>
-<li>More than 250 exercises graded by difficulty, each with a hint and a complete solution, and a closing set of problems that draws on several chapters at once.</li>
+<li>More than 275 exercises graded by difficulty, each with a hint and a complete solution, and a closing set of problems that draws on several chapters at once.</li>
 <li>Every theorem but one is proved; the exception, Rademacher's exact series for the partition function, is quoted and marked.</li>
 <li>A field guide that points from the shape of a problem to the tool that solves it.</li>
 </ul>

@@ -21,7 +21,7 @@ SCOPE = {
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers only (Volume 1 Chapters 1, 2, 10; Volume 2 Chapters 3-4; Volume 7 Chapter 7). Labels unchanged.
         # 2026-12-20: loop 35 (second commit), not a new sign-off. One-line plan opens the ballot proof. Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: section motivations, ballot-proof plan reworded, three hints made into first steps. Labels unchanged.
-        "sha": "4afc46774c1001251daac9f88497ced53a6a8a27",
+        "sha": "63f9aebbbcd003a320283fc9ba61d9bb731d2985",
         "claims": "prop:bits prop:subadd prop:infdigits thm:ballot".split(),
         "exercises": "ex:mybirthday ex:twochildren ex:penney ex:montyn ex:pairwise ex:aces ex:catalan ex:smallballot ex:twotests ex:secretary c01:ex:points c01:ex:eventhead c01:ex:nohh c01:ex:mirror c01:ex:nohhforever".split(),
     },
@@ -31,7 +31,7 @@ SCOPE = {
         # The new statements were checked in this preparation. Not an independent sign-off.
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapters 2, 10; Volume 5 Chapter 2) and the Sicherman/Gardner/Gallian-Rusin note in a solution. Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: colon reveal and 'Check:' cut; hints for ex:golden, ex:lotka, c03:ex:geomsons give a first step. Labels unchanged.
-        "sha": "d5537a39edb140496cd6c33f1188efd7c931d4ea",
+        "sha": "2dedc9bffe3cdbfd07d732035c203b6923e8dcf1",
         "claims": "prop:pgfcoeff prop:pgfmean prop:pgfvar prop:pgfsum prop:randomsum prop:genmean thm:extinction".split(),
         "exercises": "ex:thinning ex:golden ex:lotka ex:randomsumvar ex:progeny ex:firstpassage ex:binseries ex:poissongw pb:sicherman pb:loaded pb:subsetsum c03:ex:threedice c03:ex:familysize c03:ex:geomsons c03:ex:hhh".split(),
     },
@@ -44,7 +44,7 @@ SCOPE = {
         # 2026-12-20: loop 35, not a new sign-off. Cross-volume pointers (Volume 1 Chapter 10, Volume 3 Appendix B, Volume 7 Chapter 7, Volume 11 Chapters 2 and 7: Etemadi 1981, Cramer). Labels unchanged.
         # 2026-12-20: loop 37, not a new sign-off. Voice: two 'In words' openers cut; hints for ex:gapfill, c04:ex:bernsteinV, c04:ex:blocks give a first step. Labels unchanged.
         # 2026-12-20: loop 38, not a new sign-off. A vague 'a later volume' clause cut (the next paragraph already names Volume 11 Chapter 2). Labels unchanged.
-        "sha": "14e58960cc25f1cc911940932eaf76b03b771653",
+        "sha": "fad89f58fb36d46bb378f915eee0a73c15168876",
         "claims": "lem:hoeffding thm:hoeffding thm:kolmogorov thm:bc thm:sllnbound thm:weierstrass".split(),
         "exercises": "ex:markovsharp ex:chernoffbin ex:bcfinite ex:bernstein2 ex:gapfill ex:runs ex:ballsbins c04:ex:bernsteinV c04:ex:cosh c04:ex:blocks c04:ex:capset".split(),
     },

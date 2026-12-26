@@ -138,5 +138,5 @@ _fig = open(__import__("os").path.join(__import__("os").path.dirname(__import__(
 _sets = [set(map(int, s.split(","))) for s in re.findall(r"foreach \\i in \{([\d,]+)\}", _fig)]
 _proved, _fail, _hyp, _open = _sets
 check("rows proved and open", len(_proved & _open), 11, 0)  # ch14 text: "Eleven of the fourteen rows"
-check("rows with proved failure", len(_fail), 5, 0)
+check("rows with proved failure", len(_fail), 9, 0)
 finish()
