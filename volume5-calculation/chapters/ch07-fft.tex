@@ -68,7 +68,7 @@ For every integer $m$, $\sum_{k=0}^{n-1}\omega^{mk}$ is $n$ if $n$ divides $m$, 
 If $n$ divides $m$, then $\omega^m=1$, every term is $1$, and the sum is $n$. Otherwise $q=\omega^m\ne1$, and the geometric sum is $\frac{q^n-1}{q-1}=0$, because $q^n=(\omega^n)^m=1$.
 \end{proof}
 
-For $n=4$ and $m=1$ the terms are $1,i,-1,-i$, which add to $0$. For $m=2$ they are $1,-1,1,-1$, again $0$. For $m=4$ they are all $1$.
+For $n=4$ the lists of terms are $1,i,-1,-i$ at $m=1$, then $1,-1,1,-1$ at $m=2$, and four ones at $m=4$. Only the last list does not cancel.
 
 \begin{theorem}[inversion and Parseval]\label{thm:dftinversion}
 For $a\in\C^n$,
@@ -87,11 +87,7 @@ Lemma~\ref{lem:rootsum} says this sum is $n$ if $l=k$ and $0$ otherwise, since $
 \emph{Parseval.} The matrix $F_n$ is symmetric, so $\overline{F_n}=F_n^*$, the conjugate transpose. Hence $\bigl(\frac1{\sqrt n}F_n\bigr)^*\frac1{\sqrt n}F_n=I$. A unitary matrix preserves the Hermitian length $\sum|a_k|^2$. So $\sum_j|\hat a_j|^2=|F_na|^2=n\,|a|^2$, which is Parseval's identity for the DFT once you divide by $n$.
 \end{proof}
 
-Check inversion on $a_0$ for $(1,2,3,4)$. Since $\omega^{j\cdot0}=1$, the formula is an average of the four bins:
-\[
-a_0=\frac14\bigl(10+(-2+2i)+(-2)+(-2-2i)\bigr)=\frac14\cdot4=1,
-\]
-which is the entry we started from. Inversion is the same computation as the transform, with $\omega$ in place of $\omega^{-1}$ and a division by $n$. So a fast method for one is a fast method for the other.
+Inversion is the same computation as the transform, with $\omega$ in place of $\omega^{-1}$ and a division by $n$, so a fast method for one is a fast method for the other. The easiest entry to recover is the first, the average of the bins. In the example, $\frac14\bigl(10+(-2+2i)+(-2)+(-2-2i)\bigr)=1$, which is $a_0$.
 
 The DFT is the Fourier series of Chapter~\ref{ch:fourier}, read through samples, and samples cannot see everything. In Figure~\ref{fig:ch07-alias} the two very different functions $\sin t$ and $\sin9t$ have identical samples at the eight points $t=\frac{2\pi k}8$, because $9t$ and $t$ differ by $2\pi k$ at those points. In general $e^{i(j+n)t}=e^{ijt}$ at $t=\frac{2\pi k}n$, so $n$ samples cannot tell the frequency $j$ from $j+n$. The next proposition says that the DFT adds up all the frequencies it cannot tell apart.
 
@@ -116,11 +112,11 @@ First, $f=\sum_mc_m(f)e_m$ everywhere: the series converges uniformly to a conti
 The double sum converges absolutely, because $\sum_m|c_m(f)|<\infty$ and there are $n$ values of $k$. So we may sum in $k$ first. Lemma~\ref{lem:rootsum} keeps exactly the frequencies $m\equiv j\pmod n$, each with weight $n$. Divide by $n$.
 \end{proof}
 
-So $\frac1n\hat a_j$ approximates $c_j(f)$ for $|j|<\frac n2$. The error is the sum of the coefficients at the frequencies $j\pm n$, $j\pm2n$, and so on. It is small when the coefficients decay fast, and the workshop of Chapter~\ref{ch:fourier} says that smooth functions have fast-decaying coefficients. Suppose $|c_m(f)|\le\frac C{m^2}$ for $m\ne0$, as for the triangle wave equal to $|x|$ on $[-\pi,\pi]$, whose coefficients are $-\frac2{\pi m^2}$ for odd $m$ and $0$ for even $m\ne0$. For $|j|\le\frac n2$ and $l\ne0$ we have $|j+ln|\ge\bigl(|l|-\frac12\bigr)n$, so the error is at most
+So $\frac1n\hat a_j$ approximates $c_j(f)$ for $|j|<\frac n2$. The error, which is the sum of the coefficients at the frequencies $j\pm n$, $j\pm2n$, and so on, is small when the coefficients decay fast, and the workshop of Chapter~\ref{ch:fourier} says that smooth functions have fast-decaying coefficients. Suppose $|c_m(f)|\le\frac C{m^2}$ for $m\ne0$, as for the triangle wave equal to $|x|$ on $[-\pi,\pi]$, whose coefficients are $-\frac2{\pi m^2}$ for odd $m$ and $0$ for even $m\ne0$. For $|j|\le\frac n2$ and $l\ne0$ we have $|j+ln|\ge\bigl(|l|-\frac12\bigr)n$, so the error is at most
 \[
 \frac{2C}{n^2}\sum_{l\ge1}\frac1{\bigl(l-\frac12\bigr)^2}=\frac{\pi^2 C}{n^2}.
 \]
-The sum is $\pi^2/2$. To see it, write $\bigl(l-\frac12\bigr)^{-2}=4(2l-1)^{-2}$. The reciprocals of the odd squares add to $\frac{\pi^2}8$, as Chapter~\ref{ch:fourier} found from the square wave. Doubling the number of samples divides the error by four.
+The sum is $\frac{\pi^2}2$, because $\bigl(l-\frac12\bigr)^{-2}=4(2l-1)^{-2}$ and the reciprocals of the odd squares add to $\frac{\pi^2}8$, as Chapter~\ref{ch:fourier} found from the square wave. For such a function, doubling the number of samples divides this bound by four.
 
 Figure~\ref{fig:denoise} shows the transform at work on data. The noise spreads thinly over every bin, while each of the two tones puts all its weight in one bin and its mirror image. Keeping only the large bins therefore rebuilds a signal close to the clean one.
 
@@ -141,7 +137,7 @@ Multiply $12$ by $13$. Write each number by its digits, lowest first: $12$ is $2
 The \emph{cyclic convolution} of $a,b\in\C^n$ is $(a*b)_k=\sum_{l=0}^{n-1}a_lb_{k-l}$, indices modulo $n$.
 \end{definition}
 
-An index $k-l$ that falls below $0$ wraps around to $k-l+n$. That is the meaning of ``cyclic''. On the side of the transforms this sum becomes a plain product.
+The word ``cyclic'' means that an index $k-l$ that falls below $0$ wraps around to $k-l+n$. On the side of the transforms this sum becomes a plain product.
 
 \begin{theorem}[convolution theorem]\label{thm:convolution}
 $\widehat{a*b}_j=\hat a_j\hat b_j$ for every $j$. Hence $a*b=F_n^{-1}\bigl(F_na\cdot F_nb\bigr)$, with $\cdot$ the entrywise product.
@@ -174,7 +170,7 @@ c_2&=\tfrac14\bigl(12-(5-5i)+2-(5+5i)\bigr)=1,\\
 c_3&=\tfrac14\bigl(12+(5-5i)(-i)-2+(5+5i)i\bigr)=\tfrac14(12-5i-5-2+5i-5)=0.
 \end{aligned}
 \]
-The coefficients are $6,5,1,0$, and $6+5\cdot10+1\cdot100=156$. For digits this small the transform is far more work than the schoolbook. For a million digits it is far less.
+The coefficients are $6,5,1,0$, and $6+5\cdot10+1\cdot100=156$. For two digits the transform is far more work than the schoolbook method, and for a million digits it is far less.
 \end{examplex}
 
 \begin{think}
@@ -206,7 +202,7 @@ This is the plan from the start of the chapter: evaluate at the $n$th roots of u
 Square each of the eight eighth roots of unity. How many different values do you get? Which pairs of roots give the same square?
 \end{think}
 
-You get four values, the fourth roots of unity, and each is hit twice: $z$ and $-z$ have the same square. Figure~\ref{fig:ch07-fold} draws the fold. So a question about eight points becomes a question about four. The four points are again roots of unity, so we can fold again, down to one point.
+You get four values, the fourth roots of unity, and each is hit twice: $z$ and $-z$ have the same square. Figure~\ref{fig:ch07-fold} draws the fold. So a question about eight points becomes a question about four, and since these four are again roots of unity, we can fold again, down to one point.
 
 \begin{figure}[ht]
 \centering
@@ -236,7 +232,7 @@ Figure~\ref{fig:rw07-butterfly} is one of these steps, for $n=8$ and $j=1$. The 
 \label{fig:rw07-butterfly}
 \end{figure}
 
-Now split each half again, and keep going until the pieces have length $1$. The transform of a single number is that number. The recursive algorithm fits in three lines.
+Now split each half again, and keep going until the pieces have length $1$, where the transform of a number is the number itself. The recursive algorithm fits in three lines.
 
 \begin{center}
 \begin{minipage}{0.9\linewidth}
@@ -269,11 +265,11 @@ Correctness is Lemma~\ref{lem:butterfly}, by induction on $r$. Let $M(n)$ and $S
 \[
 M(n)=2M\Bigl(\frac n2\Bigr)+\frac n2,\qquad S(n)=2S\Bigl(\frac n2\Bigr)+n,
 \]
-with $M(1)=S(1)=0$. We check $M(2^r)=\frac{2^r}2r$ by induction. It holds for $r=0$. The induction step is
+with $M(1)=S(1)=0$. We check $M(2^r)=\frac{2^r}2r$ by induction on $r$. It holds for $r=0$, and the induction step is
 \[
 M(2^r)=2\cdot\frac{2^{r-1}}2(r-1)+2^{r-1}=2^{r-1}(r-1+1)=\frac{2^r}2\,r,
 \]
-and in the same way $S(2^r)=2\cdot2^{r-1}(r-1)+2^r=2^r r$. You can check the recurrence by hand: $M(2)=1$, $M(4)=4$, $M(8)=12$, $M(16)=32$.
+and in the same way $S(2^r)=2\cdot2^{r-1}(r-1)+2^r=2^r r$.
 \end{proof}
 
 The counts include multiplications by $1$, $-1$, $i$ and $-i$, which cost nothing in practice. Exercise~\ref{ex:rw07d} counts the others.
@@ -331,7 +327,7 @@ Three checks confirm these eight numbers. The even bins $10,-2+2i,-2,-2-2i$ are 
 
 \section{Exact transforms modulo a prime}
 
-A floating-point FFT makes rounding errors. A signal can tolerate them, but an integer cannot: a product that is off by one is wrong. So look again at what the proofs used. They needed an element $w$ of order exactly $n$, and the right to divide by $n$ and by $w^m-1$ whenever $n$ does not divide $m$. A finite field provides both.
+A floating-point FFT makes rounding errors. A signal can tolerate them, but a product of integers that is off by one is simply wrong. To avoid rounding altogether, look again at what the proofs used. They needed an element $w$ of order exactly $n$, and the right to divide by $n$ and by $w^m-1$ whenever $n$ does not divide $m$. A finite field provides both.
 
 \begin{theorem}[number-theoretic transform]\label{thm:ntt}
 Let $p$ be a prime with $p\equiv1\pmod n$. Then there is $w\in\Z/p\Z$ of order exactly $n$, and with $\hat a_j=\sum_ka_kw^{-jk}$ computed in $\Z/p\Z$,
@@ -409,7 +405,7 @@ Take $x=(1,2)$, so $y=(1,2,2,1)$. The transform of length four, with $\omega^{-1
 The cosine transform is $X_0=1+2=3$ and $X_1=\cos\frac\pi4+2\cos\frac{3\pi}4=-\frac{\sqrt2}2$. The proposition predicts $\hat y_0=2X_0=6$ and $\hat y_1=2e^{i\pi/4}X_1=2\cdot\frac{\sqrt2}2(1+i)\cdot\bigl(-\frac{\sqrt2}2\bigr)=-1-i$. Both agree. The bin $\hat y_2$ vanishes because $X_2=\cos\frac\pi2+2\cos\frac{3\pi}2=0$.
 \end{examplex}
 
-The DCT costs one FFT of length $2N$, and inverting the FFT inverts the cosine transform. For samples of a smooth function, the even extension has no jump at the seam, so its coefficients decay much faster than those of $x$ wrapped around a circle. A few of them carry most of the energy. For this reason the JPEG image format cuts an image into $8\times8$ blocks, applies a two-dimensional DCT to each block, and keeps the large coefficients.
+The DCT costs one FFT of length $2N$, and inverting the FFT inverts the cosine transform. For samples of a smooth function, the even extension has no jump at the seam, so its coefficients decay much faster than those of $x$ wrapped around a circle. A few of them carry most of the energy, and this is why the JPEG image format cuts an image into $8\times8$ blocks, applies a two-dimensional DCT to each block, and keeps the large coefficients.
 
 \section{Gauss sums as Fourier coefficients}
 
@@ -439,7 +435,7 @@ The non-zero squares modulo $5$ are $1$ and $4$, so $\chi=(0,1,-1,-1,1)$. With $
 \[
 g=\omega-\omega^2-\omega^3+\omega^4=2\cos\frac{2\pi}5-2\cos\frac{4\pi}5.
 \]
-Now $\cos\frac{2\pi}5=\frac{\sqrt5-1}4$, and $\cos\frac{4\pi}5=2\cos^2\frac{2\pi}5-1=-\frac{\sqrt5+1}4$. So $g=\frac{\sqrt5-1}2+\frac{\sqrt5+1}2=\sqrt5$. The modulus is $\sqrt5$, as the proposition says. The squares $a^2$ for $a=0,\dots,4$ are $0,1,4,4,1$, so $\sum\omega^{a^2}=1+2\omega+2\omega^4=1+4\cos\frac{2\pi}5=\sqrt5$ as well.
+Now $\cos\frac{2\pi}5=\frac{\sqrt5-1}4$, and $\cos\frac{4\pi}5=2\cos^2\frac{2\pi}5-1=-\frac{\sqrt5+1}4$. So $g=\frac{\sqrt5-1}2+\frac{\sqrt5+1}2=\sqrt5$, whose modulus the proposition predicted. The squares $a^2$ for $a=0,\dots,4$ are $0,1,4,4,1$, so $\sum\omega^{a^2}=1+2\omega+2\omega^4=1+4\cos\frac{2\pi}5=\sqrt5$ as well.
 \end{examplex}
 
 This recovers an exercise of Volume~1, Chapter~5. In general the Legendre symbol has a flat spectrum: every non-zero bin has the same modulus $\sqrt p$. Gauss proved more, that $g$ is exactly $\sqrt p$ when $p\equiv1\pmod4$ and $i\sqrt p$ when $p\equiv3\pmod4$. For $p=7$ a computation gives $g\approx2.6458\,i$, and $\sqrt7\approx2.6458$. Chapter~\ref{ch:transform} proves the sign in general with Poisson summation.
@@ -448,7 +444,7 @@ This recovers an exercise of Volume~1, Chapter~5. In general the Legendre symbol
 
 The recursive FFT keeps splitting its input into even and odd positions. The in-place version of Figure~\ref{fig:butterfly} does all the splitting first, so it needs to know where each input lands at the bottom of the recursion. Where does $a_k$ end up?
 
-\emph{Lengths $2$, $4$ and $8$.} For $n=2$ nothing moves, and the order is $a_0,a_1$. For $n=4$ the split gives $(a_0,a_2)$ and $(a_1,a_3)$. Splitting those pieces of length $2$ moves nothing more, so the order is $a_0,a_2,a_1,a_3$. For $n=8$, Figure~\ref{fig:ch07-splittree} carries out the three splits. The bottom row reads
+\emph{Lengths $2$, $4$ and $8$.} For $n=2$ nothing moves, and the order is $a_0,a_1$. For $n=4$ the split gives $(a_0,a_2)$ and $(a_1,a_3)$, and since pieces of length $2$ stay as they are, the order is $a_0,a_2,a_1,a_3$. For $n=8$, Figure~\ref{fig:ch07-splittree} carries out the three splits. The bottom row reads
 \[
 a_0,\ a_4,\ a_2,\ a_6,\ a_1,\ a_5,\ a_3,\ a_7.
 \]
