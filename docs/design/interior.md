@@ -30,6 +30,26 @@ All of the system lives in `common/`:
 
 The manuscripts (`volume*/chapters`) need no markup for any of it.
 
+## Part colours — 27 December 2026
+
+The interior accent follows the cover. `common/part-colors.tex` gives each part three
+shades; where this document says coral or rust for headings, rules, boxes, numerals,
+links or the title page, read the shades of the volume's part.
+
+| Volumes | Cover accent, part pages (`ocPartNight`) | Rules, tints, numerals (`ocPart`) | Text-sized numbers, links (`ocPartDeep`) |
+|---|---|---|---|
+| 1-4 | coral FF8A78 | FF8A78 | A34232 |
+| 5-6 | amber F2B84B | DB9A26 | 85570A |
+| 7-10 | teal 5FC4C0 | 45ABA6 | 1D6A67 |
+| 11-12 | violet B79CF2 | A084E4 | 6145A6 |
+| 13-14 | green 8FCB7A | 70B258 | 3A6E29 |
+| 15 | ivory F3E9D8 | B5A07C | 6E5C3C |
+
+The paper shades are darker than the cover accents because those are made for charcoal.
+Text shades keep a contrast above 5:1 on white. Figures stay in coral, rust and charcoal
+in every volume: captions and running text name those colours. The EPUB and the online
+reader stay coral.
+
 ## Type
 
 | Use | Face | Setting |

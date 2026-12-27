@@ -54,7 +54,9 @@ head of the front. A two-line hook in Cormorant Medium Italic 23/28 pt comes fro
 volume's `blurb.tex`, set ragged in Cormorant Medium at 10.4/14 pt on the shared
 5.04 in measure, with the same height limit as before. Under a second hairline, the
 fifteen titles are listed in three columns, this volume in the accent. The lower right,
-next to the spine, stays clear for the barcode that KDP prints.
+next to the spine, stays clear for the barcode that KDP prints: a white box of
+2 x 1.2 in, 0.25 in from the spine and the foot. The rows of the list start level with
+the top of that box, and the last row shares the baseline of the author's name in front.
 
 ## Spine
 

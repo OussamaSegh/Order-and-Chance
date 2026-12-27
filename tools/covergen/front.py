@@ -139,7 +139,7 @@ def back_copy():
     for column, x in enumerate((0.5, 1.68, 2.78)):
         for row in range(5):
             n = 5 * column + row + 1
-            lines.append(' \\coverseriesrow{#1}{%d}{%.2f}{%.3f}{%s}%%' % (n, x, 1.66 - 0.165 * row, books[str(n)]['title']))
+            lines.append(' \\coverseriesrow{#1}{%d}{%.2f}{%.3f}{%s}%%' % (n, x, 1.18 - 0.165 * row, books[str(n)]['title']))
     lines.append('}')
     return '\n'.join(lines) + '\n'
 

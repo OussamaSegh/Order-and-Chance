@@ -9,15 +9,27 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def check(path):
+def part_shades(number):
+    """The rule and text shades of a volume's part (common/part-colors.tex)."""
+    source = (ROOT / 'common/part-colors.tex').read_text()
+    rows = re.findall(r'(?:VOLUMENUM<(\d+)|\\else) \\ocPartColours\{(\w{6})\}\{(\w{6})\}\{(\w{6})\}', source)
+    for limit, _, rule, deep in rows:
+        if not limit or number < int(limit):
+            return rule, deep
+    raise ValueError(f'no part colours for volume {number}')
+
+
+def check(path, number=1):
     fonts = subprocess.check_output(['pdffonts', str(path)], text=True)
     for family in ('EBGaramond-', 'Garamond-Math', 'CormorantGaramond-', 'FiraSans-'):
         if family not in fonts:
             raise ValueError(f'{path}: missing interior font family {family}')
     palette = dict(re.findall(r'\\definecolor\{([^}]+)\}\{HTML\}\{([0-9A-Fa-f]{6})\}',
                               (ROOT / 'common/design-colors.tex').read_text()))
-    wanted = {name: tuple(int(palette[name][i:i + 2], 16) / 255 for i in (0, 2, 4))
-              for name in ('ocCoral', 'ocCoralDeep', 'ocBlack')}
+    rule, deep = part_shades(number)
+    shades = {'ocPart': rule, 'ocPartDeep': deep, 'ocBlack': palette['ocBlack']}
+    wanted = {name: tuple(int(shade[i:i + 2], 16) / 255 for i in (0, 2, 4))
+              for name, shade in shades.items()}
     pattern = rb'([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+(?:rg|RG)\b'
     found = set()
     for page in PdfReader(path).pages:
@@ -36,6 +48,7 @@ def check(path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('pdf', type=Path)
+    parser.add_argument('--number', type=int, default=1)
     args = parser.parse_args()
-    check(args.pdf)
-    print('Interior style checked: EB Garamond text, Garamond-Math, Cormorant headings, Fira Sans labels; charcoal and coral accents')
+    check(args.pdf, args.number)
+    print('Interior style checked: EB Garamond text, Garamond-Math, Cormorant headings, Fira Sans labels; charcoal and part accents')

@@ -20,6 +20,11 @@ heads, flush-left opener, title-page drawing, two-column index). The illustratio
 `tools/covergen/arts.py`, the typefaces, trim, bleed and all numbering are unchanged.
 Formal boxes still never split. Regenerate covers with `tools/series_cover.py`.
 
+Interior furniture (openers, headings, boxes, links, title page, part pages) takes the
+print shades of the volume's cover accent from `common/part-colors.tex`: use `ocPart`,
+`ocPartDeep` and `ocPartNight` there, never `ocCoral`. Figures keep coral and rust in
+every volume, because captions name those colours.
+
 ## KDP interior bleed — 5 November 2026
 
 The author reported KDP's insufficient-bleed rejection at Volume 1 PDF page 13
