@@ -1,4 +1,4 @@
-"""Approved front: shared Cormorant/Fira lockup, per-volume art, baked optical shifts."""
+"""Series front of 27 December 2026: flush-left lockup, per-volume drawing fitted to its window."""
 import json
 import re
 from pathlib import Path
@@ -8,93 +8,76 @@ import collatz_art
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-PPI = 1121 / 6.0
-MAXW = 4.6
-SMALL = {'and', 'of', 'the', 'from', 'to', 'a', 'meets'}
-# Widths of the 42pt Regular titles, in inches, used only to choose a line break.
-TITLE_WIDTH = {
-    '1': 3.46, '2': 2.79, '3': 2.32, '4': 1.71, '5': 2.64, '6': 2.49, '7': 1.49,
-    '8': 1.91, '9': 1.55, '10': 2.72, '11': 2.88, '12': 3.79, '13': 2.54, '14': 2.53,
-    '15': 4.21,
-}
+# The drawing's window on the 6 in canvas. It lies between the head rule and the title
+# with room for the press export's padding (tools/kdp_cover.py), which must not reach type.
+WINDOW_W, WINDOW_H, WINDOW_Y, MAX_SCALE = 5.2, 4.05, 4.97, 1.25
+# Every drawing is generated centred on (3 in, 4.925 in), the middle of the former rules.
+ART_Y = 4.925
 
 
-def load_offsets():
-    return json.loads((HERE / 'centring.json').read_text())['volumes']
+def catalog():
+    return json.loads((ROOT / 'common/series-catalog.json').read_text())
+
+
+def part_of(number):
+    for part in catalog()['parts']:
+        if str(number) in part['volumes']:
+            return part
+    raise KeyError(number)
 
 
 def trk(text, ls):
-    return r'{\addfontfeatures{LetterSpace=%s}%s\kern-%.4fem}' % (ls, text, ls / 100)
+    return r'{\addfontfeatures{LetterSpace=%s}%s}' % (ls, text)
 
 
 def point(x, y):
     return '(%.4fin,%.4fin)' % (x, y)
 
 
-def rule(y, w=1.3):
-    g, d = 0.085, 0.034
-    cx = 3.0
-    return [
-        r'\draw[ocCoral,line width=0.55pt] %s--%s;' % (point(cx - w / 2, y), point(cx - g, y)),
-        r'\draw[ocCoral,line width=0.55pt] %s--%s;' % (point(cx + g, y), point(cx + w / 2, y)),
-        r'\fill[ocCoral] %s--%s--%s--%s--cycle;' % (
-            point(cx, y + d), point(cx + d, y), point(cx, y - d), point(cx - d, y)),
-    ]
-
-
-def title_lines(number, title):
-    if TITLE_WIDTH[str(number)] <= MAXW:
-        return [title]
-    words = title.split()
-    ok = [i for i in range(1, len(words)) if words[i - 1].lower() not in SMALL]
-    best = min(ok, key=lambda i: abs(len(' '.join(words[:i])) - len(' '.join(words[i:]))))
-    return [' '.join(words[:best]), ' '.join(words[best:])]
-
-
-def subtitle_lines(number):
+def subtitle(number):
     text = (ROOT / 'common/volume-subtitles.tex').read_text()
     body = re.search(r'occoversubtitle@%s\\endcsname\{(.*)\}' % number, text)[1]
-    return body.split(r'\\')
+    return ' '.join(part.strip() for part in body.split(r'\\'))
 
 
-def node(color, x, y, body, anchor='base', name=None):
+def node(color, x, y, body, anchor='base west', name=None):
     extra = (',name=%s' % name) if name else ''
     return r'\node[text=%s%s,anchor=%s,inner sep=0pt] at %s {%s};' % (
         color, extra, anchor, point(x, y), body)
 
 
-def lettering(number, offsets):
-    """Rules and type. Offsets are inches; positive moves that line's ink to the right."""
+def fit(motif):
+    """Scale of the drawing in its window, from the extent of its coordinates."""
+    points = [(float(x), float(y)) for x, y in re.findall(r'\((-?[\d.]+)in,(-?[\d.]+)in\)', motif)]
+    width = max(x for x, _ in points) - min(x for x, _ in points)
+    height = max(y for _, y in points) - min(y for _, y in points)
+    return round(min(MAX_SCALE, WINDOW_W / width, WINDOW_H / height), 3)
+
+
+def lettering(number, motif):
+    """Rules and type, flush left on a 0.5 in margin. The drawing's fit comes first."""
     number = str(number)
-    off = offsets[number]
-    title = json.loads((ROOT / 'common/series-catalog.json').read_text())['volumes'][number]['title']
-    lines_title = title_lines(number, title)
-    lines_sub = subtitle_lines(number)
-    out = ['% lower-rule y=2.9500in; upper-rule y=6.9000in; shared by every volume.']
-    out += rule(6.90) + rule(2.95)
-    series = r'\resizebox{4.66in}{!}{\fS\fontsize{30}{34}\selectfont %s}' % trk('ORDER AND CHANCE', 13)
-    out.append(node('ocCoverTitle', 3 + off['SERIES'], 7.56, series))
-    out.append(node('ocCoverSub', 3 + off['SSUB'], 7.15,
-                     r'\fR\fontsize{16.5}{19}\selectfont\itshape %s' % trk(r'\seriessubtitle', 2.5)))
-    out.append(node('ocCoverNumber', 3 + off['VOL'], 2.66,
-                     r'\fL\fontsize{9.5}{11}\selectfont %s' % trk('VOLUME %s' % number, 36), name='tVOL'))
-    title_font = (r'\fontspec{CormorantGaramond-Regular.ttf}[Path=tools/assets/fonts/]'
-                  r'\fontsize{42}{46}\selectfont ')
-    for i, line in enumerate(lines_title):
-        out.append(node('ocCoverTitle', 3 + off.get('T%d' % i, 0), 2.07 - 0.56 * i,
-                         title_font + line, name='tT%d' % i))
-    parts = []
-    for i, line in enumerate(lines_sub):
-        parts.append(r'\leavevmode\kern %.4fin %s' % (2 * off.get('S%d' % i, 0), line))
-    body = r'\\'.join(parts)
-    y = 1.785 - 0.56 * (len(lines_title) - 1)
-    out.append(node(
-        'ocCoverSub', 3.0, y,
-        r'\fR\fontsize{19}{23.5}\selectfont\itshape\parbox[t]{5.2in}{\centering\hyphenpenalty=10000 '
-        r'{\addfontfeatures{LetterSpace=2}%s}}' % body,
-        anchor='north', name='tSUB'))
-    out.append(node('ocCoverTitle', 3 + off['AUTHOR'], 0.56,
-                     r'\fL\fontsize{10.5}{12}\selectfont %s' % trk('Elias Sorel', 22)))
+    title = catalog()['volumes'][number]['title']
+    part = part_of(number)
+    regular = r'\fontspec{CormorantGaramond-Regular.ttf}[Path=tools/assets/fonts/,Numbers=Lining]'
+    out = ['% head-rule y=7.3600in; foot-rule y=0.8600in; title baseline y=1.7600in; shared by every volume.',
+           r'\def\ocMotifScale{%.3f}\def\ocMotifCentre{%.4fin}' % (fit(motif), WINDOW_Y)]
+    out.append(node('ocCoverTitle', 0.5, 7.86, r'\fL\fontsize{9.5}{11}\selectfont %s' % trk('ORDER AND CHANCE', 30)))
+    out.append(node('ocCoverSub', 0.5, 7.60, r'\fR\fontsize{11.5}{14}\selectfont\itshape\seriessubtitle'))
+    out.append(node('ocCoverAccent', 5.5, 7.56, regular + r'\fontsize{46}{46}\selectfont %s' % number,
+                    anchor='base east', name='tNUM'))
+    out.append(r'\draw[ocCoverAccent,line width=0.6pt] %s--%s;' % (point(0.5, 7.36), point(5.5, 7.36)))
+    out.append(node('ocCoverTitle', 0.47, 1.76,
+                    r'\adjustbox{max width=5.0in}{\fS\fontsize{64}{64}\selectfont %s}' % title, name='tT0'))
+    out.append(node('ocCoverSub', 0.5, 1.47,
+                    r'\fR\fontsize{17.5}{21}\selectfont\itshape\parbox[t]{5.0in}{\raggedright\hyphenpenalty=10000 %s}'
+                    % subtitle(number), anchor='north west', name='tSUB'))
+    out.append(r'\draw[ocCoverAccent,line width=0.6pt] %s--%s;' % (point(0.5, 0.86), point(5.5, 0.86)))
+    out.append(node('ocCoverTitle', 0.5, 0.52, r'\fL\fontsize{12.5}{14}\selectfont %s' % trk('ELIAS SOREL', 24)))
+    out.append(node('ocCoverAccent', 5.5, 0.52,
+                    r'\fL\fontsize{7.6}{9}\selectfont %s' % trk(
+                        r'PART %s\quad\textperiodcentered\quad %s' % (part['roman'], part['name'].upper()), 22),
+                    anchor='base east'))
     return out
 
 
@@ -130,20 +113,42 @@ def wrap_lines(text, limit=8000):
     return '\n'.join(out)
 
 
-def plates(number, offsets):
+def plates(number):
     number = str(number)
     motif = '% Generated by tools/series_cover.py. Illustration only; the lockup is cover-lettering.tex.\n'
     motif += '\n'.join(artwork(number)) + '\n'
-    lockup = '% Generated by tools/series_cover.py from baked optical shifts.\n'
-    lockup += '\n'.join(lettering(number, offsets)) + '\n'
-    return wrap_lines(motif), wrap_lines(lockup)
+    motif = wrap_lines(motif)
+    lockup = '% Generated by tools/series_cover.py: lockup and the fit of the drawing.\n'
+    lockup += '\n'.join(lettering(number, motif)) + '\n'
+    return motif, wrap_lines(lockup)
 
 
-def write_volume(number, offsets, root=ROOT):
+def back_copy():
+    """common/cover-back-copy.tex: the hook of each back cover and the list of the series."""
+    hooks = json.loads((ROOT / 'common/cover-hooks.json').read_text())
+    books = catalog()['volumes']
+    lines = ['% Generated from common/cover-hooks.json and common/series-catalog.json by tools/series_cover.py.']
+    for number, pair in hooks.items():
+        lines.append('\\expandafter\\def\\csname occoverhook@%s\\endcsname{%s}' % (number, r'\\'.join(pair)))
+    lines.append('\\newcommand{\\covershook}[1]{\\csname occoverhook@#1\\endcsname}')
+    lines.append('\\newcommand{\\coverseriesrow}[5]{\\ifnum#1=#2 \\def\\ocrowcolour{ocCoverAccent}\\else'
+                 '\\def\\ocrowcolour{ocCoverDim}\\fi')
+    lines.append(' \\node[text=\\ocrowcolour,anchor=base west,inner sep=0pt] at (#3in,#4in)'
+                 ' {\\fL\\fontsize{7.4}{9}\\selectfont\\makebox[1.25em][l]{#2}#5};}')
+    lines.append('\\newcommand{\\coverserieslist}[1]{%')
+    for column, x in enumerate((0.5, 1.68, 2.78)):
+        for row in range(5):
+            n = 5 * column + row + 1
+            lines.append(' \\coverseriesrow{#1}{%d}{%.2f}{%.3f}{%s}%%' % (n, x, 1.66 - 0.165 * row, books[str(n)]['title']))
+    lines.append('}')
+    return '\n'.join(lines) + '\n'
+
+
+def write_volume(number, root=ROOT):
     number = str(number)
     stem = json.loads((root / 'common/series-catalog.json').read_text())['volumes'][number]['stem']
     book = root / stem
-    motif, lockup = plates(number, offsets)
+    motif, lockup = plates(number)
     (book / 'cover-motif.tex').write_text(motif)
     (book / 'cover-lettering.tex').write_text(lockup)
     return book

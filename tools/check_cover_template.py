@@ -1,4 +1,4 @@
-"""Verify the shared Cormorant/Fira cover family."""
+"""Verify the shared cover family of 27 December 2026 (charcoal, flush-left lockup, part accents)."""
 import argparse
 import hashlib
 import json
@@ -97,21 +97,23 @@ def check_assets(number):
         if sha(ROOT / art[key]) != art[key + '_sha256']:
             raise ValueError(f'Volume {number}: {art[key]} differs from the cover manifest')
     lettering = (ROOT / art['lettering']).read_text()
-    if 'lower-rule y=2.9500in' not in lettering or 'upper-rule y=6.9000in' not in lettering:
-        raise ValueError('The coral rules are no longer at the shared heights')
-    return {'identity': 'tools/assets/print/identity-0.pdf', 'fixed_template': True}
+    if 'head-rule y=7.3600in' not in lettering or 'foot-rule y=0.8600in' not in lettering:
+        raise ValueError('The cover rules are no longer at the shared heights')
+    if not re.search(r'\\def\\ocMotifScale\{[01]\.\d{3}\}', lettering):
+        raise ValueError('The lockup does not carry the fit of the drawing')
+    return {'family': manifest['family'], 'fixed_template': True}
 
 
 def check_font_sizes(page):
     names = font_names(page)
     blob = b'\n'.join(content_streams(page))
     uses = re.findall(rb'/([A-Za-z0-9]+)\s+([\d.]+)\s+Tf', blob)
-    title = [float(size) for name, size in uses if 'CormorantGaramond-Regular' in names.get(name.decode(), '')]
-    expected = 42 * 72 / 72.27
+    title = [float(size) for name, size in uses if 'CormorantGaramond-SemiBold' in names.get(name.decode(), '')]
+    expected = 64 * 72 / 72.27
     if not title or any(abs(size - expected) > .05 for size in title):
-        raise ValueError('Cover title is not Cormorant Garamond Regular at 42pt')
+        raise ValueError('Cover title is not Cormorant Garamond SemiBold at 64pt')
     families = ' '.join(names.values())
-    for face in ('CormorantGaramond-SemiBold', 'CormorantGaramond-Medium', 'FiraSans-Light'):
+    for face in ('CormorantGaramond-Regular', 'CormorantGaramond-Medium', 'FiraSans-Light'):
         if face not in families:
             raise ValueError(f'Cover is missing the shared face {face}')
 
@@ -121,7 +123,8 @@ def check_copy(path, number):
     catalog = json.loads((ROOT / 'common/series-catalog.json').read_text())['volumes']
     for expected in (catalog[str(number)]['title'], subtitle(number),
                      'The Hidden Architecture of Mathematics', 'Elias Sorel'):
-        if expected not in text:
+        # The author line is set in capitals.
+        if expected.lower() not in text.lower():
             raise ValueError(f'Volume {number}: cover is missing “{expected}”')
 
 
@@ -132,9 +135,6 @@ def check(path, number, cover_png=None, epub=None, reader=None):
     width, height = float(page.mediabox.width), float(page.mediabox.height)
     if abs(width / height - .7) > .0001:
         raise ValueError('Cover no longer has the 7:10 proportions')
-    reference = PdfReader(ROOT / 'tools/assets/print/identity-0.pdf').pages[0].get_contents().get_data()
-    if hashlib.sha256(reference).hexdigest() not in set(form_hashes(page['/Resources'])):
-        raise ValueError('Cover does not reuse the shared double frame')
     check_font_sizes(page)
     check_copy(path, number)
     if cover_png:
@@ -151,8 +151,8 @@ def check(path, number, cover_png=None, epub=None, reader=None):
                 name = posixpath.normpath(posixpath.join(posixpath.dirname(opf), item.attrib['href']))
                 if archive.read(name) != pixels:
                     raise ValueError('EPUB still uses a different cover')
-    print(f'PASS shared cover family, Volume {number}: Cormorant title, Fira small type, shared frame.')
-    return {'fixed_template': True, 'identity': 'shared frame', 'family': 'cormorant-fira'}
+    print(f'PASS shared cover family, Volume {number}: Cormorant SemiBold title, Fira small type, part accent.')
+    return {'fixed_template': True, 'family': 'charcoal-parts-2026'}
 
 
 if __name__ == '__main__':

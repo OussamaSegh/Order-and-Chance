@@ -1,33 +1,14 @@
 """Prevent low-resolution or enlarged cover bitmaps returning to print output."""
 import unittest
-import io
-from unittest.mock import patch
-
 from PIL import Image
 
-from check_print_cover import (check_frame_alignment, check_placements, check_paper,
-                               pixel_key, raster_placements)
+from check_print_cover import check_placements, check_paper, pixel_key, raster_placements
 
 
 HEADER = 'page num type width height color comp bpc enc interp object ID x-ppi y-ppi size ratio\n'
 
 
 class PrintCoverQualityTest(unittest.TestCase):
-    def test_visible_frame_guard_catches_shift_despite_valid_page_size(self):
-        strip = Image.new('RGB', (12, 684), (21, 21, 22))
-        for correct in (False, True):
-            if correct:
-                for y in range(684):
-                    strip.putpixel((3, y), (255, 113, 99))
-            data = io.BytesIO()
-            strip.save(data, format='PNG')
-            with patch('check_print_cover.subprocess.check_output', return_value=data.getvalue()):
-                if correct:
-                    check_frame_alignment('proof.pdf', 504)
-                else:
-                    with self.assertRaisesRegex(ValueError, 'shifted or clipped'):
-                        check_frame_alignment('proof.pdf', 504)
-
     def test_native_grain_at_true_print_scale_passes(self):
         rows = raster_placements(HEADER +
             '1 0 image 1049 1500 rgb 3 8 image no 6 0 360 360 771K 24%\n')

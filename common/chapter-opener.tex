@@ -81,16 +81,16 @@
       \fill[ocBlack] (0,0) rectangle (\oc@bandW,\oc@bandH);
       \oc@band@draw
     \end{tikzpicture}}}
-% Opening italic: 10.5 pt on 14.7 pt, centred on 62 percent of the measure.
+% Opening italic: 10.5 pt on 14.7 pt, flush left under the title, on 70 percent of the measure.
 % Keep an author's \\ only when every piece fits on one line. Otherwise set the
 % whole paragraph as one centred block, so no line is wider than the measure.
 \newcommand{\oc@option@epi}{%
   \ifx\oc@ch@epi\@empty\else
     \par\vspace{14pt}%
     \begingroup
-      \setlength{\oc@epiW}{0.62\linewidth}%
+      \setlength{\oc@epiW}{0.70\linewidth}%
       \parindent=0pt
-      \centering
+      \raggedright\leftskip=\oc@epiIndent\relax\rightskip=0pt plus 1fil
       \itshape\fontsize{10.5}{14.7}\selectfont\color{ocBlack}%
       \lineskiplimit=1.5pt \lineskip=4pt
       \expandafter\oc@epi@split\expandafter{\oc@ch@epi}%
@@ -417,38 +417,30 @@
           \let\\\newline
           \oc@ch@epi}}\par
     \fi}}
-% Numbered chapter heading: plain page (no running head). The coral label, the
-% black body-serif title and the short coral rule are centred. A long title
-% is shared across even lines. The opening italic follows, on its own measure.
-% \ocChapterHead is the titlesec before-code; #1 is the title.
+% Numbered chapter heading: plain page (no running head). Flush left, like every
+% other heading: a large light coral numeral, the coral label and the black
+% Cormorant title beside it, then a hairline across the measure. The opening
+% italic follows, aligned under the title. \ocChapterHead is the titlesec
+% before-code; #1 is the title.
+\newlength{\oc@numCol}\setlength{\oc@numCol}{0.85in}
 \renewcommand{\ocChapterHead}[1]{%
   \thispagestyle{plain}%
   \par
-  \begingroup
-    \centering
-    {\ocMed\fontsize{8.2}{11}\selectfont\color{ocCoralDeep}%
-      \ocCaps[12]{\chaptertitlename\ \thechapter}\par}%
-    \vspace{8pt}%
-    {\normalfont\fontsize{26}{32}\selectfont\color{ocBlack}%
-      \everymath{\color{ocBlack}}\everydisplay{\color{ocBlack}}%
-      \settowidth{\dimen@}{\ocBreakDashes{#1}}%
-      \setlength{\oc@titleW}{\dimen@}%
-      \@tempcnta=\@ne
-      \loop\ifdim\oc@titleW>\linewidth
-        \advance\@tempcnta\@ne
-        \setlength{\oc@titleW}{\dimen@}%
-        \divide\oc@titleW by \@tempcnta
-      \repeat
-      \ifnum\@tempcnta>\@ne
-        \addtolength{\oc@titleW}{0.8em}%
-        \ifdim\oc@titleW>\linewidth \setlength{\oc@titleW}{\linewidth}\fi
-      \fi
-      \parbox[t]{\oc@titleW}{%
-        \centering\hyphenpenalty=10000\exhyphenpenalty=10000
-        \emergencystretch=2em\tolerance=2000
-        \ocBreakDashes{#1}\par}\par}%
+  \begingroup\parindent=0pt
+    \settowidth{\dimen@}{\ocNumeral\fontsize{84}{84}\selectfont\thechapter}%
+    \ifdim\dimen@>0.72in \setlength{\oc@numCol}{\dimexpr\dimen@+0.16in\relax}\fi
+    \noindent\hbox to\linewidth{%
+      \hbox to\oc@numCol{\smash{\raisebox{-34pt}{\ocNumeral\fontsize{84}{84}\selectfont\color{ocCoral}\thechapter}}\hss}%
+      \vtop{\hsize=\dimexpr\linewidth-\oc@numCol\relax\raggedright
+        {\ocMed\fontsize{8.2}{11}\selectfont\color{ocCoralDeep}\ocCaps[12]{\chaptertitlename\ \thechapter}\par}%
+        \vspace{8pt}%
+        {\ocDisplay\fontsize{27}{32}\selectfont\color{ocBlack}%
+          \everymath{\color{ocBlack}}\everydisplay{\color{ocBlack}}%
+          \hyphenpenalty=10000\exhyphenpenalty=10000 \emergencystretch=2em
+          \ocBreakDashes{#1}\par}}}\par
     \vspace{10pt}%
-    \ocChapterRule\par
+    {\color{ocCoral}\rule{\linewidth}{0.8pt}}\par
+    \xdef\oc@epiIndent{\the\oc@numCol}%
   \endgroup
   \oc@option@epi}
 \newcommand{\oc@opener@current}[1]{\oc@flow@band{#1}\oc@flow@after}

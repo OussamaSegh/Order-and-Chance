@@ -15,10 +15,13 @@
   Volume \VOLUMENUM\quad\textperiodcentered\quad\VOLUMETITLE\fi}
 % ---------------------------------------------------------------- headings
 \usepackage{titlesec}
-% Section: label and title in one unbreakable box, so nothing can come between them.
-\newcommand{\ocSecTitle}[1]{\vbox{\hsize\linewidth\noindent{\ocLabelFont\ocLab{Section}\enspace\ocNum{\thesection}}\par
-  \vspace{3pt}\noindent\parbox[t]{\linewidth}{\ocDisplay\linespread{1}\fontsize{18}{21}\selectfont
-  \color{ocBlack}\raggedright #1\par}\par}}
+% Section: the coral number stands beside the title, on one line. The 13 pt above the title
+% is the height of the former label line, so the heading is as tall as it was. The number takes
+% its natural width, so a title that fitted on one line under the label still does, save a very long one.
+\newcommand{\ocSecTitle}[1]{\vbox{\hsize\linewidth\vspace{13pt}\noindent
+  \parbox[t]{\linewidth}{\ocDisplay\linespread{1}\fontsize{18}{21}\selectfont\color{ocBlack}\raggedright
+  \setbox\z@\hbox{{\ocNumeral\color{ocCoralDeep}\thesection}\hskip0.55em}%
+  \hangindent=\wd\z@\hangafter=1 \noindent\box\z@#1\par}\par}}
 \titleformat{\section}[block]{\normalfont\raggedright}{}{0pt}{\ocSecTitle}
 % Unnumbered sections set the recto running head too.
 \newcommand{\ocStarSec}[1]{\gdef\ocStarTitle{#1}{\ocDisplay\linespread{1}\fontsize{18}{21}\selectfont\color{ocBlack}#1}}
@@ -41,7 +44,9 @@
   {\ocLabelFont\ocLab{\chaptertitlename}\enspace\ocNum{\thechapter}}\par\vspace{7pt}%
   {\ocDisplay\linespread{1}\fontsize{22}{26}\selectfont\color{ocBlack}\raggedright #1\par}\vspace{10pt}%
   \ocChapterRule\par}
+\newif\ifocindex
 \newcommand{\ocStarChapterHead}[1]{\thispagestyle{ocopener}%
+  \def\oc@tmpa{#1}\def\oc@tmpb{Index}\ifx\oc@tmpa\oc@tmpb\global\ocindextrue\else\global\ocindexfalse\fi
   {\ocDisplay\linespread{1}\fontsize{22}{26}\selectfont\color{ocBlack}\raggedright #1\par}\vspace{10pt}%
   \ocChapterRule\par}
 \titleformat{\chapter}[block]{\normalfont}{}{0pt}{\ocChapterHead}
@@ -99,6 +104,12 @@
 \titlecontents{section}[4.6em]{\small}{\contentslabel[{\ocBook\fontsize{8.5}{10}\selectfont\thecontentslabel}]{2.5em}}{}
   {\titlerule*[0.7pc]{\hbox{\scriptsize.}}{\ocBook\fontsize{8.5}{10}\selectfont\ocNum{\contentspage}}}
 \setcounter{tocdepth}{1}
+% ---------------------------------------------------------------- index
+% The entry lists of the chapter called Index are set in two columns, 9.5 on 12.5 pt.
+\usepackage{multicol}
+\BeforeBeginEnvironment{description}{\ifocindex\begin{multicols*}{2}\raggedcolumns\raggedright\fontsize{9.5}{12.5}\selectfont
+  \setlist[description]{style=unboxed,leftmargin=1.2em,itemsep=1pt,parsep=0pt}\fi}
+\AfterEndEnvironment{description}{\ifocindex\end{multicols*}\fi}
 % ---------------------------------------------------------------- parts
 % A part page is one full charcoal recto (common/chapter-opener.tex). The next chapter
 % opens on the following page in the plain style, with no blank page.

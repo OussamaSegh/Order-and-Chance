@@ -127,8 +127,9 @@ class TypesetPaginationTest(unittest.TestCase):
                     path = []
                 elif op == b'n':
                     path = []
-            # Teaching boxes: one 2pt charcoal bar on the left, no fill (docs/design/interior.md).
-            expected = ['151516'] * 5
+            # Teaching boxes: one 2pt bar on the left, no fill (docs/design/interior.md).
+            # The bar is charcoal, except on Pause and think, where it is coral.
+            expected = ['151516'] * 3 + ['FF8A78', '151516']
             self.assertEqual(len(strokes), len(expected))
             for actual, colour in zip(strokes, expected):
                 for value, offset in zip(actual, (0, 2, 4)):

@@ -9,6 +9,17 @@ in the books use the title-page numbers. The map is
 
 Read `docs/DESIGN.md` before changing design or publishing templates.
 
+## Cover and interior redesign — 27 December 2026
+
+The author asked for a design review and a better proposal, and the series owner applied
+it to all fifteen volumes. This supersedes the "Approved cover family — 29 October 2026"
+section below and the parts of "Current interior: design 5e" that it names. Covers follow
+`docs/COVER-DESIGN.md` (no frame, flush-left lockup, part accents, new spine and back).
+Interiors follow `docs/design/interior.md` (three formal box looks, one-line section
+heads, flush-left opener, title-page drawing, two-column index). The illustrations in
+`tools/covergen/arts.py`, the typefaces, trim, bleed and all numbering are unchanged.
+Formal boxes still never split. Regenerate covers with `tools/series_cover.py`.
+
 ## KDP interior bleed — 5 November 2026
 
 The author reported KDP's insufficient-bleed rejection at Volume 1 PDF page 13

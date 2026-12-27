@@ -1,4 +1,12 @@
-# Interior design (5e)
+# Interior design (5e, revised 27 December 2026)
+
+**Revision of 27 December 2026.** After the design review in
+`docs/reviews/design-review-2026-12-27.md` six things changed in print; the rest of 5e
+stands. (1) Formal boxes have three looks: results, definitions, examples. (2) *Pause and
+think* has a coral bar. (3) A section number stands beside its title on one line. (4) The
+chapter opener is flush left with a large numeral. (5) The title page shows the cover
+drawing as line art. (6) The index is set in two columns. The EPUB and the online reader
+keep their 5e styles. To go back, revert the pull request of that date.
 
 This is the typographic system of every *Order and Chance* interior: the print and
 download PDFs of all fifteen volumes, their front and back matter, and the EPUB and
@@ -28,7 +36,7 @@ The manuscripts (`volume*/chapters`) need no markup for any of it.
 |---|---|---|
 | Body text, proofs, notes | EB Garamond (Regular, Italic, SemiBold, SemiBold Italic) | 11.5 pt on 14.75 pt (11 pt class size, `Scale=1.05`, `\linespread{1.085}`), lining figures |
 | Mathematics | Garamond-Math (stylistic sets 1, 2) | same scale as the text |
-| Headings, titles, the opener numeral | Cormorant Garamond SemiBold / SemiBold Italic / Light | chapter title 26/32 pt EB Garamond, black (unnumbered chapters 22/26 Cormorant), section 18/21, subsection 14/17; chapter label is small coral Fira capitals |
+| Headings, titles, the opener numeral | Cormorant Garamond SemiBold / SemiBold Italic / Light | chapter title 27/32 pt, black (unnumbered chapters 22/26), section 18/21 with its number in Cormorant Light, rust, on the same line, subsection 14/17; chapter label is small coral Fira capitals |
 | Labels, running heads, folios | Fira Sans Book / Medium (+ italics) | labels 8.2 pt capitals, 8% tracking |
 | Figure captions | Fira Sans SemiBold label, Book prose | 8.75 pt on a 12 pt baseline; “Figure 2.”, numeral in rust; prose on 92.5% of the text block |
 | Table captions | Fira Sans Medium label, Book prose | the shared `\small` caption, full text-block width |
@@ -61,13 +69,16 @@ the chapter onto one side: a part's first chapter is the back of the part page. 
 first page uses the plain style (folio at the foot, no running head). Later pages keep
 the running heads.
 
-The opener is the title block at the top of the text area. There is no band:
+The opener is the title block at the top of the text area. There is no band, and it is
+flush left like every other heading:
 
-- a small coral label, `CHAPTER 0` or `APPENDIX A`, in Fira capitals, centred;
-- the title in EB Garamond, 26/32 pt, black, centred, wrapping on even lines;
-- a short coral rule, 0.9 in by 1.2 pt, centred;
-- the opening italic, 10.5 pt on 14.7 pt, centred on 62 percent of the measure,
-  with space above and below and no bar.
+- a light coral numeral, Cormorant Light 84 pt, in a column 0.85 in wide (wider for a
+  wide numeral);
+- beside it a small coral label, `CHAPTER 0` or `APPENDIX A`, in Fira capitals, and
+  the title in Cormorant SemiBold, 27/32 pt, black, ragged right;
+- a coral hairline, 0.8 pt, across the measure;
+- the opening italic, 10.5 pt on 14.7 pt, flush left under the title on 70 percent of
+  the measure, with space above and below and no bar.
 
 The body follows the epigraph. There is no second heading on the next page. Unnumbered
 chapters (preface, field guide, About the Cover, solutions, index, bibliography) have
@@ -112,10 +123,15 @@ begins on the following page in the plain style. A volume with no parts is uncha
 
 ## Boxes: two families
 
+The formal family has one geometry and three looks, so a reader can find a definition
+or a result without reading labels.
+
 | Family | Environments | Look | Breaking |
 |---|---|---|---|
-| **Formal** | `theorem`, `proposition`, `lemma`, `corollary`, `definition`, `example` and the unnumbered `theoremx`, `propositionx`, `lemmax`, `corollaryx`, `definitionx`, `examplex` | 8% charcoal fill, 1.2 pt coral rule on top, 10 pt side padding; upright statement; label `THEOREM 3.2` (Fira capitals, coral number), the optional note in EB Garamond italic | never split (`unbreakable`; measured by `tools/check_book_layout.py`) |
-| **Teaching** | `exercise` (and *Problem* chapters), `reminder`, `think` (*Pause and think*), `beauty` (*Why this is beautiful*), `challenge` (*Challenges*), `remark` | 2 pt charcoal bar on the left, no fill, 12 pt indent; label in Fira capitals; exercise number in coral, difficulty stars after it | breakable (at least three lines before a break); the bar continues on the next page |
+| **Formal: results** | `theorem`, `proposition`, `lemma`, `corollary` and their unnumbered `x` variants | warm tint (`ocCoral!11`), 1.2 pt coral rule on top, 10 pt side padding; upright statement; label `THEOREM 3.2` (Fira capitals, coral number), the optional note in EB Garamond italic | never split (`unbreakable`; measured by `tools/check_book_layout.py`) |
+| **Formal: definitions** | `definition`, `definitionx` | 6% charcoal tint, 1.2 pt charcoal rule on top; same label | never split |
+| **Formal: examples** | `example`, `examplex` | no tint; 1.2 pt coral rule above, 0.6 pt coral rule below; same label | never split |
+| **Teaching** | `exercise` (and *Problem* chapters), `reminder`, `think` (*Pause and think*), `beauty` (*Why this is beautiful*), `challenge` (*Challenges*), `remark` | 2 pt bar on the left (charcoal; coral on *Pause and think*), no fill, 12 pt indent; label in Fira capitals; exercise number in coral, difficulty stars after it | breakable (at least three lines before a break); the bar continues on the next page |
 | Teaching, run-in | `proof`, `hint`, `solution` (`\idea`, `\writeup`, `\tools`, `\leads`) | no bar; italic *Proof.* label, or `HINT FOR EXERCISE n.m` / `SOLUTION OF EXERCISE n.m` with a coral number; proofs and solutions end with a coral diamond | flow with the text |
 
 A chapter of problems switches the name once:
@@ -130,9 +146,9 @@ There is one accent, **coral**:
 - `ocCoralDeep` #A34232 when it is text-sized: numbers in labels, the contents and
   running heads, and links.
 
-Everything else is charcoal `ocBlack` #151516 on white, with the 8% charcoal tint for
-formal boxes. Coral is used only for rules, numerals, numbers and diamonds: never
-for words or box fills.
+Everything else is charcoal `ocBlack` #151516 on white. Definitions carry a 6% charcoal
+tint and results an 11% coral tint. Coral is otherwise used only for rules, numerals,
+numbers and diamonds, never for words.
 
 **Figures** keep their sources. `figure-palette.tex` redefines the colour names they
 use (it is loaded by the books and by `tools/figure.tex`, so the EPUB and reader SVGs
@@ -180,13 +196,15 @@ the stacked form inline.
 ## Front and back matter
 
 - Half-title, series page and title page use the masthead, the `VOLUME n` label, the
-  Cormorant title, an italic subtitle and the coral rule. The copyright page names
-  the typefaces.
+  Cormorant title, an italic subtitle and the coral rule. The title page also shows the
+  volume's cover drawing (`cover-motif.tex`) as line art in coral, lower right. The
+  copyright page names the typefaces.
 - Contents: part labels, Cormorant chapter titles with coral numbers, Fira section
   lines with dotted leaders. A volume can tighten the space between chapters with
   `\setlength{\ocTocChapterSkip}{…}`.
 - About the Cover, the index and the bibliography are unnumbered chapters with the
-  short heading.
+  short heading. The entry lists of the chapter called Index are set in two columns at
+  9.5/12.5 pt (`multicol`, switched on by the chapter title).
 
 ## EPUB and online reader
 
@@ -229,5 +247,6 @@ the WOFF2 companions (fontTools conversions of the same files, see
   drawing colours.
 - `tools/check_book_layout.py` rejects any overfull box, missing glyph or unresolved
   reference, and any formal box taller than the text block.
-- `tools/test_book_layout.py` checks that teaching boxes paint one 2 pt charcoal bar,
+- `tools/test_book_layout.py` checks that teaching boxes paint one 2 pt bar (coral on
+  *Pause and think*, charcoal otherwise),
   that formal boxes move whole, and that teaching boxes may break.

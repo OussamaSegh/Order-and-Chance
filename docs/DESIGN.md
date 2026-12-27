@@ -1,3 +1,17 @@
+# Cover and interior redesign — 27 December 2026
+
+The author asked for a review of the cover and interior design and a better proposal.
+The review, with what was weak and what changed, is `docs/reviews/design-review-2026-12-27.md`.
+Covers: no frame, flush-left lockup with the book title largest, a large volume numeral,
+one accent colour per part of the series, a working spine and a back cover with a hook
+and the list of volumes (`docs/COVER-DESIGN.md`). Interior: three looks for formal boxes,
+one-line section headings, a flush-left chapter opener, the cover drawing on the title
+page and a two-column index (`docs/design/interior.md`). Illustrations, typefaces, trim,
+bleed, numbering and the EPUB styles are unchanged. Page counts changed in every volume,
+so every wrap has a new spine. All of it is one pull request and reverts as one.
+
+---
+
 # Volume 1 close reading — 22 November 2026
 
 The [editorial review](../review/series-close-reading-2026-11-22.md) records the
