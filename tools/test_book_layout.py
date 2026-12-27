@@ -82,7 +82,7 @@ class TypesetPaginationTest(unittest.TestCase):
                 break
         return result
 
-    def test_all_box_types_paint_only_one_vertical_rule(self):
+    def test_teaching_boxes_paint_at_most_one_vertical_rule(self):
         # Inspect actual PDF painting, not source options: zero-width frames can
         # leave saturated underpainting that leaks through as zoom-dependent seams.
         body = r'''
@@ -122,20 +122,48 @@ class TypesetPaginationTest(unittest.TestCase):
                     self.assertEqual(len(path), 2, 'Only one straight rule is permitted per box')
                     self.assertAlmostEqual(path[0][0], path[1][0], places=3,
                                            msg='Unexpected horizontal or diagonal rule')
-                    self.assertAlmostEqual(state['width'], 2 * 72 / 72.27, places=3)
-                    strokes.append(state['stroke'])
+                    strokes.append((state['stroke'], state['width']))
                     path = []
                 elif op == b'n':
                     path = []
-            # Teaching boxes: one 2pt bar on the left, no fill (docs/design/interior.md).
-            # The bar is charcoal, except on Pause and think, where it is coral.
-            expected = ['151516'] * 3 + ['FF8A78', '151516']
+            # Exercises have no rule. Pause and think has a 2pt bar in the part's accent; the
+            # other teaching boxes have a 0.5pt grey hairline (docs/design/interior.md).
+            expected = [(None, 0.5), (None, 0.5), ('FF8A78', 2), (None, 0.5)]
             self.assertEqual(len(strokes), len(expected))
-            for actual, colour in zip(strokes, expected):
+            for (actual, width), (colour, points) in zip(strokes, expected):
+                self.assertAlmostEqual(width, points * 72 / 72.27, places=3)
+                if colour is None:
+                    self.assertGreater(min(actual), .55)
+                    self.assertLess(max(actual) - min(actual), .02)
+                    continue
                 for value, offset in zip(actual, (0, 2, 4)):
                     self.assertAlmostEqual(value, int(colour[offset:offset + 2], 16) / 255,
                                            delta=.003)
             check(Path(directory) / 'sample.log', Path(directory) / 'sample.oclayout')
+
+    def test_contents_keep_exercises_and_index_lists_share_pages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.compile(directory, r"""
+\tableofcontents
+\chapter{First}
+\section{Rules}\section{Exercises}\section{Hints}\section{Solutions}
+\section*{Sources and further reading}\addcontentsline{toc}{section}{Sources and further reading}
+\chapter*{Index}
+\begin{description}\item[alpha] one.\end{description}
+\noindent People.
+\begin{description}\item[Euler] two.\end{description}
+\chapter*{After}
+Text.
+""", passes=2)
+            self.assertEqual(result.returncode, 0, result.stdout[-3000:])
+            pages = [page.extract_text() for page in PdfReader(Path(directory) / 'sample.pdf').pages]
+            contents = next(text for text in pages if 'Contents' in text)
+            self.assertIn('Exercises', contents)
+            for row in ('Hints', 'Solutions', 'Sources'):
+                self.assertNotIn(row, contents)
+            index = next(text for text in pages if 'alpha' in text)
+            self.assertIn('Euler', index)
+            self.assertNotIn('Text.', index)
 
     def test_whole_formal_box_moves_and_reference_follows(self):
         # Formal boxes (theorem family) never split; teaching boxes may break.

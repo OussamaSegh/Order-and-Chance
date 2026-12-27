@@ -8,6 +8,15 @@ chapter opener is flush left with a large numeral. (5) The title page shows the 
 drawing as line art. (6) The index is set in two columns. The EPUB and the online reader
 keep their 5e styles. To go back, revert the pull request of that date.
 
+**Corrections after the independent review, same day.** (1) Volume 15 prints in bronze; its
+sand stays only in figures (`ocPartLight`). (2) Only *Pause and think* has a bar; exercises
+have no rule and the other teaching boxes a grey hairline. (3) A formal box directly after
+another box stands 20 pt below it. (4) The printed contents leave out the Hints, Solutions
+and Sources rows of each chapter (`\ocContentsFilter`); the PDF bookmarks keep them. (5) The
+lists of the index run on in the same columns. (6) The title-page drawing sits lower, under
+the author's name. (7) Portraits take the setting of figure captions (`\ocPortraitCaption`).
+(8) Labels inside figures are written in `ocPartDeep`, never in the light accent.
+
 This is the typographic system of every *Order and Chance* interior: the print and
 download PDFs of all fifteen volumes, their front and back matter, and the EPUB and
 online reader styles. The author approved mock-up 5e (a full charcoal chapter opener);
@@ -43,7 +52,7 @@ links or the title page, read the shades of the volume's part.
 | 7-10 | teal 5FC4C0 | 45ABA6 | 1D6A67 |
 | 11-12 | violet B79CF2 | A084E4 | 6145A6 |
 | 13-14 | green 8FCB7A | 70B258 | 3A6E29 |
-| 15 | ivory F3E9D8 | B5A07C | 6E5C3C |
+| 15 | ivory F3E9D8 | bronze 946F33 | 664A1A |
 
 The paper shades are darker than the cover accents because those are made for charcoal.
 Text shades keep a contrast above 5:1 on white.
@@ -59,7 +68,7 @@ printed, and `tools/test_part_css.py` checks that Volumes 5 to 15 never say cora
 | 7-10 | dark teal 1F7F7A | teal 45ABA6 | ochre, slate |
 | 11-12 | dark violet 7050C0 | violet A084E4 | ochre, slate |
 | 13-14 | dark green 3A8228 | green 70B258 | ochre, slate |
-| 15 | brown 8A6F42 | sand B5A07C | slate, rust |
+| 15 | brown 7D5F2E | sand B5A07C (`ocPartLight`) | slate, rust |
 
 One figure keeps rust by design: `v15c12-colour7`, whose text calls its two classes red
 and blue. The EPUB and the online reader take the same shades: `tools/part_css.py`
@@ -166,7 +175,7 @@ or a result without reading labels.
 | **Formal: results** | `theorem`, `proposition`, `lemma`, `corollary` and their unnumbered `x` variants | warm tint (`ocCoral!11`), 1.2 pt coral rule on top, 10 pt side padding; upright statement; label `THEOREM 3.2` (Fira capitals, coral number), the optional note in EB Garamond italic | never split (`unbreakable`; measured by `tools/check_book_layout.py`) |
 | **Formal: definitions** | `definition`, `definitionx` | 6% charcoal tint, 1.2 pt charcoal rule on top; same label | never split |
 | **Formal: examples** | `example`, `examplex` | no tint; 1.2 pt coral rule above, 0.6 pt coral rule below; same label | never split |
-| **Teaching** | `exercise` (and *Problem* chapters), `reminder`, `think` (*Pause and think*), `beauty` (*Why this is beautiful*), `challenge` (*Challenges*), `remark` | 2 pt bar on the left (charcoal; coral on *Pause and think*), no fill, 12 pt indent; label in Fira capitals; exercise number in coral, difficulty stars after it | breakable (at least three lines before a break); the bar continues on the next page |
+| **Teaching** | `exercise` (and *Problem* chapters), `reminder`, `think` (*Pause and think*), `beauty` (*Why this is beautiful*), `challenge` (*Challenges*), `remark` | *Pause and think*: 2 pt bar on the left in the accent, 12 pt indent; exercises: no rule, full measure; the others: 0.5 pt grey hairline, 12 pt indent; no fill; label in Fira capitals; exercise number in coral, difficulty stars after it | breakable (at least three lines before a break); the rule continues on the next page |
 | Teaching, run-in | `proof`, `hint`, `solution` (`\idea`, `\writeup`, `\tools`, `\leads`) | no bar; italic *Proof.* label, or `HINT FOR EXERCISE n.m` / `SOLUTION OF EXERCISE n.m` with a coral number; proofs and solutions end with a coral diamond | flow with the text |
 
 A chapter of problems switches the name once:
@@ -236,7 +245,7 @@ the stacked form inline.
   below the subtitle and at least 0.5 in inside the trim. The
   copyright page names the typefaces.
 - Contents: part labels, Cormorant chapter titles with coral numbers, Fira section
-  lines with dotted leaders. A volume can tighten the space between chapters with
+  lines with dotted leaders, without the Hints, Solutions and Sources rows. A volume can tighten the space between chapters with
   `\setlength{\ocTocChapterSkip}{…}`.
 - About the Cover, the index and the bibliography are unnumbered chapters with the
   short heading. The entry lists of the chapter called Index are set in two columns at
@@ -253,8 +262,8 @@ the stacked form inline.
   follows the epigraph. A part is one centred charcoal page, and the next chapter
   follows it. Neither draws the cover illustration. `tools/epub_prep.py` turns `\part`
   into a marker so chapters stay chapters, and `tools/epub.lua` builds the headings;
-- formal boxes with the 8% charcoal tint under a coral rule; teaching boxes with a 2 pt
-  charcoal bar; Fira labels with coral numbers; the coral end-of-proof diamond;
+- formal boxes with the 8% charcoal tint under a coral rule; teaching boxes with the
+  rules of the print edition; Fira labels with coral numbers; the coral end-of-proof diamond;
 - coral only on rules, numerals, numbers and diamonds. The reader keeps its dark theme.
 
 ### Figures and mathematics
@@ -283,6 +292,6 @@ the WOFF2 companions (fontTools conversions of the same files, see
   drawing colours.
 - `tools/check_book_layout.py` rejects any overfull box, missing glyph or unresolved
   reference, and any formal box taller than the text block.
-- `tools/test_book_layout.py` checks that teaching boxes paint one 2 pt bar (coral on
-  *Pause and think*, charcoal otherwise),
+- `tools/test_book_layout.py` checks the rules of the teaching boxes (a 2 pt accent bar on
+  *Pause and think*, no rule on exercises, a hairline otherwise), the contents and the index,
   that formal boxes move whole, and that teaching boxes may break.

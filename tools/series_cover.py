@@ -42,6 +42,7 @@ SHARED = [
     'tools/assets/fonts/CormorantGaramond-SemiBold.ttf',
     'tools/assets/fonts/CormorantGaramond-Bold.ttf',
     'tools/assets/fonts/FiraSans-Light.otf',
+    'common/fonts/FiraSans-Book.otf',
     'tools/assets/fonts/OFL-CormorantGaramond.txt',
     'tools/assets/fonts/OFL-FiraSans.txt',
     'tools/assets/print/paper-muted.png',

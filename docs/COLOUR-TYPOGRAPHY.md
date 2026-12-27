@@ -35,8 +35,8 @@ can override EPUB typography.
 
 Text and mathematics remain dark on white. Chapter/section headings and box labels
 are charcoal. Formal boxes have an 8% charcoal fill under a 1.2 pt coral rule and
-never split; teaching boxes have no fill and exactly one 2 pt charcoal left bar, and
-may break. The full frame is hidden rather than painted behind the backgrounds,
+never split; teaching boxes have no fill and may break: *Pause and think* has one 2 pt accent
+bar, exercises have no rule and the others one grey hairline. The full frame is hidden rather than painted behind the backgrounds,
 preventing stray top/bottom seams at some PDF zoom levels. Figures keep their
 sources; their colour names are redefined to the series palette, and captions name
 the new colours. Web/EPUB dark themes use brighter accent variants.

@@ -204,7 +204,7 @@ def v9():
 # 10 Abstraction -- the snake lemma: two exact rows, kernels, cokernels and the connecting map
 def v10():
     s=Scene(); xs=[0,1.7,3.4]; Y={'ker':3.0,'top':2.0,'bot':1.0,'cok':0.0}
-    for gx in np.arange(-2.6,6.01,0.425):
+    for gx in np.arange(-1.7,5.11,0.425):
         for gy in np.arange(-0.85,3.86,0.425):
             d=math.hypot(gx-1.7,gy-1.5); s.dot(gx,gy,0.012,op=max(0.05,0.32-0.06*d),scaled=True)
     def arrow(a,b,w=0.7,op=1,col='ocCoral',glow=.7,gap=0.16):

@@ -52,13 +52,15 @@ class SharedMasterTest(unittest.TestCase):
             motif=(ROOT/book['stem']/'cover-motif.tex').read_text()
             lettering=(ROOT/book['stem']/'cover-lettering.tex').read_text()
             scale=float(re.search(r'ocMotifScale\{([\d.]+)\}', lettering)[1])
-            self.assertEqual(scale, front.fit(motif))
+            limit, _=front.window(number)
+            self.assertEqual(scale, front.fit(motif, limit))
             points=[(float(x), float(y)) for x, y in re.findall(r'\((-?[\d.]+)in,(-?[\d.]+)in\)', motif)]
             width=max(x for x, _ in points)-min(x for x, _ in points)
             height=max(y for _, y in points)-min(y for _, y in points)
             self.assertLessEqual(scale, front.MAX_SCALE)
             self.assertLessEqual(scale*width, front.WINDOW_W+.01)
-            self.assertLessEqual(scale*height, front.WINDOW_H+.01)
+            self.assertLessEqual(scale*height, limit+.01)
+            self.assertEqual(' '.join(front.title_lines(number)), book['title'])
             self.assertIn('PART %s' % front.part_of(number)['roman'], lettering)
         colours=(ROOT/'tools/cover-colors.tex').read_text()
         accents=re.findall(r'ocCoverSetAccent\{([0-9A-F]{6})\}', colours)
@@ -125,7 +127,8 @@ class SharedMasterTest(unittest.TestCase):
                     '/F1':Font({'/BaseFont':font}),
                     '/F2':Font({'/BaseFont':'/CormorantGaramond-Regular'}),
                     '/F3':Font({'/BaseFont':'/CormorantGaramond-Medium'}),
-                    '/F4':Font({'/BaseFont':'/FiraSans-Light'})}}})
+                    '/F4':Font({'/BaseFont':'/FiraSans-Light'}),
+                    '/F5':Font({'/BaseFont':'/FiraSans-Book'})}}})
                 self.size=size
             def get_contents(self):return Contents(self.size)
         size=64*72/72.27
