@@ -46,9 +46,24 @@ links or the title page, read the shades of the volume's part.
 | 15 | ivory F3E9D8 | B5A07C | 6E5C3C |
 
 The paper shades are darker than the cover accents because those are made for charcoal.
-Text shades keep a contrast above 5:1 on white. Figures stay in coral, rust and charcoal
-in every volume: captions and running text name those colours. The EPUB and the online
-reader stay coral.
+Text shades keep a contrast above 5:1 on white.
+
+Figures follow as well. The sources keep their colour names (`BrickRed`, `BurntOrange`
+and so on) and `common/figure-palette.tex` maps them. Captions and text name what is
+printed, and `tools/test_part_css.py` checks that Volumes 5 to 15 never say coral or rust.
+
+| Volumes | Second data colour (was rust) | Light data colour (was coral) | Further colours |
+|---|---|---|---|
+| 1-4 | rust A34232 | coral FF8A78 | ochre, dark brown |
+| 5-6 | bronze 9A6410 | amber DB9A26 | slate, rust |
+| 7-10 | dark teal 1F7F7A | teal 45ABA6 | ochre, slate |
+| 11-12 | dark violet 7050C0 | violet A084E4 | ochre, slate |
+| 13-14 | dark green 3A8228 | green 70B258 | ochre, slate |
+| 15 | brown 8A6F42 | sand B5A07C | slate, rust |
+
+One figure keeps rust by design: `v15c12-colour7`, whose text calls its two classes red
+and blue. The EPUB and the online reader take the same shades: `tools/part_css.py`
+recolours their stylesheets, and the figures are drawn with the volume's palette.
 
 ## Type
 

@@ -115,7 +115,7 @@ for volume in "${volumes[@]}"; do
     name=$(basename "$fig" .tex)
     (cd "$root" &&
       xelatex -interaction=nonstopmode -halt-on-error -output-directory="$out/figures" -jobname="$name" \
-        "\\def\\FIG{$volume/figures/$name}\\input{tools/figure.tex}" >"$out/figures/$name.log" ||
+        "\\def\\VOLUMENUM{$num}\\def\\FIG{$volume/figures/$name}\\input{tools/figure.tex}" >"$out/figures/$name.log" ||
         { tail -30 "$out/figures/$name.log"; exit 1; })
     pdftocairo -svg "$out/figures/$name.pdf" "$out/figures/$name.svg"
   done
@@ -126,10 +126,11 @@ for volume in "${volumes[@]}"; do
   # is wanted again; tools/epub.lua places it when present.
   rm -f "$out/figures/opener-motif.png"
   python3 "$root/tools/epub_prep.py" "$root/$volume/main.tex" "$out/epub.tex" "$out/figures"
+  python3 "$root/tools/part_css.py" "$root/tools/epub.css" "$out/epub.css" --number "$num"
   (cd "$root/$volume" &&
     pandoc "$out/epub.tex" -f latex -t epub3 --mathml --toc --toc-depth=2 \
       --split-level=1 --number-sections --epub-cover-image="$out/cover.png" \
-      --lua-filter="$root/tools/epub.lua" --css="$root/tools/epub.css" \
+      --lua-filter="$root/tools/epub.lua" --css="$out/epub.css" \
       --epub-embed-font="$root/common/fonts/*.otf" --epub-embed-font="$root/common/fonts/*.ttf" \
       --metadata title="${title:-$volume}" --metadata subtitle="$(python3 -c 'import json,sys; from pathlib import Path; print(json.loads(Path(sys.argv[1]).read_text()).get(sys.argv[2], ""))' "$root/common/volume-subtitles.json" "$num")" --metadata author="Elias Sorel" --metadata lang=en \
       --metadata date=2026 --metadata rights="$(python3 "$root/tools/epub_prep.py" --rights "$root/$volume/main.tex")" \

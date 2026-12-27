@@ -22,8 +22,10 @@ Formal boxes still never split. Regenerate covers with `tools/series_cover.py`.
 
 Interior furniture (openers, headings, boxes, links, title page, part pages) takes the
 print shades of the volume's cover accent from `common/part-colors.tex`: use `ocPart`,
-`ocPartDeep` and `ocPartNight` there, never `ocCoral`. Figures keep coral and rust in
-every volume, because captions name those colours.
+`ocPartDeep` and `ocPartNight` there, never `ocCoral`. Figures of Volumes 5 to 15 follow
+too (`common/figure-palette.tex`), and their captions name the printed colours: amber
+and bronze (5, 6), teal and dark teal (7 to 10), violet and dark violet (11, 12), green
+and dark green (13, 14), sand and brown (15). Only Volumes 1 to 4 say coral and rust.
 
 ## KDP interior bleed — 5 November 2026
 
