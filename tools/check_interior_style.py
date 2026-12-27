@@ -6,17 +6,14 @@ import subprocess
 
 from pypdf import PdfReader
 
+from part_css import shades
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def part_shades(number):
     """The rule and text shades of a volume's part (common/part-colors.tex)."""
-    source = (ROOT / 'common/part-colors.tex').read_text()
-    rows = re.findall(r'(?:VOLUMENUM<(\d+)|\\else) \\ocPartColours\{(\w{6})\}\{(\w{6})\}\{(\w{6})\}', source)
-    for limit, _, rule, deep in rows:
-        if not limit or number < int(limit):
-            return rule, deep
-    raise ValueError(f'no part colours for volume {number}')
+    return shades(number)[1:]
 
 
 def check(path, number=1):

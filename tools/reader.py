@@ -13,6 +13,7 @@ from series_metadata import subtitle
 from public_names import filename
 from urllib.parse import quote
 from epub_fix import fix_fragment_links
+from part_css import recolour
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -69,9 +70,10 @@ def main(volume: str, build: str, out: str) -> None:
     # face, as WOFF2; mathematics is KaTeX's.
     for font in (ROOT / "common/fonts").glob("*.woff2"):
         shutil.copy2(font, out_dir / "fonts" / font.name)
-    shutil.copy(TOOLS / "reader.css", out_dir / "reader.css")
-    shutil.copy(TOOLS / "reader.js", out_dir / "reader.js")
     number = re.search(r"Volume ([0-9A-Z]+):", title).group(1)
+    sheet = (TOOLS / "reader.css").read_text(encoding="utf-8")
+    (out_dir / "reader.css").write_text(recolour(sheet, int(number)), encoding="utf-8")
+    shutil.copy(TOOLS / "reader.js", out_dir / "reader.js")
     master = build_dir / "cover.png"
     if master.is_file():
         shutil.copy2(master, out_dir / "cover.png")
