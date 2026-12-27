@@ -197,7 +197,8 @@ the stacked form inline.
 
 - Half-title, series page and title page use the masthead, the `VOLUME n` label, the
   Cormorant title, an italic subtitle and the coral rule. The title page also shows the
-  volume's cover drawing (`cover-motif.tex`) as line art in coral, lower right. The
+  volume's cover drawing (`cover-motif.tex`) as line art in coral, lower right,
+  below the subtitle and at least 0.5 in inside the trim. The
   copyright page names the typefaces.
 - Contents: part labels, Cormorant chapter titles with coral numbers, Fira section
   lines with dotted leaders. A volume can tighten the space between chapters with
