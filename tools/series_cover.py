@@ -1,7 +1,7 @@
-"""Regenerate the approved covers from the shared TikZ generator.
+"""Regenerate the covers from the shared TikZ generator.
 
-Optical centring is baked in tools/covergen/centring.json. CI checks that the
-committed plates match the generator; it does not remeasure the renders.
+The lockup is flush left and each drawing is fitted to one window (tools/covergen/front.py).
+CI checks that the committed plates match the generator; it does not remeasure the renders.
 """
 import difflib
 import hashlib
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 NOTES = ROOT / 'common/cover-notes.json'
 MANIFEST = ROOT / 'tools/assets/series/manifest.json'
 CREDITS = ROOT / 'common/cover-credits.tex'
+BACK_COPY = ROOT / 'common/cover-back-copy.tex'
 NOTES_MD = ROOT / 'docs/COVER-NOTES.md'
 
 SHARED = [
@@ -23,10 +24,10 @@ SHARED = [
     'tools/covergen/scene.py',
     'tools/covergen/collatz.py',
     'tools/covergen/collatz_art.py',
-    'tools/covergen/centring.json',
     'tools/covergen/zeros.json',
     'tools/covergen/zeta-curve.json',
     'common/cover-notes.json',
+    'common/cover-hooks.json',
     'common/series-catalog.json',
     'common/volume-subtitles.tex',
     'tools/cover-front.tex',
@@ -43,7 +44,6 @@ SHARED = [
     'tools/assets/fonts/FiraSans-Light.otf',
     'tools/assets/fonts/OFL-CormorantGaramond.txt',
     'tools/assets/fonts/OFL-FiraSans.txt',
-    'tools/assets/print/identity-0.pdf',
     'tools/assets/print/paper-muted.png',
 ]
 
@@ -108,13 +108,12 @@ def notes_markdown(notes):
 
 def expected(numbers=None):
     front = _front()
-    offsets = front.load_offsets()
     notes = cover_notes()
     books = catalog()
-    numbers = [str(n) for n in (numbers or offsets)]
+    numbers = [str(n) for n in (numbers or books)]
     plates = {}
     for number in numbers:
-        motif, lockup = front.plates(number, offsets)
+        motif, lockup = front.plates(number)
         plates[number] = {
             'stem': books[number]['stem'],
             'motif': motif,
@@ -138,7 +137,7 @@ def manifest_text(plates):
             'about': plate['stem'] + '/about-the-cover.tex',
             'about_sha256': hashlib.sha256(plate['about'].encode()).hexdigest(),
         })
-    return json.dumps({'schema': 2, 'family': 'cormorant-fira-2026', 'files': files,
+    return json.dumps({'schema': 3, 'family': 'charcoal-parts-2026', 'files': files,
                        'artwork': artwork}, indent=2) + '\n'
 
 
@@ -150,6 +149,7 @@ def generate():
         (book / 'cover-lettering.tex').write_text(plate['lettering'])
         (book / 'about-the-cover.tex').write_text(plate['about'])
     CREDITS.write_text(credits)
+    BACK_COPY.write_text(_front().back_copy())
     NOTES_MD.write_text(markdown)
     MANIFEST.write_text(manifest_text(plates))
 
@@ -171,6 +171,8 @@ def check_sync():
                 raise ValueError(
                     f'Volume {number}: {name} is stale on {platform.platform()} '
                     f'CPython {platform.python_version()} NumPy {numpy.__version__}.\n{diff[:2500]}')
+    if not BACK_COPY.exists() or BACK_COPY.read_text() != _front().back_copy():
+        raise ValueError('Back-cover hooks and series list are stale; run tools/series_cover.py')
     if not CREDITS.exists() or CREDITS.read_text() != credits:
         raise ValueError('Cover credits are stale; run tools/series_cover.py')
     if not NOTES_MD.exists() or NOTES_MD.read_text() != markdown:

@@ -1,13 +1,15 @@
-% Interior design 5e: the two box families. Every environment of the manuscripts belongs
-% to one of them (the full mapping is in docs/design/interior.md).
-%   Formal   theorem, proposition, lemma, corollary, definition, example and their unnumbered
-%            x-variants: an 8% charcoal fill under one 1.2 pt coral rule, never split; the
-%            statement is upright, the label is a Fira capital label with a coral number and
-%            an EB Garamond italic note.
-%   Teaching exercise, reminder, think (Pause and think), beauty (Why this is beautiful),
-%            challenge, remark: a 2 pt charcoal bar on the left, no fill; may run on to the
-%            next page. Proofs, hints and solutions are the run-in members of the family:
-%            the same labels, no bar, so long arguments flow with the text.
+% Interior design 6 (27 December 2026): the box families. Every environment of the manuscripts
+% belongs to one of them (the full mapping is in docs/design/interior.md).
+%   Formal   three looks with one geometry, never split; the statement is upright, the label is
+%            a Fira capital label with a coral number and an EB Garamond italic note.
+%            Results (theorem, proposition, lemma, corollary): a warm coral tint under a 1.2 pt
+%            coral rule. Definitions: an 6% charcoal tint under a 1.2 pt charcoal rule.
+%            Examples: no tint, a 1.2 pt coral rule above and a 0.6 pt coral rule below.
+%            The unnumbered x-variants follow their numbered environment.
+%   Teaching exercise, reminder, beauty (Why this is beautiful), challenge, remark: a 2 pt
+%            charcoal bar on the left, no fill; may run on to the next page. think (Pause and
+%            think) has a coral bar: it is the reader's turn. Proofs, hints and solutions are the
+%            run-in members of the family: the same labels, no bar, so long arguments flow.
 \makeatletter
 % ---------------------------------------------------------------- formal family
 \colorlet{ocFill}{ocBlack!8}
@@ -29,14 +31,22 @@
 \newtheorem*{examplex}{Example}
 % A new paragraph inside a box is shown by a small space (boxes have no paragraph indent).
 \newcommand{\ocBoxPar}{\setlength{\parskip}{4pt plus 1pt}}
+\colorlet{ocWarm}{ocCoral!11}
+\colorlet{ocCool}{ocBlack!6}
 \tcbset{oc formal/.style={before upper={\ocBoxPar},enhanced,unbreakable,arc=0pt,frame hidden,boxrule=0pt,colback=ocFill,
    borderline north={1.2pt}{0pt}{ocCoral},left=10pt,right=10pt,top=8pt,bottom=8pt,boxsep=0pt,
-   before skip=13pt plus 3pt,after skip=13pt plus 3pt}}
-\@for\oc@env:={theorem,proposition,lemma,corollary,definition,example,theoremx,propositionx,%
-  lemmax,corollaryx,definitionx,examplex}\do{\expandafter\tcolorboxenvironment\expandafter{\oc@env}{oc formal}}
+   before skip=13pt plus 3pt,after skip=13pt plus 3pt},
+  oc result/.style={oc formal,colback=ocWarm},
+  oc definition/.style={oc formal,colback=ocCool,borderline north={1.2pt}{0pt}{ocBlack}},
+  oc example/.style={oc formal,interior hidden,borderline south={0.6pt}{0pt}{ocCoral}}}
+\@for\oc@env:={theorem,proposition,lemma,corollary,theoremx,propositionx,lemmax,corollaryx}\do{%
+  \expandafter\tcolorboxenvironment\expandafter{\oc@env}{oc result}}
+\@for\oc@env:={definition,definitionx}\do{\expandafter\tcolorboxenvironment\expandafter{\oc@env}{oc definition}}
+\@for\oc@env:={example,examplex}\do{\expandafter\tcolorboxenvironment\expandafter{\oc@env}{oc example}}
 % ---------------------------------------------------------------- teaching family
-\tcbset{oc teach/.style={enhanced,breakable,arc=0pt,frame hidden,boxrule=0pt,interior hidden,
-   borderline west={2pt}{0pt}{ocBlack},left=12pt,right=0pt,top=1pt,bottom=1pt,boxsep=0pt,
+\tcbset{oc teach/.style={oc teach bar=ocBlack},
+  oc teach bar/.style={enhanced,breakable,arc=0pt,frame hidden,boxrule=0pt,interior hidden,
+   borderline west={2pt}{0pt}{#1},left=12pt,right=0pt,top=1pt,bottom=1pt,boxsep=0pt,
    before skip=14pt plus 3pt,after skip=14pt plus 3pt,lines before break=3,
    % Teaching boxes may continue on the next page: the bar simply continues.
    no finish first,no finish middle,no finish last},
@@ -44,7 +54,7 @@
 \newcommand{\ocBoxTitle}[2]{\ocLab{#1}\ifx\relax#2\relax\else\enspace\ocNote{#2}\fi}
 \newtcolorbox{reminder}[1][]{oc teach,oc title={\ocBoxTitle{Reminder}{#1}}}
 \newtcolorbox{beauty}{oc teach,oc title={\ocBoxTitle{Why this is beautiful}{}}}
-\newtcolorbox{think}{oc teach,oc title={\ocBoxTitle{Pause and think}{}}}
+\newtcolorbox{think}{oc teach bar=ocCoral,oc title={\ocBoxTitle{Pause and think}{}}}
 \newtcolorbox{challenge}{oc teach,oc title={\ocBoxTitle{Challenges}{}}}
 \newtcolorbox{remark}[1][]{oc teach,before upper={\ocBoxPar{\ocLabelFont\ocLab{Remark}}%
   \ifx\relax#1\relax\else\enspace\ocNote{#1}\fi\hspace{0.8em}\ignorespaces}}

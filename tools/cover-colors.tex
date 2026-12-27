@@ -34,13 +34,25 @@
 \newcommand{\covertracking}[2]{{\addfontfeatures{LetterSpace=#1}#2}}
 \newif\ifcoverprint
 \newsavebox{\ocBackBodyBox}
-% Import PDF forms outside TikZ: XeTeX otherwise captures the current picture
-% translation in the imported PDF, shifting the illustration inside its box.
+% One accent per part of the series (common/series-catalog.json): the drawing, the
+% numeral and the rules of a cover take the colour of the part its volume belongs to.
+\newcommand{\ocCoverSetAccent}[3]{\definecolor{ocCoral}{HTML}{#1}\definecolor{ocCoverCoral}{HTML}{#1}%
+ \definecolor{ocCoverLight}{HTML}{#2}\definecolor{ocCoverEmber}{HTML}{#3}\colorlet{ocCoverAccent}{ocCoral}}
+\newcommand{\ocCoverAccentFor}[1]{%
+ \ifnum#1<5 \ocCoverSetAccent{FF8A78}{FFB3A4}{FF5138}% I Foundations: coral
+ \else\ifnum#1<7 \ocCoverSetAccent{F2B84B}{F8D58B}{E59A1C}% II Bridges: amber
+ \else\ifnum#1<11 \ocCoverSetAccent{5FC4C0}{A2E0DC}{2FA39E}% III Analysis and Geometry: teal
+ \else\ifnum#1<13 \ocCoverSetAccent{B79CF2}{D6C6F8}{9372E0}% IV Randomness: violet
+ \else\ifnum#1<15 \ocCoverSetAccent{8FCB7A}{BFE3B1}{63AE4A}% V Number: green
+ \else \ocCoverSetAccent{F3E9D8}{FFFFFF}{E0CDA8}% VI Synthesis: ivory
+ \fi\fi\fi\fi\fi}
+\definecolor{ocCoverDim}{HTML}{A9A6A4}
+\input{common/cover-back-copy}
+% The blurb is measured outside TikZ, whose outside-node font is nullfont.
 \newcommand{\preparecoverassets}[1]{%
  \pgfmathsetlengthmacro{\covercanvasheight}{#1*1in}%
- \xsbox{ocIdentity}{\includegraphics[width=6in,height=\covercanvasheight,keepaspectratio]{tools/assets/print/identity-0.pdf}}%
+ \ifdefined\VOLUMENUM\ocCoverAccentFor{\VOLUMENUM}\fi
  \ifdefined\BLURB
-  % Text must be measured outside TikZ, whose outside-node font is nullfont.
   \sbox{\ocBackBodyBox}{\parbox{5.04in}{\color{ocCoverSub}%
    \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
    \fR\fontsize{\COVERBACKSIZE}{\COVERBACKLEADING}\selectfont\input{\BLURB}}}%
@@ -89,18 +101,3 @@
  \end{scope}}
 \newif\ifcoverbg
 
-% One original Volume-0 frame, masthead and author form for every cover/format.
-\newcommand{\covercommonidentity}{%
- \node[inner sep=0pt] at ($(O)+(3in,{\CH*.5in})$) {\xusebox{ocIdentity}};%
- % The identity drawing still carries the former slogan under the series name.
- % Cover that band and set the series subtitle in the same place.
- \fill[ocBlack] ($(O)+(0.32in,{\CH*.852in})$) rectangle ($(O)+(5.70in,{\CH*.908in})$);
- \node[anchor=base west,inner sep=0pt,text=ocCoverSub] at ($(O)+(0.43in,{\CH*.868in})$)
-  {\fontsize{10}{12}\selectfont\itshape\seriessubtitle};
-}
-\newcommand{\covercommoncopy}{%
- \node[opacity=0,anchor=west,font=\fontsize{12}{15}\selectfont] at ($(O)+(.43in,{\CH*.92in})$) {ORDER AND CHANCE};
- \node[opacity=0,anchor=west,font=\fontsize{10}{12}\selectfont] at ($(O)+(.43in,{\CH*.88in})$) {\seriessubtitle};
- \node[opacity=0,anchor=west,font=\fontsize{10}{12}\selectfont] at ($(O)+(.43in,{\CH*.84in})$) {The Hidden Architecture of Mathematics};
- \node[opacity=0,anchor=west,font=\fontsize{12}{15}\selectfont] at ($(O)+(.43in,{\CH*.08in})$) {Elias Sorel};
-}

@@ -39,11 +39,42 @@ class SharedMasterTest(unittest.TestCase):
             self.assertLessEqual(words, 150)
             self.assertNotIn('TikZ cover generator', row['about'])
         lettering=(ROOT/'volume1-first-principles/cover-lettering.tex').read_text()
-        self.assertIn('lower-rule y=2.9500in', lettering)
-        self.assertIn('fontsize{42}{46}', lettering)
-        offsets=__import__('json').loads((ROOT/'tools/covergen/centring.json').read_text())['volumes']
-        series={round(row['SERIES'], 6) for row in offsets.values()}
-        self.assertEqual(len(series), 1)
+        self.assertIn('head-rule y=7.3600in', lettering)
+        self.assertIn('fontsize{64}{64}', lettering)
+        self.assertIn('PART I', lettering)
+
+    def test_each_drawing_fits_its_window_and_each_part_has_one_accent(self):
+        import json, re
+        from series_cover import _front
+        front=_front()
+        catalog=json.loads((ROOT/'common/series-catalog.json').read_text())
+        for number, book in catalog['volumes'].items():
+            motif=(ROOT/book['stem']/'cover-motif.tex').read_text()
+            lettering=(ROOT/book['stem']/'cover-lettering.tex').read_text()
+            scale=float(re.search(r'ocMotifScale\{([\d.]+)\}', lettering)[1])
+            self.assertEqual(scale, front.fit(motif))
+            points=[(float(x), float(y)) for x, y in re.findall(r'\((-?[\d.]+)in,(-?[\d.]+)in\)', motif)]
+            width=max(x for x, _ in points)-min(x for x, _ in points)
+            height=max(y for _, y in points)-min(y for _, y in points)
+            self.assertLessEqual(scale, front.MAX_SCALE)
+            self.assertLessEqual(scale*width, front.WINDOW_W+.01)
+            self.assertLessEqual(scale*height, front.WINDOW_H+.01)
+            self.assertIn('PART %s' % front.part_of(number)['roman'], lettering)
+        colours=(ROOT/'tools/cover-colors.tex').read_text()
+        accents=re.findall(r'ocCoverSetAccent\{([0-9A-F]{6})\}', colours)
+        self.assertEqual(len(accents), len(catalog['parts']))
+        self.assertEqual(len(set(accents)), len(accents))
+        # The thresholds in \ocCoverAccentFor are the first volume of each later part.
+        firsts=[int(part['volumes'][0]) for part in catalog['parts'][1:]]
+        self.assertEqual([int(n) for n in re.findall(r'ifnum#1<(\d+)', colours)], firsts)
+
+    def test_every_back_cover_has_a_two_line_hook(self):
+        import json
+        hooks=json.loads((ROOT/'common/cover-hooks.json').read_text())
+        self.assertEqual(set(hooks), {str(n) for n in range(1,16)})
+        for pair in hooks.values():
+            self.assertEqual(len(pair), 2)
+            self.assertTrue(all(8 <= len(line) <= 44 and '$' not in line for line in pair))
 
     def test_volume3_paley_plate_has_the_strongly_regular_parameters(self):
         import math as maths
@@ -82,7 +113,7 @@ class SharedMasterTest(unittest.TestCase):
         angle = [maths.atan2(item[1][0, 1], item[1][0, 0]) for item in dots]
         self.assertAlmostEqual(angle[0], maths.pi / 2)
 
-    def test_title_must_be_cormorant_regular_at_42pt(self):
+    def test_title_must_be_cormorant_semibold_at_64pt(self):
         class Font(dict):
             def get_object(self):return self
         class Contents:
@@ -92,15 +123,15 @@ class SharedMasterTest(unittest.TestCase):
             def __init__(self,size,font):
                 super().__init__({'/Resources':{'/Font':{
                     '/F1':Font({'/BaseFont':font}),
-                    '/F2':Font({'/BaseFont':'/CormorantGaramond-SemiBold'}),
+                    '/F2':Font({'/BaseFont':'/CormorantGaramond-Regular'}),
                     '/F3':Font({'/BaseFont':'/CormorantGaramond-Medium'}),
                     '/F4':Font({'/BaseFont':'/FiraSans-Light'})}}})
                 self.size=size
             def get_contents(self):return Contents(self.size)
-        size=42*72/72.27
-        check_font_sizes(Page(size,'/CormorantGaramond-Regular'))
-        for font,size_ in [('/InterDisplay-Bold',size),('/CormorantGaramond-Regular',size*.9)]:
-            with self.assertRaisesRegex(ValueError,'Cormorant Garamond Regular'):
+        size=64*72/72.27
+        check_font_sizes(Page(size,'/CormorantGaramond-SemiBold'))
+        for font,size_ in [('/InterDisplay-Bold',size),('/CormorantGaramond-SemiBold',size*.9)]:
+            with self.assertRaisesRegex(ValueError,'Cormorant Garamond SemiBold'):
                 check_font_sizes(Page(size_,font))
 
 

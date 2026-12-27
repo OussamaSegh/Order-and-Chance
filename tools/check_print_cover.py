@@ -17,7 +17,7 @@ from PIL import Image
 from pypdf import PdfReader
 
 from check_cover_pdf import check_fonts, check_back_copy
-from check_cover_template import check_assets, form_hashes
+from check_cover_template import check_assets
 
 ROOT = Path(__file__).resolve().parent.parent
 PRINT = ROOT / 'tools/assets/print'
@@ -77,25 +77,6 @@ def resource_images(resources, seen=None):
             yield from resource_images(obj['/Resources'], seen)
 
 
-def check_frame_alignment(path, width):
-    """Check visible borders, since searchable text cannot reveal a shifted form."""
-    wrap = width > 600
-    top = 9 if wrap else 0
-    origins = [9, width - 513] if wrap else [0]
-    for origin in origins:
-        for offset in (10, 482):
-            data = subprocess.check_output([
-                'pdftoppm', '-singlefile', '-png', '-r', '72',
-                '-x', str(round(origin + offset)), '-y', str(top + 18),
-                '-W', '12', '-H', '684', str(path)])
-            strip = Image.open(io.BytesIO(data)).convert('RGB')
-            rows = sum(any(r > 130 and r > g * 1.25 and r > b * 1.25
-                           for r, g, b in (strip.getpixel((x, y)) for x in range(strip.width)))
-                       for y in range(strip.height))
-            if strip.height != 684 or rows < 650:
-                raise ValueError('Visible cover frame is shifted or clipped; inspect the print proof')
-
-
 def check_patch_placements(path, patches):
     """Check exact source-sampled RGB pixels and their physical placement."""
     import pymupdf
@@ -134,7 +115,6 @@ def check(path, number, report=None, press_report=None, spine=None):
     if spine is not None:
         from check_cover_pdf import check_cover as check_size
         check_size(path, 14.25 + spine, 10.25)
-    masters = ['0']
     table = subprocess.check_output(['pdfimages', '-list', str(path)], text=True)
     placements = raster_placements(table)
     check_placements(placements)
@@ -145,10 +125,6 @@ def check(path, number, report=None, press_report=None, spine=None):
         allowed.update((tuple(patch['size']), patch['pixel_sha256'])
                        for patch in press['illustration_patches'])
     pdf = PdfReader(path)
-    identity = PdfReader(ROOT / template['identity']).pages[0].get_contents().get_data()
-    if press is None and hashlib.sha256(identity).hexdigest() not in form_hashes(pdf.pages[0]['/Resources']):
-        raise ValueError('Print wrap uses a different common identity instead of the Volume-0 master')
-    check_frame_alignment(path, float(pdf.pages[0].mediabox.width))
     if float(pdf.pages[0].mediabox.width)>600:check_back_copy(path)
     count = 0
     for page in pdf.pages:
@@ -174,9 +150,9 @@ def check(path, number, report=None, press_report=None, spine=None):
     result = {'schema': 1, 'volume': str(number), 'minimum_required_ppi': MINIMUM_PPI,
               'minimum_observed_ppi': min((min(p['x_ppi'], p['y_ppi']) for p in placements), default=None),
               'raster_content': 'native muted paper grain only', 'unique_images': count,
-              'raster_placements': len(placements), 'vector_masters': masters,
-              'embedded_fonts': True, 'visible_frame_alignment': True,
-              'cover_family': 'cormorant-fira', 'subtitle_placement': 'below-title', 'status': 'pass'}
+              'raster_placements': len(placements),
+              'embedded_fonts': True,
+              'cover_family': template['family'], 'subtitle_placement': 'below-title', 'status': 'pass'}
     if report:
         Path(report).write_text(json.dumps(result, indent=2) + '\n')
     observed = result['minimum_observed_ppi']
