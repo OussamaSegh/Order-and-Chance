@@ -113,7 +113,7 @@ def check_font_sizes(page):
     if not title or any(abs(size - expected) > .05 for size in title):
         raise ValueError('Cover title is not Cormorant Garamond SemiBold at 64pt')
     families = ' '.join(names.values())
-    for face in ('CormorantGaramond-Regular', 'CormorantGaramond-Medium', 'FiraSans-Light'):
+    for face in ('CormorantGaramond-Regular', 'CormorantGaramond-Medium', 'FiraSans-Light', 'FiraSans-Book'):
         if face not in families:
             raise ValueError(f'Cover is missing the shared face {face}')
 

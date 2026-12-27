@@ -73,6 +73,8 @@
 \captionsetup[figure]{font={ocsize},textfont={sf,md,up},labelformat=ocfig,
   labelsep=space,justification=raggedright,singlelinecheck=false,
   margin=\ocCapInset,skip=8pt}
+% The line under a portrait or photograph (\portrait in each main.tex) uses the same setting.
+\newcommand{\ocPortraitCaption}[1]{{\sffamily\mdseries\upshape\fontsize{8.75}{11.10}\selectfont\raggedright #1\par}}
 % ---------------------------------------------------------------- running heads
 % Verso: folio, diamond, volume. Recto: current section, diamond, folio. Both outside.
 \usepackage{fancyhdr}
@@ -104,12 +106,38 @@
 \titlecontents{section}[4.6em]{\small}{\contentslabel[{\ocBook\fontsize{8.5}{10}\selectfont\thecontentslabel}]{2.5em}}{}
   {\titlerule*[0.7pc]{\hbox{\scriptsize.}}{\ocBook\fontsize{8.5}{10}\selectfont\ocNum{\contentspage}}}
 \setcounter{tocdepth}{1}
+% Every chapter ends with hints, solutions and sources. The printed contents leave these rows
+% out; the PDF bookmarks and the running heads keep them.
+\ExplSyntaxOn
+\cs_new_protected:Npn \oc_contents_line:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF {#1} {section}
+      {
+        \regex_match:nnF { \A (\c{numberline}\s*\cB.[^\cE.]*\cE.)?\s*(Hints|Solutions|Sources\ and\ further\ reading)\s*\Z } {#2}
+          { \oc_contents_plain:nnnn {#1} {#2} {#3} {#4} }
+      }
+      { \oc_contents_plain:nnnn {#1} {#2} {#3} {#4} }
+  }
+\cs_new_eq:NN \oc_contents_plain:nnnn \use_none:nnnn
+\cs_new_protected:Npn \ocContentsFilter
+  {
+    \cs_set_eq:NN \oc_contents_plain:nnnn \contentsline
+    \cs_set_eq:NN \contentsline \oc_contents_line:nnnn
+  }
+\ExplSyntaxOff
+\AtBeginDocument{\let\oc@tableofcontents\tableofcontents
+  \renewcommand{\tableofcontents}{\begingroup\ocContentsFilter\oc@tableofcontents\endgroup}}
 % ---------------------------------------------------------------- index
-% The entry lists of the chapter called Index are set in two columns, 9.5 on 12.5 pt.
+% The entry lists of the chapter called Index are set in two columns, 9.5 on 12.5 pt. The
+% columns open at the first list and close at the next chapter, so later lists run on.
 \usepackage{multicol}
-\BeforeBeginEnvironment{description}{\ifocindex\begin{multicols*}{2}\raggedcolumns\raggedright\fontsize{9.5}{12.5}\selectfont
-  \setlist[description]{style=unboxed,leftmargin=1.2em,itemsep=1pt,parsep=0pt}\fi}
-\AfterEndEnvironment{description}{\ifocindex\end{multicols*}\fi}
+\newif\ifocindexcols
+\BeforeBeginEnvironment{description}{\ifocindex\ifocindexcols\else\global\ocindexcolstrue
+  \begin{multicols*}{2}\raggedcolumns\raggedright\fontsize{9.5}{12.5}\selectfont
+  \setlist[description]{style=unboxed,leftmargin=1.2em,itemsep=1pt,parsep=0pt}\fi\fi}
+\newcommand{\ocCloseIndex}{\ifocindexcols\global\ocindexcolsfalse\global\ocindexfalse\end{multicols*}\fi}
+\AtBeginDocument{\let\oc@chapter\chapter\renewcommand{\chapter}{\ocCloseIndex\oc@chapter}}
+\AtEndDocument{\ocCloseIndex}
 % ---------------------------------------------------------------- parts
 % A part page is one full charcoal recto (common/chapter-opener.tex). The next chapter
 % opens on the following page in the plain style, with no blank page.

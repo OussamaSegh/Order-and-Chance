@@ -20,13 +20,14 @@ frame. Everything is flush left on a 0.5 in margin.
 - Head: **ORDER AND CHANCE** in Fira Sans Light capitals, *The Hidden Architecture of
   Mathematics* in Cormorant Medium Italic under it, the volume numeral at the right in
   Cormorant Regular 46 pt in the accent, then a hairline at 7.36 in.
-- The illustration, fitted to one window: at most 5.2 in wide and 4.05 in tall, centred
+- The illustration, fitted to one window: at most 5.0 in wide, like the rules, and 4.05 in tall, centred
   at 4.97 in, never enlarged by more than 1.25 (`fit` in `tools/covergen/front.py`). The
   window leaves room for the padding of the press export, which may not reach type.
-- The volume title in Cormorant Garamond SemiBold, 64 pt, baseline at 1.76 in; a title
-  wider than 5 in is reduced to that width. The italic subtitle follows on one measure.
+- The volume title in Cormorant Garamond SemiBold, 64 pt, baseline at 1.76 in. A long title
+  takes two lines 0.80 in apart (`TWO_LINES`: Volumes 12 and 15), and its drawing then
+  has a window 3.40 in tall centred at 5.30 in. *First Principles* is reduced by 6% to fit. The italic subtitle follows on one measure.
 - Foot: a hairline at 0.86 in, **ELIAS SOREL** in Fira Sans Light capitals, and the part
-  of the series at the right (`PART I · FOUNDATIONS`) in the accent.
+  of the series at the right (`PART I · FOUNDATIONS`) in the accent, Fira Sans Book 8.5 pt.
 
 ## Accent colours
 
@@ -50,10 +51,10 @@ order one printed proof of a volume that is not coral before a full release.
 
 Same ground and grain. The series label, its italic subtitle and a hairline repeat the
 head of the front. A two-line hook in Cormorant Medium Italic 23/28 pt comes from
-`common/cover-hooks.json`; each hook is taken from that volume's blurb. The blurb is the
+`common/cover-hooks.json`; a hook never repeats a sentence of the blurb under it. The blurb is the
 volume's `blurb.tex`, set ragged in Cormorant Medium at 10.4/14 pt on the shared
 5.04 in measure, with the same height limit as before. Under a second hairline, the
-fifteen titles are listed in three columns, this volume in the accent. The lower right,
+fifteen titles are listed in three columns (Fira Sans Book 8.2 pt), this volume in the accent. The lower right,
 next to the spine, stays clear for the barcode that KDP prints: a white box of
 2 x 1.2 in, 0.25 in from the spine and the foot. The rows of the list start level with
 the top of that box, and the last row shares the baseline of the author's name in front.

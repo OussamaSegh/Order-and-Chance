@@ -26,6 +26,8 @@ print shades of the volume's cover accent from `common/part-colors.tex`: use `oc
 too (`common/figure-palette.tex`), and their captions name the printed colours: amber
 and bronze (5, 6), teal and dark teal (7 to 10), violet and dark violet (11, 12), green
 and dark green (13, 14), sand and brown (15). Only Volumes 1 to 4 say coral and rust.
+Write labels inside those figures in `ocPartDeep`, not in the light accent. Only *Pause
+and think* carries a bar; exercises have no rule.
 
 ## KDP interior bleed — 5 November 2026
 
@@ -216,8 +218,8 @@ Garamond-Math at 11.5/14.75 pt, Cormorant Garamond headings, Fira Sans labels, a
 page on every part recto (coral numeral, ivory title, no illustration) and a compact
 chapter opener (charcoal band, coral numeral, title, rule and epigraph) with the prose
 continuing on that same page, one coral accent, formal boxes (8% fill,
-1.2 pt coral top rule, never split) and teaching boxes (2 pt charcoal left bar,
-breakable), the figure palette and slashed inline fractions. Read
+1.2 pt coral top rule, never split) and teaching boxes (a bar on
+*Pause and think* only, breakable), the figure palette and slashed inline fractions. Read
 `docs/design/interior.md` before changing any of it. Covers are unaffected.
 
 ## Approved version C interiors (superseded by 5e)

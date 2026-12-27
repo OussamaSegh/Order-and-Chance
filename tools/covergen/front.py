@@ -10,7 +10,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 # The drawing's window on the 6 in canvas. It lies between the head rule and the title
 # with room for the press export's padding (tools/kdp_cover.py), which must not reach type.
-WINDOW_W, WINDOW_H, WINDOW_Y, MAX_SCALE = 5.2, 4.05, 4.97, 1.25
+# It is as wide as the rules. A title too long for one line at 64 pt takes two, and its
+# drawing then has the lower, higher-set window of the second pair.
+WINDOW_W, WINDOW_H, WINDOW_Y, MAX_SCALE = 5.0, 4.05, 4.97, 1.25
+WINDOW_H_TWO, WINDOW_Y_TWO = 3.40, 5.30
+# First line of each long title; the rest of the title is the second line.
+TWO_LINES = {'12': 'Random', '15': 'Order and'}
+TITLE_LEADING = 0.80
 # Every drawing is generated centred on (3 in, 4.925 in), the middle of the former rules.
 ART_Y = 4.925
 
@@ -46,36 +52,49 @@ def node(color, x, y, body, anchor='base west', name=None):
         color, extra, anchor, point(x, y), body)
 
 
-def fit(motif):
+def title_lines(number):
+    title = catalog()['volumes'][str(number)]['title']
+    first = TWO_LINES.get(str(number))
+    return [title] if first is None else [first, title[len(first):].strip()]
+
+
+def window(number):
+    """Height and centre of the drawing's window."""
+    return (WINDOW_H, WINDOW_Y) if len(title_lines(number)) == 1 else (WINDOW_H_TWO, WINDOW_Y_TWO)
+
+
+def fit(motif, height_limit=WINDOW_H):
     """Scale of the drawing in its window, from the extent of its coordinates."""
     points = [(float(x), float(y)) for x, y in re.findall(r'\((-?[\d.]+)in,(-?[\d.]+)in\)', motif)]
     width = max(x for x, _ in points) - min(x for x, _ in points)
     height = max(y for _, y in points) - min(y for _, y in points)
-    return round(min(MAX_SCALE, WINDOW_W / width, WINDOW_H / height), 3)
+    return round(min(MAX_SCALE, WINDOW_W / width, height_limit / height), 3)
 
 
 def lettering(number, motif):
     """Rules and type, flush left on a 0.5 in margin. The drawing's fit comes first."""
     number = str(number)
-    title = catalog()['volumes'][number]['title']
+    limit, centre = window(number)
     part = part_of(number)
     regular = r'\fontspec{CormorantGaramond-Regular.ttf}[Path=tools/assets/fonts/,Numbers=Lining]'
     out = ['% head-rule y=7.3600in; foot-rule y=0.8600in; title baseline y=1.7600in; shared by every volume.',
-           r'\def\ocMotifScale{%.3f}\def\ocMotifCentre{%.4fin}' % (fit(motif), WINDOW_Y)]
+           r'\def\ocMotifScale{%.3f}\def\ocMotifCentre{%.4fin}' % (fit(motif, limit), centre)]
     out.append(node('ocCoverTitle', 0.5, 7.86, r'\fL\fontsize{9.5}{11}\selectfont %s' % trk('ORDER AND CHANCE', 30)))
     out.append(node('ocCoverSub', 0.5, 7.60, r'\fR\fontsize{11.5}{14}\selectfont\itshape\seriessubtitle'))
     out.append(node('ocCoverAccent', 5.5, 7.56, regular + r'\fontsize{46}{46}\selectfont %s' % number,
                     anchor='base east', name='tNUM'))
     out.append(r'\draw[ocCoverAccent,line width=0.6pt] %s--%s;' % (point(0.5, 7.36), point(5.5, 7.36)))
-    out.append(node('ocCoverTitle', 0.47, 1.76,
-                    r'\adjustbox{max width=5.0in}{\fS\fontsize{64}{64}\selectfont %s}' % title, name='tT0'))
+    lines = title_lines(number)
+    for row, line in enumerate(lines):
+        out.append(node('ocCoverTitle', 0.47, 1.76 + TITLE_LEADING * (len(lines) - 1 - row),
+                        r'\adjustbox{max width=5.0in}{\fS\fontsize{64}{64}\selectfont %s}' % line, name='tT%d' % row))
     out.append(node('ocCoverSub', 0.5, 1.47,
                     r'\fR\fontsize{17.5}{21}\selectfont\itshape\parbox[t]{5.0in}{\raggedright\hyphenpenalty=10000 %s}'
                     % subtitle(number), anchor='north west', name='tSUB'))
     out.append(r'\draw[ocCoverAccent,line width=0.6pt] %s--%s;' % (point(0.5, 0.86), point(5.5, 0.86)))
     out.append(node('ocCoverTitle', 0.5, 0.52, r'\fL\fontsize{12.5}{14}\selectfont %s' % trk('ELIAS SOREL', 24)))
     out.append(node('ocCoverAccent', 5.5, 0.52,
-                    r'\fL\fontsize{7.6}{9}\selectfont %s' % trk(
+                    r'\fB\fontsize{8.5}{10}\selectfont %s' % trk(
                         r'PART %s\quad\textperiodcentered\quad %s' % (part['roman'], part['name'].upper()), 22),
                     anchor='base east'))
     return out
@@ -134,9 +153,9 @@ def back_copy():
     lines.append('\\newcommand{\\coverseriesrow}[5]{\\ifnum#1=#2 \\def\\ocrowcolour{ocCoverAccent}\\else'
                  '\\def\\ocrowcolour{ocCoverDim}\\fi')
     lines.append(' \\node[text=\\ocrowcolour,anchor=base west,inner sep=0pt] at (#3in,#4in)'
-                 ' {\\fL\\fontsize{7.4}{9}\\selectfont\\makebox[1.25em][l]{#2}#5};}')
+                 ' {\\fB\\fontsize{8.2}{10}\\selectfont\\makebox[1.3em][l]{#2}#5};}')
     lines.append('\\newcommand{\\coverserieslist}[1]{%')
-    for column, x in enumerate((0.5, 1.68, 2.78)):
+    for column, x in enumerate((0.5, 1.70, 2.82)):
         for row in range(5):
             n = 5 * column + row + 1
             lines.append(' \\coverseriesrow{#1}{%d}{%.2f}{%.3f}{%s}%%' % (n, x, 1.18 - 0.165 * row, books[str(n)]['title']))
