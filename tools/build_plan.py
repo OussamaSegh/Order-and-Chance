@@ -119,7 +119,8 @@ def snapshot(root, cache, data):
         pages = check_interior(interior, bleed=True)
         report = root / 'build' / book / 'kdp-preflight.json'
         check_kdp(interior, report)
-        check_style(interior)
+        number = re.match(r'volume(\d+)-', book)
+        check_style(interior, int(number[1]) if number else 1)
         check_interior(download)
         if check_pair(download, interior, report=report) != pages:
             raise ValueError(f'PDF pair page counts disagree for {book}')

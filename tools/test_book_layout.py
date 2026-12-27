@@ -12,7 +12,7 @@ from pypdf import PdfReader
 from pypdf.generic import ContentStream
 
 from check_book_layout import check
-from check_interior_style import check as check_style
+from check_interior_style import check as check_style, part_shades
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -343,7 +343,7 @@ After $y$.
     def test_grayscale_override_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             result = self.compile(directory, r'''
-\colorlet{ocCoral}{black}\colorlet{ocCoralDeep}{black}\colorlet{ocAccent}{black}
+\colorlet{ocPart}{black}\colorlet{ocPartDeep}{black}\colorlet{ocLink}{black}
 \section*{Grayscale regression}
 \begin{exercise}Calculate $\int_0^1x^2\,\mathrm{d}x$.\end{exercise}
 \begin{reminder}A useful identity.\end{reminder}
@@ -351,6 +351,22 @@ After $y$.
             self.assertEqual(result.returncode, 0, result.stdout[-3000:])
             with self.assertRaisesRegex(ValueError, 'missing colour accents'):
                 check_style(Path(directory) / 'sample.pdf')
+
+    def test_interior_part_colours_follow_the_cover_accents(self):
+        interior = (ROOT / 'common/part-colors.tex').read_text()
+        cover = (ROOT / 'tools/cover-colors.tex').read_text()
+        accents = re.findall(r'(?:#1(<\d+)|\\else) \\ocCoverSetAccent\{(\w{6})\}', cover)
+        self.assertEqual(len(accents), 6)
+        self.assertEqual(re.findall(r'(?:VOLUMENUM(<\d+)|\\else) \\ocPartColours\{(\w{6})\}', interior), accents)
+
+        def contrast(shade):
+            channels = [int(shade[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            linear = [c / 12.92 if c <= .03928 else ((c + .055) / 1.055) ** 2.4 for c in channels]
+            return 1.05 / (.2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2] + .05)
+        for number in range(1, 16):
+            rule, deep = part_shades(number)
+            self.assertGreaterEqual(contrast(rule), 2.2, number)
+            self.assertGreaterEqual(contrast(deep), 5, number)
 
 
 if __name__ == '__main__':

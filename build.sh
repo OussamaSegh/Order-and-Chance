@@ -69,14 +69,14 @@ for volume in "${volumes[@]}"; do
     done)
   python3 "$root/tools/check_book_layout.py" "$out/main.log" "$out/main.oclayout"
   python3 "$root/tools/check_cover_pdf.py" "$out/main.pdf" --interior
-  python3 "$root/tools/check_interior_style.py" "$out/main.pdf"
+  python3 "$root/tools/check_interior_style.py" "$out/main.pdf" --number "$num"
   # Reading keeps the original vectors, font mappings and navigation. The KDP
   # upload is a separately validated, noninteractive PDF 1.3 press export.
   python3 "$root/tools/book_pdf.py" "$out/cover.pdf" "$out/main.pdf" "$root/dist/$public.pdf"
   python3 "$root/tools/kdp_pdf.py" "$out/main.pdf" "$root/dist/kdp/$public - Print.pdf" \
     --report "$out/kdp-preflight.json"
   python3 "$root/tools/check_cover_pdf.py" "$root/dist/kdp/$public - Print.pdf" --interior --bleed
-  python3 "$root/tools/check_interior_style.py" "$root/dist/kdp/$public - Print.pdf"
+  python3 "$root/tools/check_interior_style.py" "$root/dist/kdp/$public - Print.pdf" --number "$num"
   pages=$(pdfinfo "$root/dist/kdp/$public - Print.pdf" | sed -n 's/^Pages: *//p')
   python3 "$root/tools/check_cover_pdf.py" "$root/dist/$public.pdf" --interior
   python3 "$root/tools/check_cover_template.py" "$root/dist/$public.pdf" --number "$num"
