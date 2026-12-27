@@ -102,7 +102,7 @@ def run(root=ROOT):
     check(not re.search(r"ISBN \((paperback|eBook)\)", text), "Copyright page must not print an ISBN")
     chapters = [int("".join(m.group(1).split()))
                 for line in text.splitlines()
-                if (m := re.match(r"^ *C H A PT E R ([0-9 ]+) *$", line))]
+                if (m := re.match(r"^ *(?:[0-9]+ +)?C H A PT E R ([0-9 ]+) *$", line))]
     check(chapters == list(range(1, 12)),
           f"Wrong physical chapter order: {chapters}")
     preflight = json.loads((root / "build/volume2-integers/cover-preflight.json").read_text())
